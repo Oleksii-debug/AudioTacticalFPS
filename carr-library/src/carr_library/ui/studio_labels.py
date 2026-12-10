@@ -6,6 +6,8 @@ SCRIPT_HELP = (
     'For a separate word or passage, select its text in Script and choose Voice for selected text. '
     'Review a local voice, then choose its fixed language or Project language. Cancel either choice to keep the current assignment. '
     'Manage selected-text voices lists saved ranges, voices and languages and removes one or all assignments. '
+    'Use Speech settings for selected text to adjust native rate, pitch and volume for that exact range. '
+    'Unavailable controls stay disabled with an explanation. Reset speech settings keeps its voice and language. '
     'Save with Ctrl+S. Remove assignments before changing the reading text or switching to a structured script.\n'
     'Choose Structured production script explicitly to interpret the following directions:\n'
     'Example directives:\n'
@@ -22,6 +24,9 @@ SCRIPT_HELP = (
     'Local music capabilities depend on the configured engine. No models download automatically.\n'
     'Register installed manifests in Local engine profiles. For optional music use the saved '
     'model_manifest=profiles/<profile-id>.json reference shown there. A project cannot select an executable.\n\n'
+    'For a selected ACE-Step or MusicGen cue, add description="Quiet strings answering a piano." '
+    'or use Scene music description at script cursor in Production. The description stays with the scene, '
+    'can be cleared, and is used on Render / resume. Procedural and FluidSynth cues use typed composition settings.\n\n'
     'Ctrl+S: Save project. Ctrl+Shift+S: Save project as. Ctrl+O: Open project. '
     'F6: move to Production. Ctrl+Enter: Preview plan. '
     'Ctrl+Alt+P: pause or resume playback. Ctrl+Alt+Left/Right: seek ten seconds. '
@@ -38,6 +43,33 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    'Scene music description at script cursor...': 'Опис музики сцени в позиції курсора...',
+    'Music description for this scene': 'Опис музики цієї сцени',
+    'Instrumental description (one line, at most 8,000 characters; empty clears)':
+        'Опис інструментальної музики (один рядок, до 8 000 символів; порожнє поле очищує)',
+    'Scene: {scene}. Engine: {engine}.\n'
+    'Describe the instruments, atmosphere or musical response. '
+    'The existing local profile and composition settings stay selected. '
+    'Review the plan, save, then Render / resume to generate the changed cue.':
+        'Сцена: {scene}. Рушій: {engine}.\n'
+        'Опишіть інструменти, атмосферу або музичну відповідь. '
+        'Залишаються вибраними чинний локальний профіль і налаштування композиції. '
+        'Перегляньте план, збережіть його й виберіть «Рендеринг / продовжити», щоб створити змінену музику.',
+    'Choose Structured production script before editing scene music.':
+        'Перед редагуванням музики сцени виберіть структурований виробничий сценарій.',
+    'Place the cursor on one line in the scene whose music you want to edit.':
+        'Поставте курсор в одному рядку сцени, музику якої хочете редагувати.',
+    'Choose a configured local ACE-Step or MusicGen cue for this scene first.':
+        'Спершу виберіть для цієї сцени налаштовану локальну музику ACE-Step або MusicGen.',
+    'The Studio draft changed while editing music. Choose the scene again.':
+        'Під час редагування музики чернетка студії змінилася. Виберіть сцену знову.',
+    'Music description for {scene} updated. Press Ctrl+S to save.':
+        'Опис музики сцени «{scene}» оновлено. Натисніть Ctrl+S, щоб зберегти.',
+    'Music description must be text of at most 8000 characters.':
+        'Опис музики має бути текстом не довшим за 8 000 символів.',
+    'Music description contains a control character.': 'Опис музики містить недопустимий керувальний символ.',
+    'Music description must contain valid Unicode characters.': 'Опис музики має містити коректні символи Unicode.',
+    'A music description must fit on one script line.': 'Опис музики має вміщуватися в одному рядку сценарію.',
     'Local voices loaded. Choose a voice for this project.': 'Локальні голоси завантажено. Виберіть голос для цього проєкту.',
     'Local voice discovery cancelled.': 'Пошук локальних голосів скасовано.',
     'No local voice is available. Install/configure a supported local voice and reload.': 'Немає доступного локального голосу. Установіть або налаштуйте підтримуваний локальний голос і оновіть список.',
@@ -231,7 +263,7 @@ _UK = {
     "Every effect setting must be a number in its displayed range.": "Кожен параметр ефекту має бути числом у показаному діапазоні.",
     "The current production plan has no roles.": "Поточний виробничий план не містить ролей.",
     "Effect presets (*.json)|*.json": "Пресети ефектів (*.json)|*.json",
-    SCRIPT_HELP: "Дослівна начитка читає весь введений текст основним голосом або збереженим голосом виділеного тексту. Заголовки, позначення мовців і текст у дужках залишаються озвучуваним текстом. Роздільники сторінок джерела стають межами глав.\nДля окремого слова або фрагмента виділіть його текст на сторінці сценарію й виберіть «Голос для виділеного тексту». Перевірте локальний голос, а потім виберіть його окрему мову або мову проєкту. Скасування будь-якого з двох виборів зберігає чинне призначення. «Керувати голосами виділеного тексту» показує збережені діапазони, голоси й мови та видаляє одне або всі призначення. Збережіть зміни клавішами Ctrl+S. Перед зміною тексту начитки або переходом до структурованого сценарію видаліть призначення.\nЯвно виберіть структурований виробничий сценарій, щоб інтерпретувати такі вказівки:\nПриклади директив:\n[role Narrator voice=sapi5:default pan=center language=en stem_layout=mono]\nВиберіть stem_layout=mono або stereo (типово stereo) для окремої доріжки кожної ролі. Моно — рівномірне зведення каналів; панорама майстер-доріжки не змінюється.\n# Chapter one\nNarrator: The door was closed.\n[pause 2]\n\nРозміщуйте музичну директиву перед першою озвученою реплікою її глави, наприклад [music mood=calm tempo=90 gain=0.12 seed=0].\n\nВикористовуйте ідентифікатори встановлених голосів зі списку. Невідомі директиви відхиляються. Вказівки природною мовою читаються як текст, якщо не виражені підтримуваною директивою. Можливості локальної музики залежать від налаштованого рушія. Моделі не завантажуються автоматично.\nРеєструйте встановлені маніфести в профілях локальних рушіїв. Для опційної музики використовуйте показане там збережене посилання model_manifest=profiles/<profile-id>.json. Проєкт не може вибирати виконуваний файл.\n\nCtrl+S: зберегти проєкт. Ctrl+Shift+S: зберегти проєкт як. Ctrl+O: відкрити проєкт. F6: перейти до виробництва. Ctrl+Enter: переглянути план. Ctrl+Alt+P: призупинити або продовжити відтворення. Ctrl+Alt+Left/Right: перейти на десять секунд. Ctrl+Alt+T: прочитати поточну позицію відтворення та пристрій. Tab і Shift+Tab: навігація іменованими нативними елементами. Escape: закриття із захистом незбережених змін. Використовуйте звичні клавіатурні команди редагування на сторінці сценарію. Сторінка підготовки застосовує явні дослівні заміни й має окремі кнопки скасування та повтору. Оригінал доступний лише для читання. На сторінці виробництва відкрийте налаштування формату результату й окремих доріжок, щоб вибрати формат і збереження окремих WAV-доріжок. Редагуйте маркери сцени, щоб назвати позиції у списку відтворення. Розмістіть курсор сценарію у репліці й виберіть голос ролі в позиції курсора, щоб призначити встановлений голос. Для моно- чи стереодоріжки скористайтеся кнопкою каналів доріжки ролі в позиції курсора. Збережіть проєкт перед рендерингом, щоб мати змогу продовжити роботу. Іменовані проєкти автоматично зберігають чернетку відновлення під час редагування; команда відновлення чернетки повертає її явно.",
+    SCRIPT_HELP: "Дослівна начитка читає весь введений текст основним голосом або збереженим голосом виділеного тексту. Заголовки, позначення мовців і текст у дужках залишаються озвучуваним текстом. Роздільники сторінок джерела стають межами глав.\nДля окремого слова або фрагмента виділіть його текст на сторінці сценарію й виберіть «Голос для виділеного тексту». Перевірте локальний голос, а потім виберіть його окрему мову або мову проєкту. Скасування будь-якого з двох виборів зберігає чинне призначення. «Керувати голосами виділеного тексту» показує збережені діапазони, голоси й мови та видаляє одне або всі призначення. «Параметри мовлення виділеного тексту» змінюють нативні швидкість, висоту й гучність для точного діапазону. Недоступні параметри вимкнені з поясненням. Скидання параметрів зберігає голос і мову. Збережіть зміни клавішами Ctrl+S. Перед зміною тексту начитки або переходом до структурованого сценарію видаліть призначення.\nЯвно виберіть структурований виробничий сценарій, щоб інтерпретувати такі вказівки:\nПриклади директив:\n[role Narrator voice=sapi5:default pan=center language=en stem_layout=mono]\nВиберіть stem_layout=mono або stereo (типово stereo) для окремої доріжки кожної ролі. Моно — рівномірне зведення каналів; панорама майстер-доріжки не змінюється.\n# Chapter one\nNarrator: The door was closed.\n[pause 2]\n\nРозміщуйте музичну директиву перед першою озвученою реплікою її глави, наприклад [music mood=calm tempo=90 gain=0.12 seed=0].\n\nВикористовуйте ідентифікатори встановлених голосів зі списку. Невідомі директиви відхиляються. Вказівки природною мовою читаються як текст, якщо не виражені підтримуваною директивою. Можливості локальної музики залежать від налаштованого рушія. Моделі не завантажуються автоматично.\nРеєструйте встановлені маніфести в профілях локальних рушіїв. Для опційної музики використовуйте показане там збережене посилання model_manifest=profiles/<profile-id>.json. Проєкт не може вибирати виконуваний файл.\n\nДля вибраної музики ACE-Step або MusicGen додайте description=\"Тихі струнні відповідають піаніно.\" або скористайтеся командою опису музики сцени в позиції курсора на сторінці виробництва. Опис зберігається зі сценою, його можна очистити, а рендеринг використовує його для зміненої музики. Процедурний рушій і FluidSynth використовують типізовані налаштування композиції.\n\nCtrl+S: зберегти проєкт. Ctrl+Shift+S: зберегти проєкт як. Ctrl+O: відкрити проєкт. F6: перейти до виробництва. Ctrl+Enter: переглянути план. Ctrl+Alt+P: призупинити або продовжити відтворення. Ctrl+Alt+Left/Right: перейти на десять секунд. Ctrl+Alt+T: прочитати поточну позицію відтворення та пристрій. Tab і Shift+Tab: навігація іменованими нативними елементами. Escape: закриття із захистом незбережених змін. Використовуйте звичні клавіатурні команди редагування на сторінці сценарію. Сторінка підготовки застосовує явні дослівні заміни й має окремі кнопки скасування та повтору. Оригінал доступний лише для читання. На сторінці виробництва відкрийте налаштування формату результату й окремих доріжок, щоб вибрати формат і збереження окремих WAV-доріжок. Редагуйте маркери сцени, щоб назвати позиції у списку відтворення. Розмістіть курсор сценарію у репліці й виберіть голос ролі в позиції курсора, щоб призначити встановлений голос. Для моно- чи стереодоріжки скористайтеся кнопкою каналів доріжки ролі в позиції курсора. Збережіть проєкт перед рендерингом, щоб мати змогу продовжити роботу. Іменовані проєкти автоматично зберігають чернетку відновлення під час редагування; команда відновлення чернетки повертає її явно.",
     "Local effect controls": "Локальне керування ефектами",
     "Use Structured production script and Role and master effect chains.": "Використовуйте структурований виробничий сценарій і ланцюги ефектів ролей та майстер-доріжки.",
     "Edit, move, bypass or remove steps, then Apply chain changes.": "Редагуйте, переміщуйте, обходьте або видаляйте кроки, потім застосуйте зміни ланцюга.",
@@ -357,6 +389,32 @@ _UK = {
     'Selected-text voice and language assigned. Save the project to retain them.': 'Голос і мову виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.',
     'Choose a language only with a selected-span voice.': 'Мову можна призначити лише разом із голосом виділеного тексту.',
     'Use a language code such as en, uk, or sk-SK.': 'Використайте код мови, наприклад en, uk або sk-SK.',
+    'Speech settings for selected text...': 'Параметри мовлення виділеного тексту...',
+    'Speech settings for selected text': 'Параметри мовлення виділеного тексту',
+    'Select spoken text before choosing its speech settings.': 'Виділіть текст для озвучування перед вибором параметрів мовлення.',
+    'This selected-text voice is unavailable. Choose an installed voice or reload local voices.': 'Голос виділеного тексту недоступний. Виберіть установлений голос або оновіть список локальних голосів.',
+    'This saved voice is unavailable. Reset its speech settings, then choose another installed voice.': 'Цей збережений голос недоступний. Скиньте його параметри мовлення, а потім виберіть інший установлений голос.',
+    'This voice does not support: {controls}. Reset speech settings or choose a supported voice.': 'Цей голос не підтримує: {controls}. Скиньте параметри мовлення або виберіть голос із потрібною підтримкою.',
+    'Speech rate': 'Швидкість мовлення',
+    'Speech pitch': 'Висота мовлення',
+    'Speech volume': 'Гучність мовлення',
+    'Speech rate from -10 to 10': 'Швидкість мовлення від -10 до 10',
+    'Speech pitch from -10 to 10': 'Висота мовлення від -10 до 10',
+    'Speech volume from 0 to 100 percent': 'Гучність мовлення від 0 до 100 відсотків',
+    'Voice: {voice}\nSelected text: {text}\n'
+    'These settings are sent to the voice during synthesis. '
+    'Zero rate and pitch, and 100 percent volume, keep its normal settings.':
+        'Голос: {voice}\nВиділений текст: {text}\n'
+        'Ці параметри передаються голосу під час синтезу. '
+        'Нульові швидкість і висота та гучність 100 відсотків зберігають звичайні параметри голосу.',
+    'Unavailable for this voice (disabled): {controls}.': 'Недоступні для цього голосу (вимкнені): {controls}.',
+    'Selected text and voice capabilities': 'Виділений текст і можливості голосу',
+    'Reset speech settings': 'Скинути параметри мовлення',
+    'Apply speech settings': 'Застосувати параметри мовлення',
+    'Enter speech volume from 0 to 100, using a decimal point.': 'Введіть гучність мовлення від 0 до 100, використовуючи десяткову крапку.',
+    'Selected-text speech settings applied. Save the project to retain them.': 'Параметри мовлення виділеного тексту застосовано. Збережіть проєкт, щоб зберегти їх.',
+    'Speech settings are unchanged. No voice assignment was added.': 'Параметри мовлення не змінилися. Окремий голос не призначено.',
+    'Rate {rate}; pitch {pitch}; volume {volume}%': 'Швидкість {rate}; висота {pitch}; гучність {volume}%',
     'Manage selected-text voices...': 'Керувати голосами виділеного тексту...',
     'Manage selected-text voices': 'Керування голосами виділеного тексту',
     'Select spoken text before choosing its voice.': 'Виділіть текст для озвучування перед вибором голосу.',

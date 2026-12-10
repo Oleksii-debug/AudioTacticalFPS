@@ -217,3 +217,49 @@ def test_long_mixed_clause_after_cap(tmp_path, monkeypatch, first_language, plac
     finally:
         session.close()
     assert all(len(value) <= 1200 for value in ranked)
+
+
+@pytest.mark.parametrize('first_language', ['en', 'uk'])
+@pytest.mark.parametrize('size', [1180, 2379])
+def test_mixed_clause_partially_visible_before_cap(tmp_path, monkeypatch, first_language, size):
+    # The next clause has fewer than 20 visible letters in the ordinary
+    # size-limited slice, but a bounded overlapping source window can
+    # independently classify both sides before any wrong-voice synthesis.
+    word = {'en': 'abcdefghij ', 'uk': 'абвгдеєжзи '}[first_language]
+    body = (word * (size // len(word) + 1))[:size - 1]
+    if body.endswith(' '):
+        body = body[:-1] + word[0]
+    first = body + ';'
+    next_language = 'uk' if first_language == 'en' else 'en'
+    second = {'en': 'Following English clause requires its own selected voice.',
+              'uk': 'Наступна українська частина потребує власного вибраного голосу.'}[next_language]
+    source = first + ' ' + second
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=None)
+
+    def rank(value):
+        ranked.append(value)
+        letters = [char for char in value if char.isalpha()]
+        cyrillic = sum('\u0400' <= char <= '\u04ff' for char in letters)
+        language = 'uk' if cyrillic > len(letters) / 2 else 'en'
+        return [(language, -80.), ('ru', -100.)]
+
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank)
+    previous = 0
+    try:
+        while (result := session.render_next()) is not None:
+            span = result.selection
+            expected = first_language if span.start < len(first) else next_language
+            assert result.language == expected
+            if span.start < len(first):
+                assert span.end <= len(first), 'Wrong-voice PCM crossed the explicit clause separator'
+            else:
+                assert span.start >= len(first) + 1
+            assert engine.calls[-1][0] == source[span.start:span.end]
+            assert engine.calls[-1][1]['language'] == expected
+            assert not source[previous:span.start].strip()
+            previous = span.end
+            session.release(completed=True)
+        assert session.cursor == len(source)
+    finally:
+        session.close()
+    assert all(len(value) <= 1200 for value in ranked)

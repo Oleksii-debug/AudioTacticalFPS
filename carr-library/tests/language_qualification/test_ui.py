@@ -325,3 +325,60 @@ def test_res15_late_inventory_cancellation(monkeypatch, stage):
         with pytest.raises(InterruptedError, match='cancelled'):
             collect_installed_voices(object(), cancelled=cancel.is_set)
     assert calls == (['voices'] if stage == 'voices' else ['voices', 'notices'])
+
+
+# Complete ordinary UI explanations, while imported proof bytes stay raw.
+def test_language_matrix_uk_explanations_do_not_leak_english_policy_copy():
+    controller = LanguageMatrixController()
+    tr = _matrix_translator('uk')
+    row, = controller.filter('Українська')
+    before = controller.matrix.to_dict()
+    text = controller.details(row, tr)
+    assert 'Доказів кваліфікації саме цієї мови ще не записано.' in text
+    assert 'Для явно заданої точної мовної прив’язки не надано підтвердженого локального голосу.' in text
+    assert 'No language-specific qualification evidence' not in text
+    assert 'No confirmed local voice was supplied' not in text
+    assert 'Ідентичність вибору: Мова' in text
+    # Cover each canonical note: their language/variety cautions are UI copy.
+    for selected in controller.filter():
+        translated = controller.details(selected, tr)
+        assert all(note not in translated for note in selected.language.identity_notes)
+        assert all(association.source_text in translated
+                   for association in selected.language.associations)
+    assert controller.matrix.to_dict() == before
+    assert controller.matrix.summary()['qualified_entries'] == 0
+
+
+@pytest.mark.parametrize('result,caption', [
+    ('passed', 'У звіті перевірку пройдено'),
+    ('failed', 'У звіті перевірку не пройдено'),
+])
+def test_language_matrix_uk_report_result_and_declaration_keep_raw_evidence(result, caption):
+    from carr_library.language_qualification import parse_run_evidence
+    controller = LanguageMatrixController()
+    row, = controller.filter('Англійська')
+    raw_detail = 'Synthetic untouched diagnostic {braces}: failed and passed.'
+    record = dict(language_id=row.language.id, capability='tts', locale='en-US', engine='Exact engine',
+                  runtime_identity='Pinned {runtime}', source_commit='a' * 40, proof_sha256='b' * 64,
+                  result=result, detail=raw_detail)
+    evidence = parse_run_evidence(dict(schema='carr.language-run-evidence/1',
+        catalog_sha256=controller.catalog.source.sha256, observations=[record]), controller.catalog)
+    controller.set_evidence(evidence)
+    row, = controller.filter(capability='tts', status='executed')
+    before = controller.matrix.to_dict()
+    uk = controller.details(row, _matrix_translator('uk'))
+    en = controller.details(row, _matrix_translator('en'))
+    assert f'en-US · Exact engine · {caption}. {raw_detail}' in uk
+    assert 'Для зазначеної перевірки та конфігурації доступні записи локального виконання.' in uk
+    assert 'Декларація: Немає підтвердженої локальної підтримки' in uk
+    assert 'Для явно заданої точної мовної прив’язки не надано підтвердженого локального голосу.' in uk
+    assert 'Національні варіанти вимови відокремлено' in uk
+    assert 'Ідентичність вибору: Мова з національними варіантами' in uk
+    assert 'Local execution records are available for the identified test and configuration.' in en
+    assert ('Reported pass' if result == 'passed' else 'Reported failure') in en
+    for value in (record['locale'], record['engine'], record['runtime_identity'],
+                  record['source_commit'], record['proof_sha256'], raw_detail):
+        assert value in uk and value in en
+    assert controller.evidence == evidence and controller.matrix.to_dict() == before
+    assert row.capability('tts').status == 'executed'
+    assert controller.matrix.summary()['qualified_entries'] == 0

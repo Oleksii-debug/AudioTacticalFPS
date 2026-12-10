@@ -1,0 +1,498 @@
+{
+  "schema": "resonance-res12-catalog-convergence/1",
+  "status": "DONE_SOURCE_RECONCILIATION",
+  "date_utc": "2026-12-04",
+  "base_commit": "58d43359316ffeaef3e0cd4aa35cfbae18a4e89a",
+  "donors": [
+    {
+      "pr": 2136,
+      "head": "e8352ccc370332d2e495bafe8f7424a7a209793f",
+      "state": "already merged; retain complete45 regression cases"
+    },
+    {
+      "pr": 2139,
+      "head": "1575b509f59e7168103bd0dfe3fb82b709c5d31e",
+      "state": "retain SaveAll, native, production publisher, identity/checkpoint validation; adapt uncertain outcome"
+    }
+  ],
+  "changes": [
+    "Retain original publication exception and last durable journal state when verification cannot finish.",
+    "Verify exact current journal identity, checkpoints, publication, active revision and index before recording complete/superseded.",
+    "Close streamed/PDF proof cursors and generators on all exits.",
+    "Retain all45 canonical donor cases; rename51 conflicting donor cases without losing injections.",
+    "Preserve original persistent COMMIT fault and all9 real process-death scenarios.",
+    "Preserve donor cross-draft SaveAll and real native edit probe unchanged."
+  ],
+  "verification": {
+    "runtime": "Linux CPython3.11.18 pytest9.0.2",
+    "selection": [
+      "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "tests/ingest/test_res12_catalog_commit_ack.py",
+      "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "tests/ingest/test_res10_checkpoint_canonical.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/storage/test_res12_outer_transaction_owners.py",
+      "tests/ui/test_res12_cross_draft_reentry.py",
+      "tests/ui/test_save_all.py",
+      "tests/ui/test_save_all_current_drafts.py",
+      "tests/ui/test_save_all_receipt_delivery.py",
+      "tests/ui/test_res12_dirty_predicate_boundary.py",
+      "tests/ui/test_res12_save_final_stop.py",
+      "tests/ui/test_res12_save_generation.py",
+      "tests/ui/test_res12_save_admission.py",
+      "tests/ui/test_res12_final_stop_dirty_recheck.py",
+      "tests/storage/test_res12_real_complete_graph.py",
+      "tests/storage/test_backup_unified_audio.py",
+      "tests/storage/test_transcription_backup.py",
+      "tests/storage/test_complete_pending_backup.py",
+      "tests/storage/test_backup_pending_integration.py",
+      "tests/storage/test_res12_pending_restore_route.py",
+      "tests/storage/test_res12_final_pending_recheck.py",
+      "tests/storage/test_res12_restore_final_stop.py",
+      "tests/audio/test_res12_restore_tree_integrity.py",
+      "tests/audio/test_res12_snapshot_restore_route.py"
+    ],
+    "command": [
+      "python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "3",
+      "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "tests/ingest/test_res12_catalog_commit_ack.py",
+      "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "tests/ingest/test_res10_checkpoint_canonical.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/storage/test_res12_outer_transaction_owners.py",
+      "tests/ui/test_res12_cross_draft_reentry.py",
+      "tests/ui/test_save_all.py",
+      "tests/ui/test_save_all_current_drafts.py",
+      "tests/ui/test_save_all_receipt_delivery.py",
+      "tests/ui/test_res12_dirty_predicate_boundary.py",
+      "tests/ui/test_res12_save_final_stop.py",
+      "tests/ui/test_res12_save_generation.py",
+      "tests/ui/test_res12_save_admission.py",
+      "tests/ui/test_res12_final_stop_dirty_recheck.py",
+      "tests/storage/test_res12_real_complete_graph.py",
+      "tests/storage/test_backup_unified_audio.py",
+      "tests/storage/test_transcription_backup.py",
+      "tests/storage/test_complete_pending_backup.py",
+      "tests/storage/test_backup_pending_integration.py",
+      "tests/storage/test_res12_pending_restore_route.py",
+      "tests/storage/test_res12_final_pending_recheck.py",
+      "tests/storage/test_res12_restore_final_stop.py",
+      "tests/audio/test_res12_restore_tree_integrity.py",
+      "tests/audio/test_res12_snapshot_restore_route.py"
+    ],
+    "passed": 785,
+    "failed": 0,
+    "skipped": 0,
+    "modules": 35,
+    "receipts": [
+      {
+        "path": "tests/ingest/test_res12_catalog_commit_receipt.py",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_catalog_publication_recovery.py",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_catalog_commit_ack.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_terminal_receipt.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_ingest_journal_owners.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_sqlite_commit_death.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_pipeline.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_streamed_ingest.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_publication_config_compatibility.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_large_source_profiles.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_revision_savepoint_owners.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_storage_transaction_owners.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "passed": 100,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ingest/test_res10_checkpoint_canonical.py",
+        "passed": 78,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_cross_draft_reentry.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_outer_transaction_owners.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_save_all.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_save_all_receipt_delivery.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_save_final_stop.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_save_all_current_drafts.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_final_stop_dirty_recheck.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_save_admission.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res12_save_generation.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_backup_unified_audio.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_complete_pending_backup.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_transcription_backup.py",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_pending_restore_route.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_final_pending_recheck.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_backup_pending_integration.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_restore_final_stop.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/audio/test_res12_snapshot_restore_route.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/audio/test_res12_restore_tree_integrity.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/storage/test_res12_real_complete_graph.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ]
+  },
+  "independent_review": {
+    "verdict": "ACCEPT_SCOPED_SOURCE",
+    "claims": [
+      "no false complete on unavailable proof",
+      "same primary exception",
+      "current journal and checkpoints revalidated",
+      "newer active revision retained",
+      "PDF late cancellation callback restored",
+      "SaveAll/native unchanged from exact1575"
+    ]
+  },
+  "historical_results": {
+    "original_4a_matrix": "12 FAIL /18 PASS; original30-case execution",
+    "intermediate_own_helper": "26 PASS /4 FAIL due retained cursor tracebacks; fixed explicitly",
+    "exact_2139_against_our42": "36 PASS /6 FAIL; closed catalog produced failed/cancelled, original error retained; no cursor lock reproduced on2139",
+    "combined_targeted": "140 PASS then39 PASS; included in final785, not additive"
+  },
+  "scope_limits": {
+    "windows_exact_candidate": "PENDING_REMOTE_QUALIFICATION",
+    "native_en_uk_exact_candidate": "PENDING_REMOTE_QUALIFICATION",
+    "application_build_install": "NOT_RUN_BY_THIS_SOURCE_GATE",
+    "nvda_speech": "NOT_RUN",
+    "physical_power_cut": "NOT_RUN",
+    "full_platform": "IN_PROGRESS"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/res12-recovery-source.yml",
+      "git_blob": "5019cb5a7f58f793c48fe2538577d94ff0d0996e",
+      "sha256": "53279daeb5587a32ff19b7e13d01b9ea8894111d7a73e51b7eb7416f0acb250f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "git_blob": "6e992082cef10fb2f37c0388169645c3d07d59ad",
+      "sha256": "9541e9df65eea21de26dc564e0a11aa6563141862a4c0cabeb0cc7776802f593"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "git_blob": "30a728bc60cc883c8db532a68ebc2af4eefbd4d9",
+      "sha256": "d3071d5f069dfd39faf1b2549adcbc415993ca7ecf1f3a491bda51e90fd7e824"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "git_blob": "2d8d29de20e91f2464788efd215600f7f1bc60d2",
+      "sha256": "859e463d1bd4d047429730cb2580305f10d509b068e1e15fc03047c6952e13bf"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "git_blob": "8c60716028efd60b3decba333a9f4a9817635785",
+      "sha256": "1522eeb9901f701062ec8ba3e74a29a9fd6ce42d471fc0834a2fe283913e7703"
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "git_blob": "a37342bd84273e2a1657bb91aaeda015547cc985",
+      "sha256": "d3113beecdde11bf425025f6183b7213ad42ec9262955be80dc23148a46a49f2"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_cross_draft_reentry.py",
+      "git_blob": "bcee38d5e972fb3b02918fcdf73aebf90b8d5aa7",
+      "sha256": "7733094acda844b93017f71aff584d88e4a2c9be5534cf9095216c1f168ea23f"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_commit_receipt.py",
+      "git_blob": "4e4d4de2ed7e6c30ff9fbee4ca148bb3d09cfdca",
+      "sha256": "954543bede9beecfa5901f38c379dd929c1a8031318e30a4c21fa6b173831d8c"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+      "git_blob": "63519fce07754319fde5be62dfb6301893caba16",
+      "sha256": "61dbe672ef3cfd73c722896e69182cde84c7c0bd9f8485b78d7be2cd88419047"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_commit_ack.py",
+      "git_blob": "f29e4db56b6a94edd9383bfcd1956e3918a300e1",
+      "sha256": "ba21a1010dc8ff7bc5aa190d13e45f9a7b1da78f2addddfe23021f129e47c0ba"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "git_blob": "aab5fbcbb9f59d0c9e229140ed33a713b47db512",
+      "sha256": "27fa3ff5cad77997a7c88290dfdd70a1826835b215e47eb7b95b4bcd1f5ade3d"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_sqlite_commit_death.py",
+      "git_blob": "df58998c23ebd3d03bcc89dd3d9a7f68a6757d4a",
+      "sha256": "92320835824f0f71d928d823ef1eb8aa1f03f10de2e862b3b21b24ac08cc43d0"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "required-suites.log",
+      "sha256": "4f6f82ff47877b128211f90b272b8144b457cd388a64ae16b06e98c75d326862",
+      "bytes": 172346
+    },
+    {
+      "file": "original-baseline.log",
+      "sha256": "56e1fcdcd8235a341cfece1a7451ab9a55470ebefe3c942f32c0e4708de332e5",
+      "bytes": 5724
+    },
+    {
+      "file": "original-baseline.xml",
+      "sha256": "91af401adc468c99834212b82685ca0126bd359a23de07eabd867a997d843fbc",
+      "bytes": 9520
+    },
+    {
+      "file": "intermediate-cursor-failure.log",
+      "sha256": "6e32a47767bd02fc620e9b92ec5b6f3b43be553ef1f7a80eda4fc560dc692e5b",
+      "bytes": 3808
+    },
+    {
+      "file": "donor-2139-independent.log",
+      "sha256": "f995280a8973ac19302b85de4069bdc97d289b610779933235cddc2e42a254a4",
+      "bytes": 3085
+    },
+    {
+      "file": "donor-2139-independent.xml",
+      "sha256": "0c28d73f805b6cd5b9d56bbbb8904f3e30cd5ea0d98c4afcd19d012d0d01bdd6",
+      "bytes": 9399
+    },
+    {
+      "file": "combined-targeted.log",
+      "sha256": "39fb3df19368115ad052763601a93ba2cf52896494c5a564edc558c4e360803c",
+      "bytes": 181
+    },
+    {
+      "file": "combined-targeted.xml",
+      "sha256": "09136fade4553a2aaa174a25260395f99e0a6021bcf0be8fe4c0e362075cfdf6",
+      "bytes": 22946
+    },
+    {
+      "file": "combined-boundaries.log",
+      "sha256": "baedd1d9d28f774b57a13a6c7836355bdc87c5f9d25ee2e89b5e1aa9a3fac62b",
+      "bytes": 99
+    },
+    {
+      "file": "combined-boundaries.xml",
+      "sha256": "c0950598342e226e0b8b109749ddb5d4ede879a4a1f4474c6fb81f31b63481d8",
+      "bytes": 7071
+    }
+  ]
+}

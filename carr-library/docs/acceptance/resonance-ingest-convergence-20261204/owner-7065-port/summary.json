@@ -1,0 +1,76 @@
+{
+  "base": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+  "donor": "f9acc81114c0b83fc007a6401d1ca2fa3184dcd8",
+  "pre_sha256": {
+    "carr-library/src/carr_library/application.py": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7",
+    "carr-library/src/carr_library/ingest/pipeline.py": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "0cc7c91a2bf47a98833f731437ec3b589d1ed4ac40d0144848b9c31ef1125360",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "192d6f034895d47d5d6864970103a947d3508e0bda59b7377a21b5896d114714",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": null,
+    "carr-library/src/carr_library/storage/revisions.py": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452",
+    "carr-library/src/carr_library/audio/jobs.py": "8c2f4a8b9a3130224674c6a8235f53765c2eba75f4599c2050ce3810727da39d"
+  },
+  "post_sha256": {
+    "carr-library/src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+    "carr-library/src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": "a355eaab8fd08f63aa3560c2522196b51965b296751f47b892c1dc40b7b5f56c",
+    "carr-library/src/carr_library/storage/revisions.py": "48f16ab2ee8b4adee3053f3dbed8c9e1ea38d5acec6efa09f2e74548907fa497",
+    "carr-library/src/carr_library/audio/jobs.py": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c"
+  },
+  "storage_adoption": [
+    "Storage.transaction",
+    "Storage.stage_revision"
+  ],
+  "other_storage_methods_unchanged": true,
+  "schema_files_unchanged": true,
+  "qualification": "PASS_52_SOURCE_ONLY",
+  "closure_dependency": "Exact f9 _close_stage_resource optional close_errors contract only; other audio code unchanged",
+  "first_probe": {
+    "passed": 12,
+    "failed": 40,
+    "reason": "Owner helper rejected close_errors keyword",
+    "status": "FAIL_PRESERVED"
+  },
+  "cases": 52,
+  "failed": 0,
+  "skipped": 0,
+  "source_files_unchanged_during_targeted_validation": true,
+  "owner_followup_suites": "NOT_ACCEPTED: ENOSPC copying optional test; runner exit120 before a valid qualification receipt",
+  "installed_qualification": "NOT_RUN",
+  "native_build": "NOT_RUN",
+  "primary_log": {
+    "file": "strict-52.log",
+    "sha256": "7f53375a056085d8d2ec502c342e1f54e8290029c7083b4a2d980d5981fb5c02"
+  },
+  "production_patch": {
+    "file": "owner-source.patch",
+    "sha256": "f5309c152a82a0da719a525fa7579d0d7f20957302f3142b4ea77fd2023d072b"
+  },
+  "test_patch": {
+    "file": "owner-test.patch",
+    "sha256": "07a97bcfca458d512ac0d362668984b3e1a76571645c1eb92a3f08ca346212d9"
+  },
+  "pre_git_blobs": {
+    "carr-library/src/carr_library/application.py": "7f601b8114b187ed6efba7822c2a66eeae627070",
+    "carr-library/src/carr_library/ingest/pipeline.py": "95e4eec9b7ec68bc4651d5901091af99a2531b2d",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "07d1083c3399c4eaa0288e2f09e00985595e8ea7",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "fc2c284bde5855b164aa0df2596a2c2f140a84f4",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": null,
+    "carr-library/src/carr_library/storage/revisions.py": "b11d33d2da0aecad41db80652624561836a65162",
+    "carr-library/src/carr_library/audio/jobs.py": "d542630569f30541e30fa628e3f3435fb19f746f"
+  },
+  "post_git_blobs": {
+    "carr-library/src/carr_library/application.py": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+    "carr-library/src/carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "53fc899c9d8782b12f061ed867f31aea369ba1cc",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": "f01ef91152475fb552d546ef8a428186a3bc096f",
+    "carr-library/src/carr_library/storage/revisions.py": "9823b1f6c3934dc8da08d392281d525c7eee194c",
+    "carr-library/src/carr_library/audio/jobs.py": "6b89124903b4faa326fe66470243efdd3a9172d7"
+  },
+  "repository_source_python_paths_before": 476,
+  "repository_source_python_paths_after": 477,
+  "installed_inventory_note": "Existing owner claim is474 installed runtime files. This port adds exactly one application Python file; include and hash it in the rebuilt wheel. The precise installed count must be regenerated from that wheel; raw repository paths (476->477) are not the installed inventory."
+}

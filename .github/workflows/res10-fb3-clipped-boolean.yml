@@ -1,0 +1,76 @@
+name: RES-10 FictionBook incomplete-section admission
+
+on:
+  push:
+    branches: ['res10/fb3-clipped-boolean-20261210']
+    paths:
+      - 'carr-library/src/carr_library/extract/document_formats_xml.py'
+      - 'carr-library/tests/extract/test_document_formats_xml.py'
+      - '.github/workflows/res10-fb3-clipped-boolean.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res10-fb3-clipped-boolean-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    if: github.run_attempt == 1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            carr-library/src
+            carr-library/tests/extract
+            carr-library/scripts
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare only the pinned source-test dependencies
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir fb3-boolean-results
+          git rev-parse HEAD > fb3-boolean-results/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > fb3-boolean-results/source-tree.txt
+          python -B -m pip install 'pytest==9.0.2' 'defusedxml==0.7.1' 'openpyxl==3.1.5'
+          python -B -m pip check
+          python -B -m pip list --format=json > fb3-boolean-results/dependencies.json
+      - name: Require the complete original XML-format module and added regressions
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/extract/test_document_formats_xml.py 2>&1 | tee fb3-boolean-results/source-tests.txt
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-fb3-boolean-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/fb3-boolean-results/
+          if-no-files-found: error
+          retention-days: 14

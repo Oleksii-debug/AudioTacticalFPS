@@ -115,17 +115,38 @@ def seal_referenced_span(workspace, primary, references, load_page, attest_metad
     return payload, digest(payload)
 
 
+def _restore_snapshot(workspace, payload, checksum, load_page, attest_metadata, attest_reference):
+    anchors, references = decode_evidence_snapshot(payload, checksum)
+    if references:
+        context = _verify_referenced(workspace, anchors, references, load_page,
+                                     attest_metadata, attest_reference)
+    else:
+        context = _verify(workspace, anchors, load_page, attest_metadata)
+    return context, references
+
+
 def restore_span(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):
     """Return verified Context; no active-revision fallback or joined quote.
 
     Caller must independently authorize topic and record membership and supply
     historical readers within one consistent read transaction.
     """
-    anchors, references = decode_evidence_snapshot(payload, checksum)
-    if references:
-        return _verify_referenced(workspace, anchors, references, load_page,
-                                  attest_metadata, attest_reference)
-    return _verify(workspace, anchors, load_page, attest_metadata)
+    context, _ = _restore_snapshot(workspace, payload, checksum, load_page,
+                                   attest_metadata, attest_reference)
+    return context
+
+
+def restore_evidence_snapshot(workspace, payload, checksum, load_page, attest_metadata,
+                              *, attest_reference=None):
+    """Return verified primary anchors and separate authenticated references.
+
+    Each reference retains its own original topic, evidence, checksum and span.
+    Every source and membership is verified before either part is returned.
+    Legacy bytes remain unchanged and have no independent references.
+    """
+    context, references = _restore_snapshot(workspace, payload, checksum, load_page,
+                                            attest_metadata, attest_reference)
+    return tuple(page.anchor for page in context.pages), references
 
 
 def restore_anchors(workspace, payload, checksum, load_page, attest_metadata, *, attest_reference=None):

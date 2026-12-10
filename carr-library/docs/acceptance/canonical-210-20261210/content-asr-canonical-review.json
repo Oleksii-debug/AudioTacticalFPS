@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-canonical-carry-review/1",
+  "reviewed_utc": "2026-12-10T08:20:26Z",
+  "status": "PASS_SOURCE_COMPATIBILITY",
+  "path": "carr-library/src/carr_library/transcription_service.py",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "0a27535ed3462455407383178e911982316f3bf9"
+  },
+  "blobs": {
+    "base": "3660bf75ac484301672fc6ec3a76250a3b981750",
+    "canonical": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+    "receiver": "d99c6f3a88e644e1a404fe83115b931aa1741e4b"
+  },
+  "checks": [
+    {
+      "id": "base_exact_git_blob",
+      "status": "PASS",
+      "reason": "Raw UTF-8 bytes reproduce the exact Git blob identity."
+    },
+    {
+      "id": "canonical_exact_git_blob",
+      "status": "PASS",
+      "reason": "Raw UTF-8 bytes reproduce the exact Git blob identity."
+    },
+    {
+      "id": "receiver_exact_git_blob",
+      "status": "PASS",
+      "reason": "Raw UTF-8 bytes reproduce the exact Git blob identity."
+    },
+    {
+      "id": "receiver_local_exact",
+      "status": "PASS",
+      "reason": "Frozen 0a275 local source matches the receiver blob byte for byte."
+    },
+    {
+      "id": "_observed_progress_canonical_ast_preserved",
+      "status": "PASS",
+      "reason": "Canonical implementation is AST-identical in the receiver; typed monotonic progress and metadata-only definition integrity respectively are preserved."
+    },
+    {
+      "id": "definition_canonical_ast_preserved",
+      "status": "PASS",
+      "reason": "Canonical implementation is AST-identical in the receiver; typed monotonic progress and metadata-only definition integrity respectively are preserved."
+    },
+    {
+      "id": "admission_cancellation_preserved",
+      "status": "PASS",
+      "reason": "Definition reading, request construction, and broker reservation still honor the admission cancellation predicate; receiver additionally publishes controls_ready after stale control cleanup."
+    },
+    {
+      "id": "preparation_cancellation_publication_preserved",
+      "status": "PASS",
+      "reason": "Canonical bounded enumeration, definition validation, final publication cancellation, and RenderCancelled conversion survive extraction into the receiver _prepare path. Receiver also caps atomic definition JSON and supports retained-source/media preparation without weakening the canonical checks."
+    },
+    {
+      "id": "windows_long_cwd_preserved",
+      "status": "PASS",
+      "reason": "Canonical UTF-16 MAX_PATH working-directory fallback is preserved; absolute --job-dir remains unchanged. This source review is not Windows runtime evidence."
+    },
+    {
+      "id": "observed_progress_call_preserved",
+      "status": "PASS",
+      "reason": "Current supervisor uses the exact canonical progress projection and treats observer exceptions as observational; only the final receipt grants completion."
+    }
+  ],
+  "reason": "All substantive base dace07 to canonical c03 changes in this overlapping file remain in exact frozen 0a275. The receiver adds generation-bound saved-result routes, retained-input preparation and controls-ready coordination; none removes the reviewed canonical changes. Full method equality is claimed only where explicitly tested.",
+  "scope": "Read-only exact three-way source review; no product mutation, no new model execution, no quality or whole-plan acceptance."
+}

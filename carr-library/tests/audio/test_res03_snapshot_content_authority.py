@@ -197,6 +197,69 @@ def test_final_content_read_stops_after_one_chunk(tmp_path, monkeypatch, kind, q
     assert payload.read_bytes() == data
 
 
+@pytest.mark.parametrize('kind', ['input', 'output'])
+@pytest.mark.parametrize('failure', ['thermal-limit', 'stale-telemetry'])
+def test_final_content_read_keeps_thermal_stop_without_observer(tmp_path, monkeypatch, kind, failure):
+    """Real broker/file reads with synthetic telemetry; no physical GPU claim."""
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest
+    from carr_library.operations import thermal
+
+    policy = thermal.ThermalPolicy('GPU-01234567-89ab-cdef-0123-456789abcdef', 78)
+    monkeypatch.setattr(thermal, 'read_nvidia_temperature', lambda _: 50)
+    # Keep this deterministic observation from being overwritten by a new
+    # healthy synthetic sample; the monitor's real close still joins its thread.
+    monkeypatch.setattr(thermal, '_POLL_SECONDS', 999)
+    broker = ResourceBroker(tmp_path / 'broker', limits=ResourceLimits(thermal=policy))
+    folder = tmp_path / ('assets' if kind == 'input' else 'stage')
+    folder.mkdir()
+    payload = folder / 'source.wav'
+    data = b'a' * (2 * 1024 * 1024 + 17)
+    payload.write_bytes(data)
+    observed, requests, observers_at_read = [], [], []
+
+    def observer():
+        observed.append(True)
+        return False
+
+    with broker.reserve(ResourceRequest(), operation_id='final-content-thermal', cancelled=observer) as lease:
+        pure = production._lease_content_query(lease, lambda: False)
+        assert pure() is False
+        if kind == 'input':
+            check = production._verify_render_assets(tmp_path,
+                {payload.name: hashlib.sha256(data).hexdigest()},
+                {payload.name: jobs.file_identity(jobs.regular_file(payload))},
+                cancelled=lease.cancelled, content_cancelled=pure)
+        else:
+            _, snapshots = production._collect_output_records(folder, cancelled=lambda: False)
+            check = lambda: production._verify_output_snapshots(snapshots,
+                cancelled=lease.cancelled, content_cancelled=pure)
+        original = production._sha256_stream
+
+        def stop_after_read(stream, size, **kwargs):
+            class Reader:
+                def read(self, count):
+                    requests.append(count)
+                    observers_at_read.append(len(observed))
+                    value = stream.read(count)
+                    if failure == 'thermal-limit':
+                        lease._thermal_monitor._latch('Synthetic selected GPU thermal limit reached.')
+                    else:
+                        lease._thermal_monitor._sampled = (
+                            production.time.monotonic() - thermal._MAX_AGE_SECONDS - 1)
+                    return value
+            return original(Reader(), size, **kwargs)
+
+        monkeypatch.setattr(production, '_sha256_stream', stop_after_read)
+        with pytest.raises(RenderCancelled):
+            check()
+        assert requests == [1024 * 1024]
+        assert len(observed) == observers_at_read[-1], 'A callback ran inside the final content fence'
+        assert pure() is True
+        assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+    assert payload.read_bytes() == data
+
+
 @pytest.mark.parametrize('state', ['live', 'released', 'foreign-pid', 'latched-stop', 'expired', 'pure-stop', 'no-deadline'])
 def test_pure_lease_query_preserves_existing_stop_states(monkeypatch, state):
     now = 106.0
@@ -204,6 +267,7 @@ def test_pure_lease_query_preserves_existing_stop_states(monkeypatch, state):
     lease = ResourceLease.__new__(ResourceLease)
     lease._released, lease._pid, lease._stopped = False, os.getpid(), False
     lease._timeout, lease._started = 10.0, 100.0
+    lease._thermal_monitor = None
     if state == 'released':
         lease._released = True
     elif state == 'foreign-pid':

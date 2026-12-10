@@ -1,0 +1,14 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input[take] ____
+tests/audio/test_res04_dshow_inventory_authority.py:139: in test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input
+    assert '-thread_queue_size' not in before
+E   AssertionError: assert '-thread_queue_size' not in [None, '-hide_banner', '-loglevel', 'error', '-n', '-nostats', ...]
+__ test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input[monitor] ___
+tests/audio/test_res04_dshow_inventory_authority.py:139: in test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input
+    assert '-thread_queue_size' not in before
+E   AssertionError: assert '-thread_queue_size' not in [None, '-hide_banner', '-loglevel', 'error', '-n', '-nostats', ...]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res04_dshow_inventory_authority.py::test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input[take]
+FAILED tests/audio/test_res04_dshow_inventory_authority.py::test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input[monitor]
+2 failed, 31 deselected in 0.17s

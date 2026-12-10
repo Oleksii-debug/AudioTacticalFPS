@@ -4,6 +4,7 @@ Preparing a job retains owned inputs and freezes its settings. Running it is a
 separate action. A completed status is never accepted without the service's
 byte-bound receipt validation; no engine or private model ships in this module.
 """
+from copy import deepcopy
 from pathlib import Path
 import threading
 
@@ -75,6 +76,10 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    # The media dialog shares this session. Its per-item deadline is a
+    # TimeoutError (an OSError subclass), not a failure to access the file.
+    if isinstance(error, TimeoutError) and error.args == ('The media item exceeded its selected time allowance.',):
+        return t('The media item exceeded its selected time allowance.')
     if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
         return t('The reviewed transcription changed. Verify the current outputs first.')
     if isinstance(error, ValueError) and str(error) == 'Choose a verified text output of at most 8 MiB for the reading editor.':
@@ -877,57 +882,54 @@ class TranscriptionDialog:
             opened, kind='subtitles')
 
     def export(self, event=None):
-        if self.session.busy or self.current_job is None or self.summary is None:
+        session, service, frame, window = self.session, self.service, self.frame, self.dialog
+        if (session.busy or not session.current() or session.close_requested
+                or getattr(frame, 'working', False) or self.current_job is None or self.summary is None
+                or getattr(self, '_export_request', None) is not None):
             return
         from ..audio.paths import filename_component
         from ..transcription_exports import FORMATS, PublishedExportError, export_results
         from .research_actions import NativeDialogs
 
-        identity = self.current_job
-        completion_sha = self.summary['completion_sha256']
-        available = {row['format'] for row in self.summary['outputs']}
+        identity, root, generation = self.current_job, self.root, session.generation
+        summary_object, summary = self.summary, deepcopy(self.summary)
+        completion_sha = summary['completion_sha256']
+        available = {row['format'] for row in summary['outputs']}
         formats = tuple(name for name in FORMATS if name in available)
         if not formats:
             return
-        wx = self.wx
-        chooser = wx.MultiChoiceDialog(self.dialog, self._t('Select the verified formats to copy'),
-            self._t('Export verified transcription'), choices=[name.upper() for name in formats])
-        try:
-            chooser.SetSelections(tuple(range(len(formats))))
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            chosen = tuple(formats[index] for index in chooser.GetSelections())
-        finally:
-            chooser.Destroy()
-        if not chosen:
-            self.report(self._t('Select at least one verified format to export.'))
-            return
-        folder = wx.DirDialog(self.dialog, self._t('Choose the parent folder for the transcription export'),
-            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
-        try:
-            if folder.ShowModal() != wx.ID_OK:
-                return
-            parent = Path(folder.GetPath())
-        finally:
-            folder.Destroy()
-        name = NativeDialogs().text(self.dialog, self._t('Export verified transcription'),
-            self._t('Name of the new export folder'), value='transcription-' + identity[:12])
-        if name is None:
-            return
-        try:
-            filename_component(name)
-        except ValueError as exc:
-            self.report(_error_text(exc, self._t))
-            return
+        request = self._export_request = object()
+        stop = session.cancel
+        # A new explicit export may follow an earlier completed Stop request.
+        stop.clear()
+
+        def reviewed_current():
+            # This guard is also used by the worker: it reads no native controls.
+            return (self.session is session and self.service is service and self.frame is frame
+                    and self.dialog is window and self.root == root and session.cancel is stop
+                    and session.current() and not session.close_requested
+                    and self.current_job == identity and self.summary is summary_object
+                    and self.summary == summary)
+
+        def modal_current():
+            return (getattr(self, '_export_request', None) is request and reviewed_current()
+                    and session.generation == generation and not session.busy
+                    and not getattr(frame, 'working', False) and not stop.is_set())
+
+        def worker_current():
+            return reviewed_current() and session.generation == generation + 1
 
         def copy_outputs():
             try:
-                return export_results(self.service, identity, parent / name, formats=chosen,
-                                      expected_completion_sha256=completion_sha, cancelled=self.session.stopped)
+                return export_results(service, identity, parent / name, formats=chosen,
+                    expected_completion_sha256=completion_sha,
+                    cancelled=lambda: session.stopped() or not worker_current())
             except PublishedExportError as exc:
                 return {'path': str(exc.destination), 'directory_sync_pending': True}
 
         def published(result):
+            if not worker_current():
+                return
             if result.get('directory_sync_pending'):
                 self.report(self._t('Export moved to {path}. Directory synchronization could not be confirmed. '
                                     'Keep this folder for verification.', path=result['path']))
@@ -935,7 +937,57 @@ class TranscriptionDialog:
             message = self._t('Exported {files} verified files to {path}.', files=result['files'], path=result['path'])
             self.report(' '.join(filter(None, (message, result.get('cleanup_warning')))))
 
-        self.session.submit(self._t('Exporting verified transcription outputs'), copy_outputs, published, kind='export')
+        try:
+            wx = self.wx
+            chooser = wx.MultiChoiceDialog(window, self._t('Select the verified formats to copy'),
+                self._t('Export verified transcription'), choices=[name.upper() for name in formats])
+            try:
+                if not modal_current():
+                    return
+                chooser.SetSelections(tuple(range(len(formats))))
+                if not modal_current():
+                    return
+                accepted = chooser.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                chosen = tuple(formats[index] for index in chooser.GetSelections())
+                if not modal_current():
+                    return
+            finally:
+                chooser.Destroy()
+            if not modal_current():
+                return
+            if not chosen:
+                self.report(self._t('Select at least one verified format to export.'))
+                return
+            folder = wx.DirDialog(window, self._t('Choose the parent folder for the transcription export'),
+                style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+            try:
+                if not modal_current():
+                    return
+                accepted = folder.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                parent = Path(folder.GetPath())
+                if not modal_current():
+                    return
+            finally:
+                folder.Destroy()
+            if not modal_current():
+                return
+            name = NativeDialogs().text(window, self._t('Export verified transcription'),
+                self._t('Name of the new export folder'), value='transcription-' + identity[:12])
+            if not modal_current() or name is None:
+                return
+            filename_component(name)
+            session.submit(self._t('Exporting verified transcription outputs'), copy_outputs, published,
+                           kind='export', still_current=worker_current)
+        except Exception as exc:
+            if modal_current():
+                self.report(_error_text(exc, self._t))
+        finally:
+            if getattr(self, '_export_request', None) is request:
+                self._export_request = None
 
     def _selected_text_for_comparison(self):
         index = self.outputs.GetSelection()

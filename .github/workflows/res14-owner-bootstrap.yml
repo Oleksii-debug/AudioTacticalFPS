@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
+      - resonance/res14-owner-local-current-8780-20261210-final
       - res14/helper-unicode-20261209-a617
+      - resonance/finish-477ea96-20261210
+      - resonance/owner-core-recovery-88047-20261210
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
   workflow_dispatch:
     inputs:
@@ -74,6 +77,7 @@ jobs:
           selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
                       'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/packaging/test_owner_sparse_source.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
@@ -81,7 +85,9 @@ jobs:
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
-                      'scripts/ci_check.py']
+                      'scripts/ci_check.py', 'scripts/windows_installed_desktop_smoke.py',
+                      'scripts/windows_automatic_ocr_smoke.py',
+                      'tests/packaging/test_owner_semantic_qualification.py']
           files = {}
           for name in selected:
               raw = (root / name).read_bytes()
@@ -95,7 +101,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
@@ -236,6 +242,7 @@ jobs:
           selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
                       'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/packaging/test_owner_sparse_source.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
@@ -243,7 +250,9 @@ jobs:
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
-                      'scripts/ci_check.py']
+                      'scripts/ci_check.py', 'scripts/windows_installed_desktop_smoke.py',
+                      'scripts/windows_automatic_ocr_smoke.py',
+                      'tests/packaging/test_owner_semantic_qualification.py']
           files = {}
           for name in selected:
               raw = (root / name).read_bytes()
@@ -257,7 +266,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
@@ -822,6 +831,50 @@ jobs:
             bootstrap-results/bootstrap-qualification.json
           if-no-files-found: error
           retention-days: 30
+      - name: Retain the named sealed-setup failure logs
+        if: failure()
+        run: |
+          $code = @'
+          import hashlib, json, os, pathlib, runpy
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          output = pathlib.Path(os.environ['RUNNER_TEMP']) / 'Resonance Owner Application Ω'
+          evidence = root / 'bootstrap-results'
+          evidence.mkdir(exist_ok=True)
+          helper_path = root / 'bootstrap-source/carr-library/packaging/setup_owner.py'
+          allowed = (
+              ('.setup/helper-venv.log', 'owner-helper-venv.txt'),
+              ('.setup/helper-pip.log', 'owner-helper-pip.txt'),
+              ('local-install-receipt.json', 'owner-local-install-receipt.txt'),
+          )
+          limit = 1024 * 1024
+          records = []
+          helper = runpy.run_path(str(helper_path)) if helper_path.is_file() else None
+          for relative, destination in allowed:
+              record = dict(source=relative, destination=destination, limit_bytes=limit)
+              try:
+                  if helper is None:
+                      raise FileNotFoundError('The selected bootstrap source is unavailable.')
+                  raw = helper['_read'](output / relative, limit)
+                  with (evidence / destination).open('xb') as stream:
+                      if stream.write(raw) != len(raw):
+                          raise OSError('Incomplete diagnostic copy.')
+                      stream.flush()
+                      os.fsync(stream.fileno())
+                  record.update(status='COPIED', bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              except FileNotFoundError:
+                  record.update(status='NOT_PRESENT')
+              except Exception as error:
+                  record.update(status='REFUSED', error_type=type(error).__name__, error=str(error)[:1000])
+              records.append(record)
+          report = dict(schema=1, scope='failure diagnostics only; original job outcome retained',
+                        source_commit=os.environ['GITHUB_SHA'], maximum_files=len(allowed),
+                        maximum_total_bytes=len(allowed) * limit, files=records)
+          with (evidence / 'owner-setup-failure-logs.json').open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, ensure_ascii=True, indent=2)
+              stream.write('\n')
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain bounded textual diagnostics separately
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

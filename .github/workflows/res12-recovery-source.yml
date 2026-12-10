@@ -31,8 +31,9 @@ on:
 permissions:
   contents: read
 
+# PR2227 keeps its active proof and one pending run; other groups are unchanged.
 concurrency:
-  group: res12-recovery-source-${{ github.event.pull_request.head.sha || github.sha }}
+  group: res12-recovery-source-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event.pull_request.head.sha || github.sha) }}
   cancel-in-progress: false
 
 jobs:
@@ -124,6 +125,10 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/ingest/test_res12_catalog_commit_receipt.py \
+            tests/ingest/test_res12_post_commit_validation.py \
+            tests/ingest/test_res12_retained_verifier_readers.py \
+            tests/ingest/test_res12_retained_publisher_readers.py \
+            tests/ingest/test_res12_catalog_commit.py \
             tests/ingest/test_res12_catalog_commit_ack.py \
             tests/ingest/test_res12_catalog_publication_recovery.py \
             tests/ingest/test_res12_catalog_publisher_receipt.py \
@@ -179,9 +184,21 @@ jobs:
             tests/storage/test_res12_pending_restore_route.py \
             tests/storage/test_res12_final_pending_recheck.py \
             tests/storage/test_res12_restore_final_stop.py \
+            tests/storage/test_res12_combined_final_settlement.py \
+            tests/storage/test_res12_pending_digest_settlement.py \
+            tests/storage/test_res12_library_digest_settlement.py \
+            tests/storage/test_res12_pending_final_native_stamps.py \
+            tests/storage/test_res12_library_final_native_stamps.py \
+            tests/audio/test_res12_cache_native_stamps.py \
+            tests/audio/test_res12_cache_final_digest.py::test_colliding_stamp_cache_never_returns_changed_hit \
+            tests/audio/test_res12_cache_final_digest.py::test_colliding_stamp_unchanged_hit_still_reuses_cache \
             tests/audio/test_res12_restore_tree_integrity.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python scripts/ci_check.py tests/audio/test_res12_cache_final_digest.py::test_windows_lease_blocks_writes_and_releases_after_hit \
+              2>&1 | tee res12-source-results/cache-native-lease.txt
+          fi
       - name: Native Windows Save All, Ctrl+S and safe closing in English and Ukrainian
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         timeout-minutes: 6

@@ -1,0 +1,61 @@
+{
+  "status": "APPROVED_TEST_FIXTURE_ONLY",
+  "reviewer": "finish_media_research",
+  "application_commit_remains": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+  "fixture": {
+    "path": "carr-library/tests/ui/test_studio_generation_language.py",
+    "replacement_file": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/test-fixes/carr-library/tests/ui/test_studio_generation_language.py",
+    "sha256": "dedceb90b6025aff66294c2a259d8aa1058143608f34af51a810e9d37cffc860",
+    "blob_sha1": "3c2f6fe00f5aa837dded5d1f0016013adae48c0c"
+  },
+  "change": "Import the production ResourceLimits and replace only the obsolete string sentinel broker.limits with ResourceLimits().",
+  "assertion_review": {
+    "test_functions_ast_unchanged": 8,
+    "assertions_ast_unchanged": 41,
+    "exact_two_change_patch_verified": true
+  },
+  "typed_contract": {
+    "model": "carr_library.operations.models.ResourceLimits",
+    "export": "Public carr_library.operations export resolves to that model.",
+    "properties": "Frozen validated dataclass; production_seconds is a bounded integer from 0 through 86400. Zero is the ordinary saved-policy default, meaning no optional whole-attempt time cap.",
+    "defaults": {
+      "cpu_slots": "max(1, min(4, (os.cpu_count() or 2) - 1))",
+      "memory_bytes": 4294967296,
+      "disk_bytes": 17179869184,
+      "min_free_disk_bytes": 268435456,
+      "gpu_devices": [],
+      "max_leases": 64,
+      "thermal": null,
+      "production_seconds": 0
+    },
+    "policy_preservation": "Only the controlled localization fixture changes. Existing production code still reads broker.limits.production_seconds, passes typed limits into generation_request, rechecks cancellation and reserves the resource lease. No product fallback, persisted-policy override, deadline removal, assertion deletion or stale-policy bypass is introduced."
+  },
+  "identical_preexisting_sources": {
+    "carr-library/tests/ui/test_studio_generation_language.py": {
+      "59d92dd721e6c7c7152bad87e57087c3a350e45f": "c0473b9695634ed6ab0d0e783760a3cf1548758f",
+      "7e91ebe044d8d2e517700e56a521181e749d6195": "c0473b9695634ed6ab0d0e783760a3cf1548758f",
+      "4cdafe53399e729d97bdea0b997cd19ea09ff6e2": "c0473b9695634ed6ab0d0e783760a3cf1548758f"
+    },
+    "carr-library/src/carr_library/ui/audio_generation.py": {
+      "59d92dd721e6c7c7152bad87e57087c3a350e45f": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+      "7e91ebe044d8d2e517700e56a521181e749d6195": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+      "4cdafe53399e729d97bdea0b997cd19ea09ff6e2": "89ac6ba751e76911bd67cd90642ba7c19efe7037"
+    },
+    "carr-library/src/carr_library/operations/models.py": {
+      "59d92dd721e6c7c7152bad87e57087c3a350e45f": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "7e91ebe044d8d2e517700e56a521181e749d6195": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "4cdafe53399e729d97bdea0b997cd19ea09ff6e2": "3eeab3f50f1b3cbdec4459f0295aee36de505807"
+    }
+  },
+  "peer_test_receipt": {
+    "path": "/workspace/scratch/6f8cfb1a8034/recovery-studio-language-fixture-tests.xml",
+    "sha256": "7e3aa42ba463a456d766930fe0fcbe165a97a7ebb67b6defc93af1d0d79cc1ee",
+    "tests": 42,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 0.372
+  },
+  "tests_rerun_by_this_reviewer": false,
+  "scope": "Independent source/AST/typed-contract review of one test fixture; no new native or model qualification."
+}

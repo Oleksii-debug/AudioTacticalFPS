@@ -1,5 +1,6 @@
 """Actual local FFmpeg encode/decode, immutable inputs and resumable batches."""
 from contextlib import contextmanager
+import errno
 import hashlib
 import json
 import os
@@ -199,6 +200,73 @@ def test_matching_result_after_directory_sync_failure_is_resynced_before_resume(
     monkeypatch.setattr(store, '_sync_directory', sync)
     monkeypatch.setattr(worker, 'convert_item', lambda *a, **k: pytest.fail('Completed output was encoded again.'))
     assert service.run(job_id)['status'] == 'complete' and 'results' in synced
+
+
+@pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+    _, service, source, broker = environment
+    second = wav(tmp_path / 'Second retained source.wav', value=2400)
+    job_id = prepared(environment, sources=[source, second])
+    primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+               OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+    settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+    save, convert = service._save, worker.convert_item
+    cancelled = threading.Event()
+    stopped = []
+
+    def fail_save(job, definition, status, count, run_id, message):
+        if status in ('failed', 'cancelled'):
+            stopped.append(status)
+            raise settlement
+        if (point == 'accepted-output' and status == 'running' and count == 1
+                or point == 'complete' and status == 'complete'):
+            raise primary
+        return save(job, definition, status, count, run_id, message)
+
+    def fail_worker(job, definition, row, *args, **kwargs):
+        if point == 'worker' and row['index'] == 2:
+            raise primary
+        return convert(job, definition, row, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, '_save', fail_save)
+        patch.setattr(worker, 'convert_item', fail_worker)
+        with pytest.raises(Exception) as caught:
+            service.run(job_id, cancelled=cancelled.is_set,
+                progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+    if point == 'cancel':
+        assert isinstance(caught.value, InterruptedError)
+        assert stopped == ['cancelled']
+    else:
+        assert caught.value is primary
+        assert stopped == ['failed']
+    assert any('Could not settle media checkpoint: OSError' in note
+               for note in getattr(caught.value, '__notes__', []))
+    assert caught.value is not settlement
+    assert broker.snapshot()['leases'] == []
+    job = service.root / job_id
+    assert not list(job.glob('.work-*'))
+    durable = read_json(job / 'job.json')
+    assert durable['status'] == 'running'  # The failed status write was never committed.
+    assert durable['completed'] == (0 if point == 'accepted-output' else 2 if point == 'complete' else 1)
+    retained = service.verify(job_id)
+    assert retained['completed'] == (2 if point == 'complete' else 1)
+    first = job / 'results/000001' / retained['outputs'][0]['path']
+    before = first.stat().st_ino, first.read_bytes()
+    source.unlink()
+    second.unlink()
+    resumed = []
+
+    def observe(job, definition, row, *args, **kwargs):
+        resumed.append(row['index'])
+        return convert(job, definition, row, *args, **kwargs)
+
+    monkeypatch.setattr(worker, 'convert_item', observe)
+    assert service.run(job_id)['status'] == 'complete'
+    assert resumed == ([] if point == 'complete' else [2])
+    assert (first.stat().st_ino, first.read_bytes()) == before
+    assert service.verify(job_id)['completed'] == 2
+    assert broker.snapshot()['leases'] == []
 
 
 def test_pending_family_cleanup_keeps_staging_and_resource_lease_alive(environment, monkeypatch):

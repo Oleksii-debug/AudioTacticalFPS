@@ -95,6 +95,31 @@ def test_native_speech_controls_keep_an_enabled_keyboard_focus(tmp_path, languag
         assert not view.rate.IsEnabled() and not view.pitch.IsEnabled()
         assert view.volume.IsEnabled()
         assert view.text.GetValue() == view.source == source
+        # A programmatic SetSelection above is not a user's wx choice.
+        assert view.language.GetValue() == 'en'
+        def send_choice(index):
+            view.voice.SetSelection(index)
+            event = wx.CommandEvent(wx.EVT_CHOICE.typeId, view.voice.GetId())
+            event.SetEventObject(view.voice)
+            event.SetInt(index)
+            assert view.voice.GetEventHandler().ProcessEvent(event)
+            wx.YieldIfNeeded()
+
+        send_choice(1)
+        assert view.language.GetValue() == view._settings().language == 'uk'
+        send_choice(0)
+        assert view.language.GetValue() == view._settings().language == 'en'
+        view.language.SetValue('uk-UA')  # Fires real wx.EVT_TEXT on Windows.
+        pump(wx, lambda: view._language_edited)
+        send_choice(1)
+        assert view._settings().language == 'uk-UA'
+        send_choice(0)
+        assert view.language.GetValue() == 'uk-UA'
+        with pytest.raises(ValueError, match='does not advertise'):
+            view._settings()
+        assert view.voice.HasFocus()
+        assert view.future is view.session is None and not view.playing
+        assert view.text.GetValue() == view.source == source
     finally:
         view.future = view.session = None
         view.playing = view.auto_advance = False

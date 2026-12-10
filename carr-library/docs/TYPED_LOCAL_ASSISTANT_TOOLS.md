@@ -5,6 +5,32 @@ The plan schema stays `carr-assistant-plan/1`. Existing tools, original
 permissions and checkpoint behavior remain unchanged. A model proposal still
 needs a separate review and Run action.
 
+## Search in large libraries
+
+`library.search` uses the existing `LibraryApp.search_page` route. Each approved
+step returns one bounded page from the selected library, including catalogs
+larger than 500 editions. The optional `cursor` argument continues the exact
+query, mode, metadata filters and library selection. It is structurally checked
+before approval and reauthorized against the current source catalog at execution;
+it cannot select a different library or approve a quotation.
+
+The existing `results` and `notice` fields are retained. New results also report
+`next_cursor`, `complete`, `scanned_segments`, `scope_editions` and `ordering`.
+An empty page with a continuation does not establish that the query has no
+matches. Review a new step with the returned `next_cursor` as its `cursor`, keeping
+the other options unchanged. Only `complete: true` means that no source windows
+remain. Thematic and semantic relevance is local to each bounded window; these
+pages do not claim a globally ranked result set. Completed historical jobs keep
+their original result records without rewriting or repeating their searches.
+
+The ordinary limit of 100 results, 500 scanned source segments, five million
+source characters and the smaller of 60 seconds or the approved time budget
+apply to each assistant search step. Cancellation retains the previous completed
+source handles and publishes no partially materialized page. No unlimited loop
+or remote search is introduced.
+
+## Additional tools
+
 | Tool | Required arguments | Actual current service | Result and authority |
 | --- | --- | --- | --- |
 | `reader.page` | edition, exact revision, 1-based page; optional topic | `ReadingDesk.page` | Exact raw text/location/metadata and its verification label. No quotation approval or search selection. A changed active revision fails. |

@@ -914,6 +914,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
                      "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
                      "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                     "SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd",
                      "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
@@ -962,6 +963,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # Ship the fixed research controller and original support metadata.
+        # Model weights and native runtime stay in the explicitly prepared external folder.
+        research_setup = staged / "tools" / "research-model-setup"
+        research_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_research_model.py"),
+                        research_setup / "setup_local_research_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN3_LICENSE.txt", "QWEN3_MODEL_CARD.md", "QUANT_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "research-model-setup" / name), research_setup / name)
         # Explicit Hy-MT3 controller only; original model/runtime are acquired
         # into a new external directory after the user's separate consent.
         translator_setup = staged / "tools" / "hymt3-setup"

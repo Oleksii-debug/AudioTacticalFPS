@@ -35,11 +35,23 @@ LANGUAGE_NAMES = {
 }
 
 
+SPEECH_NAMES = {
+    'en': ('Speech settings for selected text...', 'Speech settings for selected text',
+           'Speech rate from -10 to 10', 'Speech pitch from -10 to 10',
+           'Speech volume from 0 to 100 percent', 'Selected text and voice capabilities',
+           'Apply speech settings', 'Reset speech settings', 'Unavailable for this voice (disabled):'),
+    'uk': ('Параметри мовлення виділеного тексту...', 'Параметри мовлення виділеного тексту',
+           'Швидкість мовлення від -10 до 10', 'Висота мовлення від -10 до 10',
+           'Гучність мовлення від 0 до 100 відсотків', 'Виділений текст і можливості голосу',
+           'Застосувати параметри мовлення', 'Скинути параметри мовлення', 'Недоступні для цього голосу (вимкнені):'),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--language', choices=('en', 'uk'), required=True)
-    parser.add_argument('--phase', choices=('assign', 'reopen'), required=True)
+    parser.add_argument('--phase', choices=('assign', 'speech_assign', 'speech_reopen', 'reopen'), required=True)
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve()
@@ -50,6 +62,7 @@ def main():
               'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_sha256': sha256(SOURCE.encode('utf-8')).hexdigest(),
               'checks': [], 'keyboard_events': [], 'choice_dialogs': [], 'errors': [],
+              'speech_settings': args.phase.startswith('speech_'), 'speech_dialogs': [],
               'physical_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
               'neural_synthesis': 'NOT_RUN', 'human_listening': 'NOT_RUN'}
     timers = []
@@ -247,14 +260,246 @@ def main():
             yield from wait(lambda: modal(title) is None and not studio.busy,
                             'native choice settles through ordinary handler')
 
+        active_save = None
+
+        def save_observation(action):
+            # Synthetic fixture only; observations never substitute for the Save predicate.
+            focus_window = wx.Window.FindFocus()
+            path = controller.project_path
+            saved_digest = None
+            file_error = None
+            try:
+                if path is not None and path.is_file() and path.stat().st_size <= 1024 * 1024:
+                    saved_digest = sha256(path.read_bytes()).hexdigest()
+            except OSError as exc:
+                file_error = str(exc)
+            return {'focus_name': focus_window.GetName() if focus_window else None,
+                    'focus_class': type(focus_window).__name__ if focus_window else None,
+                    'save_focused': focused(action), 'save_enabled': action.IsEnabled(),
+                    'foreground_owned': owned(dialog), 'status_text': studio.status.GetValue(),
+                    'modal_titles': [window.GetTitle() for window in wx.GetTopLevelWindows()
+                                     if isinstance(window, wx.Dialog) and window.IsModal() and window.IsShown()],
+                    'project_path': str(path) if path is not None else None,
+                    'controller_dirty': controller.dirty, 'editor': editor_receipt(),
+                    'busy': studio.busy, 'close_pending': studio.close_pending,
+                    'saved_sha256': saved_digest, 'file_error': file_error}
+
         def save():
-            yield from focus(dialog, button(names[5]))
+            nonlocal active_save
+            action = button(names[5])
+            attempt = {'button_name': action.GetName(), 'command_events': []}
+            report.setdefault('save_attempts', []).append(attempt)
+            active_save = (action, attempt)
+
+            def observe_command(event):
+                # Allow the original bound handler to process the real event.
+                try:
+                    attempt['command_events'].append({'event_id': event.GetId(),
+                        'elapsed_monotonic': time.monotonic()})
+                finally:
+                    event.Skip()
+
+            action.Bind(wx.EVT_BUTTON, observe_command)
+            try:
+                yield from focus(dialog, action)
+                attempt['before_key'] = save_observation(action)
+                yield from press(dialog, wx.WXK_SPACE)
+                attempt['after_key'] = save_observation(action)
+                yield from wait(lambda: controller.project_path is not None and not controller.dirty
+                                and not studio.editing_dirty, 'ordinary managed save completes')
+                attempt['settled'] = save_observation(action)
+                check('managed project exists', controller.project_path.is_file())
+                check('saved immutable source exact', json.loads(controller.project_path.read_text(
+                    encoding='utf-8'))['draft']['source_text'] == SOURCE)
+            finally:
+                action.Unbind(wx.EVT_BUTTON, handler=observe_command)
+                active_save = None
+
+        speech_names = SPEECH_NAMES[args.language]
+
+        def speech_modal():
+            return next((w for w in wx.GetTopLevelWindows() if isinstance(w, wx.Dialog)
+                         and w.IsModal() and w.IsShown() and w.GetParent() == dialog
+                         and w.GetTitle() == speech_names[1]), None)
+
+        def named(window, label, kind):
+            matches = [c for c in children(window) if isinstance(c, kind) and c.GetName() == label]
+            check('one exact named speech control: ' + label, len(matches) == 1)
+            return matches[0]
+
+        def set_native_number(window, control, value):
+            yield from focus(window, control)
+            yield from press(window, ord('A'), wx.MOD_CONTROL)
+            yield from press(window, wx.WXK_BACK)
+            for char in str(value):
+                yield from press(window, ord(char))
+            yield from wait(lambda: str(control.GetValue()) == str(value),
+                            'native keyboard enters requested speech number')
+
+        def speech_dialog(*, initial, reset=False, cancel=False, unassigned=False):
+            action = button(speech_names[0])
+            yield from focus(dialog, action)
             yield from press(dialog, wx.WXK_SPACE)
-            yield from wait(lambda: controller.project_path is not None and not controller.dirty
-                            and not studio.editing_dirty, 'ordinary managed save completes')
-            check('managed project exists', controller.project_path.is_file())
-            check('saved immutable source exact', json.loads(controller.project_path.read_text(
-                encoding='utf-8'))['draft']['source_text'] == SOURCE)
+            yield from wait(lambda: speech_modal() is not None, 'ordinary native speech modal opens')
+            window = speech_modal()
+            check('speech modal has localized accessible name', window.GetName() == speech_names[1])
+            rate = named(window, speech_names[2], wx.SpinCtrl)
+            pitch = named(window, speech_names[3], wx.SpinCtrl)
+            volume = named(window, speech_names[4], wx.TextCtrl)
+            context = named(window, speech_names[5], wx.TextCtrl)
+            apply = named(window, speech_names[6], wx.Button)
+            reset_button = named(window, speech_names[7], wx.Button)
+            if unassigned:
+                from carr_library.ui.span_speech import voice_metadata
+                row = voice_metadata(controller.voice, studio.voice_rows)
+                if 'engine' not in row:
+                    row = dict(row, engine=controller.voice.split(':', 1)[0])
+            else:
+                row = next(row for row in studio.voice_rows
+                           if row['id'] == controller.span_voices.selections[0].voice)
+            check('selected SAPI inventory declares actual rate and volume controls',
+                  row['engine'] in ('sapi5', 'sapi5-32')
+                  and 'rate' in row['controls'] and 'volume' in row['controls'] and 'pitch' not in row['controls'])
+            check('native speech controls match advertised SAPI capabilities',
+                  rate.IsEnabled() and volume.IsEnabled() and pitch.IsShown() and not pitch.IsEnabled())
+            check('native speech context explains unavailable pitch and exact selected text',
+                  bool(context.GetWindowStyleFlag() & wx.TE_READONLY)
+                  and FIRST in context.GetValue() and row['name'] in context.GetValue()
+                  and speech_names[8] in context.GetValue() and speech_names[3] in context.GetValue())
+            values = lambda: (rate.GetValue(), pitch.GetValue(), volume.GetValue())
+            check('native speech fields show exact saved values', values() == initial)
+            entry = {'initial': list(values()), 'rate_enabled': rate.IsEnabled(),
+                     'pitch_enabled': pitch.IsEnabled(), 'volume_enabled': volume.IsEnabled(),
+                     'context': context.GetValue(), 'reset': reset, 'cancel': cancel,
+                     'unassigned': unassigned}
+            report['speech_dialogs'].append(entry)
+            if reset:
+                yield from focus(window, reset_button)
+                yield from press(window, wx.WXK_SPACE)
+                yield from wait(lambda: values() == (0, 0, '100'), 'native Reset displays exact default settings')
+            else:
+                yield from focus(window, rate)
+                yield from press(window, wx.WXK_UP)
+                yield from press(window, wx.WXK_UP)
+                yield from wait(lambda: rate.GetValue() == 2, 'native rate spin increases twice from zero')
+                yield from set_native_number(window, volume, 50)
+            entry['after_edit'] = list(values())
+            if cancel:
+                yield from press(window, wx.WXK_ESCAPE)
+            else:
+                yield from focus(window, apply)
+                yield from press(window, wx.WXK_SPACE)
+            yield from wait(lambda: speech_modal() is None and not studio.busy,
+                            'native speech modal settles through ordinary handler')
+
+        def review_saved_speech_manager():
+            before = controller.to_dict()
+            before_bytes = controller.project_path.read_bytes()
+            yield from focus(dialog, button(names[2]))
+            yield from press(dialog, wx.WXK_SPACE)
+            yield from wait(lambda: modal(names[3]) is not None, 'saved speech manager opens')
+            choice = modal(names[3])
+            lists = [c for c in children(choice) if isinstance(c, wx.ListBox)]
+            check('saved speech manager exposes one native choice list', len(lists) == 1)
+            listing = lists[0]
+            check('saved speech manager exposes one assignment and remove-all row', listing.GetCount() == 2)
+            selected = controller.span_voices.selections[0]
+            expected = ('Rate 2; pitch 0; volume 50%' if args.language == 'en'
+                        else 'Швидкість 2; висота 0; гучність 50%')
+            entry = listing.GetString(1)
+            report['speech_manager_entry'] = entry
+            check('saved speech manager reads exact localized language rate pitch and volume',
+                  entry.endswith(' — ' + selected.voice + ' — ' + selected.language + ' — ' + expected))
+            yield from focus(choice, listing)
+            yield from press(choice, wx.WXK_ESCAPE)
+            yield from wait(lambda: modal(names[3]) is None and not studio.busy,
+                            'saved speech manager cancel settles')
+            check('saved speech manager cancel preserves assignment and saved bytes',
+                  controller.to_dict() == before and controller.project_path.read_bytes() == before_bytes)
+
+        def select_saved_speech_span():
+            baseline = controller.to_dict()
+            yield from focus(dialog, studio.script)
+            yield from press(dialog, wx.WXK_HOME, wx.MOD_CONTROL)
+            check('speech reopen native Control+Home reaches exact source start',
+                  selected_source_offsets(studio.script, SOURCE) == (0, 0))
+            previous = -1
+            receipts = []
+            for _ in range(len(FIRST) + 1):
+                receipt = selection_receipt()
+                receipts.append(receipt)
+                start, end = receipt['source']
+                if start != 0 or not previous < end <= len(FIRST):
+                    raise AssertionError('Speech reopen keyboard selection stalled or passed exact source span.')
+                if end == len(FIRST):
+                    break
+                previous = end
+                yield from press(dialog, wx.WXK_RIGHT, wx.MOD_SHIFT)
+            report['speech_reopen_selection'] = receipts
+            check('speech reopen keyboard selection preserves exact emoji and CRLF offsets',
+                  selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)))
+            check('speech reopen selection leaves saved project unchanged', controller.to_dict() == baseline)
+
+        def assign_speech_settings():
+            baseline = controller.to_dict()
+            before = controller.project_path.read_bytes()
+            selected = controller.span_voices.selections[0]
+            yield from speech_dialog(initial=(0, 0, '100'), cancel=True)
+            check('speech Cancel preserves complete saved project and bytes',
+                  controller.to_dict() == baseline and controller.project_path.read_bytes() == before)
+            yield from speech_dialog(initial=(0, 0, '100'))
+            changed = controller.span_voices.selections[0]
+            check('native speech Apply retains exact voice language and offsets',
+                  (changed.voice, changed.language, changed.start, changed.end, changed.source_start, changed.source_end)
+                  == (selected.voice, selected.language, selected.start, selected.end,
+                      selected.source_start, selected.source_end))
+            check('native speech Apply sets typed rate pitch volume',
+                  (changed.rate, changed.pitch, changed.volume) == (2, 0, 0.5))
+            plan = controller.plan()
+            line = next(line for scene in plan.scenes for line in scene.events
+                        if line.source_start == 0 and line.source_end == len(FIRST))
+            role = next(role for role in plan.roles if role.name == line.role)
+            check('selected production role receives native speech settings and language',
+                  (role.voice, role.language, role.rate, role.pitch, role.volume)
+                  == (changed.voice, changed.language, 2, 0, 0.5))
+            check('speech Apply preserves immutable source and project defaults',
+                  controller.draft.source_text == SOURCE and controller.script == SOURCE and not controller.draft.edits
+                  and controller.voice == original_voice and controller.language == original_language)
+            report['speech_saved_record'] = controller.span_voices.to_dict()
+            yield from save()
+            saved = json.loads(controller.project_path.read_text(encoding='utf-8'))
+            check('ordinary Save retains exact nested version-three speech record',
+                  saved['version'] == 5 and saved['span_voices'] == report['speech_saved_record']
+                  and saved['span_voices']['version'] == 3)
+
+        def reopen_speech_settings():
+            record = controller.span_voices
+            before = controller.project_path.read_bytes()
+            selected = record.selections[0]
+            report['speech_saved_record'] = record.to_dict()
+            check('independent process reopens exact version-three speech settings',
+                  record.to_dict()['version'] == 3 and json.loads(before)['span_voices'] == record.to_dict()
+                  and (selected.rate, selected.pitch, selected.volume) == (2, 0, 0.5))
+            yield from review_saved_speech_manager()
+            yield from select_saved_speech_span()
+            baseline = controller.to_dict()
+            yield from speech_dialog(initial=(2, 0, '50'), reset=True, cancel=True)
+            check('native Reset then Cancel preserves nondefault saved speech record',
+                  controller.to_dict() == baseline and controller.project_path.read_bytes() == before)
+            yield from speech_dialog(initial=(2, 0, '50'), reset=True)
+            changed = controller.span_voices.selections[0]
+            check('native Reset Apply preserves voice language source and exact offsets',
+                  (changed.voice, changed.language, changed.start, changed.end, changed.source_start, changed.source_end)
+                  == (selected.voice, selected.language, selected.start, selected.end,
+                      selected.source_start, selected.source_end)
+                  and controller.draft.source_text == SOURCE and controller.script == SOURCE)
+            check('native explicit Reset reaches exact defaults and version two',
+                  (changed.rate, changed.pitch, changed.volume) == (0, 0, 1.0)
+                  and controller.span_voices.to_dict()['version'] == 2)
+            yield from save()
+            check('ordinary Save after Reset retains exact selected language record',
+                  json.loads(controller.project_path.read_text(encoding='utf-8'))['span_voices']
+                  == controller.span_voices.to_dict())
 
         def sequence():
             nonlocal finished, close_requested
@@ -309,6 +554,10 @@ def main():
                 check('keyboard selection preserves emoji and CRLF source offsets',
                       selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)))
                 check('keyboard selection leaves full project unchanged', controller.to_dict() == baseline)
+                yield from speech_dialog(initial=(0, 0, '100'), reset=True, unassigned=True)
+                check('unassigned default Apply keeps saved project freely editable and unchanged',
+                      controller.span_voices is None and not controller.dirty and not studio.editing_dirty
+                      and controller.to_dict() == baseline and controller.project_path.read_bytes() == baseline_bytes)
                 report['before_cancel_editor'] = editor_receipt()
                 yield from choose(names[0], names[1], index=0, cancel=True)
                 report['after_cancel_project'] = controller.to_dict()
@@ -357,6 +606,26 @@ def main():
                 saved = json.loads(controller.project_path.read_text(encoding='utf-8'))
                 check('ordinary save retains exact nested version-two language record',
                       saved['span_voices'] == record.to_dict())
+            elif args.phase in ('speech_assign', 'speech_reopen'):
+                selected = controller.span_voices.selections[0]
+                available_languages = next(row.get('languages') or () for row in studio.voice_rows
+                                           if row['id'] == selected.voice)
+                check('speech phase retains reviewed declared language and actual inventory',
+                      selected.language is not None and selected.language in available_languages)
+                report['selected_language'] = selected.language
+                report['project_language'] = controller.language
+                report['speech_input_record'] = controller.span_voices.to_dict()
+                report['speech_input_sha256'] = sha256(controller.project_path.read_bytes()).hexdigest()
+                if args.phase == 'speech_assign':
+                    check('independent speech phase starts from exact saved version-two language record',
+                          controller.span_voices.to_dict()['version'] == 2
+                          and json.loads(controller.project_path.read_bytes())['span_voices']
+                          == controller.span_voices.to_dict())
+                    yield from select_saved_speech_span()
+                    yield from assign_speech_settings()
+                else:
+                    yield from reopen_speech_settings()
+                report['speech_output_record'] = controller.span_voices.to_dict()
             else:
                 before = controller.project_path.read_bytes()
                 record = controller.span_voices
@@ -414,6 +683,17 @@ def main():
                 return
             except BaseException:
                 report['errors'].append(traceback.format_exc())
+                if active_save is not None:
+                    try:
+                        action, attempt = active_save
+                        attempt['failure_observation'] = save_observation(action)
+                        attempt['pending_predicate'] = pending[1] if pending is not None else None
+                    except BaseException:
+                        report['save_observation_error'] = traceback.format_exc()
+                try:
+                    gen.close()
+                except BaseException:
+                    report['errors'].append(traceback.format_exc())
                 release_keys()
                 for window in wx.GetTopLevelWindows():
                     if isinstance(window, wx.Dialog) and window.IsModal():

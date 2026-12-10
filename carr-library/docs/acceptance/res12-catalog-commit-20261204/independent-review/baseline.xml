@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="0.913" timestamp="2026-12-04T21:12:02.347137+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-ordinary]" time="0.007"><failure message="KeyError: 'physical_index'">self = &lt;test_res12_catalog_commit_receipt.test_catalog_recovery_corrupt_checkpoint_preserves_primary.&lt;locals&gt;.CatalogFault object at 0x7f7238d71950&gt;
+
+    def commit(self):
+        nonlocal armed, recovering
+        result = super().commit()
+        if armed:
+            armed, recovering = False, True
+            if route != 'ordinary':
+                corrupt_released_journal()
+&gt;           raise primary
+E           OSError: [Errno 5] catalog commit acknowledgement
+
+tests/ingest/test_res12_catalog_commit_receipt.py:266: OSError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-185/test_catalog_recovery_corrupt_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7238dd1010&gt;
+route = 'ordinary', corruption = 'missing-field'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('corruption', ['missing-field', 'provenance-type'])
+    def test_catalog_recovery_corrupt_checkpoint_preserves_primary(tmp_path, monkeypatch, route, corruption):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        original_connect = sqlite3.connect
+        armed, recovering, changed = False, False, False
+    
+        def corrupt_released_journal():
+            nonlocal recovering, changed
+            recovering, changed = False, True
+            # A separate writer can acquire the journal after the failed operation
+            # releases it. A matching JSON digest cannot authorize a malformed row.
+            with closing(original_connect(journal, isolation_level=None)) as other:
+                value = json.loads(other.execute(
+                    'SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()[0])
+                if corruption == 'missing-field':
+                    del value['physical_index']
+                else:
+                    value['provenance'] = []
+                payload = canonical(value)
+                other.execute('UPDATE checkpoint SET payload=?, digest=? WHERE job=? AND ordinal=1',
+                              (payload, digest(payload), job))
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, recovering
+                result = super().commit()
+                if armed:
+                    armed, recovering = False, True
+                    if route != 'ordinary':
+                        corrupt_released_journal()
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def rollback(self):
+                result = super().rollback()
+                if recovering:
+                    corrupt_released_journal()
+                return result
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage, closing(_engine(journal, storage, route)) as ingest:
+            job = ingest.start('A', 'edition', tmp_path, source.name)
+            ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+            armed = True
+            with pytest.raises(OSError) as caught:
+&gt;               ingest.run('A', job, tmp_path, source.name)
+
+tests/ingest/test_res12_catalog_commit_receipt.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:362: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:110: in _record_failure
+    retained = self._reconcile_publication(*publication)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:140: in _reconcile_publication
+    if not verify(current):
+           ^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:333: in verify_publication
+    if self._validated(current) != records:
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ingest.pipeline.Ingest object at 0x7f7238c02e10&gt;
+row = &lt;sqlite3.Row object at 0x7f7238fba440&gt;
+
+    def _validated(self, row):
+        records = []
+        kind = json.loads(row['config'])['kind']
+        # Apply the same persisted byte ceiling as checkpoint creation before
+        # copying an oversized SQLite value into Python. A rehashed row is not
+        # sufficient evidence of a uniquely represented, finite JSON record.
+        for i, rec in enumerate(self.db.execute(
+                'SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))&lt;=? '
+                'THEN payload ELSE NULL END AS payload,digest FROM checkpoint '
+                'WHERE job=? ORDER BY ordinal', (16 * 1024 * 1024, row['id'])), 1):
+            payload = rec['payload']
+            if (rec['ordinal'] != i or not isinstance(payload, str)
+                    or digest(payload) != rec['digest']):
+                raise IngestError('checkpoint integrity failure')
+            try:
+                p = json.loads(payload)
+                if (not isinstance(p, dict)
+                        or json.dumps(p, sort_keys=True, ensure_ascii=False,
+                                      separators=(',', ':'), allow_nan=False) != payload):
+                    raise ValueError('noncanonical checkpoint')
+            except (ValueError, RecursionError, UnicodeError) as exc:
+                raise IngestError('invalid checkpoint JSON') from exc
+&gt;           if (p['physical_index'] != (i if kind == 'physical_page' else None)
+                ^^^^^^^^^^^^^^^^^^^
+                    or (kind == 'physical_page' and type(p['physical_index']) is not int)):
+E                   KeyError: 'physical_index'
+
+src/carr_library/ingest/pipeline.py:235: KeyError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-streamed]" time="0.006" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-file-pdf]" time="0.443" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-ordinary]" time="0.005"><failure message="TypeError: list indices must be integers or slices, not str">self = &lt;test_res12_catalog_commit_receipt.test_catalog_recovery_corrupt_checkpoint_preserves_primary.&lt;locals&gt;.CatalogFault object at 0x7f723717a550&gt;
+
+    def commit(self):
+        nonlocal armed, recovering
+        result = super().commit()
+        if armed:
+            armed, recovering = False, True
+            if route != 'ordinary':
+                corrupt_released_journal()
+&gt;           raise primary
+E           OSError: [Errno 5] catalog commit acknowledgement
+
+tests/ingest/test_res12_catalog_commit_receipt.py:266: OSError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-185/test_catalog_recovery_corrupt_3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7238bf6050&gt;
+route = 'ordinary', corruption = 'provenance-type'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('corruption', ['missing-field', 'provenance-type'])
+    def test_catalog_recovery_corrupt_checkpoint_preserves_primary(tmp_path, monkeypatch, route, corruption):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        original_connect = sqlite3.connect
+        armed, recovering, changed = False, False, False
+    
+        def corrupt_released_journal():
+            nonlocal recovering, changed
+            recovering, changed = False, True
+            # A separate writer can acquire the journal after the failed operation
+            # releases it. A matching JSON digest cannot authorize a malformed row.
+            with closing(original_connect(journal, isolation_level=None)) as other:
+                value = json.loads(other.execute(
+                    'SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()[0])
+                if corruption == 'missing-field':
+                    del value['physical_index']
+                else:
+                    value['provenance'] = []
+                payload = canonical(value)
+                other.execute('UPDATE checkpoint SET payload=?, digest=? WHERE job=? AND ordinal=1',
+                              (payload, digest(payload), job))
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, recovering
+                result = super().commit()
+                if armed:
+                    armed, recovering = False, True
+                    if route != 'ordinary':
+                        corrupt_released_journal()
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def rollback(self):
+                result = super().rollback()
+                if recovering:
+                    corrupt_released_journal()
+                return result
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage, closing(_engine(journal, storage, route)) as ingest:
+            job = ingest.start('A', 'edition', tmp_path, source.name)
+            ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+            armed = True
+            with pytest.raises(OSError) as caught:
+&gt;               ingest.run('A', job, tmp_path, source.name)
+
+tests/ingest/test_res12_catalog_commit_receipt.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:362: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:110: in _record_failure
+    retained = self._reconcile_publication(*publication)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:140: in _reconcile_publication
+    if not verify(current):
+           ^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:333: in verify_publication
+    if self._validated(current) != records:
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ingest.pipeline.Ingest object at 0x7f723712e810&gt;
+row = &lt;sqlite3.Row object at 0x7f7237082740&gt;
+
+    def _validated(self, row):
+        records = []
+        kind = json.loads(row['config'])['kind']
+        # Apply the same persisted byte ceiling as checkpoint creation before
+        # copying an oversized SQLite value into Python. A rehashed row is not
+        # sufficient evidence of a uniquely represented, finite JSON record.
+        for i, rec in enumerate(self.db.execute(
+                'SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))&lt;=? '
+                'THEN payload ELSE NULL END AS payload,digest FROM checkpoint '
+                'WHERE job=? ORDER BY ordinal', (16 * 1024 * 1024, row['id'])), 1):
+            payload = rec['payload']
+            if (rec['ordinal'] != i or not isinstance(payload, str)
+                    or digest(payload) != rec['digest']):
+                raise IngestError('checkpoint integrity failure')
+            try:
+                p = json.loads(payload)
+                if (not isinstance(p, dict)
+                        or json.dumps(p, sort_keys=True, ensure_ascii=False,
+                                      separators=(',', ':'), allow_nan=False) != payload):
+                    raise ValueError('noncanonical checkpoint')
+            except (ValueError, RecursionError, UnicodeError) as exc:
+                raise IngestError('invalid checkpoint JSON') from exc
+            if (p['physical_index'] != (i if kind == 'physical_page' else None)
+                    or (kind == 'physical_page' and type(p['physical_index']) is not int)):
+                raise IngestError('locator mismatch')
+&gt;           if p['provenance']['asset_sha256'] != row['asset'] or p['printed_label'] is not None or p['printed_label_verified']:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: list indices must be integers or slices, not str
+
+src/carr_library/ingest/pipeline.py:238: TypeError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-streamed]" time="0.008" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-file-pdf]" time="0.227" /></testsuite></testsuites>
