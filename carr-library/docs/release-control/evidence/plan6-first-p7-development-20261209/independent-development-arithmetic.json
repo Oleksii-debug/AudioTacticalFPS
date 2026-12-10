@@ -1,0 +1,232 @@
+{
+  "schema": "res11-p7-first-development-independent-arithmetic/1",
+  "status": "MATCH",
+  "scope": "FROZEN384_IDENTITIES_ORIGINAL_OUTPUT_ARITHMETIC_NO_INFERENCE",
+  "checks": 3485,
+  "mismatches": 0,
+  "errors": [],
+  "original_source": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+  "original_run": 48461581852,
+  "original_attempt": 1,
+  "original_features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+  "original_selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+  "model_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+  "original_selection_status": "CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+  "positive_only_cutoff": {
+    "value": -3.1074767112731934,
+    "hex": "-0x1.8dc1cc0000000p+1",
+    "witness_ordinals": [
+      155
+    ],
+    "selection_uses_negative_labels": false
+  },
+  "recomputed_counts": {
+    "overall": {
+      "positive": 36,
+      "retained_positive": 36,
+      "negative": 348,
+      "admitted_negative": 52
+    },
+    "uk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 19
+    },
+    "en": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 19
+    },
+    "sk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 14
+    }
+  },
+  "negative_by_subgroup": {
+    "original-negative": 29,
+    "wrong-edition": 23
+  },
+  "admitted": 88,
+  "rejected": 296,
+  "prediction_count": 384,
+  "prediction_sha256": "a783a28831968d14c8f0e20a77e41e4ff44d76512f116c59b2a9ef703249eac0",
+  "original_development_feasible": true,
+  "lowest_positive_by_language": {
+    "uk": {
+      "minimum_original_score": -3.1074767112731934,
+      "margin_above_first_cutoff": 0,
+      "ordinals": [
+        155
+      ]
+    },
+    "en": {
+      "minimum_original_score": -0.7909535765647888,
+      "margin_above_first_cutoff": 2.3165231347084045,
+      "ordinals": [
+        172
+      ]
+    },
+    "sk": {
+      "minimum_original_score": -0.7659649848937988,
+      "margin_above_first_cutoff": 2.3415117263793945,
+      "ordinals": [
+        85
+      ]
+    }
+  },
+  "immutable_history": {
+    "p3": {
+      "admitted": 89,
+      "positive": 36,
+      "difference_ordinals": [
+        100,
+        114,
+        127,
+        132,
+        192,
+        221,
+        267,
+        285,
+        293,
+        302,
+        313,
+        331,
+        338
+      ]
+    },
+    "p4": {
+      "admitted": 88,
+      "positive": 36,
+      "difference_ordinals": [
+        100,
+        114,
+        127,
+        132,
+        192,
+        221,
+        267,
+        272,
+        285,
+        293,
+        302,
+        313,
+        331,
+        338
+      ]
+    },
+    "p5": {
+      "admitted": 65,
+      "positive": 36,
+      "difference_ordinals": [
+        29,
+        72,
+        73,
+        78,
+        97,
+        114,
+        115,
+        132,
+        176,
+        196,
+        199,
+        206,
+        209,
+        221,
+        266,
+        267,
+        268,
+        272,
+        285,
+        292,
+        293,
+        294,
+        302,
+        330,
+        332,
+        336,
+        338,
+        339,
+        367
+      ]
+    },
+    "p6": {
+      "admitted": 75,
+      "positive": 36,
+      "difference_ordinals": [
+        13,
+        45,
+        55,
+        88,
+        97,
+        113,
+        114,
+        115,
+        267,
+        330,
+        332,
+        336,
+        337
+      ]
+    }
+  },
+  "source_snapshot_comparison": {
+    "entries": 554,
+    "unchanged": true,
+    "independent_full_git_source_readback_performed": false
+  },
+  "original_completion": {
+    "rows": 384,
+    "model_instances": 1,
+    "scorer_calls_started": 384,
+    "elapsed_seconds": 31.90599999999995,
+    "load_seconds": 1.625,
+    "runtime_released": true,
+    "model_after_verified": true
+  },
+  "qualifications": {
+    "ordinary_path_replay": "NOT_RUN_BY_THIS_AUDIT",
+    "ordinary_retrieval_quality": "NOT_ASSESSED",
+    "production_readiness": "NOT_READY_FOR_PRODUCTION",
+    "production_activation": false
+  },
+  "activity": {
+    "new_model_calls": 0,
+    "new_native_calls": 0,
+    "new_product_evaluations": 0,
+    "threshold_changes": 0,
+    "original_outputs_replaced": false
+  },
+  "limitations": [
+    "This recomputes arithmetic from immutable first outputs; it does not rerun the scorer or reproduce inference.",
+    "The cutoff is the minimum of all36 fixed positive first scores. Negative labels only describe the unchanged original outcomes.",
+    "A zero witness margin and development feasibility do not establish numerical portability, ordinary parity or complete retrieval quality.",
+    "The554 original source inventory entries are compared before/after as recorded; this audit does not claim independent Git readback of every source file."
+  ],
+  "frozen_input_bindings": [
+    {
+      "key": "fixture",
+      "path": "carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+      "blob": "598e51aa8d067ccb369bcff47b013488164e8ba0",
+      "bytes": 8296,
+      "sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683"
+    },
+    {
+      "key": "p6-features",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/first95f4/features.json",
+      "blob": "0b15ee086bb9770e416e6b06ae0616db153a0be3",
+      "bytes": 470505,
+      "sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b"
+    },
+    {
+      "key": "p6-selection",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/first95f4/selection.json",
+      "blob": "f7227ea85fb7f7458d0bd8e50db6fd1ff0d7cb20",
+      "bytes": 4861,
+      "sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9"
+    }
+  ]
+}

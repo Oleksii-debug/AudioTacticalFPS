@@ -1,0 +1,11 @@
+# P7 first development: immutable originals
+
+Original source `94dc025c65dd21a171da662b5e81ba1e6c1c5335`, run `48461581852`, attempt1 completed successfully. Both OS source jobs passed17 suites and585 JUnit cases each, with zero failed/skipped. The first Windows collection completed all384 prevalidated pairs with one model instance; both acquisition/collection processes terminated normally before their deadlines, with no retries. The original six acquired resources verified, and first acquisition/collection stderr are empty.
+
+The exact first selection is `CANDIDATE_REQUIRES_ACTUAL_REPLAY`. Its positive-only inclusive cutoff is `-3.1074767112731934` (`-0x1.8dc1cc0000000p+1`), witnessed by positive ordinal155. It retains36/36 positives and admits52/348 negatives: UK19, EN19, SK14;29 original-negative and23 wrong-edition. It admits88 and rejects296 overall. These are first development outcomes, with no ordinary-path qualification or production activation.
+
+This archive retains all three original ZIPs, all31 original JSON/TXT members individually and as authenticated streams, all original completed job logs, three custody logs/intakes/native-control receipts and exact terminal APIs. `first94dc/features.json` and `first94dc/selection.json` are untouched original bytes. `source-ubuntu/` and `source-windows/` contain the two original source artifacts. The original strict-source artifact rows match the original job-log rows for both platforms.
+
+`independent-development-arithmetic.json` records3485 checks with0 mismatches across the frozen384 rows and unchanged selection. Its matching arithmetic does not prove ordinary replay parity, numerical portability or held-out retrieval quality. The UK cutoff witness has zero margin by the frozen analytic rule; no epsilon, changed cutoff or negative-label calibration was introduced.
+
+`root-intake.json` binds all original and custody provenance and separates byte verification from candidate status. `archive-readback-verification.json`, appended after the archive is read back, verifies persisted Git bytes without rewriting the first receipts. No models or product evaluators were executed during preservation or independent arithmetic.

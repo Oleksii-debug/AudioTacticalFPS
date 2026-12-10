@@ -1,0 +1,50 @@
+function auditP7FirstDevelopment(featuresRaw,selectionRaw,fixtureRaw,priorFeaturesRaw,priorSelectionRaw){
+ const decode=s=>strictJSON(s.replace(/^\ufeff/,"")),f=decode(featuresRaw),s=decode(selectionRaw),fixture=decode(fixtureRaw),old=decode(priorFeaturesRaw),oldSelection=decode(priorSelectionRaw);
+ const errors=[];let checks=0;const check=(ok,label)=>{checks++;if(!ok)errors.push(label);},equal=(a,b)=>canonical(a)===canonical(b);
+ function floatHex(n){if(!Number.isFinite(n))throw Error("Nonfinite scalar");const v=new DataView(new ArrayBuffer(8));v.setFloat64(0,n);const h=v.getUint32(0),l=v.getUint32(4),sign=h>>>31?"-":"",e=(h>>>20)&2047,frac=(h&1048575).toString(16).padStart(5,"0")+l.toString(16).padStart(8,"0");if(e===0&&!(h&1048575)&&!l)return sign+"0x0.0p+0";const exp=e?e-1023:-1022;return sign+"0x"+(e?"1":"0")+"."+frac+"p"+(exp>=0?"+":"")+exp;}
+ if(!Array.isArray(f.scopes)||f.scopes.length!==384||!Array.isArray(fixture.documents)||fixture.documents.length!==16||!Array.isArray(fixture.queries)||fixture.queries.length!==24||!Array.isArray(old.scopes)||old.scopes.length!==384||!Array.isArray(oldSelection.predictions)||oldSelection.predictions.length!==384)throw Error("Incomplete frozen denominator");
+ check(f.schema==="plan6-p7-development-features/1"&&f.status==="COMPLETE","complete first feature schema");
+ check(s.schema==="plan6-p7-development-selection/1","selection schema");
+ check(f.source_commit==="94dc025c65dd21a171da662b5e81ba1e6c1c5335"&&s.source_commit===f.source_commit,"first source");
+ check(s.features_sha256===sha256String(featuresRaw),"selection binds exact original feature bytes");
+ check(f.fixture_sha256===sha256String(fixtureRaw),"fixture bytes");
+ check(f.prior_p6_features_sha256===sha256String(priorFeaturesRaw)&&f.prior_p6_selection_sha256===sha256String(priorSelectionRaw),"prior P6 original bytes");
+ check(equal(f.source_sha256,f.source_after_sha256)&&f.source_unchanged===true,"original before/after source inventory identical");
+ check(f.automatic_retry===false&&s.automatic_retry===false&&f.production_activation===false&&s.production_activation===false&&f.quality_acceptance==="NOT_ASSESSED"&&s.quality_acceptance==="NOT_ASSESSED","no retries or production acceptance");
+ check(f.model_initializations_attempted===1&&f.model_instances===1&&f.scorer_calls_started===384&&f.complete_prevalidated_pairs===384&&f.runtime_released===true&&f.model_after_verified===true,"single completed first collection");
+ check(f.model_identity===s.model_identity&&f.candidate.model_manifest_sha256===f.model_identity&&sha256String(canonical(f.model_manifest))===f.model_identity,"original model identity");
+ check(f.python_socket_policy==="BLOCKED"&&f.native_egress==="NOT_MEASURED"&&f.timing_scope==="DEVELOPMENT_NOT_PRODUCT_LATENCY","original scope limitations");
+ check(s.model_inference_performed_by_selector===false,"selector performs no inference");
+ const docHashes=fixture.documents.map(d=>sha256String(d.text)),queryHashes=fixture.queries.map(q=>sha256String(q.text)),scores=[];
+ const oldKeys=["ordinal","query_ordinal","document_ordinal","document_id","language","positive","query_sha256","source_sha256","subgroup","lexical","whole_cosine","p3_admitted","p4_admitted","p5_admitted"];
+ for(let i=0;i<384;i++){
+  const r=f.scopes[i],prior=old.scopes[i],qi=Math.floor(i/16),di=i%16,q=fixture.queries[qi],d=fixture.documents[di],positive=q.relevant.includes(d.id);
+  check(r.ordinal===i+1&&r.query_ordinal===qi+1&&r.document_ordinal===di+1&&r.document_id===d.id,"row "+(i+1)+" identity/order");
+  check(r.query_sha256===queryHashes[qi]&&r.source_sha256===docHashes[di]&&r.language===q.language,"row "+(i+1)+" full query/source hashes");
+  check(r.positive===positive&&r.subgroup===(positive?"positive":q.relevant.length?"wrong-edition":"original-negative"),"row "+(i+1)+" frozen label");
+  check(oldKeys.every(k=>equal(r[k],prior[k]))&&r.p6_admitted===oldSelection.predictions[i],"row "+(i+1)+" original P3/P4/P5/P6 history");
+  check(r.status==="COMPLETE"&&Array.isArray(r.anchors)&&r.anchors.length===1,"row "+(i+1)+" complete first output");
+  if(!Array.isArray(r.anchors)||r.anchors.length!==1)throw Error("Missing first original anchor");
+  const t=r.anchors[0],eligible=r.whole_cosine>=0.25;
+  check(t.window_ordinal===1&&t.start===0&&t.end===Array.from(d.text).length&&t.window_sha256===docHashes[di]&&t.query_sha256===queryHashes[qi]&&t.whole_cosine===r.whole_cosine&&t.selected_eligible===eligible,"row "+(i+1)+" exact original window");
+  check(Number.isFinite(t.score)&&Number.isFinite(r.whole_cosine)&&r.whole_cosine>=-1.000001&&r.whole_cosine<=1.000001,"row "+(i+1)+" finite scores");
+  check(["query_tokens","source_tokens","pair_tokens"].every(k=>Number.isInteger(t[k])&&t[k]>0&&t[k]<=512)&&t.pair_tokens===t.query_tokens+t.source_tokens+4,"row "+(i+1)+" full token accounting");
+  check(r.eligible_max_score===(eligible?t.score:null),"row "+(i+1)+" eligibility");
+  scores.push(t.score);
+ }
+ const rows=f.scopes,cutoff=Math.min(...rows.filter(r=>r.positive).map(r=>r.anchors[0].score)),pred=rows.map((r,i)=>Boolean(r.lexical||r.whole_cosine>=0.25&&scores[i]>=cutoff)),counts={};
+ for(const lang of ["overall","uk","en","sk"]){const ids=rows.map((r,i)=>({r,i})).filter(x=>lang==="overall"||x.r.language===lang);counts[lang]={positive:ids.filter(x=>x.r.positive).length,retained_positive:ids.filter(x=>x.r.positive&&pred[x.i]).length,negative:ids.filter(x=>!x.r.positive).length,admitted_negative:ids.filter(x=>!x.r.positive&&pred[x.i]).length};}
+ const subgroup=Object.fromEntries(["original-negative","wrong-edition"].map(g=>[g,rows.filter((r,i)=>r.subgroup===g&&pred[i]).length])),witness=rows.filter((r,i)=>r.positive&&scores[i]===cutoff).map(r=>r.ordinal),feasible=counts.overall.retained_positive===36&&counts.overall.admitted_negative<=53;
+ check(rows.filter(r=>r.positive).length===36&&rows.filter(r=>r.subgroup==="wrong-edition").length===156&&rows.filter(r=>r.subgroup==="original-negative").length===192,"frozen 36/156/192 denominator");
+ check(["uk","en","sk"].every(l=>counts[l].positive===12&&counts[l].negative===116),"per-language frozen denominator");
+ check(s.cutoff===cutoff&&s.cutoff_hex===floatHex(cutoff)&&equal(s.cutoff_witness_ordinals,witness),"positive-only exact scalar cutoff");
+ check(equal(s.predictions,pred),"all384 original prediction bits");
+ check(equal(s.counts,counts)&&equal(s.negative_by_subgroup,subgroup),"all original counts");
+ check(s.admitted===pred.filter(Boolean).length&&s.rejected===384-s.admitted,"admitted/rejected");
+ check(s.status===(feasible?"CANDIDATE_REQUIRES_ACTUAL_REPLAY":"NO_FEASIBLE_CANDIDATE"),"original feasibility status");
+ const histories={};for(const [k,total]of [["p3",89],["p4",88],["p5",65],["p6",75]]){const oldPred=rows.map(r=>r[k+"_admitted"]);histories[k]={admitted:oldPred.filter(Boolean).length,positive:rows.filter((r,i)=>r.positive&&oldPred[i]).length,difference_ordinals:rows.filter((r,i)=>oldPred[i]!==pred[i]).map(r=>r.ordinal)};check(histories[k].admitted===total&&histories[k].positive===36&&equal(histories[k].difference_ordinals,s[k+"_difference_ordinals"]),"immutable "+k+" history");}
+ for(const [k,b]of [["p3",53],["p4",52],["p5",29],["p6",39]])check(s["negative_delta_vs_"+k]===counts.overall.admitted_negative-b,"original negative delta "+k);
+ for(const [g,k]of [["original-negative","original_negative_queries"],["wrong-edition","wrong_edition_queries"]])check(s[k]===new Set(rows.filter((r,i)=>r.subgroup===g&&pred[i]).map(r=>r.query_ordinal)).size,"original query count "+g);
+ const lowest=Object.fromEntries(["uk","en","sk"].map(l=>{const rs=rows.filter(r=>r.positive&&r.language===l),low=Math.min(...rs.map(r=>r.anchors[0].score));return[l,{minimum_original_score:low,margin_above_first_cutoff:low-cutoff,ordinals:rs.filter(r=>r.anchors[0].score===low).map(r=>r.ordinal)}];}));
+ return{schema:"res11-p7-first-development-independent-arithmetic/1",status:errors.length?"MISMATCH":"MATCH",scope:"FROZEN384_IDENTITIES_ORIGINAL_OUTPUT_ARITHMETIC_NO_INFERENCE",checks,mismatches:errors.length,errors,original_source:f.source_commit,original_run:48461581852,original_attempt:1,original_features_sha256:sha256String(featuresRaw),original_selection_sha256:sha256String(selectionRaw),model_identity:f.model_identity,original_selection_status:s.status,positive_only_cutoff:{value:cutoff,hex:floatHex(cutoff),witness_ordinals:witness,selection_uses_negative_labels:false},recomputed_counts:counts,negative_by_subgroup:subgroup,admitted:pred.filter(Boolean).length,rejected:384-pred.filter(Boolean).length,prediction_count:384,prediction_sha256:sha256String(canonical(pred)),original_development_feasible:feasible,lowest_positive_by_language:lowest,immutable_history:histories,source_snapshot_comparison:{entries:Object.keys(f.source_sha256).length,unchanged:equal(f.source_sha256,f.source_after_sha256),independent_full_git_source_readback_performed:false},original_completion:{rows:384,model_instances:f.model_instances,scorer_calls_started:f.scorer_calls_started,elapsed_seconds:f.elapsed_seconds,load_seconds:f.load_seconds,runtime_released:f.runtime_released,model_after_verified:f.model_after_verified},qualifications:{ordinary_path_replay:"NOT_RUN_BY_THIS_AUDIT",ordinary_retrieval_quality:"NOT_ASSESSED",production_readiness:s.production_readiness,production_activation:false},activity:{new_model_calls:0,new_native_calls:0,new_product_evaluations:0,threshold_changes:0,original_outputs_replaced:false},limitations:["This recomputes arithmetic from immutable first outputs; it does not rerun the scorer or reproduce inference.","The cutoff is the minimum of all36 fixed positive first scores. Negative labels only describe the unchanged original outcomes.","A zero witness margin and development feasibility do not establish numerical portability, ordinary parity or complete retrieval quality.","The554 original source inventory entries are compared before/after as recorded; this audit does not claim independent Git readback of every source file."]};
+}
