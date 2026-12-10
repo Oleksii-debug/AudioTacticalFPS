@@ -1,0 +1,291 @@
+{
+  "schema": "res11-p7-ordinary-custody-preparation/1",
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW",
+  "base_source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+  "base_tree": "9295aab15f134870a4db246da3ce58e555170fc2",
+  "proven_source_donor": "9a7b21b0c43e4d9767faa20776261d41975da3e4",
+  "proven_published_custody": "3a5f182b4904aa4d2aca30b7a65ac2027b884a24",
+  "baseline_blobs": {
+    "collector": "a1424d6bf298a80cef2a220009fcd78ff0cdb43a",
+    "receiver": "296510f8c7c8c4279099a6ab5ed4c264d9e55818",
+    "tests": "9623ec6f11987e6bdd483bd7e23aba86b5a786cc",
+    "workflow": "be448c1875131b2a9cecac4690a22ecc8dc6b1b4"
+  },
+  "original_run": 48468655819,
+  "original_attempt": 1,
+  "original_conclusion": "failure",
+  "original_jobs": [
+    {
+      "id": 148887021896,
+      "name": "source (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148887022249,
+      "name": "source (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148888620516,
+      "name": "windows-model-evaluation",
+      "conclusion": "failure"
+    }
+  ],
+  "original_artifact_count": 3,
+  "original_zip_total_bytes": 587399,
+  "entire_four_executable_postimages_equal_after_only_literal_namespace_and_identity_substitution": true,
+  "ordered_exact_replacement_recipes": {
+    "collector": [
+      {
+        "before": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+        "after": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+        "count": 1
+      },
+      {
+        "before": "48448285043",
+        "after": "48468655819",
+        "count": 1
+      },
+      {
+        "before": "P6_ORDINARY",
+        "after": "P7_ORDINARY",
+        "count": 10
+      },
+      {
+        "before": "p6-ordinary",
+        "after": "p7-ordinary",
+        "count": 9
+      },
+      {
+        "before": "res11-p6-",
+        "after": "res11-p7-",
+        "count": 3
+      }
+    ],
+    "receiver": [
+      {
+        "before": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+        "after": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+        "count": 1
+      },
+      {
+        "before": "48448285043",
+        "after": "48468655819",
+        "count": 1
+      },
+      {
+        "before": "P6_ORDINARY",
+        "after": "P7_ORDINARY",
+        "count": 48
+      },
+      {
+        "before": "P6Ordinary",
+        "after": "P7Ordinary",
+        "count": 9
+      },
+      {
+        "before": "p6Ordinary",
+        "after": "p7Ordinary",
+        "count": 7
+      },
+      {
+        "before": "p6-ordinary",
+        "after": "p7-ordinary",
+        "count": 6
+      },
+      {
+        "before": "res11-p6-",
+        "after": "res11-p7-",
+        "count": 3
+      }
+    ],
+    "tests": [
+      {
+        "before": "P6_ORDINARY",
+        "after": "P7_ORDINARY",
+        "count": 30
+      },
+      {
+        "before": "P6Ordinary",
+        "after": "P7Ordinary",
+        "count": 8
+      },
+      {
+        "before": "p6Ordinary",
+        "after": "p7Ordinary",
+        "count": 4
+      },
+      {
+        "before": "p6_ordinary",
+        "after": "p7_ordinary",
+        "count": 1
+      },
+      {
+        "before": "p6-ordinary",
+        "after": "p7-ordinary",
+        "count": 4
+      }
+    ],
+    "workflow": [
+      {
+        "before": "P6_ORDINARY",
+        "after": "P7_ORDINARY",
+        "count": 1
+      },
+      {
+        "before": "p6_first_ordinary",
+        "after": "p7_first_ordinary",
+        "count": 3
+      },
+      {
+        "before": "p6_ordinary",
+        "after": "p7_ordinary",
+        "count": 3
+      },
+      {
+        "before": "p6-ordinary",
+        "after": "p7-ordinary",
+        "count": 12
+      },
+      {
+        "before": "P6 ordinary",
+        "after": "P7 ordinary",
+        "count": 1
+      }
+    ]
+  },
+  "source_logic_changed": false,
+  "production_files_changed": false,
+  "receiver_compatibility": "The one-leading-BOM-per-line framing correction and all strict byte/order/CRC checks are inherited unchanged from the published P6 ordinary transport.",
+  "validation": {
+    "baseline_four_file_bytes_and_sha256_match": "PASS",
+    "new_nine_text_blob_readbacks": "EXACT",
+    "new_receiver_v8_controls": {
+      "status": "PASS",
+      "passed": 43,
+      "receipt": {
+        "blob": "16618fd610249853cd0fbbb02c39fbd4c344a2c0",
+        "bytes": 2513,
+        "sha256": "f0e03cf35d43c0847e2030b19535ba3708af309b20fc17ff6f2896a4a273408c"
+      }
+    },
+    "actual_raw_rest_run_jobs_artifacts_validation": "PASS",
+    "native_python_self_tests": {
+      "status": "NOT_RUN_IN_CLOUD_PREPARATION",
+      "expected": 47,
+      "required_by_workflow_before_download": true
+    },
+    "node_receiver_controls_required_before_download": true
+  },
+  "bounds": {
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "job_minutes": 10,
+    "download_step_minutes": 5,
+    "max_parallel": 3,
+    "max_zip_bytes": 4194304,
+    "max_member_bytes": 8388608,
+    "max_uncompressed_total_bytes": 33554432,
+    "max_members": 4096,
+    "max_stdout_bytes": 6291456,
+    "chunk_base64_chars": 16384
+  },
+  "acquisition": "One fixed original ZIP per role, first custody workflow attempt only, no automatic retry. Read-only contents/actions permission; original failed bytes and process receipts always retained.",
+  "preservation": "Complete original ZIP plus all JSON/TXT members at every safe depth. Other original member bytes remain in the unmodified ZIP. Failed replay, diagnostic continuation and final qualification outcomes remain original.",
+  "original_model_log_provenance": "Reuse root's immutable full first job log blob616c46eb36eeaf07496590b3fb9a004e5dd7767a without a duplicate original job-log fetch.",
+  "publication": "NOT_PERFORMED_BY_AUTHOR",
+  "original_zip_downloads_during_preparation": 0,
+  "model_calls": 0,
+  "evaluation_calls": 0,
+  "original_outputs_replaced": false,
+  "independent_quality": "NOT_ASSESSED_BY_CUSTODY_PREPARATION",
+  "plan6_acceptance": "NOT_DECIDED",
+  "files": [
+    {
+      "key": "collector",
+      "path": "carr-library/scripts/custody_p7_first_ordinary.py",
+      "blob": "7e3238b0a952c8f7e239728995c70f045227ab43",
+      "bytes": 41525,
+      "sha256": "44b6ccb0489f584e6bce3f4a9a7ab6cbab8072f6e0df66c9395f588e5d0ba110"
+    },
+    {
+      "key": "receiver",
+      "path": "carr-library/scripts/read_p7_ordinary_custody_log.cjs",
+      "blob": "72851e2a49af40676e455298abc56b449a980ce0",
+      "bytes": 20898,
+      "sha256": "26d3eb0302995d629ae442c98cd2835f7931063e3fe0c5f84af649ee9b0a0afe"
+    },
+    {
+      "key": "tests",
+      "path": "carr-library/scripts/test_p7_ordinary_custody_receiver.cjs",
+      "blob": "e1208dbb698312c41a6c8271beb115f2d30fc997",
+      "bytes": 15115,
+      "sha256": "17d1cf1eccd791d800fa76e4d92ef1ab8664938ae55f5c297b4cd46286f79e36"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-p7-ordinary-custody.yml",
+      "blob": "897e9f805ba9c559022bd8167e76639d9340af98",
+      "bytes": 3060,
+      "sha256": "43fe242b5683683b4f40b5a890710825e578b245402cc6f14f9d8008947000e5"
+    },
+    {
+      "key": "manifest",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/custody-manifest.json",
+      "blob": "6a7f41428eae4496a756ba14c97b7a9a44e331e1",
+      "bytes": 1639,
+      "sha256": "9aa8683fbed9585154689f49b8dea8289cef5e917377bedbd613a4c429717027"
+    },
+    {
+      "key": "controls",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/custody/receiver-controls.json",
+      "blob": "16618fd610249853cd0fbbb02c39fbd4c344a2c0",
+      "bytes": 2513,
+      "sha256": "f0e03cf35d43c0847e2030b19535ba3708af309b20fc17ff6f2896a4a273408c"
+    },
+    {
+      "key": "run",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-api/run.json",
+      "blob": "49d3c2289b85a05c4385f12971d50da35f1f7867",
+      "bytes": 13584,
+      "sha256": "4cfe8e3a2c1cbc449c13d06824db79a2fce56d5e67c2cb5c0e0929a99543ff61"
+    },
+    {
+      "key": "jobs",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-api/jobs.json",
+      "blob": "f30d562c266ca39bacea3260171661f32e82c3d9",
+      "bytes": 11966,
+      "sha256": "9f45f6d35a2eddb3f5d6f87e5a2d261d6345777492a8d91c512920c94f2270ee"
+    },
+    {
+      "key": "artifacts",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-api/artifacts.json",
+      "blob": "43df18e5ed3fb66f5d4323af58078053238939c6",
+      "bytes": 2417,
+      "sha256": "7d80cb18694a44c28efe466ee8bc826ee04dc8ff21a5079ff4034d88369c6072"
+    },
+    {
+      "key": "original-log-ubuntu-source",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-job-logs/ubuntu-source.txt",
+      "blob": "4725658bdd1c989c7ca959d0bb5128a4f5d9c554",
+      "bytes": 684286,
+      "sha256": "e27996717d7ed95c936435c89e94c5302645e3ee0a86b0048e50e72f4b194061"
+    },
+    {
+      "key": "original-log-windows-source",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-job-logs/windows-source.txt",
+      "blob": "4e64caf124e6e77efda14e5a1442700a628c5282",
+      "bytes": 692993,
+      "sha256": "0ee356e7c440f15e8be652aeb4dccddab7b5db36cd62bf49c4bfdfddd3d087c2"
+    },
+    {
+      "key": "original-log-ordinary",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/original-job-logs/ordinary.txt",
+      "blob": "616c46eb36eeaf07496590b3fb9a004e5dd7767a",
+      "bytes": 2150805,
+      "sha256": "8a5b9ea3a06bc82205bbb00919723483debed8e6993820e90144d897ea88ad63",
+      "intake_owner": "root; reused immutable original job log"
+    }
+  ]
+}
