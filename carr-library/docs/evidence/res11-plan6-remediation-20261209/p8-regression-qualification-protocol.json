@@ -1,0 +1,447 @@
+{
+  "schema": "res11-p8-regression-qualification-protocol/1",
+  "scope": "REGRESSION_ONLY",
+  "fresh_cohorts": 0,
+  "production_activation": false,
+  "historical_input_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "historical_v4_runtime_freeze_source": "0008533919067a984fab93e3b64283f90f40ca77",
+  "historical_v4_registry_sha256": "2933f6d46542eb0dfe0770924557f1e7e8a87d649c478570059f45079b03a8fc",
+  "historical_v4_provenance_sha256": "0a5fb7b471663f77d9968afbcdf856b701554a7e2a3fa1e204583f0612868bff",
+  "quality_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "legacy_reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+  "first_workflow_attempt": 1,
+  "preflight_receipt": "p8-frozen-preflight.json",
+  "ordinary_replay_receipt": "selected-product-replay.json",
+  "primary_reports": [
+    "retrieval-concept-calibration.json",
+    "retrieval-gold-diverse.json",
+    "retrieval-holdout-topic-diverse.json",
+    "retrieval-holdout-answer-diverse.json",
+    "retrieval-frozen-topic-diverse.json",
+    "retrieval-frozen-answer-diverse.json",
+    "retrieval-gold-relevance.json",
+    "retrieval-holdout-topic-relevance.json",
+    "retrieval-holdout-answer-relevance.json",
+    "retrieval-frozen-topic-relevance.json",
+    "retrieval-frozen-answer-relevance.json",
+    "retrieval-regression-topic.json",
+    "retrieval-regression-selected.json",
+    "retrieval-regression-v2-topic.json",
+    "retrieval-regression-v2-selected.json",
+    "retrieval-regression-v3-topic.json",
+    "retrieval-regression-v3-selected.json",
+    "retrieval-independent-topic.json",
+    "retrieval-independent-selected.json",
+    "retrieval-regression-v5-topic.json",
+    "retrieval-regression-v5-selected.json"
+  ],
+  "quality_reports": [
+    "retrieval-gold.json",
+    "retrieval-holdout-topic.json",
+    "retrieval-holdout-answer.json",
+    "retrieval-frozen-topic.json",
+    "retrieval-frozen-answer.json",
+    "retrieval-regression-topic.json",
+    "retrieval-regression-selected.json",
+    "retrieval-regression-v2-topic.json",
+    "retrieval-regression-v2-selected.json",
+    "retrieval-regression-v3-topic.json",
+    "retrieval-regression-v3-selected.json",
+    "retrieval-independent-topic.json",
+    "retrieval-independent-selected.json",
+    "retrieval-regression-v5-topic.json",
+    "retrieval-regression-v5-selected.json"
+  ],
+  "legacy_aliases": [
+    {
+      "alias": "retrieval-gold.json",
+      "original": "retrieval-gold-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-holdout-topic.json",
+      "original": "retrieval-holdout-topic-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-holdout-answer.json",
+      "original": "retrieval-holdout-answer-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-frozen-topic.json",
+      "original": "retrieval-frozen-topic-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    },
+    {
+      "alias": "retrieval-frozen-answer.json",
+      "original": "retrieval-frozen-answer-diverse.json",
+      "requirement": "EXACT_ORIGINAL_BYTES"
+    }
+  ],
+  "paired_rankings": [
+    {
+      "topic": "retrieval-holdout-topic-diverse.json",
+      "answer": "retrieval-holdout-answer-diverse.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-frozen-topic-diverse.json",
+      "answer": "retrieval-frozen-answer-diverse.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-holdout-topic-relevance.json",
+      "answer": "retrieval-holdout-answer-relevance.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    },
+    {
+      "topic": "retrieval-frozen-topic-relevance.json",
+      "answer": "retrieval-frozen-answer-relevance.json",
+      "requirement": "UNCHANGED_ACTUAL_RANKS_WITH_DIFFERENT_LABEL_AXES"
+    }
+  ],
+  "calibration_gate": {
+    "positive_queries": 12,
+    "negative_queries": 12,
+    "languages": [
+      "uk",
+      "en",
+      "sk"
+    ],
+    "overall_and_per_language_recall": 1,
+    "overall_and_per_language_mrr": 1,
+    "maximum_overall_false_positives": 3,
+    "negative_denominator": 12,
+    "changed": false
+  },
+  "quality_gate_implementation": {
+    "legacy": "qualify_p8_regressions.validate_legacy_p8_reports",
+    "cohorts": "qualify_independent_retrieval.assess",
+    "receipt_arithmetic": "verify_retrieval_receipt.verify",
+    "displayed_quality": "retrieval_quality_contract.audit",
+    "changed": true,
+    "legacy_arithmetic": "qualify_legacy_retrieval.assess",
+    "quality_arithmetic_changed": false,
+    "quality_limits_changed": false,
+    "legacy_profile_binding": "Complete P8 catalog and both model resources replace retired coverage metadata requirements; original fixture hashes, counts, ranking pairs, MiniLM identity, thresholds, ordinary flags and CPU bounds are preserved."
+  },
+  "execution_binding": {
+    "implementation": "qualify_independent_retrieval.bind_execution",
+    "admission_generation": "p8",
+    "required_quality_receipts": 15,
+    "required_primary_receipts": 21,
+    "all_primary_model_module_harness_profile_version_identities_equal": true,
+    "native_isolation": [
+      "firewall-before.json",
+      "firewall-after.json",
+      "firewall-cleanup.json"
+    ],
+    "two_resource_validator": "verify_retrieval_receipt.verify_p8_resources",
+    "required_resource_identities": [
+      "original MiniLM whole-query model",
+      "sealed P8 joint query/window model"
+    ],
+    "required_resource_fields": [
+      "model",
+      "model_identity",
+      "model_after_verified",
+      "pair_model",
+      "pair_model_identity",
+      "pair_model_after_verified",
+      "pair_graph_contract",
+      "model_resource_paths"
+    ],
+    "pair_model_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14"
+  },
+  "ordinary_replay": {
+    "implementation": "replay_p8_selected_development.bind_product_replay",
+    "preflight": "replay_p8_selected_development.preflight",
+    "scopes": 384,
+    "admitted": 75,
+    "rejected": 309,
+    "positive_scopes": 36,
+    "retained_positive_scopes": 36,
+    "negative_scopes": 348,
+    "admitted_negative_scopes": 39,
+    "changed_p3_ordinals": [
+      13,
+      56,
+      57,
+      72,
+      97,
+      113,
+      115,
+      127,
+      132,
+      199,
+      209,
+      266,
+      268,
+      272,
+      292,
+      302,
+      339,
+      367
+    ],
+    "quality_scope": "DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY",
+    "changed_p4_ordinals": [
+      13,
+      56,
+      57,
+      72,
+      97,
+      113,
+      115,
+      127,
+      132,
+      199,
+      209,
+      266,
+      268,
+      292,
+      302,
+      339,
+      367
+    ],
+    "changed_p5_ordinals": [
+      13,
+      29,
+      56,
+      57,
+      73,
+      78,
+      100,
+      113,
+      132,
+      176,
+      192,
+      196,
+      206,
+      294,
+      302,
+      313,
+      330,
+      331,
+      332,
+      336
+    ],
+    "changed_p6_ordinals": [
+      45,
+      55,
+      56,
+      57,
+      72,
+      88,
+      100,
+      192,
+      199,
+      209,
+      221,
+      266,
+      268,
+      272,
+      285,
+      292,
+      293,
+      313,
+      330,
+      331,
+      332,
+      336,
+      337,
+      338,
+      339,
+      367
+    ],
+    "complete_replay_binding": "replay_p8_selected_development.bind_completed_replay",
+    "changed_p7_ordinals": [
+      13,
+      56,
+      57,
+      72,
+      97,
+      100,
+      113,
+      114,
+      115,
+      192,
+      199,
+      209,
+      221,
+      266,
+      267,
+      268,
+      272,
+      285,
+      292,
+      293,
+      313,
+      331,
+      338,
+      339,
+      367
+    ]
+  },
+  "finite_recipe": [
+    "Run the source gate, then qualifier preflight before any model acquisition; verify every fixed input/query and exact current committed source.",
+    "Acquire and seal both exact declared local resources, enforce the existing native isolation, then execute one ordinary P8 replay. A pure validation may permit the21 original evaluation commands only after complete384 MATCH or an authentic parity-only FAIL; retain original replay status and exit code.",
+    "Preserve every primary output and five byte-identical diverse aliases. All five cohort pairs are exposed regressions; quality failure in an earlier known scope must not hide later known scopes.",
+    "After all evaluation commands and native cleanup, run qualifier assess once even when an earlier stage failed.",
+    "Authenticate both resource manifests/identities, both after-verifications, the pair graph and the exact two resource paths across all21 primary reports and ordinary384.",
+    "Assess reads originals only, recomputes existing arithmetic/quality gates and source/model/isolation bindings, and creates one exclusive output. It never loads a model, invokes a ranker/evaluator/replay or retries an output.",
+    "An automatic regression pass requires exact replay parity and remains pending independent execution review. A fully validated parity-only failure still gathers all21 reports but final qualification remains FAIL. Fresh qualification, D12-B, full Plan6 and product acceptance are not decided by this program."
+  ],
+  "cli": {
+    "preflight": "python scripts/qualify_p8_regressions.py preflight --expected-source <exact SHA> --output res11-model-results/p8-frozen-preflight.json",
+    "assess": "python scripts/qualify_p8_regressions.py assess --artifactsdir res11-model-results --expected-source <exact SHA> --output res11-model-results/p8-regression-qualification.json",
+    "fixture_model_floor_override_arguments": false,
+    "continue": "python scripts/replay_p8_selected_development.py continue --expected-source <exact SHA> --report res11-model-results/selected-product-replay.json --exit-code <original exit0 or2> --output res11-model-results/selected-replay-continuation.json"
+  },
+  "development_selection": {
+    "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "run_id": 48492342637,
+    "attempt": 1,
+    "archive_commit": "6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13",
+    "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+    "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "cutoff_witness_ordinals": [
+      70
+    ],
+    "lower_witness_ordinals": [
+      367
+    ],
+    "interval": {
+      "high": -7.295455455780029,
+      "high_hex": "-0x1.d2e8be0000000p+2",
+      "low": -7.295953750610352,
+      "low_hex": "-0x1.d2f0e80000000p+2",
+      "midpoint": -7.29570460319519,
+      "midpoint_hex": "-0x1.d2ecd30000000p+2",
+      "strict_interior": true
+    },
+    "rule": "Fixed all-positive inclusive mask, then one strict midpoint to its adjacent lower development score; exact equality of all384 raw and product masks; no epsilon or exposed-score selection.",
+    "negative_labels_choose_numeric_midpoint": true,
+    "exposed_scores_used": false,
+    "epsilon": null,
+    "scope": "DEVELOPMENT_ONLY_NOT_QUALITY_ACCEPTANCE"
+  },
+  "preparation_status": "SEALED_FROM_FIRST_ACTUAL_DEVELOPMENT_REQUIRES_ORDINARY_REPLAY",
+  "preserved_p5_first_execution": {
+    "source": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+    "run_id": 48435583429,
+    "attempt": 1,
+    "original_qualifier_status": "INVALID",
+    "independent_arithmetic_status": "FAIL",
+    "failing_original_fpr_scopes": 4,
+    "independent_review_archive": "92883d09c0bb41c62e480dbb671e086e1ddd4ad4",
+    "original_outputs_replaced": false,
+    "original_zip_archive": "a2dc6eb63eb77296bcdb8c3161a9b3afa874cd60"
+  },
+  "diagnostic_continuation": {
+    "schema": "res11-p8-replay-continuation/1",
+    "implementation": "replay_p8_selected_development.continuation_decision",
+    "receipt": "selected-replay-continuation.json",
+    "original_replay_and_exit_unchanged": true,
+    "required_completed_scopes": 384,
+    "non_parity_requirements": "Every existing source, frozen input, historical bit, exact result/source/profile, two-resource/runtime identity, bounded timing, single constructor, no observer/retry, and cleanup condition must pass; summary and all comparisons are independently recomputed.",
+    "match_exit_code": 0,
+    "parity_only_exit_code": 2,
+    "parity_only_status": "DIAGNOSTIC_CONTINUATION_PARITY_FAIL",
+    "parity_only_final_qualification": "FAIL",
+    "real_nonempty_mismatches_required": true,
+    "malformed_incomplete_source_resource_deadline_or_cleanup_failure": "STOP_REMAINING_EVALUATIONS",
+    "quality_limits_changed": false,
+    "quality_reports_still_required": 15,
+    "primary_reports_still_required": 21
+  },
+  "preserved_p6_first_execution": {
+    "source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "run_id": 48448285043,
+    "attempt": 1,
+    "status": "FAIL",
+    "archive_commit": "ea2dcc5091a8f6e8f3a443bbfd399e25ba758334",
+    "replay_sha256": "855c9498947c49c17eb87183b482d898eb1af0397d38a28561c4e6388f964d8e",
+    "ordinary_scopes": 384,
+    "prediction_mismatch_ordinals": [
+      155,
+      267
+    ],
+    "primary_evaluation_reports_collected": 0,
+    "quality_acceptance": "NOT_ASSESSED",
+    "original_outputs_replaced": false
+  },
+  "exposed_v5_history": {
+    "classification": "HISTORY_EXPOSED_REGRESSION",
+    "original_source": "95b4b0830f81cbb51fa653e390805137f19f9345",
+    "original_run_id": 48420576918,
+    "original_runtime_freeze_source": "6030c98dddf6d07d7bf4343df255c0a8d13dbd9d",
+    "registry": {
+      "path": "tests/search/fixtures/plan6_independent_v5_registry.json",
+      "blob": "0637fb48f56d191e81f498a1f47c68dac16bd1e6",
+      "sha256": "c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a"
+    },
+    "cohorts": {
+      "topic": {
+        "file": "plan6_independent_v5_topic.json",
+        "sha256": "09542528f0eb702652666e93349f8db14c6fb0a490a5bf50c4006ae0c709f8b3"
+      },
+      "selected": {
+        "file": "plan6_independent_v5_selected.json",
+        "sha256": "7d042544be2c09d935dfd5af5c9f35ca7b446a9c1d613c5ea75985c9672a47b5"
+      },
+      "selection": {
+        "file": "plan6_independent_v5_selected_selections.json",
+        "sha256": "2c48b14abdad9497d56a44a4d18a3c49045cbbee6a1444c912103a5408b79170"
+      }
+    },
+    "provenance": {
+      "path": "docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json",
+      "blob": "45e19e6ccf04e8d8b0e46a57cc9150deaf21c9d1",
+      "sha256": "7cd572ee49c47fa38effa5911632c6fb399a947d3af5f7d0b5761e859daf50ee"
+    },
+    "label_review": {
+      "path": "docs/acceptance/res11-source-phrase-boundaries-20261209/independent-v5-label-review.json",
+      "blob": "409fefebf6de28bcd1cf8a131bff8c05169987b4",
+      "sha256": "08f74d22805097128a44f76f580750f8993b3b9602386d794c352617b53ad7db"
+    },
+    "current_report_stems": [
+      "regression-v5-topic",
+      "regression-v5-selected"
+    ],
+    "original_report_stems": [
+      "independent-v5-topic",
+      "independent-v5-selected"
+    ],
+    "current_fresh_cohort_credit": false,
+    "original_source_query_labels_bytes_changed": false,
+    "original_failed_outputs_replaced": false,
+    "separate_author_file_limit": "The original label review retains hashes of author-provenance.json and author-label-review.json; separate bytes are absent from the original 95b4b083 tree and are not invented or claimed recovered."
+  },
+  "exposed_cohort_roles": {
+    "regression": "EXPOSED_V1",
+    "regression-v2": "EXPOSED_V2",
+    "regression-v3": "EXPOSED_V3_FORMAT2",
+    "independent": "EXPOSED_V4_HISTORICAL_FILENAME_ONLY",
+    "regression-v5": "EXPOSED_V5"
+  },
+  "preserved_p7_first_execution": {
+    "source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+    "run_id": 48468655819,
+    "attempt": 1,
+    "status": "FAIL",
+    "archive_commit": "6c5e713dcf567663058710e290bcd0b77c02aaaf",
+    "root_intake_sha256": "bd89f9e17e21f91b2f30f316eac8b657fc14ac29cab358999ea0f072c6922aaf",
+    "ordinary_scopes": 384,
+    "prediction_mismatch_ordinals": [
+      132,
+      336
+    ],
+    "primary_evaluation_reports_collected": 21,
+    "quality_scopes": 15,
+    "quality_failure_count": 8,
+    "original_outputs_replaced": false
+  }
+}

@@ -1,0 +1,767 @@
+{
+  "schema": "res11-p8-runtime-integration-protocol/1",
+  "candidate_class": "carr_library.semantic_p8_runtime.P8OfflineSemanticRanker",
+  "admission_profiles": {
+    "catalog": {
+      "identity": "42f18fa91f1771e45dda2f3e823d2d795b24e95bcb4f27f2d1ea9fed1768f1b7",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/4",
+        "scope": "catalog",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.435,
+        "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+        "protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+        "admission_generation": "p8-causal-qwen3-no-yes",
+        "minimum_pair_score": -7.29570460319519,
+        "minimum_pair_score_hex": "-0x1.d2ecd30000000p+2",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+          "score": "float64(yes_logit)-float64(no_logit); no sigmoid or generated token",
+          "logit_output_order": [
+            "no",
+            "yes"
+          ],
+          "scoring_token_ids": {
+            "no": 2152,
+            "yes": 9693
+          },
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "instruction": "Determine whether the document is directly relevant to the whole query or topic, including its subject and requested relation. Shared vocabulary alone is insufficient. Relevant evidence may be partial or may contradict the query.",
+          "instruction_sha256": "28a1cb661f8a6d7b6047259b92e9bc8e937e2ce80447f26f1e468388cc0d5d85",
+          "template": {
+            "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+            "prefix": "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+            "body": "<Instruct>: {instruction}\n<Query>: {complete_query}\n<Document>: {complete_window}",
+            "suffix": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+            "encoding": "Separately encode complete prefix, whole formatted body, suffix with add_special_tokens=False; concatenate without truncation or padding.",
+            "prefix_sha256": "b09144c543bfe3e0dcde88b2bf54986c50060c9f31d9fe98916e1b7f1ad3b80b",
+            "suffix_sha256": "5ca215121bd0820099042d7d3949d5b77533e17ad13bb8e6104d37029e7ea54d"
+          },
+          "truncation": "FORBIDDEN; reject an over-budget complete template before inference",
+          "padding": "NONE; native batch is exactly one complete pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "causal_inputs": {
+            "input_ids": "int64[1,N]",
+            "attention_mask": "int64[1,N], all ones",
+            "position_ids": "int64[1,N], zero through N-1",
+            "past_key_values": "56 fresh float32[1,8,0,128] tensors for each independent complete pair"
+          },
+          "native_calls_per_pair": 1,
+          "generated_tokens": 0,
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "receipt": "Complete-template token counts, diagnostic separate query/source counts, exact input_ids little-endian int64 SHA256, raw float32 no/yes and their binary64 difference.",
+          "admission": "one complete query/window yes-minus-no score at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330"
+        },
+        "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+        "parent_profile_identity": "fbbc5b9f13e6dce47f8f4f17e5c29c7e91f06c9317d4bfb0160da0f871ea2aca"
+      }
+    },
+    "selected_edition": {
+      "identity": "b46f962e024f3283639482acd5d0249e1c2395806ec57a7d96a8dded712d2a50",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/4",
+        "scope": "selected_edition",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.25,
+        "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+        "protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+        "admission_generation": "p8-causal-qwen3-no-yes",
+        "minimum_pair_score": -7.29570460319519,
+        "minimum_pair_score_hex": "-0x1.d2ecd30000000p+2",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+          "score": "float64(yes_logit)-float64(no_logit); no sigmoid or generated token",
+          "logit_output_order": [
+            "no",
+            "yes"
+          ],
+          "scoring_token_ids": {
+            "no": 2152,
+            "yes": 9693
+          },
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "instruction": "Determine whether the document is directly relevant to the whole query or topic, including its subject and requested relation. Shared vocabulary alone is insufficient. Relevant evidence may be partial or may contradict the query.",
+          "instruction_sha256": "28a1cb661f8a6d7b6047259b92e9bc8e937e2ce80447f26f1e468388cc0d5d85",
+          "template": {
+            "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+            "prefix": "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+            "body": "<Instruct>: {instruction}\n<Query>: {complete_query}\n<Document>: {complete_window}",
+            "suffix": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+            "encoding": "Separately encode complete prefix, whole formatted body, suffix with add_special_tokens=False; concatenate without truncation or padding.",
+            "prefix_sha256": "b09144c543bfe3e0dcde88b2bf54986c50060c9f31d9fe98916e1b7f1ad3b80b",
+            "suffix_sha256": "5ca215121bd0820099042d7d3949d5b77533e17ad13bb8e6104d37029e7ea54d"
+          },
+          "truncation": "FORBIDDEN; reject an over-budget complete template before inference",
+          "padding": "NONE; native batch is exactly one complete pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "causal_inputs": {
+            "input_ids": "int64[1,N]",
+            "attention_mask": "int64[1,N], all ones",
+            "position_ids": "int64[1,N], zero through N-1",
+            "past_key_values": "56 fresh float32[1,8,0,128] tensors for each independent complete pair"
+          },
+          "native_calls_per_pair": 1,
+          "generated_tokens": 0,
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "receipt": "Complete-template token counts, diagnostic separate query/source counts, exact input_ids little-endian int64 SHA256, raw float32 no/yes and their binary64 difference.",
+          "admission": "one complete query/window yes-minus-no score at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330"
+        },
+        "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+        "parent_profile_identity": "664571e3fe625fa32393f07b5c1f1f04fb933053c8adc97be7c1628200adf243"
+      }
+    }
+  },
+  "production_default_activation": false,
+  "selected_cutoff": -7.29570460319519,
+  "selected_cutoff_hex": "-0x1.d2ecd30000000p+2",
+  "development_source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "development_features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+  "development_selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+  "development_protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+  "graph_contract": {
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "past_sequence_length + sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "position_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "past_key_values.0.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.0.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.1.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.1.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.2.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.2.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.3.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.3.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.4.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.4.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.5.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.5.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.6.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.6.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.7.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.7.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.8.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.8.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.9.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.9.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.10.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.10.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.11.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.11.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.12.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.12.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.13.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.13.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.14.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.14.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.15.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.15.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.16.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.16.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.17.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.17.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.18.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.18.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.19.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.19.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.20.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.20.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.21.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.21.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.22.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.22.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.23.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.23.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.24.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.24.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.25.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.25.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.26.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.26.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.27.key",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "past_key_values.27.value",
+        "shape": [
+          "batch_size",
+          8,
+          "past_sequence_length",
+          128
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "__res11_p8_no_yes__logits",
+        "shape": [
+          1,
+          2
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "ordinary_replay_original_path": "docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/selection.json",
+  "development_cutoff_interval": {
+    "high": -7.295455455780029,
+    "high_hex": "-0x1.d2e8be0000000p+2",
+    "low": -7.295953750610352,
+    "low_hex": "-0x1.d2f0e80000000p+2",
+    "midpoint": -7.29570460319519,
+    "midpoint_hex": "-0x1.d2ecd30000000p+2",
+    "strict_interior": true
+  },
+  "quality_acceptance": "NOT_ASSESSED"
+}

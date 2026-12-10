@@ -299,7 +299,7 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
                                            cwd=root, text=True).strip()
     from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
     from carr_library.semantic_cache import model_identity
-    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4', 'p5', 'p6', 'p7'):
+    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4', 'p5', 'p6', 'p7', 'p8'):
         raise ValueError('Unknown committed execution admission generation.')
     if admission_generation == 'p4':
         from carr_library.semantic_p4 import admission_policy_catalog
@@ -309,6 +309,8 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
         from carr_library.semantic_p6_runtime import admission_policy_catalog
     elif admission_generation == 'p7':
         from carr_library.semantic_p7_runtime import admission_policy_catalog
+    elif admission_generation == 'p8':
+        from carr_library.semantic_p8_runtime import admission_policy_catalog
     harness = sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
     required_modules = {'carr_library.application', 'carr_library.semantic',
                         'carr_library.semantic_cache', 'carr_library.search.thematic',
@@ -330,6 +332,11 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
             'carr_library.semantic_p7_registry', 'carr_library.semantic_p5_runtime',
             'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',
             'carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))
+    elif admission_generation == 'p8':
+        required_modules.update(('carr_library.semantic_p8_runtime', 'carr_library.semantic_p8',
+            'carr_library.semantic_p8_registry', 'carr_library.semantic_p5_runtime',
+            'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',
+            'carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))
     identity = None
     for name, report in reports.items():
         if admission_generation == 'p4':
@@ -344,6 +351,9 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
         elif admission_generation == 'p7':
             from verify_retrieval_receipt import verify_p7_admission_catalog
             verify_p7_admission_catalog(report)
+        elif admission_generation == 'p8':
+            from verify_retrieval_receipt import verify_p8_admission_catalog
+            verify_p8_admission_catalog(report)
         else:
             require('admission_generation' not in report['runtime_profile'],
                     'Historical P3 execution cannot be relabelled as a candidate.')
@@ -377,6 +387,9 @@ def bind_execution(reports, root, expected_source, *, admission_generation='p3')
         elif admission_generation == 'p7':
             from verify_retrieval_receipt import verify_p7_resources
             current.append(verify_p7_resources(report))
+        elif admission_generation == 'p8':
+            from verify_retrieval_receipt import verify_p8_resources
+            current.append(verify_p8_resources(report))
         require(same_execution_identity(current, current)
                 and (identity is None or same_execution_identity(identity, current)),
                 'Receipt execution identities differ across old or independent cohorts.')
