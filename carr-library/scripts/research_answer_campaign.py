@@ -27,8 +27,8 @@ PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 REVIEW_READY = 'READY_FOR_FIRST_V9_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
 FROZEN_SRC_TREE = '68c295841c2117736b6ea622c5084ca2c64ed119'
-RESEARCH_WIRE = dict(draft_schema='carr-research-draft/5',
-                     assessment_reference='grouped_source_span_ids',
+RESEARCH_WIRE = dict(draft_schema='carr-research-draft/6',
+                     assessment_reference='grouped_source_span_ids_single_table_missing_index',
                      claim_reference='derived_covered_check_source_union', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
