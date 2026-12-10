@@ -1,0 +1,400 @@
+{
+  "scope": "retained media Verify/verified_results coherence after final observer callback",
+  "baseline_commit": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "candidate_source_blob": "c6dab8ab43be2d62569375b2c119429ff005838d",
+  "regression_test_blob": "22bd3d665fac094465e44982dc8fd0c087145a1b",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "baseline_first_18": {
+    "failed": 13,
+    "passed": 5
+  },
+  "baseline_additional_restored_mtime": {
+    "failed": 2,
+    "deselected": 18
+  },
+  "candidate_cases": [
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[helper-input]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[helper-output]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[helper-receipt]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[service-input]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[service-output]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_item_callback_cannot_invalidate_accepted_media[service-receipt]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_final_verification_callback_cannot_invalidate_accepted_media[input]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_final_verification_callback_cannot_invalidate_accepted_media[output]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_final_verification_callback_cannot_invalidate_accepted_media[receipt]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_restored_mtime_cannot_hide_same_size_media_changes[input]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_restored_mtime_cannot_hide_same_size_media_changes[output]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_callback_cannot_change_verified_result_namespace[added-item]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_callback_cannot_change_verified_result_namespace[added-file]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_callback_cannot_change_verified_result_namespace[removed-receipt]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_later_callback_cannot_change_verified_result_namespace[replaced-results]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_unchanged_verified_media_prefix_remains_usable[0-prepared]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_unchanged_verified_media_prefix_remains_usable[2-running]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_unchanged_verified_media_prefix_remains_usable[3-complete]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_explicit_input_verification_optout_still_checks_results",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_media_verification_coherence::test_final_cancel_preserves_completed_checkpoint",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_component_restored_in_separate_tree[0-0-prepared]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_component_restored_in_separate_tree[2-1-running]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_component_restored_in_separate_tree[3-3-complete]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[source-hash-checksum]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[result-hash-checksum]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[gap-gap]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[missing-receipt-missing]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[wrong-definition-immutable preparation]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[wrong-control-control]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[unacknowledged-loss-missing acknowledged]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_graph::test_media_graph_rejects_tampered_component[unknown-file-unsupported or oversized]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_recovery::test_process_crash_after_publication_resume_skips_committed",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_recovery::test_enospc_after_publication_resume_skips_committed",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.audio.test_res12_media_recovery::test_cancel_resume_ignores_old_run_control",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[flac]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[mp3]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[opus]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[m4a]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[m4b]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[aiff]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[ogg]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[aac]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_long_name_component_fits[wma]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unchanged_short_names[\\u0417\\u043e\\u043b\\u043e\\u0442\\u0438\\u0439 \\u043d\\u0443\\u043b\\u044c \\U0001f3b5.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unchanged_short_names[\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9\\xe9.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unchanged_short_names[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unchanged_short_names[...wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unchanged_short_names[a?b.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_index_preserves_uniqueness",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_legacy_and_new_receipt[wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_legacy_and_new_receipt[flac]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_legacy_and_new_receipt[mp3]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_legacy_and_new_receipt[opus]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_legacy_and_new_receipt[m4a]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unregistered_receipt_rejected[../wrong.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unregistered_receipt_rejected[000002-other.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unregistered_receipt_rejected[000001-wrong.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unregistered_receipt_rejected[/absolute.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_unregistered_receipt_rejected[000001-\\U0001f3b5.wav]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_result_binding[valid]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_result_binding[mismatched]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_result_binding[extra]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_result_binding[bad_hash]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_nontext_receipt_path_rejected[None]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_nontext_receipt_path_rejected[bad1]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_nontext_receipt_path_rejected[bad2]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_nontext_receipt_path_rejected[1]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.test_res08_portable_media_names::test_nontext_receipt_path_rejected[True]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_partial_snapshot_keeps_completed_output_and_only_encodes_pending_item",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_complete_restore_and_rebackup_are_offline_and_preserve_exact_receipts",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_snapshot_never_owns_or_copies_a_live_native_job_lock",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[retained-input]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[receipt-binding]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[output-checksum]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[unregistered-file]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[orphan-empty-job]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[foreign-control]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_invalid_media_namespace_is_refused_before_backup_publication[external-hardlink]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_denied_optional_namespace_lookup_is_never_silently_omitted",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_snapshot_ignores_only_unacknowledged_exact_staging_and_refuses_linked_stage",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_stale_control_is_retained_as_data_and_cannot_cancel_a_new_restored_run",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_snapshot_guard_matches_actual_project_lock_without_exporting_native_lock_bytes",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_only_exact_current_native_lock_locations_are_excluded[obsolete-job-name]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_only_exact_current_native_lock_locations_are_excluded[namespace-render-name]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_only_exact_current_native_lock_locations_are_excluded[input-render-name]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_only_exact_current_native_lock_locations_are_excluded[oversized-render]",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.storage.test_media_conversion_backup::test_only_exact_current_native_lock_locations_are_excluded[aliased-render]",
+      "outcome": "PASS"
+    }
+  ],
+  "strict_new_module": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independent_review": {
+    "verdict": "PASS",
+    "reviewed_production_blob": "c6dab8ab43be2d62569375b2c119429ff005838d",
+    "checks": [
+      "later/final observer mutation",
+      "one content hash per input/output",
+      "malformed receipt keeps original error and bytes",
+      "native change-time-only discrepancy rejected"
+    ],
+    "count_note": "Independent repeats overlap and are not added to final 89."
+  },
+  "raw_logs": {
+    "media-coherence-baseline.log": "7106609a36cf3173d3860fea6cafede30a547937d191a35c786a39059c773bf7",
+    "media-coherence-fixed.log": "f3f9bea0364adde06c97dae14d6052f7b64a12d273fa7683acd76e57d0f70433",
+    "media-coherence-adjacent.log": "664872b6f0bb44f0ca1a8d83a860d5bf0d7f20bac75253deb40d867646f229df",
+    "media-coherence-restored-mtime-baseline.log": "7846bb4db342e9504d6193e3f151977e45c575d71bb8473c998af8f54710d6ed",
+    "media-coherence-final-module.log": "04203b8ff2d2cd277cdf28af34117905d8347a5a3a88cf631d31cba832957705",
+    "media-coherence-final-strict.log": "a076b753ac03cce7f3cc06c1f88c6d742c59b9ad27e7817d9354103101c8e1a8",
+    "media-coherence-final-adjacent.log": "987e2d6104ec0c54b842c856a48ea8dcb133ea1f319c9394b4b5ab7946fe1a69"
+  },
+  "windows": "NOT_RUN at local checkpoint; existing source and installed/portable selections extended",
+  "full_product": "IN_PROGRESS"
+}

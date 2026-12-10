@@ -95,7 +95,7 @@ def refresh(voices, notices, registered):
                                engines={identity: object() for identity in registered})
     reader = SimpleNamespace(registry=registry, cancelled=Event(), guard=lambda: None,
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
-        wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
+        wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, native_alive=True, closed=False, close_pending=False,
         cleanup_pending=False, future=None, session=None)
     reader._text = live_reading.LiveReadingDialog._text.__get__(reader)
     reader._work = lambda action, done: done(action())

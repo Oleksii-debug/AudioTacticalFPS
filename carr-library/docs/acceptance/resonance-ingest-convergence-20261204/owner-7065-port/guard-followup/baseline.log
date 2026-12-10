@@ -1,0 +1,28 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary] ___
+tests/ingest/test_owner_pre_guard_recovery.py:190: in test_unverifiable_catalog_never_produces_a_success_receipt
+    assert ingest.inspect('A', job)['state'] == 'pending'
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+__ test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed] ___
+tests/ingest/test_owner_pre_guard_recovery.py:190: in test_unverifiable_catalog_never_produces_a_success_receipt
+    assert ingest.inspect('A', job)['state'] == 'pending'
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+__ test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf] ___
+tests/ingest/test_owner_pre_guard_recovery.py:190: in test_unverifiable_catalog_never_produces_a_success_receipt
+    assert ingest.inspect('A', job)['state'] == 'pending'
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+=========================== short test summary info ============================
+FAILED tests/ingest/test_owner_pre_guard_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary]
+FAILED tests/ingest/test_owner_pre_guard_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed]
+FAILED tests/ingest/test_owner_pre_guard_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf]
+3 failed in 0.49s

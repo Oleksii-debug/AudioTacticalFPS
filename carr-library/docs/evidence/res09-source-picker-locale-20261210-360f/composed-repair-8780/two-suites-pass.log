@@ -1,0 +1,119 @@
+RUN: required suite: tests/ui/test_res09_dialog_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-79ez4wrm/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done] PASSED [  2%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-failed] PASSED [  4%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-done] PASSED [  6%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-failed] PASSED [  8%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[done] PASSED [ 10%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[failed] PASSED [ 13%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[cancel] PASSED [ 15%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[close] PASSED [ 17%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[decline] PASSED [ 19%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[settled] PASSED [ 21%]
+tests/ui/test_res09_dialog_admission.py::test_submission_exception_releases_busy_and_reports PASSED [ 23%]
+tests/ui/test_res09_dialog_admission.py::test_normal_operation_and_completion PASSED [ 26%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[None] PASSED [ 28%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[previous-job] PASSED [ 30%]
+tests/ui/test_res09_dialog_admission.py::test_successful_saved_job_revokes_preview_and_stale_price PASSED [ 32%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[before] PASSED [ 34%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[during] PASSED [ 36%]
+tests/ui/test_res09_dialog_admission.py::test_busy_job_selection_is_ignored PASSED [ 39%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[None] PASSED [ 41%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[previous-job] PASSED [ 43%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[False] PASSED [ 45%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[True] PASSED [ 47%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_with_language_inventory_selects_valid_indices PASSED [ 50%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[identity] PASSED [ 52%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[root] PASSED [ 54%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[closed] PASSED [ 56%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[identity] PASSED [ 58%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[root] PASSED [ 60%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[closed] PASSED [ 63%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-identity] PASSED [ 65%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-root] PASSED [ 67%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-closed] PASSED [ 69%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-identity] PASSED [ 71%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-root] PASSED [ 73%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-closed] PASSED [ 76%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[identity] PASSED [ 78%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[root] PASSED [ 80%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[closed] PASSED [ 82%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-identity] PASSED [ 84%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-root] PASSED [ 86%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-closed] PASSED [ 89%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-identity] PASSED [ 91%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-root] PASSED [ 93%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-closed] PASSED [ 95%]
+tests/ui/test_res09_dialog_admission.py::test_current_scope_can_read_charge_and_export PASSED [ 97%]
+tests/ui/test_res09_dialog_admission.py::test_changed_job_during_export_modal_is_not_admitted PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-79ez4wrm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done]
+0.06s call     tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[during]
+0.03s call     tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[before]
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-root]
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[settled]
+============================== 46 passed in 0.96s ==============================
+PASS: tests/ui/test_res09_dialog_admission.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.26
+RUN: required suite: tests/ui/test_res15_translation_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-c12svjxz/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  2%]
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [  5%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [  8%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 11%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 13%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 16%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 19%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 22%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 25%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 27%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 30%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 33%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 36%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 38%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 41%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [ 44%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[constructor] PASSED [ 47%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[modal] PASSED [ 50%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[path] PASSED [ 52%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[destroy] PASSED [ 55%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_reselecting_same_saved_job_revokes_chooser PASSED [ 58%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[pause] PASSED [ 61%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[library] PASSED [ 63%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[working] PASSED [ 66%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[closing] PASSED [ 69%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[new] PASSED [ 72%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[closing] PASSED [ 75%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_revoked_before_real_marker_publication PASSED [ 77%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_old_terminal_cannot_replace_new_job_status[done] PASSED [ 80%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_old_terminal_cannot_replace_new_job_status[failed] PASSED [ 83%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_native_reentry_queues_one_copy PASSED [ 86%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[cancel] PASSED [ 88%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[exception] PASSED [ 91%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[reject] PASSED [ 94%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[False] PASSED [ 97%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-c12svjxz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[closing]
+0.09s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[reject]
+0.09s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_native_reentry_queues_one_copy
+0.08s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_old_terminal_cannot_replace_new_job_status[done]
+0.08s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[pause]
+============================== 36 passed in 2.50s ==============================
+PASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.79
+Required suites complete: 2; passed=2; failed=0

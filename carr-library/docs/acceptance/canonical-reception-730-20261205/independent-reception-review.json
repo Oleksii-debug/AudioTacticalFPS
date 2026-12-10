@@ -1,0 +1,322 @@
+{
+  "schema": "canonical2162-reception-independent-review/1",
+  "reviewed_at_utc": "2026-12-04T23:54:40.079131+00:00",
+  "verdict": "APPROVE_BOUNDED_SOURCE_RECEPTION_PENDING_EXECUTION",
+  "source_commit": "730934e44f4761453443677a36336aaf78c03c84",
+  "source_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+  "parents": [
+    "4c93ea8a1a6ea916986a5a81d70b9d2bd3c95849",
+    "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088"
+  ],
+  "scope": {
+    "all_changed_paths_vs4c": 270,
+    "prior_acceptance_document_paths": 238,
+    "operational_paths": 32,
+    "whole_PR2162_review": false,
+    "qualification_execution_or_native_approval": false
+  },
+  "operational_blobs": {
+    ".github/workflows/carr-audio.yml": "90ecbc98dd1771f2734375fc7bf7b7c3b032b0b3",
+    ".github/workflows/carr-bibliography.yml": "b32f6c0fdf482284e96bfc18904f8c75c38dc880",
+    ".github/workflows/carr-capacity.yml": "d940a7d96ad638bca740286358a4bc3a077ab20e",
+    ".github/workflows/carr-large-sources.yml": "c8e29d45ba62946e4970df9a3eab934014deab05",
+    ".github/workflows/carr-managed-update.yml": "b16886d48217cf21d68801497f72fcfc9bbe2310",
+    ".github/workflows/carr-publication.yml": "1b495496e0f5379ad7d4fe5be65b39fec7d1724c",
+    ".github/workflows/carr-sync.yml": "16da571b23ba675223eb97d6d01dd3eb18f61fc6",
+    ".github/workflows/carr-trusted-client.yml": "a264180cfa0d45f4322e82b4a1aa2ca1f822402a",
+    ".github/workflows/carr-v3-contracts.yml": "2b0d8336a65252eb756e0018f1ed7034e0755b1c",
+    ".github/workflows/carr-windows.yml": "c86d6686f0cbde5fdc1fde7bea562dc65f93ea5f",
+    ".github/workflows/res12-recovery-source.yml": "e07f4e7c2b5d11cbabab8f16dfabf60a73eb1ac3",
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": "e9d63a6ea0fe307bad7808f3dea3cc058371b0dd",
+    ".github/workflows/resonance-owner-install.yml": "17bd0ba5645c90110cc7c08195f39f83ac42307d",
+    "carr-library/scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "carr-library/scripts/diagnose_installed_diarization.py": "50e7b4917e37c3fc45a18acbfee225cc20d3abb5",
+    "carr-library/scripts/installed_bulk_qualification.py": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+    "carr-library/src/carr_library/application.py": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "53fc899c9d8782b12f061ed867f31aea369ba1cc",
+    "carr-library/src/carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e",
+    "carr-library/tests/ingest/test_res12_catalog_acknowledgement.py": "1feec202898f8cd4055cd893be4b9b93ec84f81a",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "728c45187bee3acbaa076eb262ff6c62ec845ca4",
+    "carr-library/tests/ingest/test_res12_catalog_commit_ack.py": "34afcec113f398061bc3b39d4f7adda4bc83879e",
+    "carr-library/tests/ingest/test_res12_catalog_commit_receipt.py": "bafee8822598dcc10fb822e8f7bf35582659ddba",
+    "carr-library/tests/ingest/test_res12_catalog_postcheck.py": "754cdd7df8257011eed545e9337fe31f46627333",
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py": "7872fb415de05c0d26f3baa941e0b0d1844184f1",
+    "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py": "ed6ba08ee75e44b7f8163f32c0d32051e428ef4e",
+    "carr-library/tests/ingest/test_res12_post_commit_validation.py": "3b4b848a2b361a24f19e6c753735a9bec47d1d49",
+    "carr-library/tests/ingest/test_res12_retained_verifier_readers.py": "9d9d1472e1070eadcc31e4621bc4f0d4b091a43c",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": "eaad1e2d9a2b53cd5dc713693b1eb54898ab63ac",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py": "b75ec9a731cf71532be96d6a1aac5113bc2b05c7"
+  },
+  "product": {
+    "changed_paths": [
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "carr-library/src/carr_library/ingest/pipeline.py",
+      "carr-library/src/carr_library/ingest/publication_settlement.py",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py"
+    ],
+    "all_five_exact_accepted_canonical_donor": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
+    "all_other4c_product_packaging_bytes_unchanged": true,
+    "pipeline_target_id_identity_guard_preserved_in_shared_settlement": true
+  },
+  "ci_check": {
+    "source_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "target_stronger_blob": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a",
+    "spawn_donor_blob": "269ec41b58a8688b9ab743924ff755583be7e562",
+    "exact_three_additions_only": true,
+    "inverse_reconstructs_entire4c_bytes": true,
+    "evaluated_child_text_after_exact_guard_removal_equals4c": true,
+    "runtime_spawn_guard_exact_donor": true,
+    "private_report_directory_binding_exact_donor": true,
+    "raw_literal_has_no_other_semantic_delta": true,
+    "preserved": [
+      "all selected node identities and complete setup/call/teardown phase counts",
+      "failure/skip/XFAIL/XPASS/collection/deselection rejection",
+      "strict JUnit shape, counters, nonempty names and duplicate case identity rejection",
+      "duplicate and overlapping CLI selector rejection",
+      "all network, installed-origin, process deadline, cleanup and telemetry controls",
+      "schema-convergence loopback admission"
+    ]
+  },
+  "package_inventory": {
+    "prior_python": 481,
+    "prior_payload": 553,
+    "expected_python": 482,
+    "expected_payload": 554,
+    "only_added_payload": "carr_library/ingest/publication_settlement.py",
+    "removed_payload": [],
+    "built_installed_or_native_result": "NOT_CLAIMED_BY_STATIC_REVIEW",
+    "file": "independent-reception-payload.json.gz",
+    "gzip_bytes": 21823,
+    "gzip_sha256": "09644ebd0ede5c6660fcd5b0c9e23f740ffb66ff2fccb340379c6d1cfb6c4fdb",
+    "decoded_bytes": 92511,
+    "decoded_sha256": "adc090d329474472b54b4a380e5fe90e9b1dc8f8e8ee27e2464ea09391d94bf5"
+  },
+  "bulk": {
+    "selector_occurrences": 240,
+    "distinct_modules": 235,
+    "ordered_selectors_and_options_identical4c": true,
+    "all235_module_blobs_identical4c": true,
+    "ordered_selector_sha256": "4c805d9186276f15dde3206832dd32fe0ded5f5b6b27afa167cc98624424210f",
+    "module_blob_map_sha256": "57b8be765329855559a57812be428eb8090042c444574b7703c37dba2f983b6d",
+    "required_cases": {
+      "A": 6665,
+      "B": 118
+    },
+    "required_total": 6783,
+    "required_python": 482,
+    "functional_execution": "NOT_RUN_BY_REVIEWER",
+    "workflow_six_pins": {
+      "carr-library/scripts/installed_bulk_qualification.py": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+      "carr-library/tests/packaging/test_installed_bulk_qualification.py": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+      "carr-library/scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "workflow_only_two_pins_changed": true,
+    "all_other_bulk_script_bytes_and_guards_preserved": true
+  },
+  "diagnostic_consumer": {
+    "expected_cases": 94,
+    "case_count_basis": "Peer-observed collect-only94; reviewer did not recollect or execute tests. Planned fresh receiving qualification remains required.",
+    "expected_python": 482,
+    "pins": {
+      "tests/test_transcription_diarization.py": "8435a641fed17d04bb81007876584fc5da57d5e8",
+      "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
+      "tests/test_transcription_service.py": "cf68daa2327eccc2621671df914735f885548f69",
+      "scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "packaging/supplied-asr-build-requirements.txt": "ca4555842f98f51c6dd9f056ecee6440e1fc1027"
+    },
+    "only_expected_counts_and_actual_pins_changed": true,
+    "historical_diagnostic_workflows": "Unchanged; no old native result transferred."
+  },
+  "final_core": {
+    "populations": [
+      105,
+      81,
+      19
+    ],
+    "actual_source_pins": 109,
+    "all_pins_match": true,
+    "plan_and_validator_script_identical4c": true
+  },
+  "scheduler": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "trigger_jobs_permissions_and_budgets_equal4c": true,
+      "concurrency_equal_accepted_canonical": true
+    }
+  ],
+  "owner": {
+    "workflow_blob": "17bd0ba5645c90110cc7c08195f39f83ac42307d",
+    "whole_workflow_identical_canonical": true,
+    "source_ordered_modules": 88,
+    "installed_ordered_modules": 112,
+    "serial_integrity_modules": [
+      "tests/audio/test_res08_declared_extent.py",
+      "tests/audio/test_res08_matroska_extent.py",
+      "tests/audio/test_res08_avi_extent.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/audio/test_res08_mov_extent.py",
+      "tests/audio/test_res08_asf_extent.py",
+      "tests/reader/test_res02_capture_original.py",
+      "tests/citations/test_text_attestation.py",
+      "tests/citations/test_res10_attestation_cancellation.py",
+      "tests/reader/test_book_source.py",
+      "tests/reader/test_reading_desk.py",
+      "tests/reader/test_res02_desk_admission.py",
+      "tests/reader/test_res02_ordered_selection_snapshot.py",
+      "tests/conversion/test_publication_text_identity.py",
+      "tests/conversion/test_conversion.py",
+      "tests/conversion/test_reading_handoff.py"
+    ],
+    "serial_integrity_block_sha256": "b9015dda1f8f7f67e471c5860ecea9a8d0fdfb9cb96be809417fd7016794a6d4",
+    "security_native_NVDA_artifact_jobs_and_limits_preserved": true,
+    "no_new_owner_trigger": true
+  },
+  "planned_qualification": {
+    "plan_sha256": "11b0f72071b48d7fb51db47331ab09c5e24c64b4619627ea242eaa3db63ce285",
+    "source_and_installed_whole_modules": 65,
+    "complete_modules": [
+      "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "tests/ingest/test_res12_catalog_commit.py",
+      "tests/ingest/test_res12_catalog_postcheck.py",
+      "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "tests/ingest/test_res12_post_commit_validation.py",
+      "tests/ingest/test_res12_retained_verifier_readers.py",
+      "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "tests/ingest/test_res12_catalog_commit_ack.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_terminal_replay_registration.py",
+      "tests/ingest/test_application_atomic_gate.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_import_replay_identity.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_canonical_publication_binding.py",
+      "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "tests/ingest/test_res10_checkpoint_canonical.py",
+      "tests/ingest/test_txt_replay_registration.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/storage/test_revisions.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/storage/test_res12_outer_transaction_owners.py",
+      "tests/audio/test_openvoice_direct_semantics.py",
+      "tests/audio/test_res01_direct_stage_authority.py",
+      "tests/audio/test_openvoice_npz_dispatch.py",
+      "tests/audio/test_openvoice_reference_signal.py",
+      "tests/audio/test_openvoice_pcm_output.py",
+      "tests/audio/test_kx47_voice_profile.py",
+      "tests/audio/test_res01_voice_final_admission.py",
+      "tests/audio/test_openvoice_cancel.py",
+      "tests/audio/test_kx47_input_cancellation.py",
+      "tests/audio/test_res01_named_publication.py",
+      "tests/audio/test_res01_named_manifest_authority.py",
+      "tests/audio/test_openvoice_admission_boundaries.py",
+      "tests/audio/test_res01_copy_enrollment.py",
+      "tests/audio/test_res01_omnivoice_reference_abi.py",
+      "tests/audio/test_voice_profiles.py",
+      "tests/audio/test_voiceworkshop_complete_pcm.py",
+      "tests/audio/test_voiceworkshop_contour_seal.py",
+      "tests/audio/test_res01_ci_scope.py",
+      "tests/audio/test_res01_named_openvoice_output_authority.py",
+      "tests/packaging/test_installed_bulk_qualification.py",
+      "tests/audio/test_res04_consolidation_receipt_bounds.py",
+      "tests/audio/test_res08_declared_extent.py",
+      "tests/audio/test_res08_matroska_extent.py",
+      "tests/audio/test_res08_avi_extent.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/audio/test_res08_mov_extent.py",
+      "tests/audio/test_res08_asf_extent.py",
+      "tests/reader/test_res02_capture_original.py",
+      "tests/citations/test_text_attestation.py",
+      "tests/citations/test_res10_attestation_cancellation.py",
+      "tests/reader/test_book_source.py",
+      "tests/reader/test_reading_desk.py",
+      "tests/reader/test_res02_desk_admission.py",
+      "tests/reader/test_res02_ordered_selection_snapshot.py",
+      "tests/conversion/test_publication_text_identity.py",
+      "tests/conversion/test_conversion.py",
+      "tests/conversion/test_reading_handoff.py"
+    ],
+    "additional_runner_modules": [
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "runner_target_bytes_preserved": true,
+    "canonical_real_spawn_module_added_unchanged": true,
+    "diagnostic_module": "tests/test_transcription_diarization.py",
+    "case_counts": "Must be measured on730934, no prior4387/6783 or earlier native result transferred."
+  },
+  "native_scopes": {
+    "existing4c_run": 47447391219,
+    "existing298_owner_run": 47446912347,
+    "new730_native": "NOT_RUN",
+    "existing_runs_not_transferred": true
+  },
+  "nonblocking_whitespace": {
+    "operational_diff_check": "carr-library/tests/packaging/test_ci_check_spawn_origins.py:134: new blank line at EOF.",
+    "classification": "Exact accepted canonical donor test bytes; no newly introduced functional difference. Raw acceptance logs outside operational scope retain original whitespace and hashes."
+  },
+  "blocking_findings": [],
+  "review_product_tests_executed": false,
+  "review_remote_mutations": false,
+  "review_source_edits": false
+}

@@ -1687,6 +1687,8 @@ def _lease_content_query(lease, content_cancelled):
     def stopped():
         return (bool(content_cancelled()) or lease._released
                 or lease._pid != os.getpid() or lease._stopped
+                or (lease._thermal_monitor is not None
+                    and lease._thermal_monitor.fault() is not None)
                 or (lease._timeout is not None
                     and time.monotonic() - lease._started >= lease._timeout))
 

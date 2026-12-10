@@ -1,0 +1,76 @@
+........................................................................ [ 93%]
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_complete_native_service_recording_survives_backup_without_device_authority _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-238/test_complete_native_service_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff2209a55e0>
+
+    def test_complete_native_service_recording_survives_backup_without_device_authority(tmp_path, monkeypatch):
+        payload = bytes((i * 29) % 256 for i in range(16000 * 4))
+        api = InputAPI(payload)
+        monkeypatch.setattr(native, '_api', lambda: api)
+        runtime = tmp_path / 'fixture-winmm.dll'
+        runtime.write_bytes(b'Synthetic Windows input runtime identity')
+        monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+        app = LibraryApp(tmp_path / 'library')
+        service = recording.RecordingService(app.root)
+        identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+        service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+        service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+>       result = service.capture(identity,
+            options=recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=2))
+
+tests/audio/test_recording_native_input.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/recording.py:642: in capture
+    lease = reservation.admit_resources(self.library_root, identity, device, options,
+src/carr_library/audio/recording.py:452: in admit_resources
+    lease = execution.run(context.__enter__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7ff221027590>
+request = ResourceRequest(cpu_slots=1, memory_bytes=4294967296, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1107820544, disk...recordings'), devices=('winmm:44629b28f618bb0fa5f6575a60dc35dd70a3eb1b26370c973b141b236f57166b',), additional_disks=())
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        reason = 'shared resources'
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+                    # The final polling sleep may cross the deadline. Keep the
+                    # last observed cause without another admission attempt.
+>                   raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for actual free disk reserve; heavy work was not started.
+
+src/carr_library/operations/broker.py:573: ResourceTimeout
+=========================== short test summary info ============================
+FAILED tests/audio/test_recording_native_input.py::test_complete_native_service_recording_survives_backup_without_device_authority
+1 failed, 76 passed in 32.65s

@@ -39,6 +39,7 @@ _UK = {
         'Вибрана папка бібліотеки або її каталог змінилися. Виберіть папку знову.',
     'Opened library folder: {path}': 'Відкрито папку бібліотеки: {path}',
     'Library folder was not opened: {error}': 'Папку бібліотеки не відкрито: {error}',
+    'Search collections unavailable: {error}': 'Пошукові колекції недоступні: {error}',
     'The library is closing.': 'Бібліотека закривається.',
     'The selected library or topic changed. Open the command again.':
         'Вибрана бібліотека або тема змінилася. Відкрийте команду знову.',

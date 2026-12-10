@@ -76,6 +76,10 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    # The media dialog shares this session. Its per-item deadline is a
+    # TimeoutError (an OSError subclass), not a failure to access the file.
+    if isinstance(error, TimeoutError) and error.args == ('The media item exceeded its selected time allowance.',):
+        return t('The media item exceeded its selected time allowance.')
     if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
         return t('The reviewed transcription changed. Verify the current outputs first.')
     if isinstance(error, ValueError) and str(error) == 'Choose a verified text output of at most 8 MiB for the reading editor.':

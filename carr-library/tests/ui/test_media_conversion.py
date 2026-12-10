@@ -764,6 +764,24 @@ def test_async_media_failure_uses_owning_dialog_without_losing_diagnostic(
 
 
 @pytest.mark.parametrize('language,expected', [
+    ('en', 'The media item exceeded its selected time allowance.'),
+    ('uk', 'Перевищено вибраний ліміт часу на обробку медіафайла.'),
+])
+def test_media_worker_deadline_is_not_reported_as_file_access_failure(tmp_path, language, expected):
+    view, finish = view_fixture(tmp_path, language)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    job = view.current_job
+    view.service.run = Mock(side_effect=TimeoutError('The media item exceeded its selected time allowance.'))
+    view.service.verify = Mock()
+    view.start()
+    finish()
+    assert view.status.value == expected
+    assert view.current_job == job and view.buttons['start'].enabled
+    assert not view.session.busy and not view.buttons['export'].enabled
+    view.service.verify.assert_not_called()
+
+
+@pytest.mark.parametrize('language,expected', [
     ('en', 'Stopping; waiting for the current worker and file checks to finish.'),
     ('uk', 'Зупинення: очікування завершення поточного процесу та перевірок файлів.'),
 ])

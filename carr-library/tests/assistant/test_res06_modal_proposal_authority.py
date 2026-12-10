@@ -251,3 +251,48 @@ def test_reentrant_modal_does_not_open_another_picker():
     assert env['opened'] == env['destroyed'] == ['picker', 'confirmation']
     assert len(env['approvals']) == len(env['submissions']) == 1
     assert env['proposal_modal_active'] is False
+
+
+@pytest.mark.parametrize('phase', ['picker', 'confirmation'])
+@pytest.mark.parametrize('before,after', [
+    ({'language': 'en'}, {'language': 'uk'}),
+    ({'narration_text': 'First selected passage.'},
+     {'narration_text': 'Other selected passage.'}),
+], ids=['language', 'same_length_exact_narration'])
+def test_changed_audio_selection_cannot_reuse_modal_approval(phase, before, after):
+    from carr_library.assistant.llm import AudioDraftSelection
+    from carr_library.ui.assistant_dialog import _audio_selection_summary
+
+    env = harness()
+    original, changed = AudioDraftSelection(**before), AudioDraftSelection(**after)
+    if 'narration_text' in before:
+        assert len(original.narration_text) == len(changed.narration_text)
+        assert _audio_selection_summary(original, 'en') == _audio_selection_summary(changed, 'en')
+    env.update(audio_selection=original, ui_language='en',
+               _audio_selection_summary=_audio_selection_summary)
+    # Bind the actual input identity callback so the regression checks exact
+    # typed selection content, including text hidden behind a length summary.
+    outer = next(n for n in ast.parse(SOURCE.read_text(encoding='utf-8')).body
+                 if isinstance(n, ast.FunctionDef) and n.name == 'show_assistant')
+    identity = next(n for n in outer.body if isinstance(n, ast.FunctionDef)
+                    and n.name == 'input_identity')
+    env.update(scope_choice=SimpleNamespace(GetSelection=lambda: 0))
+    for name in ('input_folder', 'output_folder', 'full_backup', 'budget', 'file_budget', 'deadline'):
+        env[name] = SimpleNamespace(GetValue=lambda: 'unchanged')
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[identity], type_ignores=[])),
+                 str(SOURCE), 'exec'), env)
+
+    def replace_selection(current):
+        current['audio_selection'] = changed
+        return 1
+
+    env['hooks'][phase] = replace_selection
+    env['propose']()
+    assert env['wire_calls'] == [('goal', {'audio_selection': original})]
+    assert not env['approvals'] and not env['submissions'] and not env['model_calls']
+    assert not env['changes'] and not env['clears']
+    assert env['messages'] == ['The goal or selected scope changed before the proposal was sent.']
+    assert env['invalidations'] == [True]
+    assert env['destroyed'] == env['opened']
+    assert env['opened'] == (['picker'] if phase == 'picker' else ['picker', 'confirmation'])
+    assert env['proposal_modal_active'] is False

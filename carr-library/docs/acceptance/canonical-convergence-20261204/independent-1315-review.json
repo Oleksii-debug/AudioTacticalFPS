@@ -1,0 +1,281 @@
+{
+  "schema": "resonance-independent-1315-source-evidence-review/1",
+  "created_utc": "2026-12-04T22:13:23.846911+00:00",
+  "source_review": "PASS: eleven fixture corrections preserve all original assertions and guards.",
+  "evidence_review": "PASS: the named1315 scopes are accurately classified, including7 known native failures and110 explicit skips.",
+  "release_acceptance": "NOT_ESTABLISHED: this review is not an all-green result or completion of all1635 repository modules.",
+  "baseline_local_head": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+  "published_equivalent_head": "d68f83675e08ba7797c14303601d8925039727ab",
+  "baseline_tree": "f4797506b617aedf200900afb0522cda495267c5",
+  "fixture_diff": {
+    "file_count": 11,
+    "patch_sha256": "a7ec7de536ea0a5a4ce543decb197e498fd10a9a996931777f7e7c3eb01223d1",
+    "original_assertions": 332,
+    "current_assertions": 335,
+    "all_original_assertions_retained": true,
+    "pytest_raises_fail_skip_xfail_calls_unchanged": true,
+    "test_signatures_and_parameter_decorators_unchanged": true,
+    "production_and_workflow_diff_empty_at_review": true,
+    "files": [
+      {
+        "path": "carr-library/tests/audio/test_res04_studio_player_reopen.py",
+        "before_sha256": "fc46abadb24f69790c94ae2991955bd963f1fc3eb8281c2e3620659ef0854217",
+        "after_sha256": "090d328557871f065677d1666c4f6da0650ee6f523ec4b2b0e7cfecd9cd12ba1",
+        "original_assertions": 11,
+        "current_assertions": 11,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Fake playback choice now selects the real default-output sentinel at index0. Negative selection cannot authorize deferred playback; real playback/master/stem/provenance assertions unchanged."
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+        "before_sha256": "593bfff903d970daea5883d667da6fbb0da9ee8926f832f03df9afba781c2293",
+        "after_sha256": "5e4c66d77198ca9fddc748a8a582491d00e5d1c754a4e5a76fc3abf4dd84ea2b",
+        "original_assertions": 23,
+        "current_assertions": 24,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Observe the actual raw-file opener contract used by product resource ownership, preserving exact read-size assertions and adding one-open/closed verification. Obsolete nested contextmanager wrapper removed."
+      },
+      {
+        "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+        "before_sha256": "b3697afbb462ecc31cfbbf751a8a76d613119d7adb965f702330df516fca8da0",
+        "after_sha256": "885d6caaaae09f83b45296a00764276a8526a96beffc8fc0f631dbe2a8f78db6",
+        "original_assertions": 41,
+        "current_assertions": 42,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Keep identical synthetic text and outcome assertions. Positive scan fixture wraps at65 columns so every physical line independently satisfies existing MIN_LETTERS; validity assertion added."
+      },
+      {
+        "path": "carr-library/tests/extract/test_automatic_ocr_native.py",
+        "before_sha256": "c691cb82c57b62f4a7223a0f6d0f2e3df73772287cfbb84a20ef7166a8b44cde",
+        "after_sha256": "7fd4a3d1e7004e44f4455df35dab9f71f6cb053d2951098b558bc525b41fccc7",
+        "original_assertions": 36,
+        "current_assertions": 37,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Keep identical image-only text/source/outcome assertions; eliminate short orphan line in positive fixture and assert real per-line minimum. Actual Tesseract/model contracts unchanged."
+      },
+      {
+        "path": "carr-library/tests/extract/test_res10_region_inventory.py",
+        "before_sha256": "976f22fa8d67f47ff9c58c82aaca7a7e1e296a977ce7b7a52e305abd0d377494",
+        "after_sha256": "087221dcf4ac230e855214f39b3bb9cf1fbebb56c03080c21fcf332f513cc05d",
+        "original_assertions": 18,
+        "current_assertions": 18,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Two equal-y, horizontal word boxes explicitly share physical-line identity only in12 positive truncation permutations. Other864 parameterized inventory cases and every assertion unchanged."
+      },
+      {
+        "path": "carr-library/tests/storage/test_library_restore_cancel_boundary.py",
+        "before_sha256": "67b549db277328b0fa5dd9a618e50998ef178cd537eae64b7d4a6e800c17a8e2",
+        "after_sha256": "8fdd9d2e89bb184928486d3bae9373afe6e3db1d1bb72167cd7125f4cfd0a2d8",
+        "original_assertions": 9,
+        "current_assertions": 9,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Inject cancellation after the actual TemporaryDirectory.cleanup callback rather than unused __exit__. Marker-before-commit preservation and post-commit success assertions unchanged."
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "before_sha256": "215275cf6c8279cf9d1935251e403f8f497298da99bc376d7813e9d92e54ad68",
+        "after_sha256": "c783950c8154f76715dd3949303322a617694ff763ba12976860c739aabeb238",
+        "original_assertions": 130,
+        "current_assertions": 130,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Fake menu reports three distinct stable identities and enabled flags, matching strict ownership guard; all original tests/assertions unchanged."
+      },
+      {
+        "path": "carr-library/tests/ui/test_res01_reference_review_ui.py",
+        "before_sha256": "7acb7a05e0ed6c1eafc6a056d812436b1dbb42a449408f1edea5ecef74adc743",
+        "after_sha256": "aa3bb66a4d834a886f008287b05713c154085bf5abd6234c54d7ba0123afd1d1",
+        "original_assertions": 10,
+        "current_assertions": 10,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Fake session supplies actual close_requested flag; all original tests/assertions unchanged."
+      },
+      {
+        "path": "carr-library/tests/ui/test_res02_voice_status.py",
+        "before_sha256": "3efe80bd3e4528b8e11abd111e307154ccf90837e2b76b7beb9f7e07890fd711",
+        "after_sha256": "b781e093149715d41c6f556f4a9de24e2f0ebda8dc8f41c6f957e713d9c9c13a",
+        "original_assertions": 27,
+        "current_assertions": 27,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Fake reader binds actual LiveReadingDialog._text implementation; canonical locale behavior preserved."
+      },
+      {
+        "path": "carr-library/tests/ui/test_res09_dialog_admission.py",
+        "before_sha256": "a1a26738bfd87de9d723485c508b399fe282c040dd3a0a5daee956bbd9a0e31b",
+        "after_sha256": "01fef92103bb76d52793d99b5489405a84f0021971e2cd0a233016601cf086f0",
+        "original_assertions": 14,
+        "current_assertions": 14,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Extracted callback harness binds actual dialog_translator(frame, UK), matching identical parent closure. Original assertions preserved."
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_job_control_lifetime.py",
+        "before_sha256": "8c0c91a600ee8d847837bbe175ab9959b7fbcd7196f20d4aec164259b0dd8a42",
+        "after_sha256": "c6a562bce646f53032ca65ebb2417acbdb82e4b5a3e514aecaf64da6be4c2226",
+        "original_assertions": 13,
+        "current_assertions": 13,
+        "all_original_assertions_retained": true,
+        "pytest_failure_skip_and_exception_checks_unchanged": true,
+        "test_signatures_and_parameter_decorators_unchanged": true,
+        "review": "Fake native control exposes its intrinsic IsThisEnabled flag, preserving canonical modal-ancestor semantics and cloud lifetime guards."
+      }
+    ]
+  },
+  "scopes": {
+    "assistant": {
+      "report": "integration-assistant-qualification.json",
+      "sha256": "68abadcd87f2d98edf85b61c14308bc27ac693c39c879c077edc26286703c4f1",
+      "modules": 135,
+      "counts": {
+        "tests": 6646,
+        "passed": 6646,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_xml_hashes_and_case_identities_verified": true,
+      "current_selected_test_hashes_verified": true
+    },
+    "ui_reader_accessibility": {
+      "report": "ui-reader-final-review.json",
+      "sha256": "d1bc387cd00e241abcecd21580df9b4db9775dbbdf9f207f4058a247e8b9f6cb",
+      "modules": 321,
+      "counts": {
+        "tests": 10766,
+        "passed": 10755,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 11
+      },
+      "selected_xml_hashes_and_case_identities_verified": true,
+      "current_selected_test_hashes_verified": true
+    },
+    "core": {
+      "report": "integration-core-final-reconciliation.json",
+      "sha256": "496e3927fdf1339fdca07bc012f75c83f1b0b8c48c7d0263d1331ea401f6f9d8",
+      "modules": 432,
+      "counts": {
+        "tests": 17799,
+        "passed": 17789,
+        "failures": 7,
+        "errors": 0,
+        "skipped": 3
+      },
+      "selected_xml_hashes_and_case_identities_verified": true,
+      "current_selected_test_hashes_verified": true
+    },
+    "audio": {
+      "report": "audio/qualification.json",
+      "sha256": "8e780bf6d3c307b7bf9295bd6b16a9704de55297593b22108f40a4f79a0adfe5",
+      "modules": 427,
+      "counts": {
+        "tests": 20950,
+        "passed": 20854,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 96
+      },
+      "selected_xml_hashes_and_case_identities_verified": true,
+      "current_selected_test_hashes_verified": true
+    },
+    "ocr_subset": {
+      "report": "integration-ocr-runtime-qualification.json",
+      "sha256": "24e8529556dcde3830b48d5b2a6a210aa159f5a64b78040dadff742acf1fd56e",
+      "modules": 10,
+      "counts": {
+        "tests": 1041,
+        "passed": 1041,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_xml_hashes_and_case_identities_verified": true,
+      "current_selected_test_hashes_verified": true
+    }
+  },
+  "reviewed_union": {
+    "repository_test_modules": 1635,
+    "reviewed_modules": 1315,
+    "remaining_modules": 320,
+    "counts": {
+      "tests": 56161,
+      "passed": 56044,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 110
+    },
+    "disjoint_modules_and_case_identities": true,
+    "ocr10_is_core_subset": true,
+    "remaining_module_list_sha256": "b8d45b36d307e263e03cbedecbe519b84aff8f7a5f7fac50f89107e5244b4748"
+  },
+  "scope_relationships": "Assistant135, UI/reader/accessibility321, core432 and audio427 are disjoint by module and testcase identity. Their union is1315 modules /56161 cases. OCR10/1041 is an exact outcome-preserving subset of core and is not added. The other320 modules have separate ongoing diagnosis and are excluded here.",
+  "archives": {
+    "source": {
+      "status": "PASS",
+      "archive": "/workspace/scratch/2f628550db2f/integration/carr-library/docs/acceptance/canonical-convergence-20261204/source-qualification-evidence.tar.gz",
+      "sha256": "4f40d7c235bdad99c329dfefff7cd523a975e6e4721dab05194b72630f3a1ebd",
+      "index_sha256": "81c3476331b89a0360d746c80454546dcd8eaa1044e39cf2b50a6c2cb2f94b91",
+      "raw_files_verified_against_originals": 2885,
+      "members_including_manifest": 2886,
+      "duplicate_paths": 0,
+      "unsafe_paths_or_nonregular_members": 0,
+      "all_member_and_original_hashes_match": true
+    },
+    "audio": {
+      "status": "PASS",
+      "archive": "/workspace/scratch/2f628550db2f/integration/carr-library/docs/acceptance/canonical-convergence-20261204/audio/audio-evidence.zip",
+      "sha256": "799c58a8bfbfc701814f8723b92a5c0a56ac92bc83986be15ca52481e9f804aa",
+      "report_sha256": "8e780bf6d3c307b7bf9295bd6b16a9704de55297593b22108f40a4f79a0adfe5",
+      "member_count": 1869,
+      "inventory_file_count": 1868,
+      "crc_clean": true,
+      "all_archive_and_original_hashes_match": true,
+      "unsafe_paths_or_symlinks": 0,
+      "repository_copies_byte_identical": true
+    }
+  },
+  "native_and_optional_limits": {
+    "core_failures": "7 actual selected LibreOfficeDev26.8alpha XLS/deep-XLS failures remain. Exact bounded native reproduction reaches the unchanged3GiB cap with std::bad_alloc; identical parent source and prior documentation establish inherited runtime limitation. Direct success without worker resource limits is diagnostic only.",
+    "core_skips": [
+      "1 approved tokenizer regression requiring CARR_TEST_MODEL_DIR",
+      "1 approved thematic ONNX bundle probe",
+      "1 Windows directory-sync case"
+    ],
+    "ui_skips": "11:5 installed Windows Liblouis cases and6 native Windows UI cases.",
+    "audio_skips": {
+      "windows_only": 38,
+      "explicit_native_fixture_opt_in": 37,
+      "private_linux_tmpfs_opt_in": 11,
+      "long_pcm_disk_opt_in": 3,
+      "torch_dependency_absent": 7
+    },
+    "ocr_scope": "Real Linux Tesseract/pinned language-model evidence is scoped to the named tests;877 cases in OCR10 are synthetic region-inventory coverage. No arbitrary OCR accuracy or Windows inference is claimed.",
+    "separate_acceptance": "Native Windows desktop, installed-package execution, NVDA/manual interaction, model inference/quality and final product release require their own exact candidate evidence."
+  },
+  "provenance_limits": [
+    "Original failed, skipped, terminated and ENOSPC diagnostics remain unchanged and archived. Final outcomes select one full-module receipt per module; reruns are not counted twice.",
+    "Run manifests retain their original source scopes and before/after hashes. Current file-hash verification does not create missing historical attestation; standalone RIS/restore XML lacks a runner-captured source snapshot, explicitly recorded by the reports.",
+    "Only the named1315 module scopes are sealed by this review. The remaining320 modules and future source corrections require their own review before an all1635 summary can be accepted."
+  ],
+  "substantive_new_findings": [],
+  "review_actions": "Read exact fixture diffs and production contracts; compare AST assertions/exception checks/test signatures/decorators; parse every selected XML and compare full case identities/outcomes; compare current test hashes; verify archive hashes, members, original file bytes, safe paths and ZIP CRC. No test suite rerun during this review."
+}

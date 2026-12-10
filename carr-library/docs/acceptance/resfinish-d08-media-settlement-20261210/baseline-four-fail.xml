@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="4.236" timestamp="2026-12-10T07:57:35.896827+00:00" hostname="406030158929"><testcase classname="tests.audio.test_media_conversion" name="test_failed_settlement_preserves_primary_error_and_verified_resume[worker]" time="0.980"><failure message="AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is TimeoutError('Synthetic media worker deadline')&#10; +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value">environment = (&lt;carr_library.application.LibraryApp object at 0x7f7eac086bd0&gt;, &lt;carr_library.audio.media_conversion.MediaConversionS...settlement_preserv0/Original Україна Ω.wav'), &lt;carr_library.operations.broker.ResourceBroker object at 0x7f7eabc6fc50&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7eac0e5f70&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-10/test_failed_settlement_preserv0')
+point = 'worker'
+
+    @pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+    def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+        _, service, source, broker = environment
+        second = wav(tmp_path / 'Second retained source.wav', value=2400)
+        job_id = prepared(environment, sources=[source, second])
+        primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+                   OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+        settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+        save, convert = service._save, worker.convert_item
+        cancelled = threading.Event()
+        stopped = []
+    
+        def fail_save(job, definition, status, count, run_id, message):
+            if status in ('failed', 'cancelled'):
+                stopped.append(status)
+                raise settlement
+            if (point == 'accepted-output' and status == 'running' and count == 1
+                    or point == 'complete' and status == 'complete'):
+                raise primary
+            return save(job, definition, status, count, run_id, message)
+    
+        def fail_worker(job, definition, row, *args, **kwargs):
+            if point == 'worker' and row['index'] == 2:
+                raise primary
+            return convert(job, definition, row, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(service, '_save', fail_save)
+            patch.setattr(worker, 'convert_item', fail_worker)
+            with pytest.raises(Exception) as caught:
+                service.run(job_id, cancelled=cancelled.is_set,
+                    progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+        if point == 'cancel':
+            assert isinstance(caught.value, InterruptedError)
+            assert stopped == ['cancelled']
+        else:
+&gt;           assert caught.value is primary
+E           AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is TimeoutError('Synthetic media worker deadline')
+E            +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value
+
+tests/audio/test_media_conversion.py:241: AssertionError</failure></testcase><testcase classname="tests.audio.test_media_conversion" name="test_failed_settlement_preserves_primary_error_and_verified_resume[accepted-output]" time="0.683"><failure message="AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is OSError(28, 'Synthetic primary checkpoint failure')&#10; +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value">environment = (&lt;carr_library.application.LibraryApp object at 0x7f7eab55a990&gt;, &lt;carr_library.audio.media_conversion.MediaConversionS...settlement_preserv1/Original Україна Ω.wav'), &lt;carr_library.operations.broker.ResourceBroker object at 0x7f7eabc6f530&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7eac095dc0&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-10/test_failed_settlement_preserv1')
+point = 'accepted-output'
+
+    @pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+    def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+        _, service, source, broker = environment
+        second = wav(tmp_path / 'Second retained source.wav', value=2400)
+        job_id = prepared(environment, sources=[source, second])
+        primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+                   OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+        settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+        save, convert = service._save, worker.convert_item
+        cancelled = threading.Event()
+        stopped = []
+    
+        def fail_save(job, definition, status, count, run_id, message):
+            if status in ('failed', 'cancelled'):
+                stopped.append(status)
+                raise settlement
+            if (point == 'accepted-output' and status == 'running' and count == 1
+                    or point == 'complete' and status == 'complete'):
+                raise primary
+            return save(job, definition, status, count, run_id, message)
+    
+        def fail_worker(job, definition, row, *args, **kwargs):
+            if point == 'worker' and row['index'] == 2:
+                raise primary
+            return convert(job, definition, row, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(service, '_save', fail_save)
+            patch.setattr(worker, 'convert_item', fail_worker)
+            with pytest.raises(Exception) as caught:
+                service.run(job_id, cancelled=cancelled.is_set,
+                    progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+        if point == 'cancel':
+            assert isinstance(caught.value, InterruptedError)
+            assert stopped == ['cancelled']
+        else:
+&gt;           assert caught.value is primary
+E           AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is OSError(28, 'Synthetic primary checkpoint failure')
+E            +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value
+
+tests/audio/test_media_conversion.py:241: AssertionError</failure></testcase><testcase classname="tests.audio.test_media_conversion" name="test_failed_settlement_preserves_primary_error_and_verified_resume[complete]" time="1.101"><failure message="AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is OSError(28, 'Synthetic primary checkpoint failure')&#10; +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value">environment = (&lt;carr_library.application.LibraryApp object at 0x7f7eac0c63f0&gt;, &lt;carr_library.audio.media_conversion.MediaConversionS...settlement_preserv2/Original Україна Ω.wav'), &lt;carr_library.operations.broker.ResourceBroker object at 0x7f7eac0c69c0&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7eac0c6b40&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-10/test_failed_settlement_preserv2')
+point = 'complete'
+
+    @pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+    def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+        _, service, source, broker = environment
+        second = wav(tmp_path / 'Second retained source.wav', value=2400)
+        job_id = prepared(environment, sources=[source, second])
+        primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+                   OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+        settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+        save, convert = service._save, worker.convert_item
+        cancelled = threading.Event()
+        stopped = []
+    
+        def fail_save(job, definition, status, count, run_id, message):
+            if status in ('failed', 'cancelled'):
+                stopped.append(status)
+                raise settlement
+            if (point == 'accepted-output' and status == 'running' and count == 1
+                    or point == 'complete' and status == 'complete'):
+                raise primary
+            return save(job, definition, status, count, run_id, message)
+    
+        def fail_worker(job, definition, row, *args, **kwargs):
+            if point == 'worker' and row['index'] == 2:
+                raise primary
+            return convert(job, definition, row, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(service, '_save', fail_save)
+            patch.setattr(worker, 'convert_item', fail_worker)
+            with pytest.raises(Exception) as caught:
+                service.run(job_id, cancelled=cancelled.is_set,
+                    progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+        if point == 'cancel':
+            assert isinstance(caught.value, InterruptedError)
+            assert stopped == ['cancelled']
+        else:
+&gt;           assert caught.value is primary
+E           AssertionError: assert OSError(5, 'Synthetic checkpoint settlement failure') is OSError(28, 'Synthetic primary checkpoint failure')
+E            +  where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value
+
+tests/audio/test_media_conversion.py:241: AssertionError</failure></testcase><testcase classname="tests.audio.test_media_conversion" name="test_failed_settlement_preserves_primary_error_and_verified_resume[cancel]" time="0.866"><failure message="AssertionError: assert False&#10; +  where False = isinstance(OSError(5, 'Synthetic checkpoint settlement failure'), InterruptedError)&#10; +    where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value">environment = (&lt;carr_library.application.LibraryApp object at 0x7f7eab563890&gt;, &lt;carr_library.audio.media_conversion.MediaConversionS...settlement_preserv3/Original Україна Ω.wav'), &lt;carr_library.operations.broker.ResourceBroker object at 0x7f7eab561e80&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7eab560440&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-10/test_failed_settlement_preserv3')
+point = 'cancel'
+
+    @pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+    def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+        _, service, source, broker = environment
+        second = wav(tmp_path / 'Second retained source.wav', value=2400)
+        job_id = prepared(environment, sources=[source, second])
+        primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+                   OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+        settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+        save, convert = service._save, worker.convert_item
+        cancelled = threading.Event()
+        stopped = []
+    
+        def fail_save(job, definition, status, count, run_id, message):
+            if status in ('failed', 'cancelled'):
+                stopped.append(status)
+                raise settlement
+            if (point == 'accepted-output' and status == 'running' and count == 1
+                    or point == 'complete' and status == 'complete'):
+                raise primary
+            return save(job, definition, status, count, run_id, message)
+    
+        def fail_worker(job, definition, row, *args, **kwargs):
+            if point == 'worker' and row['index'] == 2:
+                raise primary
+            return convert(job, definition, row, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(service, '_save', fail_save)
+            patch.setattr(worker, 'convert_item', fail_worker)
+            with pytest.raises(Exception) as caught:
+                service.run(job_id, cancelled=cancelled.is_set,
+                    progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+        if point == 'cancel':
+&gt;           assert isinstance(caught.value, InterruptedError)
+E           AssertionError: assert False
+E            +  where False = isinstance(OSError(5, 'Synthetic checkpoint settlement failure'), InterruptedError)
+E            +    where OSError(5, 'Synthetic checkpoint settlement failure') = &lt;ExceptionInfo OSError(5, 'Synthetic checkpoint settlement failure') tblen=3&gt;.value
+
+tests/audio/test_media_conversion.py:238: AssertionError</failure></testcase></testsuite></testsuites>

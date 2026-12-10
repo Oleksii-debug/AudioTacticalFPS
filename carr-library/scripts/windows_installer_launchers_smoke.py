@@ -269,8 +269,67 @@ def _cpu_voice_decline(cmd, bundle):
     return ['SetupCpuVoice.cmd: installed interactive decline left all selected files unchanged']
 
 
+RESEARCH_MODEL_FILES = (
+    'SetupLocalResearchModel.cmd', 'StartLocalResearchModel.cmd',
+    'tools/research-model-setup/setup_local_research_model.py',
+    'tools/research-model-setup/source-lock.json',
+    'tools/research-model-setup/LLAMA_LICENSE.txt',
+    'tools/research-model-setup/LLVM_LICENSE.txt',
+    'tools/research-model-setup/QWEN3_LICENSE.txt',
+    'tools/research-model-setup/QWEN3_MODEL_CARD.md',
+    'tools/research-model-setup/QUANT_MODEL_CARD.md',
+)
+
+
+def _research_declines(cmd, bundle):
+    import carr_library
+    installed = bundle / '.venv'
+    _require(Path(sys.prefix).resolve() == installed.resolve()
+             and Path(sys.base_prefix).resolve() == (bundle / 'runtime').resolve()
+             and Path(sys.executable).resolve() == (installed / 'Scripts' / 'python.exe').resolve()
+             and Path(carr_library.__file__).resolve().is_relative_to(
+                 (installed / 'Lib' / 'site-packages').resolve()),
+             'Research model decline checks require the installed bundled interpreter and wheel.')
+    sealed = _model_snapshot(bundle, RESEARCH_MODEL_FILES)
+    marker = installed / '.installation-complete'
+    marker_bytes = marker.read_bytes()
+    checks = []
+    with TemporaryDirectory(prefix='carr research model decline ') as temporary:
+        root = Path(temporary)
+        selected = root / 'Selected research model' / 'research-model-runtime.json'
+        selected.parent.mkdir()
+        # Decline must not parse, verify or start this deliberately invalid model.
+        selected.write_bytes(b'Synthetic decline sentinel, not a model manifest.\n')
+        (root / 'keep.bin').write_bytes(b'Unrelated research data must remain unchanged.\x00')
+
+        def snapshot():
+            return {path.relative_to(root).as_posix():
+                    None if path.is_dir() else path.read_bytes()
+                    for path in root.rglob('*')}
+
+        before = snapshot()
+        environment = dict(os.environ, LOCALAPPDATA=str(root / 'Unused local data'),
+                           APPDATA=str(root / 'Unused roaming data'))
+        for name, answers, prompt in (
+                ('SetupLocalResearchModel.cmd', str(root / 'Uncreated research model') + '\nNO\n\n',
+                 'Accept licenses and download? Enter YES:'),
+                ('StartLocalResearchModel.cmd', str(selected) + '\nNO\n\n',
+                 'Start? Enter YES:')):
+            code, output = _run_model_decline(cmd, bundle, name, answers, environment, temporary)
+            _require(code == 0 and prompt in output,
+                     f'{name} did not complete its installed consent decline: exit={code}; {output[-4000:]}')
+            _require('Verifying files and starting' not in output and '"status": "PREPARED"' not in output,
+                     name + ' continued past the declined research-model consent.')
+            _require(snapshot() == before, name + ' changed its private decline fixture.')
+            _require(_model_snapshot(bundle, RESEARCH_MODEL_FILES) == sealed
+                     and marker.read_bytes() == marker_bytes,
+                     name + ' changed the sealed installation after decline.')
+            checks.append(name + ': installed interactive decline left all selected files unchanged')
+    return checks
+
+
 def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=False,
-             cpu_voice_helper=False):
+             cpu_voice_helper=False, local_research_helpers=False):
     system_root = os.environ.get('SystemRoot')
     _require(system_root, 'Windows did not provide SystemRoot.')
     cmd = Path(system_root) / 'System32' / 'cmd.exe'
@@ -332,6 +391,8 @@ def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=Fals
         checks.extend(_translator_declines(cmd, bundle))
     if cpu_voice_helper:
         checks.extend(_cpu_voice_decline(cmd, bundle))
+    if local_research_helpers:
+        checks.extend(_research_declines(cmd, bundle))
     return checks
 
 
@@ -344,6 +405,8 @@ def main(argv=None):
                         help='Also run both installed translator CMD consent-decline paths; no model or network')
     parser.add_argument('--cpu-voice-helper', action='store_true',
                         help='Also run the installed CPU voice CMD consent-decline path; no package or model')
+    parser.add_argument('--local-research-helpers', action='store_true',
+                        help='Also run both installed research model CMD consent-decline paths; no download or inference')
     arguments = parser.parse_args(argv)
     if sys.platform != 'win32':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows is required.',
@@ -352,7 +415,8 @@ def main(argv=None):
     try:
         checks = exercise(arguments.bundle, local_model_helpers=arguments.local_model_helpers,
                           local_translator_helpers=arguments.local_translator_helpers,
-                          cpu_voice_helper=arguments.cpu_voice_helper)
+                          cpu_voice_helper=arguments.cpu_voice_helper,
+                          local_research_helpers=arguments.local_research_helpers)
     except Exception as error:
         print(json.dumps({'status': 'FAIL', 'error': str(error), 'nvda': 'NOT_RUN'},
                          separators=(',', ':')), flush=True)
@@ -361,6 +425,7 @@ def main(argv=None):
                       'local_model_helpers': 'DECLINE_CHECKED' if arguments.local_model_helpers else 'NOT_RUN',
                       'local_translator_helpers': 'DECLINE_CHECKED' if arguments.local_translator_helpers else 'NOT_RUN',
                       'cpu_voice_helper': 'DECLINE_CHECKED' if arguments.cpu_voice_helper else 'NOT_RUN',
+                      'local_research_helpers': 'DECLINE_CHECKED' if arguments.local_research_helpers else 'NOT_RUN',
                       'model_inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}, separators=(',', ':')), flush=True)
     return 0
 

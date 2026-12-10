@@ -14,6 +14,17 @@ import time
 from .capture_types import AudioBudget, AudioCancelled, AudioError
 
 
+class AudioWorkerExit(AudioError):
+    """A nonzero process exit, without the command, metadata or child output."""
+
+    def __init__(self, returncode, *, stopped=False):
+        if type(returncode) is not int or not returncode:
+            raise ValueError('A nonzero numeric exit code is required.')
+        self.returncode = returncode
+        self.stopped = stopped
+        super().__init__(f'Local audio worker failed (exit {returncode}).')
+
+
 @dataclass(frozen=True)
 class ProcessResult:
     stdout: bytes
@@ -381,7 +392,7 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
         check()
         if process.returncode and not allow_failure:
             # Device names, local paths and captured metadata never enter UI errors.
-            raise AudioError(f'Local audio worker failed (exit {process.returncode}).')
+            raise AudioWorkerExit(process.returncode, stopped=stopped_at is not None)
         return ProcessResult(bytes(buffers['stdout']), bytes(buffers['stderr']),
                              time.monotonic() - started, process.returncode,
                              stopped_at is not None)

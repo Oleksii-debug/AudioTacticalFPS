@@ -1,0 +1,35 @@
+RUN: required suite: tests/audio/test_res03_dialogue_explicit_prose.py
+PASS: isolated installed package bytes match this exact source checkout; 537 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/d18-preflight-runtime-8780/bin/python
+cachedir: /tmp/carr-ci-5e2md5s0/pytest-cache
+rootdir: /tmp/d18-unified-preflight-8780
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+FAIL: interrupted pytest session
+
+==================================== ERRORS ====================================
+______ ERROR collecting tests/audio/test_res03_dialogue_explicit_prose.py ______
+ImportError while importing test module '/tmp/d18-unified-preflight-8780/tests/audio/test_res03_dialogue_explicit_prose.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/workspace/scratch/87801628b601/source-venv/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+/workspace/scratch/87801628b601/source-venv/lib/python3.12/site-packages/_pytest/pathlib.py:561: in import_path
+    mod = _import_module_using_spec(
+/workspace/scratch/87801628b601/source-venv/lib/python3.12/site-packages/_pytest/pathlib.py:725: in _import_module_using_spec
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/scratch/87801628b601/source-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/audio/test_res03_dialogue_explicit_prose.py:8: in <module>
+    from test_res03_dialogue_document_context import CORPUS
+E   ModuleNotFoundError: No module named 'test_res03_dialogue_document_context'
+------------- generated xml file: /tmp/carr-ci-5e2md5s0/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/audio/test_res03_dialogue_explicit_prose.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.37s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/audio/test_res03_dialogue_explicit_prose.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.71
+Required suites complete: 1; passed=0; failed=1

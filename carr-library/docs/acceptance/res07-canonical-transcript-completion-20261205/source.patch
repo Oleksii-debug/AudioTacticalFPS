@@ -1,0 +1,669 @@
+diff --git a/.github/workflows/res07-source-qualification.yml b/.github/workflows/res07-source-qualification.yml
+index 9a3da5f1..0ac99224 100644
+--- a/.github/workflows/res07-source-qualification.yml
++++ b/.github/workflows/res07-source-qualification.yml
+@@ -85,7 +85,7 @@ jobs:
+           python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
+       - name: Test optimal word-edit trace and pinned batch arithmetic
+         run: |
+-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
++          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
+       - name: Test speaker repeatability contracts
+         run: |
+           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
+diff --git a/.github/workflows/resonance-installed-bulk-controller-windows.yml b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+index e9d63a6e..8f6ad5d7 100644
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -60,7 +60,7 @@ jobs:
+           $tree = (git rev-parse 'HEAD^{tree}').Trim()
+           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+           $pins = [ordered]@{
+-            'carr-library/scripts/installed_bulk_qualification.py' = 'cf739339ed884ccd10b24a7ba634e826b6fc2298'
++            'carr-library/scripts/installed_bulk_qualification.py' = '3d5a4e84c49d1b9883895804a819f5db88bd77e4'
+             'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7'
+             'carr-library/scripts/ci_check.py' = 'daae210d5b34f516da18a874d323db65fcafeb25'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+diff --git a/carr-library/scripts/installed_bulk_qualification.py b/carr-library/scripts/installed_bulk_qualification.py
+index cf739339..3d5a4e84 100644
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -27,8 +27,8 @@ import xml.etree.ElementTree as ET
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+ EXPECTED_PYTHON_FILES = 482
+-EXPECTED_CASES = {'A': 6665, 'B': 118}
+-EXPECTED_TOTAL = 6783
++EXPECTED_CASES = {'A': 6668, 'B': 118}
++EXPECTED_TOTAL = 6786
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+ WORKER_B = (
+     'tests/audio/test_media_conversion.py',
+diff --git a/carr-library/scripts/qualification/res07/compare_native_product.py b/carr-library/scripts/qualification/res07/compare_native_product.py
+index 32f31a66..8097b5df 100644
+--- a/carr-library/scripts/qualification/res07/compare_native_product.py
++++ b/carr-library/scripts/qualification/res07/compare_native_product.py
+@@ -1,7 +1,52 @@
+ """Compare normalized observations from the two actual qualification paths."""
++import json
+ import re
+ 
+ 
++def _same_json(left, right):
++    """Python equality conflates booleans, integers and floats."""
++    try:
++        return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
++            right, sort_keys=True, allow_nan=False)
++    except (TypeError, ValueError, OverflowError, RecursionError):
++        return False
++
++
++def _same_der_result(left, right, duration):
++    # The current review_speaker_timing contract always returns these core
++    # fields. Matching a truncated result is not component parity.
++    fields = ('duration_ms', 'reference_speaker_ms', 'hypothesis_speaker_ms',
++              'reference_overlap_ms', 'missed_speaker_ms', 'false_alarm_speaker_ms',
++              'confusion_speaker_ms', 'correct_speaker_ms', 'error_speaker_ms',
++              'reference_speakers', 'hypothesis_speakers', 'collar_ms')
++    if (type(left) is not dict or type(right) is not dict
++            or any(type(left.get(key)) is not int or left[key] < 0 for key in fields)
++            or not {'der', 'hypothesis_to_reference', 'overlap_scored'} <= left.keys()
++            or not _same_json(left, right)):
++        return False
++    if (type(duration) is not int or duration <= 0 or left['duration_ms'] != duration
++            or left['collar_ms'] != 0 or left['overlap_scored'] is not True):
++        return False
++    ref, hyp = left['reference_speaker_ms'], left['hypothesis_speaker_ms']
++    missed, false_alarm = left['missed_speaker_ms'], left['false_alarm_speaker_ms']
++    confusion, correct = left['confusion_speaker_ms'], left['correct_speaker_ms']
++    error, der = left['error_speaker_ms'], left['der']
++    nr, nh = left['reference_speakers'], left['hypothesis_speakers']
++    mapping = left['hypothesis_to_reference']
++    if (nr > 12 or nh > 12 or ref > nr * duration or hyp > nh * duration
++            or left['reference_overlap_ms'] > min(duration, ref // 2)
++            or ref != missed + confusion + correct
++            or hyp != false_alarm + confusion + correct
++            or error != missed + false_alarm + confusion
++            or type(mapping) is not dict or len(mapping) > min(nr, nh)
++            or any(type(k) is not str or not k or type(v) is not str or not v
++                   for k, v in mapping.items())
++            or len(set(mapping.values())) != len(mapping)):
++        return False
++    # DER is undefined on reference silence and may legitimately exceed 1.
++    return der is None if not ref else type(der) is float and der == error / ref
++
++
+ def compare(standalone, score, case, *, fixture, source_commit, manifest_sha256, inference_mode):
+     runtime = case['runtime']
+     def same_digest(left, right):
+@@ -13,11 +58,13 @@ def compare(standalone, score, case, *, fixture, source_commit, manifest_sha256,
+         'standalone_execution': standalone.get('schema') == 'res07-native-diarization-run-v1'
+         and standalone.get('status') == 'PASS' and standalone.get('phase') == 'complete'
+         and standalone.get('inference') == 'NATIVE_PIPELINE_RETURNED'
+-        and standalone.get('child_exit_code') == 0,
++        and type(standalone.get('child_exit_code')) is int and standalone['child_exit_code'] == 0,
+         'source_and_pack': standalone.get('source_commit') == source_commit
+         and same_digest(standalone.get('manifest_sha256'), manifest_sha256),
+-        'fixture_and_duration': standalone.get('fixture') == fixture
+-        and standalone.get('duration_ms') == score.get('duration_ms') == case.get('duration_ms') == fixture['duration_ms'],
++        'fixture_and_duration': _same_json(standalone.get('fixture'), fixture)
++        and type(fixture.get('duration_ms')) is int and fixture['duration_ms'] > 0
++        and all(type(row.get('duration_ms')) is int and row['duration_ms'] == fixture['duration_ms']
++                for row in (standalone, score, case)),
+         'mode_and_profile': standalone.get('inference_mode') == inference_mode
+         and standalone.get('segmentation_profile') == 'default'
+         and runtime.get('inference_mode', 'streaming') == inference_mode,
+@@ -29,8 +76,7 @@ def compare(standalone, score, case, *, fixture, source_commit, manifest_sha256,
+         'reference_identity': same_digest(standalone.get('reference_sha256'), score.get('reference_sha256')),
+         'normalized_hypothesis_identity': same_digest(standalone.get('hypothesis_sha256'), score.get('hypothesis_sha256')),
+         'der_components': native_der.get('status') == product_der.get('status') == 'MEASURED'
+-        and isinstance(native_der.get('result'), dict) and bool(native_der['result'])
+-        and native_der['result'] == product_der.get('result'),
++        and _same_der_result(native_der.get('result'), product_der.get('result'), fixture.get('duration_ms')),
+     }
+     return {'status': 'PASS' if all(checks.values()) else 'FAIL', 'checks': checks,
+             'scope': 'Normalized observation parity only; not acoustic quality acceptance.'}
+diff --git a/carr-library/scripts/qualification/res07/public_asr_quality_matrix.py b/carr-library/scripts/qualification/res07/public_asr_quality_matrix.py
+index 8554461c..a8d5b552 100644
+--- a/carr-library/scripts/qualification/res07/public_asr_quality_matrix.py
++++ b/carr-library/scripts/qualification/res07/public_asr_quality_matrix.py
+@@ -23,6 +23,7 @@ def validate_observations(cases, observations):
+     if len(cases) != 3 or len(expected) != 12 or type(observations) is not list:
+         raise ValueError('Invalid public ASR comparison matrix.')
+     seen = set()
++    durations = {}
+     for row in observations:
+         if (type(row) is not dict or type(row.get('row_index')) is not int
+                 or type(row.get('selected_language')) is not str
+@@ -48,6 +49,10 @@ def validate_observations(cases, observations):
+                 or not 0 <= row['language_probability'] <= 1
+                 or type(row.get('detected_language')) is not str or not row['detected_language']):
+             raise ValueError('Invalid public ASR observation metadata.')
++        # Same immutable audio and decoder runtime: beam/language do not
++        # change the reported input duration. This is not PCM verification.
++        if durations.setdefault(key[0], row['duration']) != row['duration']:
++            raise ValueError('Different duration for matched public ASR input.')
+         segments = row.get('segments')
+         if type(segments) is not list:
+             raise ValueError('Invalid public ASR segments.')
+@@ -72,6 +77,7 @@ def _validate_scores(scored):
+         raise ValueError('Incomplete public ASR score matrix.')
+     seen = set()
+     references = {}
++    cases = {}
+     for row in scored:
+         if (type(row) is not dict or type(row.get('row_index')) is not int
+                 or type(row.get('selected_language')) is not str
+@@ -92,6 +98,14 @@ def _validate_scores(scored):
+                 or ref - deletion + insertion != recognized
+                 or sub + deletion + insertion != errors):
+             raise ValueError('Inconsistent public ASR word counts.')
++        if (type(row.get('id')) not in (int, str) or row['id'] == ''
++                or type(row.get('audio_sha256')) is not str
++                or len(row['audio_sha256']) != 64
++                or any(c not in '0123456789abcdef' for c in row['audio_sha256'])
++                or type(row.get('reference')) is not str or not row['reference'].strip()):
++            raise ValueError('Invalid public ASR scored input identity.')
++        cases.setdefault(row['row_index'], {field: row[field] for field in
++                         ('row_index', 'id', 'audio_sha256', 'reference')})
+         identity = (row.get('id'), row.get('audio_sha256'), row.get('reference'), ref)
+         if references.setdefault(row['row_index'], identity) != identity:
+             raise ValueError('Different matched reference for public ASR scores.')
+@@ -99,6 +113,9 @@ def _validate_scores(scored):
+                 for language in LANGUAGES for profile in PROFILES}
+     if len(references) != 3 or seen != expected:
+         raise ValueError('Incomplete public ASR score matrix.')
++    # Recheck the full row contract even when called without prior admission.
++    # These derived cases establish consistency, not independent provenance.
++    validate_observations(list(cases.values()), scored)
+ 
+ 
+ def aggregate(scored):
+@@ -117,6 +134,8 @@ def aggregate(scored):
+             metrics['word_error_rate'] = metrics['word_errors'] / metrics['reference_words']
+             metrics['all_detected_uk'] = all(row['detected_language'] == 'uk' for row in group)
+             metrics['elapsed_seconds'] = sum(row['elapsed_seconds'] for row in group)
++            if not _finite(metrics['elapsed_seconds']):
++                raise ValueError('Invalid total public ASR elapsed seconds.')
+             metrics['empty_transcripts'] = sum(not row['transcript'] for row in group)
+             result[profile][language] = metrics
+     return result
+diff --git a/carr-library/scripts/qualification/res07/test_product_diarization_probe.py b/carr-library/scripts/qualification/res07/test_product_diarization_probe.py
+index 3a58ac6b..06fa9ba5 100644
+--- a/carr-library/scripts/qualification/res07/test_product_diarization_probe.py
++++ b/carr-library/scripts/qualification/res07/test_product_diarization_probe.py
+@@ -358,7 +358,12 @@ class ProductProbeContracts(unittest.TestCase):
+ class ParityContracts(unittest.TestCase):
+     def inputs(self):
+         fixture = {'duration_ms': 60000, 'recording_id': 'fixed'}
+-        metrics = {'der': {'status': 'MEASURED', 'result': {'der': .25, 'missed_speaker_ms': 7}}}
++        metrics = {'der': {'status': 'MEASURED', 'result': dict(
++            duration_ms=60000, reference_speaker_ms=28, hypothesis_speaker_ms=21,
++            reference_overlap_ms=0, missed_speaker_ms=7, false_alarm_speaker_ms=0,
++            confusion_speaker_ms=0, correct_speaker_ms=21, error_speaker_ms=7,
++            der=.25, hypothesis_to_reference={'H': 'R'}, reference_speakers=1,
++            hypothesis_speakers=1, collar_ms=0, overlap_scored=True)}}
+         hashes = dict(media_sha256='1'*64, reference_sha256='2'*64, hypothesis_sha256='3'*64)
+         standalone = dict(schema='res07-native-diarization-run-v1', status='PASS', phase='complete',
+             inference='NATIVE_PIPELINE_RETURNED', child_exit_code=0, source_commit='a'*40,
+@@ -413,6 +418,61 @@ class ParityContracts(unittest.TestCase):
+         native['metrics'] = score['metrics'] = {'der': {'status': 'NOT_RUN'}}
+         self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+ 
++    def test_exact_execution_and_duration_types(self):
++        for key, value in [('child_exit_code', False), ('child_exit_code', 0.0),
++                           ('duration_ms', 60000.0)]:
++            with self.subTest(key=key, value=value):
++                native, score, case, args = self.inputs()
++                native[key] = value
++                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
++        for index in (1, 2):
++            with self.subTest(index=index):
++                inputs = self.inputs()
++                inputs[index]['duration_ms'] = 60000.0
++                self.assertEqual(compare(*inputs[:3], **inputs[3])['status'], 'FAIL')
++        native, score, case, args = self.inputs()
++        native['fixture'] = dict(native['fixture'], duration_ms=60000.0)
++        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
++
++    def test_matching_malformed_der_is_not_parity(self):
++        for key, value in [('missed_speaker_ms', None), ('correct_speaker_ms', True),
++                           ('duration_ms', 60000.0), ('der', .5), ('der', float('inf')),
++                           ('der', float('nan')), ('overlap_scored', 1), ('collar_ms', 1),
++                           ('reference_speaker_ms', -1), ('reference_speakers', 13),
++                           ('hypothesis_to_reference', {'H': []}), ('error_speaker_ms', 6)]:
++            with self.subTest(key=key, value=value):
++                native, score, case, args = self.inputs()
++                for row in (native, score):
++                    result = row['metrics']['der']['result']
++                    if value is None:
++                        del result[key]
++                    else:
++                        result[key] = value
++                self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
++        native, score, case, args = self.inputs()
++        for row in (native, score):
++            row['metrics']['der']['result'] = {'der': .25}
++        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
++
++    def test_python_equal_but_differently_typed_nested_diagnostics(self):
++        native, score, case, args = self.inputs()
++        native['metrics']['der']['result']['diagnostics'] = {'flag': True}
++        score['metrics']['der']['result']['diagnostics'] = {'flag': 1}
++        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
++
++    def test_reference_silence_and_der_above_one_remain_valid(self):
++        for changes in (dict(reference_speaker_ms=0, hypothesis_speaker_ms=7,
++                             reference_speakers=0, correct_speaker_ms=0, missed_speaker_ms=0,
++                             false_alarm_speaker_ms=7, error_speaker_ms=7, der=None,
++                             hypothesis_to_reference={}),
++                        dict(hypothesis_speaker_ms=56, false_alarm_speaker_ms=35,
++                             error_speaker_ms=42, der=1.5)):
++            with self.subTest(changes=changes):
++                native, score, case, args = self.inputs()
++                for row in (native, score):
++                    row['metrics']['der']['result'].update(changes)
++                self.assertEqual(compare(native, score, case, **args)['status'], 'PASS')
++
+ 
+ if __name__ == '__main__':
+     unittest.main()
+diff --git a/carr-library/scripts/qualification/res07/test_public_asr_quality_matrix.py b/carr-library/scripts/qualification/res07/test_public_asr_quality_matrix.py
+index 78050e06..8612fe37 100644
+--- a/carr-library/scripts/qualification/res07/test_public_asr_quality_matrix.py
++++ b/carr-library/scripts/qualification/res07/test_public_asr_quality_matrix.py
+@@ -125,3 +125,54 @@ def test_matched_reference_word_counts_are_identical():
+     rows[0]['word_review'].update(reference_words=3, deletions=2, word_errors=2)
+     with pytest.raises(ValueError, match='matched reference'):
+         aggregate(rows)
++
++
++@pytest.mark.parametrize('index', [1, 2, 3])
++def test_matched_input_duration_cannot_change(index):
++    cases, rows = fixture()
++    rows[index]['duration'] = 2.001
++    with pytest.raises(ValueError, match='duration'):
++        validate_observations(cases, rows)
++    with pytest.raises(ValueError, match='duration'):
++        aggregate(rows)
++
++
++@pytest.mark.parametrize('field,value', [
++    ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
++    ('elapsed_seconds', 10**400), ('detected_language', ''),
++    ('language_probability', 2), ('duration', 0), ('inference_completed', False),
++    ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
++    ('transcript', None), ('transcript', 'different'),
++    ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
++    ('id', 10.0),
++])
++def test_aggregate_rejects_unvalidated_observation(field, value):
++    _, rows = fixture()
++    rows[0][field] = value
++    with pytest.raises(ValueError):
++        aggregate(rows)
++
++
++@pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
++def test_aggregate_rejects_missing_field(field):
++    _, rows = fixture()
++    for row in rows:
++        del row[field]
++    with pytest.raises(ValueError):
++        aggregate(rows)
++
++
++def test_aggregate_rejects_infinite_total_elapsed_seconds():
++    _, rows = fixture()
++    for row in rows:
++        row['elapsed_seconds'] = 1e308
++    with pytest.raises(ValueError, match='elapsed'):
++        aggregate(rows)
++
++
++def test_matched_durations_vary_between_distinct_inputs_only():
++    cases, rows = fixture()
++    for row in rows:
++        row['duration'] = 2 + row['row_index']
++    validate_observations(cases, rows)
++    assert aggregate(rows)['beam5']['auto']['reference_words'] == 6
+diff --git a/carr-library/src/carr_library/transcription_quality.py b/carr-library/src/carr_library/transcription_quality.py
+index 4f89889a..1cf3f38f 100644
+--- a/carr-library/src/carr_library/transcription_quality.py
++++ b/carr-library/src/carr_library/transcription_quality.py
+@@ -9,6 +9,10 @@ _LETTER = re.compile(r"[^\W\d_]")
+ # These are orthographic variants, not sentence dashes or minus signs.
+ _WORD_PUNCTUATION = str.maketrans({'’': "'", '‘': "'", 'ʼ': "'", '‐': '-', '‑': '-'})
+ _UKRAINIAN_STRESS = re.compile(r'(?<=[А-Яа-яІіЇїЄєҐґ])\u0301')
++_UNSEGMENTED_SCRIPT = re.compile(
++    r'[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff'
++    r'\ua9e0-\ua9ff\uaa60-\uaa7f\uf900-\ufaff\uff66-\uff9f'
++    r'\U0001aff0-\U0001b16f\U00020000-\U0003347f]')
+ _SCRIPT_LIMIT = 24_000
+ _WORD_LIMIT = 2_000
+ 
+@@ -30,14 +34,18 @@ class _CancellableMatcher(SequenceMatcher):
+         return result
+ 
+ 
+-def _words(text):
++def _normalized(text):
+     if type(text) is not str or len(text) > _SCRIPT_LIMIT:
+         raise ValueError('Choose an excerpt of at most 24,000 characters for word review.')
+     try:
+         text.encode('utf-8')
+     except UnicodeError:
+         raise ValueError('Word review requires valid Unicode text.') from None
+-    normalized = _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
++    return _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
++
++
++def _words(text):
++    normalized = _normalized(text)
+     words = []
+     pos = 0
+     while pos < len(normalized):
+@@ -65,6 +73,25 @@ def _words(text):
+     return tuple(words)
+ 
+ 
++def _characters(normalized):
++    # Keep letters, numbers and their marks. Spaces and punctuation are
++    # editorial in this comparison. Marks alone are not reviewable content.
++    units = []
++    attached = False
++    for character in normalized:
++        category = unicodedata.category(character)[0]
++        if category in 'LN':
++            units.append(character)
++            attached = True
++        elif category == 'M' and attached:
++            units[-1] += character
++        else:
++            attached = False
++        if len(units) > _WORD_LIMIT:
++            raise ValueError('Choose an excerpt of at most 2,000 characters for this comparison.')
++    return tuple(units)
++
++
+ def _word_error_alignment(reference, transcript, *, cancelled=lambda: False):
+     """Minimum unit-cost word edits and their trace; diagonal, delete, insert ties.
+ 
+@@ -162,3 +189,26 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
+             'word_errors': distance, 'substitutions': substitutions,
+             'deletions': deletions, 'insertions': insertions,
+             'word_error_rate': distance / len(reference) if reference else None}
++
++
++def review_recognized_text(expected, recognized, *, cancelled=lambda: False):
++    """Use character units for scripts where spaces do not reliably mark words."""
++    _check_cancelled(cancelled)
++    reference_text, transcript_text = _normalized(expected), _normalized(recognized)
++    if not any(_UNSEGMENTED_SCRIPT.fullmatch(char) and char.isalpha() for char in reference_text):
++        return review_recognized_words(expected, recognized, cancelled=cancelled)
++    reference = _characters(reference_text)
++    transcript = _characters(transcript_text)
++    counts, alignment = _word_error_alignment(tuple(unit.casefold() for unit in reference),
++        tuple(unit.casefold() for unit in transcript), cancelled=cancelled)
++    distance, substitutions, deletions, insertions = counts
++    edits = tuple({'kind': ('replace', 'delete', 'insert')[action - 1],
++                   'expected_position': ref_start + 1,
++                   'expected': ''.join(reference[ref_start:ref_end]),
++                   'recognized': ''.join(transcript[text_start:text_end])}
++                  for action, ref_start, text_start, ref_end, text_end in alignment)
++    _check_cancelled(cancelled)
++    return {'reference_characters': len(reference), 'recognized_characters': len(transcript),
++            'matches': distance == 0, 'differences': edits,
++            'character_errors': distance, 'substitutions': substitutions, 'deletions': deletions,
++            'insertions': insertions, 'character_error_rate': distance / len(reference)}
+diff --git a/carr-library/src/carr_library/transcription_service.py b/carr-library/src/carr_library/transcription_service.py
+index 3660bf75..8174058c 100644
+--- a/carr-library/src/carr_library/transcription_service.py
++++ b/carr-library/src/carr_library/transcription_service.py
+@@ -389,9 +389,15 @@ class TranscriptionService:
+                         preparation.close()
+                         check_cancelled(run_cancelled)
+                         phase = 'launch'
++                        # CreateProcessW reserves a trailing separator and a null
++                        # in its MAX_PATH-sized current directory. The supplied
++                        # worker reads and writes through the absolute --job-dir.
++                        working_directory = job
++                        if os.name == 'nt' and len(str(job).encode('utf-16-le')) // 2 >= 259:
++                            working_directory = Path(job.anchor)
+                         process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
+                                                        '--job-dir', str(job)], stdout=output, stderr=output,
+-                                                      cwd=job, env=environment)
++                                                      cwd=working_directory, env=environment)
+                         execution.callback(stop_owned_process, process)
+                         phase = 'running'
+                         while True:
+diff --git a/carr-library/src/carr_library/ui/transcription_dialog.py b/carr-library/src/carr_library/ui/transcription_dialog.py
+index 39d0b4ef..76b9ad85 100644
+--- a/carr-library/src/carr_library/ui/transcription_dialog.py
++++ b/carr-library/src/carr_library/ui/transcription_dialog.py
+@@ -804,40 +804,62 @@ class TranscriptionDialog:
+ 
+     def _selected_text_for_comparison(self):
+         index = self.outputs.GetSelection()
+-        if (self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs'])
+-                or self.summary.get('output_settings', {}).get('include_headers')):
++        if self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs']):
+             return None
+         row = self.summary['outputs'][index]
+-        return row['path'] if row.get('format') == 'txt' else None
++        kind = row.get('format')
++        if kind == 'txt' and not self.summary.get('output_settings', {}).get('include_headers'):
++            return row['path'], kind
++        if kind == 'json' and len(row.get('source_indexes', ())) == 1:
++            return row['path'], kind
++        return None
+ 
+     def compare_words(self, event=None):
+-        relative = self._selected_text_for_comparison()
+-        if relative is None or self.session.busy:
++        selected = self._selected_text_for_comparison()
++        if selected is None or self.session.busy:
+             return
+         from .research_actions import NativeDialogs
+-        from ..transcription_quality import review_recognized_words
++        from ..transcription_quality import review_recognized_text
+ 
+         identity, dialogs = self.current_job, NativeDialogs()
++        relative, kind = selected
+         expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
+         if expected is None:
+             return
+ 
+         def compare():
+-            transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
+-            return review_recognized_words(expected, transcript.original_text, cancelled=self.session.stopped)
++            if kind == 'json':
++                from ..transcription_subtitles import from_verified
++                project = from_verified(self.service, identity, relative, cancelled=self.session.stopped)
++                recognized = ' '.join(cue['text'] for cue in project['cues'])
++            else:
++                transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
++                recognized = transcript.original_text
++            return review_recognized_text(expected, recognized, cancelled=self.session.stopped)
+ 
+         def present(report):
+-            lines = [self._t('Expected words {reference_words}. Recognized words {recognized_words}.', **report)]
+-            lines.append(self._t('Word error rate {word_error_rate:.2%}. '
+-                                'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report))
+-            lines.append(self._t('The error rate uses minimum word edits; the differences below are reading aids.'))
++            if 'character_error_rate' in report:
++                lines = [self._t('Expected characters {reference_characters}. Recognized characters {recognized_characters}.',
++                                 **report),
++                         self._t('Character error rate {character_error_rate:.2%}. '
++                                 'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report)]
++                position_label = 'Difference {index}, near expected character {position}.'
++                match_label = 'The normalized characters match in order.'
++                empty_label = 'No characters in this interval.'
++            else:
++                lines = [self._t('Expected words {reference_words}. Recognized words {recognized_words}.', **report),
++                         self._t('Word error rate {word_error_rate:.2%}. '
++                                 'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report),
++                         self._t('The error rate uses minimum word edits; the differences below are reading aids.')]
++                position_label = 'Difference {index}, near expected word {position}.'
++                match_label = 'The normalized words match in order.'
++                empty_label = 'No words in this interval.'
+             if report['matches']:
+-                lines.append(self._t('The normalized words match in order.'))
++                lines.append(self._t(match_label))
+             for index, row in enumerate(report['differences'], 1):
+-                lines.extend(('', self._t('Difference {index}, near expected word {position}.',
+-                                         index=index, position=row['expected_position']),
+-                    self._t('Expected. {text}', text=row['expected'] or self._t('No words in this interval.')),
+-                    self._t('Recognized. {text}', text=row['recognized'] or self._t('No words in this interval.'))))
++                lines.extend(('', self._t(position_label, index=index, position=row['expected_position']),
++                    self._t('Expected. {text}', text=row['expected'] or self._t(empty_label)),
++                    self._t('Recognized. {text}', text=row['recognized'] or self._t(empty_label))))
+             lines.extend(('', self._t('Listen to the audio to confirm pronunciation, stress and any apparent missing words.')))
+             dialogs.show(self.dialog, self._t('Word comparison with the verified transcript'), '\n'.join(lines))
+ 
+diff --git a/carr-library/src/carr_library/ui/transcription_labels.py b/carr-library/src/carr_library/ui/transcription_labels.py
+index 065aceee..527a73dc 100644
+--- a/carr-library/src/carr_library/ui/transcription_labels.py
++++ b/carr-library/src/carr_library/ui/transcription_labels.py
+@@ -136,6 +136,11 @@ _UK = {
+     "Expected verbatim words": "Очікувані слова дослівно",
+     "Expected words {reference_words}. Recognized words {recognized_words}.": "Очікуваних слів: {reference_words}. Розпізнаних слів: {recognized_words}.",
+     "Word error rate {word_error_rate:.2%}. Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.": "Частка помилок у словах: {word_error_rate:.2%}. Замін: {substitutions}, пропусків: {deletions}, вставок: {insertions}.",
++    "Expected characters {reference_characters}. Recognized characters {recognized_characters}.": "Очікуваних символів: {reference_characters}. Розпізнаних символів: {recognized_characters}.",
++    "Character error rate {character_error_rate:.2%}. Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.": "Частка помилок у символах: {character_error_rate:.2%}. Замін: {substitutions}, пропусків: {deletions}, вставок: {insertions}.",
++    "The normalized characters match in order.": "Нормалізовані символи збігаються за порядком.",
++    "Difference {index}, near expected character {position}.": "Відмінність {index}, поблизу очікуваного символу {position}.",
++    "No characters in this interval.": "На цій ділянці немає символів.",
+     "The error rate uses minimum word edits; the differences below are reading aids.": "Частка помилок обчислюється за мінімальною кількістю виправлень слів; наведені нижче відмінності допомагають перевірці.",
+     "The normalized words match in order.": "Нормалізовані слова збігаються за порядком.",
+     "Difference {index}, near expected word {position}.": "Відмінність {index}, поблизу очікуваного слова {position}.",
+diff --git a/carr-library/tests/test_transcription_quality.py b/carr-library/tests/test_transcription_quality.py
+index 4f9a0d53..3c09bab9 100644
+--- a/carr-library/tests/test_transcription_quality.py
++++ b/carr-library/tests/test_transcription_quality.py
+@@ -1,4 +1,4 @@
+-from carr_library.transcription_quality import review_recognized_words
++from carr_library.transcription_quality import review_recognized_text, review_recognized_words
+ 
+ 
+ def test_comparison_ignores_ukrainian_stress_and_preserves_slovak_diacritics():
+@@ -67,3 +67,35 @@ def test_word_error_rate_matches_independent_full_matrix():
+ def test_word_error_rate_retains_input_guards(expected, recognized):
+     with pytest.raises(ValueError):
+         review_recognized_words(expected, recognized)
++
++
++@pytest.mark.parametrize('expected,recognized,reference_count,position,missing', [
++    ('今日は晴れです。', '今日 は晴れす', 7, 6, 'で'),
++    ('今天很好。', '今天好', 4, 3, '很'),
++    ('A1 ภาษาไทย', 'a1 ภาษาไย', 9, 8, 'ท'),
++    ('㐀𠀀。', '㐀', 2, 2, '𠀀'),
++])
++def test_unsegmented_text_reports_exact_character_omissions(expected, recognized, reference_count, position, missing):
++    report = review_recognized_text(expected, recognized)
++    assert report['reference_characters'] == reference_count
++    assert report['character_error_rate'] == 1 / reference_count
++    assert report['deletions'] == 1 and not report['matches']
++    assert report['differences'] == ({'kind': 'delete', 'expected_position': position,
++                                      'expected': missing, 'recognized': ''},)
++
++
++def test_character_review_preserves_attached_marks_and_ignores_editorial_boundaries():
++    assert review_recognized_text('か\u3099 です。', 'がです')['matches']
++    report = review_recognized_text('ก่า', 'กา')
++    assert report['substitutions'] == 1
++    assert report['differences'][0]['expected'] == 'ก่'
++    assert review_recognized_text('甲 。\u0301乙', '甲乙')['matches']
++
++
++def test_character_review_remains_bounded_and_word_review_is_unchanged():
++    expected, recognized = 'Украї́на now.', 'Україна then.'
++    assert review_recognized_text(expected, recognized) == review_recognized_words(expected, recognized)
++    with pytest.raises(ValueError, match='2,000 characters'):
++        review_recognized_text('京' * 2001, '京')
++    with pytest.raises(InterruptedError):
++        review_recognized_text('ไทย', 'ทัย', cancelled=lambda: True)
+diff --git a/carr-library/tests/test_transcription_service.py b/carr-library/tests/test_transcription_service.py
+index cf68daa2..6355fbaa 100644
+--- a/carr-library/tests/test_transcription_service.py
++++ b/carr-library/tests/test_transcription_service.py
+@@ -274,6 +274,19 @@ def real_protocol_child(monkeypatch):
+     return calls
+ 
+ 
++def test_owned_worker_completes_and_reopens_a_deep_unicode_job(prepared_environment, real_protocol_child, tmp_path):
++    _, manifest, source, settings = prepared_environment()
++    library = tmp_path / ('Бібліотека ' + 'я' * 64) / ('Аудіопроєкти ' + 'и' * 64) / ('Матеріали ' + 'і' * 64)
++    library.mkdir(parents=True)
++    app = service.TranscriptionService(library)
++    identity = app.prepare([source], manifest, settings)
++    job = app._job(identity)
++    assert len(str(job).encode('utf-16-le')) // 2 >= 260
++    result = app.run(identity, manifest, timeout=15)
++    assert result['outputs'] == app.completed(identity)['outputs']
++    assert any(row['format'] == 'txt' for row in result['outputs'])
++
++
+ def test_standalone_status_peer_matches_native_path_and_handle_binding(tmp_path):
+     from carr_library.native_file_metadata import identity_timestamp_ns
+     namespace = {}
+diff --git a/carr-library/tests/ui/test_transcription_dialog.py b/carr-library/tests/ui/test_transcription_dialog.py
+index ed8bafbd..3d64ec72 100644
+--- a/carr-library/tests/ui/test_transcription_dialog.py
++++ b/carr-library/tests/ui/test_transcription_dialog.py
+@@ -404,6 +404,55 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
+         editor.assert_called_once_with(view.dialog, store, original, guard=view.session.guard)
+ 
+ 
++def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_path, monkeypatch):
++    from carr_library.ui import research_actions
++    view, finish = view_fixture(tmp_path)
++    view.frame.ui_language = 'uk'
++    view.dialog = object()
++    view.current_job = 'a' * 32
++    view.summary = {'outputs': [{'path': '日本語.txt', 'format': 'txt'}]}
++    view.outputs.SetSelection(0)
++    view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='今日は晴れす。'))
++    show = Mock()
++    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
++        text=Mock(return_value='今日は晴れです。'), show=show))
++    view.compare_words()
++    show.assert_not_called()
++    finish()
++    view.service.reading_copy.assert_called_once_with('a' * 32, '日本語.txt', cancelled=view.session.stopped)
++    report = show.call_args.args[2]
++    assert 'Частка помилок у символах' in report
++    assert 'очікуваного символу 6' in report and 'で' in report
++
++
++def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels(tmp_path, monkeypatch):
++    from carr_library import transcription_subtitles
++    from carr_library.ui import research_actions
++    view, finish = view_fixture(tmp_path)
++    view.dialog = object()
++    view.current_job = 'a' * 32
++    view.summary = {'output_settings': {'include_headers': True}, 'outputs': [
++        {'path': 'headings.txt', 'format': 'txt'},
++        {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1]},
++        {'path': 'single.json', 'format': 'json', 'source_indexes': [1]}]}
++    cues = Mock(return_value={'cues': [{'text': 'Доброго', 'speakers': ['Label one']},
++                                      {'text': 'дня!', 'speakers': ['Label two']}]})
++    show = Mock()
++    monkeypatch.setattr(transcription_subtitles, 'from_verified', cues)
++    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
++        text=Mock(return_value='Доброго дня.'), show=show))
++    for rejected in (0, 1):
++        view.outputs.SetSelection(rejected)
++        view.compare_words()
++        assert not view.session.busy
++    view.outputs.SetSelection(2)
++    view.compare_words()
++    finish()
++    cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', cancelled=view.session.stopped)
++    assert 'Word error rate 0.00%' in show.call_args.args[2]
++    assert 'Label' not in show.call_args.args[2]
++
++
+ def test_saved_runtime_profile_is_readmitted_before_prepare_and_start(tmp_path, monkeypatch):
+     from carr_library import runtime_settings
+     view, finish = view_fixture(tmp_path)

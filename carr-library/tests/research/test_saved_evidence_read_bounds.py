@@ -41,7 +41,7 @@ def test_both_read_paths_reject_invalid_rows_before_restoration(db, monkeypatch,
     raw = db.execute('SELECT ' + module._READ_COLUMNS + ' FROM research_evidence').fetchone()
     assert raw == (None, None, None)
     restore = Mock(side_effect=AssertionError('invalid row reached source restoration'))
-    monkeypatch.setattr(module, 'restore_anchors', restore)
+    monkeypatch.setattr(module, 'restore_evidence_snapshot', restore)
     store = module.SavedEvidenceStore(db, 'w', Mock(), Mock())
     with pytest.raises(ValueError, match='invalid evidence snapshot size'):
         store.get_saved('t', 'bad')
@@ -56,11 +56,11 @@ def test_scoped_valid_projection_and_unknown_record(db, monkeypatch):
     db.execute('INSERT INTO research_evidence VALUES(?,?,?,?,?,?)',
                ('other','t','bad','x'*(module.MAX_PAYLOAD+1),'a'*64,''))
     anchor = object()
-    restore = Mock(return_value=(anchor,))
-    monkeypatch.setattr(module, 'restore_anchors', restore)
+    restore = Mock(return_value=((anchor,), ()))
+    monkeypatch.setattr(module, 'restore_evidence_snapshot', restore)
     store = module.SavedEvidenceStore(db, 'w', Mock(), Mock())
     row = store.get_saved('t', 'good')
-    assert row.anchor is anchor and row.note == 'Нотатка'
+    assert row.anchor is anchor and row.note == 'Нотатка' and row.references == ()
     assert store.list_saved('t') == (row,)
     with pytest.raises(ValueError, match='unknown evidence'):
         store.get_saved('t', 'bad')

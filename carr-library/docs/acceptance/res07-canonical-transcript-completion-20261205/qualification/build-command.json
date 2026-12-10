@@ -1,0 +1,39 @@
+{
+  "commands": [
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "pip",
+      "wheel",
+      "--no-index",
+      "--no-deps",
+      "--no-build-isolation",
+      "--wheel-dir",
+      "/workspace/scratch/72bb2e44fd80/res07-canonical91-validation/wheel",
+      "/workspace/scratch/72bb2e44fd80/res07-canonical91-port/carr-library"
+    ],
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "venv",
+      "--without-pip",
+      "/workspace/scratch/72bb2e44fd80/res07-canonical91-validation/installed-venv"
+    ],
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "pip",
+      "--python",
+      "/workspace/scratch/72bb2e44fd80/res07-canonical91-validation/installed-venv/bin/python",
+      "install",
+      "--no-index",
+      "--no-deps",
+      "--no-compile",
+      "/workspace/scratch/72bb2e44fd80/res07-canonical91-validation/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+    ]
+  ],
+  "cwd": "/workspace/scratch/72bb2e44fd80/res07-canonical91-port/carr-library"
+}

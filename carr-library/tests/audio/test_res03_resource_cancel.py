@@ -57,5 +57,6 @@ def exercise(monkeypatch, tmp_path, stop_at, phase, explicitly_stop):
     monkeypatch.setattr(audio, 'resolve_ffmpeg', Path)
     monkeypatch.setattr(audio, 'project_lock', lambda *a, **k: nullcontext())
     monkeypatch.setattr(audio, 'export_part', export)
-    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(for_app=lambda *a, **k: object()))
+    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(
+        for_app=lambda *a, **k: SimpleNamespace(limits=operations.ResourceLimits())))
     return service.run(plan.id, tmp_path, approval='approval', cancelled=lambda: stopped)
