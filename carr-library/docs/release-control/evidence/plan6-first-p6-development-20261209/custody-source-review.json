@@ -1,0 +1,263 @@
+{
+  "schema": "res11-p6-first-development-custody-independent-source-review/1",
+  "status": "PASS_STATIC_REVIEW_METADATA_BOUND_READY_FOR_MANDATORY_CI",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "donor_commit": "8f05639f554a460abff308231a4b79a831b5dbdb",
+  "donor_tree": "d9cfde24df64cb7b187622ced0f077e15e706e2c",
+  "parent_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+  "scope": "Independent complete-source static review of the fixed P6 artifact collector, receiver, mandatory gates, manifest and additive donor. No original artifact ZIP was acquired by this reviewer.",
+  "inventory": [
+    {
+      "path": ".github/workflows/res11-p6-development-custody.yml",
+      "status": "added",
+      "blob": "59066932a037d043581b16ca48feca3d51514922",
+      "bytes": 3123,
+      "sha256": "6a4bac6b6e63205fe609246e180e217a4648ae40ebf2c957a467d075fb0f0c5d"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/CUSTODY-PREPARATION.md",
+      "status": "added",
+      "blob": "437c471641d92ec9ea428929aa4ec0934d7ab108",
+      "bytes": 4522,
+      "sha256": "2e9d813dc5382e2dad02bcef6d2179621b0d90e87b0e2494ca9b6336ab62c366"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/custody-manifest.json",
+      "status": "added",
+      "blob": "668d4e0e88bef07c6f5785e63a8566f81620f13b",
+      "bytes": 1658,
+      "sha256": "5f801996284a4c8e1d7c205aa14646dcf93cbfe64d1827c2cbef18b0aa2bb79a"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/custody-receiver-synthetic-controls.json",
+      "status": "added",
+      "blob": "8d31859a419001ac50ce1009ec794041abbd409c",
+      "bytes": 2143,
+      "sha256": "f6c88babf6a5d927ca9f347f418c67855fd2f7f25b10c50a476a2547f920d88b"
+    },
+    {
+      "path": "carr-library/scripts/custody_p6_first_development.py",
+      "status": "added",
+      "blob": "d7b65b8f470faa4d276ccba71fc0fcd9225784ef",
+      "bytes": 41624,
+      "sha256": "250508a8d6e5268c30ea067eb48b058f00b288becfba84c4db7ae56266655f6b"
+    },
+    {
+      "path": "carr-library/scripts/read_p6_development_custody_log.cjs",
+      "status": "added",
+      "blob": "36794ec1cc050266aa99acf8cf3c27da8962a63d",
+      "bytes": 20960,
+      "sha256": "5a662fdb27a4f4d6ba072438c1d9e4e9ae6a00edb025d35a3d5d6d3f00fde674"
+    },
+    {
+      "path": "carr-library/scripts/test_p6_development_custody_receiver.cjs",
+      "status": "added",
+      "blob": "c203d8c000bbd9fcef6b14d094aadd40f582ac09",
+      "bytes": 12704,
+      "sha256": "d08ea91d7ef764246b19025c3a5a2f762bf19330c44ae8362b064dfc91c28b9d"
+    }
+  ],
+  "additive_delta": {
+    "added": 7,
+    "modified": 0,
+    "deleted": 0,
+    "renamed": 0,
+    "existing_model_and_evaluator_code_unchanged": true
+  },
+  "original_campaign": {
+    "run": 48443827886,
+    "attempt": 1,
+    "source": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "branch": "res11/plan6-p6-joint-development-20261209",
+    "workflow": ".github/workflows/res11-p6-joint-development.yml",
+    "independent_current_run_api": "completed/success; exact source/branch/event/path/attempt",
+    "independent_current_jobs_api": "All three exact jobs completed/success; raw jobs endpoint includes matching run/source/branch/attempt/name fields.",
+    "independent_current_artifact_api": "All three exact artifact IDs/names/sizes/SHA256 values match and are unexpired.",
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16353567101,
+        "name": "res11-p6-development-source-ubuntu-24.04-95f4bad3972b6ada189cb73362de92863960ada5",
+        "bytes": 37536,
+        "sha256": "0fb953625fa27589ae50fd87b8aa62e796011daa46e7b66c997ea8e43448d52d",
+        "job_id": 148802147567
+      },
+      {
+        "role": "windows-source",
+        "id": 16353781426,
+        "name": "res11-p6-development-source-windows-2022-95f4bad3972b6ada189cb73362de92863960ada5",
+        "bytes": 37185,
+        "sha256": "569385158321b1ef2886ca323fab527ff904d974ffa3f237d97799fea7b1010d",
+        "job_id": 148802148116
+      },
+      {
+        "role": "development",
+        "id": 16352304069,
+        "name": "res11-p6-first-development-95f4bad3972b6ada189cb73362de92863960ada5",
+        "bytes": 139354,
+        "sha256": "e569cc87ec70e04aef890d48ed3e2f48c8e9b24f548d8aa227339c616ef6f586",
+        "job_id": 148802887112
+      }
+    ],
+    "manifest_sha256": "5f801996284a4c8e1d7c205aa14646dcf93cbfe64d1827c2cbef18b0aa2bb79a"
+  },
+  "baseline_comparison": {
+    "wire6_donor": "9cdaf25d832f709708e7211f08ecd79dc1691cc2",
+    "wire6_collector_blob": "658a9d42357e1b44d6aa9dc8c5c61ab02210e6f7",
+    "collector": {
+      "functions": 24,
+      "exactAfterNamespace": 20,
+      "equal": [
+        "require",
+        "unique",
+        "parse_json",
+        "first_bytes",
+        "first_json",
+        "fixed_error",
+        "allowed_target",
+        "request_headers",
+        "remaining",
+        "fetch",
+        "exact_keys",
+        "positive_integer",
+        "validate_manifest",
+        "read_manifest",
+        "inspect_zip",
+        "validate_metadata",
+        "execution_context",
+        "emit_payload",
+        "supervise",
+        "main"
+      ],
+      "diff": [
+        "expected_artifact_name",
+        "selected_member",
+        "collect",
+        "self_test"
+      ]
+    },
+    "changed_collector_functions": {
+      "expected_artifact_name": "Maps the exact ubuntu-source/windows-source/development artifact names.",
+      "selected_member": "Selects all original JSON/TXT members at every validated safe ZIP depth, regardless of payload status or JSON validity.",
+      "collect": "Uses the P6 namespace and verifies either source-commit.txt or tested-commit.txt basenames; original bytes are retained unchanged.",
+      "self_test": "Changes campaign-specific fixtures and adds complete nested/failed-payload preservation checks."
+    },
+    "wire6_receiver_blob": "0bfff55209c6892a06b06162e186fd15972e4cef",
+    "receiver_primitive_checks": [
+      {
+        "name": "utf8Bytes",
+        "exact": true
+      },
+      {
+        "name": "sha256Bytes",
+        "exact": true
+      },
+      {
+        "name": "sha256String",
+        "exact": true
+      },
+      {
+        "name": "strictJSON",
+        "exact": true
+      },
+      {
+        "name": "canonical",
+        "exact": true
+      },
+      {
+        "name": "same",
+        "exact": true
+      },
+      {
+        "name": "need",
+        "exact": true
+      },
+      {
+        "name": "exactKeys",
+        "exact": true
+      },
+      {
+        "name": "safeInteger",
+        "exact": true
+      },
+      {
+        "name": "decode64",
+        "exact": true
+      },
+      {
+        "name": "encode64",
+        "exact": true
+      },
+      {
+        "name": "decodeUtf8",
+        "exact": true
+      },
+      {
+        "name": "crc32",
+        "exact": true
+      }
+    ]
+  },
+  "reviewed_contracts": [
+    {
+      "area": "Read-only fixed scope",
+      "status": "PASS",
+      "finding": "Three metadata GETs authenticate the exact completed original run, all three jobs and all three artifacts before the selected role's single original ZIP request. No arbitrary URL, other run, repeated model execution or mutation API exists."
+    },
+    {
+      "area": "Credential handling and redirects",
+      "status": "PASS",
+      "finding": "HTTPS only; the initial fixed repository API request alone carries the read token. Redirect following is manual and limited to three allowlisted artifact HTTPS hops. Fresh headers omit Authorization on every redirected request, including a return to the API. Signed URLs and raw urllib exception strings are not printed."
+    },
+    {
+      "area": "Finite request and process bounds",
+      "status": "PASS",
+      "finding": "4MiB response/ZIP bounds,128KiB manifest,240-second cooperative deadline,250-second worker supervision plus10-second TERM/KILL grace remain. One exclusive output directory and exclusive files preserve first attempts. Separate original stdout/stderr and terminal process receipts are retained; timeout/nonzero/unconfirmed termination is not accepted."
+    },
+    {
+      "area": "Complete original custody",
+      "status": "PASS",
+      "finding": "The original pinned ZIP is saved before inspection and never repacked. Every ZIP member is decompressed and CRC/size checked with8MiB/member,32MiB total and4096-member bounds. Unsafe paths, case-fold duplicates, symlinks, encryption and unsupported compression are rejected. Nothing is extracted to an archive-specified filesystem path."
+    },
+    {
+      "area": "Original payload preservation",
+      "status": "PASS",
+      "finding": "Every safe JSON/TXT member is selected, including nested receipts, failed statuses and malformed JSON text. Their contents are not interpreted or rewritten. Other member types remain in the exact original ZIP. No cutoff, feature score, ABI, prediction or success result is fabricated."
+    },
+    {
+      "area": "Stream completeness and receiver",
+      "status": "PASS",
+      "finding": "The collector assembles the full transfer before emitting, enforcing6MiB stdout and16384-character base64 chunks. The separate receiver binds exact manifest/original/custody identities, stream order/counts, canonical base64, SHA256/bytes, selected-member CRC, complete inventory and terminal successful process receipt. It rejects omitted, duplicate, reordered, changed or extra streams and timeout/retry/model-call/acceptance claims. Receiver CLI output uses exclusive creation."
+    },
+    {
+      "area": "Integrity boundary",
+      "status": "PASS_EXPLICIT_BOUNDARY",
+      "finding": "The independent receiver verifies archive SHA256 and selected-member SHA256/CRC but does not independently decompress the entire archive. Complete decompression/CRC/path validation is performed by the immutable standard-library collector; both source and preparation notes state this accurately."
+    },
+    {
+      "area": "Mandatory gates and failure artifacts",
+      "status": "PASS",
+      "finding": "Each of the three Linux role jobs first runs the Python self-test and Node receiver controls under set -euo pipefail, without the token in that step. Only after both succeed does its5-minute transfer step receive the read-only token. Ten-minute jobs, max-parallel3, first run attempt only, exact checkout, read-only permissions and unconditional original/partial/evidence upload remain."
+    }
+  ],
+  "controls_review": {
+    "python_collector_self_tests": "Read statically; not executed locally by this reviewer. Mandatory CI before transfer.",
+    "node_receiver_controls": "Read all35 inert controls; Node CLI not executed locally by this reviewer. Mandatory CI before transfer.",
+    "author_reported_v8_controls": "35/35 as recorded in the additive synthetic-controls receipt; this reviewer does not relabel that record as local Python/Node execution.",
+    "real_original_metadata": "Independently read and compared against exact manifest.",
+    "real_original_zips": "NOT_READ_BY_REVIEWER"
+  },
+  "blocking_findings": [],
+  "actions_by_reviewer": {
+    "source_edits": false,
+    "branch_updates": false,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "original_zip_downloads": 0
+  },
+  "custody_pass_is_quality_acceptance": false,
+  "development_runtime_cutoff_freeze": "PENDING_ORIGINAL_FEATURE_SELECTION_RECEIPTS",
+  "additional_gates": false,
+  "production_activation": false,
+  "plan6_done": false
+}
