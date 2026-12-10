@@ -119,7 +119,7 @@ class EvidenceContracts(unittest.TestCase):
         observed, report = [], {}
         def failure():
             raise RuntimeError('unreleased device')
-        with self.assertRaisesRegex(AssertionError, 'cleanup/postflight failed'):
+        with self.assertRaisesRegex(RuntimeError, 'cleanup/postflight failed'):
             probe.cleanup_steps((('owner', failure), ('next', lambda: observed.append('ran'))), report)
         self.assertEqual(observed, ['ran'])
 
@@ -165,7 +165,7 @@ class ActualMixContracts(unittest.TestCase):
             library = root / 'library'
             library.mkdir()
             broker = ResourceBroker.for_app(library, limits=ResourceLimits(
-                cpu_slots=2, memory_bytes=1024**3, temporary_disk_bytes=512 * 1024**2,
+                cpu_slots=2, memory_bytes=1024**3, disk_bytes=512 * 1024**2,
                 min_free_disk_bytes=32 * 1024**2))
             result = probe.edit_and_mix(source, root / 'project', ffmpeg=binary, broker=broker)
             self.assertEqual(result['status'], 'PASS')
