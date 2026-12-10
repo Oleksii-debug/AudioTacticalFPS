@@ -10,6 +10,8 @@ Primary native ABI references:
 https://learn.microsoft.com/windows/win32/directshow/selecting-a-capture-device
 https://learn.microsoft.com/windows/win32/directshow/using-the-system-device-enumerator
 https://learn.microsoft.com/windows-hardware/drivers/audio/obtaining-a-device-interface-name
+https://learn.microsoft.com/windows/win32/coreaudio/enumerating-audio-devices
+https://learn.microsoft.com/windows-hardware/drivers/audio/installing-device-interfaces-for-an-audio-adapter
 https://www.ffmpeg.org/doxygen/trunk/dshow_8c_source.html
 """
 from __future__ import annotations
@@ -174,10 +176,17 @@ def capture_topology():
 
 
 def select_capture(rows, render):
+    # Render and capture can be separate topology subdevices of the same PnP
+    # adapter. The signed fixture owns the PnP instance, not one flow's filter.
+    # CaptureTopology independently resolves and stabilizes the capture filter's
+    # own ID; the complete observation is checked again after actual capture.
     selected = [r for r in rows if r.get('adapter_instance_id') == render['adapter_instance_id']
-                and r.get('adapter_device_id') == render['adapter_device_id']
                 and r.get('data_flow') == 'eCapture' and r.get('state') == 1]
     require(len(selected) == 1, 'Owned adapter has no unique active capture endpoint; no fallback.')
+    require(all(type(selected[0].get(key)) is str and bool(selected[0][key])
+                for key in ('endpoint_id', 'adapter_device_id'))
+            and selected[0].get('connector_count') == 1,
+            'Capture has no complete independent topology identity.')
     return selected[0]
 
 
@@ -647,7 +656,7 @@ def run(args):
             if row['adapter_instance_id']==endpoint['adapter_instance_id']]
         report['other_capture_endpoint_count']=len(inputs)-len(report['capture_topology'])
         report['capture_selection_constraints']=dict(adapter_instance_id=endpoint['adapter_instance_id'],
-            adapter_device_id=endpoint['adapter_device_id'],data_flow='eCapture',state=1,required_matches=1)
+            data_flow='eCapture',state=1,required_matches=1,independent_capture_topology='REQUIRED')
         captured=select_capture(inputs,endpoint)
         report['selected_capture_endpoint']=captured
         app=LibraryApp(directory/'library');app.create_workspace('Owned native input qualification')
@@ -732,6 +741,8 @@ def verify_retained(args):
             and audio['run_id']==os.environ['GITHUB_RUN_ID']
             and audio['run_attempt']==os.environ['GITHUB_RUN_ATTEMPT'], 'Signed fixture cleanup did not pass.')
     require(digest(args.fixture)==report['fixture_receipt_sha256'], 'Prepared fixture receipt changed.')
+    require(select_capture(report['capture_topology'],endpoint)==report['selected_capture_endpoint'],
+            'Retained capture topology does not identify the unique owned adapter input.')
     from carr_library.audio.recording import validate_recording_receipt, verify_recording_segments
     take=report['take'];saved=Path(take['path'])
     require(saved.is_relative_to(directory), 'Retained take is outside owned evidence.')

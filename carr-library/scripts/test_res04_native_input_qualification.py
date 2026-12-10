@@ -57,9 +57,14 @@ class BindingContracts(unittest.TestCase):
             q.require_fixture(changed, source=SOURCE, run_id='123', attempt='1')
 
     def test_capture_is_exact_adapter_and_unique(self):
-        row={**ENDPOINT,'endpoint_id':'owned-capture','data_flow':'eCapture'}
+        # A capture topology filter has its own device ID. Ownership binds the
+        # native PnP instance observed through that filter, never the display name.
+        row={**ENDPOINT,'endpoint_id':'owned-capture','data_flow':'eCapture',
+             'adapter_device_id':'owned-capture-topology'}
         self.assertEqual(q.select_capture([row],ENDPOINT),row)
-        for rows in ([],[row,row],[{**row,'adapter_device_id':'unrelated'}],
+        self.assertEqual(q.select_capture([row,{**row,'adapter_instance_id':'other'}],ENDPOINT),row)
+        for rows in ([],[row,row],[{**row,'adapter_device_id':''}],
+                     [{**row,'endpoint_id':''}],[{**row,'connector_count':0}],
                      [{**row,'adapter_instance_id':'unrelated'}],[{**row,'state':2}],
                      [{**row,'data_flow':'eRender'}]):
             with self.subTest(rows=rows), self.assertRaises(AssertionError):
