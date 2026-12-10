@@ -55,6 +55,17 @@ class NativeInputContractTests(unittest.TestCase):
             with self.subTest(native=native), self.assertRaises(AssertionError):
                 qualification.select_input([device], native, endpoints, "owned")
 
+    def test_directshow_requires_exact_moniker_wavein_and_owned_topology(self):
+        device = SimpleNamespace(backend="dshow", alternative="@device_moniker")
+        rows = [dict(index=2, interface="interface", endpoint_id="opaque")]
+        topology = [dict(endpoint_id="opaque", adapter_instance_id="owned", data_flow="eCapture", state=1)]
+        moniker = dict(moniker="@device:moniker", alternative="@device_moniker", wave_in_id=2)
+        self.assertIs(qualification.select_input([device], rows, topology, "owned", [moniker])[0], device)
+        for entries in ([], [moniker, moniker], [{**moniker, "wave_in_id": 1}],
+                        [{**moniker, "alternative": "other"}]):
+            with self.subTest(entries=entries), self.assertRaises(AssertionError):
+                qualification.select_input([device], rows, topology, "owned", entries)
+
     def test_complete_ordered_six_tone_cycles_use_unchanged_scorer(self):
         samples = self.tone.synthetic_samples(cycles=3)
         proof = qualification.tone_proof(samples.tobytes(), self.tone)

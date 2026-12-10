@@ -1,6 +1,6 @@
 """Finite D04-B qualification on an owned signed Windows audio adapter.
 
-This opens the production WinMM input and player against generated six-tone
+This opens the production DirectShow input and WinMM player against generated six-tone
 stimulus. It does not record a person, change microphone consent, patch product
 APIs, or establish physical hearing, dry monitoring, or D04-C acceptance.
 The final verdict also requires the unchanged fixture's external cleanup.
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from argparse import ArgumentParser
 from array import array
-from contextlib import contextmanager
 import ctypes as C
 from dataclasses import asdict
 from hashlib import sha256
@@ -134,7 +133,7 @@ def verify_mix(master, stems):
                 limiter_inactive=True, all_samples_compared=len(actual))
 
 
-def select_input(devices, native_rows, topology, adapter):
+def select_input(devices, native_rows, topology, adapter, monikers=()):
     """Join opaque identities; never infer a device from its friendly name."""
     require(len({r["endpoint_id"] for r in topology}) == len(topology), "Duplicate capture endpoint.")
     require(len({r["interface"] for r in native_rows}) == len(native_rows), "Duplicate waveIn interface.")
@@ -142,10 +141,13 @@ def select_input(devices, native_rows, topology, adapter):
              if r["adapter_instance_id"] == adapter and r["data_flow"] == "eCapture" and r["state"] == 1}
     matches = []
     for device in devices:
-        if device.backend != "winmm":
-            continue
         for row in native_rows:
-            if row["interface"] == device.alternative and row["endpoint_id"].casefold() in owned:
+            same = (device.backend == "winmm" and row["interface"] == device.alternative)
+            if device.backend == "dshow":
+                linked = [item for item in monikers if item["alternative"] == device.alternative]
+                require(len(linked) <= 1, "Duplicated exact DirectShow moniker.")
+                same = len(linked) == 1 and linked[0]["wave_in_id"] == row["index"]
+            if same and row["endpoint_id"].casefold() in owned:
                 matches.append((device, row, owned[row["endpoint_id"].casefold()]))
     require(len(matches) == 1, "No unique production input belongs to the exact owned adapter.")
     return matches[0]
@@ -255,34 +257,129 @@ def wavein_inventory(tone):
     return observations
 
 
-@contextmanager
-def native_input_environment():
-    """Exercise the normal supported WinMM mode without a discovered FFmpeg.
+def directshow_inventory():
+    """Resolve actual moniker/WaveInID; never substitute a friendly-name match.
 
-    The pinned export executable remains outside PATH and is supplied explicitly
-    to rendering later. No product attribute or native API is replaced.
+    Microsoft documents WaveInID as VT_I4 and the corresponding waveIn index.
+    FFmpeg's dshow_cycle_devices replaces moniker ':' with '_' in its alternative
+    name. Both complete observations retain the original display name as well.
     """
-    old = {key: os.environ.get(key) for key in ("PATH", "CARR_FFMPEG")}
-    try:
-        os.environ.pop("CARR_FFMPEG", None)
-        system = Path(os.environ["SystemRoot"])
-        os.environ["PATH"] = os.pathsep.join(map(str, (system / "System32", system)))
-        from carr_library.audio.runtime import resolve_ffmpeg
-        require(resolve_ffmpeg() is None, "WinMM qualification requires an ordinary no-FFmpeg input environment.")
-        yield dict(backend="winmm", ffmpeg_discovered=False, product_api_patches=False)
-    finally:
-        for key, value in old.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
+    endpoints = helper("windows_render_endpoints")
+    outcome = {}
+    def observe():
+        owner = None
+        initialized = False
+        primary = None
+        try:
+            owner = endpoints._Native(endpoints._system_library(), timeout=10)
+            status = owner.library.CoInitializeEx(None, 0)
+            initialized = status >= 0
+            endpoints._hr(status, "CoInitializeEx DirectShow inventory")
+            require(status in (0, 1), "Unexpected COM initialization result.")
+            create = endpoints._GUID.parse("62be5d10-60eb-11d0-bd3b-00a0c911ce86")
+            create_iid = endpoints._GUID.parse("29840822-5b84-11d0-bd3b-00a0c911ce86")
+            category = endpoints._GUID.parse("33d9a762-90c8-11d0-bd43-00a0c911ce86")
+            bag_iid = endpoints._GUID.parse("55272a00-42cb-11ce-8135-00aa004bb851")
+            owner.library.CreateBindCtx.argtypes = [endpoints.DWORD, C.POINTER(endpoints.PVOID)]
+            owner.library.CreateBindCtx.restype = endpoints.HRESULT
+            automation = C.WinDLL("oleaut32.dll", winmode=0x0800)
+            automation.VariantClear.argtypes = [C.POINTER(endpoints._PropVariant)]
+            automation.VariantClear.restype = endpoints.HRESULT
+            observations = []
+            with owner.pointer("CoCreateInstance SystemDeviceEnum", lambda out:
+                    owner.library.CoCreateInstance(C.byref(create), None, 1, C.byref(create_iid), out)) as devices:
+                for _ in range(2):
+                    rows = []
+                    with owner.pointer("CreateClassEnumerator AudioInputDeviceCategory", lambda out:
+                            owner.call(devices, 3, [C.POINTER(endpoints._GUID), C.POINTER(endpoints.PVOID),
+                                                   endpoints.DWORD], C.byref(category), out, 0)) as enumerator:
+                        for _ in range(129):
+                            moniker, fetched = endpoints.PVOID(), endpoints.DWORD()
+                            primary_moniker = None
+                            try:
+                                status = owner.call(enumerator, 3, [endpoints.DWORD, C.POINTER(endpoints.PVOID),
+                                    C.POINTER(endpoints.DWORD)], 1, C.byref(moniker), C.byref(fetched))
+                                if status == 1:
+                                    require(not moniker.value and fetched.value == 0, "Invalid end of moniker enumeration.")
+                                    break
+                                endpoints._hr(status, "IEnumMoniker.Next")
+                                require(status == 0 and moniker.value and fetched.value == 1 and len(rows) < 128,
+                                        "DirectShow inventory exceeds its complete bounded extent.")
+                                with owner.pointer("CreateBindCtx", lambda out:
+                                        owner.library.CreateBindCtx(0, out)) as bind:
+                                    display = owner.string("IMoniker.GetDisplayName", lambda out:
+                                        owner.call(moniker, 20, [endpoints.PVOID, endpoints.PVOID,
+                                            C.POINTER(endpoints.PVOID)], bind, None, out))
+                                with owner.pointer("IMoniker.BindToStorage", lambda out:
+                                        owner.call(moniker, 9, [endpoints.PVOID, endpoints.PVOID,
+                                            C.POINTER(endpoints._GUID), C.POINTER(endpoints.PVOID)],
+                                            None, None, C.byref(bag_iid), out)) as bag:
+                                    value, primary_variant = endpoints._PropVariant(), None
+                                    try:
+                                        endpoints._hr(owner.call(bag, 3, [C.c_wchar_p,
+                                            C.POINTER(endpoints._PropVariant), endpoints.PVOID],
+                                            "WaveInID", C.byref(value), None), "IPropertyBag.Read WaveInID")
+                                        require(value.vt == 3, "WaveInID is not its documented VT_I4.")
+                                        wave_in_id = C.c_int32.from_address(C.addressof(value) + 8).value
+                                        require(0 <= wave_in_id < 128, "WaveInID is outside native inventory bounds.")
+                                    except BaseException as exc:
+                                        primary_variant = exc
+                                        raise
+                                    finally:
+                                        endpoints._cleanup(primary_variant, "WaveInID VARIANT cleanup", lambda:
+                                            endpoints._hr(automation.VariantClear(C.byref(value)), "VariantClear"))
+                                rows.append(dict(moniker=display, alternative=display.replace(":", "_"),
+                                                 wave_in_id=wave_in_id))
+                            except BaseException as exc:
+                                primary_moniker = exc
+                                raise
+                            finally:
+                                if moniker.value:
+                                    endpoints._cleanup(primary_moniker, "Moniker cleanup", lambda: owner.release(moniker))
+                    require(len({row["alternative"] for row in rows}) == len(rows), "Duplicated moniker identity.")
+                    observations.append(rows)
+            require(observations[0] == observations[1], "DirectShow moniker inventory changed during observation.")
+            outcome["observations"] = observations
+        except BaseException as exc:
+            primary = exc
+            outcome["error"] = exc
+        finally:
+            if initialized:
+                try:
+                    endpoints._cleanup(primary, "DirectShow COM apartment cleanup", owner.library.CoUninitialize)
+                except BaseException as exc:
+                    outcome["error"] = exc
+    worker = threading.Thread(target=observe, name="d04-directshow-monikers", daemon=True)
+    worker.start()
+    worker.join(12)
+    require(not worker.is_alive(), "DirectShow observation owner did not retire; stop this probe.")
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["observations"]
+
+
+def query_input_formats(index):
+    """Read-only WAVE_FORMAT_QUERY diagnostics; this never opens a microphone."""
+    from carr_library.audio import windows_recording
+    dll = windows_recording._api()
+    rows = []
+    for rate in (16000, 24000, 44100, 48000):
+        for channels in (1, 2):
+            width = channels * 2
+            fmt = windows_recording._WAVEFORMATEX(1, channels, rate, rate * width, width, 16, 0)
+            code = int(dll.waveInOpen(None, index, C.byref(fmt), 0, 0, 1))
+            rows.append(dict(sample_rate=rate, channels=channels, pcm_bits=16,
+                             flags="WAVE_FORMAT_QUERY", result=code))
+    return rows
 
 
 def observe_consent():
     import winreg
     rows = []
     locations = ((winreg.HKEY_CURRENT_USER, "HKCU", r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"),
+                 (winreg.HKEY_CURRENT_USER, "HKCU", r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged"),
                  (winreg.HKEY_LOCAL_MACHINE, "HKLM", r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"),
+                 (winreg.HKEY_LOCAL_MACHINE, "HKLM", r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged"),
                  (winreg.HKEY_LOCAL_MACHINE, "HKLM", r"Software\Policies\Microsoft\Windows\AppPrivacy"))
     for hive, label, key in locations:
         row = dict(hive=label, key=key, values={})
@@ -472,6 +569,8 @@ def source_identity(expected):
     paths = (Path(__file__), ROOT / "scripts/test_res04_native_input_qualification.py",
              ROOT.parent / ".github/workflows/res04-native-input-qualification.yml",
              ROOT / "scripts/prepare_nvda_acceptance.ps1", ROOT / "scripts/windows_nvda_player_smoke.py",
+             ROOT / "scripts/windows_nvda_reader_smoke.py", ROOT / "scripts/prepare_nvda_portable.py",
+             ROOT / "scripts/wdk_devcon.ps1",
              ROOT / "scripts/windows_render_endpoints.py", ROOT / "scripts/windows_wasapi_capture.py",
              ROOT / "scripts/nvda_render_capture.py", ROOT / "packaging/windows-cp311.lock",
              ROOT / "packaging/windows-sync-test-cp311.lock")
@@ -530,28 +629,32 @@ def run(args):
         require(player.backend == "Windows WinMM waveOut", "Production playback backend changed.")
         (args.output / "isolated-profile").mkdir()
         with support.isolated_product_locations(args.output / "isolated-profile"):
-            with native_input_environment() as environment:
-                service = RecordingService(private, broker=broker)
-                devices = service.devices()
-                topology = capture_topology()
-                inventory = wavein_inventory(tone)
-                device, native, selected = select_input(devices, inventory[0], topology[0],
-                                                        endpoint["adapter_instance_id"])
-                report["input_binding"] = dict(environment=environment,
-                    discovered=[asdict(item) for item in devices], topology_observations=topology,
-                    topology_observation_passes=len(topology), wavein_observations=inventory,
-                    selected_device=asdict(device), native=native, selected_endpoint=selected)
-                take = exercise_capture(service, device, player, output_id, stimulus, report)
-                proof = retained_segments(Path(take["path"]), take, tone)
-                require(capture_topology() == topology and wavein_inventory(tone) == inventory,
-                        "Input topology or interface changed after actual capture.")
-                report["capture"] = dict(status="PASS", take=take, proof=proof,
-                                         native_backend="winmm", topology_unchanged=True)
-                report["criteria"].update(capture="PASS", controls="PASS", cancel="PASS")
-                reopened = RecordingService(private, broker=broker).get(take["id"])
-                require(reopened == take, "Fresh RecordingService could not verify the actual saved take.")
-                report["reopen"] = dict(status="PASS", take=reopened)
-                report["criteria"]["reopen"] = "PASS"
+            service = RecordingService(private, ffmpeg=args.ffmpeg, broker=broker)
+            devices = service.devices()
+            topology = capture_topology()
+            inventory = wavein_inventory(tone)
+            monikers = directshow_inventory()
+            device, native, selected = select_input(devices, inventory[0], topology[0],
+                                                    endpoint["adapter_instance_id"], monikers[0])
+            require(device.backend == "dshow", "The declared production DirectShow route was not discovered.")
+            report["input_binding"] = dict(environment=dict(backend="dshow", ffmpeg=str(args.ffmpeg),
+                product_api_patches=False), discovered=[asdict(item) for item in devices],
+                topology_observations=topology, topology_observation_passes=len(topology),
+                wavein_observations=inventory, directshow_observations=monikers,
+                selected_device=asdict(device), native=native, selected_endpoint=selected)
+            report["native_format_queries"] = query_input_formats(native["index"])
+            take = exercise_capture(service, device, player, output_id, stimulus, report)
+            proof = retained_segments(Path(take["path"]), take, tone)
+            require(capture_topology() == topology and wavein_inventory(tone) == inventory
+                    and directshow_inventory() == monikers,
+                    "Input topology, moniker or interface changed after actual capture.")
+            report["capture"] = dict(status="PASS", take=take, proof=proof,
+                                     native_backend=device.backend, topology_unchanged=True)
+            report["criteria"].update(capture="PASS", controls="PASS", cancel="PASS")
+            reopened = RecordingService(private, broker=broker).get(take["id"])
+            require(reopened == take, "Fresh RecordingService could not verify the actual saved take.")
+            report["reopen"] = dict(status="PASS", take=reopened)
+            report["criteria"]["reopen"] = "PASS"
             project = args.output / "production"
             project.mkdir()
             report["edit"], report["mix_export"], master = edit_and_export(take, project, args.ffmpeg, broker)
@@ -613,12 +716,16 @@ def finalize(args):
                 and audio["device_ids"] == report["fixture"]["audio_endpoint"]["device_ids"],
                 "Owned signed fixture did not pass exact cleanup.")
         require(audio["loopback_registry"]["cleanup"] == "PASS", "Owned loopback registry cleanup failed.")
+        quiescence = json.loads((args.receipt.parent / "audio-service-quiescence.json").read_text(encoding="utf-8-sig"))
+        require(quiescence["status"] == "PASS" and not quiescence["errors"]
+                and all(row["restored"] for row in quiescence["after"]), "Audio services did not restore their original states.")
+        report["audio_service_quiescence"] = quiescence
         require(source_identity(args.source_commit) == report["before"] == report["after"],
                 "Final source postflight differs from the actual source run.")
         for row in report["product_modules"].values():
             require(digest(ROOT.parent / row["path"]) == row["sha256"], "Imported product source changed.")
         contracts = json.loads((args.receipt.parent / "source-contracts.json").read_text(encoding="utf-8"))
-        require(contracts["status"] == "PASS" and contracts["tests"] == 10
+        require(contracts["status"] == "PASS" and contracts["tests"] == 11
                 and contracts["skipped"] == contracts["errors"] == contracts["failures"] == 0,
                 "Source contracts did not pass completely.")
         report["source_contracts"] = contracts

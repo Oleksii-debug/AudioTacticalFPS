@@ -129,16 +129,60 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
           $code = 1
+          $serviceStates = @()
+          $serviceErrors = [Collections.Generic.List[string]]::new()
+          $quiescence = [ordered]@{ exclusive_owned_adapter = $false; before = @(); after = @(); errors = @(); status = 'FAIL' }
+          # A legacy input open can leave Windows Audio holding the owned
+          # adapter after the product process exits. Quiesce those OS services
+          # only on this disposable hosted VM with no other audio device; then
+          # restore their original running states. Never accept reboot-required
+          # 3010 as successful cleanup and never change microphone consent.
+          try {
+            if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Disposable hosted runner required.' }
+            $receipt = Get-Content -LiteralPath res04-native-results/nvda-audio.json -Raw | ConvertFrom-Json
+            if ($receipt.run_id -cne $env:GITHUB_RUN_ID -or $receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or $receipt.work_directory -cne $env:NVDA_SOURCE_WORK -or $receipt.initial_state -cne 'ABSENT') { throw 'Wrong owned audio attempt.' }
+            $devices = @(Get-CimInstance Win32_SoundDevice)
+            $quiescence.exclusive_owned_adapter = @($devices | Where-Object { $_.PNPDeviceID -cnotin @($receipt.device_ids) }).Count -eq 0
+            if ($quiescence.exclusive_owned_adapter) {
+              foreach ($name in @('Audiosrv', 'AudioEndpointBuilder')) {
+                $service = Get-Service -Name $name
+                $serviceStates += [ordered]@{ name = $name; status = [string]$service.Status }
+              }
+              $quiescence.before = $serviceStates
+              foreach ($state in $serviceStates) {
+                if ($state.status -ceq 'Running') {
+                  Stop-Service -Name $state.name -Force
+                  (Get-Service -Name $state.name).WaitForStatus('Stopped', [TimeSpan]::FromSeconds(10))
+                } elseif ($state.status -cne 'Stopped') { throw 'An audio service is in an unsettled state.' }
+              }
+            }
+          } catch { $serviceErrors.Add($_.Exception.ToString()) }
           try {
             pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res04-native-results -CleanupAudio 2>&1 | Tee-Object res04-native-results/cleanup.txt
             $code = $LASTEXITCODE
           } finally {
+            for ($index = $serviceStates.Count - 1; $index -ge 0; $index--) {
+              $state = $serviceStates[$index]
+              try {
+                if ($state.status -ceq 'Running') {
+                  Start-Service -Name $state.name
+                  (Get-Service -Name $state.name).WaitForStatus('Running', [TimeSpan]::FromSeconds(10))
+                }
+                $actual = [string](Get-Service -Name $state.name).Status
+                $quiescence.after += [ordered]@{ name = $state.name; status = $actual; restored = ($actual -ceq $state.status) }
+                if ($actual -cne $state.status) { throw 'The audio service did not return to its original state.' }
+              } catch { $serviceErrors.Add($_.Exception.ToString()) }
+            }
+            $quiescence.errors = $serviceErrors.ToArray()
+            if ($serviceErrors.Count -eq 0) { $quiescence.status = 'PASS' }
+            $quiescence | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 res04-native-results/audio-service-quiescence.json
             foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
               $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
               if (Test-Path -LiteralPath $path -PathType Leaf) { Copy-Item -LiteralPath $path -Destination (Join-Path 'res04-native-results' $leaf) }
             }
           }
           if ($code -ne 0) { exit $code }
+          if ($serviceErrors.Count -ne 0) { throw ($serviceErrors -join "`n") }
       - name: Retain every outcome and require complete native acceptance with cleanup
         if: always()
         env:
