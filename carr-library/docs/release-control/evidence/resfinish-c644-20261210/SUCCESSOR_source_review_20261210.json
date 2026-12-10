@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-owner-successor-readonly-review/1",
+  "date": "2026-12-10",
+  "status": "PASS_FOR_PLANNED_FIVE_PATH_COMPOSITION",
+  "application_first_attempt": {
+    "source": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "run_id": 48500968591,
+    "job_id": 148994893858,
+    "conclusion": "failure",
+    "preserve_original_failure": true,
+    "only_failed_composed_suite": "tests/audio/test_res03_dialogue_explicit_prose.py",
+    "failure": "Collection ModuleNotFoundError for bare test_res03_dialogue_document_context fixture import",
+    "other_composed_suites": 14,
+    "other_composed_case_passes": 564,
+    "original_locale_case_passes": 12,
+    "no_original_product_failure_claimed": true
+  },
+  "fixture_fix": {
+    "commit": "30298b8061f207cf61664c96b439e0936c1c6260",
+    "parent": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "changed_path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+    "change": "Use runpy.run_path on the exact adjacent frozen fixture file, then select CORPUS.",
+    "entire_test_class_ast_identical": true,
+    "fixture_bytes_identical": true,
+    "fixture_sha256": "322898e383cbb934bfea19597b961acd2878ce0f16752696fc7f297edd499e0e",
+    "product_src_tree_identical": true,
+    "ci_check_bytes_identical": true,
+    "test_conftest_bytes_identical": true,
+    "adds_product_source_to_sys_path": false,
+    "installed_guards_weakened": false,
+    "local_original_installed_reproduction": {
+      "verified_python_files": 534,
+      "result": "FAIL_COLLECTION",
+      "exit": 2
+    },
+    "local_fixed_installed_result": {
+      "verified_python_files": 534,
+      "passed": 7,
+      "subtests_passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "local_logs_reviewed": [
+      "/workspace/scratch/c6444753f14b/windows-artifacts/fixture-import-before-installed.log",
+      "/workspace/scratch/c6444753f14b/windows-artifacts/fixture-import-after-installed.log"
+    ]
+  },
+  "receiver": {
+    "source": "ffb5dd738f4ab248ecf676b86a3514c186214f2d",
+    "translation_paths_to_preserve_exactly": [
+      "carr-library/src/carr_library/ui/translation_sources.py",
+      "carr-library/tests/ui/test_res09_source_admission.py",
+      "carr-library/tests/ui/test_translation_sources_locale.py",
+      "carr-library/tests/ui/test_translation_structure.py"
+    ],
+    "runtime_choice": "Keep current self.t plus shared translation_labels.UK and literal external error handling. Do not restore the older _SOURCE_UK/self.tr donor.",
+    "literal_external_errors": "Current receiver does not translate an external error even when its text equals a known UI label; a regression case directly verifies this.",
+    "source_admission_test_functions_ast_identical_to_first_attempt": true,
+    "translation_structure_test_functions_ast_identical_to_first_attempt": true,
+    "range_condition_ast_identical_to_first_attempt": true,
+    "range_int_conversion_ast_identical_to_first_attempt": true,
+    "guard_condition_ast_identical_to_first_attempt": true,
+    "capture_method_ast_identical_to_first_attempt": true,
+    "shared_captured_language_helper_bytes_identical": true,
+    "shared_language_helper_regression_tests_bytes_identical": true,
+    "constructor_translator_name_assignments": 1,
+    "locale_suite": {
+      "current_cases": 8,
+      "earlier_donor_cases": 12,
+      "coverage_sufficient_for_this_composition": true,
+      "do_not_claim_same_suite_or_count": true,
+      "not_directly_repeated_in_current_eight": [
+        "Global ui_language change after opening the source picker",
+        "Blank last position as a separate invalid-range parameter",
+        "Reversed range as a separate invalid-range parameter"
+      ],
+      "review_rationale": "The captured language helper and its existing regressions are unchanged; current constructor captures its translator once. All range conditions, integer conversions, guards and the entire capture method are AST-identical. Current suite directly verifies literal titles, source/range handoff, localized numeric error, source change rejection and exact external error payloads. Extra tests solely to restore a numeric count are not required."
+    }
+  },
+  "bootstrap_composition": {
+    "file": "/workspace/scratch/c6444753f14b/res14-owner-bootstrap-successor-composed.yml",
+    "sha256": "4a2b4eee10273d0ab8421e358dd8c10f6e519ca7332c14b1fed9a0b0c6ac7654",
+    "bytes": 60708,
+    "characters": 60602,
+    "compared_to_exact_receiver": true,
+    "sparse_test_mentions_before": 4,
+    "sparse_test_mentions_after": 4,
+    "both_source_identity_inventories_preserved": true,
+    "both_strict_source_invocations_preserved": true,
+    "receiver_extra_branch_preserved": "resonance/finish-477ea96-20261210",
+    "broad_local_branch_selector_preserved": true,
+    "broad_qualified_branch_selector_preserved": true,
+    "source_and_owner_conditions_match_broad_prefix": true,
+    "early_binding_guard_before_checkout": true,
+    "strict_positive_run_id_regex_occurrences": 2,
+    "old_zero_accepting_run_id_regex_absent": true,
+    "other_receiver_workflow_bytes_preserved": true
+  },
+  "composition_decision": "Proceed with exact receiver tree plus the four reviewed packaging/workflow paths and fixture fix. Preserve current receiver translation runtime/tests and sparse-capable owner builders. The new combined application requires its own bound installed result; original 3ced failure is retained.",
+  "delivery_qualification": "PENDING_NEW_EXACT_SUCCESSOR_INSTALLED_RUN",
+  "reviewer_actions": {
+    "code_edits": 0,
+    "ci_campaigns": 0,
+    "tests_rerun": 0,
+    "remote_mutations": 0
+  }
+}
