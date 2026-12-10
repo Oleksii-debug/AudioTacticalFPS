@@ -1,0 +1,79 @@
+name: Read the exact original RES-14 owner archives
+
+on:
+  push:
+    branches: ['resonance/res14-owner-original-reader-2985-8780']
+    paths:
+      - '.github/workflows/res14-owner-original-reader.yml'
+      - 'carr-library/scripts/read_owner_original_artifacts.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res14-original-owner-reader-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-reader:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/res14-owner-original-reader-2985-8780'
+    name: Original 2985 native and 6610 owner ZIP byte admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+
+    steps:
+      - name: Check out the exact reviewed reader event
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: reader
+          persist-credentials: false
+          sparse-checkout: |
+            carr-library/scripts
+
+      - name: Check out immutable application source for data-only wheel identity
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: '2985a76d2a7495c550cc59941cdc5fc7d5539cd6'
+          path: application
+          persist-credentials: false
+          sparse-checkout: |
+            carr-library/src
+            carr-library/bootstrap
+            carr-library/packaging
+            carr-library/scripts
+
+      - name: Select stdlib reader runtime
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Read current original archives without executing payloads
+        timeout-minutes: 4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          observed="$(git -C reader hash-object -- carr-library/scripts/read_owner_original_artifacts.py)"
+          test "$observed" = 'bcdb168e7a19c7475f5eb739ef7a809079422352'
+          python -I -B -X utf8 reader/carr-library/scripts/read_owner_original_artifacts.py \
+            --application "$GITHUB_WORKSPACE/application" \
+            --output "$RUNNER_TEMP/res14-original-reader-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Retain bounded read-only provenance and selected original receipt bytes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res14-original-owner-reader-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res14-original-reader-${{ github.run_id }}-${{ github.run_attempt }}/*.json
+          if-no-files-found: error
+          retention-days: 7
