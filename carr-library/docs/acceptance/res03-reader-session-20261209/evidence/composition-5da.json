@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "base_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+  "previous_reviewed_component": "866998f631b783f3d31c54b9a7fdaba1c435a1a0",
+  "unchanged_reviewed_material_paths": [
+    ".github/workflows/res03-receiver-reader-session.yml",
+    "carr-library/src/carr_library/ui/clipboard_reading.py",
+    "carr-library/src/carr_library/ui/live_reading.py",
+    "carr-library/src/carr_library/ui/menu_localization.py",
+    "carr-library/src/carr_library/ui/productivity.py",
+    "carr-library/src/carr_library/ui/reader_background.py",
+    "carr-library/src/carr_library/ui/reader_session_labels.py",
+    "carr-library/tests/ui/test_clipboard_reading.py",
+    "carr-library/tests/ui/test_live_reading.py",
+    "carr-library/tests/ui/test_reader_background.py",
+    "carr-library/tests/ui/test_res02_language_voice_dialog.py",
+    "carr-library/tests/ui/test_res02_reader_focus.py",
+    "carr-library/tests/ui/test_res08_live_intent.py"
+  ],
+  "native_oracle_delta": "Use current controller.pending_text rather than normalized native GetValue for selected source offsets and actual live-reader handoff, preserving received #3769 semantics.",
+  "first_full_selection": {
+    "collected_cases": 539,
+    "pass": 538,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failure_cases": [
+      [
+        "tests.reader.test_live_speech",
+        "test_managed_voice_reader_resumes_exact_source_across_engine_limit"
+      ]
+    ],
+    "reason": "Real broker admission: /tmp lacked actual free disk reserve for563090432-byte request; no heavy work began."
+  },
+  "targeted_reexecution": {
+    "complete_module": "tests/reader/test_live_speech.py",
+    "collected_cases": 71,
+    "pass": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "admission": {
+      "fixture_volume": "/home/agent/plan2-reader-composed-5da-aavsp6cv",
+      "free_before_bytes": 4769828864,
+      "request_bytes_from_first_failure": 563090432,
+      "limits_and_broker_changed": false,
+      "exit_code": 0,
+      "free_after_bytes": 4769255424
+    },
+    "code_or_budget_changes": false
+  },
+  "coverage": "All539 distinct target cases have passing observations on the unchanged composition;70 overlap between the first and targeted runs. This is not a single clean full539-case run. Exact full remote Windows/Linux qualification remains required."
+}

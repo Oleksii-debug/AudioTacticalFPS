@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "reviewer": "upstream_inventory",
+  "verdict": "ACCEPT_SCOPED",
+  "source_commit": "e28bb9044086f54d889f57ee01dff7f5727fbbb0",
+  "base_commit": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "integration_receiver": "14aadca9fa693ee437b35e802400ba9264bb8598",
+  "scope": "Keep Studio draft editing, plan preview and durable draft saves usable during the current optional read-only local voice discovery; preserve job serialization, cancellation and stale UI result guards.",
+  "review_basis": "Independent inspection of immutable git objects: complete production and test diffs, surrounding controller/save/recovery/worker/admission/close paths, constructor control allowlist, native probe changes and committed primary logs. No production files or WORK_STATUS were modified; no new native run or duplicate source suite was claimed.",
+  "source_and_evidence_identity": [
+    {
+      "path": "carr-library/docs/acceptance/res06-studio-discovery-7d77-20261209/README.md",
+      "git_blob": "be780a8addac9d3fb7918651a19c78c6e9842d70",
+      "sha256": "c97d9241beb9f36dc3ee6e82527120aa8f078ac486353a005c31988e6cdfb6d3",
+      "bytes": 2076
+    },
+    {
+      "path": "carr-library/docs/acceptance/res06-studio-discovery-7d77-20261209/baseline.log",
+      "git_blob": "384272a00979104727ec22a6493e123a8d174985",
+      "sha256": "aa9edbb88986f0270a7cf6bfbe23a6b200e20b59566177039c4ed02b3d09ee45",
+      "bytes": 22696,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res06-studio-discovery-7d77-20261209/source-acceptance.json",
+      "git_blob": "1174911cfc8688d863ccea266135444da67c2e19",
+      "sha256": "5f60beca640e178b8400e214e15c085e5f43b0b12184369b8dd061f9defd7951",
+      "bytes": 2210
+    },
+    {
+      "path": "carr-library/docs/acceptance/res06-studio-discovery-7d77-20261209/source.log",
+      "git_blob": "b73851d02a04b82598aaa0022a1a1c8645a2c626",
+      "sha256": "d615880bf9674734e74afdd0f1d769143b55e5f19d4ad3727b688d323be01073",
+      "bytes": 47339,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "e40815159aaa86a83ad1cf8468491b151bce8f12",
+      "sha256": "cb0ef69ae1809bcf5741130944cf72d064a33f2372a93128824719eca52af6dc",
+      "bytes": 161926,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "git_blob": "aaeeb72905d2186fb280a676712d4a3cc60006e9",
+      "sha256": "e4fee317f96e45387995239fa34fdafa1f28e473be1f98ea20b3fb9cf03d6576",
+      "bytes": 67272,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "git_blob": "4d04d628569dfc431b568ac4056f71ed707b759c",
+      "sha256": "e1ba5c607be09ac8303f9d24d4632705e2516c9492ea39bfde04709457dc0cc1",
+      "bytes": 95113,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio_entry_locale.py",
+      "git_blob": "a925bf1267d58cea837526df39a4667fb6ee6c2d",
+      "sha256": "84e7617fc042f7a905554402ac5744004722d50afaf811c475cca5c991d9e211",
+      "bytes": 11823,
+      "acceptance_manifest_hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_voice_discovery_editing.py",
+      "git_blob": "a34ee860577054749fc0fc84c66f6f09d5af1fc7",
+      "sha256": "aec652df541fc5fdde19fb79bac98f7153227893282c2612fd457ab87cf55f7d",
+      "bytes": 10795,
+      "acceptance_manifest_hash_verified": true
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "passed": 3,
+      "failed": 9,
+      "skipped": 0,
+      "reviewed_from": "baseline.log",
+      "interpretation": "Controlled background discovery reproduced disabled editing/save paths and missing cancellation/selection protection against exact base."
+    },
+    "qualified_source_modules": [
+      {
+        "path": "tests/ui/test_studio_voice_discovery_editing.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.6
+      },
+      {
+        "path": "tests/ui/test_audio_studio.py",
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.88
+      },
+      {
+        "path": "tests/ui/test_audio_studio_entry_locale.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.52
+      },
+      {
+        "path": "tests/ui/test_save_all_current_drafts.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.59
+      },
+      {
+        "path": "tests/ui/test_audio_playback_controls.py",
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.53
+      },
+      {
+        "path": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.31
+      },
+      {
+        "path": "tests/ui/test_res13_studio_progress_titles.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.56
+      },
+      {
+        "path": "tests/ui/test_nvda_director_modal_cleanup.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.39
+      }
+    ],
+    "qualified_source_total": {
+      "passed": 257,
+      "failed": 0,
+      "skipped": 0,
+      "separate_subtest_reports": 6
+    },
+    "all_7_declared_file_hashes_match_immutable_bytes": true,
+    "source_and_test_diff_check": "PASS",
+    "full_diff_check_note": "Committed raw pytest logs contain their original trailing whitespace; this does not affect the source/test diff check.",
+    "independent_test_rerun": "NOT_RUN: source receipt and all relevant exact file bytes were verified; no remaining concrete behavior risk justified repeating the same passing modules."
+  },
+  "integration": {
+    "receiver_changed_paths_overlap": [],
+    "studio_path_base_compatibility": [
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "composition_matches_base": true,
+        "existing_blob": "786e06e53691df416ef757449b14524c6bb026e8"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "composition_matches_base": true,
+        "existing_blob": "5130a9b7060f7133b7c7d24f48fb686430708a85"
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "composition_matches_base": true,
+        "existing_blob": "db894f158909856a6ab87f9c431864fed97e152d"
+      },
+      {
+        "path": "carr-library/tests/ui/test_audio_studio_entry_locale.py",
+        "composition_matches_base": true,
+        "existing_blob": "90508bcd2866ba0d724b0dc9428439395a0c991b"
+      },
+      {
+        "path": "carr-library/tests/ui/test_studio_voice_discovery_editing.py",
+        "composition_matches_base": true,
+        "existing_blob": null
+      }
+    ],
+    "assessment": "Studio source and test paths are unchanged from base in receiver14aad. Receiver changes are DOCX/packaging/BibTeX, resource timeout diagnosis, recording preview and narration-editor draft capture. Shared Studio save coordinator, managed queue, playback controller, runtime settings and voice registry implementations are unchanged. The resource change only preserves admission timeout cause; it cannot admit another job or change the optional inventory editing permission. No textual or identified behavioral conflict."
+  },
+  "findings": [
+    {
+      "topic": "Draft admission",
+      "result": "PASS",
+      "reason": "_draft_edit_blocked requires current discovery token identity to equal the current job token; a stale discovery token cannot grant edit/save permission to a later render. Generic _run retains busy/closed refusal, worker admission event and one-worker settlement logic."
+    },
+    {
+      "topic": "Actual native controls",
+      "result": "PASS_BY_SOURCE",
+      "reason": "Constructor allowlist contains script, title, language, interpretation, preview, Save and Save As. Voice selection, engine/output changes, rendering and project replacement controls stay disabled. Existing accelerator guards retain busy refusal for Open; Save and preview use the new exact discovery permission."
+    },
+    {
+      "topic": "Durable saves and autosave",
+      "result": "PASS",
+      "reason": "Real tests write and reopen current project bytes during a pending thread, preserving immutable original and edited script. Save All uses the same durable save path. Save and recovery touch project/draft/output state, not the discovery registry inputs. Save As retains destination approval and queue flush before project rebind. Queue save/rebind implementation is unchanged."
+    },
+    {
+      "topic": "Cancellation and stale results",
+      "result": "PASS_WITH_EXPLICIT_CACHE_BOUNDARY",
+      "reason": "Canceled enumeration is checked before installing a reload registry. UI completion independently refuses canceled or replaced-controller results and preserves current choices. Successful enumeration may publish its validated registry cache before a later Cancel request suppresses the UI callback; this is pre-existing cache timing made stricter by the new post-enumeration check, not a new loss of draft or selection. No claim is made that late cancellation rolls back an already completed cache replacement. Saved voice and text are never committed by discovery."
+    },
+    {
+      "topic": "Close and job ownership",
+      "result": "PASS",
+      "reason": "Busy close requests cancellation and waits for worker settlement before asking the existing unsaved decision. _run clears the discovery token on submission failure and current settlement; stale completion cannot clear a newer job busy/token state. Changing the active controller suppresses old choice application."
+    },
+    {
+      "topic": "Focus and selection",
+      "result": "PASS",
+      "reason": "Initial discovery never focuses status. Explicit reload focuses completion only if edit generation is unchanged. Current unsaved explicit voice selection is preserved and discovery does not commit a fallback voice."
+    },
+    {
+      "topic": "Native probe integrity",
+      "result": "PASS_BY_SOURCE_NOT_NATIVE_ACCEPTANCE",
+      "reason": "Probe still enforces the original 30-second discovery settlement deadline, now using disabled Cancel-operation control in addition to enabled script. Immediate editing assertion is stronger. Enabled editing alone cannot falsely turn pending discovery into a native PASS."
+    }
+  ],
+  "blocking_findings": [],
+  "non_promotable_boundaries": [
+    "Native Windows/NVDA execution of this patch remains NOT_RUN.",
+    "Existing Ukrainian run48408716608 failure remains preserved; this source acceptance does not resolve its discovery settlement failure.",
+    "Source review authorizes integration of this bounded code change, not full RES-06/plan completion, physical keyboard or listening acceptance, final installer acceptance, or whole-product DONE."
+  ]
+}

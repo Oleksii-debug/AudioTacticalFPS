@@ -460,12 +460,13 @@ def test_failed_fresh_speech_retains_watermark_focus_and_native_owner_without_ar
     assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
 
 
-def modal_command_fixture(*, language='en', fault=None, batch=False):
+def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus=110):
     """Use the real bounded pump and speech matcher with a delayed modal intro."""
     title = {'en': 'Audio and video conversion', 'uk': 'Перетворення аудіо й відео'}[language]
     name = {'en': 'Add files', 'uk': 'Додати файли'}[language]
     caption = {'en': 'Add files...', 'uk': 'Додати файли... (F)'}[language]
     clock, trace, child_checks = [0.0], [], [0]
+    focus_hwnd, extra, on_focus, scheduled = [entry_focus], [], [], []
     start = 1_000_000_000
     arrival = dict(status='PENDING', after=4, clock='time.perf_counter_ns',
                    started_ns=start, deadline_ns=start + 10_000_000_000, timeout_seconds=10)
@@ -512,7 +513,10 @@ def modal_command_fixture(*, language='en', fault=None, batch=False):
         when = 9.4 if batch else 10.06
         if fault != 'absent-button' and clock[0] >= when:
             rows.append(first)
-        return rows
+        if clock[0] >= 9.4:
+            rows.extend(extra)
+            rows.extend(row for when, row in scheduled if clock[0] >= when)
+        return sorted(rows, key=lambda row: row['sequence'])
 
     def window_pid(native, hwnd):
         if hwnd == 120:
@@ -524,8 +528,14 @@ def modal_command_fixture(*, language='en', fault=None, batch=False):
 
     dialog = SimpleNamespace(GetHandle=lambda: 100, GetTitle=lambda: title, IsModal=lambda: True)
     view = SimpleNamespace(dialog=dialog)
+
+    def set_focus():
+        trace.append('focus')
+        focus_hwnd[0] = 110
+        extra.extend(on_focus)
+
     control = SimpleNamespace(GetHandle=lambda: 110, GetLabel=lambda: caption,
-        GetName=lambda: name, IsEnabled=lambda: True, SetFocus=lambda: trace.append('focus'))
+        GetName=lambda: name, IsEnabled=lambda: True, SetFocus=set_focus)
     native = SimpleNamespace(GetForegroundWindow=lambda: 999 if fault == 'foreign-foreground' else 100,
         IsChild=Function(lambda owner, child: owner == 100 and child in (110, 120)
                          and fault != 'outside-modal'))
@@ -545,13 +555,14 @@ def modal_command_fixture(*, language='en', fault=None, batch=False):
         frame=SimpleNamespace(IsEnabled=lambda: False), language=language, pid=77,
         gui=SimpleNamespace(Yield=lambda: trace.append('yield')),
         wx=SimpleNamespace(MilliSleep=lambda ms: clock.__setitem__(0, clock[0] + ms / 1000),
-                           Window=SimpleNamespace(FindFocus=lambda: control)),
-        result=report, KEYS={}, focused=lambda item: item is control)
+                           Window=SimpleNamespace(FindFocus=lambda: SimpleNamespace(
+                               GetHandle=lambda: focus_hwnd[0]))),
+        result=report, KEYS={}, focused=lambda item: item is control and focus_hwnd[0] == 110)
     tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
     route = next(node for node in tree.body
                  if isinstance(node, ast.FunctionDef) and node.name == 'extra_route')
     definitions = []
-    for function in ('modal_announcement', 'verify_modal_arrival', 'pump', 'owned',
+    for function in ('modal_announcement', 'button_focus_continuous', 'verify_modal_arrival', 'pump', 'owned',
                      'button', 'admit_media_arrival'):
         definition, = [node for node in tree.body + route.body
                        if isinstance(node, ast.FunctionDef) and node.name == function]
@@ -562,13 +573,16 @@ def modal_command_fixture(*, language='en', fault=None, batch=False):
         namespace['button'](dialog, control, name, 'converter', 'files', provider=caption,
                             activate=False, speech_after=arrival['speech_sequence'] if modal_bound else None)
 
-    def verify(receipt=None, action=None, row=None):
+    def verify(receipt=None, action=None, row=None, admission=None):
         namespace['verify_modal_arrival'](receipt or arrival, row or intro,
-            action or report['actions'][0], pid=77, nvda_pid=88, title=title)
+            action or report['actions'][0], pid=77, nvda_pid=88, title=title,
+            admission=admission or report['action_admissions'][0],
+            transcript=read_events(Path('synthetic-events')))
 
     return SimpleNamespace(admit=lambda: namespace['admit_media_arrival'](view, arrival),
         command=command, verify=verify, clock=clock, trace=trace, arrival=arrival,
-        report=report, intro=intro, first=first)
+        report=report, intro=intro, first=first, extra=extra, on_focus=on_focus,
+        scheduled=scheduled)
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -640,6 +654,149 @@ def test_current_tail_watermark_would_discard_the_already_recorded_first_button(
         fixture.command(modal_bound=False)
     assert 10 <= fixture.clock[0] - started < 10.1
     assert not fixture.report['actions']
+
+
+def other_control_row(fixture, *, kind='speech', sequence=7):
+    row = deepcopy(fixture.first)
+    row.update(sequence=sequence, kind=kind, text=['Other control', 'button'])
+    row['focus'].update(hwnd=130, name='Other control')
+    return row
+
+
+@pytest.mark.parametrize('kind', ['focus', 'speech'])
+@pytest.mark.parametrize('entry_focus', [110, 130])
+def test_initial_button_cannot_reuse_speech_before_another_control(kind, entry_focus):
+    fixture = modal_command_fixture(batch=True, entry_focus=entry_focus)
+    fixture.extra.append(other_control_row(fixture, kind=kind))
+    fixture.admit()
+    started = fixture.clock[0]
+    with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+        fixture.command()
+    admission, = fixture.report['action_admissions']
+    assert admission['initial_native']['focus_hwnd'] == entry_focus
+    assert admission['final_native']['focus_hwnd'] == 110
+    assert admission['after'] == admission['entry_tail'] == 7
+    assert admission['speech_basis'] == 'current_tail'
+    assert admission['speech_wait']['deadline'] == admission['speech_wait']['started'] + 10
+    assert 10 <= fixture.clock[0] - started < 10.1
+    assert not fixture.report['actions']
+
+
+def test_native_focus_transition_requires_new_speech_even_if_old_nvda_focus_matches():
+    fixture = modal_command_fixture(batch=True, entry_focus=130)
+    fixture.admit()
+    with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+        fixture.command()
+    admission, = fixture.report['action_admissions']
+    assert admission['after'] == admission['entry_tail'] == fixture.first['sequence']
+    assert admission['speech_basis'] == 'current_tail' and not fixture.report['actions']
+
+
+@pytest.mark.parametrize('new_speech', [False, True])
+def test_focus_change_during_admission_revokes_reuse_without_restarting_its_deadline(new_speech):
+    fixture = modal_command_fixture(batch=True)
+    fixture.on_focus.append(other_control_row(fixture))
+    if new_speech:
+        later = deepcopy(fixture.first)
+        later['sequence'] = 8
+        fixture.scheduled.append((9.8, later))
+    fixture.admit()
+    started = fixture.clock[0]
+    if new_speech:
+        fixture.command()
+        action, = fixture.report['actions']
+        assert action['after'] == action['entry_tail'] == 6
+        assert action['entry_speech_sequence'] == 6
+        assert action['speech_sequence'] == action['observed_tail'] == 8
+        assert action['speech_basis'] == 'current_tail'
+        assert 9.8 <= fixture.clock[0] < 9.9
+        fixture.verify()
+    else:
+        with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+            fixture.command()
+        assert 10 <= fixture.clock[0] - started < 10.1
+        assert not fixture.report['actions']
+    admission, = fixture.report['action_admissions']
+    assert admission['after'] == admission['entry_tail'] == 6
+    assert admission['entry_speech_sequence'] == 6
+    assert admission['speech_basis'] == 'current_tail'
+    assert admission['speech_wait']['started'] == started
+    assert admission['speech_wait']['deadline'] == started + 10
+
+
+def test_fresh_speech_after_a_real_focus_transition_has_a_bound_current_tail_receipt():
+    fixture = modal_command_fixture(batch=True, entry_focus=130)
+    fixture.extra.append(other_control_row(fixture))
+    later = deepcopy(fixture.first)
+    later['sequence'] = 8
+    fixture.scheduled.append((9.8, later))
+    fixture.admit()
+    fixture.command()
+    action, = fixture.report['actions']
+    assert action['speech_basis'] == 'current_tail'
+    assert action['after'] == action['entry_tail'] == 7
+    assert action['speech_sequence'] == action['observed_tail'] == 8
+    assert action['entry_native']['focus_hwnd'] == 130
+    fixture.verify()
+
+
+def test_later_picker_focus_does_not_retroactively_invalidate_an_accepted_speech_prefix():
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    fixture.extra.append(other_control_row(fixture))
+    assert fixture.report['actions'][0]['observed_tail'] == 6
+    fixture.verify()
+
+
+@pytest.mark.parametrize('field,value', [
+    ('entry_tail', 5), ('observed_tail', 7), ('entry_speech_sequence', 5),
+])
+def test_modal_receipt_verifier_binds_the_entry_and_success_transcript_tails(field, value):
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    action = deepcopy(fixture.report['actions'][0])
+    action[field] = value
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(action=action)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('foreground_hwnd', 999), ('foreground_pid', 999), ('focus_hwnd', 130), ('focus_pid', 999),
+])
+def test_modal_reuse_verifier_requires_the_actual_owned_target_at_entry(field, value):
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    action = deepcopy(fixture.report['actions'][0])
+    admission = deepcopy(fixture.report['action_admissions'][0])
+    action['entry_native'][field] = admission['initial_native'][field] = value
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(action=action, admission=admission)
+
+
+def test_modal_reuse_verifier_rejects_a_later_other_control_inside_its_observed_prefix():
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    fixture.extra.append(other_control_row(fixture))
+    action = deepcopy(fixture.report['actions'][0])
+    admission = deepcopy(fixture.report['action_admissions'][0])
+    action['observed_tail'] = admission['last_observed_sequence'] = 7
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(action=action, admission=admission)
+
+
+def test_modal_receipt_verifier_rejects_an_agreed_tail_absent_from_the_raw_transcript():
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    action = deepcopy(fixture.report['actions'][0])
+    admission = deepcopy(fixture.report['action_admissions'][0])
+    action['observed_tail'] = admission['last_observed_sequence'] = 7
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(action=action, admission=admission)
 
 
 @pytest.mark.parametrize('fault', ['absent-button', 'pre-modal-button', 'foreign-button-pid',

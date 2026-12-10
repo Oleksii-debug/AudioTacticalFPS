@@ -25,6 +25,8 @@ _UK = {
     " Choose Resume interrupted import when ready.": " Коли будете готові, виберіть «Продовжити перерваний імпорт».",
     "Imported page review was not started: {error}": "Перевірку імпортованої сторінки не розпочато: {error}",
     'New library': 'Нова бібліотека',
+    'Rename library': 'Перейменувати бібліотеку',
+    'Describe library': 'Описати бібліотеку',
     'Library name': 'Назва бібліотеки',
     'Library description (optional)': 'Опис бібліотеки (необов’язково)',
     'Open library folder': 'Відкрити папку бібліотеки',
@@ -47,6 +49,9 @@ _UK = {
         'Бібліотеку «{name}» створено. Коли будете готові, виберіть її у списку «Бібліотека й дослідницька тема».',
     'Library "{name}" was created, but its view could not be opened: {error}':
         'Бібліотеку «{name}» створено, але відкрити її подання не вдалося: {error}',
+    'Library was not renamed: {error}': 'Бібліотеку не перейменовано: {error}',
+    'Library "{name}" was renamed, but its view could not be refreshed: {error}':
+        'Бібліотеку «{name}» перейменовано, але оновити її подання не вдалося: {error}',
     'Archive library': 'Архівувати бібліотеку',
     'Archive library "{name}"? Its sources and notes will be preserved.':
         'Архівувати бібліотеку «{name}»? Її джерела й нотатки буде збережено.',

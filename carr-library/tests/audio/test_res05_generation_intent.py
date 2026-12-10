@@ -26,6 +26,7 @@ class Harness:
                                          FileDialog=self.file_dialog)
         monkeypatch.setattr(generation, 'NativeDialogs', lambda: self)
         monkeypatch.setattr(generation, 'resolve_ffmpeg', lambda path: path)
+        monkeypatch.setattr(generation, 'digest_file', lambda *args, **kwargs: 'a' * 64, raising=False)
         monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=lambda *args, **kwargs:
                             SimpleNamespace(settings={'device': 'cpu'})))
         monkeypatch.setattr(generation, 'generation_request', lambda *args, **kwargs: object())
@@ -660,3 +661,55 @@ def test_seed_label_matches_selected_engine(monkeypatch, language, sound, engine
                     if language == 'uk' else 'Seed for reproducible generation')
     assert observed == [expected]
     assert not h.jobs and not h.errors and not h.renders
+
+
+@pytest.mark.parametrize('engine', [1, 2, 3])
+@pytest.mark.parametrize('boundary', ['fields', 'direction', 'target', 'queued', 'unchanged'])
+def test_res05_reviewed_manifest_bytes_survive_manual_dialogs_and_queue(monkeypatch, tmp_path, engine, boundary):
+    import hashlib
+    import json
+    import os
+    from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError, digest_file
+
+    monkeypatch.chdir(tmp_path)
+    manifest_path = tmp_path / 'manifest.json'
+    data = {
+        'schema_version': 1, 'engine': generation.ENGINES[engine],
+        'model_id': 'original', 'revision': 'a' * 40, 'license': 'test-only',
+        'files': {'fixture.bin': 'b' * 64}, 'settings': {'device': 'cpu'},
+        'license_accepted': True, 'trusted_weights': True,
+    }
+    original = json.dumps(data, sort_keys=True).encode()
+    replacement = json.dumps({**data, 'model_id': 'replaced'}, sort_keys=True).encode()
+    assert len(original) == len(replacement) and original != replacement
+    manifest_path.write_bytes(original)
+
+    def replace_bytes():
+        before = manifest_path.stat()
+        manifest_path.write_bytes(replacement)
+        os.utime(manifest_path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+    def hook(h, key):
+        if key == boundary:
+            replace_bytes()
+
+    h = Harness(monkeypatch, engine=engine, hook=hook)
+    monkeypatch.setattr(generation, 'LocalModelManifest', LocalModelManifest)
+    monkeypatch.setattr(generation, 'digest_file', digest_file, raising=False)
+    monkeypatch.setattr(generation, 'fluidsynth_resume_admission', lambda *a, **kw: (0, ()))
+    monkeypatch.setattr(generation, 'neural_resume_admission', lambda *a, **kw: (0, ()))
+    generation.show_generation(h.studio)
+    assert not h.errors and len(h.jobs) == 1
+    work, _ = h.jobs[0]
+    if boundary == 'queued':
+        replace_bytes()
+    if boundary != 'unchanged':
+        with pytest.raises(ModelManifestError, match='manifest has changed'):
+            work()
+        assert not h.broker_calls and not h.renders
+    else:
+        work()
+        selected = h.renders[0][1]['manifest']
+        assert selected.model_id == 'original'
+        assert selected.path == manifest_path
+        assert selected.manifest_sha256 == hashlib.sha256(original).hexdigest()

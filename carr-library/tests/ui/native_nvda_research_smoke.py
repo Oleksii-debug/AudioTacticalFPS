@@ -45,6 +45,94 @@ DRAFT = "Unsaved NVDA research note remains separate."
 # wanted source after every "nvda-archive-..." fixture so continuation is always
 # exercised, instead of randomly assuming it falls in the first 500 segments.
 SOURCE_EDITION = "nvda-source-edition"
+FAVORITE_NAME = "NVDA synthetic motif"
+FAVORITE_RIGHTS = "Synthetic original fixture; acceptance only."
+FAVORITE_SOURCE = "Owned native test creates this PCM fixture."
+FAVORITE_CONTROLS = dict(start=0, trim_start=.125, duration=.25,
+                         gain_db=-12, pan=.25, fade_in=.03125, fade_out=.03125,
+                         track="music", title="Synthetic motif")
+FAVORITE_SPEECH = ("favorite save action", "favorite rights field", "favorite source field",
+                   "favorite use action", "favorite rights review", "favorite explicit use",
+                   "favorite remove action", "favorite remove choice")
+
+
+def director_favorite_fixture(library, root):
+    """Prepare one owned PCM project, with no favorite or UI action pre-applied."""
+    import struct
+    import wave
+    from carr_library.ui.audio_studio import StudioController
+    source = root / "favorite-original.wav"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((1, 2, 8000, 8000, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<h", 1000) * 8000)
+    digest = sha256(source.read_bytes()).hexdigest()
+    recipe = root / "favorite-recipe.json"
+    recipe.write_bytes((json.dumps(dict(schema_version=1, engine="procedural", sha256=digest,
+        rights=FAVORITE_RIGHTS, description="Synthetic owned fixture; no engine was invoked"),
+        indent=2) + "\r\n").encode("utf-8"))
+    studio = StudioController(private_root=library.root)
+    studio.new("# Favorite fixture\n[duration 1]\n", title="NVDA saved audio fixture", input_kind="script")
+    studio.save_in_library()
+    editor = studio.clip_editor(studio.clip_snapshot())
+    result = studio.prepare_clip_edit(editor, dict(action="add", scene_id="scene-000001",
+        source=source, values=FAVORITE_CONTROLS))
+    studio.accept_clip_edit(result)
+    studio.save()
+    assert not studio.asset_favorites and len(studio.plan().scenes[0].clips) == 1
+    return studio, source, recipe
+
+
+def verify_director_favorites(directory, evidence):
+    """Independently verify retained native artifacts; report flags alone cannot pass."""
+    from dataclasses import asdict
+    from carr_library.audio.production import parse_script
+    from carr_library.audio.studio_document import document_output_settings
+    from carr_library.reader.narration_text import NarrationDraft
+    expected = {"favorite-original.wav", "favorite-retained.wav", "favorite-recipe.json",
+                "favorite-baseline.json", "favorite-saved.json", "favorite-reused.json", "favorite-removed.json"}
+    assert evidence["status"] == "PASS" and evidence["fixture"] == "owned synthetic PCM; no generation"
+    assert evidence["routes"] == ["save", "reuse", "remove", "reopen"]
+    assert evidence["source_preserved"] is True and evidence["reopened_by_keyboard"] is True
+    assert set(evidence["artifacts"]) == expected
+    artifacts = {}
+    for leaf in expected:
+        data = (Path(directory) / leaf).read_bytes()
+        assert len(data) <= 1024 * 1024 and sha256(data).hexdigest() == evidence["artifacts"][leaf]
+        artifacts[leaf] = data
+    assert artifacts["favorite-original.wav"] == artifacts["favorite-retained.wav"]
+    digest = sha256(artifacts["favorite-original.wav"]).hexdigest()
+    recipe = artifacts["favorite-recipe.json"].decode("utf-8")
+    assert json.loads(recipe)["sha256"] == digest and json.loads(recipe)["rights"] == FAVORITE_RIGHTS
+    projects, scripts, clips = {}, {}, {}
+    for stage in ("baseline", "saved", "reused", "removed"):
+        project = json.loads(artifacts["favorite-" + stage + ".json"])
+        document_output_settings(project, invalid_message="Invalid native favorite artifact")
+        assert project["project_id"] == evidence["project_id"] and project["input_kind"] == "script"
+        draft = NarrationDraft.from_dict(project["draft"])
+        assert draft.source_text == "# Favorite fixture\n[duration 1]\n"
+        projects[stage], scripts[stage] = project, draft.text
+        plan = parse_script(draft.text)
+        assert len(plan.scenes) == 1
+        clips[stage] = [asdict(clip) for clip in plan.scenes[0].clips]
+    assert projects["baseline"]["version"] == projects["removed"]["version"] == 2
+    assert projects["saved"]["version"] == projects["reused"]["version"] == 4
+    assert scripts["baseline"] == scripts["saved"] and scripts["reused"] == scripts["removed"]
+    assert len(clips["baseline"]) == len(clips["saved"]) == 1
+    assert len(clips["reused"]) == len(clips["removed"]) == 2
+    original, = clips["baseline"]
+    assert {key: original[key] for key in FAVORITE_CONTROLS} == FAVORITE_CONTROLS
+    assert clips["saved"][0] == clips["reused"][0] == clips["removed"][0] == original
+    favorite, = projects["saved"]["asset_favorites"]
+    assert favorite["name"] == FAVORITE_NAME and favorite["rights"] == FAVORITE_RIGHTS
+    assert favorite["provenance"] == FAVORITE_SOURCE and favorite["recipe"] == recipe
+    assert favorite["sha256"] == digest
+    assert favorite["clip"] == {**original, "start": 0, "title": FAVORITE_NAME}
+    assert projects["reused"]["asset_favorites"] == [favorite]
+    reused = clips["reused"][1]
+    assert reused["id"] != original["id"]
+    assert reused == {**favorite["clip"], "id": reused["id"], "start": .5}
+    assert clips["removed"] == clips["reused"] and not projects["removed"].get("asset_favorites")
+    return True
 
 
 def director_modal_to_close(modals, stack, foreground_handle):
@@ -1135,6 +1223,7 @@ def main():
                              "План виробництва; точні ролі, вказівки й локальний результат"),
                     "close": ("Close", "Закрити"),
                     "studio_close": ("Close Audio Studio", "Закрити аудіостудію"),
+                    "studio_cancel": ("Cancel studio operation", "Скасувати операцію студії"),
                     "unsaved_title": ("Unsaved Audio Studio changes", "Незбережені зміни аудіостудії"),
                     "unsaved_question": ("Save this project before continuing", "Зберегти цей проєкт перед продовженням"),
                 }
@@ -1294,6 +1383,213 @@ def main():
                 def no_render():
                     check("no audio artifact published by planning", not list(destination.iterdir()))
 
+                def favorite_sequence():
+                    # The fixture contains one retained clip, no favorite. Every
+                    # favorite mutation below uses the ordinary native controls.
+                    fixture, source, recipe = director_favorite_fixture(library, root)
+                    original_pcm, original_recipe = source.read_bytes(), recipe.read_bytes()
+                    artifacts = {}
+
+                    def retain(leaf, data):
+                        (output / leaf).write_bytes(data)
+                        artifacts[leaf] = sha256(data).hexdigest()
+
+                    retain("favorite-baseline.json", fixture.project_path.read_bytes())
+                    translations = {
+                        "Saved library projects": "Збережені проєкти бібліотеки",
+                        "Library audio projects": "Аудіопроєкти бібліотеки",
+                        "Audio Studio pages: Script, Preparation, Production, Playback":
+                            "Сторінки аудіостудії: сценарій, підготовка, виробництво, відтворення",
+                        "Audio Studio status and render progress": "Стан аудіостудії та перебіг рендерингу",
+                        "Cancel studio operation": "Скасувати операцію студії",
+                        "Edit chapter clips": "Редагувати кліпи глави",
+                        "Chapter audio clips": "Аудіокліпи глави",
+                        "Clip": "Кліп",
+                        "Start in chapter, seconds": "Початок у главі, секунди",
+                        "Save as favorite": "Зберегти в обраному",
+                        "Save audio favorite": "Зберегти аудіо в обраному",
+                        "Favorite name": "Назва обраного фрагмента",
+                        "Rights and license notice": "Права та ліцензійні умови",
+                        "Audio source and credit": "Джерело аудіо та авторство",
+                        "Generated recipe JSON path; optional": "Шлях до JSON-рецепта генерації; необов’язково",
+                        "Use saved audio": "Використати збережене аудіо",
+                        "Saved music and sound effects": "Збережена музика та звукові ефекти",
+                        "Review saved audio and rights": "Перегляд збереженого аудіо та прав",
+                        "Use this saved audio": "Використати це збережене аудіо",
+                        "Remove favorite": "Вилучити з обраного",
+                        "Remove saved favorite": "Вилучити з обраного",
+                        "Audio favorites updated in this draft. Save the project to update the library; original audio is retained.":
+                            "Обране аудіо оновлено в цій чернетці. Збережіть проєкт, щоб оновити бібліотеку; оригінальне аудіо збережено.",
+                    }
+                    text = lambda value: value if en else translations[value]
+
+                    def descendants(window):
+                        pending = list(window.GetChildren())
+                        while pending:
+                            child = pending.pop()
+                            yield child
+                            pending.extend(child.GetChildren())
+
+                    def activate(window, caption, stage, assertion=None):
+                        button = named(window, text(caption))
+                        check(stage + " native action enabled", button.IsEnabled())
+                        yield from walk(button, stage)
+                        if assertion:
+                            yield from speech(stage, [text(caption)], assertion)
+                        press(wx.WXK_SPACE)
+
+                    def choice(caption, matches, stage, assertion=None):
+                        yield from wait(lambda: modal(text(caption)), stage + " actual chooser")
+                        chooser = modal(text(caption))
+                        lists = [child for child in descendants(chooser) if isinstance(child, wx.ListBox)]
+                        check(stage + " one bounded native list", len(lists) == 1 and 0 < lists[0].GetCount() <= 8)
+                        control = lists[0]
+                        matches_at = [i for i in range(control.GetCount()) if matches(control.GetString(i))]
+                        check(stage + " exact unique fixture choice", len(matches_at) == 1)
+                        index, = matches_at
+                        yield from walk(control, stage)
+                        # Home on an already selected first item cancels NVDA's
+                        # queued focus utterance without emitting a new selection
+                        # announcement. Keep that real utterance intact and send
+                        # selection keys only when the target differs.
+                        if control.GetSelection() != index:
+                            press(wx.WXK_HOME)
+                            for _ in range(index):
+                                press(wx.WXK_DOWN)
+                        yield from wait(lambda: control.GetSelection() == index, stage + " selected by keyboard")
+                        if assertion:
+                            yield from speech(stage, [control.GetString(index)], assertion)
+                        press(wx.WXK_RETURN)
+                        yield from wait(lambda: not chooser or not chooser.IsShown(), stage + " chooser returned")
+
+                    # Enter through the actual menu accelerator after the
+                    # assistant has closed, then choose the prepared project.
+                    press(ord("A"), wx.MOD_CONTROL | wx.MOD_ALT)
+                    yield from wait(studio_window, "favorite Studio opened by native accelerator", 30)
+                    studio = studio_window()
+                    state["director_modal_stack"] = [studio]
+                    script = named(studio, label("script"))
+                    discovery_cancel = named(studio, text("Cancel studio operation"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
+                    status = named(studio, text("Audio Studio status and render progress"))
+                    notebook = named(studio, text("Audio Studio pages: Script, Preparation, Production, Playback"))
+
+                    def open_fixture(stage, expected_script):
+                        yield from activate(studio, "Saved library projects", stage)
+                        yield from choice("Library audio projects",
+                            lambda value: value.startswith(fixture.title + " — "), stage + "_choose")
+                        yield from wait(lambda: script.GetValue() == expected_script and script.IsEnabled(),
+                                        stage + " exact saved script opened")
+
+                    def clips(stage):
+                        press(wx.WXK_F6)
+                        yield from wait(lambda: notebook.GetSelection() == 2, stage + " Production page")
+                        yield from activate(studio, "Edit chapter clips", stage)
+                        yield from wait(lambda: modal(text("Chapter audio clips")), stage + " actual clip editor")
+                        return modal(text("Chapter audio clips"))
+
+                    def settled(stage):
+                        expected = text("Audio favorites updated in this draft. Save the project to update the library; original audio is retained.")
+                        yield from wait(lambda: modal(text("Chapter audio clips")) is None
+                                        and script.IsEnabled() and status.GetValue() == expected,
+                                        stage + " draft favorite worker completed", 30)
+
+                    def save_stage(stage):
+                        before = fixture.project_path.read_bytes()
+                        press(ord("S"), wx.MOD_CONTROL)
+                        yield from wait(lambda: fixture.project_path.read_bytes() != before,
+                                        stage + " ordinary Save project committed", 30)
+                        data = fixture.project_path.read_bytes()
+                        retain("favorite-" + stage + ".json", data)
+                        return StudioController(private_root=library.root).open(fixture.project_path)
+
+                    yield from open_fixture("favorite_open", fixture.script)
+                    editor = yield from clips("favorite_save_editor")
+                    selection = named(editor, text("Clip"))
+                    yield from walk(selection, "favorite_clip_selection")
+                    press(wx.WXK_HOME)
+                    yield from wait(lambda: selection.GetSelection() == 0, "original retained clip selected")
+                    yield from activate(editor, "Save as favorite", "favorite_save", "favorite save action")
+                    yield from wait(lambda: modal(text("Save audio favorite")), "actual favorite metadata form")
+                    form = modal(text("Save audio favorite"))
+                    fields = (("Favorite name", FAVORITE_NAME, None),
+                              ("Rights and license notice", FAVORITE_RIGHTS, "favorite rights field"),
+                              ("Audio source and credit", FAVORITE_SOURCE, "favorite source field"),
+                              ("Generated recipe JSON path; optional", str(recipe), None))
+                    for index, (caption, value, assertion) in enumerate(fields):
+                        control = named(form, text(caption))
+                        stage = "favorite_field_" + str(index)
+                        yield from walk(control, stage)
+                        if assertion:
+                            yield from speech(stage, [text(caption)], assertion)
+                        yield from paste(control, value)
+                    yield from walk(form.FindWindow(wx.ID_OK), "favorite_form_accept")
+                    press(wx.WXK_SPACE)
+                    yield from settled("favorite_saved")
+                    saved_favorite = yield from save_stage("saved")
+                    check("favorite visible only after ordinary saved document commit",
+                          len(managed.audio_favorites()) == 1 and len(saved_favorite.asset_favorites) == 1)
+
+                    editor = yield from clips("favorite_use_editor")
+                    position = named(editor, text("Start in chapter, seconds"))
+                    yield from walk(position, "favorite_position")
+                    yield from paste(position, "0.5")
+                    yield from activate(editor, "Use saved audio", "favorite_use", "favorite use action")
+                    yield from choice("Saved music and sound effects",
+                        lambda value: value == FAVORITE_NAME + " — " + fixture.title, "favorite_catalog")
+                    yield from wait(lambda: modal(text("Review saved audio and rights")), "actual favorite rights reader")
+                    notice = modal(text("Review saved audio and rights"))
+                    reader = named(notice, text("Review saved audio and rights"))
+                    favorite, = saved_favorite.asset_favorites
+                    check("native read-only notice contains exact rights source recipe and PCM checksum",
+                          not reader.IsEditable() and all(value in reader.GetValue().replace("\r\n", "\n") for value in
+                          (FAVORITE_RIGHTS, FAVORITE_SOURCE, favorite["sha256"],
+                           original_recipe.decode("utf-8").replace("\r\n", "\n"))))
+                    yield from walk(reader, "favorite_notice_focus")
+                    yield from read_source(reader, text("Rights and license notice") + ": " + FAVORITE_RIGHTS,
+                        "favorite_notice", [FAVORITE_RIGHTS, FAVORITE_SOURCE], "favorite rights review")
+                    report["speech_assertions"][-1].update(focus_handle=reader.GetHandle(),
+                        focus_name=text("Review saved audio and rights"))
+                    press(wx.WXK_ESCAPE)
+                    yield from choice("Saved music and sound effects",
+                        lambda value: value == text("Use this saved audio"), "favorite_consent", "favorite explicit use")
+                    yield from settled("favorite_reused")
+                    reused = yield from save_stage("reused")
+                    check("native reuse added a second independent clip at the requested start",
+                          len(reused.plan().scenes[0].clips) == 2 and reused.plan().scenes[0].clips[1].start == .5)
+
+                    editor = yield from clips("favorite_remove_editor")
+                    yield from activate(editor, "Remove favorite", "favorite_remove", "favorite remove action")
+                    yield from choice("Remove saved favorite", lambda value: value == FAVORITE_NAME,
+                                      "favorite_remove_choice", "favorite remove choice")
+                    yield from settled("favorite_removed")
+                    removed = yield from save_stage("removed")
+                    check("native favorite removal preserves clips and clears the saved collection",
+                          not removed.asset_favorites and not managed.audio_favorites() and removed.script == reused.script)
+                    yield from open_fixture("favorite_reopen", removed.script)
+                    editor = yield from clips("favorite_reopen_editor")
+                    check("reopened actual controls disable removal after metadata was saved",
+                          not named(editor, text("Remove favorite")).IsEnabled())
+                    press(wx.WXK_ESCAPE)
+                    yield from wait(lambda: modal(text("Chapter audio clips")) is None, "reopened clip editor closed")
+                    yield from walk(named(studio, label("studio_close")), "favorite_close")
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: studio_window() is None, "clean favorite project closes without discarding changes")
+                    state["director_modal_stack"] = []
+                    check("owned original PCM and recipe remain byte-exact",
+                          source.read_bytes() == original_pcm and recipe.read_bytes() == original_recipe)
+                    retain("favorite-original.wav", source.read_bytes())
+                    retain("favorite-recipe.json", recipe.read_bytes())
+                    retain("favorite-retained.wav", (removed.output_dir / "assets" / favorite["clip"]["asset"]).read_bytes())
+                    report["studio_favorites"] = dict(status="PASS", fixture="owned synthetic PCM; no generation",
+                        routes=["save", "reuse", "remove", "reopen"], project_id=fixture.project_id,
+                        artifacts=artifacts, source_preserved=True, reopened_by_keyboard=True)
+                    check("retained native favorite artifacts independently prove exact save reuse removal and source notices",
+                          verify_director_favorites(output, report["studio_favorites"]))
+
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id, "director initial desktop")
@@ -1356,9 +1652,13 @@ def main():
                     state["director_modal_stack"].append(studio)
                     script = named(studio, label("script"))
                     plan = named(studio, label("plan"))
-                    check("actual editable detached script", studio.IsModal() and script.IsEditable()
+                    check("actual editable detached script", studio.IsModal() and script.IsEditable() and script.IsEnabled()
                           and script.GetValue() == original and not plan.IsEditable())
-                    yield from wait(script.IsEnabled, "Studio voice discovery settled", 30)
+                    discovery_cancel = named(studio, label("studio_cancel"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
@@ -1450,6 +1750,8 @@ def main():
                 yield from speech("director_close", [label("close")], "assistant close action")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: modal(label("assistant")) is None, "assistant closes by keyboard")
+                state["director_modal_stack"] = []
+                yield from favorite_sequence()
                 check("original research source and evidence unchanged",
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
@@ -1486,7 +1788,8 @@ def main():
                             if args.journey == "director" and label == "Studio voice discovery settled":
                                 try:
                                     report["voice_discovery_timeout"] = director_voice_discovery_snapshot(
-                                        state["director_modal_stack"], waiting_control=getattr(predicate, "__self__", None))
+                                        state["director_modal_stack"], waiting_control=state.get(
+                                            "director_voice_discovery_control", getattr(predicate, "__self__", None)))
                                 except Exception as exc:
                                     report["voice_discovery_timeout"] = {"unavailable": type(exc).__name__}
                             raise TimeoutError(label)
@@ -1531,7 +1834,10 @@ def main():
                                     "carr_library.ui.desktop_app", "carr_library.ui.federated_search")
                 if args.journey == "director":
                     required_modules += ("carr_library.ui.assistant_dialog", "carr_library.ui.audio_studio",
-                                         "carr_library.assistant.service", "carr_library.assistant.production")
+                                         "carr_library.assistant.service", "carr_library.assistant.production",
+                                         "carr_library.audio.asset_favorites", "carr_library.audio.clips",
+                                         "carr_library.audio.managed", "carr_library.audio.studio_document",
+                                         "carr_library.ui.audio_clips", "carr_library.ui.clip_labels")
                 report["product_module_sha256"] = support.module_origins(mode, required_modules=required_modules)
     except BaseException:
         report["failures"].append(traceback.format_exc())

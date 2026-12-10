@@ -1156,7 +1156,8 @@ class PublicationService:
             paths[name] = path, artifact
             if name == 'timeline.json':
                 documents[name] = _json(raw)
-        if not {'master.wav', 'timeline.json', 'subtitles.srt'} <= paths.keys():
+        from .production import subtitle_artifact_names
+        if not {'master.wav', 'timeline.json', *subtitle_artifact_names(result)} <= paths.keys():
             raise ValueError('The completed production lacks its WAV master or measured timeline.')
         timeline = documents['timeline.json']
         _, _, duration = _segments(plan, timeline, check)

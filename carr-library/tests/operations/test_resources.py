@@ -247,7 +247,7 @@ def test_capacity_freed_after_deadline_does_not_start_late_worker(broker, monkey
     monkeypatch.setattr(module, 'time', SimpleNamespace(
         monotonic=lambda: clock[0], sleep=delayed_release, time=time.time))
     try:
-        with pytest.raises(ResourceTimeout):
+        with pytest.raises(ResourceTimeout, match='cpu_slots'):
             with broker.reserve(ResourceRequest(), operation_id='too-late', timeout=.01):
                 pytest.fail('A worker was admitted after its finite waiting deadline.')
         assert released == [True] and clock[0] > .01
@@ -255,6 +255,32 @@ def test_capacity_freed_after_deadline_does_not_start_late_worker(broker, monkey
     finally:
         if not released:
             holder.__exit__(None, None, None)
+
+
+def test_disk_timeout_keeps_observed_cause_after_last_poll(broker, tmp_path, monkeypatch):
+    import carr_library.operations.broker as module
+    clock, sleeps, observed_paths = [0.0], [], []
+    private = tmp_path / 'PRIVATE-output'
+    private.mkdir()
+
+    def full_volume(path):
+        observed_paths.append(Path(path))
+        return SimpleNamespace(total=1000, used=1000, free=0)
+
+    def oversleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += seconds + .02
+
+    monkeypatch.setattr(module, 'shutil', SimpleNamespace(disk_usage=full_volume))
+    monkeypatch.setattr(module, 'time', SimpleNamespace(
+        monotonic=lambda: clock[0], sleep=oversleep, time=time.time))
+    with pytest.raises(ResourceTimeout, match='actual free disk reserve') as raised:
+        with broker.reserve(ResourceRequest(disk_bytes=1, disk_path=private),
+                            operation_id='full-volume', timeout=.01):
+            pytest.fail('A worker started on a volume without its disk reserve.')
+    assert observed_paths == [private] and sleeps == [.01]
+    assert 'PRIVATE' not in str(raised.value) and str(tmp_path) not in str(raised.value)
+    assert broker.snapshot()['leases'] == []
 
 
 def test_actual_spawned_process_crash_releases_without_pid_reaping(broker):

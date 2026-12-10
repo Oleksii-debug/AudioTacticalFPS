@@ -548,6 +548,7 @@ class ResourceBroker:
             request = replace(request, disk_path=disks[0][0] if offset else None,
                               additional_disks=tuple(disks[offset:]))
         deadline, lease, attempted = time.monotonic() + timeout, None, False
+        reason = 'shared resources'
         # Cover the admission gate exit too: a release error after publication
         # must not strand a reservation before the first checkpoint.
         with _close_stage_resource(None, label='Resource reservation',
@@ -556,7 +557,9 @@ class ResourceBroker:
                 if cancelled():
                     raise ResourceCancelled('Resource admission was cancelled while waiting.')
                 if attempted and time.monotonic() >= deadline:
-                    raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+                    # The final polling sleep may cross the deadline. Keep the
+                    # last observed cause without another admission attempt.
+                    raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                 attempted = True
                 with self._gate(deadline, cancelled):
                     limits, active = self.limits, self._active(cancelled=cancelled)

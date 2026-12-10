@@ -98,6 +98,49 @@ def owner(language):
     return Widget(Widget(SimpleNamespace(ui_language=language)))
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['favorite', 'browse_favorites', 'remove_favorite'])
+def test_audio_favorite_actions_are_named_native_requests(monkeypatch, language, action):
+    from carr_library.ui.research_actions import NativeDialogs
+    metadata = {'name': 'Мотив & 1', 'rights': 'Test only', 'provenance': 'Original test PCM', 'recipe_path': ''}
+    monkeypatch.setattr(NativeDialogs, 'fields', lambda *args, **kwargs: metadata)
+    monkeypatch.setattr(NativeDialogs, 'choose', lambda *args, **kwargs: 0)
+    def ready(dialog, fields, buttons, status):
+        for key, mnemonic in (('favorite', 'V'), ('browse_favorites', 'U'), ('remove_favorite', 'E')):
+            assert buttons[key].enabled
+            assert '&' not in buttons[key].name and buttons[key].name
+            assert mnemonic.lower() in buttons[key].label.lower()
+            if language == 'uk':
+                assert buttons[key].label.endswith('(&' + mnemonic + ')')
+        fields['start'].ChangeValue('0.25')
+        buttons[action].click()
+    result = show_clip_editor(owner(language), clip_plan(), selected_id='clip-one',
+        local_favorites=[{'id': 'saved-one', 'name': 'Мотив & 1'}], on_ready=ready)
+    assert result['action'] == action
+    if action == 'favorite':
+        assert result['clip_id'] == 'clip-one' and result['fields'] == metadata
+    elif action == 'browse_favorites':
+        assert result['position'] == .25
+    else:
+        assert result['favorite_id'] == 'saved-one'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('cancel', ['fields', 'owner'])
+def test_audio_favorite_nested_cancel_cannot_commit_a_late_request(monkeypatch, language, cancel):
+    from carr_library.ui.research_actions import NativeDialogs
+    def fields(self, parent, *args, **kwargs):
+        if cancel == 'owner':
+            parent.EndModal(wx.ID_CANCEL)
+            return {'name': 'late', 'rights': 'test', 'provenance': 'test', 'recipe_path': ''}
+        return None
+    monkeypatch.setattr(NativeDialogs, 'fields', fields)
+    def ready(dialog, controls, buttons, status):
+        buttons['favorite'].click()
+        assert dialog.result != wx.ID_OK
+    assert show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready) is None
+
+
 def marker_plan():
     # The dialog consumes a validated plan; isolate only this boundary, not marker_values.
     plan = object.__new__(ProductionPlan)
@@ -270,8 +313,9 @@ def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
         assert controls['scene'].items == ['Глава {A}&']
         expected = dict(zip(
             ('add', 'edit', 'remove', 'move', 'duration', 'preview', 'copy',
-             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade'),
-            'ASRMDPCTLIJNF'))
+             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade',
+             'favorite', 'browse_favorites', 'remove_favorite'),
+            'ASRMDPCTLIJNFVUE'))
         assert set(buttons) == set(expected)
         for action, mnemonic in expected.items():
             caption = buttons[action].label

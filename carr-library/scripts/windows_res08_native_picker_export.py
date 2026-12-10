@@ -196,7 +196,33 @@ def modal_announcement(row, after, pid, nvda_pid, title):
             and parts[0].strip() == title and parts[1].strip() == 'dialog')
 
 
-def verify_modal_arrival(arrival, row, first, *, pid, nvda_pid, title):
+def button_focus_continuous(rows, first, last, *, pid, nvda_pid, hwnd):
+    """A retained button speech cannot survive a later different focus."""
+    observed = [row for row in rows if first <= row.get('sequence', 0) <= last
+                and row.get('kind') in ('focus', 'speech')]
+    return bool(observed) and all(
+        row.get('target_pid') == pid and row.get('nvda_pid') == nvda_pid
+        and row.get('focus', {}).get('process_id') == pid
+        and row['focus'].get('hwnd') == hwnd and row['focus'].get('role') == 'BUTTON'
+        for row in observed)
+
+
+def verify_modal_arrival(arrival, row, first, *, pid, nvda_pid, title, admission, transcript):
+    entry, tail = first['entry_native'], first['entry_tail']
+    observed = first['observed_tail']
+    raw = {item['sequence']: item for item in transcript}
+    speech = raw.get(first['speech_sequence'])
+    native_entry_matches = (entry['foreground_hwnd'] == first['owned_window']
+        and entry['foreground_pid'] == entry['focus_pid'] == pid
+        and entry['focus_hwnd'] == first['control_hwnd'])
+    basis_matches = (
+        first['speech_basis'] == 'modal_arrival'
+        and native_entry_matches and first['after'] == row['sequence']
+        and first['speech_sequence'] == first['entry_speech_sequence'] <= tail
+    ) or (
+        first['speech_basis'] == 'current_tail'
+        and first['after'] == max(tail, row['sequence'])
+    )
     require(arrival['status'] == 'PASS' and arrival['clock'] == 'time.perf_counter_ns'
             and arrival['timeout_seconds'] == 10
             and arrival['deadline_ns'] == arrival['started_ns'] + 10_000_000_000
@@ -207,11 +233,26 @@ def verify_modal_arrival(arrival, row, first, *, pid, nvda_pid, title):
             and arrival['modal'] is True and arrival['parent_disabled'] is True
             and arrival['owned_window'] == arrival['foreground_window'] == first['owned_window'] > 0
             and arrival['title'] == title and arrival['announced_role'] == 'dialog'
-            and arrival['speech_sequence'] == row['sequence'] == first['after']
-            and first['speech_basis'] == 'modal_arrival'
+            and arrival['speech_sequence'] == row['sequence'] <= tail <= observed
+            and basis_matches
+            and admission['status'] == 'READY'
+            and first['after'] == admission['after']
+            and first['speech_basis'] == admission['speech_basis']
+            and entry == admission['initial_native'] and tail == admission['entry_tail']
+            and first['entry_speech_sequence'] == admission['entry_speech_sequence']
+            and observed == admission['last_observed_sequence']
+            and first['speech_sequence'] == admission['matching_speech_sequence']
+            and first['control_hwnd'] == admission['target_hwnd']
+            and first['owned_window'] == admission['owned_window']
+            and admission['target_pid'] == pid
             and first['focus']['role'] == 'BUTTON'
             and first['control_hwnd'] == first['focus']['hwnd'] > 0
-            and first['speech_sequence'] > row['sequence']
+            and first['after'] < first['speech_sequence'] <= observed
+            and tail in raw and observed in raw
+            and speech is not None and speech.get('kind') == 'speech'
+            and first['focus'] == speech.get('focus') and first['text'] == speech.get('text')
+            and button_focus_continuous(transcript, first['speech_sequence'], observed,
+                                       pid=pid, nvda_pid=nvda_pid, hwnd=first['control_hwnd'])
             and arrival['focus'] == row['focus'] and arrival['text'] == row['text']
             and modal_announcement(row, arrival['after'], pid, nvda_pid, title),
             'Unbound, stale or late native modal-arrival speech.')
@@ -607,12 +648,13 @@ def extra_route(private, events, nvda, native, report, *, support):
             require(caption == provider, 'Unexpected player caption: ' + key)
         require(control.GetName() == name and control.IsEnabled(), 'Wrong/disabled action: ' + key)
         rows = support.read_events(events)
-        after = (rows[-1]['sequence'] if rows else 0) if speech_after is None else speech_after
+        entry_tail = rows[-1]['sequence'] if rows else 0
+        after = entry_tail if speech_after is None else max(entry_tail, speech_after)
         admission = dict(stage=stage, action=key, after=after, clock='time.monotonic',
                          diagnostic_only=True, native_acceptance='NOT_ESTABLISHED',
                          status='WAITING', target_hwnd=int(control.GetHandle()),
                          owned_window=int(dialog.GetHandle()), target_pid=pid,
-                         last_observed_sequence=rows[-1]['sequence'] if rows else 0,
+                         entry_tail=entry_tail, last_observed_sequence=entry_tail,
                          focus_wait={}, speech_wait={})
         result.setdefault('action_admissions', []).append(admission)
 
@@ -621,25 +663,58 @@ def extra_route(private, events, nvda, native, report, *, support):
             current = wx.Window.FindFocus()
             return dict(foreground_hwnd=foreground,
                         foreground_pid=support.window_pid(native, foreground) if foreground else 0,
-                        focus_hwnd=int(current.GetHandle()) if current is not None else 0)
+                        focus_hwnd=int(current.GetHandle()) if current is not None else 0,
+                        focus_pid=support.window_pid(native, int(current.GetHandle()))
+                            if current is not None else 0)
 
         admission['initial_native'] = native_snapshot()
+        entry_speech, basis = None, 'current_tail'
+
+        def bound_speech(rows, after):
+            # Prefer a later eligible announcement after an intervening focus;
+            # the earliest old speech must not hide a newly valid one.
+            last = rows[-1]['sequence'] if rows else 0
+            for row in reversed(rows):
+                if not button_focus_continuous(rows, row['sequence'], last,
+                        pid=pid, nvda_pid=nvda.pid, hwnd=int(control.GetHandle())):
+                    continue
+                for expected_name in dict.fromkeys((caption, name)):
+                    if support.spoken([row], after, pid, text=name, name=expected_name) is not None:
+                        return row
+            return None
+
+        if speech_after is not None:
+            entry = admission['initial_native']
+            if (entry['foreground_hwnd'] == int(dialog.GetHandle())
+                    and entry['foreground_pid'] == entry['focus_pid'] == pid
+                    and entry['focus_hwnd'] == int(control.GetHandle())):
+                entry_speech = bound_speech(rows, speech_after)
+            if entry_speech is not None:
+                after, basis = speech_after, 'modal_arrival'
+            admission.update(after=after, speech_basis=basis,
+                             entry_speech_sequence=entry_speech['sequence'] if entry_speech else None)
         speech = None
         def announced():
-            nonlocal speech
+            nonlocal speech, after, basis
             rows = support.read_events(events)
             admission['last_observed_sequence'] = rows[-1]['sequence'] if rows else 0
             if speech_after is not None:
-                # The first command may already be in the same read batch as
-                # its fresh modal introduction. Bind it to this exact control.
-                rows = [row for row in rows if row.get('nvda_pid') == nvda.pid
-                        and row.get('focus', {}).get('hwnd') == int(control.GetHandle())
-                        and row.get('focus', {}).get('role') == 'BUTTON']
-            for expected_name in dict.fromkeys((caption, name)):
-                speech = support.spoken(rows, after, pid, text=name, name=expected_name)
-                if speech is not None:
-                    admission['matching_speech_sequence'] = speech['sequence']
-                    return True
+                if basis == 'modal_arrival' and not button_focus_continuous(
+                        rows, entry_speech['sequence'], admission['last_observed_sequence'],
+                        pid=pid, nvda_pid=nvda.pid, hwnd=int(control.GetHandle())):
+                    # Lose reuse permanently. Keep the entry watermark and the
+                    # already-running deadline; never restart either wait.
+                    after, basis = max(entry_tail, speech_after), 'current_tail'
+                    admission.update(after=after, speech_basis=basis)
+                speech = entry_speech if basis == 'modal_arrival' else bound_speech(rows, after)
+            else:
+                for expected_name in dict.fromkeys((caption, name)):
+                    speech = support.spoken(rows, after, pid, text=name, name=expected_name)
+                    if speech is not None:
+                        break
+            if speech is not None:
+                admission['matching_speech_sequence'] = speech['sequence']
+                return True
             return False
         try:
             control.SetFocus()
@@ -666,7 +741,10 @@ def extra_route(private, events, nvda, native, report, *, support):
             after=after, speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
             owned_window=int(dialog.GetHandle()), keyboard='PENDING'))
         if speech_after is not None:
-            result['actions'][-1].update(speech_basis='modal_arrival', control_hwnd=int(control.GetHandle()))
+            result['actions'][-1].update(speech_basis=basis, control_hwnd=int(control.GetHandle()),
+                entry_tail=entry_tail, entry_native=dict(admission['initial_native']),
+                entry_speech_sequence=admission['entry_speech_sequence'],
+                observed_tail=admission['last_observed_sequence'])
         if activate:
             dispatch = []
             def observed(event):
@@ -999,7 +1077,8 @@ def verify(directory, expected):
     arrival = route['modal_arrival']
     verify_modal_arrival(arrival, rows[arrival['speech_sequence']], actions[0],
                          pid=report['product_pid'], nvda_pid=report['nvda_pid'],
-                         title=MEDIA_TITLES[report['ui_language']])
+                         title=MEDIA_TITLES[report['ui_language']],
+                         admission=route['action_admissions'][0], transcript=list(rows.values()))
     returns = route['picker_returns']
     require([r['action'] for r in returns] == ['files', 'export'], 'Missing picker-return receipts.')
     for returned, picker, following in zip(returns, (pickers[0], pickers[2]), ('inspect', 'close')):

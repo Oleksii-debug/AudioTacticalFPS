@@ -110,6 +110,42 @@ def test_notebook_search_fresh_navigation_and_backup_restore(notebook, tmp_path)
         (n.foreign_topic, n.foreign_id)}
 
 
+def test_archived_topic_restore_reopens_original_quotes_notes_tags_and_searches(notebook):
+    n = notebook
+    rows = {topic: n.app.evidence(n.workspace, topic) for topic in (n.parent, n.child)}
+    exports = {topic: n.app.export_topic(n.workspace, topic, format='text') for topic in rows}
+    query = n.app.save_query(n.workspace, n.child, 'Saved review', 'Shared review marker', field='note')
+    saved_results = n.app.run_query(n.workspace, n.child, query)
+    foreign = n.app.evidence(n.other, n.foreign_topic)
+    assets = {path.name: path.read_bytes() for path in n.app.assets_dir.iterdir() if path.is_file()}
+    with n.app.topic_transaction(n.workspace) as tree:
+        tree.archive(n.child)
+        tree.archive(n.parent)
+    assert n.app.search_notebook(n.workspace, 'Shared review marker', field='note').hits == ()
+    archived = n.app.get_notebook_hit(n.workspace, n.child, n.uk_id, include_archived=True)
+    assert archived.archived and archived.evidence == rows[n.child][0]
+    with n.app.topic_transaction(n.workspace) as tree:
+        with pytest.raises(ValueError, match='parent'):
+            tree.restore(n.child)
+        tree.restore(n.parent)
+    # Restoring a parent must not also restore a separately archived child.
+    assert identities(n.app.search_notebook(n.workspace, 'Shared review marker', field='note')) == {
+        (n.parent, n.en_id)}
+    with n.app.topic_transaction(n.workspace) as tree:
+        selected = next(row for row in tree.list_topics(include_archived=True) if row.id == n.child)
+        tree.restore(n.child, expected=selected)
+    reopened = LibraryApp(n.app.root)
+    for topic in rows:
+        assert reopened.evidence(n.workspace, topic) == rows[topic]
+        assert reopened.export_topic(n.workspace, topic, format='text') == exports[topic]
+    result = reopened.search_notebook(n.workspace, 'Shared review marker', field='note')
+    assert identities(result) == n.expected and all(not hit.archived for hit in result.hits)
+    assert reopened.run_query(n.workspace, n.child, query) == saved_results
+    assert reopened.evidence_tags(n.workspace, n.child, n.uk_id) == archived.tags
+    assert reopened.evidence(n.other, n.foreign_topic) == foreign
+    assert {path.name: path.read_bytes() for path in reopened.assets_dir.iterdir() if path.is_file()} == assets
+
+
 def test_phrase_fields_and_exact_tag_only_search_stay_in_one_library(notebook):
     n = notebook
     both = n.app.search_notebook(n.workspace, 'Railway archives')

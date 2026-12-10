@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "reviewer": "upstream_inventory",
+  "verdict": "ACCEPT_SCOPED",
+  "source_commit": "8653d1569a5212acfcd52d392084509d90760e7e",
+  "integrated_receiver": "442df18a109e306689f2cdb92ffd9df1be3f353f",
+  "diagnostic_owner_commit": "30482f5f67cc8a74b47cc7dffcac762bd2ce2c84",
+  "scope": "Compose the owner failure-only Studio discovery diagnostic with genuinely settled discovery predicate after optional editing becomes usable.",
+  "source_identity": [
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "blob": "da47fc205fe767a38f7df80dec1e996bc7919754",
+      "sha256": "f2991f4b166f25ffdb52964fbf6e168559031f3a10f0328f0b6e408475eaa7bf",
+      "bytes": 98637
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "blob": "e9b664c1a3b87a38f3bfcf4b14bafea65becdf34",
+      "sha256": "5b1119c6f54ded8ac3d2f284c9170dee8466a05169ca4d4c11df9c02e2c28b61",
+      "bytes": 75762
+    }
+  ],
+  "finding_and_resolution": {
+    "initial_issue": "Lambda predicate has no __self__; naive merge would lose the diagnostic waiting control even though worker dump survived.",
+    "resolution": "Capture the exact current Cancel-operation control in director state before yielding the unchanged30-second wait. Read that control at timeout with the previous bound-method fallback. Remove it only after successful settlement. New regression proves the lambda timeout snapshots that exact object, leaves checks empty, retains original TimeoutError and schedules no retry."
+  },
+  "independent_equivalence_checks": {
+    "entire_probe_ast_matches_owner_after_reversing_only_declared_composition_edits": true,
+    "owner_tests_ast_unchanged_except_new_lambda_regression": true,
+    "bounded_snapshot_function_unchanged": true,
+    "timeout_error_and_deadline_behavior_unchanged": true,
+    "actual_settlement_requires_enabled_script_and_disabled_cancel_control": true,
+    "diagnostic_failure_keeps_original_timeout_and_avoids_exception_message_contents": true
+  },
+  "primary_log": {
+    "path": "/workspace/scratch/7d77b6777852/verification/composed-native-diagnostics.log",
+    "sha256": "7aa8d6817d5bffe91ca3dee19bdcfdcaf24b0d171dd28a84ac202b41cb18fcb2",
+    "bytes": 19859,
+    "modules": [
+      {
+        "path": "tests/ui/test_nvda_owned_research.py",
+        "passed": 81,
+        "failed": 0,
+        "skipped": 0,
+        "separate_subtest_reports": 51
+      },
+      {
+        "path": "tests/ui/test_nvda_director_modal_cleanup.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "separate_subtest_reports": 6
+      }
+    ],
+    "independent_rerun": "NOT_RUN: exact immutable source, owner-equivalence check and complete primary log inspected."
+  },
+  "receiver_playback_review": {
+    "paths_reviewed": [
+      "src/carr_library/audio/player.py",
+      "src/carr_library/ui/playback_controls.py",
+      "src/carr_library/ui/recording_dialog.py",
+      "src/carr_library/ui/reading_desk.py"
+    ],
+    "assessment": "Receiver adds explicit playback endpoint preservation and queue advancement after successful seek, sticky actionable playback errors and pending content cancellation, reusable recording-player Stop, and paged reading-menu selection. These do not modify narration handoff source-offset mapping, optional voice enumeration, or the timeout helper. Retain the receiver changes and its associated tests; broader composed source rerun remains separate."
+  },
+  "blocking_findings": [],
+  "limits": [
+    "No new native Windows/NVDA execution is claimed.",
+    "Existing failing native discovery run remains preserved.",
+    "This accepts the exact diagnostic composition, not whole-plan completion or product release qualification."
+  ]
+}
