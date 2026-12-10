@@ -1,0 +1,155 @@
+name: RES-10 external historical model quarantine diagnostic
+on:
+  push:
+    branches: [res10/ci-historic-model-preflight-20261210]
+    paths: ['.github/workflows/res10-historic-model-preflight.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OMP_THREAD_LIMIT: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record source and install local OCR
+        run: |
+          set -euo pipefail
+          mkdir -p historic-receipts
+          git rev-parse HEAD > historic-receipts/source.txt
+          git rev-parse HEAD^{tree} > historic-receipts/tree.txt
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ukr
+          tesseract --version > historic-receipts/engine.txt
+          sha256sum /usr/share/tesseract-ocr/5/tessdata/ukr.traineddata > historic-receipts/stock-model.sha256
+      - name: Retrieve exact previously frozen public controls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16312209078/zip' -o controls.zip
+          echo '758876448110cd8d14c724716736444ce224f849d437b81693b91a162a965c03  controls.zip' | sha256sum --check
+          unzip -q controls.zip -d controls
+          (cd controls/real-glyph-evidence && sha256sum --check ../receipts/evidence.sha256) > historic-receipts/controls-check.log
+      - name: Pin and quarantine model files then compare local native outputs
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, pathlib, re, subprocess, urllib.request, collections
+          R=pathlib.Path("historic-receipts")
+          repo="bicolino34/tesseract-ukr-historic"
+          origin="https://huggingface.co/"
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def get(url, maximum):
+              with urllib.request.urlopen(url,timeout=60) as f:
+                  data=f.read(maximum+1)
+              if len(data)>maximum: raise ValueError("oversized download")
+              return data
+          def write_json(path,value):
+              path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          api=origin+"api/models/"+repo+"?blobs=true"
+          raw=get(api,2_000_000)
+          (R/"upstream-model.json").write_bytes(raw)
+          info=json.loads(raw)
+          rev=info["sha"]
+          assert re.fullmatch(r"[a-f0-9]{40}",rev), "no immutable model revision"
+          assert info.get("id",info.get("modelId"))==repo
+          assert (info.get("cardData") or {}).get("license")=="apache-2.0", "declared license differs"
+          assert not info.get("private") and not info.get("gated"), "not openly accessible"
+          readme=get(origin+repo+"/resolve/"+rev+"/README.md",500_000)
+          (R/"upstream-README.md").write_bytes(readme)
+          variants={}
+          for variant in ("fast","best"):
+              name="tessdata_"+variant+"/ukr_historic.traineddata"
+              entry=next(x for x in info["siblings"] if x["rfilename"]==name)
+              expected=entry["lfs"]["sha256"]
+              size=entry["lfs"]["size"]
+              assert re.fullmatch(r"[a-f0-9]{64}",expected) and 0<size<=25_000_000
+              data=get(origin+repo+"/resolve/"+rev+"/"+name,25_000_000)
+              assert len(data)==size and digest(data)==expected
+              folder=pathlib.Path("quarantine")/variant
+              folder.mkdir(parents=True)
+              model=folder/"ukr_historic.traineddata"
+              model.write_bytes(data)
+              charset=R/(variant+".lstm-unicharset")
+              subprocess.run(["combine_tessdata","-e",str(model),str(charset)],check=True,timeout=30)
+              symbols={l.split(" ")[0] for l in charset.read_text(encoding="utf-8").splitlines()[1:]}
+              variants[variant]={"path":str(folder),"sha256":expected,"size":size,
+                "targets":{f"U+{ord(c):04X}":c in symbols for c in "Ґґ’ʼ'—–"}}
+          write_json(R/"model-identities.json",{"repository":repo,"revision":rev,"license_declared":"apache-2.0","training_source_rights_independently_verified":False,"variants":variants})
+          def normalize(s): return " ".join(s.split())
+          def align(a,b):
+              # Exact codepoint Levenshtein, deterministic backtrace for diagnostic class counts.
+              n,m=len(a),len(b)
+              d=[list(range(m+1))]
+              for i,x in enumerate(a,1):
+                  row=[i]; prev=d[-1]
+                  for j,y in enumerate(b,1):
+                      row.append(min(prev[j]+1,row[-1]+1,prev[j-1]+(x!=y)))
+                  d.append(row)
+              edits=d[n][m]; i,j=n,m; pairs=[]
+              while i or j:
+                  if i and j and d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1]):
+                      pairs.append((a[i-1],b[j-1]));i-=1;j-=1
+                  elif i and d[i][j]==d[i-1][j]+1:
+                      pairs.append((a[i-1],""));i-=1
+                  else:
+                      pairs.append(("",b[j-1]));j-=1
+              return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
+          controls=pathlib.Path("controls/real-glyph-evidence")
+          scans=sorted(controls.glob("*/scan.png"))
+          assert [p.parent.name for p in scans]==sorted(["00-037","01-038","02-066","03-090","04-109","05-005"]), "frozen source identities differ"
+          rows=[]
+          for scan in scans:
+              before=digest(scan.read_bytes())
+              reference=scan.parent/"reference.txt"
+              ref=normalize(reference.read_text(encoding="utf-8"))
+              for psm in (3,6):
+                  old=scan.parent/f"psm{psm}.txt"
+                  for variant in ("retained_stock","fast","best"):
+                      if variant=="retained_stock":
+                          output=old.read_bytes(); stderr=b""; command=None; exitcode=None
+                      else:
+                          command=["tesseract",str(scan),"stdout","--tessdata-dir",variants[variant]["path"],"-l","ukr_historic","--oem","1","--psm",str(psm)]
+                          p=subprocess.run(command,capture_output=True,timeout=90,check=False)
+                          output,stderr,exitcode=p.stdout,p.stderr,p.returncode
+                      stem=f"{scan.parent.name}-{psm}-{variant}"
+                      (R/(stem+".txt")).write_bytes(output)
+                      (R/(stem+".log")).write_bytes(stderr)
+                      assert digest(scan.read_bytes())==before
+                      assert exitcode in (None,0), f"native error {stem}: {exitcode}"
+                      edits,targets=align(ref,normalize(output.decode("utf-8")))
+                      record={"scan":scan.parent.name,"raster_sha256":before,"reference_sha256":digest(reference.read_bytes()),"psm":psm,"variant":variant,"command":command,"exit":exitcode,"raw_sha256":digest(output),"log_sha256":digest(stderr),"reference_codepoints":len(ref),"edits":edits,"targets":targets}
+                      write_json(R/(stem+".json"),record)
+                      rows.append(record)
+          assert len(rows)==36 and sum(r["exit"]==0 for r in rows)==24
+          summary={}
+          for variant in ("retained_stock","fast","best"):
+              for psm in (3,6):
+                  selected=[r for r in rows if r["variant"]==variant and r["psm"]==psm]
+                  n=sum(r["reference_codepoints"] for r in selected)
+                  e=sum(r["edits"] for r in selected)
+                  summary[f"{variant}-{psm}"]={"edits":e,"codepoints":n,"cer":e/n,"targets":{c:{k:sum(r["targets"][c][k] for r in selected) for k in ("reference","correct","false")} for c in selected[0]["targets"]}}
+          assert summary["retained_stock-3"]["edits"]==612 and summary["retained_stock-6"]["edits"]==661
+          write_json(R/"summary.json",{"scope":"exposed frozen diagnostic; no independent quality acceptance; rights and unseen evaluation pending; no model distribution","summary":summary})
+          print(json.dumps(summary,ensure_ascii=False))
+          PY
+      - name: Bind all receipts
+        if: always()
+        run: |
+          (cd historic-receipts && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum) > historic-receipts/manifest.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-historic-model-quarantine
+          path: historic-receipts/
+          if-no-files-found: error
+          retention-days: 30
