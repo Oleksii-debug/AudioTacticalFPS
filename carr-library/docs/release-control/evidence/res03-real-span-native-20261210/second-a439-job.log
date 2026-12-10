@@ -1,0 +1,568 @@
+﻿2026-12-10T08:02:18.0539573Z Current runner version: '2.338.2'
+2026-12-10T08:02:18.0559528Z ##[group]Runner Image Provisioner
+2026-12-10T08:02:18.0560176Z Hosted Compute Agent
+2026-12-10T08:02:18.0560644Z Version: 20261111.635
+2026-12-10T08:02:18.0561138Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T08:02:18.0561657Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T08:02:18.0562139Z Worker ID: {b930841c-4149-45ec-bae5-39563397c0a3}
+2026-12-10T08:02:18.0562672Z Region: westus3
+2026-12-10T08:02:18.0563045Z Cloud: Azure
+2026-12-10T08:02:18.0563448Z ##[endgroup]
+2026-12-10T08:02:18.0564393Z ##[group]Operating System
+2026-12-10T08:02:18.0564833Z Microsoft Windows Server 2022
+2026-12-10T08:02:18.0565286Z 10.0.20348
+2026-12-10T08:02:18.0565665Z Datacenter
+2026-12-10T08:02:18.0566047Z ##[endgroup]
+2026-12-10T08:02:18.0566417Z ##[group]Runner Image
+2026-12-10T08:02:18.0566813Z Image: windows-2022
+2026-12-10T08:02:18.0567214Z Version: 20261129.381.1
+2026-12-10T08:02:18.0568312Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-10T08:02:18.0569476Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-10T08:02:18.0570143Z ##[endgroup]
+2026-12-10T08:02:18.0570964Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T08:02:18.0572349Z Contents: read
+2026-12-10T08:02:18.0572781Z Metadata: read
+2026-12-10T08:02:18.0573175Z ##[endgroup]
+2026-12-10T08:02:18.0574751Z Secret source: Actions
+2026-12-10T08:02:18.0575397Z Cache mode: write
+2026-12-10T08:02:18.0575880Z Prepare workflow directory
+2026-12-10T08:02:18.0887253Z Prepare all required actions
+2026-12-10T08:02:18.0944130Z Getting action download info
+2026-12-10T08:02:18.5683097Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T08:02:18.6587611Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T08:02:18.7731097Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T08:02:19.1188424Z Complete job name: native
+2026-12-10T08:02:19.9477344Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T08:02:19.9479024Z with:
+2026-12-10T08:02:19.9479731Z   ref: a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:02:19.9480648Z   persist-credentials: false
+2026-12-10T08:02:19.9482277Z   sparse-checkout: carr-library/src
+carr-library/tests
+carr-library/scripts
+carr-library/packaging
+carr-library/bootstrap
+
+2026-12-10T08:02:19.9484015Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:02:19.9490101Z   token: ***
+2026-12-10T08:02:19.9490738Z   ssh-strict: true
+2026-12-10T08:02:19.9491383Z   ssh-user: git
+2026-12-10T08:02:19.9492008Z   clean: true
+2026-12-10T08:02:19.9492687Z   sparse-checkout-cone-mode: true
+2026-12-10T08:02:19.9493515Z   fetch-depth: 1
+2026-12-10T08:02:19.9494170Z   fetch-tags: false
+2026-12-10T08:02:19.9494830Z   show-progress: true
+2026-12-10T08:02:19.9495501Z   lfs: false
+2026-12-10T08:02:19.9496126Z   submodules: false
+2026-12-10T08:02:19.9496824Z   set-safe-directory: true
+2026-12-10T08:02:19.9497584Z   allow-unsafe-pr-checkout: false
+2026-12-10T08:02:19.9498541Z env:
+2026-12-10T08:02:19.9499132Z   PYTHONUTF8: 1
+2026-12-10T08:02:19.9499779Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:19.9500551Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:19.9501302Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:02:19.9502007Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:19.9502832Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:19.9503617Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:19.9504291Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:19.9504994Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:19.9505609Z ##[endgroup]
+2026-12-10T08:02:20.0677776Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:02:20.0679908Z ##[group]Getting Git version info
+2026-12-10T08:02:20.0683060Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:02:20.3616283Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:02:20.6731770Z git version 2.56.1.windows.1
+2026-12-10T08:02:20.6769438Z ##[endgroup]
+2026-12-10T08:02:20.6782735Z Temporarily overriding HOME='D:\a\_temp\3594dbef-d49d-451b-9947-3e8d2321f7c6' before making global git config changes
+2026-12-10T08:02:20.6784409Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:02:20.6791525Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:02:20.7421378Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:02:20.7424878Z ##[group]Determining repository object format
+2026-12-10T08:02:20.7426284Z ##[endgroup]
+2026-12-10T08:02:20.7427389Z ##[group]Initializing the repository
+2026-12-10T08:02:20.7434090Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:02:20.8123990Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T08:02:20.8153592Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:02:20.8732704Z ##[endgroup]
+2026-12-10T08:02:20.8733751Z ##[group]Disabling automatic garbage collection
+2026-12-10T08:02:20.8739873Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-10T08:02:20.8967863Z ##[endgroup]
+2026-12-10T08:02:20.8969038Z ##[group]Setting up auth
+2026-12-10T08:02:20.8969816Z Removing SSH command configuration
+2026-12-10T08:02:20.8977465Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:02:20.9216427Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:02:22.7172452Z Removing HTTP extra header
+2026-12-10T08:02:22.7181891Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:02:22.7411055Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:02:23.1437876Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:02:23.1447134Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:02:23.1683511Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:02:23.5541985Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-10T08:02:23.5785081Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:23.6018216Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:23.6309648Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:23.6553668Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:23.6808046Z ##[endgroup]
+2026-12-10T08:02:23.6808369Z ##[group]Fetching the repository
+2026-12-10T08:02:23.6817645Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:02:25.7408719Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:02:25.7409360Z  * branch            a4391c701c182f54ae72801f5188d9e955b16264 -> FETCH_HEAD
+2026-12-10T08:02:25.7448676Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet a4391c701c182f54ae72801f5188d9e955b16264^{object}
+2026-12-10T08:02:25.7720587Z a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:02:25.7742258Z ##[endgroup]
+2026-12-10T08:02:25.7742750Z ##[group]Determining the checkout info
+2026-12-10T08:02:25.7743194Z ##[endgroup]
+2026-12-10T08:02:25.7743453Z ##[group]Setting up sparse checkout
+2026-12-10T08:02:25.7750333Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set carr-library/src carr-library/tests carr-library/scripts carr-library/packaging carr-library/bootstrap
+2026-12-10T08:02:25.8112072Z ##[endgroup]
+2026-12-10T08:02:25.8112430Z ##[group]Checking out the ref
+2026-12-10T08:02:25.8119411Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:02:29.1876109Z Updating files:   0% (1/3132)
+2026-12-10T08:02:29.1926110Z Updating files:   1% (32/3132)
+2026-12-10T08:02:29.1980489Z Updating files:   2% (63/3132)
+2026-12-10T08:02:29.2062000Z Updating files:   3% (94/3132)
+2026-12-10T08:02:29.2136025Z Updating files:   4% (126/3132)
+2026-12-10T08:02:29.2196986Z Updating files:   5% (157/3132)
+2026-12-10T08:02:29.2258362Z Updating files:   6% (188/3132)
+2026-12-10T08:02:29.2316094Z Updating files:   7% (220/3132)
+2026-12-10T08:02:29.2367198Z Updating files:   8% (251/3132)
+2026-12-10T08:02:29.2426275Z Updating files:   9% (282/3132)
+2026-12-10T08:02:29.2490762Z Updating files:  10% (314/3132)
+2026-12-10T08:02:29.2545866Z Updating files:  11% (345/3132)
+2026-12-10T08:02:29.2603687Z Updating files:  12% (376/3132)
+2026-12-10T08:02:29.2675083Z Updating files:  13% (408/3132)
+2026-12-10T08:02:29.2747472Z Updating files:  14% (439/3132)
+2026-12-10T08:02:29.2809931Z Updating files:  15% (470/3132)
+2026-12-10T08:02:29.2872601Z Updating files:  16% (502/3132)
+2026-12-10T08:02:29.2943576Z Updating files:  17% (533/3132)
+2026-12-10T08:02:29.3014801Z Updating files:  18% (564/3132)
+2026-12-10T08:02:29.3062768Z Updating files:  19% (596/3132)
+2026-12-10T08:02:29.3155687Z Updating files:  20% (627/3132)
+2026-12-10T08:02:29.3216096Z Updating files:  21% (658/3132)
+2026-12-10T08:02:29.3274479Z Updating files:  22% (690/3132)
+2026-12-10T08:02:29.3327624Z Updating files:  23% (721/3132)
+2026-12-10T08:02:29.3392284Z Updating files:  24% (752/3132)
+2026-12-10T08:02:29.3458226Z Updating files:  25% (783/3132)
+2026-12-10T08:02:29.3515102Z Updating files:  26% (815/3132)
+2026-12-10T08:02:29.3569480Z Updating files:  27% (846/3132)
+2026-12-10T08:02:29.3634129Z Updating files:  28% (877/3132)
+2026-12-10T08:02:29.3704828Z Updating files:  29% (909/3132)
+2026-12-10T08:02:29.3768764Z Updating files:  30% (940/3132)
+2026-12-10T08:02:29.3843296Z Updating files:  31% (971/3132)
+2026-12-10T08:02:29.3906062Z Updating files:  32% (1003/3132)
+2026-12-10T08:02:29.3975215Z Updating files:  33% (1034/3132)
+2026-12-10T08:02:29.4028845Z Updating files:  34% (1065/3132)
+2026-12-10T08:02:29.4079312Z Updating files:  35% (1097/3132)
+2026-12-10T08:02:29.4130557Z Updating files:  36% (1128/3132)
+2026-12-10T08:02:29.4180262Z Updating files:  37% (1159/3132)
+2026-12-10T08:02:29.4231572Z Updating files:  38% (1191/3132)
+2026-12-10T08:02:29.4283917Z Updating files:  39% (1222/3132)
+2026-12-10T08:02:29.4343144Z Updating files:  40% (1253/3132)
+2026-12-10T08:02:29.4394825Z Updating files:  41% (1285/3132)
+2026-12-10T08:02:29.4450235Z Updating files:  42% (1316/3132)
+2026-12-10T08:02:29.4504804Z Updating files:  43% (1347/3132)
+2026-12-10T08:02:29.4553290Z Updating files:  44% (1379/3132)
+2026-12-10T08:02:29.4598889Z Updating files:  45% (1410/3132)
+2026-12-10T08:02:29.4645958Z Updating files:  46% (1441/3132)
+2026-12-10T08:02:29.4690676Z Updating files:  47% (1473/3132)
+2026-12-10T08:02:29.4738323Z Updating files:  48% (1504/3132)
+2026-12-10T08:02:29.4791224Z Updating files:  49% (1535/3132)
+2026-12-10T08:02:29.4836143Z Updating files:  50% (1566/3132)
+2026-12-10T08:02:29.4879616Z Updating files:  51% (1598/3132)
+2026-12-10T08:02:29.4925847Z Updating files:  52% (1629/3132)
+2026-12-10T08:02:29.4970223Z Updating files:  53% (1660/3132)
+2026-12-10T08:02:29.5016384Z Updating files:  54% (1692/3132)
+2026-12-10T08:02:29.5064906Z Updating files:  55% (1723/3132)
+2026-12-10T08:02:29.5113943Z Updating files:  56% (1754/3132)
+2026-12-10T08:02:29.5167449Z Updating files:  57% (1786/3132)
+2026-12-10T08:02:29.5219121Z Updating files:  58% (1817/3132)
+2026-12-10T08:02:29.5273297Z Updating files:  59% (1848/3132)
+2026-12-10T08:02:29.5323528Z Updating files:  60% (1880/3132)
+2026-12-10T08:02:29.5373176Z Updating files:  61% (1911/3132)
+2026-12-10T08:02:29.5420134Z Updating files:  62% (1942/3132)
+2026-12-10T08:02:29.5466192Z Updating files:  63% (1974/3132)
+2026-12-10T08:02:29.5514866Z Updating files:  64% (2005/3132)
+2026-12-10T08:02:29.5577080Z Updating files:  65% (2036/3132)
+2026-12-10T08:02:29.5632110Z Updating files:  66% (2068/3132)
+2026-12-10T08:02:29.5684803Z Updating files:  67% (2099/3132)
+2026-12-10T08:02:29.5738187Z Updating files:  68% (2130/3132)
+2026-12-10T08:02:29.5790633Z Updating files:  69% (2162/3132)
+2026-12-10T08:02:29.5840139Z Updating files:  70% (2193/3132)
+2026-12-10T08:02:29.5889225Z Updating files:  71% (2224/3132)
+2026-12-10T08:02:29.5935580Z Updating files:  72% (2256/3132)
+2026-12-10T08:02:29.5988816Z Updating files:  73% (2287/3132)
+2026-12-10T08:02:29.6035751Z Updating files:  74% (2318/3132)
+2026-12-10T08:02:29.6081404Z Updating files:  75% (2349/3132)
+2026-12-10T08:02:29.6126304Z Updating files:  76% (2381/3132)
+2026-12-10T08:02:29.6177197Z Updating files:  77% (2412/3132)
+2026-12-10T08:02:29.6225625Z Updating files:  78% (2443/3132)
+2026-12-10T08:02:29.6273334Z Updating files:  79% (2475/3132)
+2026-12-10T08:02:29.6328781Z Updating files:  80% (2506/3132)
+2026-12-10T08:02:29.6385771Z Updating files:  81% (2537/3132)
+2026-12-10T08:02:29.6432622Z Updating files:  82% (2569/3132)
+2026-12-10T08:02:29.6479640Z Updating files:  83% (2600/3132)
+2026-12-10T08:02:29.6531142Z Updating files:  84% (2631/3132)
+2026-12-10T08:02:29.6577349Z Updating files:  85% (2663/3132)
+2026-12-10T08:02:29.6622261Z Updating files:  86% (2694/3132)
+2026-12-10T08:02:29.6671291Z Updating files:  87% (2725/3132)
+2026-12-10T08:02:29.6740288Z Updating files:  88% (2757/3132)
+2026-12-10T08:02:29.6813698Z Updating files:  89% (2788/3132)
+2026-12-10T08:02:29.6873586Z Updating files:  90% (2819/3132)
+2026-12-10T08:02:29.6930705Z Updating files:  91% (2851/3132)
+2026-12-10T08:02:29.6992808Z Updating files:  92% (2882/3132)
+2026-12-10T08:02:29.7050331Z Updating files:  93% (2913/3132)
+2026-12-10T08:02:29.7104220Z Updating files:  94% (2945/3132)
+2026-12-10T08:02:29.7150371Z Updating files:  95% (2976/3132)
+2026-12-10T08:02:29.7266767Z Updating files:  96% (3007/3132)
+2026-12-10T08:02:29.7267246Z Updating files:  97% (3039/3132)
+2026-12-10T08:02:29.7311725Z Updating files:  98% (3070/3132)
+2026-12-10T08:02:29.7373763Z Updating files:  99% (3101/3132)
+2026-12-10T08:02:29.7374084Z Updating files: 100% (3132/3132)
+2026-12-10T08:02:29.7374394Z Updating files: 100% (3132/3132), done.
+2026-12-10T08:02:29.7504932Z Note: switching to 'a4391c701c182f54ae72801f5188d9e955b16264'.
+2026-12-10T08:02:29.7505282Z 
+2026-12-10T08:02:29.7505536Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T08:02:29.7506023Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T08:02:29.7506844Z state without impacting any branches by switching back to a branch.
+2026-12-10T08:02:29.7507048Z 
+2026-12-10T08:02:29.7507191Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T08:02:29.7507531Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T08:02:29.7507724Z 
+2026-12-10T08:02:29.7507833Z   git switch -c <new-branch-name>
+2026-12-10T08:02:29.7507967Z 
+2026-12-10T08:02:29.7508035Z Or undo this operation with:
+2026-12-10T08:02:29.7508157Z 
+2026-12-10T08:02:29.7508215Z   git switch -
+2026-12-10T08:02:29.7508308Z 
+2026-12-10T08:02:29.7508459Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T08:02:29.7508688Z 
+2026-12-10T08:02:29.7508889Z HEAD is now at a4391c7 test(studio): retain bundled import dependencies in native qualification
+2026-12-10T08:02:29.7613007Z ##[endgroup]
+2026-12-10T08:02:29.9348699Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-10T08:02:29.9576554Z a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:02:29.9603970Z ##[group]Removing auth
+2026-12-10T08:02:29.9604186Z Removing SSH command configuration
+2026-12-10T08:02:29.9611358Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:02:29.9849234Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:02:30.3925466Z Removing HTTP extra header
+2026-12-10T08:02:30.3933519Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:02:30.4193464Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:02:30.8315274Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:02:30.8322679Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:02:30.8539819Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:02:30.8540466Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:02:30.8540962Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:02:30.8541348Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:02:30.8570079Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:02:30.8787622Z D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:30.8816362Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-0aa3c894\-449a\-4953\-bfcc\-32935e5a4713\.config
+2026-12-10T08:02:30.9061886Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:02:30.9275202Z D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:30.9302802Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-0aa3c894\-449a\-4953\-bfcc\-32935e5a4713\.config
+2026-12-10T08:02:30.9556510Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:02:30.9772613Z /github/runner_temp/git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:30.9799514Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0aa3c894\-449a\-4953\-bfcc\-32935e5a4713\.config
+2026-12-10T08:02:31.0040118Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:02:31.0249880Z /github/runner_temp/git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config
+2026-12-10T08:02:31.0276598Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0aa3c894\-449a\-4953\-bfcc\-32935e5a4713\.config
+2026-12-10T08:02:31.0526663Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:02:31.4860692Z Removing credentials config 'D:\a\_temp\git-credentials-0aa3c894-449a-4953-bfcc-32935e5a4713.config'
+2026-12-10T08:02:31.4869681Z ##[endgroup]
+2026-12-10T08:02:31.5175391Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T08:02:31.5175775Z with:
+2026-12-10T08:02:31.5175929Z   python-version: 3.11
+2026-12-10T08:02:31.5176097Z   architecture: x64
+2026-12-10T08:02:31.5176256Z   check-latest: false
+2026-12-10T08:02:31.5178118Z   token: ***
+2026-12-10T08:02:31.5178372Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T08:02:31.5178678Z   update-environment: true
+2026-12-10T08:02:31.5178856Z   allow-prereleases: false
+2026-12-10T08:02:31.5179024Z   freethreaded: false
+2026-12-10T08:02:31.5179170Z env:
+2026-12-10T08:02:31.5179308Z   PYTHONUTF8: 1
+2026-12-10T08:02:31.5179458Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:31.5179621Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:31.5179795Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:02:31.5179957Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:31.5180152Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:31.5180357Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:31.5180511Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:31.5180681Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:31.5180823Z ##[endgroup]
+2026-12-10T08:02:31.6287361Z ##[group]Installed versions
+2026-12-10T08:02:31.7340260Z Successfully set up CPython (3.11.9)
+2026-12-10T08:02:31.7340717Z ##[endgroup]
+2026-12-10T08:02:31.7540695Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:02:31.7541051Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:02:31.7541390Z [36;1mNew-Item -ItemType Directory -Force span-native-results | Out-Null[0m
+2026-12-10T08:02:31.7541713Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-10T08:02:31.7542044Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:GITHUB_SHA) { throw 'Wrong checkout' }[0m
+2026-12-10T08:02:31.7542421Z [36;1m$sha | Set-Content span-native-results/tested-commit.txt[0m
+2026-12-10T08:02:31.7542803Z [36;1mgit rev-parse HEAD:carr-library/src | Set-Content span-native-results/source-tree.txt[0m
+2026-12-10T08:02:31.7543161Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7543546Z [36;1m"PYTHONPATH=$((Join-Path $PWD 'src'));$PWD" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:02:31.7544036Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-10T08:02:31.7544421Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7544798Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-10T08:02:31.7545175Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7545396Z [36;1mpython -m pip check[0m
+2026-12-10T08:02:31.7545600Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7545942Z [36;1mpython -m pip list --format=json | Set-Content span-native-results/dependencies.json[0m
+2026-12-10T08:02:31.7546342Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7546911Z [36;1mpython -c "import ast; from pathlib import Path; ast.parse(Path('scripts/windows_selected_span_voice_smoke.py').read_text(encoding='utf-8')); import wx; print(wx.version())"[0m
+2026-12-10T08:02:31.7547640Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:31.7720943Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:31.7721221Z env:
+2026-12-10T08:02:31.7721367Z   PYTHONUTF8: 1
+2026-12-10T08:02:31.7721532Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:31.7721706Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:31.7721880Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:02:31.7722044Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:31.7722241Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:31.7722417Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:31.7722571Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:31.7722749Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:31.7722956Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:31.7723313Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:31.7723655Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:31.7723947Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:31.7724238Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:31.7724467Z ##[endgroup]
+2026-12-10T08:02:42.9605373Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-10T08:02:43.1065741Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-10T08:02:43.2359480Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-10T08:02:43.2467555Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:02:43.3468847Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-10T08:02:43.3576959Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-10T08:02:43.6147137Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-10T08:02:43.6264256Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-10T08:02:43.9118492Z      ---------------------------------------- 4.0/4.0 MB 15.1 MB/s  0:00:00
+2026-12-10T08:02:44.0750170Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-10T08:02:44.0883724Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-10T08:02:44.3975266Z      ---------------------------------------- 12.6/12.6 MB 41.6 MB/s  0:00:00
+2026-12-10T08:02:44.5725527Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-10T08:02:44.5838314Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-10T08:02:44.6818842Z      ---------------------------------------- 7.3/7.3 MB 74.6 MB/s  0:00:00
+2026-12-10T08:02:44.7194667Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-10T08:02:44.7301597Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-10T08:02:44.7796257Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-10T08:02:44.7902561Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-10T08:02:44.8919798Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-10T08:02:44.9044294Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-10T08:02:44.9590928Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-10T08:02:44.9924148Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-10T08:02:45.0034054Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-10T08:02:45.0525321Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-10T08:02:45.0635800Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-10T08:02:45.1155322Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-10T08:02:45.1263357Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-10T08:02:45.2881729Z      ---------------------------------------- 16.5/16.5 MB 104.3 MB/s  0:00:00
+2026-12-10T08:02:45.3973547Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-10T08:02:45.4085055Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-10T08:02:45.4627526Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-10T08:02:45.4733364Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-10T08:02:45.5384702Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-10T08:02:45.5519995Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-10T08:02:45.8499888Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-10T08:02:45.8612020Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-10T08:02:45.9582359Z      ---------------------------------------- 3.8/3.8 MB 37.9 MB/s  0:00:00
+2026-12-10T08:02:46.0526773Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-10T08:02:46.0651725Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-10T08:02:46.2094821Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-10T08:02:46.2201177Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-10T08:02:46.7308930Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-10T08:02:58.5000186Z 
+2026-12-10T08:02:58.5014294Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-10T08:03:00.2643949Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-10T08:03:00.4109529Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T08:03:00.5288923Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-10T08:03:00.5396756Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T08:03:00.5803338Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-10T08:03:00.5912258Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T08:03:00.6358343Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-10T08:03:00.6478985Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T08:03:00.7974128Z      ---------------------------------------- 1.3/1.3 MB 7.9 MB/s  0:00:00
+2026-12-10T08:03:00.8329696Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-10T08:03:00.8442569Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:03:01.6415898Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-10T08:03:01.6533168Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-10T08:03:01.7166691Z      ---------------------------------------- 876.3/876.3 kB 9.7 MB/s  0:00:00
+2026-12-10T08:03:01.8141630Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-10T08:03:01.8253533Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-10T08:03:01.8718875Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-10T08:03:01.8833052Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T08:03:01.9590205Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-10T08:03:01.9595602Z   Attempting uninstall: setuptools
+2026-12-10T08:03:01.9611690Z     Found existing installation: setuptools 65.5.0
+2026-12-10T08:03:02.2785674Z     Uninstalling setuptools-65.5.0:
+2026-12-10T08:03:02.3926016Z       Successfully uninstalled setuptools-65.5.0
+2026-12-10T08:03:06.1172325Z 
+2026-12-10T08:03:06.1186564Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-10T08:03:06.3829989Z No broken requirements found.
+2026-12-10T08:03:06.6767670Z 4.2.4 msw (phoenix) wxWidgets 3.2.8
+2026-12-10T08:03:06.7154438Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:03:06.7154803Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:03:06.7155113Z [36;1m$assets = Join-Path $env:RUNNER_TEMP 'res03-span-native-assets'[0m
+2026-12-10T08:03:06.7155463Z [36;1mNew-Item -ItemType Directory -Path $assets | Out-Null[0m
+2026-12-10T08:03:06.7156278Z [36;1m$pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-12-10T08:03:06.7157078Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:06.7157346Z [36;1m$archive = Join-Path $assets 'ffmpeg.zip'[0m
+2026-12-10T08:03:06.7157621Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-12-10T08:03:06.7158303Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'FFmpeg archive mismatch' }[0m
+2026-12-10T08:03:06.7158930Z [36;1m$audio = Join-Path $assets 'ffmpeg'[0m
+2026-12-10T08:03:06.7159345Z [36;1mpython -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native[0m
+2026-12-10T08:03:06.7159762Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:06.7160152Z [36;1mCopy-Item (Join-Path $audio 'ffmpeg-runtime.json') span-native-results/ffmpeg-runtime.json[0m
+2026-12-10T08:03:06.7160646Z [36;1m"CARR_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:03:06.7161032Z [36;1m$audio | Out-File $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-12-10T08:03:06.7161299Z [36;1m$piper = Join-Path $assets 'piper'[0m
+2026-12-10T08:03:06.7161794Z [36;1mpython -B scripts/prepare_piper_studio_runtime.py --language uk --destination $piper 2>&1 | Tee-Object span-native-results/piper-preparation.txt[0m
+2026-12-10T08:03:06.7162296Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:06.7162619Z [36;1mCopy-Item (Join-Path $piper 'MODEL_CARD') span-native-results/MODEL_CARD.txt[0m
+2026-12-10T08:03:06.7163032Z [36;1mCopy-Item (Join-Path $piper 'PIPER_LICENSE') span-native-results/PIPER_LICENSE.txt[0m
+2026-12-10T08:03:06.7163446Z [36;1m"RES03_SPAN_PIPER=$piper" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:03:06.7193138Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:03:06.7193406Z env:
+2026-12-10T08:03:06.7193550Z   PYTHONUTF8: 1
+2026-12-10T08:03:06.7193711Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:03:06.7193885Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:03:06.7194089Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:03:06.7194262Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:03:06.7194470Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:03:06.7194656Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:03:06.7194820Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:03:06.7194986Z   DO_NOT_TRACK: 1
+2026-12-10T08:03:06.7195198Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:06.7195543Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:03:06.7195939Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:06.7196882Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:06.7197186Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:06.7197644Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:03:06.7198044Z ##[endgroup]
+2026-12-10T08:03:19.3617262Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-12-10T08:03:22.7454554Z {"status": "PASS", "purpose": "public-model-source-qualification", "manifest": "D:\\a\\_temp\\res03-span-native-assets\\piper\\manifest.json", "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216", "native_executable_sha256": "96f3da3811151580073e40bb4dd20eb0fb8115f5f5f76e2fb54282b3edfa5c1f", "archive_members": 361, "expanded_bytes": 38846222, "files": 365, "bytes": 115585224, "assets": {"piper_windows_amd64.zip": {"size": 22477236, "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea", "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip"}, "uk_UA-ukrainian_tts-medium.onnx": {"size": 76735663, "sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f", "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx"}, "uk_UA-ukrainian_tts-medium.onnx.json": {"size": 2002, "sha256": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55", "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json"}, "MODEL_CARD": {"size": 266, "sha256": "cb77fd7742b78f3bdfd2457c7ef712cfb153193af3b21325821df4ca8d8030de", "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/MODEL_CARD"}, "PIPER_LICENSE": {"size": 1071, "sha256": "4cd71dece7037f1d6d93cce7570c57ab75ea9ac566fd4990be2f3ab08d15b47f", "url": "https://raw.githubusercontent.com/rhasspy/piper/38917ffd8c0e219c6581d73e07b30ef1d572fce1/LICENSE.md"}}, "inference": "NOT_RUN"}
+2026-12-10T08:03:22.7897284Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:03:22.7897680Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:03:22.7897978Z [36;1m$python = python -c "import sys; print(sys.executable)"[0m
+2026-12-10T08:03:22.7898280Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:22.7898536Z [36;1m$runtime = $env:RES03_SPAN_PIPER[0m
+2026-12-10T08:03:22.7898982Z [36;1m$programs = @($python, (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'))[0m
+2026-12-10T08:03:22.7899556Z [36;1m$profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name)[0m
+2026-12-10T08:03:22.7900281Z [36;1mif ($profiles.Count -ne 3 -or ($profiles | Where-Object { $_.Enabled -ne 'True' -or $_.AllowLocalFirewallRules -eq 'False' })) { throw 'Required active firewall policy is unavailable' }[0m
+2026-12-10T08:03:22.7901077Z [36;1m$before = $profiles | Select-Object Name,Enabled,AllowLocalFirewallRules | ConvertTo-Json -Compress[0m
+2026-12-10T08:03:22.7901524Z [36;1m$before | Set-Content span-native-results/firewall-before.json[0m
+2026-12-10T08:03:22.7901794Z [36;1m$names = @()[0m
+2026-12-10T08:03:22.7901957Z [36;1mtry {[0m
+2026-12-10T08:03:22.7902150Z [36;1m  for ($i = 0; $i -lt $programs.Count; $i++) {[0m
+2026-12-10T08:03:22.7902566Z [36;1m    if (-not (Test-Path -LiteralPath $programs[$i] -PathType Leaf)) { throw 'Admitted executable missing' }[0m
+2026-12-10T08:03:22.7903020Z [36;1m    $name = "RES03-span-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$i"[0m
+2026-12-10T08:03:22.7903327Z [36;1m    $names += $name[0m
+2026-12-10T08:03:22.7903836Z [36;1m    New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $programs[$i] -Profile Any -Enabled True -ErrorAction Stop | Out-Null[0m
+2026-12-10T08:03:22.7904374Z [36;1m  }[0m
+2026-12-10T08:03:22.7904613Z [36;1m  $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)[0m
+2026-12-10T08:03:22.7905260Z [36;1m  if ($rules.Count -ne $programs.Count -or ($rules | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' -or $_.Direction -ne 'Outbound' })) { throw 'Scoped offline rules are not active' }[0m
+2026-12-10T08:03:22.7906080Z [36;1m  $rules | Get-NetFirewallApplicationFilter | Select-Object Program | ConvertTo-Json | Set-Content span-native-results/firewall-programs.json[0m
+2026-12-10T08:03:22.7906557Z [36;1m  $failed = @()[0m
+2026-12-10T08:03:22.7906743Z [36;1m  foreach ($language in @('en','uk')) {[0m
+2026-12-10T08:03:22.7907035Z [36;1m    $output = Join-Path $env:RUNNER_TEMP "res03-span-native-$language"[0m
+2026-12-10T08:03:22.7908225Z [36;1m    & $python -I -B scripts/windows_selected_span_voice_smoke.py --language $language --source-commit $env:GITHUB_SHA --manifest (Join-Path $runtime 'manifest.json') --ffmpeg $env:CARR_FFMPEG --output $output --report "span-native-results/native-$language.json" --timeout 360 2>&1 | Tee-Object "span-native-results/native-$language.txt"[0m
+2026-12-10T08:03:22.7909191Z [36;1m    if ($LASTEXITCODE -ne 0) { $failed += $language }[0m
+2026-12-10T08:03:22.7909437Z [36;1m  }[0m
+2026-12-10T08:03:22.7909718Z [36;1m  if ($failed.Count -gt 0) { throw "Native qualification failed: $($failed -join ', ')" }[0m
+2026-12-10T08:03:22.7911235Z [36;1m  python -c "import json; from pathlib import Path; expected=['baseline','cancel_assignment','assign_and_save','reopen_assignment','render_changed_span','repeat_reuses_cache','cancel_removal','remove_save_reopen','original_cache_reused']; rows=[json.loads(Path('span-native-results/native-'+locale+'.json').read_text(encoding='utf-8')) for locale in ('en','uk')]; assert all(r['status']=='PASS' and r['cases']==expected and len(r['renders'])==4 and len(r['actual_synthesis_calls'])==5 and len(r['provider_rows'])==1 and r['source_modules'] for r in rows)"[0m
+2026-12-10T08:03:22.7912648Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:22.7914209Z [36;1m} finally {[0m
+2026-12-10T08:03:22.7914423Z [36;1m  foreach ($name in $names) {[0m
+2026-12-10T08:03:22.7914844Z [36;1m    Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Stop[0m
+2026-12-10T08:03:22.7915237Z [36;1m  }[0m
+2026-12-10T08:03:22.7915621Z [36;1m  if (@(Get-NetFirewallRule -Name $names -ErrorAction SilentlyContinue).Count -ne 0) { throw 'Owned firewall rules were not removed' }[0m
+2026-12-10T08:03:22.7916385Z [36;1m  $after = Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name | Select-Object Name,Enabled,AllowLocalFirewallRules | ConvertTo-Json -Compress[0m
+2026-12-10T08:03:22.7916973Z [36;1m  $after | Set-Content span-native-results/firewall-after.json[0m
+2026-12-10T08:03:22.7917348Z [36;1m  if ($after -cne $before) { throw 'The original firewall profile policy changed' }[0m
+2026-12-10T08:03:22.7917643Z [36;1m}[0m
+2026-12-10T08:03:22.7917863Z [36;1mgit diff --exit-code -- src tests scripts packaging bootstrap[0m
+2026-12-10T08:03:22.7918166Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:03:22.7948208Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:03:22.7948485Z env:
+2026-12-10T08:03:22.7948631Z   PYTHONUTF8: 1
+2026-12-10T08:03:22.7948794Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:03:22.7948973Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:03:22.7949151Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:03:22.7949323Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:03:22.7949525Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:03:22.7949730Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:03:22.7949883Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:03:22.7950046Z   DO_NOT_TRACK: 1
+2026-12-10T08:03:22.7950261Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:22.7950606Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:03:22.7950937Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:22.7951239Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:22.7951534Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:03:22.7951995Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:03:22.7952462Z   CARR_FFMPEG: D:\a\_temp\res03-span-native-assets\ffmpeg\ffmpeg.exe
+2026-12-10T08:03:22.7952770Z   RES03_SPAN_PIPER: D:\a\_temp\res03-span-native-assets\piper
+2026-12-10T08:03:22.7953009Z ##[endgroup]
+2026-12-10T08:04:20.3945578Z {"status": "PASS", "source_commit": "a4391c701c182f54ae72801f5188d9e955b16264", "language": "en", "cases": ["baseline", "cancel_assignment", "assign_and_save", "reopen_assignment", "render_changed_span", "repeat_reuses_cache", "cancel_removal", "remove_save_reopen", "original_cache_reused"], "checks": [{"case": "baseline", "check": "ordinary managed project starts without span metadata"}, {"case": "baseline", "check": "actual production retains a nonempty PCM master"}, {"case": "baseline", "check": "both original segments use actual default Piper speaker"}, {"case": "baseline", "check": "authored source bytes stay unchanged"}, {"case": "cancel_assignment", "check": "native Cancel preserves the full project"}, {"case": "cancel_assignment", "check": "authored source bytes stay unchanged"}, {"case": "assign_and_save", "check": "native approval assigns exactly the selected source span and local speaker"}, {"case": "assign_and_save", "check": "native localized confirmation is complete"}, {"case": "assign_and_save", "check": "uia exposes complete localized confirmation"}, {"case": "assign_and_save", "check": "uia exposes the actual text-control role"}, {"case": "assign_and_save", "check": "msaa exposes complete localized confirmation"}, {"case": "assign_and_save", "check": "msaa exposes the actual text-control role"}, {"case": "assign_and_save", "check": "independent providers expose enabled focused readonly confirmation"}, {"case": "assign_and_save", "check": "native save persists independently bound v5 metadata"}, {"case": "assign_and_save", "check": "authored source bytes stay unchanged"}, {"case": "reopen_assignment", "check": "native reopen preserves immutable original and default voice"}, {"case": "reopen_assignment", "check": "native reopened selected-span record is exact"}, {"case": "reopen_assignment", "check": "authored source bytes stay unchanged"}, {"case": "render_changed_span", "check": "actual production retains a nonempty PCM master"}, {"case": "render_changed_span", "check": "only the affected first segment is resynthesized"}, {"case": "render_changed_span", "check": "selected word actually uses the alternative Piper speaker"}, {"case": "render_changed_span", "check": "selected performance has a distinct durable render identity"}, {"case": "render_changed_span", "check": "authored source bytes stay unchanged"}, {"case": "repeat_reuses_cache", "check": "actual production retains a nonempty PCM master"}, {"case": "repeat_reuses_cache", "check": "native repetition reuses all completed actual speech"}, {"case": "repeat_reuses_cache", "check": "authored source bytes stay unchanged"}, {"case": "cancel_removal", "check": "native Cancel retains the chosen span voice"}, {"case": "cancel_removal", "check": "authored source bytes stay unchanged"}, {"case": "remove_save_reopen", "check": "native removal saves the original narration schema"}, {"case": "remove_save_reopen", "check": "native reopen preserves immutable original and default voice"}, {"case": "remove_save_reopen", "check": "native reopen retains removal and full source"}, {"case": "remove_save_reopen", "check": "authored source bytes stay unchanged"}, {"case": "original_cache_reused", "check": "actual production retains a nonempty PCM master"}, {"case": "original_cache_reused", "check": "return to original reuses its exact actual speech"}, {"case": "original_cache_reused", "check": "authored source bytes stay unchanged"}, {"case": "original_cache_reused", "check": "all ordered native cases completed"}, {"case": "original_cache_reused", "check": "admitted model inventory unchanged"}], "keyboard_events": [{"case": "baseline", "hwnd": 328010, "key": 83, "modifiers": 2}, {"case": "baseline", "hwnd": 328010, "key": 13, "modifiers": 2}, {"case": "baseline", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 313, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 393594, "key": 27, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 313, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 459130, "key": 13, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328010, "key": 83, "modifiers": 2}, {"case": "reopen_assignment", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "reopen_assignment", "hwnd": 590202, "key": 313, "modifiers": 0}, {"case": "reopen_assignment", "hwnd": 590202, "key": 13, "modifiers": 0}, {"case": "render_changed_span", "hwnd": 328010, "key": 13, "modifiers": 2}, {"case": "render_changed_span", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "repeat_reuses_cache", "hwnd": 328010, "key": 13, "modifiers": 2}, {"case": "repeat_reuses_cache", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "cancel_removal", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "cancel_removal", "hwnd": 131888, "key": 313, "modifiers": 0}, {"case": "cancel_removal", "hwnd": 131888, "key": 27, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 197424, "key": 313, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 197424, "key": 13, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 328010, "key": 83, "modifiers": 2}, {"case": "remove_save_reopen", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 262960, "key": 313, "modifiers": 0}, {"case": "remove_save_reopen", "hwnd": 262960, "key": 13, "modifiers": 0}, {"case": "original_cache_reused", "hwnd": 328010, "key": 13, "modifiers": 2}, {"case": "original_cache_reused", "hwnd": 328010, "key": 32, "modifiers": 0}, {"case": "original_cache_reused", "hwnd": 328010, "key": 83, "modifiers": 2}, {"case": "original_cache_reused", "hwnd": 328010, "key": 27, "modifiers": 0}], "provider_rows": [{"control": "Audio Studio status and render progress", "hwnd": 66314, "expected_name": "Audio Studio status and render progress", "expected_value": "Selected-text voice assigned. Save the project to retain it.", "expected_focus": true, "expected_enabled": true, "expected_readonly": true, "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Audio Studio status and render progress", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Selected-text voice assigned. Save the project to retain it.", "complete": true, "utf16_units": 60, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Selected-text voice assigned. Save the project to retain it.", "complete": true, "utf16_units": 60, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Audio Studio status and render progress", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Selected-text voice assigned. Save the project to retain it.", "complete": true, "utf16_units": 60, "limit": 16384}}}], "renders": [{"case": "baseline", "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77", "output_sha256": "62023b4d4aedb9d2ac85c6159317ce44fa19ea4cd7a6376e6ca8060ea1a1f455", "frames": 257717, "sample_rate": 48000, "synthesis_calls": 2}, {"case": "render_changed_span", "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29", "output_sha256": "22dc1f0989f98b98ba25f4bc969f23335558f9fa4350eef95da2699837ab68dd", "frames": 310911, "sample_rate": 48000, "synthesis_calls": 5}, {"case": "repeat_reuses_cache", "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29", "output_sha256": "22dc1f0989f98b98ba25f4bc969f23335558f9fa4350eef95da2699837ab68dd", "frames": 310911, "sample_rate": 48000, "synthesis_calls": 5}, {"case": "original_cache_reused", "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77", "output_sha256": "62023b4d4aedb9d2ac85c6159317ce44fa19ea4cd7a6376e6ca8060ea1a1f455", "frames": 257717, "sample_rate": 48000, "synthesis_calls": 5}], "physical_keyboard": "NOT_RUN", "human_listening": "NOT_RUN", "nvda_speech": "NOT_RUN", "voice_cloning_quality": "NOT_RUN", "application_installation": "NOT_RUN", "whole_plan_acceptance": "NOT_CLAIMED", "runtime_manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216", "runtime_inventory": {"files": 365, "bytes": 115585224, "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216"}, "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf", "original_sha256": "30e6edaeadb247ce4972c4a15b6c4f4730ce32a248fec6c3df9a1db71852afe3", "selected_text": "\u043f\u0435\u0301\u0440\u0448\u0438\u0439", "voices": ["local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:1", "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:2"], "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "voice_language": "uk-UA", "fixture_selection": "PROGRAMMATIC_NATIVE_CONTROL_SETUP", "activation": "OWNED_WIN32_INJECTED_KEYS", "call_observer": "Existing transparent ObservedRegistry delegates real resource admission and synthesis", "actual_synthesis_calls": [{"text_sha256": "1bea7b87e229500ea0a5e5764a4ac9abe5d260a827e8434b8de5e3ad3efb4c86", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "118cd2db11f8815a8fdf6862718c3f07d93f55352adce01f9435b64e1b2cc515", "elapsed_seconds": 1.8279999999999745}, {"text_sha256": "728bd493601057772628447d4b8fbe205cb665ae35a2d1369c4e20d05a2fbd9f", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "c9d2e05749d4fda1ea12d21498e73ab8b042766d355b2e25d21e82690e9437c9", "elapsed_seconds": 1.5310000000000628}, {"text_sha256": "7904f7e7ff38d540e2c51bf7f5980907eb3ea7637ea4d75b416925b7def3c220", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "1c5325fd061edcb92e7e5f32d5d39651e38a5a77d5888a4974c9f9f77a9277e7", "elapsed_seconds": 1.5629999999999882}, {"text_sha256": "f8bcce8b1875f3e0cb5589e6a80e2449ac17921b4d206d342ccf40f940252c9c", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:1", "language": "uk-UA", "pcm_sha256": "2e148629d0552706328161ca78016a68b9270bb3741c71b7936f235d5c13c207", "elapsed_seconds": 1.4370000000000118}, {"text_sha256": "009360b26275d9d074fb64d0d78783fcd3ef0d47f184ba49a029f207a58d5f69", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "4984f8211ef99050d7ed832ef79d44778cafd2ecc0391c3d09bce57b3eba62d0", "elapsed_seconds": 1.4529999999999745}], "source_tree": "08ec04fff1d192671e54e5fe9bd4449f9e74188b", "source_modules": {"carr_library": {"kind": "python-source", "path": "src/carr_library/__init__.py", "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25", "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"}, "carr_library.audio": {"kind": "python-source", "path": "src/carr_library/audio/__init__.py", "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f", "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50"}, "carr_library.audio.asset_favorites": {"kind": "python-source", "path": "src/carr_library/audio/asset_favorites.py", "sha256": "3aa9847e82b7371b58d3cae6a418875224c307e71b8899a024f02cfddd7136b6", "git_blob": "9fc7116064b22215dfa3ad6d6150e3e39d9b256e"}, "carr_library.audio.capture_process": {"kind": "python-source", "path": "src/carr_library/audio/capture_process.py", "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"}, "carr_library.audio.capture_types": {"kind": "python-source", "path": "src/carr_library/audio/capture_types.py", "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb", "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"}, "carr_library.audio.cleanup": {"kind": "python-source", "path": "src/carr_library/audio/cleanup.py", "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e", "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"}, "carr_library.audio.clip_audio": {"kind": "python-source", "path": "src/carr_library/audio/clip_audio.py", "sha256": "cac2f747966e5b9fc16a50ccb55882feb5bb5522626cc5a39ba22588eb4532eb", "git_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"}, "carr_library.audio.clips": {"kind": "python-source", "path": "src/carr_library/audio/clips.py", "sha256": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675", "git_blob": "b9ea5aabc12558a813863638acc928dafef96235"}, "carr_library.audio.dordiai_discovery": {"kind": "python-source", "path": "src/carr_library/audio/dordiai_discovery.py", "sha256": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759", "git_blob": "950cb851039120f4b2051154dfd0a837db74eac3"}, "carr_library.audio.dordiai_worker": {"kind": "python-source", "path": "src/carr_library/audio/dordiai_worker.py", "sha256": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13", "git_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd"}, "carr_library.audio.engines": {"kind": "python-source", "path": "src/carr_library/audio/engines.py", "sha256": "e5e613d3aa04c3678239a1ab33c6740f406d77988f85ccef055f1c6c4c3a3846", "git_blob": "09adb7923084e4b453f36985c8bc6315fb02497c"}, "carr_library.audio.export_measurement": {"kind": "python-source", "path": "src/carr_library/audio/export_measurement.py", "sha256": "ead1808fb94107a469c875db21f7037106ae4a1a05daca3290a2c9e5fe8c53e1", "git_blob": "2848d64d17f45f7ac24ea3b3f4ac740f300da305"}, "carr_library.audio.ffmpeg": {"kind": "python-source", "path": "src/carr_library/audio/ffmpeg.py", "sha256": "eef01d08cfb94908b63853d4f333279d6be76a4e522b642c088b59bdf68c1e7f", "git_blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490"}, "carr_library.audio.jobs": {"kind": "python-source", "path": "src/carr_library/audio/jobs.py", "sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d", "git_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"}, "carr_library.audio.legacy_playlist": {"kind": "python-source", "path": "src/carr_library/audio/legacy_playlist.py", "sha256": "733ac414dd34fcaafeee800adb7867e91de1a5deac3cfc5bd4e97e97e665c0cc", "git_blob": "9179e971917ca5b66ed662e6e3670415fc709f08"}, "carr_library.audio.legacy_playlist_state": {"kind": "python-source", "path": "src/carr_library/audio/legacy_playlist_state.py", "sha256": "954adc6fe50385a36ae58df0de9b7b1fa22164e1786f29a28445d60f1c015f38", "git_blob": "22672fb1005e0389d86b094e4122f56b0174b161"}, "carr_library.audio.legacy_project": {"kind": "python-source", "path": "src/carr_library/audio/legacy_project.py", "sha256": "8d44fc15b42b66e9035f9f11c544614cd869113ce7575b97670be9c606632034", "git_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2"}, "carr_library.audio.loudness_measurement": {"kind": "python-source", "path": "src/carr_library/audio/loudness_measurement.py", "sha256": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6", "git_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"}, "carr_library.audio.managed": {"kind": "python-source", "path": "src/carr_library/audio/managed.py", "sha256": "2a7c77cf64396f0eafe33a9f8927ef69ed8767d53bd41cd5460f9e103b969a88", "git_blob": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98"}, "carr_library.audio.media_conversion": {"kind": "python-source", "path": "src/carr_library/audio/media_conversion.py", "sha256": "c6d26570d5ed52378f9ea14d4e8e4a2e41a477637c82650a75d4248b3794047b", "git_blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258"}, "carr_library.audio.media_types": {"kind": "python-source", "path": "src/carr_library/audio/media_types.py", "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9", "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47"}, "carr_library.audio.media_worker": {"kind": "python-source", "path": "src/carr_library/audio/media_worker.py", "sha256": "af2f704f613575fd3f7dd588c1493c623d0b38afaa6c96c855d4be8ee0aa619a", "git_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"}, "carr_library.audio.model_manifest": {"kind": "python-source", "path": "src/carr_library/audio/model_manifest.py", "sha256": "df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4", "git_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c"}, "carr_library.audio.models": {"kind": "python-source", "path": "src/carr_library/audio/models.py", "sha256": "f7fcccaa35dc526653e1294e74014e859603a2909b24f283812da15ce1d60e26", "git_blob": "d936b47a5730a5db50528145d43ee81f0dfa48f6"}, "carr_library.audio.mp3_gapless": {"kind": "python-source", "path": "src/carr_library/audio/mp3_gapless.py", "sha256": "5e9b6854826e8fad2218aed21b748cd335f1119af1abbe0d37aacf1fa826dfe3", "git_blob": "afc6e89ee20e08f886850404a853c219651bb2d7"}, "carr_library.audio.music": {"kind": "python-source", "path": "src/carr_library/audio/music.py", "sha256": "11c041dcb3ec3f37a9896ab74e4af2f3a0d866887ddf326307552093a7c4c614", "git_blob": "3d962bc71315cec1426d926807b2f1c9753578ee"}, "carr_library.audio.paths": {"kind": "python-source", "path": "src/carr_library/audio/paths.py", "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308", "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"}, "carr_library.audio.pcm_peak": {"kind": "python-source", "path": "src/carr_library/audio/pcm_peak.py", "sha256": "793aa334d5a7c53a8755312564388123afb269eb2c8f4894960d1debca079b63", "git_blob": "9341794b703eb9f8b2ef14e7570a2f057f43b763"}, "carr_library.audio.peak_guard": {"kind": "python-source", "path": "src/carr_library/audio/peak_guard.py", "sha256": "115500f0aa477e4c7c7cbe52a5d17c7921a46a4a2130cad8f2a246fab592d0f4", "git_blob": "d478d295d2aa6b5e9d33663aed1b944711752aa0"}, "carr_library.audio.piper_module_worker": {"kind": "python-source", "path": "src/carr_library/audio/piper_module_worker.py", "sha256": "9382ff0a245e776cf2a8491a6454bf64a85a748303b059c59f64491c164dab43", "git_blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed"}, "carr_library.audio.playback": {"kind": "python-source", "path": "src/carr_library/audio/playback.py", "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23", "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051"}, "carr_library.audio.playback_processing": {"kind": "python-source", "path": "src/carr_library/audio/playback_processing.py", "sha256": "fe785d1e35795c18665fe0c33f1f36ff2842708aa498b97748913f673d382f07", "git_blob": "e062773610060ca7e2e5a12d7c998ae329599d3c"}, "carr_library.audio.player": {"kind": "python-source", "path": "src/carr_library/audio/player.py", "sha256": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7", "git_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60"}, "carr_library.audio.playlist": {"kind": "python-source", "path": "src/carr_library/audio/playlist.py", "sha256": "11aee9d80975b819faa02442082a61d1343178383f23a57b8c7e804971ee7488", "git_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5"}, "carr_library.audio.production": {"kind": "python-source", "path": "src/carr_library/audio/production.py", "sha256": "9567dd11020706697bd5240403f53cc2a56bfb00e4718f2066333c3f63c06629", "git_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c"}, "carr_library.audio.production_markers": {"kind": "python-source", "path": "src/carr_library/audio/production_markers.py", "sha256": "54d6d9833c6fa53e95a8c4ffae371178a56d43516c1dfa93f251677991dc1c8c", "git_blob": "64e91f78d141e9264888bac1bcefff94b7e44701"}, "carr_library.audio.runtime": {"kind": "python-source", "path": "src/carr_library/audio/runtime.py", "sha256": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b", "git_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"}, "carr_library.audio.span_voices": {"kind": "python-source", "path": "src/carr_library/audio/span_voices.py", "sha256": "28cd7147abef7cc2fce72c2be18b5120ac2e7cfeeb11d6ac0b345483229fcb60", "git_blob": "e44d7a7dc113e5ad9e1895ec00150b2174295763"}, "carr_library.audio.studio_document": {"kind": "python-source", "path": "src/carr_library/audio/studio_document.py", "sha256": "c57d65ee6851049c9c965728683820a91342a3ae408755f64df30a6a7e7f37fd", "git_blob": "9cbe8ab203bc79a7c58ad3b4c88a6d7f1130e746"}, "carr_library.audio.voice_profiles": {"kind": "python-source", "path": "src/carr_library/audio/voice_profiles.py", "sha256": "abed97738342333aa13fd56a67c6ecebb68f381f493e6469629ef198412f6a16", "git_blob": "4bc405060b82102d8ad3507526c671a9ace58980"}, "carr_library.audio.windows_job": {"kind": "python-source", "path": "src/carr_library/audio/windows_job.py", "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f", "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"}, "carr_library.backup_files": {"kind": "python-source", "path": "src/carr_library/backup_files.py", "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0", "git_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"}, "carr_library.citations": {"kind": "namespace-package", "path": "src/carr_library/citations"}, "carr_library.citations.anchors": {"kind": "python-source", "path": "src/carr_library/citations/anchors.py", "sha256": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535", "git_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95"}, "carr_library.ingest": {"kind": "namespace-package", "path": "src/carr_library/ingest"}, "carr_library.ingest.bundle": {"kind": "python-source", "path": "src/carr_library/ingest/bundle.py", "sha256": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008", "git_blob": "8c1189647da75d78e88209686e326c85d460c818"}, "carr_library.ingest.restore": {"kind": "python-source", "path": "src/carr_library/ingest/restore.py", "sha256": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d", "git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4"}, "carr_library.ingest.writer_guard": {"kind": "python-source", "path": "src/carr_library/ingest/writer_guard.py", "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692", "git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"}, "carr_library.native_file_metadata": {"kind": "python-source", "path": "src/carr_library/native_file_metadata.py", "sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c", "git_blob": "9fd5fa4519c85595672588deab59225f607615d8"}, "carr_library.offline_policy": {"kind": "python-source", "path": "src/carr_library/offline_policy.py", "sha256": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a", "git_blob": "a44220bb2eb13755874d8e9d7429dbe50cdec269"}, "carr_library.operations": {"kind": "python-source", "path": "src/carr_library/operations/__init__.py", "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7", "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"}, "carr_library.operations._locks": {"kind": "python-source", "path": "src/carr_library/operations/_locks.py", "sha256": "019b85d516446f1ffab0e3f743d8dfb78ccaec825ff18262d908e9d6ee8a9e7a", "git_blob": "d77c55b9e7ea741351be68f3e31af62631a4c236"}, "carr_library.operations._state": {"kind": "python-source", "path": "src/carr_library/operations/_state.py", "sha256": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157", "git_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741"}, "carr_library.operations.admission": {"kind": "python-source", "path": "src/carr_library/operations/admission.py", "sha256": "523a283dd3f5d6aa7ebd4b83b07b1cc423c21de4270a9aea588a5d7ff71b9a91", "git_blob": "1522ad7cabb8c182160bb9f06e5f42ee32c93890"}, "carr_library.operations.broker": {"kind": "python-source", "path": "src/carr_library/operations/broker.py", "sha256": "818b0e7831a8606e4b6b5f441bea96cefaced4afe1328550c95b5285bedff76c", "git_blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d"}, "carr_library.operations.facade": {"kind": "python-source", "path": "src/carr_library/operations/facade.py", "sha256": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd", "git_blob": "fa18bf9ae29e7dada874226867b9089afd236d98"}, "carr_library.operations.models": {"kind": "python-source", "path": "src/carr_library/operations/models.py", "sha256": "5a0c3129dbc7f2e61e77e14566894f8c91b49125f8dca6cc2a471a4241d58d34", "git_blob": "3eeab3f50f1b3cbdec4459f0295aee36de505807"}, "carr_library.operations.thermal": {"kind": "python-source", "path": "src/carr_library/operations/thermal.py", "sha256": "2b69386e536a0e8f6e23482db3aef4a85f8ec5c58edf09e0545f0d7ffd174728", "git_blob": "f20a2177c17696a3d3ddc916490c15989440e78e"}, "carr_library.progress": {"kind": "python-source", "path": "src/carr_library/progress.py", "sha256": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4", "git_blob": "f48403b4a62bce74a0d2b8419b3069b97de5a7d6"}, "carr_library.progress_audio": {"kind": "python-source", "path": "src/carr_library/progress_audio.py", "sha256": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f", "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5"}, "carr_library.reader": {"kind": "namespace-package", "path": "src/carr_library/reader"}, "carr_library.reader.language_routing": {"kind": "python-source", "path": "src/carr_library/reader/language_routing.py", "sha256": "2f9a6771633a3bc7c24129f5318ad75d60a2a4024b3c243edad3135e4f6bbd03", "git_blob": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17"}, "carr_library.reader.legacy_reading": {"kind": "python-source", "path": "src/carr_library/reader/legacy_reading.py", "sha256": "026fb717301f432339ee0bcbdcce667a1326cd3b0c9e5c1560143b4d9d4fad11", "git_blob": "149f49cc5620ccd265d14a8380618ce3f9217c3e"}, "carr_library.reader.live_speech": {"kind": "python-source", "path": "src/carr_library/reader/live_speech.py", "sha256": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72", "git_blob": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5"}, "carr_library.reader.narration": {"kind": "python-source", "path": "src/carr_library/reader/narration.py", "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214", "git_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5"}, "carr_library.reader.narration_text": {"kind": "python-source", "path": "src/carr_library/reader/narration_text.py", "sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4", "git_blob": "4904083f09c6032157f327b8d513c0f3d19ead90"}, "carr_library.reader.reading_state": {"kind": "python-source", "path": "src/carr_library/reader/reading_state.py", "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de", "git_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b"}, "carr_library.research": {"kind": "namespace-package", "path": "src/carr_library/research"}, "carr_library.research.export_file": {"kind": "python-source", "path": "src/carr_library/research/export_file.py", "sha256": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3", "git_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4"}, "carr_library.runtime_settings": {"kind": "python-source", "path": "src/carr_library/runtime_settings.py", "sha256": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716", "git_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0"}, "carr_library.storage": {"kind": "namespace-package", "path": "src/carr_library/storage"}, "carr_library.storage.academic_schema": {"kind": "python-source", "path": "src/carr_library/storage/academic_schema.py", "sha256": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0", "git_blob": "7332699fcb62950463fcb29e5112d2afa4a238c3"}, "carr_library.storage.research_schema": {"kind": "python-source", "path": "src/carr_library/storage/research_schema.py", "sha256": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90", "git_blob": "52d77986d00c81c498c9a86b4d01173fa34ae08b"}, "carr_library.storage.revisions": {"kind": "python-source", "path": "src/carr_library/storage/revisions.py", "sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130", "git_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"}, "carr_library.ui": {"kind": "python-source", "path": "src/carr_library/ui/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"}, "carr_library.ui.audio_generation": {"kind": "python-source", "path": "src/carr_library/ui/audio_generation.py", "sha256": "1bccc0617660e20a5ad046390de871b9457eb63dd643e7cb5247eeb0ad2786c0", "git_blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037"}, "carr_library.ui.audio_studio": {"kind": "python-source", "path": "src/carr_library/ui/audio_studio.py", "sha256": "a2470b0de770145683630056025e5a8f402e08f29abc68a3f00f892da4da00a9", "git_blob": "2870fda5b70eda9983149cb1471c58e78fe94d58"}, "carr_library.ui.dialogue_take": {"kind": "python-source", "path": "src/carr_library/ui/dialogue_take.py", "sha256": "5441bb7d4001ad88847a06326005d9d3bf53805f8cae4cb9988204a5c9753c8e", "git_blob": "4727f5431a10edf8326d638c70b3d98f6d8efdff"}, "carr_library.ui.export_destination": {"kind": "python-source", "path": "src/carr_library/ui/export_destination.py", "sha256": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952", "git_blob": "2cc82eff08eb95c4b7045456e6310092e1f97e2b"}, "carr_library.ui.legacy_playlist": {"kind": "python-source", "path": "src/carr_library/ui/legacy_playlist.py", "sha256": "5378f8140d6fa7971bd42622c16b5311ca5dc2461b796be0413ae3f87ab26976", "git_blob": "65e318bcefd88c6abc3ad3fe942ae25255227c7c"}, "carr_library.ui.legacy_studio_import": {"kind": "python-source", "path": "src/carr_library/ui/legacy_studio_import.py", "sha256": "cc4a76944da6c1de69ab2c09c3d3aaf5504d646e1945a2f193264af55a493e8a", "git_blob": "30d36c4931fffc3c06e5411073a20569abb1999e"}, "carr_library.ui.live_reading": {"kind": "python-source", "path": "src/carr_library/ui/live_reading.py", "sha256": "86267432f4d86cfe78a113da843df41973b0774b6b9dc81a0adee03c28fa5150", "git_blob": "b54f0969d36d3f26f4a0781923357e6bee4140f3"}, "carr_library.ui.operation_progress": {"kind": "python-source", "path": "src/carr_library/ui/operation_progress.py", "sha256": "066aa01e652708ef8c1dcbf5ddc9e583ef755c2983045ea9da824bdbf26624a5", "git_blob": "8291f2d31cc67b5d8dfc11950889a6c49cd60db3"}, "carr_library.ui.playback_queue": {"kind": "python-source", "path": "src/carr_library/ui/playback_queue.py", "sha256": "f85ab561da55572b637233922dbd174ab9310eeed1fb5fce69f6fd204e3c7b59", "git_blob": "cee5faa98723b88fceddc7d41471ad98e9239e5f"}, "carr_library.ui.progress_labels": {"kind": "python-source", "path": "src/carr_library/ui/progress_labels.py", "sha256": "3c9ae2864cf8a7c5e2fbdc75982eacf9ecf1ad9109008591709cc524836a8af1", "git_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3"}, "carr_library.ui.reader_labels": {"kind": "python-source", "path": "src/carr_library/ui/reader_labels.py", "sha256": "fe1f51f3e094c59fbbfd42a2beb8b703d603936e4e72abb52bb1cded88c142c5", "git_blob": "6aab764eb6476cf14d3846bb49f8a92ed58e3b9d"}, "carr_library.ui.research_actions": {"kind": "python-source", "path": "src/carr_library/ui/research_actions.py", "sha256": "101b38712190e45373ff35f2362fb1cebb8f5bc7abf993dfe179305fb700c1be", "git_blob": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7"}, "carr_library.ui.save_all": {"kind": "python-source", "path": "src/carr_library/ui/save_all.py", "sha256": "23558680c72e8a66f28146202e2e3becd76394b4dc9c0a1c2bf68d159dc890e6", "git_blob": "0d67c4f8226f11effce089b5480b15a5083e72d2"}, "carr_library.ui.scope_bindings": {"kind": "python-source", "path": "src/carr_library/ui/scope_bindings.py", "sha256": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8", "git_blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb"}, "carr_library.ui.studio_dialog_language": {"kind": "python-source", "path": "src/carr_library/ui/studio_dialog_language.py", "sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b", "git_blob": "9471ef2375f4fe29f0f92492c98153b1d5830109"}, "carr_library.ui.studio_labels": {"kind": "python-source", "path": "src/carr_library/ui/studio_labels.py", "sha256": "6e88380e4c4271ed15d7fcbd661d2a741b894e24cb67d760e266a19a546c08d6", "git_blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2"}, "carr_library.ui.studio_render_summary": {"kind": "python-source", "path": "src/carr_library/ui/studio_render_summary.py", "sha256": "15b5cf85d8e3fb447679dcb9f4a396ae8a24b32cbd2aac413217a9217b23d904", "git_blob": "6e2e2dc69f9bd827e9097bcc219a0c094a272ef3"}, "carr_library.ui.voice_corpus_dialog": {"kind": "python-source", "path": "src/carr_library/ui/voice_corpus_dialog.py", "sha256": "b7493f40a568ba3ddf1b4a6da92029004ad4fc2c69b08186442190709e237459", "git_blob": "6fecf9b08a955ade1b2d1a18a93a0a4b32ec3cea"}}, "probe_sha256": "b1ee70168775a6e8d59bb8d64f4b2a26cfa54de517342fd2c3790b15a1640caa", "helper_sha256": {"scripts/windows_incremental_backup_smoke.py": "b55da96d4c1a68d1a02cd8122aa63ebd3fae58433de184f25f997350b2638d7c", "scripts/qualify_piper_studio.py": "088472f08f8afb4b4b65ebca24e5a9787256f22800b72596651c21fa9176feac", "scripts/windows_audio_studio_entry_locale_smoke.py": "5f96c7e2165c12b7bdfe1250311439ca715b4a580a369dcc2ec5b6d92cc83966", "tests/ui/probe_literature_matrix_providers.py": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "tests/ui/probe_catalog_quality_providers.py": "8b91b65a55e1f1781562bcfc6c421726b7f0858b4008500d8ad7130c20d620c0"}}
+2026-12-10T08:04:40.3927255Z {"status": "FAIL", "source_commit": "a4391c701c182f54ae72801f5188d9e955b16264", "language": "uk", "cases": ["baseline", "cancel_assignment"], "checks": [{"case": "baseline", "check": "ordinary managed project starts without span metadata"}, {"case": "baseline", "check": "actual production retains a nonempty PCM master"}, {"case": "baseline", "check": "both original segments use actual default Piper speaker"}, {"case": "baseline", "check": "authored source bytes stay unchanged"}, {"case": "cancel_assignment", "check": "native Cancel preserves the full project"}, {"case": "cancel_assignment", "check": "authored source bytes stay unchanged"}, {"case": "assign_and_save", "check": "native approval assigns exactly the selected source span and local speaker"}, {"case": "assign_and_save", "check": "native localized confirmation is complete"}], "keyboard_events": [{"case": "baseline", "hwnd": 196760, "key": 83, "modifiers": 2}, {"case": "baseline", "hwnd": 196760, "key": 13, "modifiers": 2}, {"case": "baseline", "hwnd": 196760, "key": 32, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 196760, "key": 32, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 313, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 317, "modifiers": 0}, {"case": "cancel_assignment", "hwnd": 262476, "key": 27, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 196760, "key": 32, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 313, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 317, "modifiers": 0}, {"case": "assign_and_save", "hwnd": 328012, "key": 13, "modifiers": 0}], "provider_rows": [{"control": "\u0421\u0442\u0430\u043d \u0430\u0443\u0434\u0456\u043e\u0441\u0442\u0443\u0434\u0456\u0457 \u0442\u0430 \u043f\u0435\u0440\u0435\u0431\u0456\u0433 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433\u0443", "hwnd": 197046, "expected_name": "\u0421\u0442\u0430\u043d \u0430\u0443\u0434\u0456\u043e\u0441\u0442\u0443\u0434\u0456\u0457 \u0442\u0430 \u043f\u0435\u0440\u0435\u0431\u0456\u0433 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433\u0443", "expected_value": "\u0413\u043e\u043b\u043e\u0441 \u0432\u0438\u0434\u0456\u043b\u0435\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443 \u043f\u0440\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e. \u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u043f\u0440\u043e\u0454\u043a\u0442, \u0449\u043e\u0431 \u0437\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u043f\u0440\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043d\u044f.", "expected_focus": true, "expected_enabled": true, "expected_readonly": true, "expected_uia_role": 50004, "expected_msaa_role": 42, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "\u0421\u0442\u0430\u043d \u0430\u0443\u0434\u0456\u043e\u0441\u0442\u0443\u0434\u0456\u0457 \u0442\u0430 \u043f\u0435\u0440\u0435\u0431\u0456\u0433 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433\u0443", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "\u0427\u0435\u0440\u043d\u0435\u0442\u043a\u0443 \u0432\u0456\u0434\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e. Ctrl+S \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454 \u043f\u0440\u043e\u0454\u043a\u0442.", "complete": true, "utf16_units": 55, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "\u0427\u0435\u0440\u043d\u0435\u0442\u043a\u0443 \u0432\u0456\u0434\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e. Ctrl+S \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454 \u043f\u0440\u043e\u0454\u043a\u0442.", "complete": true, "utf16_units": 55, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "\u0421\u0442\u0430\u043d \u0430\u0443\u0434\u0456\u043e\u0441\u0442\u0443\u0434\u0456\u0457 \u0442\u0430 \u043f\u0435\u0440\u0435\u0431\u0456\u0433 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433\u0443", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "\u0427\u0435\u0440\u043d\u0435\u0442\u043a\u0443 \u0432\u0456\u0434\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e. Ctrl+S \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454 \u043f\u0440\u043e\u0454\u043a\u0442.", "complete": true, "utf16_units": 55, "limit": 16384}}}], "renders": [{"case": "baseline", "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77", "output_sha256": "3de95e8fcb54c97963d38f4140f8f97a3139ee615551cf0821e7db221b491454", "frames": 238769, "sample_rate": 48000, "synthesis_calls": 2}], "physical_keyboard": "NOT_RUN", "human_listening": "NOT_RUN", "nvda_speech": "NOT_RUN", "voice_cloning_quality": "NOT_RUN", "application_installation": "NOT_RUN", "whole_plan_acceptance": "NOT_CLAIMED", "runtime_manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216", "runtime_inventory": {"files": 365, "bytes": 115585224, "manifest_sha256": "a9c82f91146e85c510dadbcfdc617cb378c4956c6c2b877e897d9048267c2216"}, "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf", "original_sha256": "30e6edaeadb247ce4972c4a15b6c4f4730ce32a248fec6c3df9a1db71852afe3", "selected_text": "\u043f\u0435\u0301\u0440\u0448\u0438\u0439", "voices": ["local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:1", "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:2"], "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "voice_language": "uk-UA", "fixture_selection": "PROGRAMMATIC_NATIVE_CONTROL_SETUP", "activation": "OWNED_WIN32_INJECTED_KEYS", "call_observer": "Existing transparent ObservedRegistry delegates real resource admission and synthesis", "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_selected_span_voice_smoke.py\", line 316, in drive\n    next(procedure)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_selected_span_voice_smoke.py\", line 256, in scenario\n    check(layer + ' exposes complete localized confirmation', row['result'] == 'OBSERVED' and row['name'] == expected['status']\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_selected_span_voice_smoke.py\", line 116, in check\n    require(value, message)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_selected_span_voice_smoke.py\", line 41, in require\n    raise AssertionError(message)\nAssertionError: uia exposes complete localized confirmation\n", "actual_synthesis_calls": [{"text_sha256": "1bea7b87e229500ea0a5e5764a4ac9abe5d260a827e8434b8de5e3ad3efb4c86", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "6f26cef7217cd82b22fa2c0bee956ee02b811fe8780dfe02f241ade399d5c872", "elapsed_seconds": 1.530999999999949}, {"text_sha256": "728bd493601057772628447d4b8fbe205cb665ae35a2d1369c4e20d05a2fbd9f", "voice": "local-fa6f846e419de2ca27fdeb41922d7938:a9c82f91146e85c510dadbcf:speaker:0", "language": "uk-UA", "pcm_sha256": "a592ed5fd0bcc300d2424fcca1732b228f0b8de5c0c7230e633063888f6eb01b", "elapsed_seconds": 1.5470000000000255}]}
+2026-12-10T08:04:41.1546682Z [31;1mException: [0mD:\a\_temp\d0dc7237-286b-407b-b93a-04faf27f0c9a.ps1:28[0m
+2026-12-10T08:04:41.1547294Z [31;1m[0m[36;1mLine |[0m
+2026-12-10T08:04:41.1547978Z [31;1m[0m[36;1m[36;1m  28 | [0m … nt -gt 0) { [36;1mthrow "Native qualification failed: $($failed -join ', ')[0m …[0m
+2026-12-10T08:04:41.1548832Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-10T08:04:41.1549541Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mNative qualification failed: uk[0m
+2026-12-10T08:04:41.1748148Z ##[error]Process completed with exit code 1.
+2026-12-10T08:04:41.1888764Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:04:41.1889321Z with:
+2026-12-10T08:04:41.1889586Z   name: res03-native-selected-span-a4391c701c182f54ae72801f5188d9e955b16264
+2026-12-10T08:04:41.1889914Z   path: carr-library/span-native-results/
+2026-12-10T08:04:41.1890130Z   if-no-files-found: error
+2026-12-10T08:04:41.1890306Z   retention-days: 30
+2026-12-10T08:04:41.1890462Z   compression-level: 6
+2026-12-10T08:04:41.1890618Z   overwrite: false
+2026-12-10T08:04:41.1890779Z   include-hidden-files: false
+2026-12-10T08:04:41.1890956Z   archive: true
+2026-12-10T08:04:41.1891099Z env:
+2026-12-10T08:04:41.1891235Z   PYTHONUTF8: 1
+2026-12-10T08:04:41.1891381Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:04:41.1891550Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:04:41.1891724Z   PYTHONNOUSERSITE: 1
+2026-12-10T08:04:41.1891888Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:04:41.1892087Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:04:41.1892298Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:04:41.1892455Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:04:41.1892625Z   DO_NOT_TRACK: 1
+2026-12-10T08:04:41.1892826Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:04:41.1893162Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:04:41.1893489Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:04:41.1893784Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:04:41.1894085Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:04:41.1894538Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:04:41.1895011Z   CARR_FFMPEG: D:\a\_temp\res03-span-native-assets\ffmpeg\ffmpeg.exe
+2026-12-10T08:04:41.1895317Z   RES03_SPAN_PIPER: D:\a\_temp\res03-span-native-assets\piper
+2026-12-10T08:04:41.1895555Z ##[endgroup]
+2026-12-10T08:04:41.3255272Z With the provided path, there will be 14 files uploaded
+2026-12-10T08:04:41.3258897Z Artifact name is valid!
+2026-12-10T08:04:41.3260049Z Root directory input is valid!
+2026-12-10T08:04:41.6708731Z Uploading artifact: res03-native-selected-span-a4391c701c182f54ae72801f5188d9e955b16264.zip
+2026-12-10T08:04:41.6737409Z Beginning upload of artifact content to blob storage
+2026-12-10T08:04:41.9656052Z Uploaded bytes 33081
+2026-12-10T08:04:42.0236751Z Finished uploading artifact content to blob storage!
+2026-12-10T08:04:42.0237616Z SHA256 digest of uploaded artifact is fdc98164438c4eb4e3749b9d6cb8cd69f0ee9d37f22005c3d41ac2ab5e6d8c49
+2026-12-10T08:04:42.0238028Z Finalizing artifact upload
+2026-12-10T08:04:42.5604536Z Artifact res03-native-selected-span-a4391c701c182f54ae72801f5188d9e955b16264 successfully finalized. Artifact ID 16380552974
+2026-12-10T08:04:42.5605989Z Artifact res03-native-selected-span-a4391c701c182f54ae72801f5188d9e955b16264 has been successfully uploaded! Final size is 33081 bytes. Artifact ID is 16380552974
+2026-12-10T08:04:42.5611340Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079/artifacts/16380552974
+2026-12-10T08:04:42.5865692Z Post job cleanup.
+2026-12-10T08:04:42.7177562Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:04:42.7421488Z git version 2.56.1.windows.1
+2026-12-10T08:04:42.7476801Z Temporarily overriding HOME='D:\a\_temp\2f887d66-242f-420e-b774-b96695031531' before making global git config changes
+2026-12-10T08:04:42.7477850Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:04:42.7487764Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:04:42.7744826Z Removing SSH command configuration
+2026-12-10T08:04:42.7755765Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:04:42.8092211Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:04:43.2146400Z Removing HTTP extra header
+2026-12-10T08:04:43.2155374Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:04:43.2400995Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:04:43.6237143Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:04:43.6250121Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:04:43.6502577Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:04:44.0825216Z Cleaning up orphan processes

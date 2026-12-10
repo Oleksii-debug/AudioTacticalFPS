@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T08:11:41Z",
+  "status": "ORIGINAL_FAILURE_EVIDENCE_RETAINED",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
+  "scope": "Original source-bound primary job logs and unmodified CI ZIP archives. JSON receipts remain inside the original ZIPs. This evidence-only preservation changes no D03, RELEASE, gate, candidate or plan status.",
+  "verification": {
+    "root_review": "Both original ZIP byte counts, SHA256, 14-member inventories and CRC were verified by root before this publication.",
+    "publication_review": "Publisher read the exact local bytes, recomputed SHA256/Git blob identities, and required each GitHub-created blob to match its exact raw-byte Git object ID. No new native execution or acoustic/manual result is inferred."
+  },
+  "files": [
+    {
+      "name": "first-727e-native.zip",
+      "bytes": 12415,
+      "sha256": "2b837f83f1ed376ddc1b76cada50845606ad7ec528ac5ec2f112b3cfed03e43e",
+      "git_blob": "a35ab5d8eb62b614f6a32274321fabf84c2c6528",
+      "member_count": 14
+    },
+    {
+      "name": "second-a439-native.zip",
+      "bytes": 33081,
+      "sha256": "fdc98164438c4eb4e3749b9d6cb8cd69f0ee9d37f22005c3d41ac2ab5e6d8c49",
+      "git_blob": "e70c109751f1e1713102fba09ae6a6dde2bf368c",
+      "member_count": 14
+    },
+    {
+      "name": "first-727e-job.log",
+      "bytes": 65643,
+      "sha256": "77f653a9493a6cd18604f2ea9be88c89332d21bfb95b6f571508e997f1e6308d",
+      "git_blob": "148d28b001e39acfcab0c1a2668eab50f0d6db71"
+    },
+    {
+      "name": "second-a439-job.log",
+      "bytes": 103533,
+      "sha256": "e3696b1769738ac896489df20c2803f12524d9b89935c167ddabdb43dd32945e",
+      "git_blob": "ec064df385a70d62a3bb71672b2e18c53b916c15"
+    }
+  ],
+  "runs": [
+    {
+      "source_commit": "727e00c484d5dd67511195456add0d542da8284d",
+      "run_id": 48500406147,
+      "job_id": 148993045617,
+      "artifact_id": 16379153242,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500406147",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500406147/job/148993045617",
+      "archive": "first-727e-native.zip",
+      "primary_log": "first-727e-job.log",
+      "conclusion": "FAIL",
+      "native_execution": "NOT_RUN",
+      "reason": "Missing bootstrap source path stopped execution before the native scenario."
+    },
+    {
+      "source_commit": "a4391c701c182f54ae72801f5188d9e955b16264",
+      "run_id": 48500862079,
+      "job_id": 148994532648,
+      "artifact_id": 16380552974,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079/job/148994532648",
+      "archive": "second-a439-native.zip",
+      "primary_log": "second-a439-job.log",
+      "conclusion": "FAIL",
+      "english": {
+        "status": "PASS",
+        "checks": 37,
+        "cases": 9,
+        "real_productions": 4,
+        "actual_public_ukrainian_piper_synthesis_calls": 5
+      },
+      "ukrainian": {
+        "status": "FAIL",
+        "completed_cases_before_failure": 2,
+        "reason": "Successful background recovery/autosave status overwrote the focused selected-word assignment confirmation."
+      },
+      "limits": "English UI observations do not make the bilingual route PASS. Voice language was Ukrainian. The ordinary autosave presentation fix and exact successor native gate remain separate work."
+    }
+  ],
+  "physical_keyboard": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "human_listening": "NOT_RUN",
+  "acoustic_quality": "NOT_ASSESSED",
+  "whole_plan_acceptance": "NOT_ASSERTED",
+  "next_action": "Retain both failures unchanged; review the existing #3856 product autosave fix and exact successor native result. Do not start a duplicate qualification or promote broad status from this archive."
+}
