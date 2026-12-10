@@ -1,0 +1,69 @@
+{
+  "schema": "res15-json-parent-independent-review/1",
+  "verdict": "APPROVE_SCOPED_SOURCE_PENDING_NATIVE",
+  "reviewer": "finish_d01_d06",
+  "reviewed_at_utc": "2026-12-10T08:25:01Z",
+  "pull_request": 3880,
+  "head": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+  "parent": "7054c8fb84c08aecd39bd0a783721e78953a51bb",
+  "tree": "24687ebeac12bb1f2ba06a4bd01c40726a5bc4e6",
+  "source": {
+    "path": "carr-library/src/carr_library/audio/jobs.py",
+    "baseline_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+    "corrected_blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "comparison": "Complete fetched head bytes equal complete parent bytes plus exactly two explanatory comments and path = parent / path.name in atomic_json.",
+    "unrelated_production_changes": false,
+    "other_pr_paths": "Seven new qualification/evidence files; no existing test is removed or weakened."
+  },
+  "preserved": {
+    "parent_admission": "checked_directory still rejects symlinks, reparse points, mapped/network paths, invalid components and non-directory parents before canonicalization.",
+    "target_admission": "Leaf validation, symlink/reparse/regular-file checks, private-link count and captured target identity remain unchanged.",
+    "atomic_publication": "Same canonical checked parent is now used for the staged file and destination. Native replacement and fallback implementations are byte unchanged.",
+    "authority": "Precommit guards and expected stage, parent and target identities remain unchanged.",
+    "durability": "Exact closed-stage byte readback, file flush/fsync and postpublication identity verification remain unchanged.",
+    "create_only": "Atomic no-replace route and existing-target preservation remain unchanged.",
+    "cleanup": "Only an owned unchanged stage can be removed; primary failure and cleanup failure behavior remain unchanged."
+  },
+  "independent_local_receipt_readback": {
+    "gzip_blob": "f8d3e1aedd511133adcb15cda631bbd209b9ce64",
+    "gzip_sha256": "fe14c2bda1176bb4841213637fb6815ac9747a6ec754641f913b59b7ac3c1027",
+    "decoded_bytes": 62142,
+    "decoded_sha256": "548cc64a3778a0a6f238b5b3eb38f16701bbdfe93beb0b5ae89647b70d57d265",
+    "complete_modules": 12,
+    "passed": 356,
+    "failures": 0,
+    "skipped": 0,
+    "method": "Decoded original committed gzip with CRC verification, independently rehashed raw bytes and read all 12 exact ci_check completion rows.",
+    "reviewer_test_execution": "NOT_RUN; existing primary evidence was read without rerunning tests."
+  },
+  "native_gate_review": {
+    "test": "Actual GetShortPathNameW spelling, distinct from canonical path and os.path.samefile true; no filesystem or Win32 mocks.",
+    "baseline": "Unchanged parent writer must return exactly two mutable failures (new/replace), two create-only successes, four cases total with no errors/skips.",
+    "corrected": "All four actual alias cases must pass, retained destination must match exact canonical JSON bytes, and no owned checkpoint stage may remain.",
+    "regressions": "All twelve complete existing modules with exact declared counts (356) must pass on both Windows and Linux.",
+    "identity": "Exact HEAD, original baseline writer hash, finally-restored proposed source and final unchanged committed source/scripts/tests/workflow are required.",
+    "run_id": 48502749249,
+    "jobs": [
+      {
+        "id": 149000879233,
+        "platform": "windows-2022",
+        "state": "QUEUED"
+      },
+      {
+        "id": 149000879739,
+        "platform": "ubuntu-24.04",
+        "state": "QUEUED"
+      }
+    ],
+    "native_acceptance": "NOT_RUN",
+    "ready_for_merge": false,
+    "next_action": "Read original exact-run Windows and Linux artifacts after terminal completion; accept only the complete baseline, corrected native cases and regression receipts. No duplicate workflow or rerun."
+  },
+  "blocking_source_findings": [],
+  "not_claimed": [
+    "Actual Windows alias result before the original workflow finishes",
+    "D04-B actual capture, edit, mix or playback",
+    "Human listening, physical input or NVDA",
+    "A final common-candidate package"
+  ]
+}
