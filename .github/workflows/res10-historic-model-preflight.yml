@@ -1,4 +1,4 @@
-name: RES-10 external historical model quarantine diagnostic
+name: RES-10 historical model original-source non-regression diagnostic
 on:
   push:
     branches: [res10/ci-historic-model-preflight-20261210]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       OMP_THREAD_LIMIT: '1'
       PYTHONUTF8: '1'
@@ -27,7 +27,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ukr
           tesseract --version > historic-receipts/engine.txt
           sha256sum /usr/share/tesseract-ocr/5/tessdata/ukr.traineddata > historic-receipts/stock-model.sha256
-      - name: Retrieve exact previously frozen public controls
+      - name: Retrieve exact original-source non-regression controls
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -35,10 +35,10 @@ jobs:
           curl --fail --silent --show-error --location --max-time 120 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
-            'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16312209078/zip' -o controls.zip
-          echo '758876448110cd8d14c724716736444ce224f849d437b81693b91a162a965c03  controls.zip' | sha256sum --check
+            'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16251893114/zip' -o controls.zip
+          echo '4f4706167b2b0c1cd17770ec7e6c69dec08ee21723a01d352fa377903345a02d  controls.zip' | sha256sum --check
           unzip -q controls.zip -d controls
-          (cd controls/real-glyph-evidence && sha256sum --check ../receipts/evidence.sha256) > historic-receipts/controls-check.log
+          (cd controls/real-scan-evidence && sha256sum --check ../receipts/evidence.sha256) > historic-receipts/controls-check.log
       - name: Pin and quarantine model files then compare local native outputs
         run: |
           set -euo pipefail
@@ -55,11 +55,12 @@ jobs:
               return data
           def write_json(path,value):
               path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          api=origin+"api/models/"+repo+"?blobs=true"
+          api=origin+"api/models/"+repo+"/revision/96010ccf323500cb719dd86c200ab1ff5966ba26?blobs=true"
           raw=get(api,2_000_000)
           (R/"upstream-model.json").write_bytes(raw)
           info=json.loads(raw)
           rev=info["sha"]
+          assert rev=="96010ccf323500cb719dd86c200ab1ff5966ba26"
           assert re.fullmatch(r"[a-f0-9]{40}",rev), "no immutable model revision"
           assert info.get("id",info.get("modelId"))==repo
           assert (info.get("cardData") or {}).get("license")=="apache-2.0", "declared license differs"
@@ -72,6 +73,8 @@ jobs:
               entry=next(x for x in info["siblings"] if x["rfilename"]==name)
               expected=entry["lfs"]["sha256"]
               size=entry["lfs"]["size"]
+              pins={"fast":("678d36a9c7cb98d56cdfbecfbbb52ccaf3b02f39819cebd85838795b3b122c39",1035101),"best":("be5e2df9690c14b39e8af9e1056f5f85797b593058a6a7b91e66c85f725a7b44",7953090)}
+              assert (expected,size)==pins[variant], "model identity changed"
               assert re.fullmatch(r"[a-f0-9]{64}",expected) and 0<size<=25_000_000
               data=get(origin+repo+"/resolve/"+rev+"/"+name,25_000_000)
               assert len(data)==size and digest(data)==expected
@@ -104,19 +107,31 @@ jobs:
                   else:
                       pairs.append(("",b[j-1]));j-=1
               return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
-          controls=pathlib.Path("controls/real-glyph-evidence")
-          scans=sorted(controls.glob("*/scan.png"))
-          assert [p.parent.name for p in scans]==sorted(["00-037","01-038","02-066","03-090","04-109","05-005"]), "frozen source identities differ"
+          controls=pathlib.Path("controls/real-scan-evidence")
+          archive=json.loads((controls/"report.json").read_text(encoding="utf-8"))
+          assert archive["planned"]==16 and archive["acquired"]==15
+          assert archive["engine"]==(R/"engine.txt").read_text().splitlines()[0]
+          assert archive["model_sha256"]["ukr"]==(R/"stock-model.sha256").read_text().split()[0]
+          admitted={f'{row["group"]:02}-{row["lang"]}-{row["page"]:03}':row for row in archive["rows"] if row["lang"]=="uk" and row["status"]=="ACQUIRED_AND_MEASURED"}
+          scans=sorted(controls.glob("*-uk-*/scan.png"))
+          assert [p.parent.name for p in scans]==["00-uk-006","00-uk-008","00-uk-010","00-uk-012","01-uk-010","01-uk-012","01-uk-014","01-uk-016"]
+          assert set(admitted)=={p.parent.name for p in scans}
+          assert len({r["original_sha256"] for r in admitted.values()})==2
           rows=[]
           for scan in scans:
               before=digest(scan.read_bytes())
               reference=scan.parent/"reference.txt"
               ref=normalize(reference.read_text(encoding="utf-8"))
+              source=admitted[scan.parent.name]
+              assert before==source["scan_sha256"] and digest(reference.read_bytes())==source["reference_sha256"]
+              write_json(R/(scan.parent.name+"-source.json"),source)
               for psm in (3,6):
                   old=scan.parent/f"psm{psm}.txt"
                   for variant in ("retained_stock","fast","best"):
                       if variant=="retained_stock":
                           output=old.read_bytes(); stderr=b""; command=None; exitcode=None
+                          prior=next(x for x in source["observations"] if x["psm"]==psm)
+                          assert digest(output)==prior["actual_sha256"]
                       else:
                           command=["tesseract",str(scan),"stdout","--tessdata-dir",variants[variant]["path"],"-l","ukr_historic","--oem","1","--psm",str(psm)]
                           p=subprocess.run(command,capture_output=True,timeout=90,check=False)
@@ -130,7 +145,7 @@ jobs:
                       record={"scan":scan.parent.name,"raster_sha256":before,"reference_sha256":digest(reference.read_bytes()),"psm":psm,"variant":variant,"command":command,"exit":exitcode,"raw_sha256":digest(output),"log_sha256":digest(stderr),"reference_codepoints":len(ref),"edits":edits,"targets":targets}
                       write_json(R/(stem+".json"),record)
                       rows.append(record)
-          assert len(rows)==36 and sum(r["exit"]==0 for r in rows)==24
+          assert len(rows)==48 and sum(r["exit"]==0 for r in rows)==32
           summary={}
           for variant in ("retained_stock","fast","best"):
               for psm in (3,6):
@@ -138,8 +153,9 @@ jobs:
                   n=sum(r["reference_codepoints"] for r in selected)
                   e=sum(r["edits"] for r in selected)
                   summary[f"{variant}-{psm}"]={"edits":e,"codepoints":n,"cer":e/n,"targets":{c:{k:sum(r["targets"][c][k] for r in selected) for k in ("reference","correct","false")} for c in selected[0]["targets"]}}
-          assert summary["retained_stock-3"]["edits"]==612 and summary["retained_stock-6"]["edits"]==661
-          write_json(R/"summary.json",{"scope":"exposed frozen diagnostic; no independent quality acceptance; rights and unseen evaluation pending; no model distribution","summary":summary})
+          assert summary["retained_stock-3"]["edits"]==632 and summary["retained_stock-6"]["edits"]==888
+          assert summary["retained_stock-3"]["codepoints"]==12419 and summary["retained_stock-6"]["codepoints"]==12419
+          write_json(R/"summary.json",{"scope":"disjoint prior original-source controls; previously exposed to project; no unseen or independent quality acceptance; rights pending; no model distribution","summary":summary})
           print(json.dumps(summary,ensure_ascii=False))
           PY
       - name: Bind all receipts
@@ -149,7 +165,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res10-historic-model-quarantine
+          name: res10-historic-model-original-nonregression
           path: historic-receipts/
           if-no-files-found: error
           retention-days: 30
