@@ -197,8 +197,7 @@ jobs:
           # The receiver adds five owned-exit and ten speech-link tests.
           # The actual MainFrame lookup adds one compatibility-window refusal.
           # The received director discovery diagnostics retain six further cases.
-          # The current receiver retains one composed discovery-control case
-          # and eleven saved-favorite evidence and keyboard-choice cases.
+          # Receiving preserves one pending-control and eleven favorite cases.
           assert result.testsRun == 486 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
