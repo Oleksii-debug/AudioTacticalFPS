@@ -1,0 +1,486 @@
+{
+  "schema": "res11-reasoned-answers-first-original-custody-preparation/1",
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW",
+  "parent": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+  "base_tree": "c82e1848cbde14b02c4e795179f46311b87c7a78",
+  "baseline_published_custody": "57a2131fa7075f45d749713820688dae473fb5d9",
+  "baseline_successful_run": 48460824899,
+  "original_run": 48469461751,
+  "original_attempt": 1,
+  "original_conclusion": "failure",
+  "original_calls": 90,
+  "original_automatic_passes": 85,
+  "original_restore_receipts": 9,
+  "independent_semantic_review": "PENDING_COMPLETE_ORIGINAL_INTAKE",
+  "manifest": "7e46483fcb7ca6b69db1339208a1a30bd57d9c35",
+  "all_twelve_artifacts_and_jobs_bound_to_raw_original_APIs": true,
+  "changes": [
+    {
+      "path": ".github/workflows/res11-reasoned-answers-original-custody.yml",
+      "baseline_blob": "57b4ac7dac73fb8e60794124e408065a6c708b3d",
+      "recipe": [
+        {
+          "before": "plan6-first-qwen3-resource-6306-20261209",
+          "after": "plan6-first-reasoned-sourcefix-0ffaf-20261209",
+          "count": 2
+        },
+        {
+          "before": "QWEN3_RESOURCE",
+          "after": "REASONED_ANSWERS",
+          "count": 1
+        },
+        {
+          "before": "qwen3_resource",
+          "after": "reasoned_answers",
+          "count": 7
+        },
+        {
+          "before": "qwen3-resource",
+          "after": "reasoned-answers",
+          "count": 10
+        },
+        {
+          "before": "          - regression-v7\n          - aggregate",
+          "after": "          - regression-v7\n          - regression-v8\n          - regression-v9\n          - aggregate",
+          "count": 1
+        }
+      ],
+      "blob": "51fbd355710ea1c79efc90c0478a197042e7d745",
+      "bytes": 3426,
+      "sha256": "43e819e0b6577e1c5904b1388d19cd7fe376c81397951087dc8efeda7741f607"
+    },
+    {
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "baseline_blob": "f502f5b5a98e5afc8c2f7612e7e4b0b3179fe24a",
+      "recipe": [
+        {
+          "before": "6306c0c4c623851c77384517ec185875508e3ff9",
+          "after": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+          "count": 1
+        },
+        {
+          "before": "48457470428",
+          "after": "48469461751",
+          "count": 1
+        },
+        {
+          "before": "res11/plan6-qwen3-resource-regression-20261209",
+          "after": "res11/plan6-reasoned-research-sourcefix-20261209",
+          "count": 1
+        },
+        {
+          "before": ".github/workflows/res11-qwen3-research-regression.yml",
+          "after": ".github/workflows/res11-reasoned-research-regression.yml",
+          "count": 1
+        },
+        {
+          "before": "QWEN3_RESOURCE",
+          "after": "REASONED_ANSWERS",
+          "count": 10
+        },
+        {
+          "before": "qwen3_resource",
+          "after": "reasoned_answers",
+          "count": 1
+        },
+        {
+          "before": "qwen3-resource",
+          "after": "reasoned-answers",
+          "count": 10
+        },
+        {
+          "before": "res11-reasoned-answers-source-",
+          "after": "res11-reasoned-source-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-native-entrypoint-",
+          "after": "res11-reasoned-native-entrypoint-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-campaign-",
+          "after": "res11-reasoned-campaign-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-cohort-",
+          "after": "res11-reasoned-cohort-",
+          "count": 1
+        },
+        {
+          "before": "all ten artifact identities",
+          "after": "all twelve artifact identities",
+          "count": 1
+        },
+        {
+          "before": "'regression-v7', 'aggregate')",
+          "after": "'regression-v7', 'regression-v8', 'regression-v9', 'aggregate')",
+          "count": 1
+        }
+      ],
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d"
+    },
+    {
+      "path": "carr-library/scripts/read_reasoned_answers_custody_log.cjs",
+      "baseline_blob": "be9f285b76894208660aef6f282d403ff94e0b44",
+      "recipe": [
+        {
+          "before": "6306c0c4c623851c77384517ec185875508e3ff9",
+          "after": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+          "count": 1
+        },
+        {
+          "before": "48457470428",
+          "after": "48469461751",
+          "count": 1
+        },
+        {
+          "before": "res11/plan6-qwen3-resource-regression-20261209",
+          "after": "res11/plan6-reasoned-research-sourcefix-20261209",
+          "count": 1
+        },
+        {
+          "before": ".github/workflows/res11-qwen3-research-regression.yml",
+          "after": ".github/workflows/res11-reasoned-research-regression.yml",
+          "count": 1
+        },
+        {
+          "before": "Qwen3Resource",
+          "after": "ReasonedAnswers",
+          "count": 9
+        },
+        {
+          "before": "QWEN3_RESOURCE",
+          "after": "REASONED_ANSWERS",
+          "count": 41
+        },
+        {
+          "before": "qwen3_resource",
+          "after": "reasoned_answers",
+          "count": 7
+        },
+        {
+          "before": "qwen3-resource",
+          "after": "reasoned-answers",
+          "count": 8
+        },
+        {
+          "before": "res11-reasoned-answers-source-",
+          "after": "res11-reasoned-source-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-native-entrypoint-",
+          "after": "res11-reasoned-native-entrypoint-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-campaign-",
+          "after": "res11-reasoned-campaign-",
+          "count": 1
+        },
+        {
+          "before": "res11-reasoned-answers-cohort-",
+          "after": "res11-reasoned-cohort-",
+          "count": 1
+        },
+        {
+          "before": "\"regression-v7\",\"aggregate\"]",
+          "after": "\"regression-v7\",\"regression-v8\",\"regression-v9\",\"aggregate\"]",
+          "count": 1
+        },
+        {
+          "before": "length===10",
+          "after": "length===12",
+          "count": 4
+        },
+        {
+          "before": "total_count===10",
+          "after": "total_count===12",
+          "count": 2
+        },
+        {
+          "before": ".size===10",
+          "after": ".size===12",
+          "count": 2
+        }
+      ],
+      "blob": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9",
+      "bytes": 21374,
+      "sha256": "8e289fc0b923c29d970f716b43e65a140e44f7ad3119b82cbebc7427604c3627"
+    },
+    {
+      "path": "carr-library/scripts/test_reasoned_answers_custody_receiver.cjs",
+      "baseline_blob": "19209734270da2f0eab8ade290b161abbc729103",
+      "recipe": [
+        {
+          "before": "Qwen3Resource",
+          "after": "ReasonedAnswers",
+          "count": 8
+        },
+        {
+          "before": "QWEN3_RESOURCE",
+          "after": "REASONED_ANSWERS",
+          "count": 28
+        },
+        {
+          "before": "qwen3_resource",
+          "after": "reasoned_answers",
+          "count": 5
+        },
+        {
+          "before": "qwen3-resource",
+          "after": "reasoned-answers",
+          "count": 4
+        },
+        {
+          "before": "total_count:10",
+          "after": "total_count:12",
+          "count": 2
+        }
+      ],
+      "blob": "85fa1ef82c97591a47c239b462e172878cc9f579",
+      "bytes": 15448,
+      "sha256": "fbee2b8f2498bad3cf4387c729f73d7a47aee5717f6fce1eb6df73f207d2be4c"
+    }
+  ],
+  "unchanged": [
+    "Collector network/redirect/credential stripping logic",
+    "Original ZIP, CRC, exact byte framing and SHA verification",
+    "All ZIP/member/total/stdout and time bounds",
+    "Original selected-member semantics",
+    "Original process hard-stop and owned cleanup",
+    "Source code, evaluator, models, thresholds, original failed results"
+  ],
+  "change_explanation": "Literal namespace/original run/source/workflow/artifact identity changes; nine cohort roles replace seven and the fixed receiver count becomes twelve. The 10-second kill grace remains unchanged.",
+  "files": [
+    {
+      "path": ".github/workflows/res11-reasoned-answers-original-custody.yml",
+      "baseline_blob": "57b4ac7dac73fb8e60794124e408065a6c708b3d",
+      "blob": "51fbd355710ea1c79efc90c0478a197042e7d745",
+      "bytes": 3426,
+      "sha256": "43e819e0b6577e1c5904b1388d19cd7fe376c81397951087dc8efeda7741f607"
+    },
+    {
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "baseline_blob": "f502f5b5a98e5afc8c2f7612e7e4b0b3179fe24a",
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d"
+    },
+    {
+      "path": "carr-library/scripts/read_reasoned_answers_custody_log.cjs",
+      "baseline_blob": "be9f285b76894208660aef6f282d403ff94e0b44",
+      "blob": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9",
+      "bytes": 21374,
+      "sha256": "8e289fc0b923c29d970f716b43e65a140e44f7ad3119b82cbebc7427604c3627"
+    },
+    {
+      "path": "carr-library/scripts/test_reasoned_answers_custody_receiver.cjs",
+      "baseline_blob": "19209734270da2f0eab8ade290b161abbc729103",
+      "blob": "85fa1ef82c97591a47c239b462e172878cc9f579",
+      "bytes": 15448,
+      "sha256": "fbee2b8f2498bad3cf4387c729f73d7a47aee5717f6fce1eb6df73f207d2be4c"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-manifest.json",
+      "blob": "7e46483fcb7ca6b69db1339208a1a30bd57d9c35",
+      "bytes": 5338,
+      "sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody/receiver-controls.json",
+      "blob": "61e888805df9e147f169cfaf07f776eb72be432b",
+      "bytes": 2527,
+      "sha256": "fb3cd52445a84f2101afe06d5857858fc803b88b5468788ace0bca3a63d320a7"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/run.json",
+      "blob": "53b075b2a5795e565ec6189caa510e6d830386c4",
+      "bytes": 13619,
+      "sha256": "161fdcaf48c1d4557894d0a7f329c7ffde7b4a191d30d7461661d216d7fec6d9"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/jobs.json",
+      "blob": "d227dab9036d0bed79683a0fd213cd90f19c8780",
+      "bytes": 47024,
+      "sha256": "9e883ad4d712b375302d526a581e71261c61eb7779ee4b195f95e3d8e495d0f5"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/artifacts.json",
+      "blob": "a90f150407f70ac385c6b1422b705febc0bb7a86",
+      "bytes": 9709,
+      "sha256": "c2e891337ae69834e229a1c49cf890aa68ce82cbbbc0cda7351224800edcf57c"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/source.txt",
+      "role": "source",
+      "blob": "94730bb2e9cb28f9f908eabf2214edb05a3076e5",
+      "bytes": 308351,
+      "sha256": "dfed436c682cf8e07263a10a3c581340273d49f71ba7863392ec5b7b6c3fa645"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/native.txt",
+      "role": "native",
+      "blob": "115184ff12e354f548449118566cfc903934fffd",
+      "bytes": 307483,
+      "sha256": "9e6efce4c412a2949ec18f117f6c86192ad0c9ba6b2ea8f2673df46217ebc867"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v1.txt",
+      "role": "regression-v1",
+      "blob": "8e834d62c472ca50df80ab928488bff62bb16f08",
+      "bytes": 129015,
+      "sha256": "9c100c0630b2cde14085ffe73f2ca836e0b1ade9d97b8b4a21e48a4d776b65e6"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v2.txt",
+      "role": "regression-v2",
+      "blob": "0c1c6e0d3928cbafc4b3ba7dce4096693d972559",
+      "bytes": 130607,
+      "sha256": "ca2fc68d6ad292e94c07fd8c295a9ef426b0afd9dbaa5e0d75d1a108fc87ecc1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v3.txt",
+      "role": "regression-v3",
+      "blob": "113f28223424e90cde13e76546d2d2d8729c4ac1",
+      "bytes": 131492,
+      "sha256": "ff319deb8cfef864f9eda706ca7bba1fc273e724af465d00f98c6c03a3dd7900"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v4.txt",
+      "role": "regression-v4",
+      "blob": "a7d32818bc1a0294dbd9aee95413153f023192f4",
+      "bytes": 131864,
+      "sha256": "eb5342556c4b52fecce3f64744eed3763a221a9c93e111894d766dc3282240f9"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v5.txt",
+      "role": "regression-v5",
+      "blob": "fd1078b6a38c2d036093b617ee23eb106f4d3e71",
+      "bytes": 131777,
+      "sha256": "4627f0add3fd94a65f3385d04d8dbc39f1be6f1e7bcd97cc50461871355124a2"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v6.txt",
+      "role": "regression-v6",
+      "blob": "f14c3d3a999437c6bbd16ebc24f8c06f8fb56d85",
+      "bytes": 140410,
+      "sha256": "96a698df559d12e6ea850fd4c9947007d316dddf475e79127e8308e77755c529"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v7.txt",
+      "role": "regression-v7",
+      "blob": "3246cd27f27d7874fe6810b4fbec966b8796088a",
+      "bytes": 142071,
+      "sha256": "1b975e5caf3f8f422e58b75ef86bbaad3785d65a51147a4bb406dd2149dc22be"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v8.txt",
+      "role": "regression-v8",
+      "blob": "bd090f77ca992b309946764cd60caa21e19b8d00",
+      "bytes": 131957,
+      "sha256": "cb56621ffe565fb502d41b11e0457fc375042af2154e319a3f93dc910bab14f9"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/regression-v9.txt",
+      "role": "regression-v9",
+      "blob": "974143c7f2a70d3b931fe9e12b07d8d0e322d19b",
+      "bytes": 135356,
+      "sha256": "d0115ed099c41a704beece7e6eeaaf7d3458e9855289e3cac0e79a6041c00aa6"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-job-logs/aggregate.txt",
+      "role": "aggregate",
+      "blob": "06200ea2131f65db7d53a21c8d55b2d818c0c937",
+      "bytes": 309925,
+      "sha256": "102ad98fb7b38b3a3dd4c7c063fc3a4e8807a093dae0ac16c45df09aaf80f7a9"
+    }
+  ],
+  "controls": {
+    "pure_javascript_synthetic": {
+      "schema": "res11-reasoned-answers-cloud-custody-controls/1",
+      "status": "PASS",
+      "passed": 43,
+      "checks": [
+        "SHA-256 empty and ASCII reference vectors",
+        "SHA-256 all 256 binary octets",
+        "CRC32 reference vector",
+        "Base64 all binary octets round trip",
+        "Reject noncanonical base64 padding bits",
+        "Reject invalid base64 alphabet",
+        "UTF-8 Ukrainian and supplementary characters",
+        "Reject invalid UTF-8 overlong scalar",
+        "Reject duplicate JSON key",
+        "Reject nonfinite JSON scalar",
+        "Preserve prototype-like JSON key as ordinary data",
+        "Complete timestamped multi-chunk ZIP and selected member transfer",
+        "Malformed original response remains original text",
+        "No original backup text duplicated in selected streams",
+        "Reject first missing chunk",
+        "Reject duplicate chunk index",
+        "Reject reordered multi-chunk payload",
+        "Reject payload byte mutation",
+        "Reject mismatched END stream identity",
+        "Reject wrong manifest bytes",
+        "Reject substituted original manifest source",
+        "Reject substituted role",
+        "Reject substituted custody source",
+        "Reject substituted custody run",
+        "Reject missing process receipt",
+        "Reject timed out collector",
+        "Reject nonzero collector exit",
+        "Reject restarted collector attempt",
+        "Reject selected member CRC substitution",
+        "Reject omitted selected member inventory",
+        "Reject injected extra selected original",
+        "Reject custody PASS used to claim product acceptance",
+        "Reject collector-reported model call",
+        "Reject collector error marker",
+        "Reject duplicate manifest artifact-to-job mapping",
+        "Leading BOM before one interior member chunk timestamp preserves exact originals",
+        "Leading BOM before every timestamp preserves exact originals",
+        "Missing chunk remains rejected when every line has a leading BOM",
+        "Duplicate chunk remains rejected when every line has a leading BOM",
+        "Reordered chunks remain rejected when every line has a leading BOM",
+        "BOM inside base64 payload remains rejected",
+        "BOM after timestamp is not stripped as leading line framing",
+        "Two leading BOMs do not broaden the one-BOM framing correction"
+      ],
+      "execution": "Pure JavaScript synthetic receiver controls; no model or original artifact reads",
+      "synthetic_fixture_only": true,
+      "original_artifacts_read": 0,
+      "network_calls": 0,
+      "model_calls": 0,
+      "baseline_log_bytes": 249666,
+      "baseline_zip_bytes": 82052,
+      "baseline_selected_members": 5
+    },
+    "required_python_before_original_download": 47,
+    "required_node_before_original_download": 43,
+    "actual_python_at_preparation": "NOT_RUN"
+  },
+  "readback": {
+    "status": "EXACT",
+    "files": 21,
+    "bytes": 2290693
+  },
+  "bounds": {
+    "max_zip": 4194304,
+    "max_member": 8388608,
+    "max_total": 33554432,
+    "max_members": 4096,
+    "max_stdout": 6291456,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10
+  },
+  "publication": "NOT_PERFORMED",
+  "original_artifact_downloads": 0,
+  "model_calls": 0,
+  "evaluator_calls": 0,
+  "plan6_acceptance": "NOT_DECIDED"
+}
