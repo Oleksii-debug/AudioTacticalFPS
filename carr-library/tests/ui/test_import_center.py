@@ -116,8 +116,8 @@ def test_import_report_keeps_file_changed_during_report_render(center, monkeypat
     monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
     original = ui.batch_report
 
-    def changed_during_render(value):
-        report = original(value)
+    def changed_during_render(value, **kwargs):
+        report = original(value, **kwargs)
         target.write_bytes(b'Newer import report from another application')
         return report
 
