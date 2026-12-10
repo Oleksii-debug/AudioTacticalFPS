@@ -1,0 +1,69 @@
+{
+  "schema": "resonance-scoped-local-qualification/1",
+  "scope": "D07-A edited-subtitle plain TXT paragraph fidelity",
+  "base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "local_commit": "1e72eec55b4df0e8197be0671b07e1777274b3d6",
+  "published_commit": "c4491055aa8984684bdc38dd7633014d3197c16c",
+  "tree": "bc85194d47514aec817fb38fb6d5ee845a4da1df",
+  "runtime_blob": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11",
+  "test_blob": "773c7c1c7efdbfb61deac4713800507599fb2233",
+  "capture_note": "Commands and output chunks copied from the original exec tool results after execution; no extra qualification run.",
+  "baseline": {
+    "command": "PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /tmp/res-finish-venv-7441/bin/python -m pytest -q tests/test_transcription_subtitles.py::test_plain_text_keeps_reviewed_cue_layout_after_save_reopen_export",
+    "tool_chunk": "ddcc7d",
+    "exit_code": 1,
+    "summary": "1 failed in 0.27s",
+    "failure": "TXT byte mismatch at index38 after original save/reopen/export; expected newline, got UTF-8 start of next paragraph."
+  },
+  "qualification": {
+    "command": "PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /tmp/res-finish-venv-7441/bin/python -m pytest -q tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/ui/test_transcription_subtitle_editor.py tests/test_transcription_exports.py",
+    "cwd": "carr-library",
+    "tool_chunks": [
+      "770f35",
+      "0a5587"
+    ],
+    "tool_session": 56259,
+    "exit_code": 0,
+    "stdout_chunks": [
+      ".....................",
+      "................................................... [ 37%]\n........................................................................ [ 75%]\n...............................................                          [100%]\n191 passed in 6.09s\n"
+    ],
+    "passed": 191,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 6.09
+  },
+  "scope_limits": {
+    "actual_asr": false,
+    "model_quality": false,
+    "native_windows": false,
+    "manual_nvda": false,
+    "whole_D07": false
+  },
+  "dependency_versions": {
+    "python": "3.12",
+    "pytest": "9.0.2",
+    "filelock": "3.29.0",
+    "pypdf": "7.1.1",
+    "platformdirs": "4.10.0"
+  },
+  "scope_status": "DONE_SOURCE",
+  "independent_review": {
+    "reviewer": "root",
+    "decision": "ACCEPT_SCOPED",
+    "reviewed": "Full render context, exact two-file diff, saved/reopened full bundle, receipt hashes, unchanged timed-format grammar, validation, MAX_BYTES, cancellation, speakers and atomic publication boundaries."
+  },
+  "reception": {
+    "pr": 3840,
+    "merge": "0a27535ed3462455407383178e911982316f3bf9",
+    "tree": "f566f53b35a3b760230aef5ad827ec21b98be9b2",
+    "parents": [
+      "b8c4fee783dbac91afd64aeee80769adbbb75789",
+      "c4491055aa8984684bdc38dd7633014d3197c16c"
+    ],
+    "postimage_readback": "Exact two source/test blobs; every other receiver leaf unchanged.",
+    "base_delta_review": "59d92dd7→b8c4fee7 changed13commits/five disjoint reader/dialogue paths; both owned preimages remained identical. No material TXT renderer, validator, subtitle-save/export, publication or receipt dependency delta.",
+    "ci": "One unrelated source check SKIPPED; no applicable failure gate. No CI or native PASS inferred."
+  },
+  "criterion_states_changed": false
+}
