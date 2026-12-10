@@ -185,8 +185,10 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.edition_scope.MoveAfterInTabOrder(previous)
         self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
         self.query.MoveAfterInTabOrder(self.clear_edition)
-        self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
-        self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
+        # Alt+A belongs to the top-level Academic menu. The query builder
+        # remains in Tab order and has the existing Ctrl+Alt+Q menu shortcut.
+        self.advanced_builder = wx.Button(self, label=caption('Build advanced query'))
+        self.advanced_builder.SetName(search_accessible_name(caption('Build advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
