@@ -8,12 +8,12 @@ from .translation_labels import UK
 
 class TranslationSourcesDialog:
     def __init__(self, frame, parent, *, on_ready=None):
-        self.t = t = dialog_translator(frame, UK)
+        t = dialog_translator(frame, UK)
         if (frame.active is None or getattr(frame, 'working', False)
                 or getattr(frame, 'busy', False) or getattr(frame, '_closing', False)):
             raise ValueError(t('Open a library and finish the current operation before selecting translation sources.'))
         import wx
-        self.wx, self.frame = wx, frame
+        self.wx, self.frame, self.t = wx, frame, t
         self.library, self.scope = frame.library, frame.active
         self.workspace = self.scope[0]
         self.cancel = Event()
@@ -34,10 +34,10 @@ class TranslationSourcesDialog:
             layout.Add(control, proportion, wx.EXPAND | wx.ALL, 4)
             return control
         self.filter = field('Literal title &filter; blank shows all available books', value='')
-        self.books = field('Available retained &books; 50 per page', wx.ListBox, proportion=1,
+        self.books = field('Availa&ble retained editions; 50 per page', wx.ListBox, proportion=1,
                            choices=[], style=wx.LB_SINGLE)
-        self.kind = field('Selection &type', wx.Choice, choices=[t(label) for label in (
-            'Whole document', 'Inclusive source-location range', 'One actual EPUB chapter')])
+        self.kind = field('Selection &type', wx.Choice, choices=[t('Whole document'),
+            t('Inclusive source-location range'), t('One actual EPUB chapter')])
         self.kind.SetSelection(0)
         self.first = field('F&irst reading-order source location or EPUB chapter ordinal', value='1')
         self.last = field('&Last reading-order source location; required for a range', value='')

@@ -65,6 +65,7 @@ jobs:
               stream.write('PYTHONPATH=' + source + '\n')
           PY
       - name: Install pinned Windows native and test dependencies
+        id: windows_dependencies
         if: runner.os == 'Windows'
         run: |
           set -euo pipefail
@@ -85,34 +86,45 @@ jobs:
           PY
           python -m pip check
       - name: Require complete changed UI and installer modules
+        id: source_tests
         timeout-minutes: 15
         run: |
           set -euo pipefail
           python -m pip list --format=json > completion-results/dependencies.json
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py tests/ui/test_managed_voice_profiles.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res13_voice_locale.py tests/ui/test_recording_dialog.py tests/ui/test_recording_preview_lifecycle.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/ui/test_res15_translation_lifecycle.py 2>&1 | tee completion-results/source.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_translation_locale.py tests/ui/test_translation_source_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py tests/ui/test_managed_voice_profiles.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res13_voice_locale.py tests/ui/test_recording_dialog.py tests/ui/test_recording_preview_lifecycle.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/ui/test_res15_translation_lifecycle.py 2>&1 | tee completion-results/source.txt
       - name: Actual Windows setup failure messages and interruption handling
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
         shell: pwsh
         timeout-minutes: 5
         run: |
           python -I -B -X utf8 scripts/windows_owner_setup_failure_smoke.py --source-commit $env:EXPECTED_SOURCE_SHA --work (Join-Path $env:RUNNER_TEMP 'res14-owner-failure-probe') --report completion-results/owner-setup-failures.json 2>&1 | Tee-Object completion-results/owner-setup-failures.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual English translation selection and native controls
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
         shell: pwsh
         timeout-minutes: 5
         run: |
           python -B scripts/windows_translation_sources_locale_smoke.py --language en --report completion-results/translation-en.json 2>&1 | Tee-Object completion-results/translation-en.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual English voice reference controls
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
           python -B scripts/windows_voice_reference_controls.py --language en 2>&1 | Tee-Object completion-results/voice-en.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual Ukrainian translation selection and native controls
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
         shell: pwsh
         timeout-minutes: 5
         run: |
           python -B scripts/windows_translation_sources_locale_smoke.py --language uk --report completion-results/translation-uk.json 2>&1 | Tee-Object completion-results/translation-uk.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual Ukrainian voice reference controls
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
           python -B scripts/windows_voice_reference_controls.py --language uk 2>&1 | Tee-Object completion-results/voice-uk.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the tested source files remained unchanged

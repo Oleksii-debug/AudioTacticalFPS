@@ -1,6 +1,62 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Choose translation documents and chapters': 'Вибір документів і розділів для перекладу',
+    'Translation document selection': 'Вибір джерел перекладу',
+    'Literal title &filter; blank shows all available books':
+        'Дослівний фільтр назв; порожнє поле показує всі доступні книги (&F)',
+    'Availa&ble retained editions; 50 per page': 'Доступні збережені видання; по 50 на сторінці (&B)',
+    'Selection &type': 'Тип вибору (&T)',
+    'Whole document': 'Увесь документ',
+    'Inclusive source-location range': 'Діапазон позицій джерела включно',
+    'One actual EPUB chapter': 'Один розділ EPUB',
+    'F&irst reading-order source location or EPUB chapter ordinal':
+        'Перша позиція джерела в порядку читання або номер розділу EPUB (&I)',
+    '&Last reading-order source location; required for a range':
+        'Остання позиція джерела в порядку читання; обов’язкова для діапазону (&L)',
+    '&Ordered translation selections; at most 32': 'Джерела перекладу в заданому порядку; до 32 (&O)',
+    'Preserve tested &Markdown ATX headings and literal fenced code':
+        'Зберегти перевірені заголовки ATX Markdown і точний текст блоків коду (&M)',
+    'Markdown structure profile': 'Профіль структури Markdown',
+    'Selection status': 'Стан вибору',
+    'Choose books and add them in the intended order.':
+        'Виберіть книги й додайте їх у потрібному порядку.',
+    '&Search titles': 'Шукати за назвами (&S)',
+    '&Previous books': 'Попередні книги (&P)',
+    '&Next books': 'Наступні книги (&N)',
+    '&Add selected document or range': 'Додати вибраний документ або діапазон (&A)',
+    '&Remove selected range': 'Видалити вибраний діапазон (&R)',
+    'Move selection &up': 'Перемістити вибране вгору (&U)',
+    'Move selection &down': 'Перемістити вибране вниз (&D)',
+    '&Capture exact sources': 'Підготувати точні джерела (&C)',
+    'Cancel s&election': 'Скасувати вибір (&E)',
+    'Open a library and finish the current operation before selecting translation sources.':
+        'Відкрийте бібліотеку й завершіть поточну дію перед вибором джерел перекладу.',
+    'The source library changed. Open document selection again.':
+        'Бібліотека джерел змінилася. Відкрийте вибір документів ще раз.',
+    'Translation source selection cancelled.': 'Вибір джерел перекладу скасовано.',
+    'Translation source selection is no longer active.': 'Вибір джерел перекладу вже неактивний.',
+    'The current shared operation did not accept source selection.':
+        'Поточна спільна дія не прийняла вибір джерел.',
+    'Search the changed title filter before continuing its pages.':
+        'Після зміни фільтра назв повторіть пошук, перш ніж переходити між сторінками.',
+    '{count} editions on this page. {continuation}': 'Видань на цій сторінці: {count}. {continuation}',
+    'More books are available.': 'Є ще книги.',
+    'End of the current title selection.': 'Кінець поточного переліку назв.',
+    'Loading translation source choices': 'Завантаження джерел перекладу',
+    'end': 'кінець',
+    'Source locations {first}–{last}': 'Позиції джерела {first}–{last}',
+    'EPUB chapter {first}': 'Розділ EPUB {first}',
+    'Enter whole numbers for the first and last source locations.':
+        'Введіть цілі числа для першої та останньої позицій джерела.',
+    'Choose an available book within the 32-document batch allowance.':
+        'Виберіть доступну книгу; у пакеті може бути до 32 документів.',
+    'Choose a whole document or an explicit source range.':
+        'Виберіть увесь документ або точний діапазон джерела.',
+    'Choose a positive inclusive source-location range.':
+        'Укажіть діапазон позицій джерела з додатними номерами, включно з обома межами.',
+    'Capturing exact ordered translation sources':
+        'Підготовка точних джерел перекладу в заданому порядку',
     "Review local &terminology...": "Переглянути локальну &термінологію...",
     "Local terminology": "Локальна термінологія",
     "Source &fragment": "&Фрагмент джерела",
@@ -66,60 +122,6 @@ UK = {
         'Ресурс глосарія Advanced v3; порожньо, якщо не потрібен (&G)',
     'Selected te&xt; originals remain unchanged': 'Вибраний текст; оригінали залишаються без змін (&X)',
     'Choose documents or chapters...': 'Вибрати документи або розділи...',
-    'Choose translation documents and chapters': 'Вибір документів і розділів для перекладу',
-    'Translation document selection': 'Вибір документів для перекладу',
-    'Literal title &filter; blank shows all available books':
-        'Фільтр за текстом назви; порожнє поле показує всі доступні книги (&F)',
-    'Available retained &books; 50 per page': 'Доступні збережені книги; по 50 на сторінці (&B)',
-    'Selection &type': 'Тип вибору (&T)',
-    'Whole document': 'Увесь документ',
-    'Inclusive source-location range': 'Діапазон позицій джерела включно',
-    'One actual EPUB chapter': 'Один розділ EPUB',
-    'F&irst reading-order source location or EPUB chapter ordinal':
-        'Перша позиція в порядку читання або номер розділу EPUB (&I)',
-    '&Last reading-order source location; required for a range':
-        'Остання позиція в порядку читання; обов’язкова для діапазону (&L)',
-    '&Ordered translation selections; at most 32':
-        'Впорядкований список для перекладу; не більше 32 (&O)',
-    'Preserve tested &Markdown ATX headings and literal fenced code':
-        'Зберегти підтримувані заголовки Markdown ATX та дослівний вміст огороджених блоків коду (&M)',
-    'Markdown structure profile': 'Профіль структури Markdown',
-    'Selection status': 'Стан вибору',
-    'Choose books and add them in the intended order.': 'Виберіть книги й додайте їх у потрібному порядку.',
-    '&Search titles': 'Шукати за назвою (&S)',
-    '&Previous books': 'Попередні книги (&P)',
-    '&Next books': 'Наступні книги (&N)',
-    '&Add selected document or range': 'Додати вибраний документ або діапазон (&A)',
-    '&Remove selected range': 'Вилучити вибраний діапазон (&R)',
-    'Move selection &up': 'Перемістити вибране вгору (&U)',
-    'Move selection &down': 'Перемістити вибране вниз (&D)',
-    '&Capture exact sources': 'Підготувати точні джерела (&C)',
-    'Cancel s&election': 'Скасувати вибір (&E)',
-    'Open a library and finish the current operation before selecting translation sources.':
-        'Відкрийте бібліотеку й завершіть поточну операцію перед вибором джерел для перекладу.',
-    'The source library changed. Open document selection again.':
-        'Бібліотека джерела змінилася. Відкрийте вибір документів знову.',
-    'Translation source selection cancelled.': 'Вибір джерел для перекладу скасовано.',
-    'Translation source selection is no longer active.': 'Вибір джерел для перекладу вже неактивний.',
-    'The current shared operation did not accept source selection.':
-        'Поточна спільна операція не прийняла вибір джерел.',
-    'Search the changed title filter before continuing its pages.':
-        'Після зміни фільтра назви повторіть пошук, перш ніж переходити між сторінками.',
-    '{count} editions on this page. {continuation}': 'Видань на сторінці: {count}. {continuation}',
-    'More books are available.': 'Доступні наступні книги.',
-    'End of the current title selection.': 'Це всі книги за поточним фільтром назви.',
-    'Loading translation source choices': 'Завантаження джерел для перекладу',
-    'Source locations {first}–{last}': 'Позиції джерела {first}–{last}',
-    'EPUB chapter {first}': 'Розділ EPUB {first}',
-    'Choose an available book within the 32-document batch allowance.':
-        'Виберіть доступну книгу; у списку може бути не більше 32 документів.',
-    'Choose a whole document or an explicit source range.':
-        'Виберіть увесь документ або конкретний діапазон джерела.',
-    'Enter whole numbers for the first and last source locations.':
-        'Введіть цілі числа для першої та останньої позицій джерела.',
-    'Choose a positive inclusive source-location range.':
-        'Виберіть додатні номери позицій; остання позиція має бути не раніше першої.',
-    'Capturing exact ordered translation sources': 'Підготовка точних упорядкованих джерел для перекладу',
     'Preserve paragraph or Markdown structure...': 'Зберегти структуру абзаців або Markdown...',
     'Use editable selected text': 'Використати редагований вибраний текст',
     'Optional current contract price per million characters in USD':

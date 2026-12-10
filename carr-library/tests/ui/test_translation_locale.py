@@ -257,8 +257,8 @@ def test_document_picker_localizes_review_and_captures_only_the_selected_range(
         source = view.find(caption(language, 'Selected te&xt; originals remain unchanged'))
         assert source.value == exact_second and not source.editable
         assert not view.service.calls and not view.questions
-        assert view.frame.jobs == (['Завантаження джерел для перекладу',
-                                   'Підготовка точних упорядкованих джерел для перекладу']
+        assert view.frame.jobs == (['Завантаження джерел перекладу',
+                                   'Підготовка точних джерел перекладу в заданому порядку']
                                   if language == 'uk' else
                                   ['Loading translation source choices', 'Capturing exact ordered translation sources'])
     open_workspace(language, inspect, workspace=workspace, library=library,

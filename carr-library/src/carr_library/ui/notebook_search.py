@@ -53,6 +53,7 @@ _NOTEBOOK_LABELS = {
     "Scanned {items} saved items in {topics} topics.": "Переглянуто {items} збережених записів у {topics} темах.",
     " The result limit was reached. Refine the search words or exact tag.": " Досягнуто ліміту результатів. Уточніть слова пошуку або точну мітку.",
     "Source part {number} of {total}; {locator}": "Частина джерела {number} з {total}; {locator}",
+    "Referenced quotation {number} of {total}; {citation}": "Цитата з пов’язаного джерела {number} з {total}; {citation}",
     "Select one saved research result first.": "Спочатку виберіть один результат пошуку.",
     "Choose Copy quotations and citations or Open topic and evidence.": "Виберіть копіювання цитат і посилань або відкриття теми та доказу.",
     "This archived topic is read only. Its quotations and note remain readable here. Restore the topic explicitly before opening it for editing.": "Ця архівна тема доступна лише для читання. Її цитати й нотатка залишаються доступними тут. Явно відновіть тему, перш ніж відкривати її для редагування.",
@@ -98,7 +99,7 @@ def evidence_key(hit):
 def validate_hit(hit, workspace):
     row = hit.evidence
     if (not row.topic_id or not row.evidence_id or not row.anchors or
-            any(anchor.identity.workspace != workspace for anchor in row.anchors)):
+            any(anchor.identity.workspace != workspace for anchor in row.source_anchors)):
         raise ValueError('Saved research does not belong to the current library.')
     return hit
 
@@ -120,7 +121,7 @@ def quotation_payload(hit):
     return '\n\n'.join(
         f'Source part {number}\nSource citation: {format_citation(anchor)}\n'
         f'Exact quotation:\n{anchor.quote}'
-        for number, anchor in enumerate(hit.evidence.anchors, 1))
+        for number, anchor in enumerate(hit.evidence.source_anchors, 1))
 
 
 def same_saved_hit(before, fresh):
@@ -268,7 +269,7 @@ class NotebookSearchDialog(wx.Dialog):
         hit = self.selected()
         self.copy.Enable(not busy and hit is not None)
         self.open.Enable(not busy and hit is not None and not hit.archived)
-        self.parts.Enable(not busy and hit is not None and len(hit.evidence.anchors) > 1)
+        self.parts.Enable(not busy and hit is not None and len(hit.evidence.source_anchors) > 1)
 
     def fail(self, message):
         self.clear_results()
@@ -370,9 +371,17 @@ class NotebookSearchDialog(wx.Dialog):
         hit = self.selected()
         if hit is None:
             return
-        for number, anchor in enumerate(hit.evidence.anchors, 1):
-            self.parts.Append(self.text('Source part {number} of {total}; {locator}',
-                                        number=number, total=len(hit.evidence.anchors), locator=anchor.locator.display()))
+        primary_count = len(hit.evidence.anchors)
+        sources = hit.evidence.source_anchors
+        for number, anchor in enumerate(sources, 1):
+            if number <= primary_count:
+                label = self.text('Source part {number} of {total}; {locator}',
+                    number=number, total=primary_count, locator=anchor.locator.display())
+            else:
+                label = self.text('Referenced quotation {number} of {total}; {citation}',
+                    number=number - primary_count, total=len(sources) - primary_count,
+                    citation=format_citation(anchor))
+            self.parts.Append(label)
         self.parts.SetSelection(0)
         self.note.SetValue(hit.evidence.note)
         self.show_part()
@@ -380,11 +389,11 @@ class NotebookSearchDialog(wx.Dialog):
 
     def show_part(self, event=None):
         hit, index = self.selected(), self.parts.GetSelection()
-        if hit is None or not 0 <= index < len(hit.evidence.anchors):
+        if hit is None or not 0 <= index < len(hit.evidence.source_anchors):
             self.quote.SetValue('')
             self.citation.SetValue('')
             return
-        anchor = hit.evidence.anchors[index]
+        anchor = hit.evidence.source_anchors[index]
         self.quote.SetValue(anchor.quote)
         self.citation.SetValue(format_citation(anchor))
 
@@ -416,7 +425,11 @@ class NotebookSearchDialog(wx.Dialog):
             if action == 'open':
                 if fresh.archived:
                     raise ValueError('The topic is archived. Restore it explicitly before opening for editing.')
-                self.open_target = fresh, max(0, part)
+                # This command opens the selected research note, whose page
+                # selector contains its primary span. A referenced quotation
+                # must not silently change the target evidence identity.
+                primary_part = part if 0 <= part < len(fresh.evidence.anchors) else 0
+                self.open_target = fresh, primary_part
                 self.end(wx.ID_OK)
                 return
             if not wx.TheClipboard.Open():
