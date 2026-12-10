@@ -1,0 +1,147 @@
+{
+  "schema": "res11-fixed-campaign-artifact-custody/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 48457470428,
+    "attempt": 1,
+    "source": "6306c0c4c623851c77384517ec185875508e3ff9",
+    "branch": "res11/plan6-qwen3-resource-regression-20261209",
+    "event": "push",
+    "conclusion": "failure",
+    "workflow_path": ".github/workflows/res11-qwen3-research-regression.yml"
+  },
+  "jobs": [
+    {
+      "id": 148849109593,
+      "name": "source-contracts",
+      "conclusion": "success"
+    },
+    {
+      "id": 148849109152,
+      "name": "native-entrypoint",
+      "conclusion": "success"
+    },
+    {
+      "id": 148849760414,
+      "name": "actual-qwen (regression-v1)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148849760442,
+      "name": "actual-qwen (regression-v2)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148849760697,
+      "name": "actual-qwen (regression-v3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148849760363,
+      "name": "actual-qwen (regression-v4)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148849760428,
+      "name": "actual-qwen (regression-v5)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148849760419,
+      "name": "actual-qwen (regression-v6)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148849760514,
+      "name": "actual-qwen (regression-v7)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148857230148,
+      "name": "aggregate-first-outputs",
+      "conclusion": "failure"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "source",
+      "id": 16359113079,
+      "name": "res11-qwen3-resource-source-6306c0c4c623851c77384517ec185875508e3ff9",
+      "bytes": 224266,
+      "sha256": "5153cd6d7bd626600d32fd6efe4658fa6800700fdb80811541df956270b15904",
+      "job_id": 148849109593
+    },
+    {
+      "role": "native",
+      "id": 16358069995,
+      "name": "res11-qwen3-resource-native-entrypoint-6306c0c4c623851c77384517ec185875508e3ff9",
+      "bytes": 24288,
+      "sha256": "176c07290d1b1ce3e85a2ac19eb4c5b6dca550a6859e0675076749f7a46d25f1",
+      "job_id": 148849109152
+    },
+    {
+      "role": "regression-v1",
+      "id": 16359617802,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v1",
+      "bytes": 357680,
+      "sha256": "29537bc1020882624030959bdecf48a55b08203cbdae9544f7fe6eb4d0c3ecd2",
+      "job_id": 148849760414
+    },
+    {
+      "role": "regression-v2",
+      "id": 16358759835,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v2",
+      "bytes": 353618,
+      "sha256": "d9982d338a66fdda46147c9a924b8efb3b3183e43144572416de818730991455",
+      "job_id": 148849760442
+    },
+    {
+      "role": "regression-v3",
+      "id": 16360222287,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v3",
+      "bytes": 362356,
+      "sha256": "0d0c41a19f5f144f46afa12958a0f536eecffd972c786ae62cfb54ff45e04acf",
+      "job_id": 148849760697
+    },
+    {
+      "role": "regression-v4",
+      "id": 16359392836,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v4",
+      "bytes": 349586,
+      "sha256": "e16ce15a28a1283bc7e7f2167b01c715fff7efcd0e284110a038d2a1f152e2ee",
+      "job_id": 148849760363
+    },
+    {
+      "role": "regression-v5",
+      "id": 16360107190,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v5",
+      "bytes": 357076,
+      "sha256": "04070da70c3fe64ecfcb850b949ebce2a51c06705491c14508b896c7ee868709",
+      "job_id": 148849760428
+    },
+    {
+      "role": "regression-v6",
+      "id": 16361475570,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v6",
+      "bytes": 471852,
+      "sha256": "2f7fc18ab11e24150d3f9a3bb1183a79c6858ad00e3d76536b171022ab5385cc",
+      "job_id": 148849760419
+    },
+    {
+      "role": "regression-v7",
+      "id": 16359229544,
+      "name": "res11-qwen3-resource-cohort-6306c0c4c623851c77384517ec185875508e3ff9-regression-v7",
+      "bytes": 419928,
+      "sha256": "2e7783d775b515383ff0f5749ef20ba7d0b6d9ed4cf82ed73a2e7de3e58eafe4",
+      "job_id": 148849760514
+    },
+    {
+      "role": "aggregate",
+      "id": 16360223430,
+      "name": "res11-qwen3-resource-campaign-6306c0c4c623851c77384517ec185875508e3ff9",
+      "bytes": 19199,
+      "sha256": "8dad0b838e2cbb73317986a7cc8bf6d64cc3483c3a5e041384a60eba204fbcd1",
+      "job_id": 148857230148
+    }
+  ]
+}

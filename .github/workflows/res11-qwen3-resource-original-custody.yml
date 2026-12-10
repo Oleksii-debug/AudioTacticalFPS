@@ -1,0 +1,85 @@
+name: RES-11 preserve first qwen3_resource original artifact custody
+
+on:
+  push:
+    branches: ['res11/plan6-qwen3-resource-original-custody-20261209']
+    paths:
+      - 'carr-library/scripts/custody_qwen3_resource_originals.py'
+      - 'carr-library/scripts/read_qwen3_resource_custody_log.cjs'
+      - 'carr-library/scripts/test_qwen3_resource_custody_receiver.cjs'
+      - 'carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/custody-manifest.json'
+      - '.github/workflows/res11-qwen3-resource-original-custody.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res11-qwen3-resource-original-custody-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  preserve-original:
+    name: Preserve original ${{ matrix.role }}
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        role:
+          - source
+          - native
+          - regression-v1
+          - regression-v2
+          - regression-v3
+          - regression-v4
+          - regression-v5
+          - regression-v6
+          - regression-v7
+          - aggregate
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check fixed manifest, ZIP, CRC, redirect and stream controls without network
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B scripts/custody_qwen3_resource_originals.py self-test 2>&1 | tee res11-qwen3-resource-custody-controls-${{ matrix.role }}.json
+          node scripts/test_qwen3_resource_custody_receiver.cjs | tee res11-qwen3-resource-receiver-controls-${{ matrix.role }}.json
+      - name: Preserve one fixed original ZIP and bounded original member streams once
+        timeout-minutes: 5
+        env:
+          QWEN3_RESOURCE_CUSTODY_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/custody_qwen3_resource_originals.py supervise \
+            --manifest docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/custody-manifest.json \
+            --role '${{ matrix.role }}' \
+            --output 'res11-qwen3-resource-original-custody-${{ matrix.role }}'
+          git diff --exit-code
+      - name: Retain original ZIP, all custody metadata and first failure bytes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-qwen3-resource-original-custody-${{ matrix.role }}-${{ github.sha }}
+          path: |
+            carr-library/res11-qwen3-resource-original-custody-${{ matrix.role }}/
+            carr-library/res11-qwen3-resource-custody-controls-${{ matrix.role }}.json
+            carr-library/res11-qwen3-resource-receiver-controls-${{ matrix.role }}.json
+          if-no-files-found: error
+          retention-days: 14
