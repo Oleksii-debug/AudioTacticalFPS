@@ -2,6 +2,7 @@
 from .provider_ocr_labels import UK as OCR_UK
 
 UK = {
+    "Local research (Qwen3)": "Локальні дослідження (Qwen3)",
     **OCR_UK,
     'Reviewed provider plans (&J)': 'Погоджені плани запитів (&J)',
     '&History and costs': 'Історія та витрати (&H)',

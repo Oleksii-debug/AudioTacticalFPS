@@ -116,11 +116,16 @@ class ResearchDialogs:
 
     def profile(self, frame, profiles):
         import wx
+        from ..research.local_model_profile import matches_profile
         dialog = wx.SingleChoiceDialog(frame,
             _tr(frame, 'Choose an existing local model. No model is downloaded or started here.'),
             _tr(frame, 'Local research model'),
             [p.name + '; ' + p.endpoint + '; ' + p.model for p in profiles])
         dialog.SetName(_tr(frame, 'Local research model'))
+        preferred = next((index for index, profile in enumerate(profiles)
+                          if matches_profile(profile)), None)
+        if preferred is not None:
+            dialog.SetSelection(preferred)
         try:
             localize_dialog_buttons(dialog, frame, wx)
             if dialog.ShowModal() != wx.ID_OK:

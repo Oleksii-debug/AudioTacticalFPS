@@ -1,0 +1,387 @@
+{
+  "schema": "res11-local-qwen3-research-setup-source-freeze/1",
+  "status": "PREPARED_SOURCE_ONLY_PENDING_INDEPENDENT_REVIEW_AND_REQUIRED_NATIVE_CI",
+  "author": "/root/wire6_harness_recovery",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "74a652a6117ba039be3bb6a3f72ac98383006162",
+    "tree": "80b1f970c38e9bfcd87dcf3f53e42d5d28b20357",
+    "parent": "410ec43ba94d8bdbddbea29990014a85bd843f65",
+    "base_tree": "44bed1fc5a01ed303ee833e2362f7d6f8c658cf6"
+  },
+  "scope": {
+    "added_files": 12,
+    "modified_files": 0,
+    "deleted_files": 0,
+    "total_bytes": 112032,
+    "installed_closure_directory": "tools/research-model-setup",
+    "ordinary_product_activation": false
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_model_profile.py",
+      "blob": "3d641058c2e330ae01bcb22404ce2fa7cd443972",
+      "bytes": 1119,
+      "sha256": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_research_model.py",
+      "blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+      "bytes": 27763,
+      "sha256": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/source-lock.json",
+      "blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26",
+      "bytes": 8298,
+      "sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLAMA_LICENSE.txt",
+      "blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "bytes": 1078,
+      "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLVM_LICENSE.txt",
+      "blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_LICENSE.txt",
+      "blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_MODEL_CARD.md",
+      "blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59",
+      "bytes": 8168,
+      "sha256": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QUANT_MODEL_CARD.md",
+      "blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966",
+      "bytes": 13946,
+      "sha256": "139ebb15c2601ca66b0d2820127b1bfaf491b084a582f9fa08286ba7daeeea82"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalResearchModel.cmd",
+      "blob": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563",
+      "bytes": 632,
+      "sha256": "5537dc83d3145870c1a503224746cdbb6b3ce87a305057105688cdb1564f0d13"
+    },
+    {
+      "path": "carr-library/packaging/StartLocalResearchModel.cmd",
+      "blob": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826",
+      "bytes": 627,
+      "sha256": "acc1b4719b8cf236b0b77e94b6a79ebd1888c1740470fde6c9bb5ab7e759c6d8"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_research_model_setup.py",
+      "blob": "d0179a1cc7c2fff14ffb14a47b2a614b5f9a63aa",
+      "bytes": 22046,
+      "sha256": "410f4ca2899e93038fde5867234750347ba4b90a30729925b319b08df19c8f72"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_model_profile.py",
+      "blob": "2e263ee043281533f09709f1bc7c399efdcd661e",
+      "bytes": 1871,
+      "sha256": "e01d3a2e114cdc6575c0431798ed79e05eecad2045cdd7d12a8791c8ab8f9641"
+    }
+  ],
+  "compiled_profile_contract": {
+    "module": "carr_library.research.local_model_profile",
+    "MODEL": "qwen3-4b-instruct-2507-q8_0",
+    "ENDPOINT": "http://127.0.0.1:18089/v1",
+    "PROFILE_ID": "local-research-qwen3",
+    "SOURCE_LOCK_SHA256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10",
+    "build_profile": "build_profile(name='Local research (Qwen3)') constructs the existing standard ProviderProfile(provider='openai-compatible', capabilities=('llm',), local=True) with no credential, store write, registration or request.",
+    "matches_profile": "Requires a ProviderProfile with the fixed endpoint/model/provider/capability/local fields; preserves user-selected name and id.",
+    "identifier_validation": "The fixed PROFILE_ID matches the existing [a-zA-Z0-9_-]{1,100} provider validator.",
+    "authority_limit": "A matching API alias/profile is not a model-byte attestation. The explicit setup/start controller authenticates the resource and owns its process."
+  },
+  "resources": {
+    "model_repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+    "model_revision": "ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+    "model_files": {
+      "Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf": {
+        "bytes": 4280405216,
+        "sha256": "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662",
+        "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/ae44f08e1392f39c0e474af10c3ff8355c8b6688/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf"
+      }
+    },
+    "runtime_release": "b6000",
+    "runtime_source_revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "runtime_archive": {
+      "bytes": 14374025,
+      "name": "llama-b6000-bin-win-cpu-x64.zip",
+      "sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-win-cpu-x64.zip"
+    },
+    "server": {
+      "bytes": 5690880,
+      "sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"
+    },
+    "runtime_inventory_count": 36,
+    "runtime_inventory_parity": "The complete runtime object, including all 36 native/archive members, equals the historical qwen-setup/source-lock.json runtime object byte-for-byte as structured data.",
+    "total_download_bytes": 4294779241,
+    "original_runtime_notices": "LLAMA_LICENSE.txt and LLVM_LICENSE.txt retain their exact original Git blobs and verified hashes.",
+    "metadata_capture": {
+      "source": "002f4aec7505e1f02497b66075c6350deb98d188",
+      "run": 48468613494,
+      "attempt": 1,
+      "job": 148886887033,
+      "status": "SUCCESS",
+      "files": [
+        {
+          "name": "QWEN3_LICENSE.txt",
+          "blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+          "bytes": 11343,
+          "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+        },
+        {
+          "name": "QWEN3_MODEL_CARD.md",
+          "blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59",
+          "bytes": 8168,
+          "sha256": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd"
+        },
+        {
+          "name": "QUANT_MODEL_CARD.md",
+          "blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966",
+          "bytes": 13946,
+          "sha256": "139ebb15c2601ca66b0d2820127b1bfaf491b084a582f9fa08286ba7daeeea82"
+        }
+      ]
+    },
+    "metadata_readback": "All three root-decoded first-run originals were independently read from their durable Git blobs and matched exact UTF-8 byte counts and SHA256 before sealing this lock.",
+    "base_metadata_revision_is_quantization_parent": "NOT_ESTABLISHED",
+    "quantization_release_notice": "The original quantization README says b6096 was used for quantization; this source continues to pin the separately qualified b6000 runtime without changing the upstream card.",
+    "license_provenance": "Apache-2.0 comes from the official Qwen base LICENSE and base README at cdbee75f17c01a7cc42f958dc650907174af0554. The exact derivative README at ae44f08e1392f39c0e474af10c3ff8355c8b6688 records the upstream base relationship. No later metadata revision is represented as the actual quantization-parent revision."
+  },
+  "controller_contract": {
+    "source": "packaging/setup_local_research_model.py",
+    "support_source": "packaging/research-model-setup",
+    "installed_support": "tools/research-model-setup",
+    "manifest_filename": "research-model-runtime.json",
+    "manifest_schema": "resonance-local-research-qwen/1",
+    "default_external_directory": "%LOCALAPPDATA%/Resonance/runtimes/research-qwen3-4b-q8_0-b6000",
+    "model_relative_path": "models/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf",
+    "origin": "http://127.0.0.1:18089",
+    "command": [
+      "<owned-native>/llama-server.exe",
+      "--model",
+      "<verified-external>/models/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf",
+      "--alias",
+      "qwen3-4b-instruct-2507-q8_0",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18089",
+      "--ctx-size",
+      "4096",
+      "--threads",
+      "2",
+      "--n-gpu-layers",
+      "0",
+      "--temp",
+      "0",
+      "--seed",
+      "42",
+      "--n-predict",
+      "1536"
+    ],
+    "chat_template": "Ordinary upstream GGUF template selection. No forced ChatML or replacement template.",
+    "plan": "Inert by default; verifies exact bundled support metadata only.",
+    "setup": "Explicit --interactive YES or --download --accept-licenses. New external destination only; exact original archive and one GGUF acquired once each. Complete ZIP member verification before atomic no-replace publication. No inference or provider registration.",
+    "start": "Explicit --start-interactive YES only; does not download. Refuses occupied loopback port before hashing assets and never adopts or kills the incumbent.",
+    "ownership": "Retains verified source-lock/model/archive/notice read leases; extracts the exact complete native inventory to a private owned directory and holds its verified files through process-family cleanup. Uses existing start_owned_process/stop_owned_process and installed_entrypoint lease.",
+    "readiness": "Owned child's exact b6000 successful-bind output is required before any local HTTP request. Health must be OK before both b6000 model declarations are checked for the fixed alias, completion/GGUF identity, llamacpp ownership, exact integer vocabulary type2 and context >=4096. Process liveness is checked again before readiness announcement.",
+    "environment": "Inherited reviewed whitelist, local native/system32 PATH, owned TEMP/TMP, CPU/offline environment flags; no caller credentials/model overrides.",
+    "bounds": "Inherited 128KiB metadata/readiness limit, 256KiB private output buffer, 300s model readiness allowance, per-download 30s read timeout/3600s cooperative deadline and exact bytes, cancellation and disk reserve. Existing research provider keeps its separate 1536-token/600s one-call bounds; it is not modified.",
+    "wrapper_isolation": "Both new .cmd wrappers retain installed-complete checks and Python -I -B -X utf8. Setup and start invoke only the fixed research helper and corresponding explicit action.",
+    "compatibility_limit": "Windows b6000 execution of this Qwen3 resource is NOT_RUN in this authoring lane; no successful native loading or research quality is claimed by this donor."
+  },
+  "inherited_mechanics": {
+    "baseline_controller_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+    "baseline_test_blob": "5166b1e93de16e962cb06fc63d362f5fa33dc522",
+    "functions": {
+      "old_function_count": 27,
+      "unchanged": [
+        "_cancel",
+        "_unique",
+        "_decode",
+        "_read",
+        "_windows",
+        "_external",
+        "_url",
+        "_download",
+        "_files",
+        "_inventory",
+        "_hold",
+        "_unpack",
+        "_environment",
+        "_reserve_endpoint",
+        "_own_session",
+        "_choose",
+        "_announce"
+      ],
+      "changed": [
+        "inputs",
+        "plan",
+        "_manifest",
+        "verified_runtime",
+        "prepare",
+        "_command",
+        "_ready",
+        "run",
+        "_default_root",
+        "main"
+      ],
+      "added": [
+        "_model_declaration"
+      ],
+      "original_test_functions": [
+        "test_real_reviewed_plan_is_inert",
+        "test_old_windows_controller_is_refused_before_touching_assets",
+        "test_declining_never_downloads_or_creates_output",
+        "test_unattended_download_requires_license_consent",
+        "test_actual_interactive_preparation_publishes_exact_verified_inventory",
+        "test_existing_or_installation_target_is_preserved_before_consent",
+        "test_bad_download_never_publishes_or_replaces_destination",
+        "test_cancel_after_download_cleans_only_owned_stage",
+        "test_changed_or_unlisted_asset_is_refused_before_process_creation",
+        "test_manifest_duplicate_fields_are_refused",
+        "test_links_are_not_accepted_as_model_identity",
+        "test_changed_license_blocks_plan_before_any_download",
+        "test_start_decline_is_inert_and_does_not_hash_or_launch",
+        "test_occupied_endpoint_refuses_without_verifying_or_adopting",
+        "test_cancelled_start_never_creates_process",
+        "test_fixed_argv_and_environment_never_inherit_model_or_credentials",
+        "test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+        "test_immediate_owned_process_exit_never_announces_ready",
+        "test_exit_during_http_readiness_is_not_announced",
+        "test_loading_http_server_is_not_a_ready_model",
+        "test_invalid_health_never_reads_or_admits_model",
+        "test_healthy_http_does_not_weaken_exact_model_admission",
+        "test_output_capture_is_bounded_and_has_no_persistent_prompt_log",
+        "test_pinned_archive_metadata_path_escape_is_refused"
+      ],
+      "new_test_functions": [
+        "test_real_reviewed_plan_is_inert",
+        "test_old_windows_controller_is_refused_before_touching_assets",
+        "test_declining_never_downloads_or_creates_output",
+        "test_unattended_download_requires_license_consent",
+        "test_actual_interactive_preparation_publishes_exact_verified_inventory",
+        "test_existing_or_installation_target_is_preserved_before_consent",
+        "test_bad_download_never_publishes_or_replaces_destination",
+        "test_cancel_after_download_cleans_only_owned_stage",
+        "test_changed_or_unlisted_asset_is_refused_before_process_creation",
+        "test_manifest_duplicate_fields_are_refused",
+        "test_links_are_not_accepted_as_model_identity",
+        "test_changed_license_blocks_plan_before_any_download",
+        "test_start_decline_is_inert_and_does_not_hash_or_launch",
+        "test_occupied_endpoint_refuses_without_verifying_or_adopting",
+        "test_cancelled_start_never_creates_process",
+        "test_fixed_argv_and_environment_never_inherit_model_or_credentials",
+        "test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+        "test_immediate_owned_process_exit_never_announces_ready",
+        "test_exit_during_http_readiness_is_not_announced",
+        "test_loading_http_server_is_not_a_ready_model",
+        "test_invalid_health_never_reads_or_admits_model",
+        "test_healthy_http_does_not_weaken_exact_model_admission",
+        "test_output_capture_is_bounded_and_has_no_persistent_prompt_log",
+        "test_pinned_archive_metadata_path_escape_is_refused",
+        "test_changed_compiled_research_profile_blocks_setup_before_download",
+        "test_legacy_translation_manifest_cannot_start_research_runtime",
+        "test_research_readiness_requires_matching_loaded_model_declarations",
+        "test_research_wrappers_keep_explicit_isolated_installed_actions"
+      ],
+      "all_original_test_names_retained": true
+    },
+    "identity_only_function_deltas": [
+      {
+        "name": "verified_runtime",
+        "onlyIdentityChange": true
+      },
+      {
+        "name": "prepare",
+        "onlyIdentityChange": true
+      },
+      {
+        "name": "run",
+        "onlyIdentityChange": true
+      },
+      {
+        "name": "_ready",
+        "onlyIdentityChange": true
+      },
+      {
+        "name": "_manifest",
+        "onlyIdentityChange": true
+      }
+    ],
+    "classes": [
+      {
+        "name": "_Redirects",
+        "byteExact": true
+      },
+      {
+        "name": "_Output",
+        "byteExact": true
+      },
+      {
+        "name": "_NoRedirect",
+        "byteExact": true
+      }
+    ],
+    "new_behavior": "Direct fixed research model-declaration validator replaces the historical translation adapter call. One-file model identity, explicit research generation argv, separate manifest/support/default directory and user text replace translation-specific values."
+  },
+  "tests": {
+    "controller_module": "tests/packaging/test_local_research_model_setup.py",
+    "original_test_functions_retained": 24,
+    "new_controller_functions": 4,
+    "controller_test_functions_total": 28,
+    "profile_module": "tests/research/test_local_model_profile.py",
+    "profile_test_functions": 4,
+    "existing_test_mechanics": "Retain inert plan; exact Windows controller version; explicit consent/decline; atomic preparation; exact inventory and cancellation; hash/manifest/license/extra-file/link failures; occupied-port preservation; exact argv/environment; owned tiny Python process family cancellation/Ctrl+C; early exit/readiness race; bounded loopback health/models; bounded output; ZIP traversal refusal. Fixtures now contain one tiny synthetic GGUF.",
+    "additional_controls": "Changed compiled profile/endpoint/source-lock rejects before download; old translation manifest rejects; wrong/extra/legacy aliases and incompatible loaded-model declarations reject; explicit isolated wrapper targets. Standard profile construction/matching uses current validator and accepts user name/id changes while rejecting other valid routes/models/capabilities.",
+    "python_syntax": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "required_ci": "Both new suites must run through required source/native CI; existing translation/controller suites remain unchanged and available."
+  },
+  "readback": {
+    "commit_parent_tree": "MATCH",
+    "exact_additions": 12,
+    "unexpected_files": 0,
+    "all_final_original_bytes": "MATCH",
+    "total_bytes": 112032
+  },
+  "unchanged": [
+    "Historical Qwen2.5 translation adapter and provider protocol",
+    "Historical setup_local_model.py, qwen-setup source lock/notices and SetupLocalModel.cmd/StartLocalModel.cmd",
+    "Research answer prompts/schema/parser/fixtures/provider bounds",
+    "P6/P7 resources, arithmetic, runtime, replay and qualification",
+    "Native application launcher and ResearchLibrary.cmd",
+    "Builder, installed_setup and UI integration (owned by root)",
+    "All earlier model responses, failures and original evidence"
+  ],
+  "actions": {
+    "model_assets_downloaded": 0,
+    "runtime_assets_downloaded": 0,
+    "model_calls": 0,
+    "builds": 0,
+    "installs": 0,
+    "profiles_written": 0,
+    "branches_published": 0,
+    "workflows_dispatched": 0
+  },
+  "required_followup": [
+    "Independent source review of this immutable donor.",
+    "Root-owned shipping/installed-closure and explicit UI preset integration.",
+    "Required native/source tests before any publication of an executable product path.",
+    "Actual Windows owned loading/readiness and ordinary research quality acceptance remain separate gates; do not infer them from source preparation."
+  ],
+  "whole_plan_acceptance": "NOT_DECIDED"
+}

@@ -527,3 +527,95 @@ def test_cpu_voice_handoff_refuses_maintenance_and_native_open_failure(cpu_voice
         setup.open_cpu_voice_setup(opened)
     assert str(error.value) == setup.CPU_VOICE_NOT_OPENED
     opened.assert_called_once_with(str(cpu_voice_installed / 'SetupCpuVoice.cmd'))
+
+
+RESEARCH_FILES = (
+    'SetupLocalResearchModel.cmd', 'StartLocalResearchModel.cmd',
+    'tools/research-model-setup/setup_local_research_model.py',
+    'tools/research-model-setup/source-lock.json',
+    'tools/research-model-setup/LLAMA_LICENSE.txt',
+    'tools/research-model-setup/LLVM_LICENSE.txt',
+    'tools/research-model-setup/QWEN3_LICENSE.txt',
+    'tools/research-model-setup/QWEN3_MODEL_CARD.md',
+    'tools/research-model-setup/QUANT_MODEL_CARD.md',
+)
+
+
+@pytest.fixture
+def research_model_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in RESEARCH_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted research setup asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+@pytest.mark.parametrize('action,launcher', [
+    (setup.open_local_research_model_setup, 'SetupLocalResearchModel.cmd'),
+    (setup.open_local_research_model_start, 'StartLocalResearchModel.cmd'),
+])
+def test_research_handoff_holds_the_actual_installation_lease(research_model_installed, action, launcher):
+    managed(research_model_installed)
+    before = {path: path.read_bytes() for path in research_model_installed.rglob('*') if path.is_file()}
+    calls = []
+    def open_native(path):
+        assert path == str(research_model_installed / launcher)
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(research_model_installed.parent, exclusive=True):
+                pytest.fail('A maintenance writer overlapped the research model handoff.')
+        calls.append(path)
+        return True
+    assert action(open_native) == research_model_installed / launcher
+    assert calls == [str(research_model_installed / launcher)]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(research_model_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', RESEARCH_FILES)
+def test_research_handoff_requires_the_whole_shipped_closure(research_model_installed, missing):
+    manifest_path = research_model_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (research_model_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    for action in (setup.open_local_research_model_setup, setup.open_local_research_model_start):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            action(opened)
+        assert str(error.value) == setup.RESEARCH_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', [
+    'StartLocalResearchModel.cmd',
+    'tools/research-model-setup/source-lock.json',
+    'tools/research-model-setup/QUANT_MODEL_CARD.md',
+    'tools/research-model-setup/unlisted.py',
+])
+def test_research_handoff_rejects_changed_or_extra_files(research_model_installed, changed):
+    (research_model_installed / changed).write_bytes(b'Changed or unlisted; must not execute.')
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_research_model_start(opened)
+    assert str(error.value) == setup.RESEARCH_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_research_handoff_refuses_maintenance_and_rejected_native_open(research_model_installed):
+    managed(research_model_installed)
+    opened = Mock(return_value=False)
+    with installation_lease(research_model_installed.parent, exclusive=True):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            setup.open_local_research_model_setup(opened)
+    assert str(error.value) == setup.RESEARCH_NOT_VERIFIED
+    opened.assert_not_called()
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_research_model_start(opened)
+    assert str(error.value) == setup.RESEARCH_NOT_OPENED
+    opened.assert_called_once_with(str(research_model_installed / 'StartLocalResearchModel.cmd'))
