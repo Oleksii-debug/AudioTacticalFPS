@@ -1,4 +1,4 @@
-name: RES-14 receiver source archive privacy and inventory
+name: RES-14 receiver source archive build and inventory
 on:
   pull_request:
     branches: [res14/receive-product-privacy-https-20261208]
@@ -39,6 +39,9 @@ jobs:
       DO_NOT_TRACK: '1'
       TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
+      - name: Preserve exact committed line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -55,22 +58,25 @@ jobs:
           PIP_NO_INDEX=0 python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 packaging==26.4
           python -m pip check
           python -m pip list --format=json > res14-manifest-results/dependencies.json
-      - name: Source-only archive privacy and exact source-wheel identity
+      - name: Build source archive and verify retained inputs and privacy
         run: |
           set -euo pipefail
-          # Actual sdist/application-wheel builds retain their separate release gate.
+          # A development source archive is built from tracked public inputs.
+          # This does not produce or qualify a final signed Windows package.
           if [[ "$RUNNER_OS" == Linux ]]; then
-            python scripts/verify_offline.py --noconftest tests/packaging/test_source_wheel.py tests/packaging/test_res14_source_manifest_privacy.py -k 'not actual_sdist' --junitxml=res14-manifest-results/source.xml 2>&1 | tee res14-manifest-results/source.txt
+            python scripts/verify_offline.py --noconftest tests/packaging/test_source_wheel.py tests/packaging/test_res14_source_manifest_privacy.py --junitxml=res14-manifest-results/source.xml 2>&1 | tee res14-manifest-results/source.txt
           else
-            PYTHONPATH=src python -m pytest --noconftest -q tests/packaging/test_source_wheel.py tests/packaging/test_res14_source_manifest_privacy.py -k 'not actual_sdist' --junitxml=res14-manifest-results/source.xml 2>&1 | tee res14-manifest-results/source.txt
+            PYTHONPATH=src python -m pytest --noconftest -q tests/packaging/test_source_wheel.py tests/packaging/test_res14_source_manifest_privacy.py --junitxml=res14-manifest-results/source.xml 2>&1 | tee res14-manifest-results/source.txt
           fi
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res14-manifest-results/source.xml').getroot().iter('testcase'))
-          assert len(cases) == 32, 'Exact source-only inventory changed.'
+          assert len(cases) == 34, 'Exact source archive inventory changed.'
           assert all(not list(case) for case in cases), 'No skipped/failed/errored tests admitted.'
           assert any(case.attrib['name'] == 'test_source_manifest_excludes_raw_history_but_retains_public_documentation' for case in cases)
-          print('32 source checks passed; actual sdist/application-wheel build NOT_RUN.')
+          assert any(case.attrib['name'] == 'test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads' for case in cases)
+          assert any(case.attrib['name'] == 'test_source_archive_retains_windows_build_and_qualification_inputs' for case in cases)
+          print('34 source checks passed, including actual sdist and native build inputs; final Windows package NOT_RUN.')
           PY
           git diff --exit-code HEAD -- .
       - name: Preserve source-only evidence

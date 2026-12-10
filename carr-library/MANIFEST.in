@@ -1,4 +1,7 @@
 recursive-include packaging *.py *.cmd *.lock *.in *.md *.json *.txt
+# Native launchers, Windows installers and their reviewed build recipes must
+# remain rebuildable from the source archive, without a separate Git checkout.
+recursive-include packaging *.c *.h *.rc *.manifest *.ps1 *.yml
 recursive-include docs *.md *.json *.py *.txt
 # Raw job transcripts, receipt inventories and encoded artifacts remain in Git,
 # outside source releases. User documentation and non-history JSON are retained.
@@ -6,6 +9,7 @@ recursive-exclude docs/acceptance *-job.txt *.base64.txt *.json
 recursive-exclude docs/evidence *-job.txt *.base64.txt *.json
 recursive-include tests *.py *.sql
 recursive-include scripts *.py
+recursive-include scripts *.c *.ps1 *.sh *.js
 recursive-include bootstrap/semantic_compat *.py *.md *.txt
 recursive-exclude * __pycache__ *~ *.py[cod]
 exclude .gitignore
