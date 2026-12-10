@@ -1,0 +1,116 @@
+name: RES-12 canonical paired health deadline source
+on:
+  push:
+    branches: ['res12/d17-health-pairing-receiver-20261210']
+    paths:
+      - 'carr-library/**'
+      - '.github/workflows/res12-schema-health-pairing-source.yml'
+permissions:
+  contents: read
+concurrency:
+  group: res12-schema-health-pairing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and install declared third-party test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res12-health-pairing-results
+          git rev-parse HEAD > res12-health-pairing-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > res12-health-pairing-results/tested-tree.txt
+          python - <<'PY'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+          import tomllib
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA']
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          names = subprocess.check_output(['git', 'ls-files', '-z', '--',
+              'src', 'tests', 'scripts', 'bootstrap', 'packaging', 'pyproject.toml']).decode().split('\0')
+          inputs = {name: sha256(Path(name).read_bytes()).hexdigest() for name in names if name}
+          Path('res12-health-pairing-results/inputs.json').write_text(
+              json.dumps(inputs, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          Path('res12-health-pairing-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'scope': 'source paired V5 records, local lease and retained-media deadline; no signed installation or final build',
+              'application_installed': False}, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-health-pairing-results/dependencies.json
+      - name: Require all original health, content deadline and media cancellation cases
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/security/test_schema_transition_health.py \
+            tests/security/test_schema_health_content_deadline.py \
+            tests/storage/test_incremental_media_cancellation.py \
+            2>&1 | tee res12-health-pairing-results/strict-source.txt
+      - name: Require unchanged qualification inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          report = Path('res12-health-pairing-results/inputs.json')
+          expected = json.loads(report.read_text(encoding='utf-8'))
+          changed = [name for name, digest in expected.items()
+                     if not Path(name).is_file() or sha256(Path(name).read_bytes()).hexdigest() != digest]
+          if changed:
+              raise SystemExit('Qualification modified selected source inputs: ' + ', '.join(changed))
+          print('UNCHANGED_INPUTS', len(expected))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res12-health-pairing-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-health-pairing-results/
+          if-no-files-found: error
+          retention-days: 7
