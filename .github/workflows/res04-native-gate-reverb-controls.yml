@@ -1,0 +1,65 @@
+name: RES04 actual native gate and reverb controls
+on:
+  push:
+    branches: ['res04/native-gate-reverb-controls-20261210']
+    paths: ['carr-library/scripts/windows_res04_gate_reverb_smoke.py', '.github/workflows/res04-native-gate-reverb-controls.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and prepare declared dependencies
+        run: |
+          New-Item -ItemType Directory -Force native-effect-results | Out-Null
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
+          git rev-parse HEAD | Set-Content native-effect-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content native-effect-results/source-tree.txt
+          git rev-parse HEAD:carr-library/scripts | Set-Content native-effect-results/script-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content native-effect-results/dependencies.json
+      - name: Real native effect editing in both languages
+        run: |
+          $env:PYTHONPATH = "$(Join-Path $PWD 'src');$PWD"
+          $failures = 0
+          foreach ($locale in @('en','uk')) {
+            $env:RES13_UI_LOCALE = $locale
+            python -B scripts/windows_res04_gate_reverb_smoke.py 2>&1 | Tee-Object "native-effect-results/native-$locale.txt"
+            if ($LASTEXITCODE -ne 0) { $failures++ }
+          }
+          if ($failures -ne 0) { throw "$failures native locale runs failed" }
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected final SHA' }
+          git diff --exit-code -- src scripts tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res04-native-gate-reverb-${{ github.sha }}
+          path: carr-library/native-effect-results/
+          if-no-files-found: error
+          retention-days: 7
