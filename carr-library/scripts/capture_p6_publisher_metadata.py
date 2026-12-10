@@ -28,9 +28,13 @@ WHOLE_SECONDS = 240
 FILE_SECONDS = 180
 
 
+class MetadataValidationError(ValueError):
+    """A local constant validation reason, safe to retain without redirected URLs."""
+
+
 def require(condition, message):
     if not condition:
-        raise ValueError(message)
+        raise MetadataValidationError(message)
 
 
 def unique(pairs):
@@ -58,7 +62,7 @@ class PublisherRedirects(urllib.request.HTTPRedirectHandler):
                 or parsed.port not in (None, 443)
                 or not (host == 'huggingface.co' or host.endswith('.huggingface.co')
                         or host == 'hf.co' or host.endswith('.hf.co'))):
-            raise ValueError('Publisher metadata redirected outside the declared HTTPS hosts.')
+            raise MetadataValidationError('Publisher metadata redirected outside the declared HTTPS hosts.')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -276,7 +280,8 @@ def main():
                 raw = retained.read_bytes()
                 row.update(bytes=len(raw), sha256=sha256(raw).hexdigest(), git_blob=git_blob(raw))
         report['errors'].append(dict(file=name, type=type(exc).__name__,
-                                     http_status=getattr(exc, 'code', None)))
+                                     http_status=getattr(exc, 'code', None),
+                                     message=str(exc)[:1000] if isinstance(exc, MetadataValidationError) else None))
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous_handler)
