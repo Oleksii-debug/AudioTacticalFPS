@@ -2,7 +2,7 @@ name: RES-14 current first-party bootstrap prerequisite
 
 on:
   push:
-    branches: ['resonance/res14-owner-local-current-8780-20261209']
+    branches: ['resonance/res14-owner-local-current-8780-20261209', 'resonance/finalize-20261210-4f0c']
     paths:
       - carr-library/**
       - .github/workflows/res14-owner-local-package.yml
@@ -60,6 +60,60 @@ jobs:
           New-Item -ItemType Directory -Force $work | Out-Null
           "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require complete XLSX and whole-book deadline source contracts
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force final-source-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -cne $env:EXPECTED_SOURCE_SHA) { throw 'Final source contracts require the exact event commit.' }
+          $pin = python -B -c "import json,sys; from pathlib import Path; sys.path.insert(0,str(Path('src').resolve())); from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Keep the exact archive for the later installed Studio preparation.
+          # This separate source runtime never enters the owner handoff.
+          $archive = Join-Path $env:RES10_PACKAGE_WORK 'installed-audio-pinned.zip'
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 300 --max-filesize $pin.size --output $archive $pin.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned source FFmpeg archive mismatch.' }
+          $audio = Join-Path $env:RES10_PACKAGE_WORK 'source-audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native 2>&1 | Tee-Object final-source-results/source-audio-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audio 'ffmpeg-runtime.json') -Destination final-source-results/source-ffmpeg-runtime.json
+          $env:CARR_FFMPEG = Join-Path $audio 'ffmpeg.exe'
+          $env:PATH = "$audio;$env:PATH"
+          $suites = @(
+            'tests/extract/test_document_formats_xml.py',
+            'tests/e2e/test_extended_document_workflows.py',
+            'tests/audio/test_res06_book_deadline.py',
+            'tests/audio/test_res03_book_dispatch_stop.py',
+            'tests/audio/test_res03_resource_cancel.py',
+            'tests/audio/test_res03_batch_stop.py',
+            'tests/audio/test_res03_render_stop.py',
+            'tests/audio/test_res03_batch_run.py',
+            'tests/audio/test_res03_book_admission.py',
+            'tests/audio/test_res03_book_error_receipts.py',
+            'tests/audio/test_res03_retained_stop.py',
+            'tests/audio/test_book_batch.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object final-source-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -LiteralPath $audio -Recurse -Force
+
+      - name: Require exact native selected-word and span voices in English and Ukrainian
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The native source probe rejects an installed application distribution.
+          # Keep every declared dependency, and restore only the first-party host
+          # package after both languages pass for the existing packaging stages.
+          python -m pip uninstall --yes universal-research-library
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/windows_span_voices_smoke.py --language en --source-commit $env:EXPECTED_SOURCE_SHA --report final-source-results/span-voices-en.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/windows_span_voices_smoke.py --language uk --source-commit $env:EXPECTED_SOURCE_SHA --report final-source-results/span-voices-uk.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --no-build-isolation .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Assemble the exact owner-local base through existing pinned builders
@@ -214,7 +268,7 @@ jobs:
           $pin = & $installed -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $archive = Join-Path $work 'installed-audio-pinned.zip'
-          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if (!(Test-Path -LiteralPath $archive -PathType Leaf)) { Invoke-WebRequest -Uri $pin.url -OutFile $archive }
           if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
           $audio = Join-Path $work 'installed-audio-runtime'
           & $installed -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-preparation.txt')
@@ -415,3 +469,12 @@ jobs:
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/notices/wheels/SOURCES.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Retain final source and native selected-span evidence separately
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-owner-final-source-evidence-${{ github.sha }}
+          path: carr-library/final-source-results/*
+          if-no-files-found: warn
+          retention-days: 30
