@@ -109,6 +109,7 @@ def main():
         user = ctypes.windll.user32
         user.GetForegroundWindow.restype = ctypes.c_void_p
         user.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+        held_keys = []
 
         def children(window):
             for child in window.GetChildren():
@@ -132,9 +133,45 @@ def main():
                         and wx.GetTopLevelParent(wx.Window.FindFocus()) == window)
 
         def press(window, code, modifiers=wx.MOD_NONE):
-            check('native keyboard is owned by exact foreground window', owned(window))
-            check('Windows accepted injected key', simulator.Char(code, modifiers))
-            report['keyboard_events'].append({'key': code, 'modifiers': modifiers})
+            if modifiers not in (wx.MOD_NONE, wx.MOD_CONTROL, wx.MOD_SHIFT):
+                raise ValueError('The probe only needs plain, Control or Shift keys.')
+            modifier = {wx.MOD_CONTROL: wx.WXK_CONTROL, wx.MOD_SHIFT: wx.WXK_SHIFT}.get(modifiers)
+            keys = ([modifier] if modifier is not None else []) + [code]
+            for key in keys:
+                check('native keyboard is owned by exact foreground window', owned(window))
+                held_keys.append(key)
+                accepted = simulator.KeyDown(key)
+                report['keyboard_events'].append({'event': 'key_down', 'key': key,
+                                                 'accepted': bool(accepted)})
+                check('Windows accepted injected key-down', accepted)
+                # Return to the genuine MSW event loop before the next edge.
+                # Char() can queue its releases before native edit dispatch.
+                yield from wait(lambda: True, 'native key-down dispatched')
+            for key in reversed(keys):
+                accepted = simulator.KeyUp(key)
+                report['keyboard_events'].append({'event': 'key_up', 'key': key,
+                                                 'accepted': bool(accepted)})
+                check('Windows accepted injected key-up', accepted)
+                held_keys.remove(key)
+                yield from wait(lambda: True, 'native key-up dispatched')
+
+        def release_keys():
+            for key in reversed(held_keys):
+                try:
+                    accepted = simulator.KeyUp(key)
+                    report['keyboard_events'].append({'event': 'key_up', 'key': key,
+                        'accepted': bool(accepted), 'cleanup': True})
+                    if not accepted:
+                        report['errors'].append('Owned native key release was rejected: ' + str(key))
+                except BaseException:
+                    report['errors'].append(traceback.format_exc())
+            held_keys.clear()
+
+        def selection_receipt():
+            start, end = studio.script.GetSelection()
+            return {'native': [start, end], 'source': selected_source_offsets(studio.script, SOURCE),
+                    'selected': studio.script.GetRange(start, end),
+                    'native_value': studio.script.GetValue()}
 
         def wait(predicate, label, timeout=30):
             yield predicate, label, timeout
@@ -158,7 +195,7 @@ def main():
         def choose(button_label, title, *, index, cancel=False):
             action = button(button_label)
             yield from focus(dialog, action)
-            press(dialog, wx.WXK_SPACE)
+            yield from press(dialog, wx.WXK_SPACE)
             yield from wait(lambda: modal(title) is not None, 'ordinary native choice modal opens')
             choice = modal(title)
             check('choice modal has localized accessible name', choice.GetName() == title)
@@ -169,17 +206,17 @@ def main():
             if title == names[3]:
                 check('remove-all row is localized', listing.GetString(0) == names[4])
             yield from focus(choice, listing)
-            press(choice, wx.WXK_HOME)
+            yield from press(choice, wx.WXK_HOME)
             for _ in range(index):
-                press(choice, wx.WXK_DOWN)
+                yield from press(choice, wx.WXK_DOWN)
             yield from wait(lambda: listing.GetSelection() == index, 'keyboard selects exact choice row')
-            press(choice, wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
+            yield from press(choice, wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
             yield from wait(lambda: modal(title) is None and not studio.busy,
                             'native choice settles through ordinary handler')
 
         def save():
             yield from focus(dialog, button(names[5]))
-            press(dialog, wx.WXK_SPACE)
+            yield from press(dialog, wx.WXK_SPACE)
             yield from wait(lambda: controller.project_path is not None and not controller.dirty
                             and not studio.editing_dirty, 'ordinary managed save completes')
             check('managed project exists', controller.project_path.is_file())
@@ -200,8 +237,12 @@ def main():
             if args.phase == 'assign':
                 baseline = controller.to_dict()
                 yield from focus(dialog, studio.script)
-                press(dialog, wx.WXK_HOME, wx.MOD_CONTROL)
-                press(dialog, wx.WXK_END, wx.MOD_SHIFT)
+                yield from press(dialog, wx.WXK_HOME, wx.MOD_CONTROL)
+                report['selection_after_home'] = selection_receipt()
+                check('native Control+Home reaches exact source start',
+                      selected_source_offsets(studio.script, SOURCE) == (0, 0))
+                yield from press(dialog, wx.WXK_END, wx.MOD_SHIFT)
+                report['selection_after_shift_end'] = selection_receipt()
                 yield from wait(lambda: selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)),
                                 'keyboard selection preserves emoji and CRLF source offsets')
                 yield from choose(names[0], names[1], index=0, cancel=True)
@@ -235,7 +276,7 @@ def main():
             report['saved_project_sha256'] = sha256(controller.project_path.read_bytes()).hexdigest()
             check('no model or audio leases created', ResourceBroker.for_app(root).snapshot()['leases'] == [])
             yield from focus(dialog, button(names[6]))
-            press(dialog, wx.WXK_SPACE)
+            yield from press(dialog, wx.WXK_SPACE)
             yield from wait(lambda: studio.closed, 'ordinary Studio close retires owners')
             finished = True
 
@@ -263,6 +304,7 @@ def main():
                 return
             except BaseException:
                 report['errors'].append(traceback.format_exc())
+                release_keys()
                 for window in wx.GetTopLevelWindows():
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
@@ -270,19 +312,27 @@ def main():
             timers.append(wx.CallLater(50, poll))
 
         def run():
+            nonlocal pending
             try:
                 timers.append(wx.CallLater(50, poll))
                 studio.show()
-                # The modal may return before the next timer observes its close.
-                if pending is not None and pending[0]() and pending[1] == 'ordinary Studio close retires owners':
-                    check(pending[1], True)
-                    next(gen, None)
+                # The modal can return on the final key-up before its dispatch
+                # receipt or the ordinary-close predicate gets another tick.
+                if studio.closed and not report['errors']:
+                    for _ in range(3):
+                        if pending is None:
+                            break
+                        if pending[1] not in ('native key-up dispatched', 'ordinary Studio close retires owners'):
+                            raise AssertionError('Studio closed before its requested native close gesture.')
+                        check(pending[1], pending[0]())
+                        pending = next(gen, None)
                 check('complete requested native sequence', finished and not report['errors'])
                 check('no source import substitution after interaction', verify_implementation_origin(source=True))
                 check('no outstanding resource leases after close', ResourceBroker.for_app(root).snapshot()['leases'] == [])
             except BaseException:
                 report['errors'].append(traceback.format_exc())
             finally:
+                release_keys()
                 for timer in timers:
                     timer.Stop()
                 frame.Close()
