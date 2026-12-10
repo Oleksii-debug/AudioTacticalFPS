@@ -33,7 +33,7 @@ const P7_ORDINARY = Object.freeze({
   source:"8812860db7ba03cc9dc9fe213017eabbeba1bf50",
   run:48468655819, attempt:1, branch:"res11/plan6-p7-ordinary-regression-20261209",
   workflow:".github/workflows/res11-p7-ordinary-regression.yml", chunk:16384, maxZip:4*1024*1024,
-  maxMember:8*1024*1024, maxLog:8*1024*1024
+  maxMember:8*1024*1024, maxLog:2*32*1024*1024+1024*1024
 });
 const P7_ORDINARY_ROLES=Object.freeze(["ubuntu-source","windows-source","ordinary"]);
 function need(test,code){if(!test)throw Error(code);}

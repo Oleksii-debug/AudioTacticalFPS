@@ -1,8 +1,8 @@
-name: RES-11 preserve first P7 ordinary original artifact custody
+name: RES-11 recover first P7 ordinary original with derived transport budget
 
 on:
   push:
-    branches: ['res11/plan6-p7-ordinary-custody-20261209']
+    branches: ['res11/plan6-p7-ordinary-custody-sized-20261209']
     paths:
       - 'carr-library/scripts/custody_p7_first_ordinary.py'
       - 'carr-library/scripts/read_p7_ordinary_custody_log.cjs'
@@ -15,7 +15,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: res11-p7-ordinary-original-custody-${{ github.sha }}
+  group: res11-p7-ordinary-sized-custody-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -26,11 +26,9 @@ jobs:
     timeout-minutes: 10
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         role:
-          - ubuntu-source
-          - windows-source
           - ordinary
     defaults:
       run:

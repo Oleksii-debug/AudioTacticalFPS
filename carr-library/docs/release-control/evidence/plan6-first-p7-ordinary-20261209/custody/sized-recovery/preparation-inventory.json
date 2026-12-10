@@ -1,0 +1,148 @@
+{
+  "schema": "res11-p7-ordinary-derived-transport-preparation/1",
+  "status": "READY_FOR_ROOT_PUBLICATION",
+  "parent": "fdf88ed2c2a97a1b959e65d0eed8cb1b97224f13",
+  "parent_tree": "33c08e7fa4b4e35f94a4f529185e31930a8117d2",
+  "original_run": 48468655819,
+  "original_source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+  "original_attempt": 1,
+  "original_outcome": "FAIL_UNCHANGED",
+  "prior_custody_run": 48471893679,
+  "prior_custody_source": "fdf88ed2c2a97a1b959e65d0eed8cb1b97224f13",
+  "first_transport_failure": "stdout_total_byte_bound",
+  "first_failure_log": {
+    "blob": "14b71be960229bf98cf1c6bbd1ab549e52160d0c",
+    "bytes": 30670,
+    "sha256": "ce6f5c3a4bf4eff38db8534f428816fe6cc7319fef376e3bcf0885f0c1d73d81"
+  },
+  "first_transfer_intake": {
+    "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/custody/first-transfer-intake.json",
+    "blob": "6867bf50d48f4395c542c5f46cae692cea42cbfe",
+    "bytes": 17665,
+    "sha256": "8abf9dace8fa6b0a14f57b89a84b3bc0127c417e1e5afb1b5ace475d85f0ab11",
+    "kind": "first-transfer-intake"
+  },
+  "recovery_role_only": "ordinary",
+  "source_roles_not_downloaded_again": [
+    "ubuntu-source",
+    "windows-source"
+  ],
+  "fixed_original_artifact": {
+    "id": 16364657978,
+    "bytes": 415730,
+    "sha256": "c70ae52334f29169bd6587a8b4b20fc358cc4e0d1db7b5aa8f390241c6075baf"
+  },
+  "changed_paths": [
+    {
+      "key": "collector",
+      "path": "carr-library/scripts/custody_p7_first_ordinary.py",
+      "blob": "fbe470f5ce470e35f0f1ca111e70de75c151b8c7",
+      "bytes": 48957,
+      "sha256": "c58e18c98451b3ad0feaa35000d3ea0350b75c8946d055db0453b285cf5e2dcc"
+    },
+    {
+      "key": "receiver",
+      "path": "carr-library/scripts/read_p7_ordinary_custody_log.cjs",
+      "blob": "f17fb045fff4f747c3abd9e5849b9f90e0fcc972",
+      "bytes": 20911,
+      "sha256": "a3863046ada612bffa65b39556c7f00ce8a234f323e4f9f3ad8bea2519463b6c"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-p7-ordinary-custody.yml",
+      "blob": "aa437e873b5a375a17cd8fb09adc752e1fa6f584",
+      "bytes": 3022,
+      "sha256": "2f4e0e5547cbcd1b1c1f91e4448a0356bd69aceb6b047c70aa01031256655267"
+    },
+    {
+      "key": "controls",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/custody/sized-recovery/receiver-controls.json",
+      "blob": "16618fd610249853cd0fbbb02c39fbd4c344a2c0",
+      "bytes": 2513,
+      "sha256": "f0e03cf35d43c0847e2030b19535ba3708af309b20fc17ff6f2896a4a273408c"
+    }
+  ],
+  "exact_collector_replacement_recipe": [
+    {
+      "before": "CUSTODY_BRANCH = 'res11/plan6-p7-ordinary-custody-20261209'",
+      "after": "CUSTODY_BRANCH = 'res11/plan6-p7-ordinary-custody-sized-20261209'",
+      "count": 1
+    },
+    {
+      "before": "MAX_STDOUT = 6 * 1024 * 1024",
+      "after": "MAX_STDOUT = 2 * MAX_TOTAL  # Fixed 64 MiB hard transport ceiling; ZIP bounds stay unchanged.\nSTDOUT_MARGIN = 64 * 1024",
+      "count": 1
+    },
+    {
+      "before": "def collect(directory, manifest_path, role):",
+      "after": "def payload_wire_size(pin, kind, path, size, manifest_sha256):\n    \"\"\"Count unchanged ASCII JSON framing and exact base64 expansion from a byte size.\"\"\"\n    require(type(size) is int and 0 <= size <= MAX_MEMBER, 'budget_payload_size')\n    require(type(path) is str and 0 < len(path) <= 512, 'budget_payload_path')\n    encoded = 4 * ((size + 2) // 3)\n    chunks = (encoded + CHUNK_CHARS - 1) // CHUNK_CHARS\n    stream_id = kind + ':' + path\n    summary = {'schema': 'res11-original-custody-payload/1',\n               'stream_id': stream_id, 'kind': kind, 'artifact_id': pin['id'],\n               'role': pin['role'], 'path': path, 'bytes': size,\n               'sha256': '0' * 64, 'chunks': chunks,\n               'encoding': 'base64', 'manifest_sha256': manifest_sha256,\n               'original_run': ORIGINAL_RUN, 'original_attempt': ORIGINAL_ATTEMPT,\n               'original_source': ORIGINAL_SOURCE}\n    def framed(marker, value):\n        return len((marker + ' ' + json.dumps(value, sort_keys=True) + '\\n').encode('utf-8'))\n    headers = framed('P7_ORDINARY_CUSTODY_V1_START', summary)\n    headers += framed('P7_ORDINARY_CUSTODY_V1_END', summary)\n    for index in range(chunks):\n        headers += framed('P7_ORDINARY_CUSTODY_V1_CHUNK', {\n            'stream_id': stream_id, 'artifact_id': pin['id'], 'index': index,\n            'base64': ''})\n    return {'kind': kind, 'path': path, 'raw_bytes': size,\n            'base64_bytes': encoded, 'chunks': chunks, 'framing_bytes': headers,\n            'wire_bytes': encoded + headers}\n\n\ndef transport_budget(pin, payload_sizes, inspection, receipt, result, manifest_sha256):\n    \"\"\"Derive one finite transport bound after all original ZIP checks have passed.\"\"\"\n    require(type(inspection['members']) is int\n            and 0 < inspection['members'] <= MAX_MEMBERS\n            and type(inspection['uncompressed_bytes']) is int\n            and 0 <= inspection['uncompressed_bytes'] <= MAX_TOTAL,\n            'budget_original_zip_limits')\n    require(len(payload_sizes) <= MAX_MEMBERS + 5, 'budget_stream_count')\n    payloads = [payload_wire_size(pin, kind, path, size, manifest_sha256)\n                for kind, path, size in payload_sizes]\n    intake_bytes = len(('P7_ORDINARY_CUSTODY_V1_INTAKE '\n                       + json.dumps(receipt, sort_keys=True) + '\\n').encode('utf-8'))\n    # The hard ceiling has at least as many decimal digits as the derived limit.\n    upper_result = dict(result, stdout_maximum_bytes=MAX_STDOUT)\n    result_bytes = len(('P7_ORDINARY_CUSTODY_V1_RESULT '\n                       + json.dumps(upper_result, sort_keys=True) + '\\n').encode('utf-8'))\n    report = {'schema': 'res11-p7-ordinary-custody-transport-budget/1',\n              'original_run': ORIGINAL_RUN, 'original_attempt': ORIGINAL_ATTEMPT,\n              'original_source': ORIGINAL_SOURCE, 'role': pin['role'],\n              'original_zip_bytes': pin['bytes'], 'original_zip_sha256': pin['sha256'],\n              'manifest_sha256': manifest_sha256,\n              'original_members': inspection['members'],\n              'original_uncompressed_bytes': inspection['uncompressed_bytes'],\n              'original_uncompressed_limit_bytes': MAX_TOTAL,\n              'original_member_limit_bytes': MAX_MEMBER,\n              'payloads': payloads,\n              'base64_payload_bytes': sum(p['base64_bytes'] for p in payloads),\n              'payload_framing_bytes': sum(p['framing_bytes'] for p in payloads),\n              'intake_frame_bytes': intake_bytes, 'result_frame_upper_bytes': result_bytes,\n              'budget_frame_upper_bytes': MAX_STDOUT,\n              'fixed_margin_bytes': STDOUT_MARGIN,\n              'hard_stdout_ceiling_bytes': MAX_STDOUT,\n              'derived_stdout_limit_bytes': MAX_STDOUT,\n              'model_calls': 0, 'evaluation_calls': 0}\n    def budget_line(value):\n        return ('P7_ORDINARY_TRANSPORT_BUDGET '\n                + json.dumps(value, sort_keys=True) + '\\n').encode('utf-8')\n    budget_upper = len(budget_line(report))\n    limit = (report['base64_payload_bytes'] + report['payload_framing_bytes']\n             + intake_bytes + result_bytes + budget_upper + STDOUT_MARGIN)\n    require(limit <= MAX_STDOUT, 'derived_stdout_hard_ceiling')\n    report['budget_frame_upper_bytes'] = budget_upper\n    report['derived_stdout_limit_bytes'] = limit\n    line = budget_line(report)\n    require(len(line) <= budget_upper, 'budget_record_byte_bound')\n    return report, line\n\n\ndef collect(directory, manifest_path, role):",
+      "count": 1
+    },
+    {
+      "before": "    # Assemble before publishing: an oversized stream cannot leave an apparently\n",
+      "after": "    payload_sizes = [('manifest', 'fixed-manifest.json', len(manifest_raw))]\n    payload_sizes += [('metadata', name, len(content))\n                      for name, content in sorted(raw_metadata.items())]\n    payload_sizes.append(('zip', role + '.zip', len(raw)))\n    payload_sizes += [('member', name, len(content))\n                      for name, content in sorted(selected.items())]\n    budget, budget_line = transport_budget(pin, payload_sizes, inspection,\n                                           receipt, result, manifest_sha)\n    result['stdout_maximum_bytes'] = budget['derived_stdout_limit_bytes']\n    first_json(directory / 'transport-budget.json', budget)\n    sys.stdout.buffer.write(budget_line)\n    sys.stdout.buffer.flush()\n    # Assemble before publishing: an oversized stream cannot leave an apparently\n",
+      "count": 1
+    },
+    {
+      "before": "    require(len(stdout) <= MAX_STDOUT, 'stdout_total_byte_bound')",
+      "after": "    require(len(budget_line) + len(stdout) <= budget['derived_stdout_limit_bytes']\n            <= MAX_STDOUT, 'stdout_total_byte_bound')",
+      "count": 1
+    },
+    {
+      "before": "    result = {'schema': 'res11-p7-ordinary-custody-self-tests/1', 'status': 'PASS',",
+      "after": "    def check_payload_budget(raw, path):\n        pin = {'id': 1, 'role': 'ordinary'}\n        with contextlib.redirect_stdout(io.StringIO()) as captured:\n            emit_payload(pin, 'member', path, raw, '0' * 64)\n        expected = payload_wire_size(pin, 'member', path, len(raw), '0' * 64)\n        require(len(captured.getvalue().encode('utf-8')) == expected['wire_bytes'],\n                'test_payload_budget_exact')\n\n    passed('transport budget exact empty and base64 remainder framing',\n           lambda: [check_payload_budget(b'x' * size, 'receipt.json')\n                    for size in (0, 1, 2, 3)])\n    passed('transport budget exact multichunk Unicode framing',\n           lambda: check_payload_budget(b'x' * (CHUNK_CHARS + 1),\n                                         '\\u0442\\u0435\\u0441\\u0442/\\U0001f680.txt'))\n    def check_derived_budget():\n        pin = {'id': 1, 'role': 'ordinary', 'bytes': 1, 'sha256': '0' * 64}\n        inspection = {'members': 1, 'uncompressed_bytes': 3}\n        receipt = {'synthetic': True}\n        result = {'synthetic': True, 'stdout_maximum_bytes': MAX_STDOUT}\n        sizes = [('member', 'receipt.json', 3)]\n        budget, line = transport_budget(pin, sizes, inspection, receipt, result, '0' * 64)\n        calculated = (budget['base64_payload_bytes'] + budget['payload_framing_bytes']\n                      + budget['intake_frame_bytes'] + budget['result_frame_upper_bytes']\n                      + budget['budget_frame_upper_bytes'] + STDOUT_MARGIN)\n        require(budget['derived_stdout_limit_bytes'] == calculated\n                and len(line) <= budget['budget_frame_upper_bytes']\n                and calculated < MAX_STDOUT, 'test_derived_budget')\n    passed('transport budget fixed margin and finite ceiling', check_derived_budget)\n    passed('transport budget retains original uncompressed limit',\n           lambda: rejected(lambda: transport_budget(\n               {'id': 1, 'role': 'ordinary', 'bytes': 1, 'sha256': '0' * 64}, [],\n               {'members': 1, 'uncompressed_bytes': MAX_TOTAL + 1}, {}, {}, '0' * 64)))\n    result = {'schema': 'res11-p7-ordinary-custody-self-tests/1', 'status': 'PASS',",
+      "count": 1
+    }
+  ],
+  "receiver_delta": {
+    "before": "maxMember:8*1024*1024, maxLog:8*1024*1024",
+    "after": "maxMember:8*1024*1024, maxLog:2*32*1024*1024+1024*1024",
+    "other_bytes": "EXACT"
+  },
+  "workflow_delta": "Change custody branch/concurrency/title; remove both already successful source roles; max-parallel3 to1. All steps/permissions/pins/timeouts otherwise unchanged.",
+  "budget_derivation": {
+    "raw_lengths": "Already CRC- and size-validated original ZIP, selected member, raw metadata and manifest bytes.",
+    "base64": "sum(4 * ceil(raw_bytes / 3))",
+    "payload_framing": "Exact START/END and every index-specific empty CHUNK header under unchanged sorted ASCII JSON serialization. Actual payload SHA-256 is replaced by an equal-length64-hex placeholder solely for counting.",
+    "intake": "Exact unchanged intake marker+serialized receipt+newline byte length.",
+    "result": "Serialized result with the64MiB hard ceiling provides an upper bound on the decimal width of the derived value.",
+    "budget_record": "Serialize the derivation with fixed hard-ceiling placeholders to bound its own final record length.",
+    "fixed_margin_bytes": 65536,
+    "derived_limit": "base64 payload bytes + all payload framing bytes + intake bytes + result upper bytes + budget-record upper bytes +65536",
+    "hard_stdout_ceiling_bytes": 67108864,
+    "log_ceiling_bytes": 68157440,
+    "actual_numbers": "To be computed and printed as P7_ORDINARY_TRANSPORT_BUDGET and retained as transport-budget.json during the single concrete recovery; not fabricated from compressed ZIP size."
+  },
+  "unchanged_bounds": {
+    "original_max_zip": 4194304,
+    "member": 8388608,
+    "uncompressed_total": 33554432,
+    "members": 4096,
+    "chunk_chars": 16384,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "job_minutes": 10,
+    "download_step_minutes": 5
+  },
+  "validation": {
+    "v8_receiver": {
+      "passed": 43,
+      "status": "PASS",
+      "existing_test_source_unchanged": true
+    },
+    "python_self_tests": {
+      "expected": 51,
+      "old_controls": 47,
+      "new_focused_controls": 4,
+      "status": "NOT_RUN_IN_CLOUD; required before acquisition"
+    },
+    "complete_source_intake_text_readbacks": "PASS"
+  },
+  "model_calls": 0,
+  "evaluation_calls": 0,
+  "original_outputs_replaced": false,
+  "automatic_retry": false,
+  "source_publication": "NOT_PERFORMED_BY_AUTHOR",
+  "plan6_acceptance": "NOT_DECIDED"
+}
