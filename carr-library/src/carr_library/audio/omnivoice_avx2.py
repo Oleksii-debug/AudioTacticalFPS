@@ -361,6 +361,11 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                    OPENBLAS_NUM_THREADS='2', MKL_NUM_THREADS='2')
         with runtime(cfg['toolkit_root'], stopped, interpreter_sha=cfg['interpreter_sha256'],
                      manifest_sha=cfg['toolkit_manifest_sha256']) as (root, python, _, _):
+            # Keep the admitted manifest snapshot; publication must verify its
+            # bytes before parsing anything from a potentially changed file.
+            toolkit_manifest = _toolkit(LocalModelManifest.load(
+                root / contract.TOOLKIT_MANIFEST, engine=ENGINE,
+                expected_sha256=cfg['toolkit_manifest_sha256']))
             with ExitStack() as held:
                 for path, expected, maximum in [
                         *[(stage / name, files[name], MAX_REFERENCE_BYTES) for name in (WAV, TRANSCRIPT)],
@@ -414,9 +419,6 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
             # No caller callback may run between the final input checks
             # and PCM admission. The native context has already closed;
             # registration identity alone does not pin the files on disk.
-            toolkit_manifest = _toolkit(LocalModelManifest.load(
-                root / contract.TOOLKIT_MANIFEST, engine=ENGINE,
-                expected_sha256=cfg['toolkit_manifest_sha256']))
             toolkit_manifest.verify(require_complete=True, require_unlinked=True,
                                     max_asset_bytes=sum(row['bytes'] for row in contract.ASSETS.values()))
             if digest_file(python) != cfg['interpreter_sha256']:
