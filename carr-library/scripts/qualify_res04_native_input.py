@@ -521,8 +521,18 @@ def actual_playback(master, endpoint, output_index, directory, report):
     try:
         with capture:
             player.play(master,device_id=output_index)
-            started = player.status()
-            require(started.state=='playing' and started.device_id==output_index, 'Master uses a wrong output or did not play.')
+            # PCMPlayer publishes starting before its owned native worker can
+            # open, queue and resume the selected output. Observe that ordinary
+            # transition before beginning the unchanged nine-second interval.
+            startup_deadline=monotonic()+10
+            while True:
+                started=player.status()
+                require(monotonic()<startup_deadline, 'Master playback startup exceeded ten seconds.')
+                require(started.device_id==output_index, 'Master uses a wrong explicit output during startup.')
+                if started.state=='playing':
+                    break
+                require(started.state=='starting', 'Master playback failed during startup: '+started.state)
+                sleep(.025)
             end=monotonic()+9
             while monotonic()<end:
                 require(player.status().state=='playing','Master stopped before two full independent tone cycles.')

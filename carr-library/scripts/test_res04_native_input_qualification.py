@@ -12,7 +12,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 import wave
 
 HERE = Path(__file__).resolve().parent
@@ -69,6 +71,28 @@ class BindingContracts(unittest.TestCase):
                      [{**row,'data_flow':'eRender'}]):
             with self.subTest(rows=rows), self.assertRaises(AssertionError):
                 q.select_capture(rows,ENDPOINT)
+
+    def test_recorded_capture_and_render_topologies_bind_the_same_owned_pnp_instance(self):
+        # Actual failed run48500150571, artifact16379982003, native/result.json:
+        # two stable eCapture observations and the independent owned eRender
+        # receipt have different full topology IDs for one proven PnP instance.
+        # This source regression does not promote that failed capture to PASS.
+        captured = dict(
+            endpoint_id='{0.0.1.00000000}.{163b9d42-9d8a-4828-b7a7-7bd843b646a8}',
+            adapter_device_id=r'{2}.\\?\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\vbaudiovacwdm2022_in1_topo_e51a78a01fb200001',
+            adapter_instance_id=r'ROOT\MEDIA\0000', data_flow='eCapture', state=1, connector_count=1)
+        render = dict(
+            endpoint_id='{0.0.0.00000000}.{297e0e2d-f00f-48dd-8212-40de56e562b9}',
+            adapter_device_id=r'{2}.\\?\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001',
+            adapter_instance_id=r'ROOT\MEDIA\0000', data_flow='eRender', state=1, connector_count=1)
+        self.assertNotEqual(captured['adapter_device_id'],render['adapter_device_id'])
+        self.assertEqual(q.select_capture([captured],render),captured)
+        foreign={**captured,'adapter_instance_id':r'ROOT\MEDIA\0001'}
+        self.assertEqual(q.select_capture([foreign,captured],render),captured)
+        with self.assertRaises(AssertionError):
+            q.select_capture([foreign],render)
+        with self.assertRaises(AssertionError):
+            q.select_capture([captured,{**captured,'endpoint_id':'second-capture'}],render)
 
     def test_recording_name_cannot_substitute_for_exact_moniker_binding(self):
         alternative='@device_pnp_own'
@@ -163,6 +187,104 @@ class AudioContracts(unittest.TestCase):
             self.assertEqual(len(result['stems']),2)
             self.assertLessEqual(result['maximum_sample_error'],1)
             self.assertEqual(q.owned_cleanup_status(broker)['status'],'PASS')
+
+
+class PlaybackStartupContracts(unittest.TestCase):
+    """Original qualifier control flow; synthetic peers are not native proof."""
+
+    def exercise(self, states, *, delayed_wakeup=False):
+        from carr_library.audio.playback import PlaybackStatus
+        clock = [0.0]
+        seen = []
+        owner = SimpleNamespace(closed=False, stopped=False, state='idle', plays=0)
+        capture_owner = SimpleNamespace(entered=False, closed=False)
+        selected = dict(selected=dict(index=7))
+        class Player:
+            def play(self, path, *, device_id):
+                self.index = device_id
+                owner.plays += 1
+                owner.state = 'starting'
+            def status(self):
+                if owner.stopped:
+                    state = 'stopped'
+                else:
+                    state = states[min(len(seen), len(states)-1)]
+                    seen.append(state)
+                return PlaybackStatus(state=state, device_id=self.index)
+            def stop(self):
+                owner.stopped = True
+                owner.stopped_at = clock[0]
+            def close(self):
+                owner.closed = True
+        class Capture:
+            def __init__(self, endpoint, path):
+                self.path = path
+            def __enter__(self):
+                capture_owner.entered = True
+                # The unchanged real tone scorer consumes generated PCM here;
+                # no source contract claims this file came from WASAPI.
+                samples=q.player_proof.synthetic_samples(cycles=4)
+                if sys.byteorder!='little': samples.byteswap()
+                with wave.open(str(self.path),'wb') as target:
+                    target.setparams((1,2,q.RATE,0,'NONE','not compressed'))
+                    target.writeframes(samples.tobytes())
+                return self
+            def __exit__(self, *args):
+                capture_owner.closed = True
+            def evidence(self):
+                return dict(status='SOURCE_CONTRACT_FIXTURE',actual_native='NOT_RUN')
+        report={}
+        error=None
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch('carr_library.audio.player.WavePlayer', Player), \
+             patch.object(q.render_capture,'OwnedWasapiCapture',Capture), \
+             patch.object(q.player_proof,'observe_player_device',lambda endpoint:selected), \
+             patch.object(q,'monotonic',lambda:clock[0]), \
+             patch.object(q,'sleep',lambda seconds:clock.__setitem__(0,clock[0]+(10.1 if delayed_wakeup else seconds))):
+            try:
+                q.actual_playback(Path(temporary)/'master.wav',ENDPOINT,7,Path(temporary),report)
+            except BaseException as caught:
+                error=caught
+        self.assertTrue(owner.closed)
+        self.assertTrue(capture_owner.entered and capture_owner.closed)
+        self.assertEqual(owner.plays,1)
+        return error,report,clock[0],owner,seen
+
+    def test_async_starting_must_settle_before_the_existing_nine_second_interval(self):
+        error,report,elapsed,owner,seen=self.exercise(['starting','starting','playing'])
+        self.assertIsNone(error)
+        self.assertEqual(report['playback']['started']['state'],'playing')
+        self.assertEqual(report['playback']['started']['device_id'],7)
+        self.assertGreaterEqual(elapsed,9)
+        self.assertLess(elapsed,10)
+        self.assertTrue(owner.stopped)
+        self.assertEqual(report['playback']['tone_match']['cycles'],2)
+        self.assertEqual(report['playback']['tone_match']['speed'],1.0)
+
+    def test_stalled_start_has_finite_deadline_and_no_success_receipt(self):
+        error,report,elapsed,owner,seen=self.exercise(['starting'])
+        self.assertIsInstance(error,AssertionError)
+        self.assertIn('startup',str(error).lower())
+        self.assertGreaterEqual(elapsed,10)
+        self.assertLess(elapsed,10.05)
+        self.assertNotIn('playback',report)
+        self.assertFalse(owner.stopped)
+
+    def test_startup_error_is_not_waited_out_or_accepted(self):
+        error,report,elapsed,owner,seen=self.exercise(['starting','error'])
+        self.assertIsInstance(error,AssertionError)
+        self.assertIn('error',str(error).lower())
+        self.assertLess(elapsed,.1)
+        self.assertNotIn('playback',report)
+        self.assertFalse(owner.stopped)
+
+    def test_playing_observed_after_startup_deadline_is_not_accepted(self):
+        error,report,elapsed,owner,seen=self.exercise(['starting','playing'],delayed_wakeup=True)
+        self.assertIsInstance(error,AssertionError)
+        self.assertIn('startup',str(error).lower())
+        self.assertEqual(elapsed,10.1)
+        self.assertNotIn('playback',report)
+        self.assertFalse(owner.stopped)
 
 
 if __name__=='__main__':

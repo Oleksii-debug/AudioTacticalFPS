@@ -1,0 +1,41 @@
+test_async_starting_must_settle_before_the_existing_nine_second_interval (test_res04_native_input_qualification.PlaybackStartupContracts.test_async_starting_must_settle_before_the_existing_nine_second_interval) ... FAIL
+test_playing_observed_after_startup_deadline_is_not_accepted (test_res04_native_input_qualification.PlaybackStartupContracts.test_playing_observed_after_startup_deadline_is_not_accepted) ... FAIL
+test_stalled_start_has_finite_deadline_and_no_success_receipt (test_res04_native_input_qualification.PlaybackStartupContracts.test_stalled_start_has_finite_deadline_and_no_success_receipt) ... FAIL
+test_startup_error_is_not_waited_out_or_accepted (test_res04_native_input_qualification.PlaybackStartupContracts.test_startup_error_is_not_waited_out_or_accepted) ... FAIL
+
+======================================================================
+FAIL: test_async_starting_must_settle_before_the_existing_nine_second_interval (test_res04_native_input_qualification.PlaybackStartupContracts.test_async_starting_must_settle_before_the_existing_nine_second_interval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ac2e-d04-review/before/test_res04_native_input_qualification.py", line 217, in test_async_starting_must_settle_before_the_existing_nine_second_interval
+    self.assertIsNone(error)
+AssertionError: AssertionError('Master uses a wrong output or did not play.') is not None
+
+======================================================================
+FAIL: test_playing_observed_after_startup_deadline_is_not_accepted (test_res04_native_input_qualification.PlaybackStartupContracts.test_playing_observed_after_startup_deadline_is_not_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ac2e-d04-review/before/test_res04_native_input_qualification.py", line 246, in test_playing_observed_after_startup_deadline_is_not_accepted
+    self.assertIn('startup',str(error).lower())
+AssertionError: 'startup' not found in 'master uses a wrong output or did not play.'
+
+======================================================================
+FAIL: test_stalled_start_has_finite_deadline_and_no_success_receipt (test_res04_native_input_qualification.PlaybackStartupContracts.test_stalled_start_has_finite_deadline_and_no_success_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ac2e-d04-review/before/test_res04_native_input_qualification.py", line 229, in test_stalled_start_has_finite_deadline_and_no_success_receipt
+    self.assertIn('startup',str(error).lower())
+AssertionError: 'startup' not found in 'master uses a wrong output or did not play.'
+
+======================================================================
+FAIL: test_startup_error_is_not_waited_out_or_accepted (test_res04_native_input_qualification.PlaybackStartupContracts.test_startup_error_is_not_waited_out_or_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ac2e-d04-review/before/test_res04_native_input_qualification.py", line 238, in test_startup_error_is_not_waited_out_or_accepted
+    self.assertIn('error',str(error).lower())
+AssertionError: 'error' not found in 'master uses a wrong output or did not play.'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.383s
+
+FAILED (failures=4)

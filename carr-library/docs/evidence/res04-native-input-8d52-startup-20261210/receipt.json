@@ -1,0 +1,122 @@
+{
+  "scope": "Remaining finite asynchronous playback startup correction on latest owner selector implementation",
+  "status": "PASS_SCOPED_SOURCE",
+  "base_commit": "8d52e8e5794ba188b959e0197cd68fd0faaf5dd2",
+  "source_commit": "8310b2aaaee1e828ed5ab50217a4d9a514b0ab26",
+  "source_tree": "016aefa0a96c98f048efcab87948bc5026840b98",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualify_res04_native_input.py",
+      "before_blob": "74d6e4874430bce561d7bba21d4d5b7a7b3689ff",
+      "after_blob": "ddd94010e60dbc297c0d3016f0d160c91362244b",
+      "sha256": "44fbecad221929f35f0e6aca59f701e347127741e1049cd922eb3d995e7999df",
+      "bytes": 49211
+    },
+    {
+      "path": "carr-library/scripts/test_res04_native_input_qualification.py",
+      "before_blob": "8ce08a3e9224a2e78870ee59e91fa9a93d447b17",
+      "after_blob": "81fa14b6f5e9eeff871a26dedf37e891ccc4bb21",
+      "sha256": "8153cfdd5855edaa11bbe1ee60e988c2f23eb08f425a7d0064ffde629275c169",
+      "bytes": 16756
+    }
+  ],
+  "owner_preservation": {
+    "changed_qualifier_sections": [
+      "actual_playback"
+    ],
+    "all_other_qualifier_functions_and_classes": "IDENTICAL exact AST source segments",
+    "owner_original_test_cases": 9,
+    "owner_original_test_methods": "IDENTICAL exact AST source segments",
+    "selector": "Owner8d52 same-PnP join, complete native capture identity, connector_count, and retained-topology revalidation are unchanged.",
+    "diagnostics": "Owner owned-only retained capture topology and ambient count unchanged.",
+    "source_inventory": "Owner exact imported module and legitimate namespace identity checks unchanged.",
+    "workflow": "UNCHANGED"
+  },
+  "baseline": {
+    "tests": 4,
+    "failures": 4,
+    "errors": 0,
+    "log": "original-startup-four-fail.txt",
+    "original_qualifier_commit": "f66441847d3ce53f2fc873d62f1b7f9a8479d94f",
+    "original_qualifier_blob": "02cbbb18fa84cd035a7ed8f2bbccb660eb9628fe",
+    "reused_without_duplicate_run": true,
+    "current_owner_actual_playback_identical_to_original_baseline": true,
+    "handler_sha256": "4005b04bc38e0b581a83e9a6e7189f0dfecc69d7fa080d4ca8666199ce112cf4",
+    "context": "Original handler with controlled native peers/clock, surviving source59d92dd7 and bootstrap7054c8; final full-suite proof uses exact newly committed source."
+  },
+  "final": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "manifest": {
+      "owner_original": 9,
+      "startup_protocol": 4,
+      "actual_recorded_native_topology": 1
+    },
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/ac2e-d04-deps python -B carr-library/scripts/test_res04_native_input_qualification.py /workspace/scratch/ac2e24efb669/d04-review/8d52-composed-source-contracts.json",
+    "cwd": "repository root",
+    "log": "exact-source-fourteen-pass.txt",
+    "verdict": "exact-source-fourteen-pass.json"
+  },
+  "recorded_topology_case": {
+    "purpose": "Retain measured full capture/render topology IDs and endpoint geometry beyond the synthetic owner topology case; this does not add a selector implementation.",
+    "failed_native_run": 48500150571,
+    "artifact_id": 16379982003,
+    "archive_sha256": "bfcda5539c1e7be4d5ec06c65929e081a607e5a9a0e462dc11971e9f9c6ff1f0",
+    "member": "native/result.json",
+    "native_outcome": "FAIL; no acceptance inherited"
+  },
+  "startup": {
+    "maximum_seconds": 10,
+    "poll_seconds": 0.025,
+    "accepted_transition": [
+      "starting",
+      "playing"
+    ],
+    "wrong_output": "FAIL",
+    "late_playing": "FAIL",
+    "other_state": "FAIL",
+    "playback_interval_after_start_seconds": 9
+  },
+  "preserved_thresholds": {
+    "tone_cycles": 2,
+    "tone_speed": 1.0,
+    "dominant_ratio": 0.75,
+    "maximum_other_ratio": 0.12,
+    "slot_seconds": 0.5,
+    "pcm16_mix_maximum_error": 1
+  },
+  "artifacts": [
+    {
+      "path": "original-startup-four-fail.txt",
+      "sha256": "454ec310934173afe43c49802acde45faf7be102a364fdcef0ba3f6e3e554274",
+      "bytes": 3514
+    },
+    {
+      "path": "exact-source-fourteen-pass.txt",
+      "sha256": "bf101bee3d0db6334f04b1ae2942e90de89de5ebe1f95f075514dbf6255d682c",
+      "bytes": 2403
+    },
+    {
+      "path": "exact-source-fourteen-pass.json",
+      "sha256": "32136a297fa2247adc5b714968c9c7ece7e471215845a78aae9043eb0b388378",
+      "bytes": 194
+    }
+  ],
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "isolated_added_dependency": "filelock==3.29.0"
+  },
+  "native_requirement": {
+    "status": "NOT_RUN on corrected composition",
+    "required": "Existing source-pinned Windows workflow must pass all nine actual predicates, unchanged exact identities, and owned fixture cleanup.",
+    "D04_B": "NOT_DONE",
+    "D04_C": "NOT_DONE",
+    "physical_microphone": "NOT_RUN",
+    "manual_nvda_keyboard_listening": "NOT_RUN",
+    "dry_monitoring": "NOT_RUN",
+    "whole_plan": "NOT_CLOSED"
+  }
+}
