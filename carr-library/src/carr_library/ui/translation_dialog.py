@@ -858,6 +858,15 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     and not getattr(frame, '_closing', False))
 
         def modal_current():
+            if not scope_current():
+                # The still-current chooser must explain a changed library.
+                # A closed dialog, new job or superseding operation owns its own feedback.
+                if (alive and export_request is request and current_job == identity
+                        and service is export_service and service.root == root
+                        and not busy and not cancel.is_set()
+                        and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False)):
+                    report('The selected library changed. Reopen translation before reviewing a request.')
+                return False
             return (reviewed_current() and not busy and not cancel.is_set()
                     and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False))
 

@@ -1,5 +1,7 @@
 """Source regressions for the current owner's installed semantic admission."""
+import base64
 import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -51,6 +53,17 @@ def imported_application(tmp_path, monkeypatch):
     for name in ('__init__.py', 'semantic.py'):
         (source / name).write_bytes(b'VALUE = 1\n')
         (package / name).write_bytes(b'VALUE = 1\n')
+    # Use the standard wheel metadata reader, including real RECORD row parsing.
+    metadata = package.parent / 'owner_fixture-1.dist-info'
+    metadata.mkdir()
+    rows = []
+    for path in sorted(package.glob('*.py')):
+        raw = path.read_bytes()
+        encoded = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b'=').decode('ascii')
+        rows.append(f'carr_library/{path.name},sha256={encoded},{len(raw)}\n')
+    (metadata / 'RECORD').write_text(''.join(rows), encoding='utf-8')
+    monkeypatch.setattr(PROBE.importlib.metadata, 'distributions',
+                        lambda: (importlib.metadata.PathDistribution(metadata),))
     (package / 'namespace').mkdir()
     (source / 'namespace').mkdir()
     application = types.ModuleType('carr_library')
@@ -70,6 +83,41 @@ def test_imported_modules_match_exact_installed_paths_and_source(imported_applic
     result = PROBE._installed_modules(package, checkout, required=('carr_library.semantic',))
     assert result == {name: hashlib.sha256(b'VALUE = 1\n').hexdigest()
                       for name in ('carr_library', 'carr_library.semantic')}
+
+
+@pytest.mark.parametrize('change', ['missing', 'duplicate', 'digest', 'size', 'unhashed',
+                                     'algorithm', 'no-owner', 'two-owners'])
+def test_source_match_also_requires_exact_wheel_record(imported_application, monkeypatch, change):
+    checkout, package, *_ = imported_application
+    metadata = package.parent / 'owner_fixture-1.dist-info'
+    record = metadata / 'RECORD'
+    init, semantic = record.read_text(encoding='utf-8').splitlines(keepends=True)
+    assert semantic.startswith('carr_library/semantic.py,')
+    path, algorithm_digest, size = semantic.rstrip().split(',')
+    if change == 'missing':
+        semantic = ''
+    elif change == 'duplicate':
+        semantic += semantic
+    elif change == 'digest':
+        semantic = f'{path},sha256={"A" * 43},{size}\n'
+    elif change == 'size':
+        semantic = f'{path},{algorithm_digest},{int(size) + 1}\n'
+    elif change == 'unhashed':
+        semantic = f'{path},,\n'
+    elif change == 'algorithm':
+        semantic = semantic.replace('sha256=', 'sha512=')
+    elif change == 'no-owner':
+        init = ''
+    elif change == 'two-owners':
+        other = package.parent / 'second_fixture-1.dist-info'
+        other.mkdir()
+        (other / 'RECORD').write_text(init + semantic, encoding='utf-8')
+        monkeypatch.setattr(PROBE.importlib.metadata, 'distributions',
+                            lambda: tuple(importlib.metadata.PathDistribution(p) for p in (metadata, other)))
+    record.write_text(init + semantic, encoding='utf-8')
+    # Both source and installed Python remain byte-identical in every case.
+    with pytest.raises(AssertionError, match='RECORD'):
+        PROBE._installed_modules(package, checkout, required=('carr_library.semantic',))
 
 
 def test_matching_source_bytes_do_not_authorize_checkout_import(imported_application):

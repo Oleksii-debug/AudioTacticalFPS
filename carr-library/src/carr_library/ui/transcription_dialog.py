@@ -76,6 +76,10 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    # The media dialog shares this session. Its per-item deadline is a
+    # TimeoutError (an OSError subclass), not a failure to access the file.
+    if isinstance(error, TimeoutError) and error.args == ('The media item exceeded its selected time allowance.',):
+        return t('The media item exceeded its selected time allowance.')
     if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
         return t('The reviewed transcription changed. Verify the current outputs first.')
     if isinstance(error, ValueError) and str(error) == 'Choose a verified text output of at most 8 MiB for the reading editor.':
@@ -266,6 +270,7 @@ class TranscriptionDialog:
             raise ValueError(self._t('Transcription must belong to the selected library.'))
         self.sources, self.manifest_path, self.current_job = (), '', None
         self.media_batch = None
+        self.retained_job_id = None
         self.runtime_profile = None
         self.definition, self.summary, self.rows = None, None, ()
         self.pause_requested = False
@@ -370,6 +375,7 @@ class TranscriptionDialog:
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (
                 ('new', '&New job'), ('refresh', 'Refresh saved &jobs'), ('load', 'Re&view selected job'),
+                ('reprepare', 'New job from these inputs (&Y)'),
                 ('historical', 'Earlier transcription &history...'),
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
@@ -391,7 +397,7 @@ class TranscriptionDialog:
         handlers = dict(files=self.add_files, folder=self.add_folder, remove=self.remove_source,
             media_batch=self.choose_media_batch, manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
             runtime_setup=self.setup_runtime,
-            new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
+            new=self.new, refresh=self.refresh, load=self.load, reprepare=self.reprepare, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
             export=self.export, compare=self.compare_words, subtitles=self.subtitles,
@@ -423,11 +429,12 @@ class TranscriptionDialog:
         for field in self.fields.values():
             field.Enable(editable)
         batch = getattr(self, 'media_batch', None)
+        retained = getattr(self, 'retained_job_id', None)
         for name in ('files', 'folder'):
-            self.buttons[name].Enable(editable and batch is None)
+            self.buttons[name].Enable(editable and batch is None and retained is None)
         if 'media_batch' in self.buttons:
-            self.buttons['media_batch'].Enable(editable and not self.sources)
-        self.buttons['remove'].Enable(editable and batch is None and self.source_list.GetSelection() >= 0)
+            self.buttons['media_batch'].Enable(editable and retained is None and not self.sources)
+        self.buttons['remove'].Enable(editable and batch is None and retained is None and self.source_list.GetSelection() >= 0)
         for name in ('manifest', 'profiles', 'engine_settings'):
             self.buttons[name].Enable(idle)
         if 'runtime_setup' in self.buttons:
@@ -436,7 +443,8 @@ class TranscriptionDialog:
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
         self.buttons['load'].Enable(idle and self.jobs_list.GetSelection() >= 0)
-        self.buttons['prepare'].Enable(editable and bool(self.sources or batch) and bool(self.manifest_path))
+        self.buttons['reprepare'].Enable(idle and self.current_job is not None and self.definition is not None)
+        self.buttons['prepare'].Enable(editable and bool(self.sources or batch or retained) and bool(self.manifest_path))
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
         self.buttons['reading'].Enable(idle and reading_copy_eligible(self._selected_output()))
@@ -450,7 +458,8 @@ class TranscriptionDialog:
 
     def add_paths(self, paths):
         self.session.guard()
-        if self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None:
+        if (self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None
+                or getattr(self, 'retained_job_id', None) is not None):
             raise ValueError(self._t('Choose New job before changing prepared inputs.'))
         chosen = tuple(str(Path(path).absolute()) for path in paths)
         if len(self.sources) + len(chosen) > 1000:
@@ -483,7 +492,8 @@ class TranscriptionDialog:
             picker.Destroy()
 
     def choose_media_batch(self, event=None):
-        if self.session.busy or self.current_job is not None or self.sources:
+        if (self.session.busy or self.current_job is not None or self.sources
+                or getattr(self, 'retained_job_id', None) is not None):
             return
         def listed(rows):
             if not rows:
@@ -506,7 +516,8 @@ class TranscriptionDialog:
             lambda: self.service.media_batches(cancelled=self.session.stopped), listed, kind='media-list')
 
     def _review_media_selection(self, identity):
-        if not self.session.current() or self.session.busy or self.current_job is not None or self.sources:
+        if (not self.session.current() or self.session.busy or self.current_job is not None or self.sources
+                or getattr(self, 'retained_job_id', None) is not None):
             return
         def reviewed(batch):
             self.media_batch = batch
@@ -524,7 +535,8 @@ class TranscriptionDialog:
                        bytes=receipt['output']['bytes'])
 
     def remove_source(self, event=None):
-        if self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None:
+        if (self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None
+                or getattr(self, 'retained_job_id', None) is not None):
             return
         index = self.source_list.GetSelection()
         if 0 <= index < len(self.sources):
@@ -628,6 +640,7 @@ class TranscriptionDialog:
     def _selected_definition(self, identity, definition):
         self.session.guard()
         self.current_job, self.definition, self.summary = identity, definition, None
+        self.retained_job_id = None
         self.outputs.SetItems([])
         self.title.ChangeValue(definition['title'])
         apply_settings(self.fields, definition['settings'])
@@ -650,6 +663,7 @@ class TranscriptionDialog:
         self.current_job = self.definition = self.summary = None
         self.sources, self.manifest_path, self.pause_requested = (), '', False
         self.media_batch = None
+        self.retained_job_id = None
         self.runtime_profile = None
         self.title.ChangeValue(self._t('Local transcription'))
         self.manifest.ChangeValue('')
@@ -659,6 +673,29 @@ class TranscriptionDialog:
         apply_settings(self.fields, dict(DEFAULT_SETTINGS))
         self.controls()
         self.report(self._t('Choose inputs, a reviewed local runtime and settings, then Prepare. No worker has started.'))
+
+    def reprepare(self, event=None):
+        if self.session.busy:
+            return
+        try:
+            self.session.guard()
+            if self.current_job is None or self.definition is None:
+                raise ValueError(self._t('Review a saved or prepared job before reusing its inputs.'))
+            definition = self.definition
+            self.retained_job_id = self.current_job
+            self.current_job = self.definition = self.summary = None
+            self.sources, self.media_batch, self.pause_requested = (), None, False
+            self._run_pause = None
+            self.title.ChangeValue(definition['title'])
+            apply_settings(self.fields, definition['settings'])
+            self.runtime_identity.ChangeValue('')
+            self.outputs.SetItems([])
+            self.controls()
+            self.title.SetFocus()
+            self.report(self._t('Ready to create a new job from {count} retained inputs. Change settings or choose a runtime, then Prepare. The existing job stays available.',
+                                count=len(definition['inputs'])))
+        except Exception as exc:
+            self.report(_error_text(exc, self._t))
 
     def historical(self, event=None):
         from .legacy_transcription import open_recovery
@@ -691,14 +728,18 @@ class TranscriptionDialog:
             settings = settings_from_controls(self.fields, translate=self._t)
             sources, manifest, title = tuple(self.sources), self.manifest_path, self.title.GetValue()
             batch = getattr(self, 'media_batch', None)
+            retained = getattr(self, 'retained_job_id', None)
             profile = self.runtime_profile
             if not title.strip() or len(title) > 200 or any(ord(char) < 32 for char in title):
                 raise ValueError(self._t('Enter a nonempty job title of at most 200 characters.'))
-            if not (sources or batch) or not manifest:
+            if not (sources or batch or retained) or not manifest:
                 raise ValueError(self._t('Choose explicit inputs and a reviewed local runtime first.'))
             def work():
                 selected_manifest = self._runtime_for(manifest, profile)
-                if batch is None:
+                if retained is not None:
+                    identity = self.service.prepare(None, selected_manifest, settings, title=title,
+                        retained_job_id=retained, cancelled=self.session.stopped)
+                elif batch is None:
                     identity = self.service.prepare(sources, selected_manifest, settings, title=title,
                                                     cancelled=self.session.stopped)
                 else:

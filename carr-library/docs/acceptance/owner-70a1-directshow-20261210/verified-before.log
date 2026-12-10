@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_directshow_first_open_worker_exit_is_typed_without_child_diagnostics ___
+
+capture = namespace(app=<carr_library.application.LibraryApp object at 0x7ffb9f1db8c0>, service=<carr_library.audio.recording.Re..._{456}', backend='dshow'), options=RecordingOptions(max_seconds=1, sample_rate=24000, channels=1, max_bytes=536870912))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffb9f9da240>
+
+    def test_directshow_first_open_worker_exit_is_typed_without_child_diagnostics(capture, monkeypatch):
+        from carr_library.audio import capture_process
+    
+        def fail(command, **kwargs):
+            return capture_process.run_process([sys.executable, '-I', '-B', '-c',
+                "import sys; print('private-input-path', file=sys.stderr); sys.exit(22)"], **kwargs)
+    
+        monkeypatch.setattr(recording, 'run_process', fail)
+        notices = []
+        with pytest.raises(AudioError) as caught:
+            capture.service.capture(capture.device.id, title='Failed opening',
+                                    options=capture.options, state_changed=notices.append)
+        assert str(caught.value) == 'Local audio worker failed (exit 22).'
+        assert [n.state for n in notices] == ['opening']
+        assert not list(capture.service.root.glob('*.wav'))
+        assert not list(capture.service.root.glob('.pending-recording-*'))
+>       assert type(caught.value) is not AudioError
+E       AssertionError: assert <class 'carr_library.audio.capture_types.AudioError'> is not AudioError
+E        +  where <class 'carr_library.audio.capture_types.AudioError'> = type(AudioError('Local audio worker failed (exit 22).'))
+E        +    where AudioError('Local audio worker failed (exit 22).') = <ExceptionInfo AudioError('Local audio worker failed (exit 22).') tblen=7>.value
+
+tests/audio/test_recording.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/audio/test_recording.py::test_directshow_first_open_worker_exit_is_typed_without_child_diagnostics
+1 failed in 0.81s

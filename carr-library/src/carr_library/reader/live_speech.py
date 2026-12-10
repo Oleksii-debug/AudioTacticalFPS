@@ -26,8 +26,8 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import (language_base, mixed_language_prefix, resolve_detected_language,
-                               resolve_language)
+from .language_routing import (detect_language, language_base, mixed_language_prefix,
+                               resolve_detected_language, resolve_language)
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -256,6 +256,37 @@ def _continue_utterance_boundary(text, pending, end, stop):
         return position, None
     return None, (position, cjk, closing)
 
+
+
+def _mixed_prefix_before_cap(text, selected, end):
+    """Confirm a clause partly visible before the cap before rendering it.
+
+    The current bounded slice may contain fewer than 20 letters of the
+    next clause, making independent classification impossible in that
+    slice alone. Inspect at most one overlapping bounded source window,
+    stopping at its first logical utterance boundary. The separator must
+    belong to the current slice, and the complete current prefix must
+    independently agree with the confirmed prefix language.
+    """
+    left = max(selected.start, selected.end - MAX_UTTERANCE_CHARACTERS // 2)
+    if left == selected.start or selected.end >= end:
+        return None
+    bounds = _utterance_bounds(text, left, end)
+    if bounds is None:
+        return None
+    overlap = bounds[0]
+    if overlap.start >= selected.end or overlap.end <= selected.end:
+        return None
+    mixed = mixed_language_prefix(text[overlap.start:overlap.end])
+    if mixed is None:
+        return None
+    offset, language = mixed
+    boundary = overlap.start + offset
+    if not selected.start < boundary <= selected.end:
+        return None
+    if detect_language(text[selected.start:boundary]) != language:
+        return None
+    return boundary - selected.start, language
 
 
 def _continued_clause_boundary(text, selected, floor, language):
@@ -534,6 +565,10 @@ class SpeechSession:
                     and routed[2] is None and language_base(self.settings.language) in ('en', 'uk')):
                 clause_end = _continued_clause_boundary(
                     self.text, selected, routed[3], language_base(settings.language))
+                if clause_end is None and logical_end is None and pending is None:
+                    forward = _mixed_prefix_before_cap(self.text, selected, self.selection.end)
+                    if forward is not None and forward[1] == language_base(settings.language):
+                        clause_end = selected.start + forward[0]
                 if clause_end == selected.start:
                     # The prior bounded PCM already ended at the confirmed
                     # separator. Admit the new clause through the ordinary
@@ -548,6 +583,9 @@ class SpeechSession:
             if self.language_voices and routed is None:
                 mixed = (mixed_language_prefix(value)
                          if language_base(settings.language) in ('en', 'uk') else None)
+                if (mixed is None and utterance_end is None and pending is None
+                        and language_base(settings.language) in ('en', 'uk')):
+                    mixed = _mixed_prefix_before_cap(self.text, selected, self.selection.end)
                 if mixed is None:
                     route = resolve_language(value, settings.language, self.language_voices)
                 else:

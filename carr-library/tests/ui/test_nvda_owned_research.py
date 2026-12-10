@@ -7,6 +7,7 @@ from configparser import ConfigParser
 from concurrent.futures import ThreadPoolExecutor
 import ast
 import importlib.util
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -1509,6 +1510,61 @@ class DirectorFavoriteEvidenceTests(unittest.TestCase):
         retain("favorite-retained.wav", (studio.output_dir / "assets" / clip.asset).read_bytes())
         retain("favorite-recipe.json", recipe.read_bytes())
 
+    def commit_wait(self, stage):
+        from carr_library.ui.audio_studio import StudioController
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        sequence, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                     and node.name == "favorite_sequence"]
+        function, = [node for node in sequence.body if isinstance(node, ast.FunctionDef)
+                     and node.name == "save_stage"]
+        call, = [node for node in ast.walk(sequence) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == "save_stage"
+                 and ast.literal_eval(node.args[0]) == stage]
+        opened = lambda name: StudioController(private_root=self.studio.private_root).open(
+            self.root / ("favorite-" + name + ".json"))
+        namespace = dict(vars(research), StudioController=StudioController,
+            fixture=SimpleNamespace(project_path=self.studio.project_path, script=opened("baseline").script),
+            library=SimpleNamespace(root=self.studio.private_root),
+            original_recipe=self.recipe.read_bytes(), original_pcm=self.original,
+            saved_favorite=opened("saved"), reused=opened("reused"),
+            press=Mock(), wx=SimpleNamespace(MOD_CONTROL=2), retain=self.retain)
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+        namespace["wait"] = wait
+        exec(compile(ast.Module(body=[function], type_ignores=[]), research.__file__, "exec"), namespace)
+        expected = eval(compile(ast.Expression(call.args[1]), research.__file__, "eval"), namespace)
+        return namespace["save_stage"](stage, expected), namespace["press"]
+
+    def test_native_save_wait_requires_each_real_committed_favorite_transition(self):
+        snapshots = {stage: (self.root / ("favorite-" + stage + ".json")).read_bytes()
+                     for stage in ("baseline", "saved", "reused", "removed")}
+        for stage, before in (("saved", "baseline"), ("reused", "saved"), ("removed", "reused")):
+            with self.subTest(stage=stage):
+                path = self.studio.project_path
+                path.write_bytes(snapshots[before])
+                generator, press = self.commit_wait(stage)
+                predicate, label, timeout = next(generator)
+                press.assert_called_once_with(ord("S"), 2)
+                self.assertEqual((label, timeout), (stage + " ordinary Save project committed", 30))
+                self.assertFalse(predicate())  # Idle controls or unchanged bytes cannot pass.
+                for other, raw in snapshots.items():
+                    path.write_bytes(raw + b"\n")
+                    self.assertEqual(predicate(), other == stage, (stage, other))
+                path.write_bytes(snapshots[stage])
+                self.assertTrue(predicate())
+                with self.assertRaises(StopIteration) as done:
+                    next(generator)
+                self.assertEqual(json.loads(json.dumps(done.exception.value.to_dict())),
+                                 json.loads(snapshots[stage]))
+
+    def test_changed_but_corrupt_saved_document_remains_a_failure(self):
+        self.studio.project_path.write_bytes((self.root / "favorite-baseline.json").read_bytes())
+        generator, _ = self.commit_wait("saved")
+        predicate, _, _ = next(generator)
+        self.studio.project_path.write_bytes(b"not-json")
+        with self.assertRaises(ValueError):
+            predicate()
+
     def test_exact_saved_original_controls_notices_recipe_and_removal_are_required(self):
         self.assertTrue(research.verify_director_favorites(self.root, self.evidence))
         self.assertEqual(self.source.read_bytes(), self.original)
@@ -1563,6 +1619,28 @@ class DirectorFavoriteEvidenceTests(unittest.TestCase):
 
 
 class DirectorFavoriteChoiceTests(unittest.TestCase):
+    def test_favorite_worker_idle_survives_autosave_status_without_admitting_busy_controls(self):
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        sequence, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                     and node.name == "favorite_sequence"]
+        settled, = [node for node in sequence.body if isinstance(node, ast.FunctionDef)
+                    and node.name == "settled"]
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+        for modal_open, enabled, busy in ((False, True, False), (True, True, False),
+                                         (False, False, False), (False, True, True)):
+            with self.subTest(modal=modal_open, enabled=enabled, busy=busy):
+                namespace = dict(wait=wait, text=lambda value: value,
+                    modal=lambda caption: object() if modal_open else None,
+                    script=SimpleNamespace(IsEnabled=lambda: enabled),
+                    discovery_cancel=SimpleNamespace(IsEnabled=lambda: busy),
+                    status=SimpleNamespace(GetValue=lambda: "Чернетку відновлення збережено. Ctrl+S зберігає проєкт."))
+                exec(compile(ast.Module(body=[settled], type_ignores=[]), research.__file__, "exec"), namespace)
+                predicate, label, timeout = next(namespace["settled"]("favorite_saved"))
+                self.assertEqual(timeout, 30)
+                self.assertEqual(label, "favorite_saved draft favorite worker completed")
+                self.assertEqual(predicate(), not modal_open and enabled and not busy)
+
     def test_editable_script_does_not_replace_finished_voice_discovery(self):
         tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
         favorite, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)

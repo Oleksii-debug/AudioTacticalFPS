@@ -17,6 +17,10 @@ _SYSTEM32 = 0x00000800
 _BUFFER_COUNT = 4
 
 
+class MicrophoneOpenError(AudioUnavailable):
+    """The selected WinMM input could not open; the OS diagnostic is preserved."""
+
+
 class _InputCaps(C.Structure):
     _fields_ = [('manufacturer', U16), ('product', U16), ('version', U32),
                 ('name', U16 * 32), ('formats', U32), ('channels', U16),
@@ -116,7 +120,7 @@ class _Input:
         pcm = _WAVEFORMATEX(1, channels, rate, rate * width, width, 16, 0)
         dll = self.dll
         _check(dll, dll.waveInOpen(C.byref(self.handle), index, C.byref(pcm), 0, 0, 0),
-               'Opening the selected Windows microphone', AudioUnavailable)
+               'Opening the selected Windows microphone', MicrophoneOpenError)
         actual = U32()
         _check(dll, dll.waveInGetID(self.handle, C.byref(actual)), 'Verifying the opened Windows microphone')
         if actual.value != index or _identity(dll, actual.value) != interface:

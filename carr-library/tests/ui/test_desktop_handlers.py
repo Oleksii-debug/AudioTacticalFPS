@@ -418,6 +418,31 @@ def test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope(cla
     assert 'no longer available' in p.status.ChangeValue.call_args.args[0]
 
 
+@pytest.mark.parametrize('language,prefix', [
+    ('en', 'Search collections unavailable'),
+    ('uk', 'Пошукові колекції недоступні'),
+    (None, 'Search collections unavailable'),
+])
+def test_refresh_scopes_reports_localized_collection_failure(classes, monkeypatch, language, prefix):
+    f = frame(classes)
+    if language is not None:
+        f.ui_language = language
+    refreshed = []
+    monkeypatch.setattr(BaseFrame, 'refresh_scopes',
+                        lambda owner, event=None: refreshed.append((owner, event)))
+    error = 'Каталог & {source}.sqlite'
+    collection_refresh = f.book.GetPage.return_value.refresh_collections
+    collection_refresh.side_effect = OSError(error)
+    event = object()
+
+    f.refresh_scopes(event)
+
+    assert refreshed == [(f, event)]
+    f.book.GetPage.assert_called_once_with(0)
+    collection_refresh.assert_called_once_with()
+    f.report.assert_called_once_with(f'{prefix}: {error}')
+
+
 def test_job_disables_mutable_controls_and_restores_them_on_completion(classes):
     f = frame(classes)
     future = Future()

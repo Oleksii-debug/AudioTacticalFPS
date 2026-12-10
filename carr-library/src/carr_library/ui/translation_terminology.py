@@ -55,7 +55,7 @@ def edit_terminology(parent, t, fragments, previous):
     left = field('Exact &source phrase', wx.TextCtrl, value='')
     right = field('Approved &target phrase', wx.TextCtrl, value='')
     entries = field('Reviewed ter&ms', wx.ListBox, 1, choices=[])
-    status = field('Terminology status', wx.TextCtrl, style=wx.TE_READONLY)
+    status = field('Terminology status', wx.TextCtrl, style=wx.TE_READONLY | wx.TE_MULTILINE)
     actions = wx.BoxSizer(wx.HORIZONTAL)
 
     def button(label, handler, identity=wx.ID_ANY):

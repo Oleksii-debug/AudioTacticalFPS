@@ -452,6 +452,48 @@ def test_dialog_accept_still_checks_source_before_returning_confirmation(pdf_cas
     assert reviews(pdf_case) == ()
 
 
+@pytest.mark.parametrize('expected, visible', [
+    ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+    ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+    ('two  spaces', 'two spaces'),
+])
+def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+    wx = fake_wx()
+    preview = 'Page 1\n\n' + expected
+    current = SimpleNamespace(page=SimpleNamespace(
+        preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+    dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+    reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+    dialog.reviewer.SetValue('Synthetic reviewer')
+    dialog.confirmed.SetValue(True)
+    dialog._update()
+    assert dialog.record.enabled
+    # Simulate a control returning text different from the unchanged page.
+    reader.SetValue('Page 1\n\n' + visible)
+    dialog._accept()
+    assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+    assert not dialog.confirmed.GetValue() and not dialog.record.enabled
+    assert dialog.status.focused and 'Попередній перегляд джерела змінився' in dialog.status.GetValue()
+    assert current.page.preview == preview
+
+
+@pytest.mark.parametrize('display_break', ['\r\n', '\n'])
+def test_review_accepts_exact_unchanged_unicode_with_native_line_endings(display_break):
+    wx = fake_wx()
+    preview = 'Page 1\r\nҐрунт ґанок п\u02bcять п\u2019ять – —'
+    current = SimpleNamespace(page=SimpleNamespace(
+        preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+    dialog = ReviewDialog(wx, object(), current, Mock())
+    reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Full extracted PDF page text')
+    reader.SetValue(preview.replace('\r\n', display_break))
+    dialog.reviewer.SetValue('Synthetic reviewer')
+    dialog.confirmed.SetValue(True)
+    dialog._accept()
+    assert dialog.decision == 'Synthetic reviewer' and dialog.dialog.modal_result == wx.ID_OK
+    current.validate.assert_called_once_with()
+    assert current.page.preview == preview
+
+
 def test_opening_new_viewing_copy_resets_previous_confirmation(pdf_case):
     wx = fake_wx()
     wx.LaunchDefaultApplication = Mock(return_value=True)
