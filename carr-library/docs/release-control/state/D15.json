@@ -1187,7 +1187,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-10T10:17:43Z",
+  "updated_utc": "2026-12-10T10:20:26Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -1223,7 +1223,17 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3916",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853#issuecomment-7580442210",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3880",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502749249/job/149000879233",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502749249/job/149000879739",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3884",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48508094724/job/149019031817",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504150518/job/149030653721",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330/job/149018235067",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48517946788/job/149052830037",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4cdafe53399e729d97bdea0b997cd19ea09ff6e2...2a6a50466d58480bb467f8db93b9cc597892f90a"
     ],
     "verified_scope": [
       {
@@ -1258,18 +1268,12 @@
       }
     ],
     "pending_pr": [
-      3849,
-      3846,
       3853
     ],
-    "pending_run": [
-      48508094724,
-      48504150518,
-      48507861330
-    ],
-    "blocker": "UK native focused removal status FAIL and actual microphone open/cleanup FAIL on prior successors; changed-product and startup successors queued. Current90 quality82/90 FAIL retained, whole-release rights/physical/manual/common-candidate gates remain. D17-B incomplete; D17-C exact package only after authorization.",
-    "next_action": "Consume existing corrected #3849 run48508094724 and #3846 run48504150518; coordinate #3853 existing capture/parser fix, do not duplicate. #3875/#3900 exact scoped canonical tests accepted and present in #2204/#3307 latest checked heads. Retain all historical failures; no whole D17-B/Plan8 or release candidate election. Continue independent original-plan mandatory scopes and preserve D15 3/3, Plan7 historical acceptance, rights and human/physical prerequisites. #3916 already merged; consume single changed-parser #3853 run48507861330 for actual capture; no competing fix or new run.",
-    "updated_utc": "2026-12-10T09:16:50Z",
+    "pending_run": [],
+    "blocker": "D04-B actual capture remains FAIL; other runtime dependencies including capture/reader/dialogue and both E2E routes require reconciliation before common candidate change. D17-B incomplete; D17-C exact authorized package only. Current90 quality82/90 FAIL retained, rights and human/physical gates remain.",
+    "next_action": "Preserve these seven direct file identities and accepted #3880/#3881/#3884 scoped receipts; check remaining operations/restore and changed dependent runtime contracts only, without rerunning unchanged modules. Coordinate existing owner #3853 typed capture correction; no new diagnostic branch or duplicate run.",
+    "updated_utc": "2026-12-10T10:20:26Z",
     "new_done_ceu_ids": [],
     "new_done_plan_ids": [],
     "accepted_sections": [
@@ -1354,7 +1358,7 @@
       }
     ],
     "native_dialogue_attempt": {
-      "status": "FAIL_RETAINED_EN_PASS_UK_FAIL_CHANGED_PRODUCT_SUCCESSOR_QUEUED",
+      "status": "PASS_EXACT_NATIVE_EN_UK_SCOPE_PRIOR_FAILURES_RETAINED",
       "original_sha": "6f2749852457019d15b223e10a599cbb0428100b",
       "original_run": 48499915439,
       "job": 148991367462,
@@ -1365,10 +1369,17 @@
       "pr": 3849,
       "failed_successor_sha": "e1db9cb952323dd1c3d367c1099274ba41170f13",
       "failed_successor_run": 48503315671,
-      "failed_successor_job": 149002805496
+      "failed_successor_job": 149002805496,
+      "terminal": {
+        "sha": "bda60f28588dd601098151a673a89eab6d8a5c16",
+        "run": 48508094724,
+        "job": 149019031817,
+        "artifact_sha256": "2391ec30ba14cf005a7ddf2de22d6f7bfba918d8c9c938da847eac7f62d98bfc",
+        "scope": "EN/UK each 304 checks, 185 OS key events, 3 actual Ctrl+S and fresh-process/native library reopens per language; logs independently observed; artifact ZIP not downloaded, no physical NVDA/render claim."
+      }
     },
     "native_input_attempt": {
-      "status": "FAIL_RETAINED_SUCCESSOR_QUEUED",
+      "status": "FAIL_RETAINED_ALL_KNOWN_SUCCESSORS_TERMINAL",
       "original_sha": "7479e3ae00b89ab36e87bd2909b849265d73a103",
       "original_run": 48502438593,
       "job": 148999805326,
@@ -1393,7 +1404,83 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853#issuecomment-7580442210",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330"
         ]
-      }
+      },
+      "terminal_results": [
+        {
+          "pr": 3846,
+          "sha": "7a7e39c4b2613c79c8292cee19343a783c912dee",
+          "run": 48504150518,
+          "job": 149030653721,
+          "result": "WinMM open error 1, cleanup 3010 FAIL"
+        },
+        {
+          "pr": 3853,
+          "sha": "d1e905f94ee8f103491e32f65e9fbcd78f09e6fc",
+          "run": 48507861330,
+          "job": 149018235067,
+          "result": "worker exit4294967274 (-22), cleanup step success, nine criteria NOT_RUN"
+        },
+        {
+          "pr": 3853,
+          "sha": "3a8b103caea470efce71c3404e24afa0912fd9f9",
+          "run": 48517946788,
+          "job": 149052830037,
+          "result": "worker exit4294967291 (-5) before first positive capture; cleanup step success, nine criteria NOT_RUN, raw stderr unavailable; no inferred cause"
+        }
+      ]
+    },
+    "receiver_direct_persistence_carry": {
+      "status": "ACCEPTED_BOUNDED_DIRECT_SCOPE_NOT_COMMON_CANDIDATE",
+      "candidate_sha": "2a6a50466d58480bb467f8db93b9cc597892f90a",
+      "qualified_application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+      "elected_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": "Independent exact blob readback on qualified application and receiver: library_backup.py 8eec429796adee793b6d52b3e8a1367277f23bf6, pending_backup.py 40d6657a6d95ed1b02e89c858ccb9f98838f23b6, audio/backup.py be1441c0ca914a92e5f68ff5da247716c95dcf8d, ui/save_all.py 0d67c4f8226f11effce089b5480b15a5083e72d2 identical. Three directly relevant changed production files match exact qualified source postimages below. No blanket transitive carry (119 ahead/0 behind and compare capped at 300 files).",
+      "postimages": [
+        {
+          "path": "audio/jobs.py",
+          "old_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "new_blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+          "tested_sha": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+          "pr": 3880,
+          "run": 48502749249,
+          "scope": "Canonical parent alias spelling only; independent primary logs 12 suites 356 PASS per OS; additional four real Windows short-parent cases PASS, no weakened publication predicates. Owner preserved baseline two mutable FAIL/two immutable PASS; no new whole CEU."
+        },
+        {
+          "path": "audio/production.py",
+          "old_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+          "new_blob": "75a64689e05045f2f6f70ef23a46899e97f82802",
+          "tested_sha": "3c8d427741ba6d717c19b67350aa9afcec552114",
+          "pr": 3884,
+          "scope": "Only two added lines poll existing thermal fault in final pure lease query; owner source 278 PASS synthetic telemetry, no actual GPU or independent receiver CI claim by this run."
+        },
+        {
+          "path": "ui/audio_studio.py",
+          "old_blob": "ababb91e072b4204cdf8a5d35ff7d73157b67da2",
+          "new_blob": "9243b6460ae87841832ef1b13241aa8da5af7449",
+          "tested_sha": "3f72326c9d9beee2102379f33255630923547c3f",
+          "pr": 3881,
+          "scope": "Only focused successful autosave status guard; durable writes and failure guidance remain. Separate native #3849 exact bda60f EN/UK source-dialogue/word-voice keyboard route PASS and three durable Ctrl+S/reopens per language; not whole newer runtime/NVDA/physical acceptance."
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3880",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502749249/job/149000879233",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502749249/job/149000879739",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3884",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48508094724/job/149019031817",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504150518/job/149030653721",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330/job/149018235067",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48517946788/job/149052830037",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4cdafe53399e729d97bdea0b997cd19ea09ff6e2...2a6a50466d58480bb467f8db93b9cc597892f90a"
+      ],
+      "pending_pr": [
+        3853
+      ],
+      "pending_run": [],
+      "blocker": "D04-B actual capture remains FAIL; other runtime dependencies including capture/reader/dialogue and both E2E routes require reconciliation before common candidate change. D17-B incomplete; D17-C exact authorized package only.",
+      "next_action": "Preserve these seven direct file identities and accepted #3880/#3881/#3884 scoped receipts; check remaining operations/restore and changed dependent runtime contracts only, without rerunning unchanged modules. Coordinate existing owner #3853 typed capture correction; no new diagnostic branch or duplicate run.",
+      "updated_utc": "2026-12-10T10:20:26Z"
     }
   }
 }
