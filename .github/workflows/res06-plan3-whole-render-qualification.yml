@@ -1,0 +1,66 @@
+name: RES-06 Plan 3 whole-render policy source qualification
+on:
+  push:
+    branches: ['res06/plan3-whole-render-budget-20261210']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Windows source dependencies
+        if: runner.os == 'Windows'
+        run: |
+          set -e
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Linux source dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -e
+          python - <<'PY'
+          import sys, subprocess, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+      - name: Exact source and contract evidence
+        run: |
+          set -euo pipefail
+          mkdir -p res06-whole-render-results
+          git rev-parse HEAD | tee res06-whole-render-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res06-whole-render-results/receiver.xml tests/operations/test_res06_thermal_policy.py tests/operations/test_res06_production_deadline.py tests/operations/test_resources.py tests/operations/test_policy.py tests/operations/test_res12_policy_dashboard.py 2>&1 | tee res06-whole-render-results/receiver.txt
+      - name: Preserve source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-whole-render-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res06-whole-render-results/
+          if-no-files-found: warn
+          retention-days: 7
