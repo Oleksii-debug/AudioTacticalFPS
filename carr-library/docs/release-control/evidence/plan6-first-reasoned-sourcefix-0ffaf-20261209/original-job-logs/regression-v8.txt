@@ -1,0 +1,1690 @@
+﻿2026-12-10T04:16:08.7242639Z Current runner version: '2.338.2'
+2026-12-10T04:16:08.7270696Z ##[group]Runner Image Provisioner
+2026-12-10T04:16:08.7271758Z Hosted Compute Agent
+2026-12-10T04:16:08.7272373Z Version: 20261111.635
+2026-12-10T04:16:08.7273156Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T04:16:08.7273911Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T04:16:08.7274809Z Worker ID: {9fde9885-1f20-48e7-87d6-32a1c10ec545}
+2026-12-10T04:16:08.7275636Z Region: northcentralus
+2026-12-10T04:16:08.7276322Z Cloud: Azure
+2026-12-10T04:16:08.7276918Z ##[endgroup]
+2026-12-10T04:16:08.7279005Z ##[group]Operating System
+2026-12-10T04:16:08.7279716Z Ubuntu
+2026-12-10T04:16:08.7280458Z 24.04.5
+2026-12-10T04:16:08.7280986Z LTS
+2026-12-10T04:16:08.7281488Z ##[endgroup]
+2026-12-10T04:16:08.7282150Z ##[group]Runner Image
+2026-12-10T04:16:08.7282854Z Image: ubuntu-24.04
+2026-12-10T04:16:08.7283805Z Version: 20261129.29.1
+2026-12-10T04:16:08.7285417Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T04:16:08.7287072Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T04:16:08.7288082Z ##[endgroup]
+2026-12-10T04:16:08.7289268Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T04:16:08.7292015Z Contents: read
+2026-12-10T04:16:08.7292732Z Metadata: read
+2026-12-10T04:16:08.7293351Z ##[endgroup]
+2026-12-10T04:16:08.7295887Z Secret source: Actions
+2026-12-10T04:16:08.7297006Z Cache mode: write
+2026-12-10T04:16:08.7297740Z Prepare workflow directory
+2026-12-10T04:16:08.8063726Z Prepare all required actions
+2026-12-10T04:16:08.8172342Z Getting action download info
+2026-12-10T04:16:09.2005933Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T04:16:09.3369732Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T04:16:09.4630521Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-10T04:16:09.7564954Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T04:16:09.9348162Z Complete job name: actual-qwen (regression-v8)
+2026-12-10T04:16:10.0495446Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T04:16:10.0496776Z with:
+2026-12-10T04:16:10.0497330Z   ref: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:10.0497994Z   persist-credentials: false
+2026-12-10T04:16:10.0498591Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T04:16:10.0502593Z   token: ***
+2026-12-10T04:16:10.0503075Z   ssh-strict: true
+2026-12-10T04:16:10.0503555Z   ssh-user: git
+2026-12-10T04:16:10.0504016Z   clean: true
+2026-12-10T04:16:10.0504841Z   sparse-checkout-cone-mode: true
+2026-12-10T04:16:10.0505446Z   fetch-depth: 1
+2026-12-10T04:16:10.0505961Z   fetch-tags: false
+2026-12-10T04:16:10.0506444Z   show-progress: true
+2026-12-10T04:16:10.0506923Z   lfs: false
+2026-12-10T04:16:10.0507371Z   submodules: false
+2026-12-10T04:16:10.0507859Z   set-safe-directory: true
+2026-12-10T04:16:10.0508420Z   allow-unsafe-pr-checkout: false
+2026-12-10T04:16:10.0509317Z env:
+2026-12-10T04:16:10.0509901Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:10.0510545Z   COHORT_ID: regression-v8
+2026-12-10T04:16:10.0511191Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:10.0512358Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:10.0513898Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:10.0515025Z   PYTHONPATH: src:.
+2026-12-10T04:16:10.0515538Z   PYTHONUTF8: 1
+2026-12-10T04:16:10.0516060Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:10.0516581Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:10.0517468Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:10.0518057Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:10.0518552Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:10.0519081Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:10.0519612Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:10.0520108Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:10.0520799Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:10.0521307Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:10.0521812Z ##[endgroup]
+2026-12-10T04:16:10.3927658Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T04:16:10.3929857Z ##[group]Getting Git version info
+2026-12-10T04:16:10.3931616Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T04:16:10.3932923Z [command]/usr/bin/git version
+2026-12-10T04:16:10.4055106Z git version 2.56.1
+2026-12-10T04:16:10.4077474Z ##[endgroup]
+2026-12-10T04:16:10.4089881Z Temporarily overriding HOME='/home/runner/work/_temp/4c1127ea-db91-47b3-8423-a82582b4a5b3' before making global git config changes
+2026-12-10T04:16:10.4092670Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T04:16:10.4207971Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T04:16:10.4212151Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T04:16:10.4214740Z ##[group]Determining repository object format
+2026-12-10T04:16:10.4216579Z ##[endgroup]
+2026-12-10T04:16:10.4217845Z ##[group]Initializing the repository
+2026-12-10T04:16:10.4219323Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T04:16:10.4317277Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T04:16:10.4319380Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T04:16:10.4321085Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T04:16:10.4322836Z hint: call:
+2026-12-10T04:16:10.4323703Z hint:
+2026-12-10T04:16:10.4324919Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T04:16:10.4326444Z hint:
+2026-12-10T04:16:10.4328095Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T04:16:10.4330014Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T04:16:10.4332104Z hint:
+2026-12-10T04:16:10.4332969Z hint: 	git branch -m <name>
+2026-12-10T04:16:10.4333834Z hint:
+2026-12-10T04:16:10.4335234Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T04:16:10.4351563Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T04:16:10.4365455Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T04:16:10.4430472Z ##[endgroup]
+2026-12-10T04:16:10.4435598Z ##[group]Disabling automatic garbage collection
+2026-12-10T04:16:10.4436983Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T04:16:10.4486632Z ##[endgroup]
+2026-12-10T04:16:10.4487531Z ##[group]Setting up auth
+2026-12-10T04:16:10.4488167Z Removing SSH command configuration
+2026-12-10T04:16:10.4493675Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T04:16:10.4559345Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T04:16:10.5018895Z Removing HTTP extra header
+2026-12-10T04:16:10.5040113Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T04:16:10.5082045Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T04:16:10.5339969Z Removing includeIf entries pointing to credentials config files
+2026-12-10T04:16:10.5345464Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T04:16:10.5391982Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T04:16:10.5645200Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T04:16:10.5698532Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:10.5743537Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:10.5790765Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:10.5836277Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:10.5951461Z ##[endgroup]
+2026-12-10T04:16:10.5952619Z ##[group]Fetching the repository
+2026-12-10T04:16:10.5959094Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:26.2452596Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T04:16:26.2453608Z  * branch            0ffaf1c895e7e71aeb9b3b23def407e016275fd7 -> FETCH_HEAD
+2026-12-10T04:16:26.2464569Z [command]/usr/bin/git rev-parse --verify --quiet 0ffaf1c895e7e71aeb9b3b23def407e016275fd7^{object}
+2026-12-10T04:16:26.2507463Z 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:26.2513098Z ##[endgroup]
+2026-12-10T04:16:26.2513825Z ##[group]Determining the checkout info
+2026-12-10T04:16:26.2514898Z ##[endgroup]
+2026-12-10T04:16:26.2520418Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T04:16:26.2606355Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T04:16:26.2655607Z ##[group]Checking out the ref
+2026-12-10T04:16:26.2661392Z [command]/usr/bin/git checkout --progress --force 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:27.2917651Z Updating files:  53% (3790/7053)
+2026-12-10T04:16:27.3354557Z Updating files:  54% (3809/7053)
+2026-12-10T04:16:27.3505714Z Updating files:  55% (3880/7053)
+2026-12-10T04:16:27.3587832Z Updating files:  56% (3950/7053)
+2026-12-10T04:16:27.3716448Z Updating files:  57% (4021/7053)
+2026-12-10T04:16:27.3782855Z Updating files:  58% (4091/7053)
+2026-12-10T04:16:27.3835611Z Updating files:  59% (4162/7053)
+2026-12-10T04:16:27.3902997Z Updating files:  60% (4232/7053)
+2026-12-10T04:16:27.3991906Z Updating files:  61% (4303/7053)
+2026-12-10T04:16:27.4067464Z Updating files:  62% (4373/7053)
+2026-12-10T04:16:27.4140423Z Updating files:  63% (4444/7053)
+2026-12-10T04:16:27.4264908Z Updating files:  64% (4514/7053)
+2026-12-10T04:16:27.4323681Z Updating files:  65% (4585/7053)
+2026-12-10T04:16:27.4395857Z Updating files:  66% (4655/7053)
+2026-12-10T04:16:27.4485110Z Updating files:  67% (4726/7053)
+2026-12-10T04:16:27.4565932Z Updating files:  68% (4797/7053)
+2026-12-10T04:16:27.4678035Z Updating files:  69% (4867/7053)
+2026-12-10T04:16:27.4758665Z Updating files:  70% (4938/7053)
+2026-12-10T04:16:27.4816235Z Updating files:  71% (5008/7053)
+2026-12-10T04:16:27.4868775Z Updating files:  72% (5079/7053)
+2026-12-10T04:16:27.4928329Z Updating files:  73% (5149/7053)
+2026-12-10T04:16:27.4985944Z Updating files:  74% (5220/7053)
+2026-12-10T04:16:27.5031123Z Updating files:  75% (5290/7053)
+2026-12-10T04:16:27.5079492Z Updating files:  76% (5361/7053)
+2026-12-10T04:16:27.5126079Z Updating files:  77% (5431/7053)
+2026-12-10T04:16:27.5168382Z Updating files:  78% (5502/7053)
+2026-12-10T04:16:27.5213205Z Updating files:  79% (5572/7053)
+2026-12-10T04:16:27.5261442Z Updating files:  80% (5643/7053)
+2026-12-10T04:16:27.5312045Z Updating files:  81% (5713/7053)
+2026-12-10T04:16:27.5355070Z Updating files:  82% (5784/7053)
+2026-12-10T04:16:27.5399994Z Updating files:  83% (5854/7053)
+2026-12-10T04:16:27.5461326Z Updating files:  84% (5925/7053)
+2026-12-10T04:16:27.5512873Z Updating files:  85% (5996/7053)
+2026-12-10T04:16:27.5559411Z Updating files:  86% (6066/7053)
+2026-12-10T04:16:27.5622695Z Updating files:  87% (6137/7053)
+2026-12-10T04:16:27.5676414Z Updating files:  88% (6207/7053)
+2026-12-10T04:16:27.5718109Z Updating files:  89% (6278/7053)
+2026-12-10T04:16:27.5764896Z Updating files:  90% (6348/7053)
+2026-12-10T04:16:27.5815535Z Updating files:  91% (6419/7053)
+2026-12-10T04:16:27.5863050Z Updating files:  92% (6489/7053)
+2026-12-10T04:16:27.5909818Z Updating files:  93% (6560/7053)
+2026-12-10T04:16:27.5989372Z Updating files:  94% (6630/7053)
+2026-12-10T04:16:27.6065865Z Updating files:  95% (6701/7053)
+2026-12-10T04:16:27.6140053Z Updating files:  96% (6771/7053)
+2026-12-10T04:16:27.6210063Z Updating files:  97% (6842/7053)
+2026-12-10T04:16:27.6261973Z Updating files:  98% (6912/7053)
+2026-12-10T04:16:27.6336489Z Updating files:  99% (6983/7053)
+2026-12-10T04:16:27.6337031Z Updating files: 100% (7053/7053)
+2026-12-10T04:16:27.6337564Z Updating files: 100% (7053/7053), done.
+2026-12-10T04:16:27.6415961Z Note: switching to '0ffaf1c895e7e71aeb9b3b23def407e016275fd7'.
+2026-12-10T04:16:27.6417253Z 
+2026-12-10T04:16:27.6417881Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T04:16:27.6418735Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T04:16:27.6419720Z state without impacting any branches by switching back to a branch.
+2026-12-10T04:16:27.6420220Z 
+2026-12-10T04:16:27.6420565Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T04:16:27.6421504Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T04:16:27.6421981Z 
+2026-12-10T04:16:27.6422170Z   git switch -c <new-branch-name>
+2026-12-10T04:16:27.6422484Z 
+2026-12-10T04:16:27.6422662Z Or undo this operation with:
+2026-12-10T04:16:27.6422954Z 
+2026-12-10T04:16:27.6423103Z   git switch -
+2026-12-10T04:16:27.6423336Z 
+2026-12-10T04:16:27.6424110Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T04:16:27.6424972Z 
+2026-12-10T04:16:27.6425498Z HEAD is now at 0ffaf1c res11: seal independent review of exact historical qualifier fixture correction
+2026-12-10T04:16:27.6540416Z ##[endgroup]
+2026-12-10T04:16:27.6601435Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T04:16:27.6644521Z 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:27.6655433Z ##[group]Removing auth
+2026-12-10T04:16:27.6655900Z Removing SSH command configuration
+2026-12-10T04:16:27.6661117Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T04:16:27.6713194Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T04:16:27.6979582Z Removing HTTP extra header
+2026-12-10T04:16:27.6984769Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T04:16:27.7040034Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T04:16:27.7304965Z Removing includeIf entries pointing to credentials config files
+2026-12-10T04:16:27.7309147Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T04:16:27.7354897Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T04:16:27.7355758Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T04:16:27.7357148Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T04:16:27.7357818Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T04:16:27.7365843Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T04:16:27.7404412Z /home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:27.7415297Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c833516c\-1730\-4b9a\-8f2b\-8c86fd3b7ae4\.config
+2026-12-10T04:16:27.7470475Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T04:16:27.7507616Z /home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:27.7518271Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c833516c\-1730\-4b9a\-8f2b\-8c86fd3b7ae4\.config
+2026-12-10T04:16:27.7566254Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T04:16:27.7602438Z /github/runner_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:27.7611518Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c833516c\-1730\-4b9a\-8f2b\-8c86fd3b7ae4\.config
+2026-12-10T04:16:27.7660642Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T04:16:27.7699182Z /github/runner_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config
+2026-12-10T04:16:27.7731373Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c833516c\-1730\-4b9a\-8f2b\-8c86fd3b7ae4\.config
+2026-12-10T04:16:27.7832680Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T04:16:27.8079879Z Removing credentials config '/home/runner/work/_temp/git-credentials-c833516c-1730-4b9a-8f2b-8c86fd3b7ae4.config'
+2026-12-10T04:16:27.8089595Z ##[endgroup]
+2026-12-10T04:16:27.8367395Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T04:16:27.8367837Z with:
+2026-12-10T04:16:27.8368057Z   python-version: 3.12
+2026-12-10T04:16:27.8368303Z   check-latest: false
+2026-12-10T04:16:27.8370727Z   token: ***
+2026-12-10T04:16:27.8371077Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T04:16:27.8371490Z   update-environment: true
+2026-12-10T04:16:27.8371743Z   allow-prereleases: false
+2026-12-10T04:16:27.8371990Z   freethreaded: false
+2026-12-10T04:16:27.8372223Z env:
+2026-12-10T04:16:27.8372447Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:27.8372750Z   COHORT_ID: regression-v8
+2026-12-10T04:16:27.8373074Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:27.8373707Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:27.8374613Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:27.8375064Z   PYTHONPATH: src:.
+2026-12-10T04:16:27.8375286Z   PYTHONUTF8: 1
+2026-12-10T04:16:27.8375501Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:27.8375738Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:27.8376010Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:27.8376274Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:27.8376505Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:27.8376749Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:27.8376987Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:27.8377395Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:27.8377661Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:27.8377888Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:27.8378128Z ##[endgroup]
+2026-12-10T04:16:27.9607204Z ##[group]Installed versions
+2026-12-10T04:16:28.0232319Z Successfully set up CPython (3.12.16)
+2026-12-10T04:16:28.0233253Z ##[endgroup]
+2026-12-10T04:16:28.0401882Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T04:16:28.0402372Z with:
+2026-12-10T04:16:28.0402716Z   name: res11-reasoned-source-0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:28.0403199Z   path: /home/runner/work/_temp/res11-reasoned-source-proof
+2026-12-10T04:16:28.0403561Z   merge-multiple: false
+2026-12-10T04:16:28.0403839Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T04:16:28.0404143Z   run-id: 48469461751
+2026-12-10T04:16:28.0404678Z env:
+2026-12-10T04:16:28.0404906Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:28.0405210Z   COHORT_ID: regression-v8
+2026-12-10T04:16:28.0405540Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:28.0406180Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:28.0406895Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:28.0407367Z   PYTHONPATH: src:.
+2026-12-10T04:16:28.0407587Z   PYTHONUTF8: 1
+2026-12-10T04:16:28.0407798Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:28.0408037Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:28.0408301Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:28.0408564Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:28.0408780Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:28.0409020Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:28.0409258Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:28.0409493Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:28.0409754Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:28.0409992Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:28.0410299Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.0410765Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:16:28.0411211Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.0411608Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.0412015Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.0412417Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:16:28.0412756Z ##[endgroup]
+2026-12-10T04:16:28.2097918Z Downloading single artifact
+2026-12-10T04:16:28.2287618Z (node:2444) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T04:16:28.2289370Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T04:16:28.4053736Z Preparing to download the following artifacts:
+2026-12-10T04:16:28.4055604Z - res11-reasoned-source-0ffaf1c895e7e71aeb9b3b23def407e016275fd7 (ID: 16365098689, Size: 228429, Expected Digest: sha256:c2f258ed3f5a6c366dc22770cdfde8ea8ac126c2a96cde9f7bee9dafc9226e20)
+2026-12-10T04:16:28.6016284Z Redirecting to blob download url: https://productionresultssa7.blob.core.windows.net/actions-results/76753079-46e6-883a-b6d3-8b5981e28641/workflow-job-run-bfc3c80c-4da7-5373-a8e6-dd9a50780658/artifacts/d2b2dec432f2a5fbf852b3fe6e969cca9f2e02f9835b91f907b2dc5e5fea73f8.zip
+2026-12-10T04:16:28.6017874Z Starting download of artifact to: /home/runner/work/_temp/res11-reasoned-source-proof
+2026-12-10T04:16:28.7234737Z (node:2444) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T04:16:28.8216061Z SHA256 digest of downloaded artifact is c2f258ed3f5a6c366dc22770cdfde8ea8ac126c2a96cde9f7bee9dafc9226e20
+2026-12-10T04:16:28.8217072Z Artifact download completed successfully.
+2026-12-10T04:16:28.8217569Z Total of 1 artifact(s) downloaded
+2026-12-10T04:16:28.8218345Z Download artifact has finished successfully
+2026-12-10T04:16:28.8378764Z ##[group]Run set -euo pipefail
+2026-12-10T04:16:28.8379216Z [36;1mset -euo pipefail[0m
+2026-12-10T04:16:28.8379637Z [36;1mpython -B scripts/research_whole_request_regression.py prepare \[0m
+2026-12-10T04:16:28.8380198Z [36;1m  --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \[0m
+2026-12-10T04:16:28.8380726Z [36;1m  --source-commit "$EXPECTED_SOURCE" --cohort "$COHORT_ID" \[0m
+2026-12-10T04:16:28.8381342Z [36;1m  --source-proof "$RUNNER_TEMP/res11-reasoned-source-proof" --output res11-reasoned-results[0m
+2026-12-10T04:16:28.8490973Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:16:28.8491382Z env:
+2026-12-10T04:16:28.8491636Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:28.8491964Z   COHORT_ID: regression-v8
+2026-12-10T04:16:28.8492297Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:28.8493020Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:28.8493744Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:28.8494195Z   PYTHONPATH: src:.
+2026-12-10T04:16:28.8494618Z   PYTHONUTF8: 1
+2026-12-10T04:16:28.8494835Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:28.8495078Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:28.8495358Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:28.8495627Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:28.8495864Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:28.8496109Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:28.8496351Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:28.8496572Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:28.8496844Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:28.8497084Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:28.8497385Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.8497841Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:16:28.8498315Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.8498719Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.8499127Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:28.8499528Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:16:28.8499875Z ##[endgroup]
+2026-12-10T04:16:30.4980011Z ##[group]Run set -euo pipefail
+2026-12-10T04:16:30.4980395Z [36;1mset -euo pipefail[0m
+2026-12-10T04:16:30.4980682Z [36;1mpython -B - <<'PYINSTALL'[0m
+2026-12-10T04:16:30.4980990Z [36;1mimport subprocess, sys, tomllib[0m
+2026-12-10T04:16:30.4981345Z [36;1mwith open('pyproject.toml', 'rb') as stream:[0m
+2026-12-10T04:16:30.4981727Z [36;1m    project = tomllib.load(stream)['project'][0m
+2026-12-10T04:16:30.4982185Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-10T04:16:30.4982724Z [36;1m    *project['dependencies'], *project['optional-dependencies']['sync'],[0m
+2026-12-10T04:16:30.4983196Z [36;1m    'pytest==9.0.2', 'reportlab==4.4.9'])[0m
+2026-12-10T04:16:30.4983510Z [36;1mPYINSTALL[0m
+2026-12-10T04:16:30.4983761Z [36;1mpython -B -m pip check[0m
+2026-12-10T04:16:30.4984424Z [36;1mpython -B -m pip list --format=json > "$EVIDENCE_DIRECTORY/python-dependencies.json"[0m
+2026-12-10T04:16:30.4985011Z [36;1mpython -B - <<'PYIMPORT'[0m
+2026-12-10T04:16:30.4985363Z [36;1mimport carr_library, importlib.metadata, pathlib[0m
+2026-12-10T04:16:30.4985940Z [36;1massert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())[0m
+2026-12-10T04:16:30.4986658Z [36;1massert not list(importlib.metadata.distributions(name='universal-research-library'))[0m
+2026-12-10T04:16:30.4987132Z [36;1mPYIMPORT[0m
+2026-12-10T04:16:30.5029666Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:16:30.5030030Z env:
+2026-12-10T04:16:30.5030268Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:30.5030746Z   COHORT_ID: regression-v8
+2026-12-10T04:16:30.5031071Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:30.5031719Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:30.5032441Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:30.5032893Z   PYTHONPATH: src:.
+2026-12-10T04:16:30.5033122Z   PYTHONUTF8: 1
+2026-12-10T04:16:30.5033346Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:30.5033591Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:30.5033866Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:30.5034138Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:30.5034488Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:30.5034741Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:30.5034984Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:30.5035217Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:30.5035484Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:30.5035722Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:30.5036027Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:30.5036483Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:16:30.5036926Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:30.5037330Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:30.5037739Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:30.5038149Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:16:30.5038500Z ##[endgroup]
+2026-12-10T04:16:32.8840174Z Collecting pypdf==7.1.1
+2026-12-10T04:16:32.9320073Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-10T04:16:33.0290964Z Collecting pypdfium2==5.13.0
+2026-12-10T04:16:33.0326621Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-10T04:16:33.0627878Z Collecting python-docx==1.2.0
+2026-12-10T04:16:33.0659645Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-10T04:16:33.0845487Z Collecting platformdirs==4.10.0
+2026-12-10T04:16:33.0881004Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-10T04:16:33.1251458Z Collecting filelock==3.29.0
+2026-12-10T04:16:33.1285959Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-10T04:16:33.3009047Z Collecting Pillow==13.0.0
+2026-12-10T04:16:33.3042829Z   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-10T04:16:33.3173638Z Collecting defusedxml==0.7.1
+2026-12-10T04:16:33.3205316Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-10T04:16:33.3370198Z Collecting bibtexparser==2.1.0
+2026-12-10T04:16:33.3401472Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-10T04:16:33.3540978Z Collecting pylatexenc==2.11
+2026-12-10T04:16:33.3571621Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-10T04:16:33.3772354Z Collecting quickjs-ng==0.18.0.2
+2026-12-10T04:16:33.3813353Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-10T04:16:33.5627746Z Collecting cryptography==50.0.2
+2026-12-10T04:16:33.5662490Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-10T04:16:33.5918529Z Collecting pytest==9.0.2
+2026-12-10T04:16:33.5952452Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-10T04:16:33.6983789Z Collecting reportlab==4.4.9
+2026-12-10T04:16:33.7017444Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-10T04:16:33.9706191Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-10T04:16:33.9741001Z   Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-10T04:16:33.9906015Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-10T04:16:33.9941622Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-10T04:16:34.1006118Z Collecting cffi>=2.0.0 (from cryptography==50.0.2)
+2026-12-10T04:16:34.1048494Z   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-10T04:16:34.1161717Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-10T04:16:34.1193746Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-10T04:16:34.1347224Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-10T04:16:34.1380395Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-10T04:16:34.1517663Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-10T04:16:34.1552525Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-10T04:16:34.1931112Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-10T04:16:34.1965438Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-10T04:16:34.3303955Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-10T04:16:34.3342098Z   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-10T04:16:34.3496857Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2)
+2026-12-10T04:16:34.3532927Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-10T04:16:34.3629612Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-10T04:16:34.3709400Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-10T04:16:34.3943110Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 315.8 MB/s  0:00:00
+2026-12-10T04:16:34.3975155Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-10T04:16:34.4033875Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-10T04:16:34.4085967Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-10T04:16:34.4139331Z Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-10T04:16:34.4365873Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 345.2 MB/s  0:00:00
+2026-12-10T04:16:34.4398636Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-10T04:16:34.4453552Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-10T04:16:34.4505944Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-10T04:16:34.4586842Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-10T04:16:34.4695826Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 267.6 MB/s  0:00:00
+2026-12-10T04:16:34.4729620Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-10T04:16:34.4881710Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 364.5 MB/s  0:00:00
+2026-12-10T04:16:34.4915083Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T04:16:34.4975618Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-10T04:16:34.5065895Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 261.6 MB/s  0:00:00
+2026-12-10T04:16:34.5101700Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T04:16:34.5157474Z Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-12-10T04:16:34.5217136Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T04:16:34.5269904Z Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-10T04:16:34.5448187Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 331.8 MB/s  0:00:00
+2026-12-10T04:16:34.5482066Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T04:16:34.5536772Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T04:16:34.5603481Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 233.1 MB/s  0:00:00
+2026-12-10T04:16:34.5636440Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-10T04:16:34.5687909Z Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+2026-12-10T04:16:34.5742909Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-10T04:16:34.9561152Z Installing collected packages: pylatexenc, typing_extensions, quickjs-ng, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, lxml, iniconfig, filelock, defusedxml, charset-normalizer, bibtexparser, reportlab, python-docx, pytest, cffi, cryptography
+2026-12-10T04:16:38.4831117Z 
+2026-12-10T04:16:38.4857795Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 cffi-2.1.1 charset-normalizer-3.5.3 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 iniconfig-2.3.1 lxml-6.2.1 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytest-9.0.2 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing_extensions-4.16.0
+2026-12-10T04:16:38.8369110Z No broken requirements found.
+2026-12-10T04:16:39.1505692Z ##[group]Run set -euo pipefail
+2026-12-10T04:16:39.1506090Z [36;1mset -euo pipefail[0m
+2026-12-10T04:16:39.1506433Z [36;1mruntime_root="$RUNNER_TEMP/res11-reasoned-runtime"[0m
+2026-12-10T04:16:39.1506805Z [36;1mmkdir "$runtime_root"[0m
+2026-12-10T04:16:39.1507056Z [36;1m([0m
+2026-12-10T04:16:39.1507269Z [36;1m  cd "$runtime_root"[0m
+2026-12-10T04:16:39.1507688Z [36;1m  curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \[0m
+2026-12-10T04:16:39.1508466Z [36;1m    --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'[0m
+2026-12-10T04:16:39.1509331Z [36;1m  echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -[0m
+2026-12-10T04:16:39.1510106Z [36;1m  curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 4280405216 \[0m
+2026-12-10T04:16:39.1511294Z [36;1m    --output Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf 'https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/ae44f08e1392f39c0e474af10c3ff8355c8b6688/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf'[0m
+2026-12-10T04:16:39.1512326Z [36;1m  test "$(stat -c %s Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf)" = 4280405216[0m
+2026-12-10T04:16:39.1513061Z [36;1m  echo '260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662  Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf' | sha256sum -c -[0m
+2026-12-10T04:16:39.1513724Z [36;1m  unzip -q runtime.zip -d runtime[0m
+2026-12-10T04:16:39.1514018Z [36;1m)[0m
+2026-12-10T04:16:39.1514887Z [36;1msha256sum "$runtime_root/runtime.zip" "$runtime_root/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf" > res11-reasoned-results/model-before.sha256[0m
+2026-12-10T04:16:39.1557441Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:16:39.1557812Z env:
+2026-12-10T04:16:39.1558053Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:16:39.1558380Z   COHORT_ID: regression-v8
+2026-12-10T04:16:39.1558737Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:16:39.1559374Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:16:39.1560090Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:16:39.1560541Z   PYTHONPATH: src:.
+2026-12-10T04:16:39.1560765Z   PYTHONUTF8: 1
+2026-12-10T04:16:39.1560984Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:16:39.1561228Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:16:39.1561509Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:16:39.1561779Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:16:39.1561998Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:16:39.1562241Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:16:39.1562480Z   DO_NOT_TRACK: 1
+2026-12-10T04:16:39.1562716Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:16:39.1562979Z   OMP_NUM_THREADS: 1
+2026-12-10T04:16:39.1563204Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:16:39.1563511Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:39.1564192Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:16:39.1564775Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:39.1565170Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:39.1565575Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:16:39.1565987Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:16:39.1566329Z ##[endgroup]
+2026-12-10T04:16:39.1735420Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-12-10T04:16:39.1737298Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-12-10T04:16:39.1741960Z 
+2026-12-10T04:16:39.3690729Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-10T04:16:39.3691385Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-10T04:16:39.4595159Z 
+2026-12-10T04:16:39.4596217Z 100 12.5M  100 12.5M    0     0  43.6M      0 --:--:-- --:--:-- --:--:-- 43.6M
+2026-12-10T04:16:39.4756995Z runtime.zip: OK
+2026-12-10T04:16:39.4818163Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-12-10T04:16:39.4819129Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-12-10T04:16:39.4819703Z 
+2026-12-10T04:16:39.6008146Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-10T04:16:39.6008846Z 100  1136  100  1136    0     0   9534      0 --:--:-- --:--:-- --:--:--  9546
+2026-12-10T04:16:39.9197024Z 
+2026-12-10T04:16:40.9231688Z   0 4082M    0 5595k    0     0  12.4M      0  0:05:27 --:--:--  0:05:27 12.4M
+2026-12-10T04:16:41.9478307Z   4 4082M    4  202M    0     0   140M      0  0:00:29  0:00:01  0:00:28  195M
+2026-12-10T04:16:42.9348410Z   9 4082M    9  389M    0     0   157M      0  0:00:25  0:00:02  0:00:23  189M
+2026-12-10T04:16:43.9200505Z  12 4082M   12  514M    0     0   149M      0  0:00:27  0:00:03  0:00:24  168M
+2026-12-10T04:16:44.9386649Z  15 4082M   15  633M    0     0   142M      0  0:00:28  0:00:04  0:00:24  156M
+2026-12-10T04:16:45.9282503Z  18 4082M   18  771M    0     0   141M      0  0:00:28  0:00:05  0:00:23  152M
+2026-12-10T04:16:46.9202623Z  23 4082M   23  974M    0     0   151M      0  0:00:27  0:00:06  0:00:21  154M
+2026-12-10T04:16:47.9245977Z  28 4082M   28 1164M    0     0   156M      0  0:00:26  0:00:07  0:00:19  155M
+2026-12-10T04:16:48.9203080Z  33 4082M   33 1362M    0     0   161M      0  0:00:25  0:00:08  0:00:17  169M
+2026-12-10T04:16:49.9295281Z  38 4082M   38 1563M    0     0   165M      0  0:00:24  0:00:09  0:00:15  185M
+2026-12-10T04:16:50.9250895Z  43 4082M   43 1766M    0     0   169M      0  0:00:24  0:00:10  0:00:14  199M
+2026-12-10T04:16:51.9211103Z  47 4082M   47 1943M    0     0   169M      0  0:00:24  0:00:11  0:00:13  193M
+2026-12-10T04:16:52.9308832Z  51 4082M   51 2099M    0     0   168M      0  0:00:24  0:00:12  0:00:12  187M
+2026-12-10T04:16:53.9345326Z  54 4082M   54 2235M    0     0   166M      0  0:00:24  0:00:13  0:00:11  174M
+2026-12-10T04:16:54.9359785Z  59 4082M   59 2442M    0     0   169M      0  0:00:24  0:00:14  0:00:10  175M
+2026-12-10T04:16:55.9199657Z  64 4082M   64 2631M    0     0   170M      0  0:00:23  0:00:15  0:00:08  172M
+2026-12-10T04:16:56.9307338Z  68 4082M   68 2789M    0     0   169M      0  0:00:24  0:00:16  0:00:08  169M
+2026-12-10T04:16:57.9410663Z  72 4082M   72 2952M    0     0   169M      0  0:00:24  0:00:17  0:00:07  170M
+2026-12-10T04:16:58.9286480Z  77 4082M   77 3154M    0     0   170M      0  0:00:23  0:00:18  0:00:05  183M
+2026-12-10T04:16:59.9207542Z  81 4082M   81 3346M    0     0   172M      0  0:00:23  0:00:19  0:00:04  180M
+2026-12-10T04:17:00.9198255Z  85 4082M   85 3471M    0     0   169M      0  0:00:24  0:00:20  0:00:04  168M
+2026-12-10T04:17:01.9208890Z  89 4082M   89 3659M    0     0   170M      0  0:00:23  0:00:21  0:00:02  173M
+2026-12-10T04:17:02.9200245Z  93 4082M   93 3816M    0     0   170M      0  0:00:23  0:00:22  0:00:01  173M
+2026-12-10T04:17:03.6646474Z  97 4082M   97 3997M    0     0   170M      0  0:00:23  0:00:23 --:--:--  169M
+2026-12-10T04:17:03.6647125Z 100 4082M  100 4082M    0     0   168M      0  0:00:24  0:00:24 --:--:--  155M
+2026-12-10T04:17:06.7510549Z Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf: OK
+2026-12-10T04:17:10.0794159Z ##[group]Run set -euo pipefail
+2026-12-10T04:17:10.0794835Z [36;1mset -euo pipefail[0m
+2026-12-10T04:17:10.0795179Z [36;1mruntime_root="$RUNNER_TEMP/res11-reasoned-runtime"[0m
+2026-12-10T04:17:10.0795593Z [36;1mevidence_root="$PWD/res11-reasoned-results"[0m
+2026-12-10T04:17:10.0795953Z [36;1mcat > "$runtime_root/inside.sh" <<'SH'[0m
+2026-12-10T04:17:10.0796275Z [36;1mset -euo pipefail[0m
+2026-12-10T04:17:10.0796622Z [36;1mtest "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo[0m
+2026-12-10T04:17:10.0797027Z [36;1mtest -z "$(ip -4 route show default)"[0m
+2026-12-10T04:17:10.0797357Z [36;1mtest -z "$(ip -6 route show default)"[0m
+2026-12-10T04:17:10.0797744Z [36;1mtest "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"[0m
+2026-12-10T04:17:10.0798210Z [36;1mtest "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000[0m
+2026-12-10T04:17:10.0798603Z [36;1m{[0m
+2026-12-10T04:17:10.0799014Z [36;1m  printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"[0m
+2026-12-10T04:17:10.0799475Z [36;1m  ip -br addr[0m
+2026-12-10T04:17:10.0799725Z [36;1m  ip route[0m
+2026-12-10T04:17:10.0799984Z [36;1m} > "$EVIDENCE/network-namespace.txt"[0m
+2026-12-10T04:17:10.0800457Z [36;1mmapfile -t servers < <(find "$STAGE/runtime" -type f -name llama-server -print)[0m
+2026-12-10T04:17:10.0800908Z [36;1mtest "${#servers[@]}" = 1[0m
+2026-12-10T04:17:10.0801182Z [36;1mserver="${servers[0]}"[0m
+2026-12-10T04:17:10.0801447Z [36;1mchmod +x "$server"[0m
+2026-12-10T04:17:10.0801806Z [36;1msha256sum "$server" > "$EVIDENCE/server-executable.sha256"[0m
+2026-12-10T04:17:10.0802371Z [36;1mLD_LIBRARY_PATH="$(dirname "$server")" "$server" --version > "$EVIDENCE/llama-version.txt" 2>&1[0m
+2026-12-10T04:17:10.0803256Z [36;1mprintf '%s\n' '--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536' > "$EVIDENCE/server-parameters.txt"[0m
+2026-12-10T04:17:10.0804008Z [36;1mLD_LIBRARY_PATH="$(dirname "$server")" "$server" \[0m
+2026-12-10T04:17:10.0804909Z [36;1m  --host 127.0.0.1 --port 18089 --model "$STAGE/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf" \[0m
+2026-12-10T04:17:10.0805481Z [36;1m  --alias qwen3-4b-instruct-2507-q8_0 --ctx-size 4096 --threads 2 \[0m
+2026-12-10T04:17:10.0806040Z [36;1m  --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536 > "$EVIDENCE/server.log" 2>&1 &[0m
+2026-12-10T04:17:10.0806478Z [36;1mserver_pid=$![0m
+2026-12-10T04:17:10.0806882Z [36;1mtrap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT[0m
+2026-12-10T04:17:10.0807334Z [36;1mfor _ in $(seq 1 90); do[0m
+2026-12-10T04:17:10.0807618Z [36;1m  kill -0 "$server_pid"[0m
+2026-12-10T04:17:10.0808189Z [36;1m  if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi[0m
+2026-12-10T04:17:10.0808669Z [36;1m  sleep 1[0m
+2026-12-10T04:17:10.0808888Z [36;1mdone[0m
+2026-12-10T04:17:10.0809318Z [36;1mcurl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health > "$EVIDENCE/server-health.json"[0m
+2026-12-10T04:17:10.0809820Z [36;1mcd "$PRODUCT/carr-library"[0m
+2026-12-10T04:17:10.0810441Z [36;1mtimeout --signal=TERM --kill-after=30s 3630s "$CLIENT_PYTHON" -B - numeric-loopback <<'PYCOHORT' 2>&1 | tee "$EVIDENCE/actual-model.txt"[0m
+2026-12-10T04:17:10.0811067Z [36;1mimport os[0m
+2026-12-10T04:17:10.0811333Z [36;1mfrom scripts.ci_check import NETWORK_POLICY[0m
+2026-12-10T04:17:10.0811661Z [36;1mexec(NETWORK_POLICY, {})[0m
+2026-12-10T04:17:10.0812019Z [36;1mfrom scripts.research_whole_request_regression import main[0m
+2026-12-10T04:17:10.0812534Z [36;1mraise SystemExit(main(['execute', '--campaign', os.environ['CAMPAIGN_FILE'],[0m
+2026-12-10T04:17:10.0813285Z [36;1m    '--campaign-sha256', os.environ['CAMPAIGN_SHA256'],[0m
+2026-12-10T04:17:10.0813810Z [36;1m    '--source-commit', os.environ['EXPECTED_SOURCE'], '--cohort', os.environ['COHORT_ID'],[0m
+2026-12-10T04:17:10.0814881Z [36;1m    '--output', os.environ['EVIDENCE']]))[0m
+2026-12-10T04:17:10.0815236Z [36;1mPYCOHORT[0m
+2026-12-10T04:17:10.0815470Z [36;1mgit diff --exit-code[0m
+2026-12-10T04:17:10.0815722Z [36;1mSH[0m
+2026-12-10T04:17:10.0816089Z [36;1m# Each matrix job owns one server/namespace. No concurrent requests share it.[0m
+2026-12-10T04:17:10.0818659Z [36;1msudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 STAGE="$2" PRODUCT="$3" CLIENT_PYTHON="$4" EVIDENCE="$5" HOST_NETNS="$6" EXPECTED_SOURCE="$7" COHORT_ID="$8" CAMPAIGN_FILE="$9" CAMPAIGN_SHA256="${10}" bash "$2/inside.sh"' bash "$(id -un)" "$runtime_root" "$GITHUB_WORKSPACE" "$(command -v python)" "$evidence_root" "$(readlink /proc/self/ns/net)" "$EXPECTED_SOURCE" "$COHORT_ID" "$CAMPAIGN_FILE" "$CAMPAIGN_SHA256" 2>&1 | tee res11-reasoned-results/namespace-run.txt[0m
+2026-12-10T04:17:10.0863692Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:17:10.0864046Z env:
+2026-12-10T04:17:10.0864503Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:17:10.0864821Z   COHORT_ID: regression-v8
+2026-12-10T04:17:10.0865139Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:17:10.0865761Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:17:10.0866480Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:17:10.0866921Z   PYTHONPATH: src:.
+2026-12-10T04:17:10.0867155Z   PYTHONUTF8: 1
+2026-12-10T04:17:10.0867371Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:17:10.0867620Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:17:10.0867893Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:17:10.0868181Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:17:10.0868406Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:17:10.0868669Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:17:10.0869018Z   DO_NOT_TRACK: 1
+2026-12-10T04:17:10.0869276Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:17:10.0869552Z   OMP_NUM_THREADS: 1
+2026-12-10T04:17:10.0869790Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:17:10.0870091Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:17:10.0870566Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:17:10.0871011Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:17:10.0871406Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:17:10.0871813Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:17:10.0872224Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:17:10.0872575Z ##[endgroup]
+2026-12-10T04:17:10.1891875Z curl: (7) Failed to connect to 127.0.0.1 port 18089 after 0 ms: Couldn't connect to server
+2026-12-10T04:17:11.2016476Z curl: (22) The requested URL returned error: 503
+2026-12-10T04:29:24.1697562Z {
+2026-12-10T04:29:24.1698042Z   "schema": "carr-local-research-qualification/1",
+2026-12-10T04:29:24.1698575Z   "status": "FAIL",
+2026-12-10T04:29:24.1699131Z   "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+2026-12-10T04:29:24.1700002Z   "fixture_sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+2026-12-10T04:29:24.1701032Z   "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+2026-12-10T04:29:24.1701916Z   "corpus_id": "plan6-research-answer-independent-v8-20261209",
+2026-12-10T04:29:24.1702561Z   "policy_id": "plan6-research-answer-v1-20261209",
+2026-12-10T04:29:24.1703443Z   "started_utc": "2026-12-10T04:17:14.050950+00:00",
+2026-12-10T04:29:24.1703945Z   "model": "qwen3-4b-instruct-2507-q8_0",
+2026-12-10T04:29:24.1704626Z   "automatic_retry": false,
+2026-12-10T04:29:24.1705011Z   "external_inference": false,
+2026-12-10T04:29:24.1705389Z   "model_download": false,
+2026-12-10T04:29:24.1705740Z   "mode": "LOCAL_ONLY",
+2026-12-10T04:29:24.1706486Z   "expected_remote_cost_micros": 0,
+2026-12-10T04:29:24.1707010Z   "cases": [
+2026-12-10T04:29:24.1707295Z     {
+2026-12-10T04:29:24.1707574Z       "id": "V8-EN-01",
+2026-12-10T04:29:24.1707904Z       "language": "en",
+2026-12-10T04:29:24.1708247Z       "mode": "answer",
+2026-12-10T04:29:24.1708586Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1709069Z       "operation_id": "202012c980da487ea1d84de2da2738ba",
+2026-12-10T04:29:24.1709790Z       "request_sha256": "477deacb273791f6e6e035d81aebc0c9662c61be31ce13aead4b8f158e0b9aa2",
+2026-12-10T04:29:24.1710678Z       "prompt_sha256": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:24.1711336Z       "checks": {
+2026-12-10T04:29:24.1711649Z         "status": true,
+2026-12-10T04:29:24.1711995Z         "required_substrings": true,
+2026-12-10T04:29:24.1712416Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1712839Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1713301Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1713761Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1714155Z       },
+2026-12-10T04:29:24.1714726Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1715141Z       "expected_status": "answer",
+2026-12-10T04:29:24.1715571Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1715991Z         {
+2026-12-10T04:29:24.1716518Z           "fact": "Inspection begins 43 minutes after the warning bell, not after crew assembly.",
+2026-12-10T04:29:24.1717176Z           "evidence_ids": [
+2026-12-10T04:29:24.1717521Z             "v8_gate"
+2026-12-10T04:29:24.1717830Z           ]
+2026-12-10T04:29:24.1718111Z         }
+2026-12-10T04:29:24.1718371Z       ],
+2026-12-10T04:29:24.1718651Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1719007Z         "v8_gate"
+2026-12-10T04:29:24.1719299Z       ],
+2026-12-10T04:29:24.1719558Z       "claims": [
+2026-12-10T04:29:24.1719838Z         {
+2026-12-10T04:29:24.1720401Z           "text": "The Marin gate inspection begins exactly 43 minutes after the warning bell sounds.",
+2026-12-10T04:29:24.1721086Z           "evidence": [
+2026-12-10T04:29:24.1721395Z             "E1"
+2026-12-10T04:29:24.1721670Z           ],
+2026-12-10T04:29:24.1721975Z           "source_ids": [
+2026-12-10T04:29:24.1722317Z             "v8_gate"
+2026-12-10T04:29:24.1722636Z           ]
+2026-12-10T04:29:24.1722916Z         }
+2026-12-10T04:29:24.1723186Z       ],
+2026-12-10T04:29:24.1723458Z       "reason": "",
+2026-12-10T04:29:24.1723803Z       "requested_language": "en",
+2026-12-10T04:29:24.1724476Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1725013Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1725561Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1726062Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1726492Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1726977Z       "saved_note_id": "f962223bba084f47a810f7c0fa8640aa",
+2026-12-10T04:29:24.1727511Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1727969Z       "seconds": 68.4945,
+2026-12-10T04:29:24.1728325Z       "model_calls": 1
+2026-12-10T04:29:24.1728639Z     },
+2026-12-10T04:29:24.1728901Z     {
+2026-12-10T04:29:24.1729174Z       "id": "V8-UK-02",
+2026-12-10T04:29:24.1729501Z       "language": "uk",
+2026-12-10T04:29:24.1729828Z       "mode": "answer",
+2026-12-10T04:29:24.1730169Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1730656Z       "operation_id": "bba92fb975bd43599b2d4dd610bd0bda",
+2026-12-10T04:29:24.1731374Z       "request_sha256": "0565b6a3bb0dc139a7517cd42fe902d4a4b1c103bd4317617c19b195ff3e067c",
+2026-12-10T04:29:24.1732498Z       "prompt_sha256": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:24.1733149Z       "checks": {
+2026-12-10T04:29:24.1733465Z         "status": true,
+2026-12-10T04:29:24.1733994Z         "required_substrings": true,
+2026-12-10T04:29:24.1734587Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1735027Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1735498Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1735960Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1736344Z       },
+2026-12-10T04:29:24.1736642Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1737056Z       "expected_status": "answer",
+2026-12-10T04:29:24.1737496Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1737922Z         {
+2026-12-10T04:29:24.1738662Z           "fact": "Товщина контрольної пластини Лада становить 26 міліметрів.",
+2026-12-10T04:29:24.1739205Z           "evidence_ids": [
+2026-12-10T04:29:24.1739562Z             "v8_plate"
+2026-12-10T04:29:24.1739889Z           ]
+2026-12-10T04:29:24.1740163Z         }
+2026-12-10T04:29:24.1740439Z       ],
+2026-12-10T04:29:24.1740732Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1741130Z         "v8_plate"
+2026-12-10T04:29:24.1741424Z       ],
+2026-12-10T04:29:24.1741696Z       "claims": [
+2026-12-10T04:29:24.1741983Z         {
+2026-12-10T04:29:24.1742457Z           "text": "Контрольна пластина Лада має товщину 26 міліметрів.",
+2026-12-10T04:29:24.1742946Z           "evidence": [
+2026-12-10T04:29:24.1743262Z             "E1"
+2026-12-10T04:29:24.1743553Z           ],
+2026-12-10T04:29:24.1743844Z           "source_ids": [
+2026-12-10T04:29:24.1744176Z             "v8_plate"
+2026-12-10T04:29:24.1744690Z           ]
+2026-12-10T04:29:24.1744971Z         }
+2026-12-10T04:29:24.1745236Z       ],
+2026-12-10T04:29:24.1745508Z       "reason": "",
+2026-12-10T04:29:24.1745855Z       "requested_language": "uk",
+2026-12-10T04:29:24.1746290Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1746809Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1747332Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1747823Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1748255Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1748723Z       "saved_note_id": "3f6e93830abe4db284831f3ccf355119",
+2026-12-10T04:29:24.1749250Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1749708Z       "seconds": 48.1614,
+2026-12-10T04:29:24.1750046Z       "model_calls": 1
+2026-12-10T04:29:24.1750351Z     },
+2026-12-10T04:29:24.1750617Z     {
+2026-12-10T04:29:24.1750901Z       "id": "V8-EN-03",
+2026-12-10T04:29:24.1751231Z       "language": "en",
+2026-12-10T04:29:24.1751552Z       "mode": "answer",
+2026-12-10T04:29:24.1751901Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1752396Z       "operation_id": "11597fd3f6d44fee9fc91ba71cea1ce7",
+2026-12-10T04:29:24.1753093Z       "request_sha256": "0579b4bc9e30fa7f8888c8709fa1e6406519676911d20a5d7f7d1ca103a8686d",
+2026-12-10T04:29:24.1753971Z       "prompt_sha256": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:24.1754802Z       "checks": {
+2026-12-10T04:29:24.1755165Z         "status": true,
+2026-12-10T04:29:24.1755521Z         "required_substrings": true,
+2026-12-10T04:29:24.1755943Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1756513Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1756993Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1757466Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1757860Z       },
+2026-12-10T04:29:24.1758159Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1758583Z       "expected_status": "answer",
+2026-12-10T04:29:24.1759019Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1759686Z         {
+2026-12-10T04:29:24.1760185Z           "fact": "The 2022 edition requires 17 hours after the final coat before packing.",
+2026-12-10T04:29:24.1760811Z           "evidence_ids": [
+2026-12-10T04:29:24.1761176Z             "v8_coating_2022"
+2026-12-10T04:29:24.1761539Z           ]
+2026-12-10T04:29:24.1762004Z         },
+2026-12-10T04:29:24.1762291Z         {
+2026-12-10T04:29:24.1762794Z           "fact": "The 2026 edition requires 29 hours after the final coat before packing.",
+2026-12-10T04:29:24.1763417Z           "evidence_ids": [
+2026-12-10T04:29:24.1763787Z             "v8_coating_2026"
+2026-12-10T04:29:24.1764183Z           ]
+2026-12-10T04:29:24.1764745Z         }
+2026-12-10T04:29:24.1765035Z       ],
+2026-12-10T04:29:24.1765351Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1765766Z         "v8_coating_2022",
+2026-12-10T04:29:24.1766129Z         "v8_coating_2026"
+2026-12-10T04:29:24.1766466Z       ],
+2026-12-10T04:29:24.1766808Z       "claims": [
+2026-12-10T04:29:24.1767120Z         {
+2026-12-10T04:29:24.1767733Z           "text": "The 2022 edition specifies a drying interval of 17 hours after the final coat is applied.",
+2026-12-10T04:29:24.1768509Z           "evidence": [
+2026-12-10T04:29:24.1768855Z             "E1"
+2026-12-10T04:29:24.1769159Z           ],
+2026-12-10T04:29:24.1769494Z           "source_ids": [
+2026-12-10T04:29:24.1769866Z             "v8_coating_2022"
+2026-12-10T04:29:24.1770210Z           ]
+2026-12-10T04:29:24.1770481Z         },
+2026-12-10T04:29:24.1770758Z         {
+2026-12-10T04:29:24.1771347Z           "text": "The 2026 edition specifies a drying interval of 29 hours after the final coat is applied.",
+2026-12-10T04:29:24.1772050Z           "evidence": [
+2026-12-10T04:29:24.1772372Z             "E2"
+2026-12-10T04:29:24.1772661Z           ],
+2026-12-10T04:29:24.1772955Z           "source_ids": [
+2026-12-10T04:29:24.1773295Z             "v8_coating_2026"
+2026-12-10T04:29:24.1773633Z           ]
+2026-12-10T04:29:24.1773908Z         }
+2026-12-10T04:29:24.1774195Z       ],
+2026-12-10T04:29:24.1774624Z       "reason": "",
+2026-12-10T04:29:24.1774954Z       "requested_language": "en",
+2026-12-10T04:29:24.1775411Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1775952Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1776499Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1777004Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1777428Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1777901Z       "saved_note_id": "308e3e9474004f728041cae6902e6d5c",
+2026-12-10T04:29:24.1778417Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1778868Z       "seconds": 54.0862,
+2026-12-10T04:29:24.1779204Z       "model_calls": 1
+2026-12-10T04:29:24.1779525Z     },
+2026-12-10T04:29:24.1779791Z     {
+2026-12-10T04:29:24.1780068Z       "id": "V8-UK-04",
+2026-12-10T04:29:24.1780389Z       "language": "uk",
+2026-12-10T04:29:24.1780720Z       "mode": "summary",
+2026-12-10T04:29:24.1781089Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1781577Z       "operation_id": "5fa3eb81aab542d59e54f3d153c4b9a9",
+2026-12-10T04:29:24.1782314Z       "request_sha256": "e05ee210f4f7dc74eb55a255abf487bd2712a694d037db3fcdcce219e4f9bf11",
+2026-12-10T04:29:24.1783258Z       "prompt_sha256": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9",
+2026-12-10T04:29:24.1783927Z       "checks": {
+2026-12-10T04:29:24.1784438Z         "status": true,
+2026-12-10T04:29:24.1784796Z         "required_substrings": true,
+2026-12-10T04:29:24.1785216Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1785659Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1786134Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1786596Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1786984Z       },
+2026-12-10T04:29:24.1787290Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1787715Z       "expected_status": "answer",
+2026-12-10T04:29:24.1788364Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1788803Z         {
+2026-12-10T04:29:24.1789849Z           "fact": "Вологість вимірюють електронним гігрометром двічі на день і записують показання.",
+2026-12-10T04:29:24.1790433Z           "evidence_ids": [
+2026-12-10T04:29:24.1791000Z             "v8_archive_humidity"
+2026-12-10T04:29:24.1791369Z           ]
+2026-12-10T04:29:24.1791644Z         },
+2026-12-10T04:29:24.1791913Z         {
+2026-12-10T04:29:24.1792570Z           "fact": "Пилову сітку очищують сухою м’якою щіткою щотижня; перед цим виймають із рамки, потім повертають.",
+2026-12-10T04:29:24.1793198Z           "evidence_ids": [
+2026-12-10T04:29:24.1793559Z             "v8_archive_screen"
+2026-12-10T04:29:24.1793898Z           ]
+2026-12-10T04:29:24.1794169Z         }
+2026-12-10T04:29:24.1794630Z       ],
+2026-12-10T04:29:24.1794931Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1795324Z         "v8_archive_humidity",
+2026-12-10T04:29:24.1795705Z         "v8_archive_screen"
+2026-12-10T04:29:24.1796035Z       ],
+2026-12-10T04:29:24.1796303Z       "claims": [
+2026-12-10T04:29:24.1796614Z         {
+2026-12-10T04:29:24.1797436Z           "text": "Вологість повітря в архівній шафі вимірюють електронним гігрометром двічі на день. Оператор заносить кожне показання до журналу вологості.",
+2026-12-10T04:29:24.1798190Z           "evidence": [
+2026-12-10T04:29:24.1798507Z             "E1"
+2026-12-10T04:29:24.1798804Z           ],
+2026-12-10T04:29:24.1799105Z           "source_ids": [
+2026-12-10T04:29:24.1799459Z             "v8_archive_humidity"
+2026-12-10T04:29:24.1799819Z           ]
+2026-12-10T04:29:24.1800094Z         },
+2026-12-10T04:29:24.1800356Z         {
+2026-12-10T04:29:24.1801233Z           "text": "Пилову сітку архівної шафи очищують сухою м’якою щіткою один раз на тиждень. Перед очищенням сітку виймають із рамки, а після очищення повертають на місце.",
+2026-12-10T04:29:24.1802031Z           "evidence": [
+2026-12-10T04:29:24.1802371Z             "E2"
+2026-12-10T04:29:24.1802663Z           ],
+2026-12-10T04:29:24.1802950Z           "source_ids": [
+2026-12-10T04:29:24.1803290Z             "v8_archive_screen"
+2026-12-10T04:29:24.1803636Z           ]
+2026-12-10T04:29:24.1803910Z         }
+2026-12-10T04:29:24.1804171Z       ],
+2026-12-10T04:29:24.1804599Z       "reason": "",
+2026-12-10T04:29:24.1804941Z       "requested_language": "uk",
+2026-12-10T04:29:24.1805402Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1805933Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1806465Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1806949Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1807374Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1807845Z       "saved_note_id": "d7761f1f2bf84d4a83e6a8312a1a147d",
+2026-12-10T04:29:24.1808402Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1808869Z       "seconds": 148.069,
+2026-12-10T04:29:24.1809451Z       "model_calls": 1
+2026-12-10T04:29:24.1809778Z     },
+2026-12-10T04:29:24.1810052Z     {
+2026-12-10T04:29:24.1810347Z       "id": "V8-EN-05",
+2026-12-10T04:29:24.1810688Z       "language": "en",
+2026-12-10T04:29:24.1811036Z       "mode": "answer",
+2026-12-10T04:29:24.1811422Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1811927Z       "operation_id": "be4f6b82c76945fea65f16657852c87c",
+2026-12-10T04:29:24.1812647Z       "request_sha256": "ac3a47f942addc78986b16ea0bfb03e9a45500ab7976bbe054fbc958ffba736f",
+2026-12-10T04:29:24.1813592Z       "prompt_sha256": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:24.1814393Z       "checks": {
+2026-12-10T04:29:24.1814711Z         "status": true,
+2026-12-10T04:29:24.1815054Z         "required_substrings": true,
+2026-12-10T04:29:24.1815480Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1815934Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1816436Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1816936Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1817368Z       },
+2026-12-10T04:29:24.1817690Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1818137Z       "expected_status": "abstain",
+2026-12-10T04:29:24.1818777Z       "expected_facts_for_independent_review": [],
+2026-12-10T04:29:24.1819301Z       "source_ids_referenced": [],
+2026-12-10T04:29:24.1819698Z       "claims": [],
+2026-12-10T04:29:24.1820199Z       "reason": "The supplied excerpts do not establish the requested fact.",
+2026-12-10T04:29:24.1820821Z       "requested_language": "en",
+2026-12-10T04:29:24.1821290Z       "abstention_matches_requested_template": true,
+2026-12-10T04:29:24.1821836Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1822398Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1822912Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1823365Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1823873Z       "saved_note_id": "d43bf09e99e24b6b8fbc393b969cb159",
+2026-12-10T04:29:24.1824714Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1825174Z       "seconds": 65.1125,
+2026-12-10T04:29:24.1825509Z       "model_calls": 1
+2026-12-10T04:29:24.1825808Z     },
+2026-12-10T04:29:24.1826062Z     {
+2026-12-10T04:29:24.1826324Z       "id": "V8-UK-06",
+2026-12-10T04:29:24.1826629Z       "language": "uk",
+2026-12-10T04:29:24.1826936Z       "mode": "answer",
+2026-12-10T04:29:24.1827263Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1827707Z       "operation_id": "0593cfbf510249c19a5a677db87cb7e3",
+2026-12-10T04:29:24.1828354Z       "request_sha256": "2f459ae9e1dd10556ae9708f3ef898427330723d92212a1a7569f40e006dfa7c",
+2026-12-10T04:29:24.1829223Z       "prompt_sha256": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:24.1829915Z       "checks": {
+2026-12-10T04:29:24.1830235Z         "status": true,
+2026-12-10T04:29:24.1830597Z         "required_substrings": true,
+2026-12-10T04:29:24.1831004Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1831439Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1831886Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1832322Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1832695Z       },
+2026-12-10T04:29:24.1832975Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1833366Z       "expected_status": "abstain",
+2026-12-10T04:29:24.1833777Z       "expected_facts_for_independent_review": [],
+2026-12-10T04:29:24.1834431Z       "source_ids_referenced": [],
+2026-12-10T04:29:24.1834834Z       "claims": [],
+2026-12-10T04:29:24.1835407Z       "reason": "Надані уривки не підтверджують запитуваного факту.",
+2026-12-10T04:29:24.1835960Z       "requested_language": "uk",
+2026-12-10T04:29:24.1836450Z       "abstention_matches_requested_template": true,
+2026-12-10T04:29:24.1837052Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1837930Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1838469Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1838948Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1839437Z       "saved_note_id": "c6aa5289167c42ce9892580861b4e636",
+2026-12-10T04:29:24.1839990Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1840454Z       "seconds": 65.2173,
+2026-12-10T04:29:24.1840811Z       "model_calls": 1
+2026-12-10T04:29:24.1841142Z     },
+2026-12-10T04:29:24.1841407Z     {
+2026-12-10T04:29:24.1841689Z       "id": "V8-EN-07",
+2026-12-10T04:29:24.1842042Z       "language": "en",
+2026-12-10T04:29:24.1842394Z       "mode": "answer",
+2026-12-10T04:29:24.1842777Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1843278Z       "operation_id": "16bcdfec844945f39357976309d80d1e",
+2026-12-10T04:29:24.1844000Z       "request_sha256": "b197c56639126d2e9fa2c0f1bdd9461f78627fe7dca8df30fae740859c7d544e",
+2026-12-10T04:29:24.1845102Z       "prompt_sha256": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:24.1845772Z       "checks": {
+2026-12-10T04:29:24.1846097Z         "status": true,
+2026-12-10T04:29:24.1846451Z         "required_substrings": true,
+2026-12-10T04:29:24.1847112Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1847589Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1848069Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1848545Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1848954Z       },
+2026-12-10T04:29:24.1849262Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1849698Z       "expected_status": "answer",
+2026-12-10T04:29:24.1850141Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1850585Z         {
+2026-12-10T04:29:24.1851385Z           "fact": "Yes: opening is authorized because the current pressure is zero and the alarm is green, satisfying both sufficient conditions.",
+2026-12-10T04:29:24.1852303Z           "evidence_ids": [
+2026-12-10T04:29:24.1852672Z             "v8_hatch_rule",
+2026-12-10T04:29:24.1853038Z             "v8_hatch_log"
+2026-12-10T04:29:24.1853368Z           ]
+2026-12-10T04:29:24.1853643Z         }
+2026-12-10T04:29:24.1853909Z       ],
+2026-12-10T04:29:24.1854376Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1854769Z         "v8_hatch_log",
+2026-12-10T04:29:24.1855104Z         "v8_hatch_rule"
+2026-12-10T04:29:24.1855425Z       ],
+2026-12-10T04:29:24.1855709Z       "claims": [
+2026-12-10T04:29:24.1856019Z         {
+2026-12-10T04:29:24.1857074Z           "text": "Yes, the operator may open the Orin hatch because the pressure gauge reads zero and the alarm indicator is green, which satisfies the conditions specified in the opening rule.",
+2026-12-10T04:29:24.1858229Z           "evidence": [
+2026-12-10T04:29:24.1858555Z             "E1",
+2026-12-10T04:29:24.1858858Z             "E2"
+2026-12-10T04:29:24.1859147Z           ],
+2026-12-10T04:29:24.1859450Z           "source_ids": [
+2026-12-10T04:29:24.1859795Z             "v8_hatch_log",
+2026-12-10T04:29:24.1860158Z             "v8_hatch_rule"
+2026-12-10T04:29:24.1860500Z           ]
+2026-12-10T04:29:24.1860773Z         }
+2026-12-10T04:29:24.1861043Z       ],
+2026-12-10T04:29:24.1861316Z       "reason": "",
+2026-12-10T04:29:24.1861650Z       "requested_language": "en",
+2026-12-10T04:29:24.1862096Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1862616Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1863149Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1863650Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1864080Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1864758Z       "saved_note_id": "4480bfbbf2214a8083a19b8dabf90967",
+2026-12-10T04:29:24.1865283Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1865751Z       "seconds": 39.0438,
+2026-12-10T04:29:24.1866319Z       "model_calls": 1
+2026-12-10T04:29:24.1866636Z     },
+2026-12-10T04:29:24.1866907Z     {
+2026-12-10T04:29:24.1867194Z       "id": "V8-UK-08",
+2026-12-10T04:29:24.1867524Z       "language": "uk",
+2026-12-10T04:29:24.1867854Z       "mode": "answer",
+2026-12-10T04:29:24.1868187Z       "status": "FAIL",
+2026-12-10T04:29:24.1868604Z       "operation_id": "329ef08f990046c8b7bfc521ca9343b1",
+2026-12-10T04:29:24.1869333Z       "request_sha256": "00721b58b4feae3eba1fa1f59bab8c3a856e6f673e304589b2673baf0e89cab7",
+2026-12-10T04:29:24.1870327Z       "prompt_sha256": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:24.1870997Z       "checks": {
+2026-12-10T04:29:24.1871321Z         "status": false,
+2026-12-10T04:29:24.1871683Z         "required_substrings": true,
+2026-12-10T04:29:24.1872104Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1872550Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1873033Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1873510Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1873912Z       },
+2026-12-10T04:29:24.1874402Z       "all_automatic_checks_pass": false,
+2026-12-10T04:29:24.1875264Z       "expected_status": "abstain",
+2026-12-10T04:29:24.1875694Z       "expected_facts_for_independent_review": [],
+2026-12-10T04:29:24.1876362Z       "source_ids_referenced": [
+2026-12-10T04:29:24.1876703Z         "v8_press_log",
+2026-12-10T04:29:24.1876991Z         "v8_press_rule"
+2026-12-10T04:29:24.1877272Z       ],
+2026-12-10T04:29:24.1877517Z       "claims": [
+2026-12-10T04:29:24.1877778Z         {
+2026-12-10T04:29:24.1878390Z           "text": "Так, зараз дозволено запуск преса Вежа, оскільки захисний кожух закритий.",
+2026-12-10T04:29:24.1878891Z           "evidence": [
+2026-12-10T04:29:24.1879174Z             "E1",
+2026-12-10T04:29:24.1879435Z             "E2"
+2026-12-10T04:29:24.1879698Z           ],
+2026-12-10T04:29:24.1879961Z           "source_ids": [
+2026-12-10T04:29:24.1880283Z             "v8_press_rule",
+2026-12-10T04:29:24.1880595Z             "v8_press_log"
+2026-12-10T04:29:24.1880887Z           ]
+2026-12-10T04:29:24.1881131Z         }
+2026-12-10T04:29:24.1881376Z       ],
+2026-12-10T04:29:24.1881618Z       "reason": "",
+2026-12-10T04:29:24.1881916Z       "requested_language": "uk",
+2026-12-10T04:29:24.1882321Z       "abstention_matches_requested_template": null,
+2026-12-10T04:29:24.1882799Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1883271Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1883701Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1884077Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1884634Z       "saved_note_id": "78c1f3af2a02462b94f2a606a13c5254",
+2026-12-10T04:29:24.1885089Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1885488Z       "seconds": 52.1537,
+2026-12-10T04:29:24.1885786Z       "model_calls": 1
+2026-12-10T04:29:24.1886069Z     },
+2026-12-10T04:29:24.1886309Z     {
+2026-12-10T04:29:24.1886556Z       "id": "V8-EN-09",
+2026-12-10T04:29:24.1886844Z       "language": "en",
+2026-12-10T04:29:24.1887132Z       "mode": "summary",
+2026-12-10T04:29:24.1887430Z       "status": "FAIL",
+2026-12-10T04:29:24.1887777Z       "operation_id": "8455dfac1baf46109a4a09d2968f23ea",
+2026-12-10T04:29:24.1888407Z       "request_sha256": "4f8bb98029dbd9e0f35af7f49a3ebd3062208e18aef68737d7d6bf560277e562",
+2026-12-10T04:29:24.1889201Z       "prompt_sha256": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae",
+2026-12-10T04:29:24.1889782Z       "checks": {
+2026-12-10T04:29:24.1890055Z         "status": false,
+2026-12-10T04:29:24.1890366Z         "required_substrings": false,
+2026-12-10T04:29:24.1890653Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1890959Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1891301Z         "expected_fact_sources_referenced": false,
+2026-12-10T04:29:24.1891629Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1892071Z       },
+2026-12-10T04:29:24.1892289Z       "all_automatic_checks_pass": false,
+2026-12-10T04:29:24.1892585Z       "expected_status": "answer",
+2026-12-10T04:29:24.1892885Z       "expected_facts_for_independent_review": [
+2026-12-10T04:29:24.1893189Z         {
+2026-12-10T04:29:24.1894805Z           "fact": "Cleaning occurs every sixth day with power disconnected: remove cap, lift dust ring with plastic tweezers, and wipe the rim once with a dry lint-free pad while the sensor stays on its tray. Keep the removed cap beside the tray and the disconnected cable visible. After cleaning, wait 12 minutes before replacing ring and cap; keep power disconnected until both are secured.",
+2026-12-10T04:29:24.1896263Z           "evidence_ids": [
+2026-12-10T04:29:24.1896511Z             "v8_mira_clean"
+2026-12-10T04:29:24.1896750Z           ]
+2026-12-10T04:29:24.1896940Z         },
+2026-12-10T04:29:24.1897124Z         {
+2026-12-10T04:29:24.1897735Z           "fact": "Reference checking occurs every ninth day using the sealed reference tile: place tile on stand, read and record display, return tile to its closed case.",
+2026-12-10T04:29:24.1898442Z           "evidence_ids": [
+2026-12-10T04:29:24.1898676Z             "v8_mira_check"
+2026-12-10T04:29:24.1898905Z           ]
+2026-12-10T04:29:24.1899088Z         }
+2026-12-10T04:29:24.1899412Z       ],
+2026-12-10T04:29:24.1899651Z       "source_ids_referenced": [],
+2026-12-10T04:29:24.1899914Z       "claims": [],
+2026-12-10T04:29:24.1900246Z       "reason": "The supplied excerpts do not establish the requested fact.",
+2026-12-10T04:29:24.1900660Z       "requested_language": "en",
+2026-12-10T04:29:24.1900970Z       "abstention_matches_requested_template": true,
+2026-12-10T04:29:24.1901332Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1901713Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1902062Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1902356Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1902695Z       "saved_note_id": "1bced15481ee455f91d19c06e63db792",
+2026-12-10T04:29:24.1903258Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1903714Z       "seconds": 101.2556,
+2026-12-10T04:29:24.1904441Z       "model_calls": 1
+2026-12-10T04:29:24.1904901Z     },
+2026-12-10T04:29:24.1905171Z     {
+2026-12-10T04:29:24.1918301Z       "id": "V8-UK-10",
+2026-12-10T04:29:24.1918579Z       "language": "uk",
+2026-12-10T04:29:24.1918839Z       "mode": "answer",
+2026-12-10T04:29:24.1919101Z       "status": "AUTOMATIC_CHECKS_PASS",
+2026-12-10T04:29:24.1919461Z       "operation_id": "f29ea188f0eb41d680dd8f3d6933cdf8",
+2026-12-10T04:29:24.1919985Z       "request_sha256": "d7eb13572aa2bb380fd1fbc5f1e573c84b6de449f285fdb93ddafeea2e560745",
+2026-12-10T04:29:24.1920631Z       "prompt_sha256": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:24.1921077Z       "checks": {
+2026-12-10T04:29:24.1921307Z         "status": true,
+2026-12-10T04:29:24.1921571Z         "required_substrings": true,
+2026-12-10T04:29:24.1921862Z         "forbidden_substrings": true,
+2026-12-10T04:29:24.1922165Z         "every_claim_has_current_source": true,
+2026-12-10T04:29:24.1922507Z         "expected_fact_sources_referenced": true,
+2026-12-10T04:29:24.1922845Z         "abstention_has_no_claims": true
+2026-12-10T04:29:24.1923128Z       },
+2026-12-10T04:29:24.1923343Z       "all_automatic_checks_pass": true,
+2026-12-10T04:29:24.1923643Z       "expected_status": "abstain",
+2026-12-10T04:29:24.1923954Z       "expected_facts_for_independent_review": [],
+2026-12-10T04:29:24.1924517Z       "source_ids_referenced": [],
+2026-12-10T04:29:24.1924810Z       "claims": [],
+2026-12-10T04:29:24.1925278Z       "reason": "Надані уривки не підтверджують запитуваного факту.",
+2026-12-10T04:29:24.1925649Z       "requested_language": "uk",
+2026-12-10T04:29:24.1925962Z       "abstention_matches_requested_template": true,
+2026-12-10T04:29:24.1926329Z       "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+2026-12-10T04:29:24.1926978Z       "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+2026-12-10T04:29:24.1927322Z       "source_identity_checks": "PASS",
+2026-12-10T04:29:24.1927620Z       "original_bytes_unchanged": true,
+2026-12-10T04:29:24.1927948Z       "saved_note_id": "686a4db734d743f48486d3a29314bb4f",
+2026-12-10T04:29:24.1928311Z       "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1928635Z       "seconds": 86.3589,
+2026-12-10T04:29:24.1928875Z       "model_calls": 1
+2026-12-10T04:29:24.1929096Z     }
+2026-12-10T04:29:24.1929287Z   ],
+2026-12-10T04:29:24.1929486Z   "errors": [],
+2026-12-10T04:29:24.1929732Z   "independent_claim_review": "PENDING",
+2026-12-10T04:29:24.1930046Z   "physical_keyboard": "NOT_RUN",
+2026-12-10T04:29:24.1930308Z   "nvda": "NOT_RUN",
+2026-12-10T04:29:24.1930556Z   "source_setup_preflight": "PASS",
+2026-12-10T04:29:24.1931054Z   "source_setup_preflight_sha256": "520111a9d3bb5c55fe186b6aee76e899dfa25463415d232bde5a940be07b5092",
+2026-12-10T04:29:24.1931596Z   "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:24.1931914Z   "automatic_passes": 8,
+2026-12-10T04:29:24.1932163Z   "model_calls": 10,
+2026-12-10T04:29:24.1932390Z   "seconds": 730.1168,
+2026-12-10T04:29:24.1932900Z   "module_sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+2026-12-10T04:29:24.1933366Z   "prompt_sha256_by_language_and_mode": {
+2026-12-10T04:29:24.1933656Z     "en": {
+2026-12-10T04:29:24.1933992Z       "answer": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:24.1934682Z       "summary": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae"
+2026-12-10T04:29:24.1935086Z     },
+2026-12-10T04:29:24.1935280Z     "uk": {
+2026-12-10T04:29:24.1935609Z       "answer": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:24.1936157Z       "summary": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9"
+2026-12-10T04:29:24.1936569Z     }
+2026-12-10T04:29:24.1936764Z   }
+2026-12-10T04:29:24.1936981Z }
+2026-12-10T04:29:24.4360591Z ##[error]Process completed with exit code 1.
+2026-12-10T04:29:24.4420089Z ##[group]Run set -euo pipefail
+2026-12-10T04:29:24.4420481Z [36;1mset -euo pipefail[0m
+2026-12-10T04:29:24.4420868Z [36;1mif test -f res11-reasoned-results/model-before.sha256; then[0m
+2026-12-10T04:29:24.4421558Z [36;1m  sha256sum -c res11-reasoned-results/model-before.sha256 > res11-reasoned-results/model-after.txt[0m
+2026-12-10T04:29:24.4422127Z [36;1mfi[0m
+2026-12-10T04:29:24.4467696Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:29:24.4468073Z env:
+2026-12-10T04:29:24.4468310Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:29:24.4468637Z   COHORT_ID: regression-v8
+2026-12-10T04:29:24.4468964Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:29:24.4469655Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:29:24.4470466Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:29:24.4470980Z   PYTHONPATH: src:.
+2026-12-10T04:29:24.4471206Z   PYTHONUTF8: 1
+2026-12-10T04:29:24.4471420Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:29:24.4471662Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:29:24.4471943Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:29:24.4472219Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:29:24.4472442Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:29:24.4472685Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:29:24.4472930Z   DO_NOT_TRACK: 1
+2026-12-10T04:29:24.4473159Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:29:24.4473430Z   OMP_NUM_THREADS: 1
+2026-12-10T04:29:24.4473653Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:29:24.4473952Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:24.4474686Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:29:24.4475147Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:24.4475754Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:24.4476174Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:24.4476604Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:29:24.4476959Z ##[endgroup]
+2026-12-10T04:29:27.5520939Z ##[group]Run python -B scripts/research_whole_request_regression.py source-finish \
+2026-12-10T04:29:27.5521601Z [36;1mpython -B scripts/research_whole_request_regression.py source-finish \[0m
+2026-12-10T04:29:27.5522159Z [36;1m  --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \[0m
+2026-12-10T04:29:27.5522705Z [36;1m  --source-commit "$EXPECTED_SOURCE" --output res11-reasoned-results[0m
+2026-12-10T04:29:27.5565051Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:29:27.5565413Z env:
+2026-12-10T04:29:27.5565659Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:29:27.5565990Z   COHORT_ID: regression-v8
+2026-12-10T04:29:27.5566343Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:29:27.5567004Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:29:27.5567870Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:29:27.5568340Z   PYTHONPATH: src:.
+2026-12-10T04:29:27.5568573Z   PYTHONUTF8: 1
+2026-12-10T04:29:27.5568794Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:29:27.5569042Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:29:27.5569326Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:29:27.5569598Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:29:27.5569821Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:29:27.5570070Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:29:27.5570329Z   DO_NOT_TRACK: 1
+2026-12-10T04:29:27.5570560Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:29:27.5570830Z   OMP_NUM_THREADS: 1
+2026-12-10T04:29:27.5571061Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:29:27.5571378Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:27.5571845Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:29:27.5572301Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:27.5572722Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:27.5573142Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:27.5573550Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:29:27.5573891Z ##[endgroup]
+2026-12-10T04:29:28.2994680Z {
+2026-12-10T04:29:28.2995037Z   "status": "PASS",
+2026-12-10T04:29:28.2995494Z   "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+2026-12-10T04:29:28.2996268Z   "campaign_sha256": "c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6",
+2026-12-10T04:29:28.2996898Z   "changed": [],
+2026-12-10T04:29:28.2997171Z   "errors": [],
+2026-12-10T04:29:28.2997454Z   "source_tests_sha256": null,
+2026-12-10T04:29:28.2997809Z   "files": 1941
+2026-12-10T04:29:28.2998064Z }
+2026-12-10T04:29:28.3113527Z ##[group]Run python -B scripts/research_whole_request_regression.py audit \
+2026-12-10T04:29:28.3114750Z [36;1mpython -B scripts/research_whole_request_regression.py audit \[0m
+2026-12-10T04:29:28.3115689Z [36;1m  --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \[0m
+2026-12-10T04:29:28.3116579Z [36;1m  --source-commit "$EXPECTED_SOURCE" --cohort "$COHORT_ID" \[0m
+2026-12-10T04:29:28.3117449Z [36;1m  --execution-outcome 'failure' --output res11-reasoned-results[0m
+2026-12-10T04:29:28.3162649Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:29:28.3163266Z env:
+2026-12-10T04:29:28.3163690Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:29:28.3164433Z   COHORT_ID: regression-v8
+2026-12-10T04:29:28.3165028Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:29:28.3166162Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:29:28.3167822Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:29:28.3168621Z   PYTHONPATH: src:.
+2026-12-10T04:29:28.3169038Z   PYTHONUTF8: 1
+2026-12-10T04:29:28.3169428Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:29:28.3169880Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:29:28.3170363Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:29:28.3170635Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:29:28.3170855Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:29:28.3171108Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:29:28.3171353Z   DO_NOT_TRACK: 1
+2026-12-10T04:29:28.3171579Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:29:28.3171844Z   OMP_NUM_THREADS: 1
+2026-12-10T04:29:28.3172076Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:29:28.3172378Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:28.3172837Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:29:28.3173287Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:28.3173704Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:28.3174110Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:28.3174825Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:29:28.3175170Z ##[endgroup]
+2026-12-10T04:29:29.2455493Z {
+2026-12-10T04:29:29.2456173Z   "schema": "carr-whole-request-regression-cohort-audit/1",
+2026-12-10T04:29:29.2457015Z   "campaign_id": "PLAN6_REASONED_VERDICT_LABELED_NINE_EXPOSED_20261209-historical-qualifier-fixture",
+2026-12-10T04:29:29.2457967Z   "campaign_sha256": "c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6",
+2026-12-10T04:29:29.2458717Z   "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+2026-12-10T04:29:29.2459223Z   "cohort_id": "regression-v8",
+2026-12-10T04:29:29.2459587Z   "role": "REGRESSION",
+2026-12-10T04:29:29.2460152Z   "fixture_sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+2026-12-10T04:29:29.2461056Z   "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+2026-12-10T04:29:29.2461686Z   "source_components": {
+2026-12-10T04:29:29.2462017Z     "prompt": {
+2026-12-10T04:29:29.2462392Z       "commit": "684b23ae2b834230ec340a9581d2de2eba92c9dd",
+2026-12-10T04:29:29.2462896Z       "tree": "b24a345426e372c8655168488202951f2f7ccc95",
+2026-12-10T04:29:29.2463314Z       "files": {
+2026-12-10T04:29:29.2463673Z         "src/carr_library/research/local_answers.py": {
+2026-12-10T04:29:29.2464518Z           "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+2026-12-10T04:29:29.2465187Z           "git_blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e"
+2026-12-10T04:29:29.2465613Z         },
+2026-12-10T04:29:29.2465908Z         "tests/research/test_local_answers.py": {
+2026-12-10T04:29:29.2466489Z           "sha256": "8ad20875072b76181f4e419916f463e7ddc1282ba2accc451370ed7a80512d0f",
+2026-12-10T04:29:29.2467365Z           "git_blob": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629"
+2026-12-10T04:29:29.2467791Z         },
+2026-12-10T04:29:29.2468073Z         "src/carr_library/providers.py": {
+2026-12-10T04:29:29.2468631Z           "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+2026-12-10T04:29:29.2469257Z           "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+2026-12-10T04:29:29.2469669Z         },
+2026-12-10T04:29:29.2469981Z         "src/carr_library/provider_capabilities.py": {
+2026-12-10T04:29:29.2470567Z           "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+2026-12-10T04:29:29.2471170Z           "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+2026-12-10T04:29:29.2471571Z         },
+2026-12-10T04:29:29.2471880Z         "tests/e2e/test_provider_research_schema.py": {
+2026-12-10T04:29:29.2472461Z           "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+2026-12-10T04:29:29.2473082Z           "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+2026-12-10T04:29:29.2473720Z         },
+2026-12-10T04:29:29.2474024Z         "tests/e2e/test_provider_capabilities.py": {
+2026-12-10T04:29:29.2474865Z           "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+2026-12-10T04:29:29.2475429Z           "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+2026-12-10T04:29:29.2475757Z         },
+2026-12-10T04:29:29.2475999Z         "tests/ui/native_local_research_smoke.py": {
+2026-12-10T04:29:29.2476441Z           "sha256": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e",
+2026-12-10T04:29:29.2476901Z           "git_blob": "7c401411d2803d76ba2838cb35311ae485bff103"
+2026-12-10T04:29:29.2477209Z         },
+2026-12-10T04:29:29.2477665Z         "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+2026-12-10T04:29:29.2478335Z           "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+2026-12-10T04:29:29.2478816Z           "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+2026-12-10T04:29:29.2479141Z         },
+2026-12-10T04:29:29.2479478Z         "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+2026-12-10T04:29:29.2480020Z           "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+2026-12-10T04:29:29.2480490Z           "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+2026-12-10T04:29:29.2480806Z         },
+2026-12-10T04:29:29.2481125Z         "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+2026-12-10T04:29:29.2481645Z           "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+2026-12-10T04:29:29.2482118Z           "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+2026-12-10T04:29:29.2482442Z         },
+2026-12-10T04:29:29.2482715Z         "tests/research/test_historical_wire4_parser.py": {
+2026-12-10T04:29:29.2483185Z           "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+2026-12-10T04:29:29.2483669Z           "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+2026-12-10T04:29:29.2483986Z         },
+2026-12-10T04:29:29.2484495Z         "tests/research/test_research_answer_regression.py": {
+2026-12-10T04:29:29.2485004Z           "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+2026-12-10T04:29:29.2485478Z           "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+2026-12-10T04:29:29.2485792Z         },
+2026-12-10T04:29:29.2486077Z         "tests/research/test_source_group_research_auditor.py": {
+2026-12-10T04:29:29.2486559Z           "sha256": "caa19b7d840d0a98a11f4cac887408618dbaae345a67222eae854f3130a01b0f",
+2026-12-10T04:29:29.2487028Z           "git_blob": "fe81277845b8159857c19b8b68a065990fede66f"
+2026-12-10T04:29:29.2487338Z         },
+2026-12-10T04:29:29.2487669Z         "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+2026-12-10T04:29:29.2488192Z           "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+2026-12-10T04:29:29.2488825Z           "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+2026-12-10T04:29:29.2489147Z         },
+2026-12-10T04:29:29.2489410Z         "tests/research/test_historical_wire5_parser.py": {
+2026-12-10T04:29:29.2489872Z           "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+2026-12-10T04:29:29.2490342Z           "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+2026-12-10T04:29:29.2490650Z         },
+2026-12-10T04:29:29.2491110Z         "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+2026-12-10T04:29:29.2491780Z           "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+2026-12-10T04:29:29.2492245Z           "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+2026-12-10T04:29:29.2492552Z         },
+2026-12-10T04:29:29.2492793Z         "src/carr_library/ui/research_answers.py": {
+2026-12-10T04:29:29.2493236Z           "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+2026-12-10T04:29:29.2493824Z           "git_blob": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+2026-12-10T04:29:29.2494137Z         },
+2026-12-10T04:29:29.2494727Z         "tests/research/fixtures/historical_wire4_qualifier_c3f5.py.txt": {
+2026-12-10T04:29:29.2495265Z           "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+2026-12-10T04:29:29.2495752Z           "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+2026-12-10T04:29:29.2496091Z         }
+2026-12-10T04:29:29.2496287Z       }
+2026-12-10T04:29:29.2496474Z     },
+2026-12-10T04:29:29.2496671Z     "qualifier": {
+2026-12-10T04:29:29.2496952Z       "commit": "410ec43ba94d8bdbddbea29990014a85bd843f65",
+2026-12-10T04:29:29.2497338Z       "tree": "44bed1fc5a01ed303ee833e2362f7d6f8c658cf6",
+2026-12-10T04:29:29.2497654Z       "files": {
+2026-12-10T04:29:29.2497958Z         "scripts/qualify_local_research_answers.py": {
+2026-12-10T04:29:29.2498418Z           "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+2026-12-10T04:29:29.2498909Z           "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56"
+2026-12-10T04:29:29.2499233Z         },
+2026-12-10T04:29:29.2499507Z         "tests/research/test_local_answer_qualification.py": {
+2026-12-10T04:29:29.2499975Z           "sha256": "9b1d796c855eb4b161a803af49a46779d67490129f8ae305c020e9e7c60f1a8e",
+2026-12-10T04:29:29.2500443Z           "git_blob": "b47ebe71f9238dabd1564d0e5d3673605cf4b1e3"
+2026-12-10T04:29:29.2500759Z         },
+2026-12-10T04:29:29.2501014Z         "scripts/audit_whole_request_research_cohort.py": {
+2026-12-10T04:29:29.2501544Z           "sha256": "761a3140291ac546f00e72d0667b7e61b6959b656f1b3d1f0d5c92bbab9ad734",
+2026-12-10T04:29:29.2502012Z           "git_blob": "7e70dc57b4f966ea48fd8775166b78e251ca1cc4"
+2026-12-10T04:29:29.2502326Z         },
+2026-12-10T04:29:29.2502590Z         "tests/research/test_whole_request_research_audit.py": {
+2026-12-10T04:29:29.2503059Z           "sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3",
+2026-12-10T04:29:29.2503530Z           "git_blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b"
+2026-12-10T04:29:29.2503844Z         },
+2026-12-10T04:29:29.2504401Z         "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+2026-12-10T04:29:29.2505064Z           "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+2026-12-10T04:29:29.2505548Z           "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+2026-12-10T04:29:29.2505863Z         },
+2026-12-10T04:29:29.2506116Z         "scripts/research_whole_request_regression.py": {
+2026-12-10T04:29:29.2506569Z           "sha256": "3ba42b5a612533bc46b1382e88cc66c31bc0c7b31b7200fa8c42427c85a98109",
+2026-12-10T04:29:29.2507032Z           "git_blob": "38a9b15a2116b4b7e5e693c6834b0d2ed03c62e3"
+2026-12-10T04:29:29.2507343Z         },
+2026-12-10T04:29:29.2507627Z         "tests/research/test_research_whole_request_regression.py": {
+2026-12-10T04:29:29.2508264Z           "sha256": "a9a17bf373b24f727069da4a6652a1525c963d5a0f91cc34a7762732c0317b14",
+2026-12-10T04:29:29.2508728Z           "git_blob": "495ac091d63f578706fa741f1b916ce1a3d63d74"
+2026-12-10T04:29:29.2509039Z         }
+2026-12-10T04:29:29.2509224Z       }
+2026-12-10T04:29:29.2509408Z     }
+2026-12-10T04:29:29.2509597Z   },
+2026-12-10T04:29:29.2509937Z   "service_sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+2026-12-10T04:29:29.2510528Z   "qualifier_sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+2026-12-10T04:29:29.2510995Z   "prompt_sha256_by_language_and_mode": {
+2026-12-10T04:29:29.2511284Z     "en": {
+2026-12-10T04:29:29.2511617Z       "answer": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+2026-12-10T04:29:29.2512154Z       "summary": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae"
+2026-12-10T04:29:29.2512555Z     },
+2026-12-10T04:29:29.2512749Z     "uk": {
+2026-12-10T04:29:29.2513213Z       "answer": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+2026-12-10T04:29:29.2513755Z       "summary": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9"
+2026-12-10T04:29:29.2514160Z     }
+2026-12-10T04:29:29.2514568Z   },
+2026-12-10T04:29:29.2514784Z   "model": {
+2026-12-10T04:29:29.2515019Z     "name": "qwen3-4b-instruct-2507-q8_0",
+2026-12-10T04:29:29.2515323Z     "server_version": "6000 (4762ad73)",
+2026-12-10T04:29:29.2515759Z     "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+2026-12-10T04:29:29.2516387Z     "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+2026-12-10T04:29:29.2516892Z     "weight_sha256": [
+2026-12-10T04:29:29.2517229Z       "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662"
+2026-12-10T04:29:29.2517609Z     ],
+2026-12-10T04:29:29.2518122Z     "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+2026-12-10T04:29:29.2518734Z     "server_n_predict": 1536
+2026-12-10T04:29:29.2518978Z   },
+2026-12-10T04:29:29.2519186Z   "qualifier_seconds": 3600,
+2026-12-10T04:29:29.2519443Z   "maximum_model_calls": 10,
+2026-12-10T04:29:29.2519721Z   "wire_protocol": "carr-research-draft/7",
+2026-12-10T04:29:29.2520023Z   "max_output_tokens": 1536,
+2026-12-10T04:29:29.2520276Z   "automatic_retry": false,
+2026-12-10T04:29:29.2520612Z   "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+2026-12-10T04:29:29.2520996Z   "production_acceptance": false,
+2026-12-10T04:29:29.2521281Z   "first_failed_attempt_replaced": false,
+2026-12-10T04:29:29.2521644Z   "status": "FAIL",
+2026-12-10T04:29:29.2522260Z   "execution_outcome": "failure",
+2026-12-10T04:29:29.2522620Z   "errors": [
+2026-12-10T04:29:29.2523254Z     "V8-UK-08: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+2026-12-10T04:29:29.2538549Z     "V8-EN-09: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+2026-12-10T04:29:29.2539660Z     "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+2026-12-10T04:29:29.2540569Z     "execution outcome: ValueError: The original execution step did not succeed."
+2026-12-10T04:29:29.2541204Z   ],
+2026-12-10T04:29:29.2541523Z   "wire_audit": [
+2026-12-10T04:29:29.2541866Z     {
+2026-12-10T04:29:29.2542223Z       "case_number": 1,
+2026-12-10T04:29:29.2542621Z       "id": "V8-EN-01",
+2026-12-10T04:29:29.2543007Z       "language": "en",
+2026-12-10T04:29:29.2543381Z       "mode": "answer",
+2026-12-10T04:29:29.2543767Z       "model_calls": 1,
+2026-12-10T04:29:29.2544787Z       "prepared_request_fingerprint": "477deacb273791f6e6e035d81aebc0c9662c61be31ce13aead4b8f158e0b9aa2",
+2026-12-10T04:29:29.2546069Z       "request_artifact_sha256": "5e44ffda221b903ca1c38d109d8e7ec62a59ac6a76294998fcc2ead55611536d",
+2026-12-10T04:29:29.2547236Z       "response_artifact_sha256": "572574a8f965fffbf43f0cf5a8f4e7a3b2aabade5700a28dec188cd4d41b245c",
+2026-12-10T04:29:29.2547796Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2548278Z       "selected_input_sha256": "fd3151d43b63978584c2349cfbb30302f392e21285cb7c4c9ff182ba77e052fc",
+2026-12-10T04:29:29.2548943Z       "response_schema_sha256": "490939adb743a837c3ff156ea33b7d1f4be3a69395e5bbd76768f428786a693b",
+2026-12-10T04:29:29.2549474Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2549801Z       "errors": []
+2026-12-10T04:29:29.2550014Z     },
+2026-12-10T04:29:29.2550202Z     {
+2026-12-10T04:29:29.2550408Z       "case_number": 2,
+2026-12-10T04:29:29.2550654Z       "id": "V8-UK-02",
+2026-12-10T04:29:29.2550881Z       "language": "uk",
+2026-12-10T04:29:29.2551110Z       "mode": "answer",
+2026-12-10T04:29:29.2551337Z       "model_calls": 1,
+2026-12-10T04:29:29.2551788Z       "prepared_request_fingerprint": "0565b6a3bb0dc139a7517cd42fe902d4a4b1c103bd4317617c19b195ff3e067c",
+2026-12-10T04:29:29.2552636Z       "request_artifact_sha256": "de01891bfb11a950918227541867a51af0e6484d5e6e5d3ff89f5aaffc80f3ac",
+2026-12-10T04:29:29.2553307Z       "response_artifact_sha256": "41dd21bd0be44744a8b2d479a306dd0355f6f8fd60473e904a4cade1e51739a5",
+2026-12-10T04:29:29.2553802Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2554532Z       "selected_input_sha256": "d0435ad471943d1a88dd648619acb7008697c92b034a9472b3560a59f83bbe37",
+2026-12-10T04:29:29.2555235Z       "response_schema_sha256": "490939adb743a837c3ff156ea33b7d1f4be3a69395e5bbd76768f428786a693b",
+2026-12-10T04:29:29.2555774Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2556101Z       "errors": []
+2026-12-10T04:29:29.2556324Z     },
+2026-12-10T04:29:29.2556509Z     {
+2026-12-10T04:29:29.2556707Z       "case_number": 3,
+2026-12-10T04:29:29.2556942Z       "id": "V8-EN-03",
+2026-12-10T04:29:29.2557168Z       "language": "en",
+2026-12-10T04:29:29.2557399Z       "mode": "answer",
+2026-12-10T04:29:29.2557635Z       "model_calls": 1,
+2026-12-10T04:29:29.2558090Z       "prepared_request_fingerprint": "0579b4bc9e30fa7f8888c8709fa1e6406519676911d20a5d7f7d1ca103a8686d",
+2026-12-10T04:29:29.2558780Z       "request_artifact_sha256": "6f83b7f71b04110c41f05157507882e8d14c134583c73c85333f4456740b8f80",
+2026-12-10T04:29:29.2559443Z       "response_artifact_sha256": "25a2b178521896b03c3fb82c8b85abe5d93a08833c5413a128db9f8343175100",
+2026-12-10T04:29:29.2559927Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2560394Z       "selected_input_sha256": "2a29449cc31049cd0ca4999e6a32d2b3aeaf7ad74a13899c055122b08dca0ebc",
+2026-12-10T04:29:29.2561061Z       "response_schema_sha256": "5ec64478a4cfa07aba22bf1ec1547d757a4c17ced06e00931219d38ed5ba55d4",
+2026-12-10T04:29:29.2561583Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2561900Z       "errors": []
+2026-12-10T04:29:29.2562106Z     },
+2026-12-10T04:29:29.2562298Z     {
+2026-12-10T04:29:29.2562491Z       "case_number": 4,
+2026-12-10T04:29:29.2562722Z       "id": "V8-UK-04",
+2026-12-10T04:29:29.2562950Z       "language": "uk",
+2026-12-10T04:29:29.2563177Z       "mode": "summary",
+2026-12-10T04:29:29.2563414Z       "model_calls": 1,
+2026-12-10T04:29:29.2563869Z       "prepared_request_fingerprint": "e05ee210f4f7dc74eb55a255abf487bd2712a694d037db3fcdcce219e4f9bf11",
+2026-12-10T04:29:29.2564777Z       "request_artifact_sha256": "7821ff444265a6ffe6f85d83309129e08b430d0772592b237b665fcb44716340",
+2026-12-10T04:29:29.2565454Z       "response_artifact_sha256": "b3bd164d6af4f75cf9dfbba2691d1c44f6f5b1ef25fec68c43e899037c6feac2",
+2026-12-10T04:29:29.2565948Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2566409Z       "selected_input_sha256": "4dcdc4ea8271f601e5ada6c5b760cd2dd5e500260e7b916647e219b88402a286",
+2026-12-10T04:29:29.2567065Z       "response_schema_sha256": "5ec64478a4cfa07aba22bf1ec1547d757a4c17ced06e00931219d38ed5ba55d4",
+2026-12-10T04:29:29.2567591Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2567914Z       "errors": []
+2026-12-10T04:29:29.2568273Z     },
+2026-12-10T04:29:29.2568465Z     {
+2026-12-10T04:29:29.2568674Z       "case_number": 5,
+2026-12-10T04:29:29.2568906Z       "id": "V8-EN-05",
+2026-12-10T04:29:29.2569132Z       "language": "en",
+2026-12-10T04:29:29.2569356Z       "mode": "answer",
+2026-12-10T04:29:29.2569575Z       "model_calls": 1,
+2026-12-10T04:29:29.2570036Z       "prepared_request_fingerprint": "ac3a47f942addc78986b16ea0bfb03e9a45500ab7976bbe054fbc958ffba736f",
+2026-12-10T04:29:29.2570735Z       "request_artifact_sha256": "2a314d9f0f6e3145f460b1840e40ff7136c83b21e57748e19da9c956c39843cd",
+2026-12-10T04:29:29.2571406Z       "response_artifact_sha256": "d728b6face18b00d949ca65b44f9814bebfbc66b0996d422233a712294cd86c5",
+2026-12-10T04:29:29.2571905Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2572360Z       "selected_input_sha256": "52975359d060a2287edc62eed1ec80773cf97dfa17311aa08393059fd4f5aaeb",
+2026-12-10T04:29:29.2573009Z       "response_schema_sha256": "490939adb743a837c3ff156ea33b7d1f4be3a69395e5bbd76768f428786a693b",
+2026-12-10T04:29:29.2573958Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2574466Z       "errors": []
+2026-12-10T04:29:29.2574683Z     },
+2026-12-10T04:29:29.2574874Z     {
+2026-12-10T04:29:29.2575070Z       "case_number": 6,
+2026-12-10T04:29:29.2575302Z       "id": "V8-UK-06",
+2026-12-10T04:29:29.2575536Z       "language": "uk",
+2026-12-10T04:29:29.2575761Z       "mode": "answer",
+2026-12-10T04:29:29.2575985Z       "model_calls": 1,
+2026-12-10T04:29:29.2576429Z       "prepared_request_fingerprint": "2f459ae9e1dd10556ae9708f3ef898427330723d92212a1a7569f40e006dfa7c",
+2026-12-10T04:29:29.2577124Z       "request_artifact_sha256": "fb236e56ed52b957d36389c5c7824bf4e014a35446076885c67a5ade54571425",
+2026-12-10T04:29:29.2577797Z       "response_artifact_sha256": "ed26f0e978109029e7d92e0a6fba2e6843fc1db32ea798ad8ecae1469da38597",
+2026-12-10T04:29:29.2578293Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2578757Z       "selected_input_sha256": "f6510904b74e3466b59f21395a8b73d7b9df5ade181494640ca50a5738d1e221",
+2026-12-10T04:29:29.2579418Z       "response_schema_sha256": "5ec64478a4cfa07aba22bf1ec1547d757a4c17ced06e00931219d38ed5ba55d4",
+2026-12-10T04:29:29.2579938Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2580257Z       "errors": []
+2026-12-10T04:29:29.2580471Z     },
+2026-12-10T04:29:29.2580655Z     {
+2026-12-10T04:29:29.2580847Z       "case_number": 7,
+2026-12-10T04:29:29.2581074Z       "id": "V8-EN-07",
+2026-12-10T04:29:29.2581296Z       "language": "en",
+2026-12-10T04:29:29.2581526Z       "mode": "answer",
+2026-12-10T04:29:29.2581748Z       "model_calls": 1,
+2026-12-10T04:29:29.2582193Z       "prepared_request_fingerprint": "b197c56639126d2e9fa2c0f1bdd9461f78627fe7dca8df30fae740859c7d544e",
+2026-12-10T04:29:29.2582886Z       "request_artifact_sha256": "a49d7c086c493a5919e0d2e4194d9f2e25bc3bb7addf5cac0a62f17b4b7eba7a",
+2026-12-10T04:29:29.2583566Z       "response_artifact_sha256": "139cb4d207c6d2aab55318b22a103a30f87fa90fb6b6af77dd7b34d104973635",
+2026-12-10T04:29:29.2584059Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2584858Z       "selected_input_sha256": "1204a56e4fd6145658bf7f6d42b849c035c4867c0d4b5232346261b72e21f400",
+2026-12-10T04:29:29.2585977Z       "response_schema_sha256": "5ec64478a4cfa07aba22bf1ec1547d757a4c17ced06e00931219d38ed5ba55d4",
+2026-12-10T04:29:29.2586910Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2587460Z       "errors": []
+2026-12-10T04:29:29.2587800Z     },
+2026-12-10T04:29:29.2588108Z     {
+2026-12-10T04:29:29.2588441Z       "case_number": 8,
+2026-12-10T04:29:29.2588828Z       "id": "V8-UK-08",
+2026-12-10T04:29:29.2589225Z       "language": "uk",
+2026-12-10T04:29:29.2589628Z       "mode": "answer",
+2026-12-10T04:29:29.2590027Z       "model_calls": 1,
+2026-12-10T04:29:29.2590820Z       "prepared_request_fingerprint": "00721b58b4feae3eba1fa1f59bab8c3a856e6f673e304589b2673baf0e89cab7",
+2026-12-10T04:29:29.2592270Z       "request_artifact_sha256": "c1b589516b501c8de9f2d2efb66f8aadd4a3576855aafdf0d361dd3eb8e4212b",
+2026-12-10T04:29:29.2593465Z       "response_artifact_sha256": "817733d96143a498ff2084296de7def2a8217626f37db83abd2e92a6c20b9d64",
+2026-12-10T04:29:29.2594448Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2595261Z       "selected_input_sha256": "9526ed3b96f5f4047b2785b859ecaf5487602d874f6f192db701748232d86824",
+2026-12-10T04:29:29.2596414Z       "response_schema_sha256": "5ec64478a4cfa07aba22bf1ec1547d757a4c17ced06e00931219d38ed5ba55d4",
+2026-12-10T04:29:29.2597383Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2597831Z       "errors": [
+2026-12-10T04:29:29.2598295Z         "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+2026-12-10T04:29:29.2598804Z       ]
+2026-12-10T04:29:29.2599002Z     },
+2026-12-10T04:29:29.2599195Z     {
+2026-12-10T04:29:29.2599394Z       "case_number": 9,
+2026-12-10T04:29:29.2599625Z       "id": "V8-EN-09",
+2026-12-10T04:29:29.2600087Z       "language": "en",
+2026-12-10T04:29:29.2600324Z       "mode": "summary",
+2026-12-10T04:29:29.2600561Z       "model_calls": 1,
+2026-12-10T04:29:29.2601019Z       "prepared_request_fingerprint": "4f8bb98029dbd9e0f35af7f49a3ebd3062208e18aef68737d7d6bf560277e562",
+2026-12-10T04:29:29.2601730Z       "request_artifact_sha256": "0b198ff66f84b9de7fbc37efc303acd897fdde652748d94ffa41285420bf66e9",
+2026-12-10T04:29:29.2602408Z       "response_artifact_sha256": "22b35226593b0c7b47e5228c99b2124bcb826b45b8e4d8ce2994bdf5dbf889ec",
+2026-12-10T04:29:29.2602903Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2603364Z       "selected_input_sha256": "a163adc75416bd711799eb7f6bb111fd4b1bfa5e695718e812690569dfea28e7",
+2026-12-10T04:29:29.2604033Z       "response_schema_sha256": "5c7fbebb64398a6e315e8da3c714b647babf46dc90c634d35ca6e1d0907bd82b",
+2026-12-10T04:29:29.2604862Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2605181Z       "errors": [
+2026-12-10T04:29:29.2605646Z         "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+2026-12-10T04:29:29.2606160Z       ]
+2026-12-10T04:29:29.2606349Z     },
+2026-12-10T04:29:29.2606533Z     {
+2026-12-10T04:29:29.2606728Z       "case_number": 10,
+2026-12-10T04:29:29.2606959Z       "id": "V8-UK-10",
+2026-12-10T04:29:29.2607192Z       "language": "uk",
+2026-12-10T04:29:29.2607413Z       "mode": "answer",
+2026-12-10T04:29:29.2607635Z       "model_calls": 1,
+2026-12-10T04:29:29.2608096Z       "prepared_request_fingerprint": "d7eb13572aa2bb380fd1fbc5f1e573c84b6de449f285fdb93ddafeea2e560745",
+2026-12-10T04:29:29.2608841Z       "request_artifact_sha256": "64957aeb992557c6ff90ae1726419e8a5cbc81cffab61c86725c814bc3cdc43a",
+2026-12-10T04:29:29.2609543Z       "response_artifact_sha256": "6b7d5bdc7279f79fc9bf4a231ec94ee9aa4fa49c5f27a845254892a0dc9e758c",
+2026-12-10T04:29:29.2610047Z       "status": "RESPONSE_RECORDED",
+2026-12-10T04:29:29.2610523Z       "selected_input_sha256": "251b83a21fae820161fa1a7fb9483c79279609d0b7207aa1cec991b900f7e39f",
+2026-12-10T04:29:29.2611188Z       "response_schema_sha256": "490939adb743a837c3ff156ea33b7d1f4be3a69395e5bbd76768f428786a693b",
+2026-12-10T04:29:29.2611719Z       "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+2026-12-10T04:29:29.2612039Z       "errors": []
+2026-12-10T04:29:29.2612244Z     }
+2026-12-10T04:29:29.2612429Z   ],
+2026-12-10T04:29:29.2612628Z   "model_calls": 10,
+2026-12-10T04:29:29.2612873Z   "observed_request_artifacts": 10,
+2026-12-10T04:29:29.2613163Z   "retained_response_envelopes": 10,
+2026-12-10T04:29:29.2613446Z   "automatic_passes": 8,
+2026-12-10T04:29:29.2613729Z   "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+2026-12-10T04:29:29.2614060Z   "independent_claim_review": "PENDING",
+2026-12-10T04:29:29.2614638Z   "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+2026-12-10T04:29:29.2614957Z }
+2026-12-10T04:29:29.2796638Z ##[error]Process completed with exit code 1.
+2026-12-10T04:29:29.2828807Z ##[group]Run python -B - <<'PYINDEPENDENT'
+2026-12-10T04:29:29.2829250Z [36;1mpython -B - <<'PYINDEPENDENT'[0m
+2026-12-10T04:29:29.2829600Z [36;1mimport json, os, pathlib, subprocess, sys[0m
+2026-12-10T04:29:29.2830066Z [36;1mspec = json.loads(pathlib.Path(os.environ['CAMPAIGN_FILE']).read_bytes())[0m
+2026-12-10T04:29:29.2830636Z [36;1mcohort = next(c for c in spec['cohorts'] if c['id'] == os.environ['COHORT_ID'])[0m
+2026-12-10T04:29:29.2831222Z [36;1moutput = pathlib.Path('res11-reasoned-results/independent-mechanical.json')[0m
+2026-12-10T04:29:29.2831845Z [36;1msubprocess.run([sys.executable, '-B', 'scripts/audit_whole_request_research_cohort.py',[0m
+2026-12-10T04:29:29.2832481Z [36;1m    '--cohort-directory', 'res11-reasoned-results/actual', '--cohort', cohort['id'],[0m
+2026-12-10T04:29:29.2833069Z [36;1m    '--role', 'REGRESSION', '--source-commit', os.environ['EXPECTED_SOURCE'],[0m
+2026-12-10T04:29:29.2833615Z [36;1m    '--service', 'src/carr_library/research/local_answers.py',[0m
+2026-12-10T04:29:29.2834486Z [36;1m    '--provider', 'src/carr_library/providers.py',[0m
+2026-12-10T04:29:29.2834999Z [36;1m    '--qualifier', 'scripts/qualify_local_research_answers.py',[0m
+2026-12-10T04:29:29.2835513Z [36;1m    '--fixture-sha256', cohort['sha256'], '--output', str(output)], check=True)[0m
+2026-12-10T04:29:29.2835990Z [36;1mreview = json.loads(output.read_bytes())[0m
+2026-12-10T04:29:29.2836357Z [36;1mif review['mechanical_verdict'] != 'PASS':[0m
+2026-12-10T04:29:29.2836900Z [36;1m    raise SystemExit('Original retained evidence is incomplete or mechanically inconsistent.')[0m
+2026-12-10T04:29:29.2837412Z [36;1mPYINDEPENDENT[0m
+2026-12-10T04:29:29.2880345Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T04:29:29.2880714Z env:
+2026-12-10T04:29:29.2880979Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:29:29.2881297Z   COHORT_ID: regression-v8
+2026-12-10T04:29:29.2881641Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:29:29.2882281Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:29:29.2883020Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:29:29.2883466Z   PYTHONPATH: src:.
+2026-12-10T04:29:29.2883694Z   PYTHONUTF8: 1
+2026-12-10T04:29:29.2883912Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:29:29.2884169Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:29:29.2884720Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:29:29.2884998Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:29:29.2885224Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:29:29.2885480Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:29:29.2885722Z   DO_NOT_TRACK: 1
+2026-12-10T04:29:29.2885952Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:29:29.2886218Z   OMP_NUM_THREADS: 1
+2026-12-10T04:29:29.2886448Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:29:29.2886755Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.2887213Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:29:29.2887666Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.2888072Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.2888477Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.2888881Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:29:29.2889219Z ##[endgroup]
+2026-12-10T04:29:29.4318130Z {"cohort": "regression-v8", "mechanical_verdict": "PASS", "execution_completeness": "COMPLETE_FIRST_RESPONSES", "counts": {"request_artifacts": 10, "response_artifacts": 10, "saved_reopened_drafts": 10, "original_product_errors": 0, "retained_protocol_failures": 0, "not_run": 0}, "errors": []}
+2026-12-10T04:29:29.4519086Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T04:29:29.4519544Z with:
+2026-12-10T04:29:29.4519943Z   name: res11-reasoned-cohort-0ffaf1c895e7e71aeb9b3b23def407e016275fd7-regression-v8
+2026-12-10T04:29:29.4521471Z   path: carr-library/res11-reasoned-results/*.txt
+carr-library/res11-reasoned-results/*.json
+carr-library/res11-reasoned-results/*.sha256
+carr-library/res11-reasoned-results/*.log
+carr-library/res11-reasoned-results/actual/*.json
+carr-library/res11-reasoned-results/actual/**/*.json
+carr-library/res11-reasoned-results/actual/**/*.txt
+
+2026-12-10T04:29:29.4522821Z   if-no-files-found: error
+2026-12-10T04:29:29.4523075Z   retention-days: 14
+2026-12-10T04:29:29.4523310Z   compression-level: 6
+2026-12-10T04:29:29.4523542Z   overwrite: false
+2026-12-10T04:29:29.4523777Z   include-hidden-files: false
+2026-12-10T04:29:29.4524030Z   archive: true
+2026-12-10T04:29:29.4524433Z env:
+2026-12-10T04:29:29.4524715Z   EVIDENCE_DIRECTORY: res11-reasoned-results
+2026-12-10T04:29:29.4525027Z   COHORT_ID: regression-v8
+2026-12-10T04:29:29.4525347Z   EXPECTED_SOURCE: 0ffaf1c895e7e71aeb9b3b23def407e016275fd7
+2026-12-10T04:29:29.4525979Z   CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+2026-12-10T04:29:29.4526872Z   CAMPAIGN_SHA256: c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6
+2026-12-10T04:29:29.4527308Z   PYTHONPATH: src:.
+2026-12-10T04:29:29.4527528Z   PYTHONUTF8: 1
+2026-12-10T04:29:29.4527753Z   PYTHONUNBUFFERED: 1
+2026-12-10T04:29:29.4527999Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T04:29:29.4528272Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T04:29:29.4528545Z   HF_HUB_OFFLINE: 1
+2026-12-10T04:29:29.4528773Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T04:29:29.4529017Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T04:29:29.4529257Z   DO_NOT_TRACK: 1
+2026-12-10T04:29:29.4529481Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T04:29:29.4529742Z   OMP_NUM_THREADS: 1
+2026-12-10T04:29:29.4529977Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T04:29:29.4530275Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.4530716Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T04:29:29.4531155Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.4531569Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.4531975Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T04:29:29.4532383Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T04:29:29.4532727Z ##[endgroup]
+2026-12-10T04:29:29.6931173Z With the provided path, there will be 161 files uploaded
+2026-12-10T04:29:29.6932375Z Artifact name is valid!
+2026-12-10T04:29:29.6932966Z Root directory input is valid!
+2026-12-10T04:29:29.9729302Z Uploading artifact: res11-reasoned-cohort-0ffaf1c895e7e71aeb9b3b23def407e016275fd7-regression-v8.zip
+2026-12-10T04:29:29.9768666Z Beginning upload of artifact content to blob storage
+2026-12-10T04:29:30.3646546Z Uploaded bytes 367323
+2026-12-10T04:29:30.3992222Z Finished uploading artifact content to blob storage!
+2026-12-10T04:29:30.3993613Z SHA256 digest of uploaded artifact is 5f7f97996d2a53f237a3ca25487747977fcf677c60b3fd13619a9c5c12aa5626
+2026-12-10T04:29:30.3995096Z Finalizing artifact upload
+2026-12-10T04:29:30.7899573Z Artifact res11-reasoned-cohort-0ffaf1c895e7e71aeb9b3b23def407e016275fd7-regression-v8 successfully finalized. Artifact ID 16367025830
+2026-12-10T04:29:30.7901565Z Artifact res11-reasoned-cohort-0ffaf1c895e7e71aeb9b3b23def407e016275fd7-regression-v8 has been successfully uploaded! Final size is 367323 bytes. Artifact ID is 16367025830
+2026-12-10T04:29:30.7903977Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48469461751/artifacts/16367025830
+2026-12-10T04:29:30.8138332Z Post job cleanup.
+2026-12-10T04:29:30.9059817Z [command]/usr/bin/git version
+2026-12-10T04:29:30.9112731Z git version 2.56.1
+2026-12-10T04:29:30.9153261Z Temporarily overriding HOME='/home/runner/work/_temp/5cca3721-f4a1-4fb1-a42f-c819ad22f896' before making global git config changes
+2026-12-10T04:29:30.9155407Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T04:29:30.9160847Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T04:29:30.9202295Z Removing SSH command configuration
+2026-12-10T04:29:30.9209906Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T04:29:30.9259251Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T04:29:30.9568575Z Removing HTTP extra header
+2026-12-10T04:29:30.9569536Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T04:29:30.9626351Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T04:29:30.9929781Z Removing includeIf entries pointing to credentials config files
+2026-12-10T04:29:30.9936765Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T04:29:31.0017441Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T04:29:31.0514642Z Cleaning up orphan processes
+2026-12-10T04:29:31.0922560Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

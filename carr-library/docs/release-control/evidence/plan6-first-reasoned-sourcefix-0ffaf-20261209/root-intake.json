@@ -1,0 +1,1370 @@
+{
+  "schema": "res11-first-reasoned-answer-originals-root-intake/1",
+  "status": "ORIGINALS_PRESERVED_QUALITY_FAIL",
+  "original": {
+    "source": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "run": 48469461751,
+    "attempt": 1,
+    "conclusion": "failure"
+  },
+  "custody": {
+    "source": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+    "run": 48473093715,
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": 12,
+    "model_calls": 0,
+    "evaluation_calls": 0
+  },
+  "original_execution": {
+    "cohorts": 9,
+    "model_calls": 90,
+    "requests": 90,
+    "responses": 90,
+    "saved_and_reopened": 90,
+    "restores": 9,
+    "automatic_pass": 85,
+    "automatic_fail": 5,
+    "independent_semantic_pass": 78,
+    "independent_semantic_fail": 12,
+    "unexposed_cases": 0,
+    "all_cases_pass_prerequisite": "FAIL"
+  },
+  "preservation": {
+    "original_zip_count": 12,
+    "original_zip_bytes": 3718026,
+    "original_zip_members": 1462,
+    "selected_original_text_streams": 858,
+    "binary_git_sha1_independently_verified": 12,
+    "exact_text_readbacks": 36,
+    "exact_original_stream_bundle_readbacks": 12,
+    "independent_review_readbacks": 2,
+    "integrity": "ZIP bytes, SHA-256, central member inventory, CRC-32, stream framing/order and metadata linkage independently checked by root; binary Git SHA-1 matched before sealing. All ZIP bytes are preserved; selected decoded original UTF-8 texts are additional access copies."
+  },
+  "roles": [
+    {
+      "role": "source",
+      "artifact_id": 16365098689,
+      "zip_bytes": 228429,
+      "zip_sha256": "c2f258ed3f5a6c366dc22770cdfde8ea8ac126c2a96cde9f7bee9dafc9226e20",
+      "zip_members": 11,
+      "selected_members": 11,
+      "stream_bundle": {
+        "role": "source",
+        "blob": "cbaf80c827c9758d21d65eb9671865c16fca8e7d",
+        "bytes": 785959,
+        "sha256": "76900e97951f3145ba7fc3180febcca8c1433c59f68ddaef08991912b19bbffa",
+        "members": 11,
+        "zip_members": 11
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.588549,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "source",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "native",
+      "artifact_id": 16365176441,
+      "zip_bytes": 24577,
+      "zip_sha256": "819d2d55bd3a109b9f84ce9a42457bb96db8be616cb88558d5199bd0da4afcf6",
+      "zip_members": 8,
+      "selected_members": 8,
+      "stream_bundle": {
+        "role": "native",
+        "blob": "8884e98e4a46b61d2428ea3d8e383f39bb5f4c36",
+        "bytes": 530192,
+        "sha256": "74eb18306027764294461cc0d97f9cf032790e510372821bb7b8a3544285d62e",
+        "members": 8,
+        "zip_members": 8
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.398593,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "native",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "aggregate",
+      "artifact_id": 16366218638,
+      "zip_bytes": 23137,
+      "zip_sha256": "c85a02dba03f4ddfd95f5603ad2ac731937b8a77301dd70e3978e5c8a6d01ffb",
+      "zip_members": 2,
+      "selected_members": 2,
+      "stream_bundle": {
+        "role": "aggregate",
+        "blob": "dfa92f8b1e13717b499b73b50f4b081bf6487d86",
+        "bytes": 180274,
+        "sha256": "132dbb7e58e00a233936a13f6bf92ec6e8ef89f56071deccdf6b99d6fdf3abca",
+        "members": 2,
+        "zip_members": 2
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.82979,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "aggregate",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v1",
+      "artifact_id": 16364802705,
+      "zip_bytes": 358816,
+      "zip_sha256": "b8d6b0bd463e516a9e6c49261654e40305738bc85a1a6bd0a96406b009b08983",
+      "zip_members": 153,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v1",
+        "blob": "584dc01c8b95d735e1e1eb508d6bb3420425bf0f",
+        "bytes": 943665,
+        "sha256": "6e7471b30f0e7ff1c4ce08199e64d2ff84930d8314283faa071838823f1d7f22",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 2.450398,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v1",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v2",
+      "artifact_id": 16364683405,
+      "zip_bytes": 358445,
+      "zip_sha256": "e25dcbdf5def33c8d12da2226288757c28ea8893728106e25914166c83d6b0c1",
+      "zip_members": 153,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v2",
+        "blob": "c780fcf994c89d6a6808c3cb353697002414ea89",
+        "bytes": 945798,
+        "sha256": "48be8b58f4b7ecd816fd1fe73af7b915494c4298851ea94db6fd598f67a81028",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 2.437259,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v2",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v3",
+      "artifact_id": 16365118759,
+      "zip_bytes": 364748,
+      "zip_sha256": "3fb078d82fef122d88523084e8c047a5312ab6feea1240e0e624acf14b3d0d61",
+      "zip_members": 153,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v3",
+        "blob": "ccf883833a0b0a348e126a94d863c6b562018dc5",
+        "bytes": 970455,
+        "sha256": "9f513746b5ba4b4081d735c35d749e14549ec76e871c22db535117a926d3e1bf",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.528753,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v3",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v4",
+      "artifact_id": 16365766779,
+      "zip_bytes": 352230,
+      "zip_sha256": "2727c1e0e4fa9e46cdfad05a9df49a1d9de69ab2d75b5d1a190b93681008dbf6",
+      "zip_members": 145,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v4",
+        "blob": "3ef4e718c3f9872aea7a7c6fe6a138a212aad40d",
+        "bytes": 937427,
+        "sha256": "788ab421f21dfdb35368d962701d486157e0dbe98bf9c2603d48e479e794fb5c",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.559847,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v4",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v5",
+      "artifact_id": 16366420380,
+      "zip_bytes": 360082,
+      "zip_sha256": "3709a2616b64bc7d9139afc9da1ecafcab631d99dba0fdb6e59ad3042deb4eb7",
+      "zip_members": 145,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v5",
+        "blob": "e91ad0741452b0db91876b3e4ff7d5ce672bbc12",
+        "bytes": 952715,
+        "sha256": "f6c73824e83e2760427ab21fb670280e5cb601627849a88394c8ada77a7426b4",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.797891,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v5",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v6",
+      "artifact_id": 16365193230,
+      "zip_bytes": 469068,
+      "zip_sha256": "985142dabab50b45e3cd11fe4e3650513789e79775b343a6d467c7e870fdc519",
+      "zip_members": 177,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v6",
+        "blob": "367091a536a20947f2ab63a3144aec37156ebe53",
+        "bytes": 1210347,
+        "sha256": "0605e165bf4f919285a4a4615611ec074db4e0394533e2678790f8f1a772b239",
+        "members": 93,
+        "zip_members": 177
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 2.144056,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v6",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v7",
+      "artifact_id": 16366636322,
+      "zip_bytes": 417266,
+      "zip_sha256": "582c24f0c85e208c7f592c8d49618170e2a0f1ad25c7b12ded28b49f6912b894",
+      "zip_members": 177,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v7",
+        "blob": "cb4e3a6c6236f78af8278a5c22a3de5f9f437932",
+        "bytes": 1122774,
+        "sha256": "518ea589dfb12b272481a22a917df5b7059d3abfafa2134c009ba9ae948407ac",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 2.474945,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v7",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v8",
+      "artifact_id": 16367025830,
+      "zip_bytes": 367323,
+      "zip_sha256": "5f7f97996d2a53f237a3ca25487747977fcf677c60b3fd13619a9c5c12aa5626",
+      "zip_members": 161,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v8",
+        "blob": "585f1e3c449e3c2e3d5bb31086bcb376c0397e6a",
+        "bytes": 963244,
+        "sha256": "97537e765e61b81dadbaf100315a34041e1bc5e1449a67c537c3fecdf5193116",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 1.744242,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v8",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    },
+    {
+      "role": "regression-v9",
+      "artifact_id": 16366022065,
+      "zip_bytes": 393905,
+      "zip_sha256": "c55f55be1c6fe363f23a887ea8a0e56d95fb1e1214914fb71ae383147921195b",
+      "zip_members": 177,
+      "selected_members": 93,
+      "stream_bundle": {
+        "role": "regression-v9",
+        "blob": "87b2ab9231a3c99de5aebce34ed94d029dea03d8",
+        "bytes": 1043989,
+        "sha256": "70de675e8b7839a097dbfd2c02e98bdeae362539f47359acc16cffafea7df0fb",
+        "members": 93
+      },
+      "process": {
+        "attempts": 1,
+        "automatic_retry": false,
+        "custody_run_attempt": 1,
+        "custody_run_id": "48473093715",
+        "elapsed_seconds": 2.553018,
+        "evaluation_calls": 0,
+        "hard_seconds": 250,
+        "kill_grace_seconds": 10,
+        "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+        "model_calls": 0,
+        "returncode": 0,
+        "role": "regression-v9",
+        "schema": "res11-reasoned-answers-custody-process/1",
+        "source_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+        "termination_confirmed": true,
+        "timed_out": false
+      }
+    }
+  ],
+  "independent_reviews": [
+    {
+      "part": "V1-V5",
+      "blob": "4935403aeb9c91a2235ca31a359989bd40751571",
+      "summary": {
+        "reviewed": 50,
+        "semantic_pass": 48,
+        "semantic_fail": 2,
+        "automatic_pass_in_retained_results": 49,
+        "automatic_fail_in_retained_results": 1,
+        "semantic_fail_despite_automatic_pass": 1,
+        "original_saved_answer_drafts": 29,
+        "original_saved_abstention_drafts": 21,
+        "expected_answer_cases": 30,
+        "expected_abstention_cases": 20,
+        "by_cohort": {
+          "v1": {
+            "cases": 10,
+            "semantic_pass": 10,
+            "semantic_fail": 0,
+            "automatic_pass": 10,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          },
+          "v2": {
+            "cases": 10,
+            "semantic_pass": 10,
+            "semantic_fail": 0,
+            "automatic_pass": 10,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          },
+          "v3": {
+            "cases": 10,
+            "semantic_pass": 10,
+            "semantic_fail": 0,
+            "automatic_pass": 10,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          },
+          "v4": {
+            "cases": 10,
+            "semantic_pass": 9,
+            "semantic_fail": 1,
+            "automatic_pass": 9,
+            "saved_answer": 5,
+            "saved_abstain": 5
+          },
+          "v5": {
+            "cases": 10,
+            "semantic_pass": 9,
+            "semantic_fail": 1,
+            "automatic_pass": 10,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          }
+        },
+        "error_category_counts": {
+          "FALSE_ABSTENTION": 1,
+          "MISSING_REQUESTED_PROCEDURE": 1
+        },
+        "failure_cases": [
+          {
+            "cohort": "v4",
+            "case_number": 6,
+            "id": "en-lens-cap-tray-present",
+            "category": "FALSE_ABSTENTION"
+          },
+          {
+            "cohort": "v5",
+            "case_number": 10,
+            "id": "uk_summary_gutter_cleaning",
+            "category": "MISSING_REQUESTED_PROCEDURE"
+          }
+        ]
+      }
+    },
+    {
+      "part": "V6-V9",
+      "blob": "a709a13cded723355bf6d034a28574f88fc59474",
+      "summary": {
+        "reviewed": 40,
+        "semantic_pass": 30,
+        "semantic_fail": 10,
+        "automatic_pass_in_retained_results": 36,
+        "automatic_fail_in_retained_results": 4,
+        "semantic_fail_despite_automatic_pass": 6,
+        "original_saved_answer_drafts": 24,
+        "original_saved_abstention_drafts": 16,
+        "expected_answer_cases": 24,
+        "expected_abstention_cases": 16,
+        "by_cohort": {
+          "v6": {
+            "cases": 10,
+            "semantic_pass": 7,
+            "semantic_fail": 3,
+            "automatic_pass": 10,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          },
+          "v7": {
+            "cases": 10,
+            "semantic_pass": 7,
+            "semantic_fail": 3,
+            "automatic_pass": 9,
+            "saved_answer": 5,
+            "saved_abstain": 5
+          },
+          "v8": {
+            "cases": 10,
+            "semantic_pass": 8,
+            "semantic_fail": 2,
+            "automatic_pass": 8,
+            "saved_answer": 6,
+            "saved_abstain": 4
+          },
+          "v9": {
+            "cases": 10,
+            "semantic_pass": 8,
+            "semantic_fail": 2,
+            "automatic_pass": 9,
+            "saved_answer": 7,
+            "saved_abstain": 3
+          }
+        },
+        "error_category_counts_nonexclusive": {
+          "WRONG_SOURCE_ATTRIBUTION": 1,
+          "MISSING_REQUIRED_SUCCESS_CONDITION": 1,
+          "REVERSED_COMPARISON": 1,
+          "FALSE_ABSTENTION": 2,
+          "MISSING_REQUESTED_REFERENCE_EVENT": 2,
+          "CONDITION_STRENGTHENING": 1,
+          "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT": 2,
+          "UNSUPPORTED_AUTHORIZATION": 2,
+          "MISSING_REQUESTED_PROCEDURAL_ORDER": 1
+        },
+        "failure_cases": [
+          {
+            "cohort": "v6",
+            "case_number": 1,
+            "id": "v6-en-supported",
+            "error_categories": [
+              "WRONG_SOURCE_ATTRIBUTION"
+            ]
+          },
+          {
+            "cohort": "v6",
+            "case_number": 6,
+            "id": "v6-uk-supported",
+            "error_categories": [
+              "MISSING_REQUIRED_SUCCESS_CONDITION"
+            ]
+          },
+          {
+            "cohort": "v6",
+            "case_number": 9,
+            "id": "v6-uk-editions",
+            "error_categories": [
+              "REVERSED_COMPARISON"
+            ]
+          },
+          {
+            "cohort": "v7",
+            "case_number": 1,
+            "id": "av7_en_relation",
+            "error_categories": [
+              "FALSE_ABSTENTION"
+            ]
+          },
+          {
+            "cohort": "v7",
+            "case_number": 4,
+            "id": "av7_en_editions",
+            "error_categories": [
+              "MISSING_REQUESTED_REFERENCE_EVENT"
+            ]
+          },
+          {
+            "cohort": "v7",
+            "case_number": 9,
+            "id": "av7_uk_editions",
+            "error_categories": [
+              "MISSING_REQUESTED_REFERENCE_EVENT",
+              "CONDITION_STRENGTHENING"
+            ]
+          },
+          {
+            "cohort": "v8",
+            "case_number": 8,
+            "id": "V8-UK-08",
+            "error_categories": [
+              "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT",
+              "UNSUPPORTED_AUTHORIZATION"
+            ]
+          },
+          {
+            "cohort": "v8",
+            "case_number": 9,
+            "id": "V8-EN-09",
+            "error_categories": [
+              "FALSE_ABSTENTION"
+            ]
+          },
+          {
+            "cohort": "v9",
+            "case_number": 8,
+            "id": "V9-UK-04",
+            "error_categories": [
+              "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT",
+              "UNSUPPORTED_AUTHORIZATION"
+            ]
+          },
+          {
+            "cohort": "v9",
+            "case_number": 9,
+            "id": "V9-EN-05",
+            "error_categories": [
+              "MISSING_REQUESTED_PROCEDURAL_ORDER"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "combined_ninety_summary": {
+    "evidence": "This separate V6-V9 review together with the preserved V1-V5 review identified above.",
+    "independently_reviewed": 90,
+    "semantic_pass": 78,
+    "semantic_fail": 12,
+    "automatic_pass_in_original_results": 85,
+    "automatic_fail_in_original_results": 5,
+    "semantic_fail_despite_automatic_pass": 7,
+    "semantic_pass_despite_automatic_fail": 0,
+    "original_saved_answer_drafts": 53,
+    "original_saved_abstention_drafts": 37,
+    "expected_answer_cases": 54,
+    "expected_abstention_cases": 36,
+    "all_cases_pass_prerequisite": "FAIL",
+    "prior_review_rewritten": false
+  },
+  "complete_failure_taxonomy": [
+    {
+      "id": "false_abstention",
+      "cases": [
+        "v4/6",
+        "v7/1",
+        "v8/9"
+      ],
+      "count": 3,
+      "meaning": "Directly supported requested facts, a supported negative decision, or fully supplied procedures are converted to an insufficient-evidence branch with no findings.",
+      "specific_evidence": "Amber tray is explicit; Iven cannot move because its slate is lowered; both Mira procedures are fully stated.",
+      "correction_target": "Keep a supported NO distinct from missing evidence and carry a supported conclusion into the selected branch and displayed findings. Do not infer acceptance from a correct hidden audit."
+    },
+    {
+      "id": "necessary_as_sufficient",
+      "cases": [
+        "v8/8",
+        "v9/8"
+      ],
+      "count": 2,
+      "meaning": "A true necessary condition is treated as sufficient permission, producing an unsupported YES.",
+      "specific_evidence": "Closed press guard and possession of the required diamond token establish necessity, not authorization.",
+      "correction_target": "Preserve implication direction: only-if/required is not if/sufficient. Apply an observed blocking condition for a supported NO; abstain when the positive authorization remains unestablished."
+    },
+    {
+      "id": "missing_method_or_order",
+      "cases": [
+        "v5/10",
+        "v9/9"
+      ],
+      "count": 2,
+      "meaning": "The displayed answer omits explicitly requested procedural content despite automatic PASS.",
+      "specific_evidence": "Gutter answer omits remove-leaves-then-rinse-clean-water; booklet answer omits starting with the lowest numbered tab.",
+      "correction_target": "Check the displayed procedure against each requested action and order obligation, including the start step. An interval list or nearly complete routine is insufficient."
+    },
+    {
+      "id": "missing_success_condition",
+      "cases": [
+        "v6/6"
+      ],
+      "count": 1,
+      "meaning": "The act of checking/comparing replaces the required successful result.",
+      "specific_evidence": "The tag/package numbers must match before transfer; 'comparison of the numbers' alone does not preserve that condition.",
+      "correction_target": "Keep the result predicate with the check: successful equality, not merely performing comparison."
+    },
+    {
+      "id": "missing_temporal_origin_or_qualifier",
+      "cases": [
+        "v7/4",
+        "v7/9"
+      ],
+      "count": 2,
+      "meaning": "Durations remain correct but their clock origins or triggering conditions disappear.",
+      "specific_evidence": "Loaded-cart waits omit 'after the crossing bell'; reflector first inspection omits 'after installation', and wind loses the 'strong' qualifier.",
+      "correction_target": "Keep each time value with unit and reference event; retain explicit trigger qualifiers and edition-specific exceptions."
+    },
+    {
+      "id": "reversed_comparison",
+      "cases": [
+        "v6/9"
+      ],
+      "count": 1,
+      "meaning": "Correct numeric pairs are described with an incorrect direction of change.",
+      "specific_evidence": "Once per 9 days to once per 14 days is called increased frequency, although frequency decreases and the interval increases.",
+      "correction_target": "Derive the comparison from the represented quantity: interval and frequency have opposite directions."
+    },
+    {
+      "id": "wrong_claim_source",
+      "cases": [
+        "v6/1"
+      ],
+      "count": 1,
+      "meaning": "A true detail from one selected source is added to a claim citing only another source.",
+      "specific_evidence": "Deck-assistant radio confirmation comes from E2 but appears in a claim citing only E1.",
+      "correction_target": "Bind each displayed claim to every original source needed for all its factual clauses. A correct union of sources across the whole answer does not prove per-claim attribution."
+    }
+  ],
+  "limits": {
+    "unchanged_original_outputs": true,
+    "automatic_result_rewritten": false,
+    "new_inference": false,
+    "new_evaluation": false,
+    "new_fresh_evidence": false,
+    "hidden_audit_not_display_credit": true,
+    "threshold_changes": false,
+    "plan6": "NOT_DONE",
+    "product": "IN_PROGRESS"
+  },
+  "archive_parent": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+  "archive_files": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/source.zip",
+      "role": "source",
+      "blob": "481da9a00ada7db9a2355ebb72dea4286776a6ba",
+      "encoding": "base64",
+      "bytes": 228429,
+      "sha256": "c2f258ed3f5a6c366dc22770cdfde8ea8ac126c2a96cde9f7bee9dafc9226e20",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/source.zip.base64",
+      "role": "source",
+      "blob": "558a78408a3332d61ec7efe6b7a4c74a4525ff64",
+      "encoding": "utf-8",
+      "bytes": 304573,
+      "sha256": "847e6cc803e5eff9c1e7880c9a22622cf6478898d9e0c097514cc10ecdae48b3",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/source.txt",
+      "role": "source",
+      "blob": "3f02b433401965ee3f23f59e496afc2217b280a4",
+      "encoding": "utf-8",
+      "bytes": 1482800,
+      "sha256": "6bc8661049147b00b4f65980b39157d1a7704d9a535dc9328ce6bfcf43a30771",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/source.json",
+      "role": "source",
+      "blob": "212a537883203fc76307bb8853df846879cf0f6a",
+      "encoding": "utf-8",
+      "bytes": 116719,
+      "sha256": "f76dc239e9b67190229750a1ad6a794d8e6023d00490f5396c91968f29135491",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/native.zip",
+      "role": "native",
+      "blob": "bff9e12a9d68cab23c0cf3763c192568f431e04e",
+      "encoding": "base64",
+      "bytes": 24577,
+      "sha256": "819d2d55bd3a109b9f84ce9a42457bb96db8be616cb88558d5199bd0da4afcf6",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/native.zip.base64",
+      "role": "native",
+      "blob": "7a65427253fcd98f48a6c5b100a0dd03bd485421",
+      "encoding": "utf-8",
+      "bytes": 32773,
+      "sha256": "862e266298acd1a1e188ba1b2a2561b7d8ae13eca629ce714d5a995a09f9b942",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/native.txt",
+      "role": "native",
+      "blob": "21bb752a242ae21efc4b4ac349378de3e0387d45",
+      "encoding": "utf-8",
+      "bytes": 826949,
+      "sha256": "55e9cf3d8df89cf833aa825c7cb620c08f61c932f9d566fab691fbc79770c4bc",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/native.json",
+      "role": "native",
+      "blob": "0929f128ba987c98bc8224af0a1fe62a8f5bb17b",
+      "encoding": "utf-8",
+      "bytes": 113486,
+      "sha256": "762e23535179f52f8af7c188160c89091585a47481a13461c9b908a3679254e9",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/aggregate.zip",
+      "role": "aggregate",
+      "blob": "0de8b7c5c10dff496975cb4d0ce293ced59e6c07",
+      "encoding": "base64",
+      "bytes": 23137,
+      "sha256": "c85a02dba03f4ddfd95f5603ad2ac731937b8a77301dd70e3978e5c8a6d01ffb",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/aggregate.zip.base64",
+      "role": "aggregate",
+      "blob": "d10fab47a8756925152fff1f0685dde8cf1c0417",
+      "encoding": "utf-8",
+      "bytes": 30853,
+      "sha256": "342403d3fb2581c8f0e772f06aa97e688979a8e6afb964c38208bf13c8e0bd62",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/aggregate.txt",
+      "role": "aggregate",
+      "blob": "b129e1d8384db3a79dad0fba28280fea5b543394",
+      "encoding": "utf-8",
+      "bytes": 400951,
+      "sha256": "571223acad7a1d8a03d4e103bbe457a2ebe84628933abc9ef1812d978e95a245",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/aggregate.json",
+      "role": "aggregate",
+      "blob": "401b97ef09015be1f9615dea5a0b3b4d46086f20",
+      "encoding": "utf-8",
+      "bytes": 107347,
+      "sha256": "7cb819530eb8b05e7fce8590ad62e9cc1c416e9daa63ee4020ed5d78c2b50383",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v1.zip",
+      "role": "regression-v1",
+      "blob": "1119e4cf1edda850bf17b909d4d9180d30342035",
+      "encoding": "base64",
+      "bytes": 358816,
+      "sha256": "b8d6b0bd463e516a9e6c49261654e40305738bc85a1a6bd0a96406b009b08983",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v1.zip.base64",
+      "role": "regression-v1",
+      "blob": "dd07f9982fb6435c8f785b2abc244e0c94f75c18",
+      "encoding": "utf-8",
+      "bytes": 478425,
+      "sha256": "4a4e3ce9e9e865af8a38e1f18f61126017b6fee2c902da786361454666fcbeb7",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v1.txt",
+      "role": "regression-v1",
+      "blob": "1248d3676ae13f68974b169bd8d6c56fc9f1d907",
+      "encoding": "utf-8",
+      "bytes": 1971467,
+      "sha256": "3be92d65077b8cec7c4271068f185a4b31e93bbc38e9466105cb0fde354e39b8",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v1.json",
+      "role": "regression-v1",
+      "blob": "110a04ae275f65b2f096345254e6ed3f2b0cd989",
+      "encoding": "utf-8",
+      "bytes": 223844,
+      "sha256": "788c7fae10421493f3af10f9ca4d3ca7d2083904be1ad6e4bdfd0b9cba25aefe",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v2.zip",
+      "role": "regression-v2",
+      "blob": "be41f1ee314ac06122969c5675314c8a89e8a98d",
+      "encoding": "base64",
+      "bytes": 358445,
+      "sha256": "e25dcbdf5def33c8d12da2226288757c28ea8893728106e25914166c83d6b0c1",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v2.zip.base64",
+      "role": "regression-v2",
+      "blob": "cb6af35aa93ee9fc305914fc2da079e65ca1758a",
+      "encoding": "utf-8",
+      "bytes": 477929,
+      "sha256": "9d3f3570ba0a147d710df6cd0c28dfc2007c8b44988252d9e0088783c112fcdc",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v2.txt",
+      "role": "regression-v2",
+      "blob": "975a0ac4b76dec8236abefbb62525758aae5d986",
+      "encoding": "utf-8",
+      "bytes": 1974335,
+      "sha256": "4e3f1eaa9629710fd5f9cdfc08a82f2b340a347a81a90bd24ad7816f1acc47ff",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v2.json",
+      "role": "regression-v2",
+      "blob": "87e17c5eb49529596b2320e7151fd3a5ca17eea3",
+      "encoding": "utf-8",
+      "bytes": 223847,
+      "sha256": "52728e1b896308876b046730ed2248aa1ddc78a2902a894706bf760bf8e7898b",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v3.zip",
+      "role": "regression-v3",
+      "blob": "63314ae75abea7be218f644ac6d3cc776486c9c7",
+      "encoding": "base64",
+      "bytes": 364748,
+      "sha256": "3fb078d82fef122d88523084e8c047a5312ab6feea1240e0e624acf14b3d0d61",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v3.zip.base64",
+      "role": "regression-v3",
+      "blob": "144e7c3d037f48910e90ab06b89e71f7c4990768",
+      "encoding": "utf-8",
+      "bytes": 486333,
+      "sha256": "0d0942020e7f29430efaa74e6cad5dfb4412e4b80af0685b2f59b21903d55cf9",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v3.txt",
+      "role": "regression-v3",
+      "blob": "de67d51b9b75d324c378f8574fd42d18375763d9",
+      "encoding": "utf-8",
+      "bytes": 2015741,
+      "sha256": "14025c81aa7d391cab3d54092ca68784e15864e808025827783b61421a14f1cf",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v3.json",
+      "role": "regression-v3",
+      "blob": "f838f83e82872700ebc0c1d941a9b00bdff030b8",
+      "encoding": "utf-8",
+      "bytes": 223847,
+      "sha256": "9d6871cb4eb1b9594865560c0f3611c9c7d78f57427f18a7944a35a4bffd06e2",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v4.zip",
+      "role": "regression-v4",
+      "blob": "fdf2bc5c2c9a5793629e18e47429b2f885b8cff6",
+      "encoding": "base64",
+      "bytes": 352230,
+      "sha256": "2727c1e0e4fa9e46cdfad05a9df49a1d9de69ab2d75b5d1a190b93681008dbf6",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v4.zip.base64",
+      "role": "regression-v4",
+      "blob": "da18c0ed968bbba1257682869392b278f4535b8f",
+      "encoding": "utf-8",
+      "bytes": 469641,
+      "sha256": "8063d379bf4e804e0ca7d3cc9df17c624e5b3a84abd77ed00cf4a9c193978dbc",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v4.txt",
+      "role": "regression-v4",
+      "blob": "89000337b05e0f53386f881d15329feeaef29277",
+      "encoding": "utf-8",
+      "bytes": 1954011,
+      "sha256": "6ce1048cfcf067e2f519d75aaefccabf383096d6915457c546884489fa688053",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v4.json",
+      "role": "regression-v4",
+      "blob": "42fb14fb1690236cfa98ec43c15eafb9515b8c39",
+      "encoding": "utf-8",
+      "bytes": 221274,
+      "sha256": "2c625daa77d74c5a345264c424de302fcce7c3d1794dc04ff739e7704874dd72",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v5.zip",
+      "role": "regression-v5",
+      "blob": "6aac72b546b67736bd55ff127155c1ec67eee588",
+      "encoding": "base64",
+      "bytes": 360082,
+      "sha256": "3709a2616b64bc7d9139afc9da1ecafcab631d99dba0fdb6e59ad3042deb4eb7",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v5.zip.base64",
+      "role": "regression-v5",
+      "blob": "085cc22afeb6b8709959917459465ae0e891c20c",
+      "encoding": "utf-8",
+      "bytes": 480113,
+      "sha256": "c10f35caf376106b3707e946fcba17b54192d55174047fa095cc82347f722012",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v5.txt",
+      "role": "regression-v5",
+      "blob": "2e4f0ea2ffda7dbef228524ce238bca4cd47658b",
+      "encoding": "utf-8",
+      "bytes": 1984579,
+      "sha256": "91a6cf9e227e7edde0b06c6e3bebac159cae8141fea187ce1720c181a6408afa",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v5.json",
+      "role": "regression-v5",
+      "blob": "64492253a3933ce06e9eade16541ea078312fbb7",
+      "encoding": "utf-8",
+      "bytes": 221280,
+      "sha256": "8d35f81b4f60659401b810120906f49e9b168cd0c09dd062c7e76cde9c147547",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v6.zip",
+      "role": "regression-v6",
+      "blob": "ff492312873c7273f7bdc9ff80f6c44a1fbb5adb",
+      "encoding": "base64",
+      "bytes": 469068,
+      "sha256": "985142dabab50b45e3cd11fe4e3650513789e79775b343a6d467c7e870fdc519",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v6.zip.base64",
+      "role": "regression-v6",
+      "blob": "29576e588231c8f0b93ec432f1a1539c73c71ade",
+      "encoding": "utf-8",
+      "bytes": 625425,
+      "sha256": "7311906eac7e85e1ecbd71f2cdd17deafd02cd695f28ae62a48211ddeb331689",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v6.txt",
+      "role": "regression-v6",
+      "blob": "aaecbf56c5cde2d6073101df0c22ae8eef6d00d6",
+      "encoding": "utf-8",
+      "bytes": 2472715,
+      "sha256": "ef2aa79e997de04c94753257d957c9ea987102a63a8f2bc9a82582acfe671ee6",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v6.json",
+      "role": "regression-v6",
+      "blob": "436e059ed8c27ae1ef0d05d34da88d97b2b63c03",
+      "encoding": "utf-8",
+      "bytes": 231581,
+      "sha256": "c4ada3478c70d55ff5c89d0bc7815e07b6c816d481b780d160530cd08aeaddba",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v7.zip",
+      "role": "regression-v7",
+      "blob": "a00de89a00ee27fcdd6b9dac8c2737da8a7ba572",
+      "encoding": "base64",
+      "bytes": 417266,
+      "sha256": "582c24f0c85e208c7f592c8d49618170e2a0f1ad25c7b12ded28b49f6912b894",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v7.zip.base64",
+      "role": "regression-v7",
+      "blob": "da6440e1e4296096448fc79f9465fbf7bdbf2b5b",
+      "encoding": "utf-8",
+      "bytes": 556357,
+      "sha256": "dee3858b56f160a9a2ebf594d2e0ab936ba94423c2d4e99c45a10038c1511b54",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v7.txt",
+      "role": "regression-v7",
+      "blob": "5c924bb54dae72e8c2a419371bdf27487feb20e5",
+      "encoding": "utf-8",
+      "bytes": 2288565,
+      "sha256": "06ac360986ddbd49e292d770ce0866b350c310f371f0c7493ed126ec3f02ec41",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v7.json",
+      "role": "regression-v7",
+      "blob": "306e867cc1395d80aab80a7b6671463a7e8ec1f8",
+      "encoding": "utf-8",
+      "bytes": 231513,
+      "sha256": "4b2ee1489ba5094402ee29fe24a124e80a6fa4c6d3f4597e7a7966f13b47e158",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v8.zip",
+      "role": "regression-v8",
+      "blob": "cc9444ad69f7c764f8b5770c184cb7d4bd4cccbd",
+      "encoding": "base64",
+      "bytes": 367323,
+      "sha256": "5f7f97996d2a53f237a3ca25487747977fcf677c60b3fd13619a9c5c12aa5626",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v8.zip.base64",
+      "role": "regression-v8",
+      "blob": "824da0b1fbc1d67db2955f4e8b96b6212205a91e",
+      "encoding": "utf-8",
+      "bytes": 489765,
+      "sha256": "3df35db0f4d764f986ce60b75bad76ff358da1fb4a819b269a5b078c3093d28f",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v8.txt",
+      "role": "regression-v8",
+      "blob": "dba12d07e3b412a56d5139148a688c697c057202",
+      "encoding": "utf-8",
+      "bytes": 2011153,
+      "sha256": "4cc8d1e483b931f9007f30096843ef75ef5add50a7f05c111a5b3f40e2295fb2",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v8.json",
+      "role": "regression-v8",
+      "blob": "c253287d93b5d40ed92ad2fffd8dcbf37361d494",
+      "encoding": "utf-8",
+      "bytes": 226386,
+      "sha256": "dde0b32491758a038ea680b48e080ff888e650f5abd83b4922ea7785f4e036c8",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v9.zip",
+      "role": "regression-v9",
+      "blob": "b44f0755ac28a902a148bd704a5856cacc36751c",
+      "encoding": "base64",
+      "bytes": 393905,
+      "sha256": "c55f55be1c6fe363f23a887ea8a0e56d95fb1e1214914fb71ae383147921195b",
+      "binary_git_sha1_verified": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-zips/regression-v9.zip.base64",
+      "role": "regression-v9",
+      "blob": "f0366cd3fdd67b09f9793b576d99cccbc77b2f75",
+      "encoding": "utf-8",
+      "bytes": 525209,
+      "sha256": "70984d48cc4ab9916259b9078f10c26643e275443982b98dd9dbf096cd3b3adb",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-job-logs/regression-v9.txt",
+      "role": "regression-v9",
+      "blob": "2095b549ed5c2fe01cc5b498378045da1e18c5c1",
+      "encoding": "utf-8",
+      "bytes": 2154850,
+      "sha256": "1625899800dc90248335a53b2d00dcb53d8db940a35f241622611b533a7ed197",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/receiver-receipts/regression-v9.json",
+      "role": "regression-v9",
+      "blob": "2ef743ed9ce610433b5ee276cc556c20b0489af8",
+      "encoding": "utf-8",
+      "bytes": 231513,
+      "sha256": "bd95e658507c4fd2cfbca1735f34f42d35db12569032478116753fa2bb2a4eef",
+      "binary_git_sha1_verified": false
+    },
+    {
+      "role": "source",
+      "blob": "cbaf80c827c9758d21d65eb9671865c16fca8e7d",
+      "bytes": 785959,
+      "sha256": "76900e97951f3145ba7fc3180febcca8c1433c59f68ddaef08991912b19bbffa",
+      "members": 11,
+      "zip_members": 11,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/source.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "native",
+      "blob": "8884e98e4a46b61d2428ea3d8e383f39bb5f4c36",
+      "bytes": 530192,
+      "sha256": "74eb18306027764294461cc0d97f9cf032790e510372821bb7b8a3544285d62e",
+      "members": 8,
+      "zip_members": 8,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/native.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "aggregate",
+      "blob": "dfa92f8b1e13717b499b73b50f4b081bf6487d86",
+      "bytes": 180274,
+      "sha256": "132dbb7e58e00a233936a13f6bf92ec6e8ef89f56071deccdf6b99d6fdf3abca",
+      "members": 2,
+      "zip_members": 2,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/aggregate.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v1",
+      "blob": "584dc01c8b95d735e1e1eb508d6bb3420425bf0f",
+      "bytes": 943665,
+      "sha256": "6e7471b30f0e7ff1c4ce08199e64d2ff84930d8314283faa071838823f1d7f22",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v1.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v2",
+      "blob": "c780fcf994c89d6a6808c3cb353697002414ea89",
+      "bytes": 945798,
+      "sha256": "48be8b58f4b7ecd816fd1fe73af7b915494c4298851ea94db6fd598f67a81028",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v2.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v3",
+      "blob": "ccf883833a0b0a348e126a94d863c6b562018dc5",
+      "bytes": 970455,
+      "sha256": "9f513746b5ba4b4081d735c35d749e14549ec76e871c22db535117a926d3e1bf",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v3.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v4",
+      "blob": "3ef4e718c3f9872aea7a7c6fe6a138a212aad40d",
+      "bytes": 937427,
+      "sha256": "788ab421f21dfdb35368d962701d486157e0dbe98bf9c2603d48e479e794fb5c",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v4.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v5",
+      "blob": "e91ad0741452b0db91876b3e4ff7d5ce672bbc12",
+      "bytes": 952715,
+      "sha256": "f6c73824e83e2760427ab21fb670280e5cb601627849a88394c8ada77a7426b4",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v5.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v6",
+      "blob": "367091a536a20947f2ab63a3144aec37156ebe53",
+      "bytes": 1210347,
+      "sha256": "0605e165bf4f919285a4a4615611ec074db4e0394533e2678790f8f1a772b239",
+      "members": 93,
+      "zip_members": 177,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v6.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v7",
+      "blob": "cb4e3a6c6236f78af8278a5c22a3de5f9f437932",
+      "bytes": 1122774,
+      "sha256": "518ea589dfb12b272481a22a917df5b7059d3abfafa2134c009ba9ae948407ac",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v7.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v8",
+      "blob": "585f1e3c449e3c2e3d5bb31086bcb376c0397e6a",
+      "bytes": 963244,
+      "sha256": "97537e765e61b81dadbaf100315a34041e1bc5e1449a67c537c3fecdf5193116",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v8.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "role": "regression-v9",
+      "blob": "87b2ab9231a3c99de5aebce34ed94d029dea03d8",
+      "bytes": 1043989,
+      "sha256": "70de675e8b7839a097dbfd2c02e98bdeae362539f47359acc16cffafea7df0fb",
+      "members": 93,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-streams/regression-v9.json",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v1-v5.json",
+      "blob": "4935403aeb9c91a2235ca31a359989bd40751571",
+      "bytes": 373371,
+      "sha256": "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v6-v9.json",
+      "blob": "a709a13cded723355bf6d034a28574f88fc59474",
+      "bytes": 439519,
+      "sha256": "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4",
+      "encoding": "utf-8",
+      "exact_readback": true
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-terminal-api/run.json",
+      "blob": "ff84df1323fdb625c782b0fc264307397e8a2c17",
+      "bytes": 13618,
+      "sha256": "6ad8981ae6b1a50e44770a8abd038501b25fc2db73f08edc75dbaf63c368e0f8",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-terminal-api/jobs.json",
+      "blob": "5e93a78203c80961fd7d6e781c19479ed70d2dbf",
+      "bytes": 33885,
+      "sha256": "74ecd9385f21ba0c4ac2c4709f29913d39dcbe97e4c9f03f49ddffccb6b466bd",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/custody-terminal-api/artifacts.json",
+      "blob": "fdf8b13b2a44c3a88ff94bba91964bfcee5cbf6a",
+      "bytes": 10020,
+      "sha256": "6ea9acf574ff9c77f549f0913c5298ec261d85b987f57432bd6a53de785b8b3e",
+      "encoding": "utf-8"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "res11-reasoned-original-custody-independent-source-review/1",
+  "verdict": "APPROVED_BOUNDED_TRANSPORT_PENDING_FIRST_CI",
+  "reviewer": "/root/wire6_harness_recovery",
+  "candidate": {
+    "commit": "722675fa4a44c97060eaf40366e6ec12d6326fd9",
+    "tree": "f2ed4d0360afd6f6a066ecc2b7e42976d4d2955f",
+    "parent": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "preparation_blob": "c39b52d558960c8f75f6ddded0d5c25e5de4e75e"
+  },
+  "scope": "Independent source, immutable metadata, literal-delta and synthetic receiver review. No original artifact ZIP was downloaded and no model/evaluator was called.",
+  "blockers": [],
+  "composition": {
+    "exact_additions": 22,
+    "source_changes": 0,
+    "existing_file_modifications": 0,
+    "evidence_files": 17,
+    "preparation_files": 1,
+    "transport_files": 4,
+    "all_21_preparation_postimages_read_back": true,
+    "readback_bytes": 2290693
+  },
+  "literal_recipes": [
+    {
+      "path": ".github/workflows/res11-reasoned-answers-original-custody.yml",
+      "exact": true,
+      "replacements": 21,
+      "sha256": "43e819e0b6577e1c5904b1388d19cd7fe376c81397951087dc8efeda7741f607"
+    },
+    {
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "exact": true,
+      "replacements": 31,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d"
+    },
+    {
+      "path": "carr-library/scripts/read_reasoned_answers_custody_log.cjs",
+      "exact": true,
+      "replacements": 82,
+      "sha256": "8e289fc0b923c29d970f716b43e65a140e44f7ad3119b82cbebc7427604c3627"
+    },
+    {
+      "path": "carr-library/scripts/test_reasoned_answers_custody_receiver.cjs",
+      "exact": true,
+      "replacements": 47,
+      "sha256": "fbee2b8f2498bad3cf4387c729f73d7a47aee5717f6fce1eb6df73f207d2be4c"
+    }
+  ],
+  "baseline": {
+    "published_custody_source": "57a2131fa7075f45d749713820688dae473fb5d9",
+    "successful_run": 48460824899,
+    "comparison": "Each complete new transport file exactly equals the named original blob after every ordered replacement and asserted occurrence count; no undisclosed delta."
+  },
+  "coverage": {
+    "roles": [
+      "source",
+      "native",
+      "regression-v1",
+      "regression-v2",
+      "regression-v3",
+      "regression-v4",
+      "regression-v5",
+      "regression-v6",
+      "regression-v7",
+      "regression-v8",
+      "regression-v9",
+      "aggregate"
+    ],
+    "artifact_count": 12,
+    "job_count": 12,
+    "cohort_count": 9,
+    "metadata_validated_by_receiver_and_separate_field_comparison": true,
+    "manifest_blob": "7e46483fcb7ca6b69db1339208a1a30bd57d9c35",
+    "manifest_sha256": "e7348d9eb69e72fed3eb3dd9f29270d492b2b659a903815489aa5c4bc0a34645",
+    "total_original_zip_bytes": 3718026,
+    "job_to_artifact_mapping": "All 12 roles map to distinct frozen IDs and exact current source, run attempt, names, sizes and digest strings from retained original API bytes.",
+    "retained_api_files": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/run.json",
+        "blob": "53b075b2a5795e565ec6189caa510e6d830386c4",
+        "bytes": 13619,
+        "sha256": "161fdcaf48c1d4557894d0a7f329c7ffde7b4a191d30d7461661d216d7fec6d9"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/jobs.json",
+        "blob": "d227dab9036d0bed79683a0fd213cd90f19c8780",
+        "bytes": 47024,
+        "sha256": "9e883ad4d712b375302d526a581e71261c61eb7779ee4b195f95e3d8e495d0f5"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/original-api/artifacts.json",
+        "blob": "a90f150407f70ac385c6b1422b705febc0bb7a86",
+        "bytes": 9709,
+        "sha256": "c2e891337ae69834e229a1c49cf890aa68ce82cbbbc0cda7351224800edcf57c"
+      }
+    ]
+  },
+  "original_state": {
+    "run": 48469461751,
+    "attempt": 1,
+    "source": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "conclusion": "failure",
+    "failed_jobs": [
+      "actual-qwen (regression-v4)",
+      "actual-qwen (regression-v7)",
+      "actual-qwen (regression-v8)",
+      "actual-qwen (regression-v9)",
+      "aggregate-first-outputs"
+    ],
+    "original_outputs_replaced": false,
+    "semantic_quality": "NOT_ASSESSED_BY_THIS_REVIEW",
+    "all_twelve_first_job_logs": {
+      "read_back": true,
+      "byte_hashes_match": true
+    }
+  },
+  "bounds": {
+    "max_zip": 4194304,
+    "max_member": 8388608,
+    "max_total": 33554432,
+    "max_members": 4096,
+    "max_stdout": 6291456,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "unchanged": true
+  },
+  "source_findings": [
+    "Transport remains GET-only, first fixed artifact once, with credential stripping after first API redirect and no URL-bearing error disclosure.",
+    "All ZIP path, type, duplicate, CRC and byte-bound checks and framed stream integrity logic remain byte-identical after the declared names and identities.",
+    "The fixed metadata counts change from ten to twelve; the separate ten-second process kill grace remains ten.",
+    "Nine cohort roles use the existing selected-member logic, retaining original input/request/response/draft/result/source-label data while complete ZIP bytes retain everything else.",
+    "The new workflow has exactly twelve roles, maximum four parallel custody jobs, first attempt only, unchanged hard bounds, read-only permissions and always-on first-failure artifact preservation.",
+    "The exact inherited 47 Python controls and 43 Node controls execute before each artifact download. Python/Node CI execution on this candidate is still pending; this review separately ran the exact 43 pure JavaScript controls in V8."
+  ],
+  "synthetic_receiver_execution": {
+    "schema": "res11-reasoned-answers-cloud-custody-controls/1",
+    "status": "PASS",
+    "passed": 43,
+    "checks": [
+      "SHA-256 empty and ASCII reference vectors",
+      "SHA-256 all 256 binary octets",
+      "CRC32 reference vector",
+      "Base64 all binary octets round trip",
+      "Reject noncanonical base64 padding bits",
+      "Reject invalid base64 alphabet",
+      "UTF-8 Ukrainian and supplementary characters",
+      "Reject invalid UTF-8 overlong scalar",
+      "Reject duplicate JSON key",
+      "Reject nonfinite JSON scalar",
+      "Preserve prototype-like JSON key as ordinary data",
+      "Complete timestamped multi-chunk ZIP and selected member transfer",
+      "Malformed original response remains original text",
+      "No original backup text duplicated in selected streams",
+      "Reject first missing chunk",
+      "Reject duplicate chunk index",
+      "Reject reordered multi-chunk payload",
+      "Reject payload byte mutation",
+      "Reject mismatched END stream identity",
+      "Reject wrong manifest bytes",
+      "Reject substituted original manifest source",
+      "Reject substituted role",
+      "Reject substituted custody source",
+      "Reject substituted custody run",
+      "Reject missing process receipt",
+      "Reject timed out collector",
+      "Reject nonzero collector exit",
+      "Reject restarted collector attempt",
+      "Reject selected member CRC substitution",
+      "Reject omitted selected member inventory",
+      "Reject injected extra selected original",
+      "Reject custody PASS used to claim product acceptance",
+      "Reject collector-reported model call",
+      "Reject collector error marker",
+      "Reject duplicate manifest artifact-to-job mapping",
+      "Leading BOM before one interior member chunk timestamp preserves exact originals",
+      "Leading BOM before every timestamp preserves exact originals",
+      "Missing chunk remains rejected when every line has a leading BOM",
+      "Duplicate chunk remains rejected when every line has a leading BOM",
+      "Reordered chunks remain rejected when every line has a leading BOM",
+      "BOM inside base64 payload remains rejected",
+      "BOM after timestamp is not stripped as leading line framing",
+      "Two leading BOMs do not broaden the one-BOM framing correction"
+    ],
+    "execution": "Pure JavaScript synthetic receiver controls; no model or original artifact reads",
+    "synthetic_fixture_only": true,
+    "original_artifacts_read": 0,
+    "network_calls": 0,
+    "model_calls": 0,
+    "baseline_log_bytes": 249666,
+    "baseline_zip_bytes": 82052,
+    "baseline_selected_members": 5
+  },
+  "verification_limits": {
+    "python_controls": "NOT_RUN_IN_OFFLINE_REVIEW",
+    "node_runtime": "NOT_RUN_IN_REVIEW; equivalent exported pure JS test body executed in V8",
+    "original_zip_downloads": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "workflow_publication": "NOT_PERFORMED_BY_REVIEWER",
+    "fresh_quality_credit": false,
+    "plan6_acceptance": "NOT_DECIDED"
+  }
+}
