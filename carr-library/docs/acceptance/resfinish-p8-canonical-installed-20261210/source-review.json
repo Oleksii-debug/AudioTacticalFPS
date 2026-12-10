@@ -1,0 +1,74 @@
+{
+  "schema": "resfinish-p8-canonical-installed-source-review/1",
+  "base_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "source_commit": "d467b46783e3bafd3142a2265361697c2f300f23",
+  "status": "PASS_SOURCE_SCOPE",
+  "distinct_test_cases": 85,
+  "subtests": 91,
+  "classes": {
+    "tests.packaging.test_p8_windows_preparation.PreparationControls": 27,
+    "tests.packaging.test_p8_installed_preparation": 20,
+    "tests.packaging.test_windows_bundle.WindowsBundleTests": 26,
+    "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests": 4,
+    "tests.packaging.test_managed_launch_boundary": 8
+  },
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "verification_command": "PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q tests/packaging/test_p8_windows_preparation.py tests/packaging/test_p8_installed_preparation.py tests/packaging/test_windows_bundle.py tests/packaging/test_managed_launch_boundary.py",
+  "files": {
+    "source-tests.log": {
+      "bytes": 188,
+      "sha256": "5e17bc8ff73631323fc3f4c25a613d4b7f085d27231952ed70d2a81c3a2d9504"
+    },
+    "source-tests.xml": {
+      "bytes": 14097,
+      "sha256": "1f086cbf8f2f677368bdfb1d6b1bb649db052ddea3eafcfc4e1bc4f98f75cb69"
+    }
+  },
+  "existing_function_or_class_changes": [
+    "external_new",
+    "main"
+  ],
+  "new_parent_only_functions": [
+    "interactive_arguments",
+    "parent_main",
+    "verify_parent_import_scope"
+  ],
+  "all_original_worker_acquisition_derivation_reader_custody_and_publication_functions_unchanged": true,
+  "source_lock_changes": "Append only six exact first-party package/import/lease dependencies; original six entries and all other lock values unchanged.",
+  "source_lock_sha256": "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0",
+  "tool_closure_files": 14,
+  "preserved_bounds": {
+    "acquisition_seconds": 420,
+    "transform_seconds": 240,
+    "hard_seconds": 900,
+    "cleanup_attempts": 2,
+    "cleanup_seconds_per_attempt": 5,
+    "job_committed_memory_bytes": 8589934592,
+    "cpu_count": 2,
+    "scratch_bytes": 6442450944,
+    "maximum_model_and_metadata_download_bytes": 1232864602,
+    "maximum_metadata_bytes": 2097152,
+    "maximum_redirects": 5,
+    "socket_seconds": 20,
+    "maximum_receipt_bytes": 16777216,
+    "maximum_log_bytes": 2097152,
+    "attempts_per_body": 1
+  },
+  "resource_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+  "graph_transform_module_unchanged": true,
+  "native_workflow_unchanged": true,
+  "prior_streamed_candidate": "3a4c3b246d366999cc174045f83d2525e2cf8198 retained separately; not composed or elected ordinary setup.",
+  "native_installed_execution": "NOT_RUN",
+  "resource_acquisitions": 0,
+  "model_calls": 0,
+  "production_activation": false,
+  "quality_acceptance": "NOT_ASSESSED",
+  "limits": [
+    "Bundle tests use synthetic wheels and actual files, not a final application installer.",
+    "Managed lease tests use real platform file locks with controlled producer return; they do not execute the model worker.",
+    "Existing owner native attempt remains primary and must be read before any further acquisition.",
+    "Ordinary runtime adapter, numerical parity, independent fresh quality and model activation remain separately owned and unaccepted."
+  ]
+}

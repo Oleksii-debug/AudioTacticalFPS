@@ -1,0 +1,52 @@
+{
+  "schema": "resfinish-p8-final-installed-source-verification/1",
+  "base_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "previous_product_commit": "d467b46783e3bafd3142a2265361697c2f300f23",
+  "narrow_delta": "Detect the packaged tools/p8-setup layout case-insensitively, including alternate Windows path casing, before excluding the whole installed root. One regression added.",
+  "production_source_sha256": "3cb81f193717a5244da8acfda1ecce90b4b00b0b05bec1141f23bdc7aa56d0fc",
+  "test_source_sha256": "c4012d9a5a94aa4f227a97873cc934382b1736bec95dc9cbedad5663fecdf314",
+  "original_function_changes": [
+    "external_new",
+    "main"
+  ],
+  "owned_worker_limits_and_acquisition_unchanged": true,
+  "status": "PASS_SOURCE_SCOPE",
+  "first_four_modules": {
+    "distinct_cases": 86,
+    "subtests": 91,
+    "classes": {
+      "tests.packaging.test_p8_windows_preparation.PreparationControls": 27,
+      "tests.packaging.test_p8_installed_preparation": 21,
+      "tests.packaging.test_windows_bundle.WindowsBundleTests": 26,
+      "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests": 4,
+      "tests.packaging.test_managed_launch_boundary": 8
+    },
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "independent_inventory_four_modules": {
+    "distinct_cases": 135,
+    "source": "inventory-source-review.json",
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "distinct_cases_total": 221,
+  "subtests_total": 91,
+  "receipts": {
+    "final-parent-tests.log": {
+      "bytes": 188,
+      "sha256": "ecf2b547ba5c9aafc335fc17a06ae9b94624cdcb04f0d6c02e7ba7a10628c3b9"
+    },
+    "final-parent-tests.xml": {
+      "bytes": 14258,
+      "sha256": "3f0d2b3b605d81e666196b1c8efed6f74b8f131362f8cc887d55a0de453b0338"
+    }
+  },
+  "original_first_failure_retained": true,
+  "activation": false,
+  "model_calls": 0,
+  "native_installed_execution": "NOT_RUN",
+  "quality_acceptance": "NOT_ASSESSED"
+}

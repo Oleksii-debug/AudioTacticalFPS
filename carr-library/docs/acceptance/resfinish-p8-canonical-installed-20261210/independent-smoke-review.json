@@ -1,0 +1,110 @@
+{
+  "schema": "resfinish-p8-installed-decline-independent-review/1",
+  "reviewer": "platform_sections",
+  "reviewed_at": "2026-12-10T08:58:06.389770+00:00",
+  "status": "PASS_SOURCE_SCOPE",
+  "base_commit": "8e411137b0b4964863cf6a25124186245dffd2bc",
+  "initial_source_commit": "5ea18f4b6e655f28656a625c3af4636f015bcdcd",
+  "reviewed_final_source_commit": "8b0e411bf97defdc409ca0765cf66ea042109fac",
+  "files": {
+    "carr-library/scripts/windows_installer_launchers_smoke.py": {
+      "bytes": 24879,
+      "sha256": "7261ce35b598625dc4f5e9b3a67a88a2f4dfa7d22b249b6a3ce2066c45d6bb55",
+      "git_blob": "e01102a174caa8a3cdf07f9155a3f249f4b55b65"
+    },
+    "carr-library/tests/packaging/test_retrieval_launcher_decline.py": {
+      "bytes": 7717,
+      "sha256": "5ffa82dc5cd0bba898020ef5e3f291bffa03ba86e5832a64cf9272bbe37912a7",
+      "git_blob": "a2ae37c87225e36183c00c8e2c6c3263c1bf4a1e"
+    }
+  },
+  "open_findings": [],
+  "resolved_review_finding": {
+    "problem": "A displayed directory with text appended to the selected path could satisfy the original substring comparison.",
+    "correction": "Both displayed paths now require a full line ending after the selected value. CRLF is normalized for comparison. Separate resource and evidence suffix regressions pass.",
+    "fixed_in": "8b0e411bf97defdc409ca0765cf66ea042109fac"
+  },
+  "inspection": {
+    "changed_existing_functions": [
+      "exercise",
+      "main"
+    ],
+    "added_functions": [
+      "_decline_tree",
+      "_retrieval_resource_decline"
+    ],
+    "unchanged_existing_functions": [
+      "_run_launcher",
+      "_require",
+      "_reports",
+      "_command_helps",
+      "_model_snapshot",
+      "_run_model_decline",
+      "_model_declines",
+      "_translator_declines",
+      "_cpu_voice_decline"
+    ],
+    "opt_in": "The retrieval check runs only with --retrieval-resource-helper. Existing launcher, command-help, local-model, translator and CPU-voice paths retain their original behavior.",
+    "origin_and_closure": "Requires the installed Python, its base runtime and installed carr_library origin. The 16 manifest-checked inputs cover the launcher, bilingual guide and all 14 helper closure members independently compared against the canonical lock.",
+    "process_ownership": "The check reuses the unchanged _run_model_decline path with read-only UTF-8 stdin, the fixed relative CMD, a 30-second child deadline, a 65,536-byte output bound and stop_owned_process in finally before releasing streams.",
+    "decline": "The only answers are two new external Unicode paths, NO and the trailing pause input. Success requires both prompts and full path echoes in order, the license prompt, the cancellation text, zero exit and no execution_status output.",
+    "persistence": "The check takes names and streaming SHA-256 snapshots of the installation and isolated external tree, rejects links and reparse points and compares both after decline.",
+    "activation": "There is no affirmative path in this check. Existing supply preparation, model inference and profile activation are never requested. Only consent decline is reported."
+  },
+  "source_receipts": {
+    "retrieval-smoke-initial.log": {
+      "bytes": 99,
+      "sha256": "07e4e82d5a55208605bd0da84f5ac2e6283853f3db0e449c665ed90af79bd4a5"
+    },
+    "retrieval-smoke-initial.xml": {
+      "bytes": 4708,
+      "sha256": "46f863dff80ac34df0afeda3989b3174829d13d710db142b0d7c5e519fe614a5"
+    },
+    "retrieval-smoke-tests.log": {
+      "bytes": 99,
+      "sha256": "101c85aa2fabcf7fb5b874412f32c47064aa79128ea74f6f3829dea7502de09b"
+    },
+    "retrieval-smoke-tests.xml": {
+      "bytes": 2926,
+      "sha256": "32fb07e9f197538778dfaab65ada7f164ec4bd3438477f25011549a0a59c133e"
+    }
+  },
+  "source_results": [
+    {
+      "source_commit": "5ea18f4b6e655f28656a625c3af4636f015bcdcd",
+      "xml": "retrieval-smoke-initial.xml",
+      "distinct": 29,
+      "overlap_with_previous": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": {
+        "tests.packaging.test_retrieval_launcher_decline": 15,
+        "tests.packaging.test_installer_command_help": 13,
+        "tests.packaging.test_installer_launcher_streams": 1
+      }
+    },
+    {
+      "source_commit": "8b0e411bf97defdc409ca0765cf66ea042109fac",
+      "xml": "retrieval-smoke-tests.xml",
+      "distinct": 17,
+      "overlap_with_previous": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": {
+        "tests.packaging.test_retrieval_launcher_decline": 17
+      }
+    }
+  ],
+  "distinct_union": 31,
+  "distinct_overlap": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "limits": [
+    "The source test exercises the real isolated sealed helper in a POSIX owned process against a synthetic installed origin. Windows CMD and real installed-bundle execution remain unverified for this added check.",
+    "The initial 29 cases include 13 existing command help tests and the writable-input rejection. The final 17 cases cover the revised decline module and overlap 15 earlier cases.",
+    "This review read only local source and receipts. It performed no GitHub calls, native run, acquisition, inference or activation."
+  ]
+}

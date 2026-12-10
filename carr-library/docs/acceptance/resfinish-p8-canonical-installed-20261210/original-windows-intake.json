@@ -1,0 +1,275 @@
+{
+  "schema": "resfinish-p8-canonical-native-intake/1",
+  "status": "ACCEPT_EXISTING_WINDOWS_RESOURCE_PREPARATION_SCOPE",
+  "evidence_source": "Primary job text and GitHub artifact API manifest; no artifact ZIP or model bytes downloaded by this intake.",
+  "source_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "run_id": 48502381597,
+  "job_id": 148999609026,
+  "artifact_id": 16384895701,
+  "artifact_bytes": 1724739,
+  "artifact_sha256": "7b36551196b4c8e6c6f98d23ec91bd013c31f34a0d47f4444aa715b4092c8060",
+  "uploaded_file_count": 42,
+  "checks": {
+    "success": true,
+    "fixedControls": true,
+    "nativeWindowsChild": true,
+    "originalThreeSuites": true,
+    "exactOrigin": true,
+    "onePreparation": true,
+    "published": true,
+    "quiet": true,
+    "exactSourceAndPair": true,
+    "allNineMetadata": true,
+    "artifactAPIAndUploadSHAEqual": true,
+    "modelCallsZero": true,
+    "productionActivationFalse": true,
+    "qualityNotAssessed": true
+  },
+  "controls": {
+    "errors": 0,
+    "expected": 57,
+    "failures": 0,
+    "inference_sessions_created": 0,
+    "model_calls": 0,
+    "native_windows_child_required": true,
+    "platform": "win32",
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "reader_versions": {
+      "ml_dtypes": {
+        "module": "ml_dtypes\\__init__.py",
+        "version": "0.5.4"
+      },
+      "numpy": {
+        "module": "numpy\\__init__.py",
+        "version": "2.3.5"
+      },
+      "onnx": {
+        "module": "onnx\\__init__.py",
+        "version": "1.20.1"
+      },
+      "protobuf": {
+        "module": "google\\protobuf\\__init__.py",
+        "version": "6.33.2"
+      },
+      "typing_extensions": {
+        "module": "typing_extensions.py",
+        "version": "4.15.0"
+      }
+    },
+    "schema": "res11-p8-windows-preparation-controls/1",
+    "skipped": 0,
+    "source": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+    "status": "PASS",
+    "tests_run": 57
+  },
+  "existing_source_suites": [
+    "PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.53",
+    "PASS: tests/packaging/test_local_model_setup.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.80",
+    "PASS: tests/packaging/test_model_bundle.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.86"
+  ],
+  "explicit_preparation": {
+    "schema": "carr-p8-windows-explicit-preparation/1",
+    "status": "PREPARATION_ONLY",
+    "execution_status": "COMPLETE",
+    "published": true,
+    "output": "D:\\a\\_temp\\p8w-pair",
+    "evidence": "D:\\a\\_temp\\p8w-evidence",
+    "first_error": null,
+    "cleanup": {
+      "attempts": [
+        {
+          "confirmed": true,
+          "elapsed_seconds": 0
+        }
+      ],
+      "status": "QUIESCENT"
+    },
+    "resource_files": {
+      "model_no_yes.onnx": {
+        "bytes": 1064033018,
+        "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    },
+    "quality_acceptance": "NOT_ASSESSED",
+    "production_activation": false,
+    "model_calls": 0
+  },
+  "owned_process": {
+    "application_built": false,
+    "application_installed": false,
+    "attempt": 1,
+    "automatic_retry": false,
+    "cleanup": {
+      "attempts": [
+        {
+          "confirmed": true,
+          "elapsed_seconds": 0
+        }
+      ],
+      "status": "QUIESCENT"
+    },
+    "exit_code": 0,
+    "first_error": null,
+    "inner_work_seconds": 900,
+    "maximum_explicit_preparation_calls": 1,
+    "model_calls": 0,
+    "outer_wait_seconds": 930,
+    "phase": "COMPLETE",
+    "pid": 3008,
+    "process_created": true,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "quality_evaluations": 0,
+    "run": "48502381597",
+    "schema": "res11-p8-first-windows-preparation-process/1",
+    "source": "ac1a086a4ed70e0773713b3846c4d766b6e9c229"
+  },
+  "primary_evidence_intake": {
+    "binary_files_not_uploaded": [
+      {
+        "bytes": 1219344796,
+        "path": "D:\\a\\_temp\\p8w-evidence\\work\\source-model_quantized.onnx",
+        "sha256": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450"
+      },
+      {
+        "bytes": 1064033018,
+        "path": "D:\\a\\_temp\\p8w-pair\\model_no_yes.onnx",
+        "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+      },
+      {
+        "bytes": 11422654,
+        "path": "D:\\a\\_temp\\p8w-pair\\tokenizer.json",
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    ],
+    "copied": [
+      {
+        "bytes": 4749,
+        "path": "preparation-receipt.json",
+        "sha256": "0e2ad7bf61655445a9da6ce66055add1d9fe79f37cc62ace097b4890866f3faa"
+      },
+      {
+        "bytes": 287,
+        "path": "worker-request.json",
+        "sha256": "17f6ecbb8024f97a958770ef157c29b8de1e969cf4df84af587cd6a878223603"
+      },
+      {
+        "bytes": 12790667,
+        "path": "worker-receipt.json",
+        "sha256": "0df50eae1d22a7e1bb054e2c2e3ef17f2e24838b9fec7a9f594c50bd163a06cb"
+      },
+      {
+        "bytes": 13748,
+        "path": "source-lock.json",
+        "sha256": "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f"
+      },
+      {
+        "bytes": 22169,
+        "path": "resource-manifest.json",
+        "sha256": "ddba68624a2a7da212a08dae5ab7b7b578e96b3b242116a6fc6277b61ed5f2f2"
+      },
+      {
+        "bytes": 0,
+        "path": "worker.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 0,
+        "path": "worker.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 816,
+        "path": "work/reader-requirements.txt",
+        "sha256": "086894af84050b938d122ee31c7f7854c36cad841ae6f10c4aafeea7be79082d"
+      },
+      {
+        "bytes": 81477,
+        "path": "work/reader-install.json",
+        "sha256": "17bff7813b561478974f176becda7382a58d7a4fd0b02d17b87901e65a022722"
+      },
+      {
+        "bytes": 857,
+        "path": "work/reader-install.stdout",
+        "sha256": "e87c021d07b3b5f91099cec783aa7788331f14981870148e163b77cf0e258d0e"
+      },
+      {
+        "bytes": 0,
+        "path": "work/reader-install.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 741,
+        "path": "metadata/official-chat_template.jinja",
+        "sha256": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d"
+      },
+      {
+        "bytes": 727,
+        "path": "metadata/official-config.json",
+        "sha256": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0"
+      },
+      {
+        "bytes": 57,
+        "path": "metadata/official-logit-config.json",
+        "sha256": "73e3156450564d8a98b7e47bcf5aace0f29600828b51937da545571e84db3ff3"
+      },
+      {
+        "bytes": 14742,
+        "path": "metadata/official-README.md",
+        "sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6"
+      },
+      {
+        "bytes": 133,
+        "path": "metadata/official-tokenizer.lfs",
+        "sha256": "9ec507f98e2a5da7ea342682b833d7283b4f0d7661692075ecb048aa083ee203"
+      },
+      {
+        "bytes": 9706,
+        "path": "metadata/official-tokenizer_config.json",
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      },
+      {
+        "bytes": 1359,
+        "path": "metadata/publisher-config.json",
+        "sha256": "ea7e71d263350d75f8fd0ad710328e96453be8ce2aa9dfe296000ee1366bb869"
+      },
+      {
+        "bytes": 4321,
+        "path": "metadata/publisher-README.md",
+        "sha256": "47f3712414f5b0419ce47d26443bc3956eafee75d77146e30e0ba417cff68a9c"
+      },
+      {
+        "bytes": 135,
+        "path": "metadata/source-graph.lfs",
+        "sha256": "a2426d96e22c1b724510aaa9f72870d3fc4840af2ef3a259690295aa93ee841b"
+      },
+      {
+        "bytes": 11358,
+        "path": "notices/APACHE_2_LICENSE.txt",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "bytes": 643,
+        "path": "notices/DERIVATION_NOTICE.txt",
+        "sha256": "9bc262a4700a6fe6ca559c9d70315672de6472e94d9b686097e859862bdd033c"
+      }
+    ],
+    "first_error": null,
+    "model_calls": 0,
+    "original_exists": true,
+    "pair_exists": true,
+    "quality_acceptance": "NOT_ASSESSED",
+    "schema": "res11-p8-first-windows-preparation-evidence/1",
+    "source": "ac1a086a4ed70e0773713b3846c4d766b6e9c229"
+  },
+  "original_failure": {
+    "run_id": 48500609583,
+    "reason": "13 existing local-setup loopback fixture failures retained; the correction was workflow-only.",
+    "preserved": true
+  },
+  "limits": "This validates existing ac1a086 resource preparation on Windows. It does not validate the later installed wrapper, a final application installer, model activation, numeric parity, fresh semantic quality or release readiness."
+}
