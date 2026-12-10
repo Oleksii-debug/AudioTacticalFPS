@@ -14,11 +14,11 @@ on:
       application_sha:
         description: Exact separately qualified application commit
         required: true
-        default: REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA
+        default: 3f8120363c9dd9c159c583df7af4b5d866aa432f
       qualification_run:
         description: Successful owner-local Windows qualification run
         required: true
-        default: '0'
+        default: '48507897021'
 
 permissions:
   contents: read
@@ -29,8 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '0' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '3f8120363c9dd9c159c583df7af4b5d866aa432f' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '48507897021' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
