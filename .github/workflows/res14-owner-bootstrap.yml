@@ -5,6 +5,7 @@ on:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
       - res14/helper-unicode-20261209-a617
+      - resonance/finish-477ea96-20261210
       - resonance/owner-core-recovery-88047-20261210
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
   workflow_dispatch:
@@ -75,6 +76,7 @@ jobs:
           selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
                       'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/packaging/test_owner_sparse_source.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
@@ -96,7 +98,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
@@ -237,6 +239,7 @@ jobs:
           selected = ['packaging/setup_owner.py', 'packaging/build_owner_bootstrap.py',
                       'packaging/SetupResonance.cmd.in', 'packaging/owner-bootstrap-tools.json',
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
+                      'tests/packaging/test_owner_sparse_source.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
@@ -258,7 +261,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt

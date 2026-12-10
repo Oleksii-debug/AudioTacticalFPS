@@ -35,6 +35,16 @@ HOSTS = frozenset(("github.com", "release-assets.githubusercontent.com", "object
 PROOFS = ("core-bundle-manifest.json", "local-bundle-manifest.json",
           "native-runtime-manifest.json", "windows-qualification.json",
           "core-installation-binding.json")
+# Keep the exact application, builders, locks, licenses and first-use guides.
+# Past qualification archives and test fixtures are development inputs, not
+# inputs to the owner installer. Excluding them before checkout also prevents
+# a partial clone from downloading their blobs during ordinary installation.
+OWNER_SOURCE_PATTERNS = (
+    "/*", "!/*/", "/carr-library/",
+    "!/carr-library/docs/acceptance/",
+    "!/carr-library/docs/evidence/",
+    "!/carr-library/tests/",
+)
 
 
 def _sha(raw):
@@ -689,7 +699,8 @@ def prepare(package, work, output, *, language="uk", with_audio=True):
     with _application(package / recipe["application_wheel"]) as owner:
         _run(owner, [*git_args, "init", "--template=" + str(hooks), source], work, environment, "git-init")
         _run(owner, [*git_args, "-C", source, "remote", "add", "origin", REPOSITORY], work, environment, "git-origin")
-        _run(owner, [*git_args, "-C", source, "sparse-checkout", "set", "carr-library"], work, environment, "git-sparse")
+        _run(owner, [*git_args, "-C", source, "sparse-checkout", "set", "--no-cone", "--",
+                     *OWNER_SOURCE_PATTERNS], work, environment, "git-sparse")
         _run(owner, [*git_args, "-C", source, "fetch", "--depth=1", "--filter=blob:none", "origin",
                      recipe["source_commit"]], work, environment, "git-fetch", timeout=600)
         _run(owner, [*git_args, "-C", source, "checkout", "--detach", recipe["source_commit"]],
