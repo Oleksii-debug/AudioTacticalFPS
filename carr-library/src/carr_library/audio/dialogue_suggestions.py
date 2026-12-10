@@ -50,7 +50,7 @@ _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|в
 _REPORT_BEFORE = re.compile(
     rf"(?:{_WORD}\s+{_REPORT_EN}|{_WORD}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
 _REPORT_AFTER = re.compile(
-    rf"^\s*[,—–-]*\s*(?:{_WORD}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_WORD}|"
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_WORD}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_WORD}|"
     rf"{_WORD}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_WORD})\s*[.!?…]\s*$", re.IGNORECASE)
 
 
