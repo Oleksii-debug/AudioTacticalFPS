@@ -67,6 +67,7 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res04-selected-span-speech-results/dependencies.json
+          python -c "import json,platform,sys; from pathlib import Path; Path('res04-selected-span-speech-results/python-runtime.json').write_text(json.dumps(dict(version=sys.version,executable=sys.executable,platform=platform.platform(),machine=platform.machine()),indent=2),encoding='utf-8')"
       - name: Verify the separate pinned Windows audio runtime
         if: runner.os == 'Windows'
         shell: pwsh
