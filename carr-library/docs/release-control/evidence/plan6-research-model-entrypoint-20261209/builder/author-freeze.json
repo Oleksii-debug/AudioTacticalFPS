@@ -1,0 +1,230 @@
+{
+  "schema": "res11-local-research-model-builder-closure-source-freeze/1",
+  "status": "PREPARED_SOURCE_ONLY_PENDING_ROOT_REVIEW_AND_REQUIRED_CI",
+  "author": "/root/p7_ordinary_finish",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "349c95125429e0eb92421bb7733217c192c77ff7",
+    "tree": "34c5743ffb4164324c7b756f00c761a71ae3e2a2",
+    "parent": "d20d5a729b3e85e1826449fa1123c08eab780563",
+    "parent_tree": "1edb3398a0e860ce04bbf12ceb44e44d079a0bb5"
+  },
+  "authorized_scope": [
+    "carr-library/packaging/build_windows_bundle.py",
+    "carr-library/tests/packaging/test_windows_bundle.py"
+  ],
+  "source_files": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "prior_blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619",
+      "bytes": 61305,
+      "sha256": "4bf643780f7c73dab96a2cebc9f4c4480cf9e69e0971aab30d70c8f4184433be",
+      "blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "prior_blob": "5e721a7feeeb16749f48a79211731dd941e8ced3",
+      "bytes": 35469,
+      "sha256": "d9c0274b14ecb3f5b3e9da60b8f6580b09a890c865d55901a788f34ccc36e5dc",
+      "blob": "f25fa04b6e5d26d42f7d0f21f3d35ed02a186b6b"
+    }
+  ],
+  "source_readbacks": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165",
+      "bytes": 61305,
+      "sha256": "4bf643780f7c73dab96a2cebc9f4c4480cf9e69e0971aab30d70c8f4184433be",
+      "readback": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "blob": "f25fa04b6e5d26d42f7d0f21f3d35ed02a186b6b",
+      "bytes": 35469,
+      "sha256": "d9c0274b14ecb3f5b3e9da60b8f6580b09a890c865d55901a788f34ccc36e5dc",
+      "readback": "MATCH"
+    }
+  ],
+  "scope_verification": {
+    "modified_files": 2,
+    "added_files": 0,
+    "deleted_files": 0,
+    "unexpected_files": 0,
+    "remote_compare": "MATCH",
+    "commit_parent_tree": "MATCH",
+    "builder_added_lines": 10,
+    "test_added_lines": 30
+  },
+  "installed_source_closure": {
+    "admission_path": "carr-library/src/carr_library/installed_setup.py",
+    "admission_blob": "21774da48fd7d869b77ce9e6fb61c9087513f59b",
+    "admission_constant": "RESEARCH_REQUIRED",
+    "exact_files": 9,
+    "total_original_source_bytes": 86996,
+    "files": [
+      {
+        "source": "carr-library/packaging/SetupLocalResearchModel.cmd",
+        "destination": "SetupLocalResearchModel.cmd",
+        "blob": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563",
+        "bytes": 632,
+        "sha256": "5537dc83d3145870c1a503224746cdbb6b3ce87a305057105688cdb1564f0d13"
+      },
+      {
+        "source": "carr-library/packaging/StartLocalResearchModel.cmd",
+        "destination": "StartLocalResearchModel.cmd",
+        "blob": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826",
+        "bytes": 627,
+        "sha256": "acc1b4719b8cf236b0b77e94b6a79ebd1888c1740470fde6c9bb5ab7e759c6d8"
+      },
+      {
+        "source": "carr-library/packaging/setup_local_research_model.py",
+        "destination": "tools/research-model-setup/setup_local_research_model.py",
+        "blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+        "bytes": 27763,
+        "sha256": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/source-lock.json",
+        "destination": "tools/research-model-setup/source-lock.json",
+        "blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26",
+        "bytes": 8298,
+        "sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/LLAMA_LICENSE.txt",
+        "destination": "tools/research-model-setup/LLAMA_LICENSE.txt",
+        "blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+        "bytes": 1078,
+        "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/LLVM_LICENSE.txt",
+        "destination": "tools/research-model-setup/LLVM_LICENSE.txt",
+        "blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+        "bytes": 15141,
+        "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/QWEN3_LICENSE.txt",
+        "destination": "tools/research-model-setup/QWEN3_LICENSE.txt",
+        "blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "bytes": 11343,
+        "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/QWEN3_MODEL_CARD.md",
+        "destination": "tools/research-model-setup/QWEN3_MODEL_CARD.md",
+        "blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59",
+        "bytes": 8168,
+        "sha256": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd"
+      },
+      {
+        "source": "carr-library/packaging/research-model-setup/QUANT_MODEL_CARD.md",
+        "destination": "tools/research-model-setup/QUANT_MODEL_CARD.md",
+        "blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966",
+        "bytes": 13946,
+        "sha256": "139ebb15c2601ca66b0d2820127b1bfaf491b084a582f9fa08286ba7daeeea82"
+      }
+    ]
+  },
+  "implementation": {
+    "root_commands": [
+      "SetupLocalResearchModel.cmd",
+      "StartLocalResearchModel.cmd"
+    ],
+    "helper_destination": "tools/research-model-setup/setup_local_research_model.py",
+    "support_files": [
+      "source-lock.json",
+      "LLAMA_LICENSE.txt",
+      "LLVM_LICENSE.txt",
+      "QWEN3_LICENSE.txt",
+      "QWEN3_MODEL_CARD.md",
+      "QUANT_MODEL_CARD.md"
+    ],
+    "copying": "Use the existing regular-file admission and byte-preserving shutil.copyfile pattern, followed by the existing complete staged inventory, manifest seal, recheck and no-replace publication.",
+    "payload_boundary": "Only the nine existing reviewed source/command/metadata files are added to the bundle recipe. No model or runtime payload is copied or acquired.",
+    "installed_path_binding": "The exact destination set equals the existing RESEARCH_REQUIRED set; both root command paths target this same support directory.",
+    "existing_behavior": "Removing the added command line and nine-line source-copy block restores build_windows_bundle.py byte-for-byte. Every earlier translation/model/audio/native/voice/setup closure, optional payload flag and builder verification remains unchanged."
+  },
+  "tests": {
+    "existing_inventory_test": "test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle now includes both research commands; existing Git/template/sealed-byte CRLF and manifest checks apply without relaxation.",
+    "added_test": "test_local_research_model_setup_and_start_have_exact_sealed_source_closure",
+    "new_test_contract": [
+      "Build only the existing tiny synthetic wheel fixture when CI executes this test.",
+      "Compare the expected nine-file destination set with product RESEARCH_REQUIRED.",
+      "Verify exact source bytes and manifest SHA256 for every member.",
+      "Require exactly the seven files under tools/research-model-setup.",
+      "Reject model GGUF or llama-server payloads in the synthetic core bundle.",
+      "Modify the sealed research source lock by one newline and require the existing installer checksum verifier to reject it."
+    ],
+    "all_29_original_test_functions_retained": true,
+    "candidate_test_functions": 30,
+    "unchanged_installer_verifier": {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "bytes": 25222,
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "actual_test_execution": "NOT_RUN",
+    "python_syntax_execution": "NOT_RUN",
+    "synthetic_fixture_build_execution": "NOT_RUN"
+  },
+  "static_checks": {
+    "exact_nine_admission_destinations": [
+      "SetupLocalResearchModel.cmd",
+      "StartLocalResearchModel.cmd",
+      "tools/research-model-setup/LLAMA_LICENSE.txt",
+      "tools/research-model-setup/LLVM_LICENSE.txt",
+      "tools/research-model-setup/QUANT_MODEL_CARD.md",
+      "tools/research-model-setup/QWEN3_LICENSE.txt",
+      "tools/research-model-setup/QWEN3_MODEL_CARD.md",
+      "tools/research-model-setup/setup_local_research_model.py",
+      "tools/research-model-setup/source-lock.json"
+    ],
+    "destination_count": 9,
+    "original_source_pin_matches_parent": true,
+    "original_tests_pin_matches_parent": true,
+    "builder_inverse_restores_original": true,
+    "test_inverse_restores_original": true,
+    "original_test_functions": 29,
+    "candidate_test_functions": 30,
+    "new_test_name": "test_local_research_model_setup_and_start_have_exact_sealed_source_closure",
+    "new_test_binds_installed_required_set": true,
+    "no_new_source_helper_or_initializer": true,
+    "closure_source_bytes": 86996,
+    "source_lock_sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10",
+    "runtime_and_model_payloads_in_added_closure": false,
+    "all_existing_closures_and_tests_retained": true,
+    "python_compilation": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "synthetic_fixture_builds": "NOT_RUN",
+    "application_builds": 0,
+    "application_installs": 0,
+    "model_calls": 0,
+    "publication": "NOT_PERFORMED"
+  },
+  "unchanged": [
+    "All earlier setup closures and tests apart from the required additive command inventory",
+    "Installed admission/controller/profile/provider implementations",
+    "All source-lock/notices/command original bytes",
+    "All semantic retrieval factories, including the separate unactivated factory donor",
+    "Model defaults, activation, approval, quality limits and earlier results"
+  ],
+  "actions": {
+    "application_builds": 0,
+    "synthetic_fixture_builds": 0,
+    "application_installs": 0,
+    "release_publications": 0,
+    "branches_published": 0,
+    "workflow_dispatches": 0,
+    "model_calls": 0,
+    "runtime_or_model_payloads_acquired": 0,
+    "provider_activations": 0
+  },
+  "required_next_steps": [
+    "Root review of this exact isolated two-file donor.",
+    "Execute the existing packaging suite under authorized required CI before any actual application bundle build.",
+    "Any application build/install/release remains a separate root-controlled task."
+  ],
+  "whole_plan_acceptance": "NOT_DECIDED"
+}

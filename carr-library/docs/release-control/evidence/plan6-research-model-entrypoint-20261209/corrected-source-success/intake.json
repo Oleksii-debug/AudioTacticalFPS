@@ -1,0 +1,90 @@
+{
+  "schema": "res11-ordinary-research-model-source-and-entrypoint-intake/1",
+  "status": "PASS_WITH_EXPLICIT_EXECUTION_SCOPE",
+  "source": "d20d5a729b3e85e1826449fa1123c08eab780563",
+  "run": 48472422979,
+  "attempt": 1,
+  "source_suites_per_os": 11,
+  "source_checks_per_os": 564,
+  "source_jobs": {
+    "windows": 148899699074,
+    "linux": 148899698655
+  },
+  "native_job": 148901278537,
+  "native": [
+    {
+      "language": "en",
+      "status": "PASS",
+      "checks": 113,
+      "errors": [],
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    {
+      "language": "uk",
+      "status": "PASS",
+      "checks": 113,
+      "errors": [],
+      "model_transport": "SYNTHETIC_NO_NETWORK",
+      "actual_model": "NOT_RUN_BY_THIS_PROBE",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    }
+  ],
+  "native_dynamic_menu_checks": 224,
+  "original_first_failure_preserved": "48470540193/ece95458",
+  "evidence": [
+    {
+      "key": "ui_sourcefix_windows_log",
+      "bytes": 172139,
+      "sha256": "ffc3e16e5526ee8b73dd8048d6727226849ef67e43ed9ab4a77eb7c236cd6608",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/windows-source.log",
+      "blob": "623d7ed7724642e8426b3108c3a7bbf8ff3a8f30"
+    },
+    {
+      "key": "ui_sourcefix_linux_log",
+      "bytes": 172338,
+      "sha256": "2c6beced399ee3d6fe73202926d0de9bce8e5ad9d070237c9430285945a4e070",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/linux-source.log",
+      "blob": "23e1e3c1152f095a4c6c5c467803ac0b260b43bd"
+    },
+    {
+      "key": "ui_sourcefix_native_log",
+      "bytes": 309934,
+      "sha256": "501946043b41a6f9c2c5bd69583037a28858386d1c61e85cfdfe036fecd3b16c",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/native-entrypoint.log",
+      "blob": "8f20641edf9a6ba0975e6b57a20c195fffbf9492"
+    },
+    {
+      "key": "ui_sourcefix_run_api",
+      "bytes": 13601,
+      "sha256": "e7cf9147ad84f7c0acd39c155985628093b664f91d66999d658c762c721aca4b",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/original-run.json",
+      "blob": "44f85582b7556ee66876b822a9bdb60dc15b1611"
+    },
+    {
+      "key": "ui_sourcefix_jobs_api",
+      "bytes": 8869,
+      "sha256": "af2e4e858e7b95bc608742c479a06474cd27fc79ff01931595283a0a16445114",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/original-jobs.json",
+      "blob": "414b0c1c6a1e0372b8688124faa644220841f433"
+    },
+    {
+      "key": "ui_sourcefix_artifacts_api",
+      "bytes": 2468,
+      "sha256": "4ab0efa63954b1ee1a306e5a9b9c9b2f04fe395f1fce53be07746d54c31a7723",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/corrected-source-success/original-artifacts.json",
+      "blob": "5f09e689d1c8ad2b02b076aa788f388e6a69420c"
+    }
+  ],
+  "original_ZIPs": {
+    "downloaded": false,
+    "metadata_preserved": true,
+    "no_zip_member_equality_claim": true
+  },
+  "scope": "Ordinary setup/profile/controller synthetic controls, existing native Windows bilingual research flow and complete menu registration. Actual Windows Qwen3 model loading and independent semantics remain separate pending proof.",
+  "actual_model_calls": 0,
+  "whole_plan_done": false
+}

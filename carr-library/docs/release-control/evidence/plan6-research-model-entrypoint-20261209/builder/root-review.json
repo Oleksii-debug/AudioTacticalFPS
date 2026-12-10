@@ -1,0 +1,45 @@
+{
+  "schema": "res11-research-model-source-closure-root-review/1",
+  "status": "APPROVED_SOURCE_PENDING_FOCUSED_CI",
+  "candidate": "349c95125429e0eb92421bb7733217c192c77ff7",
+  "tree": "34c5743ffb4164324c7b756f00c761a71ae3e2a2",
+  "parent": "d20d5a729b3e85e1826449fa1123c08eab780563",
+  "reviewer": "root-independent-of-builder-author",
+  "author_freeze": "0b45f6d783482c9fd37f03ae7c201d4b63d2b027",
+  "exact_delta": {
+    "modified_files": 2,
+    "added_builder_lines": 10,
+    "added_test_lines": 30,
+    "deleted_lines": 0
+  },
+  "findings": [
+    "Only two explicit root command wrappers and one seven-file support directory are added to the existing staging flow.",
+    "Every source file uses the existing regular-file admission, copy and complete bundle manifest sealing; existing closures and guard logic remain unchanged.",
+    "The closure test compares both exact original bytes and sealed SHA256 and binds the nine destinations to the ordinary installed handoff requirement.",
+    "The test keeps native model/server payload absent and requires the real verifier to reject modified sealed source-lock bytes.",
+    "The existing all-shipped-CMD inventory gains exactly the two corresponding wrappers."
+  ],
+  "focused_workflow": {
+    "path": ".github/workflows/res11-research-model-closure.yml",
+    "blob": "b43b43a202d964ce358c4b6e56eef516ba76bd7e",
+    "sha256": "38a8c8bf6121616c763a84430a70496c7bd8d1619cd6c5a9904003e48f5c754b",
+    "source_runtime": "Same isolated two-OS venv dependency setup already passed in run48472422979.",
+    "required_offline_suites": [
+      "tests/packaging/test_windows_bundle.py",
+      "tests/test_installed_setup.py"
+    ],
+    "synthetic_bundle_fixtures_only": true,
+    "application_build": false,
+    "application_install": false,
+    "runtime_download": false,
+    "model_calls": 0
+  },
+  "preserved_entrypoint_success": {
+    "source": "d20d5a729b3e85e1826449fa1123c08eab780563",
+    "run": 48472422979,
+    "intake": "fa2563a036dcb2590e29c16493b3e419f11bc360",
+    "original_first_failure_unchanged": true
+  },
+  "actual_Windows_model_loading": "PENDING_SEPARATE_PROOF",
+  "plan6_done": false
+}
