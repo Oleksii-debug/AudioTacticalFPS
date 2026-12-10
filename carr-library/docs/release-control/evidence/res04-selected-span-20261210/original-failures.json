@@ -1,0 +1,380 @@
+{
+  "status": "ORIGINAL_FAILURE_RETAINED",
+  "run_id": 48501530663,
+  "attempt": 1,
+  "tested_sha": "2edb153a49ee28a594225aa9ed133559f68e6645",
+  "product_base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "locales": {
+    "uk": {
+      "job_id": 148996743958,
+      "status": "FAIL",
+      "artifact_id": 16381490548,
+      "zip_bytes": 11336265,
+      "zip_sha256": "97dd25a09b808188fd97d01bf38ad7e63548d03e43ceea321089324188f304de",
+      "zip_members": 49,
+      "zip_crc": "PASS",
+      "result_sha256": "d4b97a85840efbdb48adc43c3e45ca291ba9c10aa4501e842e7da99f6c3b2fb3",
+      "completed_checks": 680,
+      "completed_speech": [
+        "assistant output folder",
+        "assistant goal",
+        "assistant preview action",
+        "optional local model action",
+        "assistant review",
+        "explicit run action",
+        "open Studio 1",
+        "Studio editable script 1",
+        "Studio read-only plan 1",
+        "Studio save question cancel",
+        "Studio save button cancel",
+        "Studio save question discard",
+        "Studio save button discard",
+        "open Studio 2",
+        "Studio editable script 2",
+        "Studio read-only plan 2",
+        "Studio save question save",
+        "Studio save button save",
+        "assistant close action",
+        "favorite save action",
+        "favorite rights field",
+        "favorite source field",
+        "favorite use action",
+        "favorite rights review",
+        "favorite explicit use",
+        "favorite remove action",
+        "favorite remove choice",
+        "selected-span editable source",
+        "selected-span assignment action"
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 2073, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: selected-span concrete local voice\n",
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 2167, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 739, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48501530663-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+      ],
+      "nvda_shutdown": {
+        "status": "FAIL",
+        "owned_pid": 7736,
+        "forced_termination": true,
+        "window_handle": 393316,
+        "request": "WM_CLOSE to owned PID window",
+        "exit_code": 1
+      },
+      "span_evidence": {
+        "status": "IN_PROGRESS",
+        "fixture": "owned literal source; no synthesis",
+        "project_id": "cc08b6c8c3394300aedd16f2491c38e3",
+        "source_sha256": "1c2560c0bf896809624c640596b010f33b3dcd8cc6bcb15f0b57ceaa2537f5d5",
+        "artifacts": {
+          "span-baseline.json": "9c3ddc2f1181528ac91ca40003c23a722b46a0bfbcacc0bcf2422ec5171b8c78",
+          "span-cancelled.json": "9c3ddc2f1181528ac91ca40003c23a722b46a0bfbcacc0bcf2422ec5171b8c78"
+        },
+        "production_synthesis": "NOT_RUN",
+        "selection": {
+          "source_start": 9,
+          "source_end": 17,
+          "native_start": 10,
+          "native_end": 18,
+          "text": "selected"
+        },
+        "selected_voice": "sapi5:a4a21a4d14ca43b3714c2898",
+        "voice_choice": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+        "voice_choices": [
+          "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+          "Microsoft Zira Desktop — en-US — sapi5:dac5df3cd814aa727e5b904b",
+          "Microsoft David Desktop — en-US — sapi5-32:a4a21a4d14ca43b3714c2898",
+          "Microsoft Zira Desktop — en-US — sapi5-32:dac5df3cd814aa727e5b904b"
+        ]
+      },
+      "original_causal_event_pair": [
+        {
+          "sequence": 1563,
+          "kind": "generated_speech",
+          "pid": 7736,
+          "monotonic": 1493.1145349,
+          "perf_counter_ns": 1493114535100,
+          "text": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+          "commands": [
+            "FocusLossCancellableSpeechCommand"
+          ],
+          "synth": "espeak",
+          "focus": {
+            "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+            "role": "LISTITEM",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "SELECTABLE",
+              "SELECTED"
+            ],
+            "process_id": 7184,
+            "window_handle": 787530,
+            "app_name": "python"
+          }
+        },
+        {
+          "sequence": 1567,
+          "kind": "synth_speech",
+          "pid": 7736,
+          "monotonic": 1493.5071104,
+          "perf_counter_ns": 1493507110800,
+          "text": "Microsoft David Desktop — en-US — sapi 5:a 4a 21a 4d 14ca 43b 3714c 2898  ",
+          "commands": [
+            "LangChangeCommand",
+            "IndexCommand"
+          ],
+          "synth": "espeak",
+          "focus": {
+            "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+            "role": "LISTITEM",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "SELECTABLE",
+              "SELECTED"
+            ],
+            "process_id": 7184,
+            "window_handle": 787530,
+            "app_name": "python"
+          },
+          "speech_indices": [
+            556
+          ],
+          "speech_link": {
+            "schema": "nvda-generated-synth-link/1",
+            "generated_sequence": 1563,
+            "utterance_index": 556
+          }
+        }
+      ]
+    },
+    "en": {
+      "job_id": 148996744535,
+      "status": "FAIL",
+      "artifact_id": 16381192559,
+      "zip_bytes": 11066232,
+      "zip_sha256": "826ca8abf59b29513426d9b626ddb86cff813dc0ad9c9558fd645a3b32410401",
+      "zip_members": 49,
+      "zip_crc": "PASS",
+      "result_sha256": "59a4b8cb57458d688bbf5fa52b3ec5aaf5ee41c6e501ddf2eaec4c4d194f96fb",
+      "completed_checks": 680,
+      "completed_speech": [
+        "assistant output folder",
+        "assistant goal",
+        "assistant preview action",
+        "optional local model action",
+        "assistant review",
+        "explicit run action",
+        "open Studio 1",
+        "Studio editable script 1",
+        "Studio read-only plan 1",
+        "Studio save question cancel",
+        "Studio save button cancel",
+        "Studio save question discard",
+        "Studio save button discard",
+        "open Studio 2",
+        "Studio editable script 2",
+        "Studio read-only plan 2",
+        "Studio save question save",
+        "Studio save button save",
+        "assistant close action",
+        "favorite save action",
+        "favorite rights field",
+        "favorite source field",
+        "favorite use action",
+        "favorite rights review",
+        "favorite explicit use",
+        "favorite remove action",
+        "favorite remove choice",
+        "selected-span editable source",
+        "selected-span assignment action"
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 2073, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: selected-span concrete local voice\n",
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 2167, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 739, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48501530663-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+      ],
+      "nvda_shutdown": {
+        "status": "FAIL",
+        "owned_pid": 5280,
+        "forced_termination": true,
+        "window_handle": 589882,
+        "request": "WM_CLOSE to owned PID window",
+        "exit_code": 1
+      },
+      "span_evidence": {
+        "status": "IN_PROGRESS",
+        "fixture": "owned literal source; no synthesis",
+        "project_id": "2ec6b480aaed46c8b6b8f15f69c8125a",
+        "source_sha256": "1c2560c0bf896809624c640596b010f33b3dcd8cc6bcb15f0b57ceaa2537f5d5",
+        "artifacts": {
+          "span-baseline.json": "a4c71ea0fea1605cbcb51a254866994536d76ed3df95f92c6ad3ac4a507a8cde",
+          "span-cancelled.json": "a4c71ea0fea1605cbcb51a254866994536d76ed3df95f92c6ad3ac4a507a8cde"
+        },
+        "production_synthesis": "NOT_RUN",
+        "selection": {
+          "source_start": 9,
+          "source_end": 17,
+          "native_start": 10,
+          "native_end": 18,
+          "text": "selected"
+        },
+        "selected_voice": "sapi5:a4a21a4d14ca43b3714c2898",
+        "voice_choice": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+        "voice_choices": [
+          "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+          "Microsoft Zira Desktop — en-US — sapi5:dac5df3cd814aa727e5b904b",
+          "Microsoft David Desktop — en-US — sapi5-32:a4a21a4d14ca43b3714c2898",
+          "Microsoft Zira Desktop — en-US — sapi5-32:dac5df3cd814aa727e5b904b"
+        ]
+      },
+      "original_causal_event_pairs": [
+        {
+          "generated": {
+            "sequence": 1561,
+            "kind": "generated_speech",
+            "pid": 5280,
+            "monotonic": 1473.3986991,
+            "perf_counter_ns": 1473398699400,
+            "text": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+            "commands": [
+              "FocusLossCancellableSpeechCommand"
+            ],
+            "synth": "espeak",
+            "focus": {
+              "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+              "role": "LISTITEM",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED",
+                "SELECTABLE",
+                "SELECTED"
+              ],
+              "process_id": 1556,
+              "window_handle": 787528,
+              "app_name": "python"
+            }
+          },
+          "synth": {
+            "sequence": 1565,
+            "kind": "synth_speech",
+            "pid": 5280,
+            "monotonic": 1473.7815074,
+            "perf_counter_ns": 1473781507900,
+            "text": "Microsoft David Desktop — en-US — sapi 5:a 4a 21a 4d 14ca 43b 3714c 2898  ",
+            "commands": [
+              "LangChangeCommand",
+              "IndexCommand"
+            ],
+            "synth": "espeak",
+            "focus": {
+              "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+              "role": "LISTITEM",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED",
+                "SELECTABLE",
+                "SELECTED"
+              ],
+              "process_id": 1556,
+              "window_handle": 787528,
+              "app_name": "python"
+            },
+            "speech_indices": [
+              567
+            ],
+            "speech_link": {
+              "schema": "nvda-generated-synth-link/1",
+              "generated_sequence": 1561,
+              "utterance_index": 567
+            }
+          }
+        },
+        {
+          "generated": {
+            "sequence": 1563,
+            "kind": "generated_speech",
+            "pid": 5280,
+            "monotonic": 1473.405822,
+            "perf_counter_ns": 1473405822200,
+            "text": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+            "commands": [
+              "FocusLossCancellableSpeechCommand"
+            ],
+            "synth": "espeak",
+            "focus": {
+              "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+              "role": "LISTITEM",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED",
+                "SELECTABLE",
+                "SELECTED"
+              ],
+              "process_id": 1556,
+              "window_handle": 787528,
+              "app_name": "python"
+            }
+          },
+          "synth": {
+            "sequence": 1566,
+            "kind": "synth_speech",
+            "pid": 5280,
+            "monotonic": 1477.882595,
+            "perf_counter_ns": 1477882595700,
+            "text": "Microsoft David Desktop — en-US — sapi 5:a 4a 21a 4d 14ca 43b 3714c 2898  ",
+            "commands": [
+              "LangChangeCommand",
+              "IndexCommand"
+            ],
+            "synth": "espeak",
+            "focus": {
+              "name": "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898",
+              "role": "LISTITEM",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED",
+                "SELECTABLE",
+                "SELECTED"
+              ],
+              "process_id": 1556,
+              "window_handle": 787528,
+              "app_name": "python"
+            },
+            "speech_indices": [
+              568
+            ],
+            "speech_link": {
+              "schema": "nvda-generated-synth-link/1",
+              "generated_sequence": 1563,
+              "utterance_index": 568
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosis": "Exact generated/native voice label reached actual eSpeak with inserted whitespace inside alphanumeric ID; raw substring was false.",
+  "original_acceptance": "FAIL; no retroactive promotion; assignment/reopen/removal not reached",
+  "proposed_change": "Only two new token-containing choice speech assertions require exact native/generated label, explicit causal same-owner/focus link and full whitespace-only synth equivalence.",
+  "unchanged": {
+    "total_speech_assertions": 33,
+    "other_speech_predicates": 31,
+    "speech_timeout_seconds": 12,
+    "discovery_timeout_seconds": 30,
+    "journey_timeout_seconds": 300,
+    "product_files_changed": 0
+  },
+  "retained_original_archive": {
+    "filename": "Resonance_Span_Native_Originals_20261210.zip",
+    "bytes": 22326286,
+    "sha256": "08caf99f248e31a8b58146f5c717ed67eb88cedadf9af62ee1976f0f964ed689",
+    "retention": "persistent owner artifact; exact original EN and UK Actions archives plus manifest and diagnosis, no rewritten originals"
+  },
+  "corrected_successor": {
+    "commit": "7639542f68dc8b1920bab1ff22b1a63df11adc69",
+    "tree": "f7f423f73f803ea61c2e14131113f8f40818d8a1",
+    "run_id": 48503704325,
+    "status_at_write": "QUEUED",
+    "purpose": "Scope-specific strict full voice text equality ignoring whitespace inserted by eSpeak, preserving exact native/generated label, owner, focus, temporal/sequence and linked utterance proof. No source production changes or broad timeout/cleanup relaxation."
+  },
+  "acceptance_effect": "No CEU, whole original plan, native journey or cleanup promotion. Both original locales remain FAIL. Corrected successor requires independent actual complete artifacts."
+}
+
