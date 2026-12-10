@@ -368,6 +368,14 @@ def graph_inventory(onnx, model, deadline):
     require(all(a.type not in (onnx.AttributeProto.GRAPH, onnx.AttributeProto.GRAPHS)
                 for node in graph.node for a in node.attribute),
             "Nested control-flow graphs are unsupported.")
+    for node in graph.node:
+        for attribute in node.attribute:
+            require(attribute.type not in (onnx.AttributeProto.SPARSE_TENSOR, onnx.AttributeProto.SPARSE_TENSORS),
+                    "Sparse tensor attributes are unsupported.")
+            attribute_tensors = ([attribute.t] if attribute.type == onnx.AttributeProto.TENSOR
+                                 else list(attribute.tensors) if attribute.type == onnx.AttributeProto.TENSORS else [])
+            require(all(not t.external_data and t.data_location != onnx.TensorProto.EXTERNAL
+                        for t in attribute_tensors), "External tensor attributes are forbidden.")
     tensors = []
     names = set()
     for tensor in graph.initializer:
@@ -1201,6 +1209,13 @@ def self_test():
                 entry = model.graph.initializer[0].external_data.add()
                 entry.key, entry.value = "location", "NEVER_OPEN.bin"
             self.reject(external)
+            def external_constant(model):
+                tensor = onnx.helper.make_tensor("outside", onnx.TensorProto.FLOAT, [1], [0.0])
+                tensor.data_location = onnx.TensorProto.EXTERNAL
+                entry = tensor.external_data.add()
+                entry.key, entry.value = "location", "NEVER_OPEN_ATTRIBUTE.bin"
+                model.graph.node.extend([onnx.helper.make_node("Constant", [], ["outside_value"], value=tensor)])
+            self.reject(external_constant)
             def nested(model):
                 model.graph.node[0].attribute.extend([onnx.helper.make_attribute("body", onnx.helper.make_graph([], "nested", [], []))])
             self.reject(nested)
