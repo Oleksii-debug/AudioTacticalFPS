@@ -136,14 +136,17 @@
       "skipped": 0
     },
     "product_regressions": {
-      "modules": 15,
-      "passed": 604,
+      "modules": 16,
+      "passed": 660,
       "failed": 0,
       "skipped": 0,
       "additional_subtests": 8,
       "cohort_overlaps_source_contracts": true
     },
-    "separate_wdk_contracts": 56,
+    "separate_wdk_contracts": {
+      "status": "PASS",
+      "test_count": "NOT_SEPARATELY_REPORTED"
+    },
     "languages": {
       "en": {
         "status": "PASS",
@@ -209,6 +212,13 @@
       "reported_crc_members": 69,
       "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d9722596352c007e71f1f627b04ce9fa4e21535b/carr-library/docs/release-control/state/D08.json",
       "full_source_module_rehash": "Not claimed by the owner receipt"
+    },
+    "test_count_correction": {
+      "previous_reported_product_modules": 15,
+      "previous_reported_product_passed": 604,
+      "corrected_product_modules": 16,
+      "corrected_product_passed": 660,
+      "explanation": "The final 56 cases belong to tests/ui/test_reading_desk_actions.py, not the separately named WDK qualification step. The exact primary job log says Required suites complete:16; all 16 module totals sum to660. Overlapping cohorts are still not additive."
     }
   },
   "concurrent_continuation": {
@@ -225,7 +235,58 @@
     "status_at_record": "IN_PROGRESS_UK_NATIVE",
     "integration_not_repeated": true,
     "latest_receiver_observed": "a59ab7c78fb3df0e78bf965d7d30512b91cf7b08",
-    "source_qualification_not_transferred_to_changed_receiver_product": true
+    "source_qualification_not_transferred_to_changed_receiver_product": true,
+    "latest_observed_execution": {
+      "source": "c90c8c74c16b285f07fd600a032b1582d230dc3c",
+      "run_id": 48439588225,
+      "job_id": 148787380781,
+      "conclusion": "FAIL",
+      "en": "PASS",
+      "uk": "FAIL_INITIAL_MODAL_ANNOUNCEMENT_DEADLINE",
+      "error": "Fresh owned native modal announcement absent.",
+      "location": "media:825 -> admit_media_arrival:796; propagated extra_route:933",
+      "first_command_entered": false,
+      "actions": 0,
+      "pickers": 0,
+      "picker_returns": 0,
+      "modal": {
+        "clock": "time.perf_counter_ns",
+        "after": 42,
+        "started_ns": 550348877700,
+        "deadline_ns": 560348877700,
+        "original_timeout_seconds": 10,
+        "owned_modal": 262730,
+        "product_pid": 2860,
+        "nvda_pid": 2644
+      },
+      "retained_uk_modal_event": {
+        "sequence": 43,
+        "title": "Перетворення аудіо й відео",
+        "announced_role": "dialog",
+        "focus_role": "UNKNOWN",
+        "focus_hwnd": 328708,
+        "perf_counter_ns": 560376941800,
+        "seconds_after_modal_start": 10.0280641,
+        "milliseconds_after_strict_deadline": 28.0641
+      },
+      "all_uk_raw_events_exposed_in_log": 47,
+      "uk_owned_nvda_exit": 0,
+      "uk_forced_termination": false,
+      "owned_endpoint_cleanup": "SUCCESS",
+      "full_scenario_and_retained_output_verifiers": "FAIL",
+      "required_source_contracts": 486,
+      "product_modules": 16,
+      "product_passed": 660,
+      "artifact_api": {
+        "id": 16351381689,
+        "size_bytes": 35405603,
+        "sha256": "1fe6aea0416522f658adb2707e4ec97c16e444d9ebb7ed86f17cc18e86932a18"
+      },
+      "this_root_direct_zip_crc_pcm_review": "NOT_RUN_EXECUTOR_OFFLINE",
+      "causal_internal_delay": "NOT_ESTABLISHED",
+      "root_merge": "NOT_PERFORMED",
+      "original_0fc_success_not_substituted_for_this_failure": true
+    }
   },
   "limits": {
     "original_d08_c_status": "BLOCKED",
