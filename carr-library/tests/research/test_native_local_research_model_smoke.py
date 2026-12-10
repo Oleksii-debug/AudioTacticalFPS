@@ -436,3 +436,16 @@ def test_ordinary_controller_observer_blocks_native_spawn_until_firewall_pass(tm
         assert events == ['firewall-install', 'native-spawn', 'owned-family-quiet',
                           'firewall-after', 'firewall-cleanup']
     assert controller.start_owned_process is spawn
+
+
+@pytest.mark.parametrize('had_active_rule', [False, True])
+def test_lost_firewall_owner_cannot_be_treated_as_unneeded_cleanup(tmp_path, monkeypatch, had_active_rule):
+    called = []
+    monkeypatch.setattr(proof.NativeFirewall, 'operate', lambda *args: called.append(args))
+    if had_active_rule:
+        proof.first_json(tmp_path / 'firewall-before.json', {'status': 'PASS'})
+        with pytest.raises(ValueError, match='ownership receipt was lost'):
+            proof.NativeFirewall.recover(tmp_path)
+    else:
+        assert proof.NativeFirewall.recover(tmp_path)['status'] == 'NOT_NEEDED'
+    assert called == []

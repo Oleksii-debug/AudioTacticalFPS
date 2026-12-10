@@ -320,6 +320,8 @@ class NativeFirewall:
         """One bounded cleanup after the existing supervisor has joined its child family."""
         owner_path = directory / 'firewall-owned.json'
         if not owner_path.exists():
+            require(not (directory / 'firewall-before.json').exists(),
+                    'The native firewall ownership receipt was lost; isolation must remain in place.')
             return {'status': 'NOT_NEEDED', 'reason': 'No owned native firewall state was created.'}
         require(not owner_path.is_symlink() and 0 < owner_path.stat().st_size <= 65536,
                 'Invalid owned firewall receipt.')
@@ -500,6 +502,7 @@ class OrdinaryServer:
         self.cancelled, self.ready = Event(), Event()
         self.process, self.result, self.error, self.ready_info = None, None, None, None
         self.argv, self.thread, self.firewall = None, None, None
+        self.isolated = False
 
     def __enter__(self):
         original = self.controller.start_owned_process
@@ -513,6 +516,7 @@ class OrdinaryServer:
                 'command': command, 'cwd': str(options['cwd']), 'environment': options['env']})
             self.firewall = NativeFirewall(self.directory, Path(command[0]))
             self.firewall.install()
+            self.isolated = True
             self.process = original(command, **options)
             first_json(self.directory / 'owned-server-process.json', {'pid': self.process.pid})
             return self.process
@@ -569,6 +573,10 @@ class OrdinaryServer:
             firewall_error = None
             if self.firewall is not None:
                 try:
+                    if self.isolated:
+                        require((self.directory / 'firewall-before.json').is_file()
+                                and (self.directory / 'firewall-owned.json').is_file(),
+                                'The active native firewall lost its ownership evidence.')
                     if (self.directory / 'firewall-before.json').is_file():
                         self.firewall.after()
                 except BaseException as error:
