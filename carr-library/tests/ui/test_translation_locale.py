@@ -64,14 +64,15 @@ class PresentationService:
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
     def open_view(language, inspect, *, approve=lambda *args: True,
-                  profiles=None, initial_profile=None, choices=(), workspace=None):
+                  profiles=None, initial_profile=None, choices=(), workspace=None,
+                  library=None, inspect_sources=None):
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         remaining_choices = list(choices)
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
             'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY', 'ID_CLOSE', 'ID_ANY',
             'EVT_BUTTON', 'EVT_CHOICE', 'EVT_CLOSE', 'YES', 'YES_NO', 'NO_DEFAULT',
-            'ICON_QUESTION', 'NOT_FOUND', 'ID_OK', 'ID_CANCEL')
+            'ICON_QUESTION', 'NOT_FOUND', 'ID_OK', 'ID_CANCEL', 'LB_SINGLE')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -107,9 +108,12 @@ def open_workspace(tmp_path, monkeypatch):
             def EndModal(self, value): self.modal_result = value
             def Destroy(self): self.destroyed = True
             def ShowModal(self):
-                inspect(N(dialog=self, find=find, click=click, frame=frame,
-                          service=service, wx=wx, questions=questions, drain=drain))
-                return wx.ID_CLOSE
+                callback = inspect if self.parent is frame else inspect_sources
+                assert callback is not None, 'Unexpected nested dialog: ' + self.title
+                callback(N(dialog=self, find=find, click=click, frame=frame,
+                           service=service, wx=wx, questions=questions, drain=drain,
+                           widgets=widgets))
+                return getattr(self, 'modal_result', wx.ID_CLOSE)
 
         def find(name):
             matches = [widget for widget in widgets if widget.name == name]
@@ -130,8 +134,12 @@ def open_workspace(tmp_path, monkeypatch):
             questions.append(args)
             return wx.YES if approve(*args) else 0
 
-        for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+        for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button', 'ListBox'):
             setattr(wx, name, Widget)
+        class CheckBox(Widget):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, value=False, **kwargs)
+        wx.CheckBox = CheckBox
         class ChoiceDialog(Widget):
             def __init__(self, parent, message, title, items):
                 super().__init__(parent, title=title, choices=items)
@@ -146,17 +154,18 @@ def open_workspace(tmp_path, monkeypatch):
         wx.MessageBox = question
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
         monkeypatch.setitem(sys.modules, 'wx', wx)
-        service = PresentationService(tmp_path)
+        root = library.root if library is not None else tmp_path
+        service = PresentationService(root)
         if profiles is not None:
             service.profiles = list(profiles)
         # The presentation fixture controls the displayed inventory, while the
         # real policy store rechecks a corresponding saved profile snapshot.
         # Credential references here are inert fixture strings, never secrets.
-        profile_path = tmp_path / 'api-connections.json'
+        profile_path = root / 'api-connections.json'
         profile_bytes = json.dumps({
             'version': 1, 'profiles': [asdict(p) for p in service.available_profiles()]})
         profile_path.write_text(profile_bytes, encoding='utf-8')
-        preference_store = ProviderPreferenceStore(tmp_path)
+        preference_store = ProviderPreferenceStore(root)
         task_policy = None
         if initial_profile is not None:
             # Obtain the real original handoff policy before publishing the
@@ -167,7 +176,7 @@ def open_workspace(tmp_path, monkeypatch):
             _, task_policy = preference_store.task('translation', override=initial_profile,
                 mode='LOCAL_ONLY' if initial_profile.local else 'APPROVED_REMOTE')
             profile_path.write_text(profile_bytes, encoding='utf-8')
-        frame = N(library=N(root=tmp_path), ui_language=language, working=False,
+        frame = N(library=library if library is not None else N(root=root), ui_language=language, working=False,
                   _closing=False, cancel_event=Event(), jobs=[],
                   operation_progress=N(event=N(token=object()), update=Mock()))
         frame.active = (workspace, None) if workspace else None
@@ -193,6 +202,67 @@ def open_workspace(tmp_path, monkeypatch):
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_document_picker_localizes_review_and_captures_only_the_selected_range(
+        open_workspace, tmp_path, language):
+    from carr_library.application import LibraryApp
+    library = LibraryApp(tmp_path / 'sources')
+    workspace = library.create_workspace('Source picker')
+    exact_title = 'Original {first} & джерело'
+    exact_second = 'Second {last} & дослівний текст.'
+    library.add_text(workspace, exact_title, 'First source position.\f' + exact_second)
+
+    def inspect_sources(view):
+        view.drain()
+        assert view.dialog.title == ('Вибір документів і розділів для перекладу'
+                                     if language == 'uk' else 'Choose translation documents and chapters')
+        controls = [widget for widget in view.widgets if widget.parent is view.dialog]
+        mnemonics = [widget.label.split('&', 1)[1][0].lower()
+                     for widget in controls if '&' in widget.label]
+        assert len(mnemonics) == len(set(mnemonics)) == 16
+        assert all('&' not in widget.name for widget in controls)
+        kind = view.find(caption(language, 'Selection &type'))
+        assert kind.choices == (['Увесь документ', 'Діапазон позицій джерела включно', 'Один розділ EPUB']
+                                if language == 'uk' else
+                                ['Whole document', 'Inclusive source-location range', 'One actual EPUB chapter'])
+        selected = view.find(caption(language, '&Ordered translation selections; at most 32'))
+        view.click(caption(language, '&Add selected document or range'))
+        assert selected.choices == [f'1. {exact_title} — ' + ('Увесь документ' if language == 'uk' else 'Whole document')]
+        kind.SetSelection(1)
+        first = view.find(caption(language, 'F&irst reading-order source location or EPUB chapter ordinal'))
+        last = view.find(caption(language, '&Last reading-order source location; required for a range'))
+        first.ChangeValue('not a number')
+        view.click(caption(language, '&Add selected document or range'))
+        status = view.find(caption(language, 'Selection status'))
+        assert status.value == ('Введіть цілі числа для першої та останньої позицій джерела.'
+                                if language == 'uk' else
+                                'Enter whole numbers for the first and last source locations.')
+        assert len(selected.choices) == 1
+        first.ChangeValue('2')
+        last.ChangeValue('2')
+        view.click(caption(language, '&Add selected document or range'))
+        assert selected.choices[-1] == f'2. {exact_title} — ' + (
+            'Позиції джерела 2–2' if language == 'uk' else 'Source locations 2–2')
+        view.click(caption(language, 'Move selection &up'))
+        selected.SetSelection(1)
+        view.click(caption(language, '&Remove selected range'))
+        assert len(selected.choices) == 1 and exact_title in selected.choices[0]
+        view.click(caption(language, '&Capture exact sources'))
+        assert view.dialog.modal_result == view.wx.ID_OK
+
+    def inspect(view):
+        view.click(caption(language, 'Choose documents or chapters...'))
+        source = view.find(caption(language, 'Selected te&xt; originals remain unchanged'))
+        assert source.value == exact_second and not source.editable
+        assert not view.service.calls and not view.questions
+        assert view.frame.jobs == (['Завантаження джерел для перекладу',
+                                   'Підготовка точних упорядкованих джерел для перекладу']
+                                  if language == 'uk' else
+                                  ['Loading translation source choices', 'Capturing exact ordered translation sources'])
+    open_workspace(language, inspect, workspace=workspace, library=library,
+                   inspect_sources=inspect_sources)
 
 
 def translation_accounts():
