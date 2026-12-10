@@ -1,0 +1,246 @@
+{
+  "schema": "res08-root-source-closeout/1",
+  "recorded_utc": "2026-12-10 00:31:59 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "lane": "RES08-D08C-NATIVE-PICKER-EXPORT",
+  "scope": "Independently reviewed source correction, prior retained diagnostics and exact native primary-log verification; no whole-plan promotion.",
+  "source_freshness_correction": {
+    "status": "DONE",
+    "source_commit": "0fcfbb5f306c5302f9db6b990616fa20c4df6535",
+    "tree": "0d5757a96c1ed668de52a94b6812f6508b184e06",
+    "parents": [
+      "dda8974a978ac6a162c3f1bbfc0678883ffd6786",
+      "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882"
+    ],
+    "local_reviewed_composition": "89aac5511e6cd8224c0686eaf6e78967f5afa646",
+    "post_publication_tree_parents_and_seven_full_postimages_readback": "PASS_BEFORE_EXECUTOR_OUTAGE",
+    "independent_exact_source_review": "APPROVE",
+    "corrected_false_acceptance": {
+      "rejected_source": "dda8974a978ac6a162c3f1bbfc0678883ffd6786",
+      "actual_fixture_execution": true,
+      "activate": false,
+      "original_modal_speech_sequence": 5,
+      "stale_target_button_speech_sequence": 6,
+      "later_other_control_speech_sequence": 7,
+      "entry_focus_hwnd": 130,
+      "target_button_hwnd": 110,
+      "later_nvda_events": false,
+      "rejected_candidate_result": "READY_WITH_AFTER_5_AND_FINAL_MODAL_VERIFIER_PASS",
+      "current_tail_control_result": "REFUSED_FRESH_SPEECH_ABSENT_AFTER_7",
+      "limit": "This source fixture proves stale command-speech admission, not a falsely passing complete native Windows journey."
+    },
+    "behavior": "Immutable entry native snapshot and tail. Initial same-batch speech may be reused only while the already-focused target retains continuous owned raw focus/speech through the bounded observed prefix. Actual focus movement or drift permanently requires speech after the original current entry tail, without restarting the deadline. The final verifier binds entry focus/PID, entry tail, basis, selected speech and success-observed tail to original transcript events.",
+    "exact_two_blobs": {
+      "carr-library/scripts/windows_res08_native_picker_export.py": "8031ac220da96c2b86f72ab06f8c2db55c728d2c",
+      "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py": "5d95f9ec0ae9286b1a8ad441300593b526bd4794"
+    },
+    "source_tests": {
+      "complete_required_contracts": {
+        "passed": 486,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0,
+        "log_sha256": "16b867ec797a4df2a1417bee0bce855902fa9d2435130f00ce76788cb8c94b69"
+      },
+      "complete_affected_modules": {
+        "passed": 129,
+        "keyboard": 84,
+        "shutdown": 23,
+        "diagnostics": 22,
+        "failed": 0,
+        "skipped": 0,
+        "log_sha256": "85af5865be819b2e1ab043fe5343bfc3ecc09fab0a2d10c0d8e144333ecd905f"
+      },
+      "old_keyboard_cases_retained": 66,
+      "new_keyboard_cases": 18,
+      "cohorts_overlap": true,
+      "logs_executed_and_hashed_before_executor_outage": true,
+      "full_local_log_files_attached_here": false
+    },
+    "composition_preserved": {
+      "receiver": "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882",
+      "complete_product_subtree": "EXACT",
+      "unrelated_receiver_paths": "EXACT",
+      "additional_owned_research_cases": 12,
+      "additional_owned_research_helpers": 3,
+      "mandatory_gate_change": "474 to 486; all selectors and refusal predicates retained",
+      "changed_paths": 7
+    }
+  },
+  "prior_retained_diagnostics": {
+    "source": "a0ddf50eb1055acd7c9b8eedf30b0b5ce43d56df",
+    "run_id": 48432479576,
+    "job_id": 148763394918,
+    "artifact_id": 16349086971,
+    "bytes": 43707185,
+    "sha256": "374fbc8e1ecfff93d23ab70fd87cc6261de3dcf57aae2dc0ae2972f49793e7ae",
+    "crc_members": 69,
+    "independent_original_archive_review": "PASS_BEFORE_EXECUTOR_OUTAGE",
+    "scope": "Normal-finish retention; does not prove native hard-kill recovery or the cause of the historical English timeout.",
+    "locales": {
+      "en": {
+        "live_and_ordinary_equal": true,
+        "transcript_bytes": 137536,
+        "transcript_rows": 263,
+        "nvda_pid": 5156,
+        "product_pid": 1824,
+        "ordered_phase_edges": 6,
+        "actual_30_second_c_stack_dumps": 3
+      },
+      "uk": {
+        "live_and_ordinary_equal": true,
+        "transcript_bytes": 148393,
+        "transcript_rows": 265,
+        "nvda_pid": 5192,
+        "product_pid": 6608,
+        "ordered_phase_edges": 6,
+        "actual_30_second_c_stack_dumps": 3
+      }
+    },
+    "per_locale_actions": 15,
+    "per_locale_owned_pickers": 3,
+    "per_locale_fresh_returns": 2,
+    "owned_nvda_exit_codes": [
+      0,
+      0
+    ],
+    "forced_termination": false,
+    "complete_local_source_modules": {
+      "passed": 61,
+      "keyboard": 16,
+      "shutdown": 23,
+      "diagnostics": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "real_abrupt_subprocess_source_test": "os._exit(17) after live append, flushed phase and at least two real C watchdog snapshots; retained evidence survives original path unlink",
+    "local_compact_review_sha256": "21123324e15e39181b18475249fe150b47417586a22fb7b4e8c4fb035b160c69",
+    "local_compact_review_attached_here": false
+  },
+  "exact_native_0fc": {
+    "scope": "Primary final job log plus independently read GitHub run/artifact metadata; separate owner original ZIP review consumed by reference.",
+    "run_id": 48437141125,
+    "job_id": 148778827477,
+    "conclusion": "success",
+    "artifact_id": 16349708978,
+    "api_size_bytes": 43590365,
+    "api_sha256": "ffacba1e17b451b8b6dd34c4cc48617a171b2720099c5f55a3dd7098ee1fe4f7",
+    "decoded_job_log_sha256": "89eecc937440391f1bec7fb4e64ff6f7a6cb73cb1d95adbe6d0b1b78cce8ef75",
+    "decoded_job_log_characters": 6628088,
+    "source_contracts": {
+      "passed": 486,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "product_regressions": {
+      "modules": 15,
+      "passed": 604,
+      "failed": 0,
+      "skipped": 0,
+      "additional_subtests": 8,
+      "cohort_overlaps_source_contracts": true
+    },
+    "separate_wdk_contracts": 56,
+    "languages": {
+      "en": {
+        "status": "PASS",
+        "product_pid": 2940,
+        "nvda_pid": 7976,
+        "modal_prerequisite_seconds": 9.2906022,
+        "modal_deadline_seconds": 10,
+        "first_speech_basis": "current_tail",
+        "entry_tail": 45,
+        "speech_sequence": 50,
+        "observed_tail": 50,
+        "speech_wait_seconds": 0.531,
+        "actions": 15,
+        "owned_pickers": 3,
+        "returns": 2,
+        "owned_exit": 0,
+        "forced_termination": false,
+        "transcript_records": 265,
+        "transcript_reported_sha256": "5227c51eab70e583156cb440712f8f9ef118b08c4c8a75e469d8dfad42e05082"
+      },
+      "uk": {
+        "status": "PASS",
+        "product_pid": 5124,
+        "nvda_pid": 4080,
+        "modal_prerequisite_seconds": 9.2600438,
+        "modal_deadline_seconds": 10,
+        "first_speech_basis": "current_tail",
+        "entry_tail": 46,
+        "speech_sequence": 51,
+        "observed_tail": 51,
+        "speech_wait_seconds": 0.5,
+        "actions": 15,
+        "owned_pickers": 3,
+        "returns": 2,
+        "owned_exit": 0,
+        "forced_termination": false,
+        "transcript_records": 268,
+        "transcript_reported_sha256": "fd2d248525e5137c84b2f0536ee0227a8dc564fc4f24fc09300124156b9a3c14"
+      }
+    },
+    "both_retirements": {
+      "dispatch": "native_main_loop",
+      "frame_destroyed": true,
+      "progress_closed": true,
+      "progress_timer_stopped": true,
+      "main_loop_running": true
+    },
+    "server_retained_output_verification": "SUCCESS",
+    "owned_endpoint_cleanup": "SUCCESS",
+    "source_maps_reported": {
+      "player": 303,
+      "combined": 303,
+      "native_ui": 304,
+      "en_uk_identical": true
+    },
+    "direct_final_zip_crc_pcm_source_blob_audit_by_this_root": "NOT_RUN_EXECUTOR_OFFLINE",
+    "separate_owner_original_archive_review": {
+      "status": "CONSUMED_EXISTING_DURABLE_PASS",
+      "control_commit": "d9722596352c007e71f1f627b04ce9fa4e21535b",
+      "path": "carr-library/docs/release-control/state/D08.json",
+      "blob": "c5fabf084e0d572fc89e60dd38092e53f34de97f",
+      "json_pointer": "/states/2/independent_picker_0fc_execution_review",
+      "reported_crc_members": 69,
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d9722596352c007e71f1f627b04ce9fa4e21535b/carr-library/docs/release-control/state/D08.json",
+      "full_source_module_rehash": "Not claimed by the owner receipt"
+    }
+  },
+  "concurrent_continuation": {
+    "branch": "res08/native-picker-export-20261209",
+    "pr": 3737,
+    "owner_successor": "c90c8c74c16b285f07fd600a032b1582d230dc3c",
+    "tree": "fe51d8141ad6665730d291908cad265fc7485abd",
+    "parents": [
+      "0fcfbb5f306c5302f9db6b990616fa20c4df6535",
+      "b5062c442e3fefec710fc292b0e1d7fe6f0378ce"
+    ],
+    "independent_remote_comparison": "Exactly the two qualified freshness blobs differ from b506; all other receiver leaves retained. Workflow non-comment bytes exactly match 0fc and preserve gate486.",
+    "run_id": 48439588225,
+    "status_at_record": "IN_PROGRESS_UK_NATIVE",
+    "integration_not_repeated": true,
+    "latest_receiver_observed": "a59ab7c78fb3df0e78bf965d7d30512b91cf7b08",
+    "source_qualification_not_transferred_to_changed_receiver_product": true
+  },
+  "limits": {
+    "original_d08_c_status": "BLOCKED",
+    "original_whole_plan_promotions": 0,
+    "installed_application": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard_and_hearing": "NOT_RUN",
+    "elected_common_candidate_compatibility": "NOT_GRANTED",
+    "initial_same_batch_reuse_branch_native_exercise": "NOT_EXERCISED_BY_0FC_RUN",
+    "original_8ea_english_timeout_cause": "UNPROVED",
+    "earlier_failed_runs_preserved": [
+      48424442917,
+      48429472648,
+      48431893662
+    ],
+    "source_and_native_cohort_counts_not_additive": true
+  }
+}
