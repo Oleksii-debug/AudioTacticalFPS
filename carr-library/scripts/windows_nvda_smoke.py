@@ -216,6 +216,24 @@ def app_child(args, report):
     state = dict(phase='startup', since=monotonic(), cursor=0, frame=None, hwnd=0, errors=[])
     report.update(language=args.language, app_pid=os.getpid(), nvda_pid=nvda_pid,
                   speech_checks=[], keyboard=[])
+    # Independent literal UA/EN expectations for the real native UI.
+    # No supplied worker, model or recording is admitted in this probe.
+    transcription = {
+        'en': dict(menu='&Tools', item='Local speech &transcription...',
+                   dialog='Local speech transcription workspace',
+                   status='Transcription operation status and measured progress',
+                   listed='0 saved local jobs. Select a job and review its frozen settings.',
+                   picker='Pic&k saved runtime...',
+                   error='No enabled transcription runtime is registered. Use Engine settings to review an installed manifest.'),
+        'uk': dict(menu='Інструменти (&T)', item='Локальне розпізнавання мовлення... (&T)',
+                   dialog='Робоче вікно локального розпізнавання мовлення',
+                   status='Стан розпізнавання та фактичний перебіг обробки',
+                   listed='Збережених локальних завдань: 0. Виберіть завдання та перегляньте зафіксовані налаштування.',
+                   picker='Вибрати збережене середовище... (&K)',
+                   error='Немає зареєстрованого увімкненого середовища розпізнавання. Перевірте встановлений маніфест у налаштуваннях рушіїв.'),
+    }[args.language]
+    report['transcription'] = dict(status='FAIL', speech_checks=[], menu_opened=False,
+                                  menu_closed=False, worker_execution='NOT_RUN')
     native = ctypes.WinDLL('user32', use_last_error=True)
     native.IsWindow.argtypes = [wintypes.HWND]
     native.IsWindow.restype = wintypes.BOOL
@@ -256,6 +274,59 @@ def app_child(args, report):
 
         def dialogs():
             return [w for w in wx.GetTopLevelWindows() if isinstance(w, wx.Dialog) and w.IsShown()]
+
+        def descendants(window):
+            for child in window.GetChildren():
+                yield child
+                yield from descendants(child)
+
+        def focused(control):
+            focus = wx.Window.FindFocus()
+            return focus is not None and focus.GetHandle() == control.GetHandle()
+
+        def transcription_control():
+            windows = dialogs()
+            if not windows:
+                return None
+            require(len(windows) == 1 and windows[0].IsModal()
+                    and windows[0].GetName() == transcription['dialog'],
+                    'Expected the real localized transcription modal, not another window.')
+            controls = [child for child in descendants(windows[0])
+                        if isinstance(child, wx.TextCtrl) and child.GetName() == transcription['status']]
+            require(len(controls) == 1 and not controls[0].IsEditable(),
+                    'Expected one named read-only transcription status control.')
+            return windows[0], controls[0]
+
+        def begin_status_focus(phase, control):
+            advance(phase)
+            state['transcription_tabs'] = 0
+            # Force a new focus announcement if the status already has focus.
+            if focused(control):
+                state['transcription_tabs'] += 1
+                key(wx.WXK_TAB)
+
+        def status_spoken(control, value, prefix):
+            if not focused(control):
+                require(state['transcription_tabs'] < 80,
+                        'The transcription status could not be reached by native Tab.')
+                state['transcription_tabs'] += 1
+                key(wx.WXK_TAB)
+                return False
+            require(control.GetValue() == value, 'Native status changed before speech verification.')
+            events = [row for row in read_events(events_path)
+                      if isinstance(row.get('focus'), dict)
+                      and row['focus'].get('name') == transcription['status']
+                      and row['focus'].get('value') == value]
+            records = report['transcription']['speech_checks']
+            for kind, expected in ((prefix + '_name', transcription['status']),
+                                   (prefix + '_value', value.split('.', 1)[0])):
+                if any(row['kind'] == kind for row in records):
+                    continue
+                row = speech_receipt(events, after=state['cursor'], target_pid=os.getpid(),
+                                     nvda_pid=nvda_pid, synthesizer=args.synthesizer, text=expected)
+                if row is not None:
+                    records.append(dict(kind=kind, expected=expected, evidence=row))
+            return {prefix + '_name', prefix + '_value'} <= {row['kind'] for row in records}
 
         try:
             require(wx.Platform == '__WXMSW__' and wx.IsMainThread(), 'Use the real wxMSW event loop.')
@@ -379,6 +450,111 @@ def app_child(args, report):
             elif phase == 'cancelled' and not dialogs():
                 require(len(state['frame'].library.workspaces()) == 1,
                         'Cancelling New library changed durable library data.')
+                frame = state['frame']
+                menus = [(frame.menu_bar.GetMenu(i), frame.menu_bar.GetMenuLabel(i))
+                         for i in range(frame.menu_bar.GetMenuCount())
+                         if re.search(r'(?<!&)&[Tt](?!&)', frame.menu_bar.GetMenuLabel(i))]
+                require(len(menus) == 1 and menus[0][1] == transcription['menu'],
+                        'Tools must own the expected unique localized Alt+T mnemonic.')
+                menu = menus[0][0]
+                items = [item for item in menu.GetMenuItems() if not item.IsSeparator()]
+                commands = tuple(item.GetId() for item in items)
+                targets = [item for item in items if item.GetItemLabel().split('\t', 1)[0] == transcription['item']]
+                require(native_menu_matches(menu, commands) and len(targets) == 1 and targets[0].IsEnabled(),
+                        'Expected one enabled transcription command in the actual native Tools menu.')
+                record = report['transcription']
+                record.update(menu_label=menus[0][1], target_command=targets[0].GetId(),
+                              command_ids=list(commands))
+                mnemonic = [item.GetId() for item in items if item.IsEnabled()
+                            and re.search(r'(?<!&)&[Tt](?!&)', item.GetItemLabel().split('\t', 1)[0])]
+                state['transcription_unique_mnemonic'] = mnemonic == [record['target_command']]
+                state['transcription_highlight'] = None
+                state['transcription_visited'] = []
+
+                def transcription_opened(event):
+                    if native_menu_matches(event.GetMenu(), commands):
+                        record['menu_opened'] = True
+                    event.Skip()
+
+                def transcription_closed(event):
+                    if native_menu_matches(event.GetMenu(), commands) and record['menu_opened']:
+                        record['menu_closed'] = True
+                    event.Skip()
+
+                def transcription_highlighted(event):
+                    if record['menu_opened'] and not record['menu_closed'] and event.GetMenuId() in commands:
+                        state['transcription_highlight'] = event.GetMenuId()
+                    event.Skip()
+
+                frame.Bind(wx.EVT_MENU_OPEN, transcription_opened)
+                frame.Bind(wx.EVT_MENU_CLOSE, transcription_closed)
+                frame.Bind(wx.EVT_MENU_HIGHLIGHT, transcription_highlighted)
+                advance('transcription_menu_open')
+                wx.CallLater(100, tick)
+                key(ord('T'), wx.MOD_ALT)
+                return
+            elif phase == 'transcription_menu_open' and report['transcription']['menu_opened']:
+                require(not dialogs(), 'Tools unexpectedly opened a dialog.')
+                if state['transcription_unique_mnemonic']:
+                    advance('transcription_dialog')
+                    wx.CallLater(100, tick)
+                    key(ord('T'))
+                    return
+                advance('transcription_menu_seek')
+                state['transcription_highlight'] = None
+                key(wx.WXK_HOME)
+            elif phase == 'transcription_menu_seek':
+                highlighted = state['transcription_highlight']
+                if highlighted == report['transcription']['target_command']:
+                    advance('transcription_dialog')
+                    wx.CallLater(100, tick)
+                    key(wx.WXK_RETURN)
+                    return
+                if highlighted is not None and highlighted not in state['transcription_visited']:
+                    state['transcription_visited'].append(highlighted)
+                    require(len(state['transcription_visited']) < len(report['transcription']['command_ids']),
+                            'The actual keyboard menu traversal did not reach transcription.')
+                    key(wx.WXK_DOWN)
+            elif phase == 'transcription_dialog':
+                observed = transcription_control()
+                if observed is not None and observed[1].GetValue() == transcription['listed']:
+                    report['transcription']['dialog_name'] = observed[0].GetName()
+                    report['transcription']['listed_status'] = observed[1].GetValue()
+                    begin_status_focus('transcription_list_focus', observed[1])
+            elif phase == 'transcription_list_focus':
+                observed = transcription_control()
+                require(observed is not None, 'Transcription closed before the status could be read.')
+                window, control = observed
+                if status_spoken(control, transcription['listed'], 'listed'):
+                    buttons = [child for child in descendants(window)
+                               if isinstance(child, wx.Button) and child.GetLabel() == transcription['picker']]
+                    require(len(buttons) == 1 and buttons[0].IsEnabled()
+                            and re.search(r'(?<!&)&[Kk](?!&)', buttons[0].GetLabel()),
+                            'The native Pick saved runtime command must be enabled and own Alt+K.')
+                    advance('transcription_error_ready')
+                    key(ord('K'), wx.MOD_ALT)
+            elif phase == 'transcription_error_ready':
+                observed = transcription_control()
+                require(observed is not None, 'Transcription closed before runtime admission feedback.')
+                if observed[1].GetValue() == transcription['error']:
+                    report['transcription']['admission_error'] = observed[1].GetValue()
+                    begin_status_focus('transcription_error_focus', observed[1])
+            elif phase == 'transcription_error_focus':
+                observed = transcription_control()
+                require(observed is not None, 'Transcription closed before the runtime error could be read.')
+                if status_spoken(observed[1], transcription['error'], 'error'):
+                    advance('transcription_closed')
+                    key(wx.WXK_ESCAPE)
+            elif phase == 'transcription_closed' and not dialogs():
+                record = report['transcription']
+                require(record['menu_opened'] and record['menu_closed']
+                        and {row['kind'] for row in record['speech_checks']} ==
+                            {'listed_name', 'listed_value', 'error_name', 'error_value'}
+                        and len(record['speech_checks']) == 4,
+                        'The native transcription status/error speech inventory is incomplete.')
+                require(len(state['frame'].library.workspaces()) == 1,
+                        'The transcription admission check changed the isolated library inventory.')
+                record.update(status='PASS', ordinary_close=True)
                 load_script('scripts/windows_installed_desktop_smoke.py').installed_origins(root, report)
                 advance('closing')
                 key(wx.WXK_F4, wx.MOD_ALT)
@@ -417,6 +593,8 @@ def app_child(args, report):
         require(not native.IsWindow(state['hwnd']) and not wx.GetTopLevelWindows(),
                 'The actual desktop left native top-level windows open.')
         require(len(report['speech_checks']) == 5, 'A required fresh NVDA speech check is absent.')
+        require(report['transcription']['status'] == 'PASS',
+                'The actual transcription keyboard/status/admission-error route did not complete.')
         require(report['academic_menu']['opened'] and report['academic_menu']['closed'],
                 'The actual Academic Alt+A and Escape route did not complete.')
         report.update(status='PASS', actual_nvda_queued_speech='PASS', native_keyboard='PASS',
@@ -546,7 +724,7 @@ def main(argv=None):
         print('This acceptance requires an actual Windows desktop and NVDA.', file=sys.stderr)
         return 77
     report = dict(schema=1, status='FAIL', source_commit=args.source_commit,
-                  scope='Installed desktop, library creation/cancel, Academic Alt+A and Search Center keyboard navigation',
+                  scope='Installed desktop, library creation/cancel, Academic Alt+A, Search Center and transcription status/admission-error keyboard navigation',
                   selected_synthesizer=args.synthesizer,
                   manual_nvda='NOT_RUN', auditory_quality='NOT_RUN', physical_braille='NOT_RUN')
     output_owned = args.child_root is not None
