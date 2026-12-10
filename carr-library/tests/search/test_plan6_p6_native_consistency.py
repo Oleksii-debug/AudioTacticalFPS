@@ -573,3 +573,26 @@ def test_runtime_build_facts_are_passive_and_unavailable_is_explicit():
     assert result['get_available_providers']['value'] == ['CPUExecutionProvider']
     assert result['get_device']['availability'] == 'UNAVAILABLE'
     assert result['scope'] == 'DIAGNOSTIC_ONLY'
+
+
+def test_real_source_inventory_accepts_both_hash_pinned_zero_byte_modules():
+    records, _ = diagnostic.frozen_originals()
+    inventory = diagnostic.source_inventory(records['replay'])
+    empty_digest = sha256(b'').hexdigest()
+    for relative in ('src/carr_library/ui/__init__.py',
+                     'src/carr_library/ui/_vendor/wx_grid/__init__.py'):
+        assert (ROOT / relative).read_bytes() == b''
+        assert records['replay']['source_sha256'][relative] == empty_digest
+        assert inventory['carr-library/' + relative] == empty_digest
+    assert all(inventory['carr-library/' + path] == expected
+               for path, expected in records['replay']['source_sha256'].items())
+
+
+def test_empty_evidence_remains_rejected_while_source_read_is_explicit(tmp_path):
+    path = tmp_path / 'empty.json'
+    path.write_bytes(b'')
+    with pytest.raises(ValueError, match='fixed byte bound'):
+        diagnostic.read(path)
+    assert diagnostic.read(path, allow_empty=True) == b''
+    with pytest.raises(ValueError):
+        diagnostic.decode(b'')

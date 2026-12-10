@@ -90,7 +90,7 @@ def decode(raw):
     return value
 
 
-def read(path, maximum=4 * 1024 * 1024):
+def read(path, maximum=4 * 1024 * 1024, *, allow_empty=False):
     path = Path(path)
     info = path.lstat()
     require(stat.S_ISREG(info.st_mode) and not path.is_symlink()
@@ -98,7 +98,8 @@ def read(path, maximum=4 * 1024 * 1024):
             'A regular unlinked evidence/source file is required.')
     with path.open('rb') as stream:
         raw = stream.read(maximum + 1)
-    require(0 < len(raw) <= maximum, 'Evidence/source exceeds its fixed byte bound.')
+    require((allow_empty or bool(raw)) and len(raw) <= maximum,
+            'Evidence/source exceeds its fixed byte bound.')
     return raw
 
 
@@ -154,7 +155,7 @@ def source_inventory(original, *, root=ROOT, check=lambda: None):
         require(type(relative) is str and not relative.startswith('/')
                 and '..' not in Path(relative).parts and re.fullmatch('[0-9a-f]{64}', expected),
                 'Invalid pinned source identity.')
-        raw = read(root / relative)
+        raw = read(root / relative, allow_empty=True)
         actual = sha256(raw).hexdigest()
         require(actual == expected, 'An original ordinary source file changed: ' + relative)
         result['carr-library/' + relative] = actual
