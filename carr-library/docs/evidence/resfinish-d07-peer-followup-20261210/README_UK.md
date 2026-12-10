@@ -1,6 +1,6 @@
 # D07 — прийнятий експорт і сумісність реальних lock-fixtures
 
-**Локально: 226 PASS / 6 повних source-модулів. Windows-приймання очікується.** База — receiver `c21f5a144cf78ee9db4777fb8c4243b98d89a775`. Production-код цим доповненням не змінено; нових повних планів або CEU DONE: **0**.
+**Локально й у фактичному Linux CI: 226 PASS / 6 повних source-модулів. Windows-приймання очікується.** База — receiver `c21f5a144cf78ee9db4777fb8c4243b98d89a775`. Production-код цим доповненням не змінено; нових повних планів або CEU DONE: **0**.
 
 ## Послідовне завершення джерельного scope
 
@@ -16,6 +16,12 @@
 
 ## Наступне приймання
 
-Підготовлено вузьку workflow для **Ubuntu 24.04 і Windows Server 2022 / Python 3.11.18**, з тими самими шістьма повними модулями. Вона використовує чинний strict checker, бере pytest/filelock з наявних hash-pinned locks і порівнює tracked source/test/script bytes до/після. Це необхідна перевірка нових реальних lock-fixtures на Windows; peer-квитанція її не містить. Застосунок, модель, native UI й фінальний пакет не встановлюються. Підготовка workflow не означає виконане CI.
+**Ubuntu 24.04 / Python 3.11.18 — фактичний SUCCESS:** [run 48502119850, job 148998718986](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502119850/job/148998718986) на точному `3ced2eea22e46d30c2b09bbfb257c69080057e8a` виконав ті самі шість повних модулів: 226 PASS, 0 FAIL/SKIP. Прочитано повний первинний журнал; source-before/after та strict checker завершилися успішно. Artifact `16383445467` містить дев'ять файлів доказу. Його заявлений сервером SHA збережений у квитанції; незалежне завантаження ZIP у цьому записі не заявляється.
+
+**Windows попереднього запуску — FAIL до тестів, тести NOT_RUN.** [Job 148998719456](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502119850/job/148998719456) не знайшов CPython 3.11.18 x64 для Windows Server 2022. Це фактична помилка setup-python, а не невдача продуктового тесту. [Повний первинний журнал](windows-setup-failure-48502119850.log) і [точна квитанція](windows-setup-failure-48502119850.json) збережені без переписування цього FAIL.
+
+Наступна вузька workflow виконує **лише Windows Server 2022 / Python 3.11.9 x64**. Обидві потрібні версії підтверджені [офіційними records actions/python-versions](exact-runtime-availability.json). Успішний Linux scope повторно не запускається. [Квитанція продовження](ci-continuation.json) фіксує побайтову Git-ідентичність усіх `src`, `tests`, `scripts`, `bootstrap`, `pyproject.toml` та обох dependency locks між прийнятим Linux source і Windows successor. Python patch-версії різні й будуть явно записані у runtime artifacts; source, тести та dependency pins однакові.
+
+Windows gate використовує ті самі шість повних модулів і чинний strict checker, бере pytest/filelock з наявних hash-pinned locks та порівнює tracked source/test/script bytes до/після. Це необхідна перевірка нових реальних lock-fixtures на Windows; peer-квитанція її не містить. Застосунок, модель, native UI й фінальний пакет не встановлюються. Windows successor підготовлений, але його успішне виконання ще не заявляється.
 
 Якісні FAIL D07-B, приватне/фізичне приймання D07-C та відкриті якісні вимоги D09/D10/D12 збережені. Стани D08–D12 і початкових планів цим доповненням не змінені.
