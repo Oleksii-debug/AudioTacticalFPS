@@ -471,8 +471,14 @@ def app_child(args, report):
                 state['transcription_highlight'] = None
                 state['transcription_visited'] = []
 
+                record['observed_menu_open_commands'] = []
+
                 def transcription_opened(event):
-                    if native_menu_matches(event.GetMenu(), commands):
+                    observed_menu = event.GetMenu()
+                    record['observed_menu_open_commands'].append(
+                        [item.GetId() for item in observed_menu.GetMenuItems() if not item.IsSeparator()]
+                        if observed_menu is not None else None)
+                    if native_menu_matches(observed_menu, commands):
                         record['menu_opened'] = True
                     event.Skip()
 
@@ -489,6 +495,31 @@ def app_child(args, report):
                 frame.Bind(wx.EVT_MENU_OPEN, transcription_opened)
                 frame.Bind(wx.EVT_MENU_CLOSE, transcription_closed)
                 frame.Bind(wx.EVT_MENU_HIGHLIGHT, transcription_highlighted)
+                # New-library cancellation restores the library chooser focus.
+                # Re-establish the same native search focus used by Academic Alt+A
+                # before delivering the real Tools accelerator.
+                panels = [(index, frame.book.GetPage(index))
+                          for index in range(frame.book.GetPageCount())
+                          if isinstance(frame.book.GetPage(index), DesktopSearchPanel)]
+                require(len(panels) == 1, 'Expected one native desktop search panel.')
+                index, panel = panels[0]
+                frame.book.ChangeSelection(index)
+                panel.query.SetFocus()
+                state['transcription_focus'] = panel.query
+                advance('transcription_focused')
+            elif phase == 'transcription_focused':
+                require(not dialogs(), 'A dialog reopened after library cancellation.')
+                focus = wx.Window.FindFocus()
+                record = report['transcription']
+                record['pre_menu_focus'] = (dict(hwnd=int(focus.GetHandle()),
+                                                 control_type=type(focus).__name__)
+                                            if focus is not None else None)
+                if not focused(state['transcription_focus']):
+                    return wx.CallLater(100, tick)
+                owned_foreground()
+                require(native.GetForegroundWindow() == state['hwnd'],
+                        'The desktop must own foreground before the Tools accelerator.')
+                record['pre_menu_foreground'] = int(native.GetForegroundWindow())
                 advance('transcription_menu_open')
                 wx.CallLater(100, tick)
                 key(ord('T'), wx.MOD_ALT)
