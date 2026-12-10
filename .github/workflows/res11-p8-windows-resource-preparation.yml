@@ -1,0 +1,461 @@
+name: RES-11 first explicit Windows P8 resource preparation
+
+on:
+  push:
+    branches: ['res11/plan6-p8-windows-resource-preparation-20261210']
+    paths:
+      - 'carr-library/**'
+      - '.github/workflows/res11-p8-windows-resource-preparation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-p8-windows-resource-preparation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  first-windows-preparation:
+    name: Source gates then one permanent-source P8 derivation; zero inference
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: windows-2022
+    # Includes standalone setup, two isolated test environments, all source
+    # controls, the unchanged900s child bound and failure-receipt upload reserve.
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src;.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact source line endings before checkout
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Preserve first source identity before any setup
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
+          if ($env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Only the first source attempt is eligible' }
+          $sha | Set-Content res11-p8-windows-preparation-results/source-commit.txt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Acquire the existing pinned standalone Python without building or installing the application
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lockPath = 'packaging/windows-python.json'
+          if ((Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne '5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b') { throw 'Pinned Python source lock changed' }
+          $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'res11-p8w-source-python-3.11.18.tar.gz'
+          $runtime = Join-Path $env:RUNNER_TEMP 'res11-p8w-source-python-3.11.18'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $runtime)) { throw 'Pinned Python preparation refuses to reuse an existing target' }
+          curl.exe --fail --location --proto '=https' --proto-redir '=https' --max-redirs 4 --connect-timeout 30 --max-time 240 --max-filesize 25470122 --header 'Accept-Encoding: identity' --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, pathlib, sys, tarfile
+          archive, target, evidence = map(pathlib.Path, sys.argv[1:4])
+          if archive.stat().st_size != 25470122:
+              raise ValueError('Pinned standalone Python archive size changed.')
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise ValueError('Pinned standalone Python archive checksum changed.')
+          target.mkdir(exist_ok=False)
+          with tarfile.open(archive, 'r:gz') as payload:
+              members = payload.getmembers()
+              if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:
+                  raise ValueError('Python archive exceeds the existing packaging bounds.')
+              for member in members:
+                  parts = pathlib.Path(member.name).parts
+                  if not parts or parts[0] != 'python' or '..' in parts or not (member.isfile() or member.isdir()):
+                      raise ValueError('Unexpected pinned Python archive member.')
+              payload.extractall(target, filter='data')
+          result = dict(schema='res11-source-python-preparation/1', status='PASS',
+              target='cpython-3.11.18-windows-x86_64-none', archive_bytes=archive.stat().st_size,
+              archive_sha256=digest, members=len(members), unpacked_bytes=sum(m.size for m in members),
+              python=str(target / 'python/python.exe'), application_built=False, application_installed=False,
+              model_calls=0, automatic_retry=False)
+          raw = (json.dumps(result, sort_keys=True, indent=2) + '\n').encode('utf-8')
+          with (evidence / 'standalone-python-preparation.json').open('xb') as stream:
+              stream.write(raw)
+          print(raw.decode('utf-8'), end='')
+          '@ | python -B - $archive $runtime 'res11-p8-windows-preparation-results'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pinnedPython = Join-Path $runtime 'python/python.exe'
+          & $pinnedPython -B -c "import json,platform,struct,sys; assert sys.version_info[:3] == (3,11,18); assert sys.platform == 'win32' and struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version,executable=sys.executable,platform=platform.platform())))" | Tee-Object res11-p8-windows-preparation-results/standalone-python-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_PINNED_SOURCE_PYTHON=$pinnedPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare unchanged semantic source dependencies in a separate test venv
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $venv = Join-Path $env:RUNNER_TEMP 'p8w-contracts'
+          if (Test-Path -LiteralPath $venv) { throw 'Source contracts refuse an existing environment' }
+          & $env:CARR_PINNED_SOURCE_PYTHON -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes --retries 0 --timeout 20 -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: --require-hashes --retries 0 --timeout 20 -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as m, json, pathlib, platform, sys
+          import carr_library
+          root = pathlib.Path(".").resolve()
+          assert sys.version_info[:3] == (3, 11, 18)
+          assert sys.platform == "win32" and platform.machine().upper() in ("AMD64", "X86_64")
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / "src")
+          assert not list(m.distributions(name="universal-research-library"))
+          assert m.version("numpy") == "2.3.5"
+          assert m.version("protobuf") == "7.36.2"
+          assert m.version("typing_extensions") == "4.16.0"
+          packages = {d.metadata["Name"]: d.version for d in m.distributions()}
+          report = dict(schema="res11-p8-windows-source-environment/1", source=str(root),
+                        python=sys.version, executable=sys.executable, packages=packages,
+                        application_installed=False, model_calls=0)
+          raw = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+          pathlib.Path("res11-p8-windows-preparation-results/source-environment-before.json").write_bytes(raw)
+          print(raw.decode(), end="")
+          '@ | & $python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire only the five fixed reader wheels for inert controls
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import importlib.util, json, os, pathlib, sys, time
+          root = pathlib.Path(".").resolve()
+          spec = importlib.util.spec_from_file_location("p8_windows_control_setup", root / "packaging/prepare_p8_windows.py")
+          setup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(setup)
+          lock, _ = setup.load_lock()
+          if setup.LOCK_SHA256 != "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f":
+              raise ValueError("The reviewed preparation lock changed.")
+          setup.windows_python()
+          setup.source_inventory(lock, time.monotonic() + 30)
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-control-wheels"
+          target.mkdir(exist_ok=False)
+          evidence = root / "res11-p8-windows-preparation-results"
+          report = dict(schema="res11-p8-private-control-reader-acquisition/1", status="STARTED",
+                        source=os.environ["EXPECTED_SOURCE"], model_resources_requested=0,
+                        model_calls=0, first_error=None, files=[], budget={"bytes": 0})
+          def save():
+              setup.checkpoint(evidence / "control-reader-acquisition.json", report)
+          save()
+          deadline = time.monotonic() + 180
+          try:
+              expanded = members = 0
+              for row in lock["reader"]["files"]:
+                  item = dict(pin=row, receipt={})
+                  report["files"].append(item)
+                  setup.download(row, target / row["local"], deadline, item["receipt"],
+                                 report["budget"], lock["reader"]["maximum_download_bytes"],
+                                 reader=True, save=save)
+                  inventory = setup.wheel_inventory(target / row["local"],
+                      maximum_members=lock["reader"]["maximum_members"],
+                      maximum_expanded=lock["reader"]["maximum_expanded_bytes"])
+                  expanded += inventory["expanded_bytes"]
+                  members += inventory["members"]
+                  if expanded > lock["reader"]["maximum_expanded_bytes"] or members > lock["reader"]["maximum_members"]:
+                      raise ValueError("Control reader expansion exceeds its fixed aggregate limit.")
+                  item["zip_inventory"] = inventory
+                  save()
+              lines = [(target / row["local"]).as_uri() + " --hash=sha256:" + row["sha256"]
+                       for row in lock["reader"]["files"]]
+              (evidence / "control-reader-requirements.txt").write_bytes(("\n".join(lines) + "\n").encode())
+              report["status"] = "VERIFIED"
+          except BaseException as exc:
+              report["status"] = "ERROR"
+              report["first_error"] = setup.safe_error(exc)
+              raise
+          finally:
+              save()
+          print(json.dumps({k: report[k] for k in ("schema", "status", "model_calls", "budget")}))
+          '@ | & $env:CARR_PINNED_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object res11-p8-windows-preparation-results/control-reader-acquisition.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install the control reader only into a fresh private target
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $reader = Join-Path $env:RUNNER_TEMP 'p8w-control-reader'
+          if (Test-Path -LiteralPath $reader) { throw 'Control reader refuses an existing target' }
+          & $env:CARR_PINNED_SOURCE_PYTHON -I -B -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-cache-dir --no-compile --no-user --ignore-installed --no-warn-script-location --only-binary=:all: --require-hashes --target $reader --report res11-p8-windows-preparation-results/control-reader-install.json -r res11-p8-windows-preparation-results/control-reader-requirements.txt 2>&1 | Tee-Object res11-p8-windows-preparation-results/control-reader-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_P8_CONTROL_READER=$reader" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require all57 controls including the real Windows owned child
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import importlib.util, json, os, pathlib, sys, unittest
+          sys.dont_write_bytecode = True
+          root = pathlib.Path(".").resolve()
+          reader = pathlib.Path(os.environ["CARR_P8_CONTROL_READER"])
+          sys.path.insert(0, str(root / "src"))
+          spec = importlib.util.spec_from_file_location("p8_windows_control_setup", root / "packaging/prepare_p8_windows.py")
+          setup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(setup)
+          setup.windows_python()
+          lock, _ = setup.load_lock()
+          _, versions = setup.verify_reader(reader, lock)
+          suites = [
+              "tests/packaging/test_p8_windows_preparation.py",
+              "tests/packaging/test_p8_resource_transform.py",
+              "tests/audio/test_windows_job_limits.py",
+          ]
+          suite = unittest.TestSuite()
+          for index, path in enumerate(suites):
+              module_spec = importlib.util.spec_from_file_location("p8_exact_controls_%d" % index, root / path)
+              module = importlib.util.module_from_spec(module_spec)
+              module_spec.loader.exec_module(module)
+              suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+          if suite.countTestCases() != 57:
+              raise ValueError("The exact57 reviewed controls are incomplete.")
+          result = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
+          report = dict(schema="res11-p8-windows-preparation-controls/1",
+                        source=os.environ["EXPECTED_SOURCE"], platform=sys.platform,
+                        python=sys.version, reader_versions=versions, expected=57,
+                        tests_run=result.testsRun, failures=len(result.failures),
+                        errors=len(result.errors), skipped=len(result.skipped),
+                        native_windows_child_required=True,
+                        model_calls=0, inference_sessions_created=0,
+                        status="PASS" if result.wasSuccessful() and not result.skipped and result.testsRun == 57 else "FAIL")
+          (root / "res11-p8-windows-preparation-results/controls.json").write_bytes(
+              (json.dumps(report, sort_keys=True, indent=2) + "\n").encode())
+          print(json.dumps(report, sort_keys=True))
+          raise SystemExit(0 if report["status"] == "PASS" else 2)
+          '@ | & $env:CARR_PINNED_SOURCE_PYTHON -I -S -B - 2>&1 | Tee-Object res11-p8-windows-preparation-results/exact57-controls.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve existing owned-process and model-acquisition contracts
+        timeout-minutes: 8
+        run: |
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py tests/packaging/test_local_model_setup.py tests/packaging/test_model_bundle.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prove product dependency isolation and record the exact inert acquisition plan
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import importlib.metadata as m, json, pathlib, sys
+          root = pathlib.Path(".").resolve()
+          before = json.loads((root / "res11-p8-windows-preparation-results/source-environment-before.json").read_bytes())
+          after = {d.metadata["Name"]: d.version for d in m.distributions()}
+          if after != before["packages"]:
+              raise ValueError("The private control reader changed the source application environment.")
+          if sys.version_info[:3] != (3, 11, 18) or list(m.distributions(name="universal-research-library")):
+              raise ValueError("The source interpreter or no-application-install boundary changed.")
+          raw = (json.dumps(dict(schema="res11-p8-source-environment-after/1",
+              packages=after, unchanged=True, application_installed=False, model_calls=0),
+              sort_keys=True, indent=2) + "\n").encode()
+          (root / "res11-p8-windows-preparation-results/source-environment-after-controls.json").write_bytes(raw)
+          print(raw.decode(), end="")
+          '@ | & $env:CARR_SOURCE_PYTHON -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PINNED_SOURCE_PYTHON -I -B packaging/prepare_p8_windows.py plan 2>&1 | Tee-Object res11-p8-windows-preparation-results/inert-plan.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the exact permanent resource once under the existing900s work bound
+        timeout-minutes: 17
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import importlib.util, json, os, pathlib, sys, time
+          root = pathlib.Path(".").resolve()
+          sys.path.insert(0, str(root / "src"))
+          from carr_library.audio.windows_job import JobProcess
+          spec = importlib.util.spec_from_file_location("p8_windows_ci_setup", root / "packaging/prepare_p8_windows.py")
+          setup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(setup)
+          setup.windows_python()
+          evidence = root / "res11-p8-windows-preparation-results"
+          controls = setup.decode(setup.read_small(evidence / "controls.json", 128 * 1024))
+          if (controls["source"] != os.environ["EXPECTED_SOURCE"] or controls["status"] != "PASS"
+                  or controls["tests_run"] != 57 or any(controls[k] != 0 for k in ("failures", "errors", "skipped"))):
+              raise ValueError("Exact successful Windows controls must precede resource preparation.")
+          pair = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-pair"
+          receipts = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-evidence"
+          if pair.exists() or receipts.exists():
+              raise ValueError("The first preparation refuses an existing attempt.")
+          command = [sys.executable, "-I", "-B", str(root / "packaging/prepare_p8_windows.py"),
+                     "prepare", "--output", str(pair), "--evidence", str(receipts), "--accept-apache-2.0"]
+          report = dict(schema="res11-p8-first-windows-preparation-process/1",
+              source=os.environ["EXPECTED_SOURCE"], run=os.environ["GITHUB_RUN_ID"],
+              attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), phase="STARTED",
+              process_created=False, exit_code=None, first_error=None,
+              model_calls=0, quality_evaluations=0, quality_acceptance="NOT_ASSESSED",
+              maximum_explicit_preparation_calls=1, automatic_retry=False,
+              inner_work_seconds=900, outer_wait_seconds=930,
+              application_built=False, application_installed=False, production_activation=False)
+          setup.checkpoint(evidence / "preparation-process.json", report)
+          process = None
+          try:
+              with (evidence / "preparation.stdout").open("xb") as stdout, (evidence / "preparation.stderr").open("xb") as stderr:
+                  process = JobProcess(command, cwd=root, stdout=stdout, stderr=stderr)
+                  report.update(process_created=True, pid=process.pid)
+                  setup.checkpoint(evidence / "preparation-process.json", report)
+                  report["exit_code"] = process.wait(timeout=930)
+          except BaseException as exc:
+              report["first_error"] = setup.safe_error(exc)
+              owner = getattr(exc, "cleanup_owner", None)
+              if owner is not None:
+                  owner.quiescent_event.wait(10)
+                  report["constructor_cleanup"] = dict(quiescent=owner.quiescent,
+                      maximum_additional_wait_seconds=10)
+          finally:
+              quiet = setup.bounded_close(process, report) if process is not None else False
+              report["phase"] = "COMPLETE" if report["exit_code"] == 0 and quiet and report["first_error"] is None else "ERROR"
+              setup.checkpoint(evidence / "preparation-process.json", report)
+          # Logs stay byte-exact on disk; only a bounded readable tail is echoed.
+          for name in ("preparation.stdout", "preparation.stderr"):
+              path = evidence / name
+              if path.exists():
+                  with path.open("rb") as stream:
+                      stream.seek(max(0, path.stat().st_size - 32768))
+                      print(name + ":\n" + stream.read(32768).decode("utf-8", errors="replace"))
+          print(json.dumps(report, sort_keys=True))
+          raise SystemExit(0 if report["phase"] == "COMPLETE" else 2)
+          '@ | & $env:CARR_PINNED_SOURCE_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve complete preparation metadata and observed resource identities without uploading weights
+        if: always()
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path -LiteralPath res11-p8-windows-preparation-results)) { New-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null }
+          @'
+          from hashlib import sha256
+          import json, os, pathlib, shutil, stat, time
+          root = pathlib.Path(".").resolve()
+          output = root / "res11-p8-windows-preparation-results"
+          original = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-evidence"
+          pair = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-pair"
+          target = output / "original-preparation"
+          report = dict(schema="res11-p8-first-windows-preparation-evidence/1",
+                        source=os.environ["EXPECTED_SOURCE"], original_exists=original.exists(),
+                        pair_exists=pair.exists(), copied=[], binary_files_not_uploaded=[],
+                        model_calls=0, quality_acceptance="NOT_ASSESSED")
+          deadline = time.monotonic() + 150
+          maximum = 16 * 1024 * 1024
+          def digest(path):
+              info = path.lstat()
+              if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode) or info.st_nlink != 1
+                      or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                  raise ValueError("Preparation evidence must be regular and unlinked.")
+              value = sha256()
+              with path.open("rb") as stream:
+                  while True:
+                      if time.monotonic() >= deadline:
+                          raise TimeoutError("Preparation evidence identity deadline.")
+                      block = stream.read(1024 * 1024)
+                      if not block:
+                          break
+                      value.update(block)
+              after = path.stat()
+              if (info.st_size, info.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+                  raise ValueError("Preparation evidence changed while reading.")
+              return dict(bytes=info.st_size, sha256=value.hexdigest())
+          report["first_error"] = None
+          def save():
+              raw = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+              (output / "evidence-intake.json").write_bytes(raw)
+          save()
+          try:
+              if original.exists():
+                  target.mkdir(exist_ok=False)
+                  fixed = [
+                      "preparation-receipt.json", "worker-request.json", "worker-receipt.json",
+                      "source-lock.json", "resource-manifest.json", "worker.stdout", "worker.stderr",
+                      "work/reader-requirements.txt", "work/reader-install.json",
+                      "work/reader-install.stdout", "work/reader-install.stderr",
+                  ]
+                  paths = [original / name for name in fixed]
+                  paths += [original / (name + ".next") for name in fixed]
+                  for folder in ("metadata", "notices"):
+                      base = original / folder
+                      if base.exists():
+                          paths += sorted(p for p in base.rglob("*") if p.is_file())
+                  for source in paths:
+                      if not source.exists():
+                          continue
+                      row = digest(source)
+                      if row["bytes"] > maximum:
+                          raise ValueError("A non-model preparation receipt exceeds16MiB.")
+                      relative = source.relative_to(original)
+                      destination = target / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with destination.open("xb") as sink, source.open("rb") as stream:
+                          shutil.copyfileobj(stream, sink, 1024 * 1024)
+                      if digest(destination) != row:
+                          raise ValueError("Preparation evidence copy differs.")
+                      report["copied"].append(dict(path=relative.as_posix(), **row))
+                  save()
+                  binaries = [
+                      original / "work/source-model_quantized.onnx",
+                      original / "work/source-model_quantized.onnx.partial",
+                  ]
+                  # Failed staged outputs remain in the exact original helper location.
+                  receipt = original / "preparation-receipt.json"
+                  if receipt.exists() and receipt.stat().st_size <= maximum:
+                      state = json.loads(receipt.read_bytes())
+                      private_stage = pathlib.Path(state["private_stage"])
+                      binaries += [private_stage / name for name in (
+                          "model_no_yes.onnx", "model_no_yes.onnx.partial", "tokenizer.json", "tokenizer.json.partial")]
+                  binaries += [pair / name for name in ("model_no_yes.onnx", "tokenizer.json")]
+                  for path in binaries:
+                      if path.exists():
+                          report["binary_files_not_uploaded"].append(dict(path=str(path), **digest(path)))
+          except BaseException as exc:
+              report["first_error"] = dict(type=type(exc).__name__)
+              raise
+          finally:
+              save()
+              print(json.dumps(report, sort_keys=True, indent=2))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve source state and first-attempt scope
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path -LiteralPath res11-p8-windows-preparation-results)) { New-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null }
+          git rev-parse HEAD | Tee-Object res11-p8-windows-preparation-results/source-after.txt
+          git diff --exit-code HEAD -- 2>&1 | Tee-Object res11-p8-windows-preparation-results/source-after-diff.txt
+          $code = $LASTEXITCODE
+          [ordered]@{source=$env:EXPECTED_SOURCE;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;maximum_explicit_preparations=1;model_calls=0;quality_evaluations=0;quality_acceptance='NOT_ASSESSED';automatic_retry=$false;application_built=$false;application_installed=$false;production_activation=$false;large_model_upload=$false} | ConvertTo-Json -Depth 5 | Set-Content res11-p8-windows-preparation-results/preparation-scope.json
+          if ($code -ne 0) { exit $code }
+      - name: Retain all first controls, complete small originals, process and preparation receipts
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p8-first-windows-permanent-preparation-${{ github.sha }}
+          path: carr-library/res11-p8-windows-preparation-results/
+          if-no-files-found: error
+          retention-days: 14
