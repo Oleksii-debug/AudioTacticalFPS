@@ -1,0 +1,539 @@
+{
+  "schema": "res11-v16-compact-english-audit-campaign-source-freeze/1",
+  "status": "SOURCE_FROZEN_PENDING_INDEPENDENT_REVIEW_AND_REQUIRED_EXECUTED_GATES",
+  "candidate": {
+    "commit": "0cb786034fa624454d971dae29782d866092b9b1",
+    "tree": "7a15dcfab7442338944682dd32846110cdc9a113",
+    "parent": "c51df9f48dc1294abb5c9aedfe2089c84e7cb0c1",
+    "base_service_owner": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "own_delta": {
+      "modified": 3,
+      "added": 2,
+      "deleted": 0
+    },
+    "complete_archive_delta": {
+      "modified": 5,
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "validator_owner": {
+    "commit": "c51df9f48dc1294abb5c9aedfe2089c84e7cb0c1",
+    "tree": "9c66e52c18b4f73acaf9b2f4890d331f923af20a",
+    "parent": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "paths": [
+      "carr-library/scripts/research_whole_request_regression.py",
+      "carr-library/tests/research/test_research_whole_request_regression.py",
+      "carr-library/scripts/audit_whole_request_research_cohort.py"
+    ]
+  },
+  "complete_prior_archive": {
+    "commit": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "tree": "14367b6e088b12ba076f98d4c2f0126a5d6ac727",
+    "ordinary_baseline": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "ordinary_tree": "343fff7d4750fe41a83b3aa0f53d310c7812e0be",
+    "ancestry": "ccd236 -> custody source -> full original archive71bf -> service2cdf -> validatorc51 -> campaign0cb",
+    "archive_changes_from_ccd236": "111 additions only including12 prior custody-source/evidence files and99 complete archive files; no existing file changes."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "3ae20d2c2d52aa3566b4ceded0960c5ccdb85eb4",
+      "bytes": 56470,
+      "sha256": "efb084bab521eded111507cf9825dc3c2741c1ed4d1e02bfb8b29920839ce925",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "b10298ebbd829e108f3dd86f42d168e70a33e367",
+      "bytes": 25224,
+      "sha256": "281a8ab59270e184bccd341d8d09192c721042fb27beb512f04c52fbc813eb09",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "4850749e323b117f16a3344d01580ac089de3580",
+      "bytes": 44008,
+      "sha256": "0672a043587dc0149aadd2c758f83f9015e5abfe880ad3a16db071825c98a7eb",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+      "blob": "12bcff4e2e979ab5330cd621a18d10fa389e1ad4",
+      "bytes": 60520,
+      "sha256": "38dbf8e2a8629a089e16b1cc54756ecfe3375a5db4b76f1cdf9c786f7ae842cb",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-decision-research-regression.yml",
+      "blob": "ce1ec8a9e6d5a1ec4d2d99be484e2dd90b83769c",
+      "bytes": 25215,
+      "sha256": "b10260a37e48bb2bf4bd3072420556d0420f101655c0f7bef4fe9adde5b957aa",
+      "readback": "EXACT"
+    }
+  ],
+  "service_component": {
+    "commit": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "tree": "7ec66ee8445aba3bdf8bc35c4f3cce1acf722faf",
+    "parent": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "files": [
+      {
+        "key": "service",
+        "blob": "b251fcb11fbe9d9568d5bfbf408956d7bfb54fa1",
+        "bytes": 33987,
+        "sha256": "1f3b39640179250988068eaddbf08cd7f016e439a44dc526a60e518444458118"
+      },
+      {
+        "key": "service_tests",
+        "blob": "8dfcbe85f683ecf7f6e679f105a0fb45192bbc55",
+        "bytes": 63687,
+        "sha256": "e428b36999585b9c81ffc7ca2ecdb3e85f25d5a98f1d6d2f2c0dd87fc7edb123"
+      }
+    ],
+    "author": "/root/wire6_harness_recovery",
+    "author_freeze": {
+      "git_blob": "90c149dcd15d19794a8da99040eaca8ec7c3a9ec",
+      "bytes": 28404,
+      "sha256": "4c03771aa7b538268b07bb9ae4c155b30af8511a36bf846a13fc5f700884ab99"
+    },
+    "owner_postimages_fetched_exact": true,
+    "independent_pin_and_nonprompt_check": {
+      "nonprompt_service_bytes_equal": true,
+      "normalised_sha256": "511ec15ce9d6fb389e2fa630991c85bbb7e5d6e9497174a9b7255ec87100327d",
+      "prompts": {
+        "en": {
+          "answer": "fc68df70735d83588965eb5d51b54644c63f424c0f85f535062612596ef0bd8b",
+          "summary": "d1a09127c66ebdc809c9282c4167f3d65fd33c75bcb302bc53dc28155d4e6dc6"
+        },
+        "uk": {
+          "answer": "cb13ad30d3a4888ba1ea3c52e594b904dbdb953700aa5c2875a8a33778859b18",
+          "summary": "cf4459806960f069aeb91a077cb0286667e46022901c1f62147445cd4592a29a"
+        }
+      },
+      "allowed_changed_sections": [
+        "SYSTEM",
+        "SUMMARY_SYSTEM",
+        "research_prompt language_rule string literals"
+      ],
+      "model_or_parser_or_schema_calls_changed": false
+    },
+    "authored_or_edited_by_campaign_author": false
+  },
+  "harness_delta": {
+    "only_changed_function": "load_campaign",
+    "function_comparison": {
+      "equal": [
+        "require",
+        "unique",
+        "read_raw",
+        "decode",
+        "read_json",
+        "write_json",
+        "bound_file",
+        "current_source",
+        "inventory",
+        "binding",
+        "ancestry",
+        "validate_integrity",
+        "validate_source_proof",
+        "prepare",
+        "finish_source",
+        "execute_one",
+        "audit_runtime",
+        "retained_research_request",
+        "audit_cohort",
+        "artifact_name",
+        "aggregate",
+        "main"
+      ],
+      "unequal": [
+        "load_campaign"
+      ],
+      "old_count": 23,
+      "new_count": 23
+    },
+    "additional_behavior": "Bind the already-completed V15 first90 FAIL, its full archive index/intake, both independent reviews, root mechanical receipt and original V15 manifest. Existing failure history, source metadata, wire, evaluation, response, restore and aggregate semantics remain unchanged.",
+    "top_level_changes": "Updated descriptive module header, six exact V15 evidence constants and PRIOR_V15; added only the new workflow path to source inventory.",
+    "literal_inverse_recipe": [
+      {
+        "before": "\"\"\"Frozen nine exposed prerequisites for the ordinary4B proof-prompt successor.",
+        "after": "\"\"\"Frozen nine exposed prerequisites for the ordinary4B compact-audit successor.",
+        "count": 1
+      },
+      {
+        "before": "SOURCE_LABEL_CHANGE = ",
+        "after": "V15_INTAKE = {\"path\": \"docs/evidence/proof-48492143013/intake.json\", \"sha256\": \"a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2\"}\nV15_INDEX = {\"path\": \"docs/evidence/proof-48492143013/archive-index.json\", \"sha256\": \"5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4\"}\nV15_REVIEWS = [{\"path\": \"docs/evidence/proof-48492143013/independent-v1-v5.json\", \"sha256\": \"200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3\"}, {\"path\": \"docs/evidence/proof-48492143013/independent-v6-v9.json\", \"sha256\": \"f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d\"}]\nV15_MECHANICAL = {\"path\": \"docs/evidence/proof-48492143013/root-mechanical.json\", \"sha256\": \"708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b\"}\nV15_MANIFEST = {\"path\": \"docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json\", \"sha256\": \"556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d\"}\nPRIOR_V15 = {\"source_commit\": \"ccd236b46335faa05647689a0dedecb7b6124e36\", \"run_id\": 48492143013, \"run_attempt\": 1, \"status\": \"FAIL\", \"model\": \"qwen3-4b-instruct-2507-q8_0\", \"requests\": 90, \"responses\": 90, \"automatic_passes\": 86, \"independent_accepted\": 83, \"meaning_failures\": 7, \"saved_drafts\": 90, \"protocol_rejections\": 0, \"backup_restores\": 9, \"archive_commit\": \"71bf791b5ab0b83d728f69b97068b089f75d99bd\", \"original_intake_sha256\": \"a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2\", \"archive_index_sha256\": \"5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4\", \"independent_review_sha256\": [\"200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3\", \"f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d\"], \"mechanical_review_sha256\": \"708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b\", \"original_manifest_sha256\": \"556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d\", \"outputs_replaced\": False}\nSOURCE_LABEL_CHANGE = ",
+        "count": 1
+      },
+      {
+        "before": "    '../.github/workflows/res11-proof-research-regression.yml')",
+        "after": "    '../.github/workflows/res11-proof-research-regression.yml',\n    '../.github/workflows/res11-decision-research-regression.yml')",
+        "count": 1
+      },
+      {
+        "before": "    require(campaign['source_label_change'] == SOURCE_LABEL_CHANGE,",
+        "after": "    for required in (V15_INTAKE, V15_INDEX, *V15_REVIEWS, V15_MECHANICAL, V15_MANIFEST):\n        require(any(item['path'] == required['path'] and item['sha256'] == required['sha256']\n                    for item in preserved),\n                'The complete original V15 first90 failure, index and independent reviews must remain bound.')\n    require(campaign['prior_v15_first90'] == PRIOR_V15,\n            'The original V15 first90 failure may not be replaced or relabelled.')\n    require(campaign['source_label_change'] == SOURCE_LABEL_CHANGE,",
+        "count": 1
+      }
+    ],
+    "inverse_result": "EXACT_V15_1c746243_SOURCE"
+  },
+  "harness_test_delta": {
+    "literal_inverse_recipe": [
+      {
+        "before": "             campaign.MOE_INTAKE, campaign.MOE_REVIEW)],",
+        "after": "             campaign.MOE_INTAKE, campaign.MOE_REVIEW,\n             campaign.V15_INTAKE, campaign.V15_INDEX, *campaign.V15_REVIEWS,\n             campaign.V15_MECHANICAL, campaign.V15_MANIFEST)],",
+        "count": 1
+      },
+      {
+        "before": "        prior_moe_first90=deepcopy(campaign.PRIOR_MOE),",
+        "after": "        prior_moe_first90=deepcopy(campaign.PRIOR_MOE),\n        prior_v15_first90=deepcopy(campaign.PRIOR_V15),",
+        "count": 1
+      },
+      {
+        "before": "@pytest.mark.parametrize('mutate',[\n",
+        "after": "@pytest.mark.parametrize('mutate',[\n    lambda s:s['prior_v15_first90'].update(status='PASS'),\n    lambda s:s['prior_v15_first90'].update(outputs_replaced=True),\n    lambda s:s['prior_v15_first90'].update(independent_accepted=86),\n    lambda s:s['prior_v15_first90'].update(meaning_failures=0),\n    lambda s:s['prior_v15_first90'].update(run_attempt=2),\n    lambda s:s['prior_v15_first90'].update(archive_commit='0'*40),\n    lambda s:s['prior_v15_first90'].update(original_intake_sha256='0'*64),\n    lambda s:s['prior_v15_first90'].update(archive_index_sha256='0'*64),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_INTAKE['path']]),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_INDEX['path']]),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_REVIEWS[0]['path']]),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_REVIEWS[1]['path']]),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_MECHANICAL['path']]),\n    lambda s:s.update(preserved_evidence=\n        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_MANIFEST['path']]),\n",
+        "count": 1
+      }
+    ],
+    "retained_test_function_count": 11,
+    "all_old_test_bodies_preserved": true,
+    "new_history_tamper_parameters": 14,
+    "scope": "Existing fixture binds the six actual archived V15 records and prior_v15_first90. Added tampering of status,replacement flag,semantic counts,attempt,archive/intake/index identities and omission of each required record. No model or evaluator is exercised.",
+    "inverse_result": "EXACT_V15_adc206b0_SOURCE"
+  },
+  "auditor_delta": {
+    "literal_inverse_recipe": [
+      {
+        "before": "FREEZE_COMMIT = '1720e6e1d88186abdf3bc9e5f392498df7bde0ae'",
+        "after": "FREEZE_COMMIT = '2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941'",
+        "count": 1
+      },
+      {
+        "before": "SERVICE_SHA256 = '326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216'",
+        "after": "SERVICE_SHA256 = '1f3b39640179250988068eaddbf08cd7f016e439a44dc526a60e518444458118'",
+        "count": 1
+      }
+    ],
+    "scope": "Only FREEZE_COMMIT and SERVICE_SHA256 move to the immutable service owner. All imports,AST allowlists,pure-function extraction,wire/parser/source-label/resource checks and mechanical audit bodies remain byte-exact.",
+    "inverse_result": "EXACT_V15_fc6e86db_SOURCE",
+    "tests": {
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+      "sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3",
+      "unchanged": true
+    }
+  },
+  "manifest": {
+    "id": "plan6-compact-english-audit-v16-20261210",
+    "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+    "sha256": "38dbf8e2a8629a089e16b1cc54756ecfe3375a5db4b76f1cdf9c786f7ae842cb",
+    "preserved_evidence_count": 90,
+    "original84_rows_unchanged": true,
+    "new6_rows": [
+      {
+        "path": "docs/evidence/proof-48492143013/intake.json",
+        "sha256": "a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2",
+        "git_blob": "1a2a03e3f492971538a5d9c10ab60b57305fece7",
+        "bytes": 3012
+      },
+      {
+        "path": "docs/evidence/proof-48492143013/archive-index.json",
+        "sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4",
+        "git_blob": "95d9723821a984f3b3443f376343b8fca73fcce0",
+        "bytes": 403270
+      },
+      {
+        "path": "docs/evidence/proof-48492143013/independent-v1-v5.json",
+        "sha256": "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3",
+        "git_blob": "dacf41fccddf5913f455e94a582e2a18a5588af4",
+        "bytes": 454743
+      },
+      {
+        "path": "docs/evidence/proof-48492143013/independent-v6-v9.json",
+        "sha256": "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d",
+        "git_blob": "313cb64f50f88fa1217825a4c1c011ae54a433ce",
+        "bytes": 194214
+      },
+      {
+        "path": "docs/evidence/proof-48492143013/root-mechanical.json",
+        "sha256": "708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b",
+        "git_blob": "9202a89f5831cc1cb8a4ad626f37b1f7f7b7f106",
+        "bytes": 81235
+      },
+      {
+        "path": "docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json",
+        "sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+        "git_blob": "1aa6b6b622119a196241e87456f558e9b5b6443b",
+        "bytes": 53880
+      }
+    ],
+    "prior_v15": {
+      "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+      "run_id": 48492143013,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "model": "qwen3-4b-instruct-2507-q8_0",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 86,
+      "independent_accepted": 83,
+      "meaning_failures": 7,
+      "saved_drafts": 90,
+      "protocol_rejections": 0,
+      "backup_restores": 9,
+      "archive_commit": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+      "original_intake_sha256": "a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2",
+      "archive_index_sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4",
+      "independent_review_sha256": [
+        "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3",
+        "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d"
+      ],
+      "mechanical_review_sha256": "708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b",
+      "original_manifest_sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+      "outputs_replaced": false
+    },
+    "prior_ordinary4b": {
+      "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+      "run_id": 48469461751,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 85,
+      "independent_accepted": 78,
+      "meaning_failures": 12,
+      "saved_drafts": 90,
+      "protocol_rejections": 0,
+      "backup_restores": 9,
+      "archive_commit": "5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+      "original_intake_sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+      "independent_review_sha256": [
+        "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+        "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"
+      ],
+      "outputs_replaced": false
+    },
+    "prior_moe": {
+      "source_commit": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+      "run_id": 48479765022,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 79,
+      "independent_accepted": 76,
+      "meaning_failures": 14,
+      "backup_restores": 9,
+      "archive_commit": "66784d23df91a03451298dadf8a65e753c28da23",
+      "original_intake_sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08",
+      "independent_review_sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97",
+      "outputs_replaced": false
+    },
+    "changed_top_level_keys": [
+      "source_components",
+      "prompt_sha256_by_language_and_mode",
+      "preserved_evidence",
+      "campaign_id",
+      "previous_campaign",
+      "reconstruction",
+      "successor_harness",
+      "independent_mechanical_auditor",
+      "source_composition",
+      "previous_campaign_history",
+      "source_composition_history",
+      "prior_v15_first90",
+      "historical_v15_proof_prompt_change",
+      "prospective_compact_english_audit_change"
+    ],
+    "removed_top_level_keys": [
+      "prospective_proof_prompt_change"
+    ],
+    "removed_key_retention": "prospective_proof_prompt_change is retained verbatim as historical_v15_proof_prompt_change",
+    "source_bindings": {
+      "prompt_files": 18,
+      "qualifier_files": 7,
+      "unchanged_prompt_file_paths": [
+        "src/carr_library/providers.py",
+        "src/carr_library/provider_capabilities.py",
+        "tests/e2e/test_provider_research_schema.py",
+        "tests/e2e/test_provider_capabilities.py",
+        "tests/ui/native_local_research_smoke.py",
+        "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md",
+        "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt",
+        "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt",
+        "tests/research/test_historical_wire4_parser.py",
+        "tests/research/test_research_answer_regression.py",
+        "tests/research/test_source_group_research_auditor.py",
+        "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt",
+        "tests/research/test_historical_wire5_parser.py",
+        "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md",
+        "src/carr_library/ui/research_answers.py",
+        "tests/research/fixtures/historical_wire4_qualifier_c3f5.py.txt"
+      ],
+      "unchanged_qualifier_file_paths": [
+        "scripts/qualify_local_research_answers.py",
+        "tests/research/test_local_answer_qualification.py",
+        "tests/research/test_whole_request_research_audit.py",
+        "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json"
+      ],
+      "current_ui": {
+        "sha256": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49",
+        "git_blob": "34c6ea29b1932a7ccb729d5acd139f4ca83af764"
+      },
+      "all_other_product_UI_runtime_setup_builder_paths_unchanged": true
+    },
+    "unchanged_policy_objects": [
+      "policy",
+      "cohorts",
+      "schedule",
+      "model",
+      "acceptance",
+      "preserved_product_bounds",
+      "qualification_scope",
+      "fresh_cases",
+      "production_acceptance",
+      "resource_change",
+      "research_wire",
+      "protocol_change",
+      "source_label_change",
+      "prior_reasoned_first90",
+      "prior_moe_first90"
+    ]
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-decision-research-regression.yml",
+    "branch": "res11/plan6-decision-research-regression-20261210",
+    "literal_inverse_recipe": [
+      {
+        "before": "name: RES-11 proof-prompt exposed regressions and native entrypoint",
+        "after": "name: RES-11 compact decision-audit exposed regressions and native entrypoint",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-proof-research-regression-20261210",
+        "after": "res11/plan6-decision-research-regression-20261210",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/res11-proof-research-regression.yml",
+        "after": ".github/workflows/res11-decision-research-regression.yml",
+        "count": 1
+      },
+      {
+        "before": "group: res11-proof-research-${{ github.sha }}",
+        "after": "group: res11-decision-research-${{ github.sha }}",
+        "count": 1
+      },
+      {
+        "before": "docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json",
+        "after": "docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+        "count": 3
+      },
+      {
+        "before": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+        "after": "38dbf8e2a8629a089e16b1cc54756ecfe3375a5db4b76f1cdf9c786f7ae842cb",
+        "count": 3
+      }
+    ],
+    "inverse_result": "BYTE_EXACT_V15_9959f3d6_AFTER_SIX_ORDERED_LITERAL_REPLACEMENTS",
+    "new_manifest_hash_occurrences": 3,
+    "source_suite_count": 29,
+    "source_suites": [
+      "tests/e2e/test_provider_research_schema.py",
+      "tests/e2e/test_provider_capabilities.py",
+      "tests/research/test_local_answers.py",
+      "tests/research/test_local_answer_qualification.py",
+      "tests/research/test_research_answer_campaign.py",
+      "tests/research/test_research_answer_regression.py",
+      "tests/research/test_source_group_research_auditor.py",
+      "tests/research/test_historical_wire4_parser.py",
+      "tests/research/test_historical_wire5_parser.py",
+      "tests/research/test_research_whole_request_regression.py",
+      "tests/research/test_whole_request_research_audit.py",
+      "tests/reader/test_referenced_span_snapshot.py",
+      "tests/reader/test_span_snapshot.py",
+      "tests/reader/test_saved_span_compatibility.py",
+      "tests/reader/test_saved_evidence.py",
+      "tests/research/test_saved_evidence_read_bounds.py",
+      "tests/citations/test_res11_span_preflight.py",
+      "tests/storage/test_library_backup.py",
+      "tests/storage/test_library_backup_reading_state.py",
+      "tests/catalog/test_quality.py",
+      "tests/catalog/test_insights_budget.py",
+      "tests/catalog/test_res11_catalog_report_boundaries.py",
+      "tests/research/test_outline_export.py",
+      "tests/research/test_review_matrix.py",
+      "tests/ui/test_academic_tools.py",
+      "tests/ui/test_res13_academic_locale.py",
+      "tests/ui/test_res13_main_menu_caption_coverage.py",
+      "tests/ui/test_research_actions.py",
+      "tests/ui/test_desktop_handlers.py"
+    ],
+    "windows_native_entrypoint": "Exact V15 prerequisite and synthetic provider workflow body; required together with source-contracts before actual-qwen.",
+    "actual_execution_artifact_prefixes": "res11-reasoned, unchanged; new source SHA distinguishes originals.",
+    "netns_and_owned_process_cleanup": "BYTE_EXACT_V15",
+    "old_workflow_modified": false,
+    "automatic_retry": false
+  },
+  "bounds": {
+    "cohorts": 9,
+    "role": "REGRESSION_EXPOSED",
+    "cases": 90,
+    "maximum_first_calls": 90,
+    "maximum_restore_receipts": 9,
+    "max_parallel": 7,
+    "cpu_threads": 2,
+    "context": 4096,
+    "output_tokens": 1536,
+    "temperature": 0,
+    "seed": 42,
+    "request_seconds": 600,
+    "qualifier_seconds": 3600,
+    "wrapper_seconds": 3630,
+    "kill_grace_seconds": 30,
+    "inference_step_minutes": 65,
+    "model_job_minutes": 90,
+    "maximum_sum_qualifier_seconds": 32400
+  },
+  "qualification": {
+    "prior_v15": {
+      "automatic_pass": 86,
+      "independent_pass": 83,
+      "semantic_failures": 7,
+      "status": "FAIL",
+      "outputs_replaced": false
+    },
+    "current_source_quality": "NOT_ASSESSED",
+    "fresh_cases": 0,
+    "fresh_v10": "NOT_AUTHORED_OR_RUN",
+    "production_acceptance": false,
+    "default_activation": false,
+    "plan6": "IN_PROGRESS"
+  },
+  "verification": {
+    "all5_own_blob_readbacks": "EXACT",
+    "service2_owner_readbacks": "EXACT",
+    "own_compare": "EXACT3_MODIFICATIONS_PLUS2_ADDITIONS",
+    "full_compare": "EXACT5_MODIFICATIONS_PLUS2_ADDITIONS",
+    "new_primitive_function_dependencies": false,
+    "harness_inverse": "EXACT",
+    "test_inverse": "EXACT",
+    "auditor_inverse": "EXACT",
+    "workflow_inverse": "EXACT",
+    "all_old84_evidence_rows": "EXACT",
+    "unchanged_policy_model_cohort_bounds": "EXACT",
+    "python_or_native_execution": "NOT_RUN_UNAVAILABLE_EXECUTOR; mandatory source/native gates remain before model acquisition and inference.",
+    "independent_review": "PENDING_ROOT_AND_ASSIGNED_REVIEWER"
+  },
+  "author_actions": {
+    "branch_publications": 0,
+    "workflow_dispatches": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "model_downloads": 0,
+    "application_builds": 0,
+    "application_installations": 0
+  }
+}

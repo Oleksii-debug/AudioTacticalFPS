@@ -1,0 +1,442 @@
+{
+  "schema": "res11-v16-combined-independent-source-review/1",
+  "reviewer": "p7_ordinary_finish",
+  "status": "APPROVED_AT_SOURCE_SCOPE_PENDING_EXISTING_EXECUTED_GATES",
+  "concrete_blockers": [],
+  "scope": "Seven effective paths relative to complete V15 original archive: the separately reviewed two-file service component, plus the five campaign/harness/auditor/workflow postimages. No product execution, model call, artifact acquisition, retesting or publication by this reviewer.",
+  "candidate": {
+    "commit": "0cb786034fa624454d971dae29782d866092b9b1",
+    "tree": "7a15dcfab7442338944682dd32846110cdc9a113",
+    "parent": "c51df9f48dc1294abb5c9aedfe2089c84e7cb0c1",
+    "base_service_owner": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "own_delta": {
+      "modified": 3,
+      "added": 2,
+      "deleted": 0
+    },
+    "complete_archive_delta": {
+      "modified": 5,
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "author_freeze": {
+    "blob": "e18cd6cf97c5ce44412d7ffe35c92fa4b9aa395b",
+    "bytes": 26136,
+    "sha256": "5c09509bc971a6ca10cc658ed6c0939cc0e256efdeaefb51400d7a3085e51489"
+  },
+  "service_review": {
+    "blob": "a6da5c0c2f8f91cea83d7fe6468802a817fc22cd",
+    "bytes": 12048,
+    "sha256": "e93275dad45a792abdd9e6a80d9594b61217e0b8ebacc4c17b74c3dbaeaa2d27",
+    "candidate": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "scope": "Only SYSTEM, SUMMARY_SYSTEM and selected finding-language literals; three existing test adaptations. Exact full-file inverse verified independently, 71 old test names retained, +1 localized synthetic case. No schema/parser/provider/UI/resource/budget changes.",
+    "postimages_in_combined_tree": "Both exact reviewed blobs are present in the actual full Git compare."
+  },
+  "actual_git_scope": {
+    "base": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "base_tree": "14367b6e088b12ba076f98d4c2f0126a5d6ac727",
+    "modified": 5,
+    "added": 2,
+    "removed": 0,
+    "files": [
+      {
+        "path": ".github/workflows/res11-decision-research-regression.yml",
+        "status": "added",
+        "blob": "ce1ec8a9e6d5a1ec4d2d99be484e2dd90b83769c"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+        "status": "added",
+        "blob": "12bcff4e2e979ab5330cd621a18d10fa389e1ad4"
+      },
+      {
+        "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "status": "modified",
+        "blob": "4850749e323b117f16a3344d01580ac089de3580"
+      },
+      {
+        "path": "carr-library/scripts/research_whole_request_regression.py",
+        "status": "modified",
+        "blob": "3ae20d2c2d52aa3566b4ceded0960c5ccdb85eb4"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/local_answers.py",
+        "status": "modified",
+        "blob": "b251fcb11fbe9d9568d5bfbf408956d7bfb54fa1"
+      },
+      {
+        "path": "carr-library/tests/research/test_local_answers.py",
+        "status": "modified",
+        "blob": "8dfcbe85f683ecf7f6e679f105a0fb45192bbc55"
+      },
+      {
+        "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "status": "modified",
+        "blob": "b10298ebbd829e108f3dd86f42d168e70a33e367"
+      }
+    ],
+    "all_other_repository_paths_unchanged": true
+  },
+  "independent_checks": {
+    "inverses": [
+      {
+        "file": "carr-library/scripts/research_whole_request_regression.py",
+        "baseline_blob": "1c74624324a1deccb3f45958a9564eebdc1460ce",
+        "blocks": 4,
+        "exact": true
+      },
+      {
+        "file": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "baseline_blob": "adc206b0f135dde90aad2f68ad0cef869ab1832f",
+        "blocks": 3,
+        "exact": true
+      },
+      {
+        "file": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "baseline_blob": "fc6e86dbfec7c57e4d83939df327375e24835fde",
+        "blocks": 2,
+        "exact": true
+      },
+      {
+        "file": ".github/workflows/res11-decision-research-regression.yml",
+        "baseline_blob": "9959f3d6ef8b3fae2fba80cc3f6f86f6c0619899",
+        "blocks": 6,
+        "exact": true
+      }
+    ],
+    "harness_functions": {
+      "count": 23,
+      "unchanged": [
+        "require",
+        "unique",
+        "read_raw",
+        "decode",
+        "read_json",
+        "write_json",
+        "bound_file",
+        "current_source",
+        "inventory",
+        "binding",
+        "ancestry",
+        "validate_integrity",
+        "validate_source_proof",
+        "prepare",
+        "finish_source",
+        "execute_one",
+        "audit_runtime",
+        "retained_research_request",
+        "audit_cohort",
+        "artifact_name",
+        "aggregate",
+        "main"
+      ],
+      "changed": [
+        "load_campaign"
+      ]
+    },
+    "manifest": {
+      "changed_top_level_keys": [
+        "source_components",
+        "prompt_sha256_by_language_and_mode",
+        "preserved_evidence",
+        "campaign_id",
+        "previous_campaign",
+        "reconstruction",
+        "successor_harness",
+        "independent_mechanical_auditor",
+        "source_composition",
+        "previous_campaign_history",
+        "source_composition_history",
+        "prospective_proof_prompt_change",
+        "prior_v15_first90",
+        "historical_v15_proof_prompt_change",
+        "prospective_compact_english_audit_change"
+      ],
+      "unchanged_policy": [
+        {
+          "key": "policy",
+          "equal": true
+        },
+        {
+          "key": "cohorts",
+          "equal": true
+        },
+        {
+          "key": "schedule",
+          "equal": true
+        },
+        {
+          "key": "model",
+          "equal": true
+        },
+        {
+          "key": "acceptance",
+          "equal": true
+        },
+        {
+          "key": "preserved_product_bounds",
+          "equal": true
+        },
+        {
+          "key": "qualification_scope",
+          "equal": true
+        },
+        {
+          "key": "fresh_cases",
+          "equal": true
+        },
+        {
+          "key": "production_acceptance",
+          "equal": true
+        },
+        {
+          "key": "resource_change",
+          "equal": true
+        },
+        {
+          "key": "research_wire",
+          "equal": true
+        },
+        {
+          "key": "protocol_change",
+          "equal": true
+        },
+        {
+          "key": "source_label_change",
+          "equal": true
+        },
+        {
+          "key": "prior_reasoned_first90",
+          "equal": true
+        },
+        {
+          "key": "prior_moe_first90",
+          "equal": true
+        }
+      ],
+      "preserved_old_rows": 84,
+      "append_rows": 6,
+      "historical_prompt_record_exact": true
+    },
+    "pins": [
+      {
+        "path": "carr-library/scripts/research_whole_request_regression.py",
+        "blob": "3ae20d2c2d52aa3566b4ceded0960c5ccdb85eb4",
+        "bytes": 56470,
+        "sha256": "efb084bab521eded111507cf9825dc3c2741c1ed4d1e02bfb8b29920839ce925",
+        "readback": "EXACT",
+        "independently_verified": true
+      },
+      {
+        "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "blob": "b10298ebbd829e108f3dd86f42d168e70a33e367",
+        "bytes": 25224,
+        "sha256": "281a8ab59270e184bccd341d8d09192c721042fb27beb512f04c52fbc813eb09",
+        "readback": "EXACT",
+        "independently_verified": true
+      },
+      {
+        "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "blob": "4850749e323b117f16a3344d01580ac089de3580",
+        "bytes": 44008,
+        "sha256": "0672a043587dc0149aadd2c758f83f9015e5abfe880ad3a16db071825c98a7eb",
+        "readback": "EXACT",
+        "independently_verified": true
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+        "blob": "12bcff4e2e979ab5330cd621a18d10fa389e1ad4",
+        "bytes": 60520,
+        "sha256": "38dbf8e2a8629a089e16b1cc54756ecfe3375a5db4b76f1cdf9c786f7ae842cb",
+        "readback": "EXACT",
+        "independently_verified": true
+      },
+      {
+        "path": ".github/workflows/res11-decision-research-regression.yml",
+        "blob": "ce1ec8a9e6d5a1ec4d2d99be484e2dd90b83769c",
+        "bytes": 25215,
+        "sha256": "b10260a37e48bb2bf4bd3072420556d0420f101655c0f7bef4fe9adde5b957aa",
+        "readback": "EXACT",
+        "independently_verified": true
+      }
+    ],
+    "retained_tests": {
+      "test_names": 11,
+      "exact_order": true,
+      "prior_mutations": 80,
+      "current_mutations": 94,
+      "new_v15_negative_parameters": 14,
+      "all_existing_bodies_retained_by_inverse": true
+    },
+    "source_bindings": {
+      "prompt_files": 18,
+      "qualifier_files": 7,
+      "new_five_bindings_match_actual_reviewed_postimages": true,
+      "new_service_binding_exact": true,
+      "new_manifest_hash_occurrences": 3
+    },
+    "history": [
+      {
+        "key": "v16_campaign_history_0",
+        "blob": "1a2a03e3f492971538a5d9c10ab60b57305fece7",
+        "bytes": 3012,
+        "sha256": "a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2",
+        "exact": true
+      },
+      {
+        "key": "v16_campaign_history_1",
+        "blob": "95d9723821a984f3b3443f376343b8fca73fcce0",
+        "bytes": 403270,
+        "sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4",
+        "exact": true
+      },
+      {
+        "key": "v16_campaign_history_2",
+        "blob": "dacf41fccddf5913f455e94a582e2a18a5588af4",
+        "bytes": 454743,
+        "sha256": "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3",
+        "exact": true
+      },
+      {
+        "key": "v16_campaign_history_3",
+        "blob": "313cb64f50f88fa1217825a4c1c011ae54a433ce",
+        "bytes": 194214,
+        "sha256": "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d",
+        "exact": true
+      },
+      {
+        "key": "v16_campaign_history_4",
+        "blob": "9202a89f5831cc1cb8a4ad626f37b1f7f7b7f106",
+        "bytes": 81235,
+        "sha256": "708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b",
+        "exact": true
+      },
+      {
+        "key": "v16_campaign_history_5",
+        "blob": "1aa6b6b622119a196241e87456f558e9b5b6443b",
+        "bytes": 53880,
+        "sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+        "exact": true
+      }
+    ],
+    "prior_v15": {
+      "constant_manifest_equal": true,
+      "original_intake_counts_match": true,
+      "original_status": "FAIL",
+      "automatic_pass": 86,
+      "independent_pass": 83,
+      "fail": 7,
+      "first_run": 48492143013
+    },
+    "workflow": {
+      "source_suites": 29,
+      "exact_original_order": true,
+      "source_os": "ubuntu-24.04",
+      "native_synthetic_os": "windows-2022",
+      "model_needs": [
+        "source-contracts",
+        "native-entrypoint"
+      ],
+      "regression_cohorts": 9,
+      "cases_per_cohort": 10,
+      "total_first_requests_limit": 90,
+      "automatic_retries": false,
+      "first_attempt_gate": "Unchanged current_source checks GITHUB_RUN_ATTEMPT before preflight and execute_one; no reused actual output directory.",
+      "max_parallel": 7,
+      "restores": 9,
+      "full_inverse_exact": true,
+      "owned_runtime_namespace_cleanup_unchanged": true,
+      "all_original_receipt_uploads_preserved": true
+    }
+  },
+  "findings": [
+    {
+      "area": "Finite history extension",
+      "assessment": "Only load_campaign changes among the 23 harness functions. The new six exact original records and full PRIOR_V15 dictionary retain source ccd236, first run 48492143013, attempt1, FAIL, automatic86/90 and independently accepted83/90 with7 meaning failures. The actual six files were fetched from the combined candidate, length/SHA/blob checked, and original intake counts matched. No previous first outcome is replaced or relabelled."
+    },
+    {
+      "area": "Preserved evidence",
+      "assessment": "All prior84 manifest evidence rows remain an exact prefix; six V15 rows append. The previous prospective proof-prompt description remains byte-equivalent as historical_v15_proof_prompt_change. Old cohorts, frozen policy, schedules, resource, acceptance, exposed/fresh distinction and product bounds compare equal. No past failure becomes current acceptance."
+    },
+    {
+      "area": "Positive and negative source coverage",
+      "assessment": "The fixture now supplies the six retained records and PRIOR_V15. The existing 11 test function names/order remain. Fourteen meaningful negative parameters reject PASS relabelling, replacement flags, semantic count corruption, attempt2, wrong archive/intake/index identities, and omission of each of the six required original records. The prior80 lambda mutation parameters are retained. Exact inverse proves other test bodies unchanged."
+    },
+    {
+      "area": "Independent mechanical auditor",
+      "assessment": "The two changed constants point to the exact reviewed immutable service owner and SHA. All existing AST allowlists, pure-function extraction, source/edition checks, wire7 validation, output projection and mechanical audit bodies are byte-identical to the V15 auditor. Existing audit test file remains outside the actual delta. It does not execute the product parser or make semantic truth authoritative through keyword matching."
+    },
+    {
+      "area": "Manifest and source composition",
+      "assessment": "The 18 prompt-side and7 qualifier-side binding paths remain. Only the reviewed two service and three campaign code/test postimages have changed bindings; unchanged bindings remain equal to the V15 manifest. New component commits/trees match the actual donor chain. All four new prompt hashes are independently reconstructed in the referenced service review, and the workflow uses the exact new manifest SHA in its three inherited positions."
+    },
+    {
+      "area": "Required gates",
+      "assessment": "The new workflow is the V15 workflow after exactly six declared namespace/path/hash substitutions; the inverse restores every byte. The unchanged29 Linux source suites and existing Windows bilingual synthetic native route remain before actual-qwen. Actual inference requires both prerequisite jobs. No gate is removed, bypassed or broadened by this component."
+    },
+    {
+      "area": "Once-only first outputs",
+      "assessment": "The unchanged current_source rejects non-first GITHUB_RUN_ATTEMPT; prepare creates a fresh output directory; execute_one rejects any existing actual directory and calls the unchanged qualifier once. Nine fixed ten-case exposed cohorts, maximum7 parallel jobs, maximum90 first requests and9 model-free restores remain. Workflow/auditor/aggregate retain original partial or complete outputs even on failure."
+    },
+    {
+      "area": "Resources and ownership",
+      "assessment": "The fixed Qwen3-4B Q8_0 weight and b6000 Ubuntu runtime, checksums, two CPU threads, context4096, max-output1536, temperature0 and seed42 are unchanged. Request600s, qualifier3600s, wrapper3630s with30s kill grace, 65-minute inference step and90-minute model job stay unchanged. Network namespace, owned server lifetime, cleanup and unchanged-source/model receipts are byte-identical."
+    },
+    {
+      "area": "Qualification meaning",
+      "assessment": "Current candidate quality is unassessed. Frozen exposed regressions remain prerequisites only: all90 require unchanged automatic checks and separate independent whole-request semantic review. No fresh-cohort credit, production acceptance, default activation, build/install or Plan6 DONE claim is added."
+    }
+  ],
+  "bounds": {
+    "cohorts": 9,
+    "role": "REGRESSION_EXPOSED",
+    "cases": 90,
+    "maximum_first_calls": 90,
+    "maximum_restore_receipts": 9,
+    "max_parallel": 7,
+    "cpu_threads": 2,
+    "context": 4096,
+    "output_tokens": 1536,
+    "temperature": 0,
+    "seed": 42,
+    "request_seconds": 600,
+    "qualifier_seconds": 3600,
+    "wrapper_seconds": 3630,
+    "kill_grace_seconds": 30,
+    "inference_step_minutes": 65,
+    "model_job_minutes": 90,
+    "maximum_sum_qualifier_seconds": 32400
+  },
+  "original_history": {
+    "v15_archive": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "original_source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "run": 48492143013,
+    "attempt": 1,
+    "status": "FAIL",
+    "semantic_pass": 83,
+    "semantic_fail": 7,
+    "automatic_pass": 86,
+    "automatic_fail": 4,
+    "first_50_review": "dacf41fccddf5913f455e94a582e2a18a5588af4",
+    "remaining_40_review": "313cb64f50f88fa1217825a4c1c011ae54a433ce",
+    "earlier_ordinary4b": {
+      "pass": 78,
+      "fail": 12
+    },
+    "earlier_30b": {
+      "pass": 76,
+      "fail": 14
+    },
+    "outputs_replaced": false
+  },
+  "verification_limits": {
+    "native_or_python_tests": "NOT_RUN",
+    "model_or_evaluator_calls": 0,
+    "artifact_GETs_for_this_review": 0,
+    "branch_publication": false,
+    "semantic_effectiveness": "NOT_ESTABLISHED_BY_SOURCE_REVIEW",
+    "historical_original_rechecks": "Six new manifest files independently hash-bound from the actual candidate. This source review does not rerun custody or regrade all90 prior model outputs."
+  },
+  "next": "Root may publish the exact reviewed candidate plus additive reviews. Existing source/native gates must pass before its first frozen regression calls. Retain all first results and independent semantic acceptance; no additional gate is requested."
+}

@@ -1,0 +1,162 @@
+{
+  "schema": "res11-v16-root-source-review/1",
+  "observed_utc": "2026-12-10T08:23:18Z",
+  "status": "APPROVED_SOURCE_SCOPE_PENDING_MANDATORY_GATES_AND_FIRST90_RESULTS",
+  "candidate": {
+    "commit": "0cb786034fa624454d971dae29782d866092b9b1",
+    "tree": "7a15dcfab7442338944682dd32846110cdc9a113",
+    "parent": "c51df9f48dc1294abb5c9aedfe2089c84e7cb0c1",
+    "base_service_owner": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "own_delta": {
+      "modified": 3,
+      "added": 2,
+      "deleted": 0
+    },
+    "complete_archive_delta": {
+      "modified": 5,
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "complete_original_archive": {
+    "commit": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "tree": "14367b6e088b12ba076f98d4c2f0126a5d6ac727",
+    "ordinary_baseline": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "ordinary_tree": "343fff7d4750fe41a83b3aa0f53d310c7812e0be",
+    "ancestry": "ccd236 -> custody source -> full original archive71bf -> service2cdf -> validatorc51 -> campaign0cb",
+    "archive_changes_from_ccd236": "111 additions only including12 prior custody-source/evidence files and99 complete archive files; no existing file changes."
+  },
+  "source_freezes": [
+    {
+      "blob": "90c149dcd15d19794a8da99040eaca8ec7c3a9ec",
+      "bytes": 28404,
+      "sha256": "4c03771aa7b538268b07bb9ae4c155b30af8511a36bf846a13fc5f700884ab99"
+    },
+    {
+      "blob": "e18cd6cf97c5ce44412d7ffe35c92fa4b9aa395b",
+      "bytes": 26136,
+      "sha256": "5c09509bc971a6ca10cc658ed6c0939cc0e256efdeaefb51400d7a3085e51489"
+    }
+  ],
+  "independent_reviews": [
+    {
+      "blob": "a6da5c0c2f8f91cea83d7fe6468802a817fc22cd",
+      "sha256": "e93275dad45a792abdd9e6a80d9594b61217e0b8ebacc4c17b74c3dbaeaa2d27"
+    },
+    {
+      "blob": "75a1862c68304a1d3267664f749a632b8e1e2d28",
+      "sha256": "c0809ef4ab7eb3633a1515e458b76900b2ed31ea13a44866a42d79d3b747cff4"
+    }
+  ],
+  "root_executed_v8_checks": {
+    "service_inverse": true,
+    "service_tests_inverse": true,
+    "harness_inverse": true,
+    "harness_tests_inverse": true,
+    "auditor_inverse": true,
+    "workflow_inverse": true,
+    "old84_evidence": true,
+    "evidence_count": true,
+    "policy_objects": true,
+    "prompt_hashes": true,
+    "test_names": true,
+    "service_hashes": true
+  },
+  "reviewed_postimages": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "blob": "b251fcb11fbe9d9568d5bfbf408956d7bfb54fa1",
+      "bytes": 33987,
+      "sha256": "1f3b39640179250988068eaddbf08cd7f016e439a44dc526a60e518444458118",
+      "baseline_blob": "b688ef34a5a25135ba0cc51882746606fc22827c"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "blob": "8dfcbe85f683ecf7f6e679f105a0fb45192bbc55",
+      "bytes": 63687,
+      "sha256": "e428b36999585b9c81ffc7ca2ecdb3e85f25d5a98f1d6d2f2c0dd87fc7edb123",
+      "baseline_blob": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629"
+    },
+    {
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "3ae20d2c2d52aa3566b4ceded0960c5ccdb85eb4",
+      "bytes": 56470,
+      "sha256": "efb084bab521eded111507cf9825dc3c2741c1ed4d1e02bfb8b29920839ce925",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "b10298ebbd829e108f3dd86f42d168e70a33e367",
+      "bytes": 25224,
+      "sha256": "281a8ab59270e184bccd341d8d09192c721042fb27beb512f04c52fbc813eb09",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "4850749e323b117f16a3344d01580ac089de3580",
+      "bytes": 44008,
+      "sha256": "0672a043587dc0149aadd2c758f83f9015e5abfe880ad3a16db071825c98a7eb",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v16/decision-regression-prerequisites.json",
+      "blob": "12bcff4e2e979ab5330cd621a18d10fa389e1ad4",
+      "bytes": 60520,
+      "sha256": "38dbf8e2a8629a089e16b1cc54756ecfe3375a5db4b76f1cdf9c786f7ae842cb",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-decision-research-regression.yml",
+      "blob": "ce1ec8a9e6d5a1ec4d2d99be484e2dd90b83769c",
+      "bytes": 25215,
+      "sha256": "b10260a37e48bb2bf4bd3072420556d0420f101655c0f7bef4fe9adde5b957aa",
+      "readback": "EXACT"
+    }
+  ],
+  "prompt_hashes": {
+    "en": {
+      "answer": "fc68df70735d83588965eb5d51b54644c63f424c0f85f535062612596ef0bd8b",
+      "summary": "d1a09127c66ebdc809c9282c4167f3d65fd33c75bcb302bc53dc28155d4e6dc6"
+    },
+    "uk": {
+      "answer": "cb13ad30d3a4888ba1ea3c52e594b904dbdb953700aa5c2875a8a33778859b18",
+      "summary": "cf4459806960f069aeb91a077cb0286667e46022901c1f62147445cd4592a29a"
+    }
+  },
+  "preserved": {
+    "all84priorEvidenceRows": "byte-equivalent JSON records",
+    "new6V15Rows": "exact complete original archive bindings",
+    "wholeFileInverseCount": 6,
+    "service_test_function_names": 71,
+    "mandatory_source_suites": 29,
+    "first_actual_calls": 90,
+    "cohorts": 9,
+    "ordinary_model": "qwen3-4b-instruct-2507-q8_0",
+    "ctx": 4096,
+    "out": 1536,
+    "request_seconds": 600,
+    "one_call_each": true,
+    "no_automatic_retry": true,
+    "source_qualifier_policy_provider_parser_UI_or_budget_change": false
+  },
+  "analysis": "Only generic answer/summary prompt bodies and locale instructions change behavior. One compact English decision and coverage audit precedes direct findings in the selected locale. Necessary versus sufficient conditions and established negative answers are stated explicitly, and requested successful states/procedural details must be present in visible findings. This is a prospective behavior correction, not a claim of semantic success. The host cannot supply missing text from audit prose. All execution and mechanical audit bodies are byte-identical after narrow history/pin/namespace inverses.",
+  "prior_outcome": {
+    "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "run": 48492143013,
+    "automatic_pass": 86,
+    "independent_pass": 83,
+    "failed": 7,
+    "all90_finished_stop": true,
+    "truncation": 0,
+    "overwritten": false
+  },
+  "publication": {
+    "branch": "res11/plan6-decision-research-regression-20261210",
+    "workflow": ".github/workflows/res11-decision-research-regression.yml",
+    "allow": "Create one source-reviewed publication on the sealed candidate, with source/evidence review files only; first required source/native gates before one bounded90-call campaign.",
+    "fresh_v10": "PENDING_EXPOSED_REGRESSION_PASS_AND_FRESH_SOURCE_FREEZE",
+    "product_acceptance": "NOT_DECIDED",
+    "plan6": "IN_PROGRESS"
+  },
+  "python_or_native_tests": "NOT_RUN_BY_ROOT; unavailable local executor; required remote gates retained"
+}

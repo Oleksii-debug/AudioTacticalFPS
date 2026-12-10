@@ -1,0 +1,208 @@
+{
+  "schema": "res11-v16-service-independent-source-review/1",
+  "reviewer": "p7_ordinary_finish",
+  "verdict": "APPROVED_AT_SOURCE_SCOPE_PENDING_EXISTING_REQUIRED_GATES_AND_FIRST_ACTUAL_REGRESSION",
+  "concrete_source_blockers": [],
+  "scope": "Only the two-file V16 service/test component. This review does not execute Python, a provider, a model, a workflow, or any artifact acquisition.",
+  "candidate": {
+    "commit": "2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941",
+    "tree": "7ec66ee8445aba3bdf8bc35c4f3cce1acf722faf",
+    "parent": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "parent_tree": "14367b6e088b12ba076f98d4c2f0126a5d6ac727"
+  },
+  "author_freeze": {
+    "blob": "90c149dcd15d19794a8da99040eaca8ec7c3a9ec",
+    "bytes": 28404,
+    "sha256": "4c03771aa7b538268b07bb9ae4c155b30af8511a36bf846a13fc5f700884ab99"
+  },
+  "independent_evidence": {
+    "actual_git_commit_and_parent_read": true,
+    "actual_compare": {
+      "modified": 2,
+      "added": 0,
+      "removed": 0,
+      "paths": [
+        "carr-library/src/carr_library/research/local_answers.py",
+        "carr-library/tests/research/test_local_answers.py"
+      ]
+    },
+    "actual_parent_files_read_and_matched": true,
+    "candidate_postimage_pins_checked": true,
+    "literal_inverse_validation": "Independently applied the three declared inverse blocks to each entire candidate file and compared exact bytes with the actual two parent files. All other service and test bytes remain identical.",
+    "checks": {
+      "files": [
+        {
+          "path": "carr-library/src/carr_library/research/local_answers.py",
+          "blob": "b251fcb11fbe9d9568d5bfbf408956d7bfb54fa1",
+          "bytes": 33987,
+          "sha256": "1f3b39640179250988068eaddbf08cd7f016e439a44dc526a60e518444458118",
+          "replacement_blocks": 3,
+          "inverse_exact": true,
+          "actual_parent_baseline_exact": true
+        },
+        {
+          "path": "carr-library/tests/research/test_local_answers.py",
+          "blob": "8dfcbe85f683ecf7f6e679f105a0fb45192bbc55",
+          "bytes": 63687,
+          "sha256": "e428b36999585b9c81ffc7ca2ecdb3e85f25d5a98f1d6d2f2c0dd87fc7edb123",
+          "replacement_blocks": 3,
+          "inverse_exact": true,
+          "actual_parent_baseline_exact": true
+        }
+      ],
+      "prompts": [
+        {
+          "language": "en",
+          "mode": "answer",
+          "bytes": 3666,
+          "sha256": "fc68df70735d83588965eb5d51b54644c63f424c0f85f535062612596ef0bd8b"
+        },
+        {
+          "language": "en",
+          "mode": "summary",
+          "bytes": 3807,
+          "sha256": "d1a09127c66ebdc809c9282c4167f3d65fd33c75bcb302bc53dc28155d4e6dc6"
+        },
+        {
+          "language": "uk",
+          "mode": "answer",
+          "bytes": 3668,
+          "sha256": "cb13ad30d3a4888ba1ea3c52e594b904dbdb953700aa5c2875a8a33778859b18"
+        },
+        {
+          "language": "uk",
+          "mode": "summary",
+          "bytes": 3809,
+          "sha256": "cf4459806960f069aeb91a077cb0286667e46022901c1f62147445cd4592a29a"
+        }
+      ],
+      "test_names": {
+        "baseline": 71,
+        "candidate": 71,
+        "exact_names_and_order": true,
+        "one_existing_test_parameterized_with_two_locales": true,
+        "added_cases": 1
+      },
+      "remaining_service_equal": true,
+      "existing_changed_prompt_assertions": {
+        "manually_reconstructed_four_prefixes": true,
+        "literal_assertions_present": true,
+        "not_a_python_test_execution": true
+      },
+      "test_reading": {
+        "adapted_functions": [
+          "test_factual_protocol_has_selected_locale_and_no_rewrite",
+          "test_answer_protocol_keeps_requested_relation_and_supported_negative",
+          "test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer"
+        ],
+        "behavior": "Synthetic provider keeps exact localized finding through render/save/reopen, audit marker never displays, one request only, request system/user locale bound.",
+        "synthetic_controls_are_quality_efficacy_proof": false
+      }
+    }
+  },
+  "prompt_analysis": [
+    {
+      "topic": "Decision direction",
+      "finding": "Both prompts explicitly separate A only if B from if B then A. The first permits a NO from an observed false necessary condition but does not permit A from B alone; the second permits A from true B but not NO from false B alone. Unrecorded B remains unknown. Answer mode also explicitly checks other sources for decisive evidence. This preserves the intended necessary/sufficient distinction without case-specific labels."
+    },
+    {
+      "topic": "Answerability",
+      "finding": "The result-to-verdict table maps a whole established fact, YES or NO to answer. Unresolved directly requested facts or indispensable links map to abstain. A proved negative is explicitly an answer; an explanation that a requested value is absent cannot substitute for that value. No host-side verdict override or semantic inference was added."
+    },
+    {
+      "topic": "Complete visible answer",
+      "finding": "The compact audit orders target, premises/rule, result and requested coverage. Findings must then be built from original factual clauses, including requested methods before timing, successful states, connected dependencies, waits, repeats, exceptions and final steps. The hidden audit remains insufficient to supply missing visible text."
+    },
+    {
+      "topic": "Languages",
+      "finding": "English audit reasoning is now instructed for both locales; every finding.text remains instructed in the selected English or Ukrainian language. The user payload language and whole question remain unchanged. Audit text is not displayed or saved as answer prose, and the host performs no translation or rewrite."
+    },
+    {
+      "topic": "Source attribution",
+      "finding": "Each finding still requires exact authentic span IDs for every premise used, including combined rule and observed state, without requiring irrelevant selected sources. Subjects, editions, original negation, units, reference events and qualifying clauses remain protected by instructions. The host's existing exact-source and metadata bindings are unchanged."
+    },
+    {
+      "topic": "Generic prospective change",
+      "finding": "Product prompt changes contain abstract rules and general coverage instructions, not corpus IDs, fixture answers, source names or measured case values. The source review does not assume that English audit reasoning is the sole fix: V15 contained an English omission as well as Ukrainian failures. Actual efficacy remains unproven."
+    }
+  ],
+  "unchanged_mechanisms": {
+    "wire_schema": "carr-research-draft/7",
+    "saved_schema": "carr-research-draft/1",
+    "audit_characters": 800,
+    "output_bytes": 24000,
+    "claims": 33,
+    "sources": 32,
+    "source_span_characters": 384,
+    "source_spans": 256,
+    "part_spans": 64,
+    "service_admission": "All original selected-evidence validation, source/title/edition authority and source-byte caps remain byte-identical.",
+    "full_validation_before_verdict": "_parse validates audit text, exact enum, every finding text, all basis references, duplicate findings and source identities before honoring abstain. No malformed response gains a path through the closed verdict.",
+    "no_audit_truth_parser": "The host neither interprets the new record labels nor edits the response to manufacture a decision or complete a finding.",
+    "direct_rendering": "Validated finding prose is copied directly; there is no additional model call, output normalization, repair prompt or hidden-answer substitution.",
+    "storage": "Existing /1 save validation, notebook references, render and reopen bodies are unchanged.",
+    "provider": "Provider profile/capabilities, exact consent/ledger/operation bindings, stop/cancellation and no-retry semantics are unchanged.",
+    "model_and_budgets": "All repository files other than the two declared postimages are unchanged from the complete V15 archive. The inherited fixed 4B resource, 1536 output tokens, 4096 context, 600-second request, CPU2, temperature0 and seed42 are not enlarged by this component.",
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "test_assessment": {
+    "original_test_function_count": 71,
+    "original_function_names_and_order_retained": true,
+    "changed_functions": [
+      "test_factual_protocol_has_selected_locale_and_no_rewrite",
+      "test_answer_protocol_keeps_requested_relation_and_supported_negative",
+      "test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer"
+    ],
+    "added_parameterized_cases": 1,
+    "locale_contract": "Existing prompt-locale test now distinguishes English audit from localized findings and checks the ordered four-stage record. This is a protocol assertion, not semantic quality proof.",
+    "retained_relation_assertion": "One existing phrase check follows the changed capital E in Explicit triggering facts; the relation and negative-answer assertions remain.",
+    "meaningful_localized_transport_and_persistence": "The existing audit-nondisplay test is parameterized over English/Ukrainian findings. It checks exact request system text and user language, the returned draft locale/text, marker absence, saved/reopened localized content and exactly one synthetic provider call.",
+    "preserved_negative_controls": "Whole-file inverse proves no other test changed. Existing invalid enum, malformed audit/finding, exact 800/1800 text boundaries, invalid Unicode, forged basis, abstain-validation, duplicate-operation, stale-source, cancellation and persistence controls remain.",
+    "synthetic_test_limitation": "These source tests validate deterministic service behavior. They do not establish that the real model will follow the new instructions."
+  },
+  "preserved_original_history": {
+    "archive": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "archive_tree": "14367b6e088b12ba076f98d4c2f0126a5d6ac727",
+    "original_source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "original_run": 48492143013,
+    "attempt": 1,
+    "original_conclusion": "FAIL",
+    "first_50_review": {
+      "blob": "dacf41fccddf5913f455e94a582e2a18a5588af4",
+      "bytes": 454743,
+      "sha256": "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3",
+      "reviewer": "p7_ordinary_finish",
+      "pass": 48,
+      "fail": 2
+    },
+    "remaining_40_independent_review": {
+      "blob": "313cb64f50f88fa1217825a4c1c011ae54a433ce",
+      "pass": 35,
+      "fail": 5,
+      "scope_note": "Separately reviewed by the other independent reviewer and retained in the parent; this component review does not claim to reread those 40 outputs."
+    },
+    "combined_recorded_result": {
+      "pass": 83,
+      "fail": 7,
+      "automatic_pass": 86,
+      "automatic_fail": 4
+    },
+    "replacement_of_old_outputs": false,
+    "fresh_holdout_credit": 0,
+    "existing_first_50_failures": "The original V5/06 false abstention and V5/10 omitted requested procedure remain failures in the historical review. New instructions do not retroactively change their score."
+  },
+  "execution": {
+    "python_compile": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "artifact_fetches": 0,
+    "branch_publications": 0
+  },
+  "next": "Compose the exact reviewed service/test postimages into the candidate, run the already-required source/native gates, and retain the first actual regression outputs for independent whole-request semantic review. No new gate is requested.",
+  "limitations": [
+    "This is approval of source scope and retained contracts, not semantic acceptance or Plan6 completion.",
+    "A prompt still cannot guarantee every relation, requested procedure or verdict will be correct. The unchanged strict original criteria remain the acceptance authority.",
+    "The compact English audit must still fit the unchanged 800-character field; no cap or parser relaxation is approved."
+  ]
+}
