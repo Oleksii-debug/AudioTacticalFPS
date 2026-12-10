@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "scope": "res10-final-inventory-pdf-stop-receive-3842",
+  "status": "DONE_SCOPED_SOURCE",
+  "updated_utc": "2026-12-10T08:06:33Z",
+  "component": {
+    "id": "res10-final-inventory-pdf-stop-receive-3842",
+    "status": "DONE",
+    "tested_sha": "cb601fa6857bd1487d50d0532423e1eb2ab9fa31",
+    "linux_tested_sha": "b3a75653f2879ff77e1792ca6fe26096f6108c44",
+    "integrated_sha": "5dca6c582d97447692c0b850019c882c37eeb41b",
+    "readback_sha": "5dca6c582d97447692c0b850019c882c37eeb41b",
+    "verified_scope": "2026-12-10 — DONE scoped receipt of the three existing RES-10 final-inventory/PDF Stop corrections into #3307 via #3842. Exact baseline0e7dcb had40 failures/10passes in the three original donor modules; four existing cursor-fixture failures separately reproduced on the unchanged receiver and corrected only to its already mandatory canonical serialization. Linux sourceb3a75653/run48499438509/job148989780114 and Windows sourcecb601fa/run48500025373/job148991738508 each pass all11 complete modules:433 cases,0failures/0errors/0skips. Both complete primary logs read; both original ZIPs independently downloaded, SHA256/CRC checked and all433 XML cases counted. Product/test trees identical across platforms; Windows-only environment correction to available3.11.9 retains original LinuxPASS and original unavailable3.11.18setupFAIL. Additional local repeat430PASS/3actual-free-disk-reserve failures retained without weakening resource policy. Temporary workflow removed; cleanheada8bbf9ab has original reviewed seven-file tree783c78a7. Expected-head merge5dca6c58 preserves concurrent unrelated work; all7 merged postimage blobs read back equal. Forty additive production lines recheck completed directories before accepting batch/page inventories and honor Stop around retained-PDF parser/final-hash boundaries. Historical CEU status/elected candidate retained; no OCR-quality, physical NVDA, whole-plan or installed-package promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3842",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499438509/job/148989780114",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500025373/job/148991738508",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5dca6c582d97447692c0b850019c882c37eeb41b"
+    ],
+    "updated_utc": "2026-12-10T08:06:33Z",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
+  },
+  "postimages": [
+    {
+      "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+      "sha": "5f344d4eb6f388670bd4236ac96f497dbd737913",
+      "status": "modified"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+      "sha": "5e0286cfe4e4f5a989a64e6fd8b3af8924923a53",
+      "status": "modified"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+      "sha": "5cd6fc94d5bbb676a5d6756563721a85367d2ae1",
+      "status": "modified"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res10_page_final_inventory.py",
+      "sha": "69252e726d020825d0c7792c1841cd3aaa717a98",
+      "status": "added"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res10_pdf_boundary.py",
+      "sha": "722b8226250eed40ae2f9829c4578aa473641de3",
+      "status": "added"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res10_scan_final_inventory.py",
+      "sha": "47566d1fa5144496a5e3ab2de702f4ef181c5e29",
+      "status": "added"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_scan_integrity.py",
+      "sha": "20aa252e593ff7a6dedb4e69162bcd69b36b215e",
+      "status": "modified"
+    }
+  ],
+  "src_tree": "7706735bceeb04dad140d73c604221602705e62b",
+  "tests_tree": "c01971362becbfa9918f876bf4ac40e43fa28acc",
+  "artifacts": [
+    {
+      "path": "carr-library/docs/release-control/evidence/res10-import-settlement-20261210/linux-original.zip",
+      "sha256": "a878b42a1fda5f54f3c7a6ef0a382dfa5f88ea8ea023d64132f1d9e37939b0f5",
+      "bytes": 6407,
+      "artifact_id": 16379486836,
+      "cases": 433,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/res10-import-settlement-20261210/windows-original.zip",
+      "sha256": "a0576396130f1db834a0a0e37fec24acde93678ac74bf541a8d776d5b72b4fe0",
+      "bytes": 6608,
+      "artifact_id": 16380622296,
+      "cases": 433,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "local_history": {
+    "baseline": {
+      "pass": 10,
+      "fail": 40
+    },
+    "cursor_baseline": {
+      "pass": 23,
+      "fail": 4
+    },
+    "composed_first": {
+      "pass": 429,
+      "fail": 4
+    },
+    "final": {
+      "pass": 433,
+      "fail": 0,
+      "skip": 0,
+      "seconds": 14.22
+    },
+    "additional_strict": {
+      "pass": 430,
+      "fail": 3,
+      "reason": "actual free disk reserve; shared workspace filled",
+      "policy_changed": false
+    }
+  },
+  "installed_package": "NOT_RUN_FOR_THIS_CHANGE",
+  "whole_product": "NOT_PROMOTED"
+}
