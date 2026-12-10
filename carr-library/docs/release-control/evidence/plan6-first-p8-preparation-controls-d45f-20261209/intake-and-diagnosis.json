@@ -1,0 +1,288 @@
+{
+  "schema": "carr-p8-preparation-first-failure-intake/1",
+  "status": "FIRST_FAILURE_PRESERVED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+  "source_tree": "88bb2d77322bce4f8525fb5ffe16a74cb2477dca",
+  "run_id": 48480244483,
+  "run_attempt": 1,
+  "run_conclusion": "failure",
+  "job_id": 148925762560,
+  "job_conclusion": "failure",
+  "job_started_at": "2026-12-10T05:31:54Z",
+  "job_completed_at": "2026-12-10T05:32:22Z",
+  "workflow_path": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+  "workflow_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+  "workflow_sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6",
+  "original_script": {
+    "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+    "blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+    "bytes": 80559,
+    "sha256": "bd20785d27b70747ded597fa12ebf12c1a6ab49ad61f7772f23f83fa5a3d2df4"
+  },
+  "first_controls": {
+    "controls": 37,
+    "errors": 18,
+    "execution_status": "FAIL",
+    "failures": 0,
+    "model_calls": 0,
+    "production_activation": false,
+    "publisher_requests": 0,
+    "quality_acceptance": "NOT_ASSESSED",
+    "quality_evaluations": 0,
+    "reader_versions": {
+      "ml_dtypes": "0.5.4",
+      "numpy": "2.3.5",
+      "onnx": "1.20.1",
+      "protobuf": "6.33.2",
+      "typing_extensions": "4.15.0"
+    },
+    "skipped": 0,
+    "status": "PREPARATION_ONLY"
+  },
+  "control_function_outcomes": {
+    "functions": 37,
+    "passed": 22,
+    "functions_with_error": 15,
+    "ordinary_error_functions": 14,
+    "functions_with_four_subtest_errors": 1,
+    "error_records": 18,
+    "assertion_failures": 0,
+    "skipped": 0,
+    "source": "Original verbose unittest stderr in original-job.log; errors are not a count of distinct failing test functions."
+  },
+  "control_functions": [
+    {
+      "name": "test_bad_parameter_shape_dtype_and_scale_rejected",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_changed_activation_quantizer_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_channel_signed_head_arithmetic",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_channel_unsigned_head_arithmetic",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_duplicate_producer_initializer_and_reserved_names_rejected",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_external_data_and_nested_graph_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_fixed_budgets_and_no_resource_choice",
+      "status": "PASS"
+    },
+    {
+      "name": "test_float_or_implicit_integer_head_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_gather_after_quantization_at_final_position",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_head_attributes_and_custom_domain_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_inert_body_hash_size_and_git_mismatches",
+      "status": "PASS"
+    },
+    {
+      "name": "test_inert_body_header_and_aggregate_bound",
+      "status": "PASS"
+    },
+    {
+      "name": "test_inert_exact_single_body_and_git_pin",
+      "status": "PASS"
+    },
+    {
+      "name": "test_lfs_pointer_is_exact_and_metadata_json_is_strict",
+      "status": "PASS"
+    },
+    {
+      "name": "test_midpoint_preserves_inclusive_mask_without_observed_boundary",
+      "status": "PASS"
+    },
+    {
+      "name": "test_midpoint_uses_positive_minimum_and_adjacent_score",
+      "status": "PASS"
+    },
+    {
+      "name": "test_missing_or_wrong_logits_abi_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_moving_quantizer_before_whole_sequence_would_change_scale",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_no_midpoint_or_nonfinite_values_fail_closed",
+      "status": "PASS"
+    },
+    {
+      "name": "test_no_yes_weight_order_and_orientation",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_nonfloat_cast_or_extra_tail_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_observed_unsupported_tail_retains_original_protobuf",
+      "status": "PASS"
+    },
+    {
+      "name": "test_official_token_ids_and_no_hidden_truncation",
+      "status": "PASS"
+    },
+    {
+      "name": "test_opset_and_cooperative_deadline_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_other_outputs_removed_but_nodes_preserved",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_preceding_nodes_and_quantizer_bytes_exact",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_receipt_framing_preserves_full_unicode_and_multiple_chunks",
+      "status": "PASS"
+    },
+    {
+      "name": "test_receipt_limit_and_error_url_redaction",
+      "status": "PASS"
+    },
+    {
+      "name": "test_regular_empty_file_is_a_valid_identity",
+      "status": "PASS"
+    },
+    {
+      "name": "test_scalar_signed_head_arithmetic",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_scalar_unsigned_head_arithmetic",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_shared_intermediates_rejected",
+      "status": "HAS_SUBTEST_ERRORS"
+    },
+    {
+      "name": "test_shared_or_tied_weight_rejected",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_shared_scale_and_zero_preserved",
+      "status": "ERROR"
+    },
+    {
+      "name": "test_url_and_redirect_boundaries",
+      "status": "PASS"
+    },
+    {
+      "name": "test_wrong_tokenizer_ids_rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "test_wrong_weight_orientation_rejected",
+      "status": "ERROR"
+    }
+  ],
+  "observed_failure": {
+    "exception": "AttributeError",
+    "message": "'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'",
+    "function": "compact_head",
+    "source_line": 489,
+    "expression": "scale.input.count(quantizer.output[1])",
+    "shared_by_error_records": 18,
+    "diagnosis": "The pinned protobuf reader exposes a repeated scalar container without list.count; all recorded errors terminate at this expression before the intended tail validation can finish."
+  },
+  "proposed_source_correction": {
+    "before": "scale.input.count(quantizer.output[1])",
+    "after": "list(scale.input).count(quantizer.output[1])",
+    "scope": "One expression in compact_head only; no control, graph transformation rule, threshold rule, dependency, resource, deadline, workflow, or inference change.",
+    "execution_status": "NOT_RUN"
+  },
+  "execution_boundary": {
+    "publisher_requests": 0,
+    "graph_body_acquisitions": 0,
+    "tokenizer_body_acquisitions": 0,
+    "model_calls": 0,
+    "quality_evaluations": 0,
+    "actual_graph_abi": "NOT_OBSERVED",
+    "actual_graph_tail": "NOT_OBSERVED",
+    "derived_graph_identity": "NOT_CREATED",
+    "framed_preparation_receipt": "NOT_EMITTED",
+    "acquisition_step": "SKIPPED_AFTER_MANDATORY_INERT_CONTROL_FAILURE",
+    "source_after_step": "SUCCESS_WITH_GIT_DIFF_AND_TRACKED_STATUS_ENFORCEMENT",
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "custody": {
+    "raw_job_log": "Complete decoded GitHub job log retained exactly as returned by the connector.",
+    "raw_api_responses": "Complete final run-attempt, jobs, and artifact REST responses retained exactly as returned.",
+    "inert_controls_summary": "Exact stdout JSON line recovered from the original job log, followed by LF. This is derived log evidence, not an independently received ZIP member.",
+    "artifact_zip_body_received": false,
+    "artifact_zip_status": "METADATA_PIN_ONLY",
+    "artifact_metadata": {
+      "id": 16368944951,
+      "name": "res11-p8-qwen3-resource-preparation-d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+      "size_in_bytes": 113023,
+      "digest": "sha256:ed51dc1a6f9d551c1d588cc5cb1c7456a7472fef383725a0bec0f8d53780fd7c",
+      "expired_at_intake": false,
+      "uploaded_member_count_from_log": 7
+    },
+    "original_outputs_replaced": false
+  },
+  "evidence_files": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209/original-job.log",
+      "blob": "6609776a39d1bd1b93e0548aa4e65d9a8ac58d96",
+      "bytes": 70624,
+      "sha256": "f90a452581bd04ef168e1f520921ab0907ee53b9fbdf6aff6fb3bfe1e0e0d890"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209/original-run-api.json",
+      "blob": "c69ebe83a14f4e96549f17e0172638b7543b0dbd",
+      "bytes": 13637,
+      "sha256": "b88965316d4287f7724964c52ada889a3127c901307aba5425cd63c24a2dfc08"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209/original-jobs-api.json",
+      "blob": "d2c9afd0e7ef9d7aaee7253926971eb042449f5f",
+      "bytes": 3290,
+      "sha256": "90dab90918ef90fe230fe8ce8904b90fc11f8fef995ba557f7c4ed915a6a3a89"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209/original-artifacts-api.json",
+      "blob": "dd29ed8d40655f15639afb99c9b151aaf7f547a7",
+      "bytes": 842,
+      "sha256": "61453d5c2a4ba92b0224b3e960d95f90791bfffd4c52ab23fe497c0803906ddb"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209/inert-controls-from-job-log.json",
+      "blob": "27620f2c1712e2d28e81d12f9727af5f2b83762c",
+      "bytes": 389,
+      "sha256": "1ce52f57e8bb121edec3ddcabe6efae7efb17ff2f029b6136620b5dedc5c243d"
+    }
+  ],
+  "continuation": {
+    "required": "Parent independent review of the exact one-expression correction, then first CI execution on a new immutable source. The failed original run remains unchanged.",
+    "rerun_of_original": false,
+    "new_model_calls_by_intake": 0,
+    "new_publisher_acquisition_by_intake": 0
+  }
+}

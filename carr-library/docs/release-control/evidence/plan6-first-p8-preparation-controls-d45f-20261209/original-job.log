@@ -1,0 +1,695 @@
+﻿2026-12-10T05:31:55.4470678Z Current runner version: '2.338.2'
+2026-12-10T05:31:55.4495825Z ##[group]Runner Image Provisioner
+2026-12-10T05:31:55.4496817Z Hosted Compute Agent
+2026-12-10T05:31:55.4497486Z Version: 20261111.635
+2026-12-10T05:31:55.4498149Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T05:31:55.4498860Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T05:31:55.4499656Z Worker ID: {06260fba-eaa3-4562-b466-95c851847cf8}
+2026-12-10T05:31:55.4500424Z Region: eastus2
+2026-12-10T05:31:55.4501007Z Cloud: Azure
+2026-12-10T05:31:55.4501573Z ##[endgroup]
+2026-12-10T05:31:55.4503029Z ##[group]Operating System
+2026-12-10T05:31:55.4503941Z Ubuntu
+2026-12-10T05:31:55.4504461Z 24.04.5
+2026-12-10T05:31:55.4505008Z LTS
+2026-12-10T05:31:55.4505612Z ##[endgroup]
+2026-12-10T05:31:55.4506341Z ##[group]Runner Image
+2026-12-10T05:31:55.4507288Z Image: ubuntu-24.04
+2026-12-10T05:31:55.4507932Z Version: 20261129.29.1
+2026-12-10T05:31:55.4509197Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T05:31:55.4510822Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T05:31:55.4511946Z ##[endgroup]
+2026-12-10T05:31:55.4513018Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T05:31:55.4515268Z Contents: read
+2026-12-10T05:31:55.4515916Z Metadata: read
+2026-12-10T05:31:55.4516864Z ##[endgroup]
+2026-12-10T05:31:55.4518930Z Secret source: Actions
+2026-12-10T05:31:55.4519963Z Cache mode: write
+2026-12-10T05:31:55.4520956Z Prepare workflow directory
+2026-12-10T05:31:55.5045804Z Prepare all required actions
+2026-12-10T05:31:55.5115360Z Getting action download info
+2026-12-10T05:31:55.8301928Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T05:31:55.9718048Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T05:31:56.0949550Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T05:31:56.2729865Z Complete job name: PREPARATION_ONLY one fixed resource, zero inference
+2026-12-10T05:31:56.3620420Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T05:31:56.3621571Z with:
+2026-12-10T05:31:56.3622085Z   ref: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:31:56.3622732Z   persist-credentials: false
+2026-12-10T05:31:56.3623318Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T05:31:56.3627309Z   token: ***
+2026-12-10T05:31:56.3627776Z   ssh-strict: true
+2026-12-10T05:31:56.3628244Z   ssh-user: git
+2026-12-10T05:31:56.3628689Z   clean: true
+2026-12-10T05:31:56.3629173Z   sparse-checkout-cone-mode: true
+2026-12-10T05:31:56.3629737Z   fetch-depth: 1
+2026-12-10T05:31:56.3630205Z   fetch-tags: false
+2026-12-10T05:31:56.3630671Z   show-progress: true
+2026-12-10T05:31:56.3631140Z   lfs: false
+2026-12-10T05:31:56.3631616Z   submodules: false
+2026-12-10T05:31:56.3632097Z   set-safe-directory: true
+2026-12-10T05:31:56.3632632Z   allow-unsafe-pr-checkout: false
+2026-12-10T05:31:56.3633450Z env:
+2026-12-10T05:31:56.3633898Z   PYTHONUTF8: 1
+2026-12-10T05:31:56.3634412Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:31:56.3634931Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:31:56.3635466Z   OMP_NUM_THREADS: 2
+2026-12-10T05:31:56.3635946Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:31:56.3636597Z   MKL_NUM_THREADS: 2
+2026-12-10T05:31:56.3637192Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:31:56.3637888Z ##[endgroup]
+2026-12-10T05:31:56.6712489Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T05:31:56.6715170Z ##[group]Getting Git version info
+2026-12-10T05:31:56.6716074Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T05:31:56.6717666Z [command]/usr/bin/git version
+2026-12-10T05:31:56.6829299Z git version 2.56.1
+2026-12-10T05:31:56.6854174Z ##[endgroup]
+2026-12-10T05:31:56.6865285Z Temporarily overriding HOME='/home/runner/work/_temp/c6238901-a972-4610-b938-5256d778c2c0' before making global git config changes
+2026-12-10T05:31:56.6868215Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T05:31:56.6871902Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T05:31:56.6926905Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T05:31:56.6932138Z ##[group]Determining repository object format
+2026-12-10T05:31:56.6934042Z ##[endgroup]
+2026-12-10T05:31:56.6935604Z ##[group]Initializing the repository
+2026-12-10T05:31:56.6938343Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T05:31:56.7097058Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T05:31:56.7103680Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T05:31:56.7105912Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T05:31:56.7107820Z hint: call:
+2026-12-10T05:31:56.7108857Z hint:
+2026-12-10T05:31:56.7110205Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T05:31:56.7111795Z hint:
+2026-12-10T05:31:56.7113145Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T05:31:56.7115579Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T05:31:56.7117563Z hint:
+2026-12-10T05:31:56.7118710Z hint: 	git branch -m <name>
+2026-12-10T05:31:56.7119630Z hint:
+2026-12-10T05:31:56.7120533Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T05:31:56.7122781Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T05:31:56.7127270Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T05:31:56.7184699Z ##[endgroup]
+2026-12-10T05:31:56.7186073Z ##[group]Disabling automatic garbage collection
+2026-12-10T05:31:56.7189117Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T05:31:56.7242253Z ##[endgroup]
+2026-12-10T05:31:56.7244619Z ##[group]Setting up auth
+2026-12-10T05:31:56.7265295Z Removing SSH command configuration
+2026-12-10T05:31:56.7274387Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T05:31:56.7301546Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T05:31:56.7723880Z Removing HTTP extra header
+2026-12-10T05:31:56.7731087Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T05:31:56.7783530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T05:31:56.8022598Z Removing includeIf entries pointing to credentials config files
+2026-12-10T05:31:56.8026929Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T05:31:56.8071279Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T05:31:56.8311832Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T05:31:56.8361700Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:31:56.8404948Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:31:56.8449988Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:31:56.8492835Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:31:56.8533522Z ##[endgroup]
+2026-12-10T05:31:56.8534338Z ##[group]Fetching the repository
+2026-12-10T05:31:56.8539821Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:05.6497593Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T05:32:05.6500173Z  * branch            d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8 -> FETCH_HEAD
+2026-12-10T05:32:05.6507593Z [command]/usr/bin/git rev-parse --verify --quiet d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8^{object}
+2026-12-10T05:32:05.6548117Z d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:05.6554842Z ##[endgroup]
+2026-12-10T05:32:05.6557046Z ##[group]Determining the checkout info
+2026-12-10T05:32:05.6559399Z ##[endgroup]
+2026-12-10T05:32:05.6560933Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T05:32:05.6636775Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T05:32:05.6684317Z ##[group]Checking out the ref
+2026-12-10T05:32:05.6686427Z [command]/usr/bin/git checkout --progress --force d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:06.6804234Z Updating files:  78% (5592/7105)
+2026-12-10T05:32:06.6852036Z Updating files:  79% (5613/7105)
+2026-12-10T05:32:06.6910858Z Updating files:  80% (5684/7105)
+2026-12-10T05:32:06.6964587Z Updating files:  81% (5756/7105)
+2026-12-10T05:32:06.7006671Z Updating files:  82% (5827/7105)
+2026-12-10T05:32:06.7052869Z Updating files:  83% (5898/7105)
+2026-12-10T05:32:06.7113033Z Updating files:  84% (5969/7105)
+2026-12-10T05:32:06.7164861Z Updating files:  85% (6040/7105)
+2026-12-10T05:32:06.7209891Z Updating files:  86% (6111/7105)
+2026-12-10T05:32:06.7262860Z Updating files:  87% (6182/7105)
+2026-12-10T05:32:06.7311254Z Updating files:  88% (6253/7105)
+2026-12-10T05:32:06.7354988Z Updating files:  89% (6324/7105)
+2026-12-10T05:32:06.7402545Z Updating files:  90% (6395/7105)
+2026-12-10T05:32:06.7452391Z Updating files:  91% (6466/7105)
+2026-12-10T05:32:06.7499594Z Updating files:  92% (6537/7105)
+2026-12-10T05:32:06.7544440Z Updating files:  93% (6608/7105)
+2026-12-10T05:32:06.7592145Z Updating files:  94% (6679/7105)
+2026-12-10T05:32:06.7672561Z Updating files:  95% (6750/7105)
+2026-12-10T05:32:06.7742186Z Updating files:  96% (6821/7105)
+2026-12-10T05:32:06.7801088Z Updating files:  97% (6892/7105)
+2026-12-10T05:32:06.7852379Z Updating files:  98% (6963/7105)
+2026-12-10T05:32:06.7912971Z Updating files:  99% (7034/7105)
+2026-12-10T05:32:06.7913559Z Updating files: 100% (7105/7105)
+2026-12-10T05:32:06.7914078Z Updating files: 100% (7105/7105), done.
+2026-12-10T05:32:06.7986117Z Note: switching to 'd45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8'.
+2026-12-10T05:32:06.7986826Z 
+2026-12-10T05:32:06.7987270Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T05:32:06.7987796Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T05:32:06.7988300Z state without impacting any branches by switching back to a branch.
+2026-12-10T05:32:06.7988595Z 
+2026-12-10T05:32:06.7988793Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T05:32:06.7989257Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T05:32:06.7989515Z 
+2026-12-10T05:32:06.7989629Z   git switch -c <new-branch-name>
+2026-12-10T05:32:06.7989809Z 
+2026-12-10T05:32:06.7989912Z Or undo this operation with:
+2026-12-10T05:32:06.7990086Z 
+2026-12-10T05:32:06.7990197Z   git switch -
+2026-12-10T05:32:06.7990328Z 
+2026-12-10T05:32:06.7990749Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T05:32:06.7991079Z 
+2026-12-10T05:32:06.7991365Z HEAD is now at d45f8ed Prepare one exact Qwen3 no-yes scoring head without running model inference
+2026-12-10T05:32:06.8090169Z ##[endgroup]
+2026-12-10T05:32:06.8150650Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T05:32:06.8188286Z d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:06.8198671Z ##[group]Removing auth
+2026-12-10T05:32:06.8199163Z Removing SSH command configuration
+2026-12-10T05:32:06.8202741Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T05:32:06.8246452Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T05:32:06.8493964Z Removing HTTP extra header
+2026-12-10T05:32:06.8498013Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T05:32:06.8544415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T05:32:06.8793560Z Removing includeIf entries pointing to credentials config files
+2026-12-10T05:32:06.8797887Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T05:32:06.8933594Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T05:32:06.8934840Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T05:32:06.8935453Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T05:32:06.8935849Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T05:32:06.8938084Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T05:32:06.8939582Z /home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:32:06.8942171Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8019f75c\-a307\-4358\-be5a\-24a8e8823e56\.config
+2026-12-10T05:32:06.8957756Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T05:32:06.8994298Z /home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:32:06.9005383Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8019f75c\-a307\-4358\-be5a\-24a8e8823e56\.config
+2026-12-10T05:32:06.9052363Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T05:32:06.9088067Z /github/runner_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:32:06.9095323Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8019f75c\-a307\-4358\-be5a\-24a8e8823e56\.config
+2026-12-10T05:32:06.9143321Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T05:32:06.9179471Z /github/runner_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config
+2026-12-10T05:32:06.9187439Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8019f75c\-a307\-4358\-be5a\-24a8e8823e56\.config
+2026-12-10T05:32:06.9237192Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T05:32:06.9492059Z Removing credentials config '/home/runner/work/_temp/git-credentials-8019f75c-a307-4358-be5a-24a8e8823e56.config'
+2026-12-10T05:32:06.9507497Z ##[endgroup]
+2026-12-10T05:32:06.9777494Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T05:32:06.9777941Z with:
+2026-12-10T05:32:06.9778156Z   python-version: 3.12
+2026-12-10T05:32:06.9778463Z   check-latest: false
+2026-12-10T05:32:06.9780776Z   token: ***
+2026-12-10T05:32:06.9781112Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T05:32:06.9781509Z   update-environment: true
+2026-12-10T05:32:06.9781756Z   allow-prereleases: false
+2026-12-10T05:32:06.9781988Z   freethreaded: false
+2026-12-10T05:32:06.9782203Z env:
+2026-12-10T05:32:06.9782388Z   PYTHONUTF8: 1
+2026-12-10T05:32:06.9782603Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:32:06.9782838Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:32:06.9783086Z   OMP_NUM_THREADS: 2
+2026-12-10T05:32:06.9783302Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:32:06.9783532Z   MKL_NUM_THREADS: 2
+2026-12-10T05:32:06.9783837Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:06.9784168Z ##[endgroup]
+2026-12-10T05:32:07.0968153Z ##[group]Installed versions
+2026-12-10T05:32:07.1052919Z Successfully set up CPython (3.12.16)
+2026-12-10T05:32:07.1053868Z ##[endgroup]
+2026-12-10T05:32:07.1186931Z ##[group]Run set -euo pipefail
+2026-12-10T05:32:07.1187390Z [36;1mset -euo pipefail[0m
+2026-12-10T05:32:07.1187723Z [36;1mmkdir res11-p8-qwen3-preparation-results[0m
+2026-12-10T05:32:07.1188174Z [36;1mpython -I -B -m venv "$RUNNER_TEMP/res11-p8-qwen3-reader"[0m
+2026-12-10T05:32:07.1188621Z [36;1mreader="$RUNNER_TEMP/res11-p8-qwen3-reader/bin/python"[0m
+2026-12-10T05:32:07.1189345Z [36;1m"$reader" -I -B -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --no-deps --retries 0 --timeout 20 \[0m
+2026-12-10T05:32:07.1190103Z [36;1m  --report res11-p8-qwen3-preparation-results/package-install.json \[0m
+2026-12-10T05:32:07.1190658Z [36;1m  'numpy==2.3.5' 'protobuf==6.33.2' 'typing_extensions==4.15.0' 'ml_dtypes==0.5.4' \[0m
+2026-12-10T05:32:07.1191957Z [36;1m  'onnx @ https://files.pythonhosted.org/packages/fb/71/d3fec0dcf9a7a99e7368112d9c765154e81da70fcba1e3121131a45c245b/onnx-1.20.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=9336b6b8e6efcf5c490a845f6afd7e041c89a56199aeda384ed7d58fb953b080'[0m
+2026-12-10T05:32:07.1193048Z [36;1m"$reader" -I -B -m pip check[0m
+2026-12-10T05:32:07.1193526Z [36;1m"$reader" -I -B -m pip list --format=json > res11-p8-qwen3-preparation-results/dependencies.json[0m
+2026-12-10T05:32:07.1194074Z [36;1mecho "P8_PREPARATION_PYTHON=$reader" >> "$GITHUB_ENV"[0m
+2026-12-10T05:32:07.1258187Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T05:32:07.1258570Z env:
+2026-12-10T05:32:07.1258770Z   PYTHONUTF8: 1
+2026-12-10T05:32:07.1258992Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:32:07.1259246Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:32:07.1259496Z   OMP_NUM_THREADS: 2
+2026-12-10T05:32:07.1259716Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:32:07.1259973Z   MKL_NUM_THREADS: 2
+2026-12-10T05:32:07.1260263Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:07.1260684Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:07.1261165Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T05:32:07.1261590Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:07.1261969Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:07.1262360Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:07.1262753Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T05:32:07.1263081Z ##[endgroup]
+2026-12-10T05:32:11.8507901Z Collecting onnx@ https://files.pythonhosted.org/packages/fb/71/d3fec0dcf9a7a99e7368112d9c765154e81da70fcba1e3121131a45c245b/onnx-1.20.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=9336b6b8e6efcf5c490a845f6afd7e041c89a56199aeda384ed7d58fb953b080
+2026-12-10T05:32:11.9199734Z   Downloading onnx-1.20.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (17.5 MB)
+2026-12-10T05:32:12.0803001Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.5/17.5 MB 137.5 MB/s eta 0:00:00
+2026-12-10T05:32:12.4207964Z Collecting numpy==2.3.5
+2026-12-10T05:32:12.4348297Z   Downloading numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+2026-12-10T05:32:12.5714205Z Collecting protobuf==6.33.2
+2026-12-10T05:32:12.5850094Z   Downloading protobuf-6.33.2-cp39-abi3-manylinux2014_x86_64.whl.metadata (593 bytes)
+2026-12-10T05:32:12.6052129Z Collecting typing_extensions==4.15.0
+2026-12-10T05:32:12.6181948Z   Downloading typing_extensions-4.15.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-10T05:32:12.6495674Z Collecting ml_dtypes==0.5.4
+2026-12-10T05:32:12.6624440Z   Downloading ml_dtypes-0.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.9 kB)
+2026-12-10T05:32:12.6804351Z Downloading numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+2026-12-10T05:32:12.7482062Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.6/16.6 MB 253.2 MB/s eta 0:00:00
+2026-12-10T05:32:12.7624684Z Downloading protobuf-6.33.2-cp39-abi3-manylinux2014_x86_64.whl (323 kB)
+2026-12-10T05:32:12.7763085Z Downloading typing_extensions-4.15.0-py3-none-any.whl (44 kB)
+2026-12-10T05:32:12.7892937Z Downloading ml_dtypes-0.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+2026-12-10T05:32:12.8085306Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 309.0 MB/s eta 0:00:00
+2026-12-10T05:32:12.8997856Z Installing collected packages: typing_extensions, protobuf, onnx, numpy, ml_dtypes
+2026-12-10T05:32:17.3040246Z Successfully installed ml_dtypes-0.5.4 numpy-2.3.5 onnx-1.20.1 protobuf-6.33.2 typing_extensions-4.15.0
+2026-12-10T05:32:17.5799379Z No broken requirements found.
+2026-12-10T05:32:17.8170856Z ##[group]Run set -euo pipefail
+2026-12-10T05:32:17.8171199Z [36;1mset -euo pipefail[0m
+2026-12-10T05:32:17.8171667Z [36;1m"$P8_PREPARATION_PYTHON" -I -B scripts/prepare_p8_qwen3_scoring_head.py self-test \[0m
+2026-12-10T05:32:17.8172284Z [36;1m  2> >(tee res11-p8-qwen3-preparation-results/inert-controls-stderr.txt >&2) \[0m
+2026-12-10T05:32:17.8172821Z [36;1m  | tee res11-p8-qwen3-preparation-results/inert-controls.json[0m
+2026-12-10T05:32:17.8215047Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T05:32:17.8215396Z env:
+2026-12-10T05:32:17.8215589Z   PYTHONUTF8: 1
+2026-12-10T05:32:17.8215801Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:32:17.8216039Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:32:17.8216407Z   OMP_NUM_THREADS: 2
+2026-12-10T05:32:17.8216622Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:32:17.8216845Z   MKL_NUM_THREADS: 2
+2026-12-10T05:32:17.8217125Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:17.8217567Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:17.8217997Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T05:32:17.8218428Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:17.8218810Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:17.8219200Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:17.8219587Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T05:32:17.8220046Z   P8_PREPARATION_PYTHON: /home/runner/work/_temp/res11-p8-qwen3-reader/bin/python
+2026-12-10T05:32:17.8220450Z ##[endgroup]
+2026-12-10T05:32:18.5369348Z test_bad_parameter_shape_dtype_and_scale_rejected (__main__.self_test.<locals>.Controls.test_bad_parameter_shape_dtype_and_scale_rejected) ... ERROR
+2026-12-10T05:32:18.5381201Z test_changed_activation_quantizer_rejected (__main__.self_test.<locals>.Controls.test_changed_activation_quantizer_rejected) ... ok
+2026-12-10T05:32:18.5393369Z test_channel_signed_head_arithmetic (__main__.self_test.<locals>.Controls.test_channel_signed_head_arithmetic) ... ERROR
+2026-12-10T05:32:18.5412338Z test_channel_unsigned_head_arithmetic (__main__.self_test.<locals>.Controls.test_channel_unsigned_head_arithmetic) ... ERROR
+2026-12-10T05:32:18.5433930Z test_duplicate_producer_initializer_and_reserved_names_rejected (__main__.self_test.<locals>.Controls.test_duplicate_producer_initializer_and_reserved_names_rejected) ... ERROR
+2026-12-10T05:32:18.5439624Z test_external_data_and_nested_graph_rejected (__main__.self_test.<locals>.Controls.test_external_data_and_nested_graph_rejected) ... ok
+2026-12-10T05:32:18.5442151Z test_fixed_budgets_and_no_resource_choice (__main__.self_test.<locals>.Controls.test_fixed_budgets_and_no_resource_choice) ... ok
+2026-12-10T05:32:18.5450298Z test_float_or_implicit_integer_head_rejected (__main__.self_test.<locals>.Controls.test_float_or_implicit_integer_head_rejected) ... ok
+2026-12-10T05:32:18.5462023Z test_gather_after_quantization_at_final_position (__main__.self_test.<locals>.Controls.test_gather_after_quantization_at_final_position) ... ERROR
+2026-12-10T05:32:18.5470790Z test_head_attributes_and_custom_domain_rejected (__main__.self_test.<locals>.Controls.test_head_attributes_and_custom_domain_rejected) ... ok
+2026-12-10T05:32:18.5540362Z test_inert_body_hash_size_and_git_mismatches (__main__.self_test.<locals>.Controls.test_inert_body_hash_size_and_git_mismatches) ... ok
+2026-12-10T05:32:18.5579233Z test_inert_body_header_and_aggregate_bound (__main__.self_test.<locals>.Controls.test_inert_body_header_and_aggregate_bound) ... ok
+2026-12-10T05:32:18.5596932Z test_inert_exact_single_body_and_git_pin (__main__.self_test.<locals>.Controls.test_inert_exact_single_body_and_git_pin) ... ok
+2026-12-10T05:32:18.5608184Z test_lfs_pointer_is_exact_and_metadata_json_is_strict (__main__.self_test.<locals>.Controls.test_lfs_pointer_is_exact_and_metadata_json_is_strict) ... ok
+2026-12-10T05:32:18.5610619Z test_midpoint_preserves_inclusive_mask_without_observed_boundary (__main__.self_test.<locals>.Controls.test_midpoint_preserves_inclusive_mask_without_observed_boundary) ... ok
+2026-12-10T05:32:18.5612754Z test_midpoint_uses_positive_minimum_and_adjacent_score (__main__.self_test.<locals>.Controls.test_midpoint_uses_positive_minimum_and_adjacent_score) ... ok
+2026-12-10T05:32:18.5614549Z test_missing_or_wrong_logits_abi_rejected (__main__.self_test.<locals>.Controls.test_missing_or_wrong_logits_abi_rejected) ... ok
+2026-12-10T05:32:18.5621898Z test_moving_quantizer_before_whole_sequence_would_change_scale (__main__.self_test.<locals>.Controls.test_moving_quantizer_before_whole_sequence_would_change_scale) ... ERROR
+2026-12-10T05:32:18.5624096Z test_no_midpoint_or_nonfinite_values_fail_closed (__main__.self_test.<locals>.Controls.test_no_midpoint_or_nonfinite_values_fail_closed) ... ok
+2026-12-10T05:32:18.5632822Z test_no_yes_weight_order_and_orientation (__main__.self_test.<locals>.Controls.test_no_yes_weight_order_and_orientation) ... ERROR
+2026-12-10T05:32:18.5640736Z test_nonfloat_cast_or_extra_tail_rejected (__main__.self_test.<locals>.Controls.test_nonfloat_cast_or_extra_tail_rejected) ... ok
+2026-12-10T05:32:18.5647330Z test_observed_unsupported_tail_retains_original_protobuf (__main__.self_test.<locals>.Controls.test_observed_unsupported_tail_retains_original_protobuf) ... ok
+2026-12-10T05:32:18.5649532Z test_official_token_ids_and_no_hidden_truncation (__main__.self_test.<locals>.Controls.test_official_token_ids_and_no_hidden_truncation) ... ok
+2026-12-10T05:32:18.5656145Z test_opset_and_cooperative_deadline_rejected (__main__.self_test.<locals>.Controls.test_opset_and_cooperative_deadline_rejected) ... ok
+2026-12-10T05:32:18.5668270Z test_other_outputs_removed_but_nodes_preserved (__main__.self_test.<locals>.Controls.test_other_outputs_removed_but_nodes_preserved) ... ERROR
+2026-12-10T05:32:18.5677740Z test_preceding_nodes_and_quantizer_bytes_exact (__main__.self_test.<locals>.Controls.test_preceding_nodes_and_quantizer_bytes_exact) ... ERROR
+2026-12-10T05:32:18.5686138Z test_receipt_framing_preserves_full_unicode_and_multiple_chunks (__main__.self_test.<locals>.Controls.test_receipt_framing_preserves_full_unicode_and_multiple_chunks) ... ok
+2026-12-10T05:32:18.5771999Z test_receipt_limit_and_error_url_redaction (__main__.self_test.<locals>.Controls.test_receipt_limit_and_error_url_redaction) ... ok
+2026-12-10T05:32:18.5775816Z test_regular_empty_file_is_a_valid_identity (__main__.self_test.<locals>.Controls.test_regular_empty_file_is_a_valid_identity) ... ok
+2026-12-10T05:32:18.5786397Z test_scalar_signed_head_arithmetic (__main__.self_test.<locals>.Controls.test_scalar_signed_head_arithmetic) ... ERROR
+2026-12-10T05:32:18.5798543Z test_scalar_unsigned_head_arithmetic (__main__.self_test.<locals>.Controls.test_scalar_unsigned_head_arithmetic) ... ERROR
+2026-12-10T05:32:18.5802790Z test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) ... 
+2026-12-10T05:32:18.5803919Z   test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='integer') ... ERROR
+2026-12-10T05:32:18.5813786Z   test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='cast') ... ERROR
+2026-12-10T05:32:18.5823944Z   test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='combined_scale') ... ERROR
+2026-12-10T05:32:18.5833851Z   test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='logits') ... ERROR
+2026-12-10T05:32:18.5849441Z test_shared_or_tied_weight_rejected (__main__.self_test.<locals>.Controls.test_shared_or_tied_weight_rejected) ... ERROR
+2026-12-10T05:32:18.5858988Z test_shared_scale_and_zero_preserved (__main__.self_test.<locals>.Controls.test_shared_scale_and_zero_preserved) ... ERROR
+2026-12-10T05:32:18.5862759Z test_url_and_redirect_boundaries (__main__.self_test.<locals>.Controls.test_url_and_redirect_boundaries) ... ok
+2026-12-10T05:32:18.5864098Z test_wrong_tokenizer_ids_rejected (__main__.self_test.<locals>.Controls.test_wrong_tokenizer_ids_rejected) ... ok
+2026-12-10T05:32:18.5873866Z test_wrong_weight_orientation_rejected (__main__.self_test.<locals>.Controls.test_wrong_weight_orientation_rejected) ... ERROR
+2026-12-10T05:32:18.5874767Z 
+2026-12-10T05:32:18.5874981Z ======================================================================
+2026-12-10T05:32:18.5876110Z ERROR: test_bad_parameter_shape_dtype_and_scale_rejected (__main__.self_test.<locals>.Controls.test_bad_parameter_shape_dtype_and_scale_rejected)
+2026-12-10T05:32:18.5877414Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5878004Z Traceback (most recent call last):
+2026-12-10T05:32:18.5884363Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1184, in test_bad_parameter_shape_dtype_and_scale_rejected
+2026-12-10T05:32:18.5885304Z     self.reject(lambda m: m.graph.initializer[1].dims.extend([2, 4]))
+2026-12-10T05:32:18.5886088Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.5887101Z     self.rewrite(model)
+2026-12-10T05:32:18.5887733Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5888400Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5888718Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5889380Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5890193Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5890689Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5891188Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5891777Z 
+2026-12-10T05:32:18.5891903Z ======================================================================
+2026-12-10T05:32:18.5892517Z ERROR: test_channel_signed_head_arithmetic (__main__.self_test.<locals>.Controls.test_channel_signed_head_arithmetic)
+2026-12-10T05:32:18.5893104Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5893447Z Traceback (most recent call last):
+2026-12-10T05:32:18.5894182Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1068, in test_channel_signed_head_arithmetic
+2026-12-10T05:32:18.5894967Z     self.check_arithmetic(unsigned=False, per_channel=True)
+2026-12-10T05:32:18.5895702Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1086, in check_arithmetic
+2026-12-10T05:32:18.5896600Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5896851Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5897530Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5898214Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5898534Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5899192Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5899996Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5900477Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5900970Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5901490Z 
+2026-12-10T05:32:18.5901617Z ======================================================================
+2026-12-10T05:32:18.5902197Z ERROR: test_channel_unsigned_head_arithmetic (__main__.self_test.<locals>.Controls.test_channel_unsigned_head_arithmetic)
+2026-12-10T05:32:18.5902792Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5903142Z Traceback (most recent call last):
+2026-12-10T05:32:18.5903920Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1071, in test_channel_unsigned_head_arithmetic
+2026-12-10T05:32:18.5904707Z     self.check_arithmetic(unsigned=True, per_channel=True)
+2026-12-10T05:32:18.5905429Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1086, in check_arithmetic
+2026-12-10T05:32:18.5906083Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5906488Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5907089Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5907747Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5908067Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5908706Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5909504Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5909979Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5910461Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5910841Z 
+2026-12-10T05:32:18.5910955Z ======================================================================
+2026-12-10T05:32:18.5911991Z ERROR: test_duplicate_producer_initializer_and_reserved_names_rejected (__main__.self_test.<locals>.Controls.test_duplicate_producer_initializer_and_reserved_names_rejected)
+2026-12-10T05:32:18.5912927Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5913272Z Traceback (most recent call last):
+2026-12-10T05:32:18.5914107Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1229, in test_duplicate_producer_initializer_and_reserved_names_rejected
+2026-12-10T05:32:18.5914897Z     self.reject(reserved)
+2026-12-10T05:32:18.5915500Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.5916116Z     self.rewrite(model)
+2026-12-10T05:32:18.5916932Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5917596Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5917915Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5918565Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5919371Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5919842Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5920330Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5920707Z 
+2026-12-10T05:32:18.5920827Z ======================================================================
+2026-12-10T05:32:18.5921471Z ERROR: test_gather_after_quantization_at_final_position (__main__.self_test.<locals>.Controls.test_gather_after_quantization_at_final_position)
+2026-12-10T05:32:18.5922266Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5922616Z Traceback (most recent call last):
+2026-12-10T05:32:18.5923390Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1110, in test_gather_after_quantization_at_final_position
+2026-12-10T05:32:18.5924131Z     self.rewrite(model)
+2026-12-10T05:32:18.5924719Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5925374Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5925691Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5926444Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5927247Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5927731Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5928214Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5928599Z 
+2026-12-10T05:32:18.5928710Z ======================================================================
+2026-12-10T05:32:18.5929439Z ERROR: test_moving_quantizer_before_whole_sequence_would_change_scale (__main__.self_test.<locals>.Controls.test_moving_quantizer_before_whole_sequence_would_change_scale)
+2026-12-10T05:32:18.5930242Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5930578Z Traceback (most recent call last):
+2026-12-10T05:32:18.5931396Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1127, in test_moving_quantizer_before_whole_sequence_would_change_scale
+2026-12-10T05:32:18.5932182Z     self.rewrite(model)
+2026-12-10T05:32:18.5932771Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5933421Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5933868Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5934524Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5935330Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5935801Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5936390Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5936767Z 
+2026-12-10T05:32:18.5936886Z ======================================================================
+2026-12-10T05:32:18.5937464Z ERROR: test_no_yes_weight_order_and_orientation (__main__.self_test.<locals>.Controls.test_no_yes_weight_order_and_orientation)
+2026-12-10T05:32:18.5938077Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5938420Z Traceback (most recent call last):
+2026-12-10T05:32:18.5939166Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1134, in test_no_yes_weight_order_and_orientation
+2026-12-10T05:32:18.5939880Z     self.rewrite(model)
+2026-12-10T05:32:18.5940461Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5941118Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5941435Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5942087Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5943005Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5943487Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5943977Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5944355Z 
+2026-12-10T05:32:18.5944464Z ======================================================================
+2026-12-10T05:32:18.5945084Z ERROR: test_other_outputs_removed_but_nodes_preserved (__main__.self_test.<locals>.Controls.test_other_outputs_removed_but_nodes_preserved)
+2026-12-10T05:32:18.5945719Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5946063Z Traceback (most recent call last):
+2026-12-10T05:32:18.5946945Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1200, in test_other_outputs_removed_but_nodes_preserved
+2026-12-10T05:32:18.5947678Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5947925Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5948519Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5949175Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5949499Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5950140Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5950940Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5951415Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5951899Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5952278Z 
+2026-12-10T05:32:18.5952386Z ======================================================================
+2026-12-10T05:32:18.5953012Z ERROR: test_preceding_nodes_and_quantizer_bytes_exact (__main__.self_test.<locals>.Controls.test_preceding_nodes_and_quantizer_bytes_exact)
+2026-12-10T05:32:18.5953798Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5954136Z Traceback (most recent call last):
+2026-12-10T05:32:18.5954934Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1101, in test_preceding_nodes_and_quantizer_bytes_exact
+2026-12-10T05:32:18.5955689Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5955937Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5956668Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5957338Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5957661Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5958329Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5959141Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5959617Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5960116Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5960494Z 
+2026-12-10T05:32:18.5960614Z ======================================================================
+2026-12-10T05:32:18.5961162Z ERROR: test_scalar_signed_head_arithmetic (__main__.self_test.<locals>.Controls.test_scalar_signed_head_arithmetic)
+2026-12-10T05:32:18.5961739Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5962077Z Traceback (most recent call last):
+2026-12-10T05:32:18.5962948Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1062, in test_scalar_signed_head_arithmetic
+2026-12-10T05:32:18.5963740Z     self.check_arithmetic(unsigned=False, per_channel=False)
+2026-12-10T05:32:18.5964465Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1086, in check_arithmetic
+2026-12-10T05:32:18.5965117Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5965363Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5965959Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5966714Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5967034Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5967685Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5968490Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5968968Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5969455Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5969837Z 
+2026-12-10T05:32:18.5969947Z ======================================================================
+2026-12-10T05:32:18.5970517Z ERROR: test_scalar_unsigned_head_arithmetic (__main__.self_test.<locals>.Controls.test_scalar_unsigned_head_arithmetic)
+2026-12-10T05:32:18.5971099Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5971435Z Traceback (most recent call last):
+2026-12-10T05:32:18.5972179Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1065, in test_scalar_unsigned_head_arithmetic
+2026-12-10T05:32:18.5972957Z     self.check_arithmetic(unsigned=True, per_channel=False)
+2026-12-10T05:32:18.5973676Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1086, in check_arithmetic
+2026-12-10T05:32:18.5974528Z     result = self.rewrite(model)
+2026-12-10T05:32:18.5974773Z              ^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5975382Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.5976036Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.5976479Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5977120Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.5977923Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.5978410Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.5978891Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.5979284Z 
+2026-12-10T05:32:18.5979400Z ======================================================================
+2026-12-10T05:32:18.5980007Z ERROR: test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='integer')
+2026-12-10T05:32:18.5980642Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.5980976Z Traceback (most recent call last):
+2026-12-10T05:32:18.5981694Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1181, in test_shared_intermediates_rejected
+2026-12-10T05:32:18.5982578Z     self.reject(lambda m: m.graph.node.extend([onnx.helper.make_node("Identity", [name], ["extra"])]))
+2026-12-10T05:32:18.5983568Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6002540Z     self.rewrite(model)
+2026-12-10T05:32:18.6003294Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6003998Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6004331Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6005019Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6005837Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6006459Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6006954Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6007339Z 
+2026-12-10T05:32:18.6007459Z ======================================================================
+2026-12-10T05:32:18.6008068Z ERROR: test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='cast')
+2026-12-10T05:32:18.6008716Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6009079Z Traceback (most recent call last):
+2026-12-10T05:32:18.6009825Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1181, in test_shared_intermediates_rejected
+2026-12-10T05:32:18.6010722Z     self.reject(lambda m: m.graph.node.extend([onnx.helper.make_node("Identity", [name], ["extra"])]))
+2026-12-10T05:32:18.6011567Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6012206Z     self.rewrite(model)
+2026-12-10T05:32:18.6012811Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6013676Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6014003Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6014659Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6015464Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6015945Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6016561Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6016942Z 
+2026-12-10T05:32:18.6017062Z ======================================================================
+2026-12-10T05:32:18.6017704Z ERROR: test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='combined_scale')
+2026-12-10T05:32:18.6018368Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6018726Z Traceback (most recent call last):
+2026-12-10T05:32:18.6019461Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1181, in test_shared_intermediates_rejected
+2026-12-10T05:32:18.6020357Z     self.reject(lambda m: m.graph.node.extend([onnx.helper.make_node("Identity", [name], ["extra"])]))
+2026-12-10T05:32:18.6021171Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6021781Z     self.rewrite(model)
+2026-12-10T05:32:18.6022385Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6023051Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6023510Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6024176Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6024974Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6025446Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6025938Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6026468Z 
+2026-12-10T05:32:18.6026584Z ======================================================================
+2026-12-10T05:32:18.6027193Z ERROR: test_shared_intermediates_rejected (__main__.self_test.<locals>.Controls.test_shared_intermediates_rejected) (name='logits')
+2026-12-10T05:32:18.6027822Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6028171Z Traceback (most recent call last):
+2026-12-10T05:32:18.6028920Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1181, in test_shared_intermediates_rejected
+2026-12-10T05:32:18.6029811Z     self.reject(lambda m: m.graph.node.extend([onnx.helper.make_node("Identity", [name], ["extra"])]))
+2026-12-10T05:32:18.6030639Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6031259Z     self.rewrite(model)
+2026-12-10T05:32:18.6031844Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6032505Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6032824Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6033478Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6034301Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6034920Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6035408Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6035788Z 
+2026-12-10T05:32:18.6035908Z ======================================================================
+2026-12-10T05:32:18.6036577Z ERROR: test_shared_or_tied_weight_rejected (__main__.self_test.<locals>.Controls.test_shared_or_tied_weight_rejected)
+2026-12-10T05:32:18.6037154Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6037503Z Traceback (most recent call last):
+2026-12-10T05:32:18.6038243Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1145, in test_shared_or_tied_weight_rejected
+2026-12-10T05:32:18.6038945Z     self.reject(change)
+2026-12-10T05:32:18.6039525Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6040144Z     self.rewrite(model)
+2026-12-10T05:32:18.6040721Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6041375Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6041700Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6042348Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6043144Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6043629Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6044251Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6044652Z 
+2026-12-10T05:32:18.6044772Z ======================================================================
+2026-12-10T05:32:18.6045328Z ERROR: test_shared_scale_and_zero_preserved (__main__.self_test.<locals>.Controls.test_shared_scale_and_zero_preserved)
+2026-12-10T05:32:18.6045916Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6046362Z Traceback (most recent call last):
+2026-12-10T05:32:18.6047091Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1153, in test_shared_scale_and_zero_preserved
+2026-12-10T05:32:18.6047800Z     self.rewrite(model)
+2026-12-10T05:32:18.6048391Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6049051Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6049374Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6050021Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6050816Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6051289Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6051779Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6052158Z 
+2026-12-10T05:32:18.6052279Z ======================================================================
+2026-12-10T05:32:18.6052851Z ERROR: test_wrong_weight_orientation_rejected (__main__.self_test.<locals>.Controls.test_wrong_weight_orientation_rejected)
+2026-12-10T05:32:18.6053456Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6053809Z Traceback (most recent call last):
+2026-12-10T05:32:18.6054571Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1140, in test_wrong_weight_orientation_rejected
+2026-12-10T05:32:18.6055587Z     self.reject(lambda m: m.graph.initializer[0].dims.__setitem__(slice(None), [8, 4]))
+2026-12-10T05:32:18.6056508Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1059, in reject
+2026-12-10T05:32:18.6057120Z     self.rewrite(model)
+2026-12-10T05:32:18.6057700Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 1052, in rewrite
+2026-12-10T05:32:18.6058346Z     return compact_head(onnx, model, monotonic() + 10,
+2026-12-10T05:32:18.6058670Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6059334Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/prepare_p8_qwen3_scoring_head.py", line 489, in compact_head
+2026-12-10T05:32:18.6060135Z     require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+2026-12-10T05:32:18.6060618Z                                                    ^^^^^^^^^^^^^^^^^
+2026-12-10T05:32:18.6061104Z AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'
+2026-12-10T05:32:18.6061485Z 
+2026-12-10T05:32:18.6061632Z ----------------------------------------------------------------------
+2026-12-10T05:32:18.6061964Z Ran 37 tests in 0.052s
+2026-12-10T05:32:18.6062099Z 
+2026-12-10T05:32:18.6062190Z FAILED (errors=18)
+2026-12-10T05:32:18.6063556Z {"controls": 37, "errors": 18, "execution_status": "FAIL", "failures": 0, "model_calls": 0, "production_activation": false, "publisher_requests": 0, "quality_acceptance": "NOT_ASSESSED", "quality_evaluations": 0, "reader_versions": {"ml_dtypes": "0.5.4", "numpy": "2.3.5", "onnx": "1.20.1", "protobuf": "6.33.2", "typing_extensions": "4.15.0"}, "skipped": 0, "status": "PREPARATION_ONLY"}
+2026-12-10T05:32:18.6190861Z ##[error]Process completed with exit code 2.
+2026-12-10T05:32:18.6246864Z ##[group]Run set -euo pipefail
+2026-12-10T05:32:18.6247232Z [36;1mset -euo pipefail[0m
+2026-12-10T05:32:18.6247555Z [36;1mmkdir -p res11-p8-qwen3-preparation-results[0m
+2026-12-10T05:32:18.6248050Z [36;1mgit rev-parse HEAD | tee res11-p8-qwen3-preparation-results/source-after.txt[0m
+2026-12-10T05:32:18.6248673Z [36;1mgit diff --exit-code HEAD -- | tee res11-p8-qwen3-preparation-results/source-after-diff.txt[0m
+2026-12-10T05:32:18.6249398Z [36;1mgit status --porcelain --untracked-files=no | tee res11-p8-qwen3-preparation-results/source-after-status.txt[0m
+2026-12-10T05:32:18.6250063Z [36;1mtest ! -s res11-p8-qwen3-preparation-results/source-after-status.txt[0m
+2026-12-10T05:32:18.6295972Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T05:32:18.6296754Z env:
+2026-12-10T05:32:18.6297058Z   PYTHONUTF8: 1
+2026-12-10T05:32:18.6297394Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:32:18.6297787Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:32:18.6298201Z   OMP_NUM_THREADS: 2
+2026-12-10T05:32:18.6298558Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:32:18.6298899Z   MKL_NUM_THREADS: 2
+2026-12-10T05:32:18.6299339Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:18.6300012Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:18.6300706Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T05:32:18.6301430Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:18.6301877Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:18.6302315Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:18.6302733Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T05:32:18.6303214Z   P8_PREPARATION_PYTHON: /home/runner/work/_temp/res11-p8-qwen3-reader/bin/python
+2026-12-10T05:32:18.6303622Z ##[endgroup]
+2026-12-10T05:32:18.6391195Z d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:20.0897433Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T05:32:20.0897862Z with:
+2026-12-10T05:32:20.0898303Z   name: res11-p8-qwen3-resource-preparation-d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:20.0898835Z   path: carr-library/res11-p8-qwen3-preparation-results/
+2026-12-10T05:32:20.0899171Z   if-no-files-found: error
+2026-12-10T05:32:20.0899412Z   retention-days: 14
+2026-12-10T05:32:20.0899631Z   compression-level: 0
+2026-12-10T05:32:20.0899847Z   overwrite: false
+2026-12-10T05:32:20.0900066Z   include-hidden-files: false
+2026-12-10T05:32:20.0900303Z   archive: true
+2026-12-10T05:32:20.0900494Z env:
+2026-12-10T05:32:20.0900677Z   PYTHONUTF8: 1
+2026-12-10T05:32:20.0900894Z   PYTHONUNBUFFERED: 1
+2026-12-10T05:32:20.0901128Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T05:32:20.0901364Z   OMP_NUM_THREADS: 2
+2026-12-10T05:32:20.0901579Z   OPENBLAS_NUM_THREADS: 2
+2026-12-10T05:32:20.0901803Z   MKL_NUM_THREADS: 2
+2026-12-10T05:32:20.0902127Z   EXPECTED_SOURCE: d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8
+2026-12-10T05:32:20.0902549Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:20.0902983Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T05:32:20.0903406Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:20.0903785Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:20.0904177Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T05:32:20.0904594Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T05:32:20.0905068Z   P8_PREPARATION_PYTHON: /home/runner/work/_temp/res11-p8-qwen3-reader/bin/python
+2026-12-10T05:32:20.0905472Z ##[endgroup]
+2026-12-10T05:32:20.2401948Z With the provided path, there will be 7 files uploaded
+2026-12-10T05:32:20.2408719Z Artifact name is valid!
+2026-12-10T05:32:20.2409173Z Root directory input is valid!
+2026-12-10T05:32:20.4755837Z Uploading artifact: res11-p8-qwen3-resource-preparation-d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8.zip
+2026-12-10T05:32:20.4798154Z Beginning upload of artifact content to blob storage
+2026-12-10T05:32:20.5548776Z Uploaded bytes 113023
+2026-12-10T05:32:20.5662176Z Finished uploading artifact content to blob storage!
+2026-12-10T05:32:20.5663267Z SHA256 digest of uploaded artifact is ed51dc1a6f9d551c1d588cc5cb1c7456a7472fef383725a0bec0f8d53780fd7c
+2026-12-10T05:32:20.5664252Z Finalizing artifact upload
+2026-12-10T05:32:20.9115517Z Artifact res11-p8-qwen3-resource-preparation-d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8 successfully finalized. Artifact ID 16368944951
+2026-12-10T05:32:20.9118155Z Artifact res11-p8-qwen3-resource-preparation-d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8 has been successfully uploaded! Final size is 113023 bytes. Artifact ID is 16368944951
+2026-12-10T05:32:20.9120352Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48480244483/artifacts/16368944951
+2026-12-10T05:32:20.9313601Z Post job cleanup.
+2026-12-10T05:32:21.0211555Z [command]/usr/bin/git version
+2026-12-10T05:32:21.0286989Z git version 2.56.1
+2026-12-10T05:32:21.0323730Z Temporarily overriding HOME='/home/runner/work/_temp/2bc7bf71-211c-4ff8-848e-39bf967d5938' before making global git config changes
+2026-12-10T05:32:21.0325098Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T05:32:21.0328913Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T05:32:21.0365313Z Removing SSH command configuration
+2026-12-10T05:32:21.0372320Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T05:32:21.0412702Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T05:32:21.0744506Z Removing HTTP extra header
+2026-12-10T05:32:21.0759296Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T05:32:21.0810615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T05:32:21.1101793Z Removing includeIf entries pointing to credentials config files
+2026-12-10T05:32:21.1111625Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T05:32:21.1158129Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T05:32:21.1621207Z Cleaning up orphan processes
