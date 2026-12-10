@@ -1,0 +1,698 @@
+{
+  "schema": "res11-p8-windows-first-source-failure-original-custody/1",
+  "status": "COMPLETE_ORIGINAL_CUSTODY_SOURCE_GATE_FAILED",
+  "scope": "Preserve the original first source-gate failure. No corrected-run acceptance, graph inference, product quality or release claim.",
+  "original": {
+    "artifact": {
+      "bytes": 153125,
+      "expected_files": 15,
+      "id": 16379428335,
+      "job_id": 148993707277,
+      "name": "res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4"
+    },
+    "frozen_metadata_source": "Exact first terminal attempt 1 run/jobs/artifacts/source APIs and full job log, independently read and matched before this fixed receipt relay. Exactly one original artifact request; no retries or original source execution.",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "id": 148993707277,
+        "name": "Source gates then one permanent-source P8 derivation; zero inference",
+        "status": "completed"
+      }
+    ],
+    "original_api_blobs": {
+      "artifacts": {
+        "blob_sha": "fef8de424b575f30cc24aaffe6a558f05446bfff",
+        "bytes": 853,
+        "sha256": "1656b2ee970d3d94085821403a765aa9cc1b64694e131808e7d1207e2f3aea84"
+      },
+      "jobs": {
+        "blob_sha": "77e0628a66221fe1650c5699c20d0f263272b7bd",
+        "bytes": 4959,
+        "sha256": "67954963b0fa7a4d984820bca7c9d6c50cdbf7fdd6167b51c46d42bc867ec7b0"
+      },
+      "run": {
+        "blob_sha": "07e81d09345dea521ea0c4dd72c16e67d9e00d0c",
+        "bytes": 13634,
+        "sha256": "9cd9920eecbd5944031d564e31df397877a089f9f413b267bfc420bc278adc76"
+      },
+      "source_commit": {
+        "blob_sha": "6a2437c92415254c1a0c8af0e96bda9baf48aa9f",
+        "bytes": 1252,
+        "sha256": "2f2ace43f4457486ffb7771c1ccd901b24020c5663d15c0adfc820c81f2df91d"
+      }
+    },
+    "original_failure_archive": {
+      "commit": "a4872572dbafef2bd9cfe2ff957392741343a214",
+      "intake_blob": "4586525da85326e86dd251ee43260aa94cf08cdf",
+      "tree": "89f425be83b0796cf68201f3c494289556ec72ad"
+    },
+    "original_full_job_log": {
+      "blob_sha": "cceac9512bc8b02855b4a8614fce927ae1007172",
+      "bytes": 176004,
+      "job_id": 148993707277,
+      "sha256": "aa887919ef2561cb81c57991b5eca0272d498a6c6372b7fa528f5c34fd865c66"
+    },
+    "original_product_result": "FAIL at source gate: all 57 focused controls passed; retained owned-audio 27 passed and model-bundle 12 passed; retained local-model setup suite had 22 passes and 13 failures because the offline runner denied its loopback fixtures. Actual permanent resource preparation was skipped; zero model resource bodies and zero model calls. The original failure and all outputs remain unchanged.",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "attempt": 1,
+      "branch": "res11/plan6-p8-windows-resource-preparation-20261210",
+      "conclusion": "failure",
+      "event": "push",
+      "id": 48500609583,
+      "source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "status": "completed",
+      "workflow_path": ".github/workflows/res11-p8-windows-resource-preparation.yml"
+    },
+    "schema": "res11-fixed-p8-windows-source-original-receipt/1"
+  },
+  "relay": {
+    "commit": "9cc4bb8e6919774b6729965e5cb6fd6339bf14e2",
+    "tree": "4b6f37cb521b01b08767f9b46daa1b7dab87220a",
+    "run": 48502734488,
+    "attempt": 1,
+    "job": 149000824288,
+    "conclusion": "success",
+    "role": "ORIGINAL_ARTIFACT_TRANSPORT_ONLY",
+    "complete_streams": 2,
+    "artifact_fetches": 1,
+    "automatic_retry": false,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "product_source_executed": false,
+    "original_outputs_replaced": false,
+    "receipt_artifact": {
+      "id": 16384116330,
+      "name": "res11-p8-windows-source-original-receipt-9cc4bb8e6919774b6729965e5cb6fd6339bf14e2",
+      "bytes": 308509,
+      "digest": "sha256:b65952326cc8095413bb931748d39ba492c1b1133ea4cc6f42b094a180c6c4da"
+    },
+    "receipt_artifact_gets": 0,
+    "raw_log_blob": "b1e238282765fa56942b1543469f6663e7057683",
+    "transport_trigger": "Only wrapper and receipt workflow paths on the dedicated receipt branch. Both published original postimages remain unchanged in this archive."
+  },
+  "product_parent": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "product_parent_tree": "20e2112c2bd82410d7ca3c4478af379f35fc5324",
+  "additional_ancestry": "9cc4bb8e6919774b6729965e5cb6fd6339bf14e2",
+  "original_data_commit": "1572bfbaa18fac6c0e21b9df5ade0f110e57b1b6",
+  "original_data_tree": "14573934b163e3a81bebc66295682a36630bc7ab",
+  "verification": {
+    "zip_bytes": 153125,
+    "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+    "members": 15,
+    "total_uncompressed_bytes": 1892203,
+    "all_crc32_and_sha256_match": true,
+    "all_selected_member_streams_match": true,
+    "zip_local_and_central_names_match": true,
+    "raw_storage_files_for_members": 23,
+    "members_as_single_blobs": 14,
+    "members_split_exact_bytes": 1,
+    "parts_for_large_control_reader_acquisition": 9,
+    "all_stored_member_groups_reassembled_crc_sha_and_length_exact": true,
+    "all_39_pre_intake_git_files_read_back_exact": true,
+    "receiver_logic": "Original native single-ZIP decoder c0601a9f4e76e4cfec35948448bb4dcdd77c5705 with only the three declared protocol label substitutions. Exact prior binary and bounded DEFLATE helpers reused. Every original member CRC, size and SHA independently verified against ZIP central/local entries and receipt inventory.",
+    "original_zip": {
+      "path": "carr-library/docs/evidence/p8w-original-48500609583/original.zip",
+      "blob": "591dae31a6ff1b767d4d833d1d51f2bd5194dd38",
+      "bytes": 153125,
+      "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4"
+    },
+    "original_zip_repacked": false,
+    "max_added_windows_path_utf16": 136
+  },
+  "observed": {
+    "first_source_before_after_exact": true,
+    "controls": {
+      "errors": 0,
+      "expected": 57,
+      "failures": 0,
+      "inference_sessions_created": 0,
+      "model_calls": 0,
+      "native_windows_child_required": true,
+      "platform": "win32",
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "reader_versions": {
+        "ml_dtypes": {
+          "module": "ml_dtypes\\__init__.py",
+          "version": "0.5.4"
+        },
+        "numpy": {
+          "module": "numpy\\__init__.py",
+          "version": "2.3.5"
+        },
+        "onnx": {
+          "module": "onnx\\__init__.py",
+          "version": "1.20.1"
+        },
+        "protobuf": {
+          "module": "google\\protobuf\\__init__.py",
+          "version": "6.33.2"
+        },
+        "typing_extensions": {
+          "module": "typing_extensions.py",
+          "version": "4.15.0"
+        }
+      },
+      "schema": "res11-p8-windows-preparation-controls/1",
+      "skipped": 0,
+      "source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "status": "PASS",
+      "tests_run": 57
+    },
+    "contract_result_lines": [
+      "PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.95",
+      "FAIL: tests/packaging/test_local_model_setup.py: junit_passed=22, failed=13, skipped=0, pytest_exit=1, elapsed_seconds=3.69",
+      "PASS: tests/packaging/test_model_bundle.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33",
+      "Required suites complete: 3; passed=2; failed=1"
+    ],
+    "offline_guard_observation": "Network access is disabled during offline verification",
+    "offline_guard_occurs": true,
+    "private_control_reader": {
+      "status": "VERIFIED",
+      "files": 5,
+      "model_resources_requested": 0,
+      "model_calls": 0
+    },
+    "evidence_intake": {
+      "binary_files_not_uploaded": [],
+      "copied": [],
+      "first_error": null,
+      "model_calls": 0,
+      "original_exists": false,
+      "pair_exists": false,
+      "quality_acceptance": "NOT_ASSESSED",
+      "schema": "res11-p8-first-windows-preparation-evidence/1",
+      "source": "329f51301edc32bcd9f1be19de7bf88117d7379a"
+    },
+    "preparation_scope": {
+      "source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "run": "48500609583",
+      "attempt": "1",
+      "maximum_explicit_preparations": 1,
+      "model_calls": 0,
+      "quality_evaluations": 0,
+      "quality_acceptance": "NOT_ASSESSED",
+      "automatic_retry": false,
+      "application_built": false,
+      "application_installed": false,
+      "production_activation": false,
+      "large_model_upload": false
+    },
+    "actual_permanent_preparation": "SKIPPED_BY_FAILED_SOURCE_GATE",
+    "corrected_source_ac1a": "SEPARATE_OUTCOME_NOT_ASSESSED_HERE",
+    "interpretation": "The first 57 focused controls, including a real owned Windows child, passed. The retained 27 owned-audio and 12 model-bundle tests passed. The retained local-model setup suite recorded 22 passes and 13 failures at the offline loopback guard. The source gate remains FAIL. No permanent model body, graph pair, inference session or quality evaluation is attributed to the failed source."
+  },
+  "storage": {
+    "reassembly": "For each member sort its listed parts by index and concatenate raw bytes without any separator or normalization; offsets are zero-based. Verify the listed member byte count, SHA256 and CRC32 against the exact complete original.zip. All short aliases below are storage paths only.",
+    "members": [
+      {
+        "original_zip_path": "control-reader-acquisition.json",
+        "bytes": 1748568,
+        "sha256": "e39818dbcc7576e72cba25ac6df7015a7257d47a1779626b35dd0a69ff54bd55",
+        "crc32": "2f0e70d5",
+        "method": 8,
+        "compressed_bytes": 115095,
+        "storage": "ORDERED_BYTE_FAITHFUL_PARTS",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 196608,
+            "sha256": "011640314b6669d0b623b06657c3ed37a729ceb5159d7f52de1cc4d78a9e953a",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-01.txt",
+            "blob": "5c68c1551c326f049577df0edc347bd792ec2a9b"
+          },
+          {
+            "index": 2,
+            "offset": 196608,
+            "bytes": 196608,
+            "sha256": "34c6bd4402694a279ebc8008119a3569c0e495904b9c95fca78fef80f0f2f7cf",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-02.txt",
+            "blob": "731b42b5eb4f80557771da1fcbcc6d3c2cb09824"
+          },
+          {
+            "index": 3,
+            "offset": 393216,
+            "bytes": 196608,
+            "sha256": "bf62697f7dce3eb5cbfd1d28bf9c9a55b74e84addbaea2ccf64c93d32a89f534",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-03.txt",
+            "blob": "a88942873aef63dfa0ae9d8569aec65db4c07690"
+          },
+          {
+            "index": 4,
+            "offset": 589824,
+            "bytes": 196608,
+            "sha256": "d12b8805038b7eaee7b041107ce94302af054c4780625a8869fdfbb1acc8c8a1",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-04.txt",
+            "blob": "a187f765506250cbb50bd35a74e4c3ed9825b9a8"
+          },
+          {
+            "index": 5,
+            "offset": 786432,
+            "bytes": 196608,
+            "sha256": "fb56786a79d2758926fa27100b3c5540cf73138158743cb22c33870a5e1371c4",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-05.txt",
+            "blob": "e05a03b67eaab34211317f63b82df24412dbc2eb"
+          },
+          {
+            "index": 6,
+            "offset": 983040,
+            "bytes": 196608,
+            "sha256": "18da211ac7c6e14a8c46437d4252a956e7771154fb27c26914621531e927884d",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-06.txt",
+            "blob": "48281d3b7ad69667fb6bcd08808fc485c4d6236f"
+          },
+          {
+            "index": 7,
+            "offset": 1179648,
+            "bytes": 196608,
+            "sha256": "d76751344ecfce44343822ee7dc5e074596b3ae959db0688f10488ae7f8be78d",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-07.txt",
+            "blob": "21676de83a0acc4d928e4946667c040b0306fef5"
+          },
+          {
+            "index": 8,
+            "offset": 1376256,
+            "bytes": 196608,
+            "sha256": "af0d24441ed6214d5f5414118cb65f5063bd06a92b5ee47fe4e9ccee4025b186",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-08.txt",
+            "blob": "3961a4e55fcef55dc8f5f5835aa97993255fe924"
+          },
+          {
+            "index": 9,
+            "offset": 1572864,
+            "bytes": 175704,
+            "sha256": "0ea721e24d74a82d7acd7128335ca0e2d6186e005405a3357db51244123aa8d5",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/01-control-reader-acquisition.part-09.txt",
+            "blob": "11c04ec6fed4bbf80dabea266e0e17e370a5e0a6"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "control-reader-acquisition.txt",
+        "bytes": 132,
+        "sha256": "25c2be12b604526711a309e102607654c82c9fd7c53cb473491cccd264265bfd",
+        "crc32": "927986bc",
+        "method": 8,
+        "compressed_bytes": 121,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 132,
+            "sha256": "25c2be12b604526711a309e102607654c82c9fd7c53cb473491cccd264265bfd",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/02-control-reader-acquisition.txt",
+            "blob": "3b99b6ea45b7803f7b76c66ab40e198983f28f5f"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "control-reader-install.json",
+        "bytes": 81447,
+        "sha256": "5f493125a5b1112df8677729cffd40df8757a6c9df0ad605b0ad15b4abbccea5",
+        "crc32": "ef722906",
+        "method": 8,
+        "compressed_bytes": 25756,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 81447,
+            "sha256": "5f493125a5b1112df8677729cffd40df8757a6c9df0ad605b0ad15b4abbccea5",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/03-control-reader-install.json",
+            "blob": "4ef1af0f1c359e448c50d17f9b5087dbd09780d7"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "control-reader-install.txt",
+        "bytes": 1042,
+        "sha256": "77982aea975e33e445b1eef62c44fca01599975a6ce004251e4fb7a02b788d83",
+        "crc32": "5812341b",
+        "method": 8,
+        "compressed_bytes": 312,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 1042,
+            "sha256": "77982aea975e33e445b1eef62c44fca01599975a6ce004251e4fb7a02b788d83",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/04-control-reader-install.txt",
+            "blob": "55caf05458ab4aa834e21947f6bd41e047936cfd"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "control-reader-requirements.txt",
+        "bytes": 786,
+        "sha256": "8f20c37e04895a7b2ee54a9f1cd5bf049e95481ac320f00a5cf14ec50b045647",
+        "crc32": "5b925dc4",
+        "method": 8,
+        "compressed_bytes": 365,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 786,
+            "sha256": "8f20c37e04895a7b2ee54a9f1cd5bf049e95481ac320f00a5cf14ec50b045647",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/05-control-reader-requirements.txt",
+            "blob": "0c29eb1fc45745dc776bb504a262e38be5725725"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "controls.json",
+        "bytes": 908,
+        "sha256": "b698b37937efa4386d3c073f3f66d1fc3677a6c9a7999f3aaa7143543ca2090e",
+        "crc32": "7a97cc79",
+        "method": 8,
+        "compressed_bytes": 430,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 908,
+            "sha256": "b698b37937efa4386d3c073f3f66d1fc3677a6c9a7999f3aaa7143543ca2090e",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/06-controls.json",
+            "blob": "39152cea1ceaab08bcd9013e3a5e2db6c9d7c0ce"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "evidence-intake.json",
+        "bytes": 306,
+        "sha256": "007ade9e295f968acd71c0116596b66dbaaec22186577ea0fb9509dff259e97c",
+        "crc32": "e18fc156",
+        "method": 8,
+        "compressed_bytes": 215,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 306,
+            "sha256": "007ade9e295f968acd71c0116596b66dbaaec22186577ea0fb9509dff259e97c",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/07-evidence-intake.json",
+            "blob": "afb144b8381c3be46815672f0d0491671fa907d6"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "exact57-controls.txt",
+        "bytes": 9778,
+        "sha256": "c8fb83a055688c8dc04d91003d75350c9e354727c1b38f0f97e4c2bf52ea6094",
+        "crc32": "ff506fbb",
+        "method": 8,
+        "compressed_bytes": 1987,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 9778,
+            "sha256": "c8fb83a055688c8dc04d91003d75350c9e354727c1b38f0f97e4c2bf52ea6094",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/08-exact57-controls.txt",
+            "blob": "b385b6fc9e2f43eb62394a17170c1ad583f3df6a"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "existing-contracts.txt",
+        "bytes": 46120,
+        "sha256": "0ce849ac4bbffc50153ddb16b0c026d9f93c68e2b38279ff2963f82799541bef",
+        "crc32": "1a93d48e",
+        "method": 8,
+        "compressed_bytes": 5041,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 46120,
+            "sha256": "0ce849ac4bbffc50153ddb16b0c026d9f93c68e2b38279ff2963f82799541bef",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/09-existing-contracts.txt",
+            "blob": "5dda93a77f181ddf79f8f692bf74cc9c6d095a88"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "preparation-scope.json",
+        "bytes": 398,
+        "sha256": "734dac0262427ffd1721872954fe718a79be878eb49f0d4081f64762a49c50e5",
+        "crc32": "6343a4d3",
+        "method": 8,
+        "compressed_bytes": 233,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 398,
+            "sha256": "734dac0262427ffd1721872954fe718a79be878eb49f0d4081f64762a49c50e5",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/10-preparation-scope.json",
+            "blob": "2f9437b76fa1bc943da5467ee947d135053ba157"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "source-after.txt",
+        "bytes": 42,
+        "sha256": "e363ccabe160fe99a31b776712ae802acff116a646b113dc10ca2b3d1da9de06",
+        "crc32": "5214b3d3",
+        "method": 8,
+        "compressed_bytes": 43,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 42,
+            "sha256": "e363ccabe160fe99a31b776712ae802acff116a646b113dc10ca2b3d1da9de06",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/11-source-after.txt",
+            "blob": "248971abd458f700ff0df80dfd42a2f133e92a19"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "source-commit.txt",
+        "bytes": 42,
+        "sha256": "e363ccabe160fe99a31b776712ae802acff116a646b113dc10ca2b3d1da9de06",
+        "crc32": "5214b3d3",
+        "method": 8,
+        "compressed_bytes": 43,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 42,
+            "sha256": "e363ccabe160fe99a31b776712ae802acff116a646b113dc10ca2b3d1da9de06",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/12-source-commit.txt",
+            "blob": "248971abd458f700ff0df80dfd42a2f133e92a19"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "source-environment-before.json",
+        "bytes": 1947,
+        "sha256": "312dd3efe9db264356b430a9055fbb4d2043772973bcf1324503855acedfacd5",
+        "crc32": "e901d0ea",
+        "method": 8,
+        "compressed_bytes": 882,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 1947,
+            "sha256": "312dd3efe9db264356b430a9055fbb4d2043772973bcf1324503855acedfacd5",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/13-source-environment-before.json",
+            "blob": "86a57afec244f04d5f7a2f601b4f0b99e74eaee7"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "standalone-python-preparation.json",
+        "bytes": 482,
+        "sha256": "d3653a3e55cac3066cf643ced7cfec114f387d63108b211f116b6d78f8732c9e",
+        "crc32": "20c74d52",
+        "method": 8,
+        "compressed_bytes": 291,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 482,
+            "sha256": "d3653a3e55cac3066cf643ced7cfec114f387d63108b211f116b6d78f8732c9e",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/14-standalone-python-preparation.json",
+            "blob": "77b533e1ac853bad051839d515f0382ad8bd5368"
+          }
+        ]
+      },
+      {
+        "original_zip_path": "standalone-python-runtime.json",
+        "bytes": 205,
+        "sha256": "791126a7a104dbb63dc6dbd6d0a5294393fdd040161c42cae91f158ec9d699b7",
+        "crc32": "9fd9ac41",
+        "method": 8,
+        "compressed_bytes": 171,
+        "storage": "EXACT_ORIGINAL_BYTES",
+        "parts": [
+          {
+            "index": 1,
+            "offset": 0,
+            "bytes": 205,
+            "sha256": "791126a7a104dbb63dc6dbd6d0a5294393fdd040161c42cae91f158ec9d699b7",
+            "path": "carr-library/docs/evidence/p8w-original-48500609583/raw/15-standalone-python-runtime.json",
+            "blob": "71d8445a3f822efe2adf6e2786b022c8e6402a86"
+          }
+        ]
+      }
+    ],
+    "support_files": [
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/original.zip",
+        "kind": "original-zip",
+        "encoding": "base64",
+        "bytes": 153125,
+        "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+        "blob": "591dae31a6ff1b767d4d833d1d51f2bd5194dd38"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/receipt-summary.json",
+        "kind": "summary",
+        "encoding": "utf-8",
+        "bytes": 7242,
+        "sha256": "872f3c30f26e312e1dbc0d711272cf7dd843340badecffaebf79d2803e714e0e",
+        "blob": "93803e06cc90de170ef45b59f3a20948ecc2ceab"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/relay-run.json",
+        "kind": "raw-api",
+        "encoding": "utf-8",
+        "bytes": 13612,
+        "sha256": "c3e372f2456c6c70b3151efa75874cdc9ebf1db5486912b41e39ef4e67ea611a",
+        "blob": "160cc569e713041a24395fac523a99c8480b7ef8"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/relay-jobs.json",
+        "kind": "raw-api",
+        "encoding": "utf-8",
+        "bytes": 2586,
+        "sha256": "2c16b732d3b4e1c6fc64955ce6628774c21c7167576dd050d1859271914a87e0",
+        "blob": "bb7a65cf9dd27e3081d81bc2c2eac77e3b8fc88a"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/relay-artifacts.json",
+        "kind": "raw-api",
+        "encoding": "utf-8",
+        "bytes": 844,
+        "sha256": "b852e891dac108aac8de4ef077085579e7fc3a52249908082bfcb530811cb109",
+        "blob": "52c831475b373980203563daf7f6b7529894d484"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/relay-commit.json",
+        "kind": "raw-api",
+        "encoding": "utf-8",
+        "bytes": 1229,
+        "sha256": "c41ee9b3e6f3df279a932c19448729c5b07f3cb8a35ac75283986ad1de495efd",
+        "blob": "a713b9696bdff7400153deb1be003f0f82f70980"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/archive-parent.json",
+        "kind": "raw-api",
+        "encoding": "utf-8",
+        "bytes": 1242,
+        "sha256": "64b3451166b443afd65e5454ff8c12e93d558721824928d1e18c53621d1a500c",
+        "blob": "b1d2cc1fc80ba2ee0d2d8497cdff68cc464cbae9"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/receiver.js.txt",
+        "kind": "receiver",
+        "encoding": "utf-8",
+        "bytes": 7121,
+        "sha256": "39d776b09d9bacc5e2628544ee169f4d642d6e66c0b049a6257e0ce9d7d23ad5",
+        "blob": "91277621072932881db57ea0a105ead9f08cf1da"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/relay-job.log",
+        "kind": "relay-job-log",
+        "encoding": "utf-8",
+        "bytes": 240081,
+        "sha256": "3be94792b8b02ae85e040a3bbad04f0b33595fb2731c66df9f422cb9194d6fa0",
+        "blob": "b1e238282765fa56942b1543469f6663e7057683"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/binary-helper.js.txt",
+        "kind": "receiver",
+        "encoding": "utf-8",
+        "bytes": 21374,
+        "sha256": "8e289fc0b923c29d970f716b43e65a140e44f7ad3119b82cbebc7427604c3627",
+        "blob": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-original-48500609583/inflate.js.txt",
+        "kind": "receiver",
+        "encoding": "utf-8",
+        "bytes": 3936,
+        "sha256": "1dc0219302dac1e14fa80f11720154b4b3b4633fba77f863631e2c2753f1a45c",
+        "blob": "99b078109cb209a222e0932c5bf59b43f8e62cd0"
+      },
+      {
+        "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+        "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+        "bytes": 41920,
+        "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+        "encoding": "utf-8",
+        "kind": "unchanged-published-transport"
+      },
+      {
+        "path": "carr-library/scripts/read_p8_windows_source_original_receipt.py",
+        "bytes": 9513,
+        "sha256": "ea5d3348dc77d9dedaa2a6c943dfc9f59a3ee2f38adeabc6221b8661c9d97cb6",
+        "blob": "d8c81a859db908152d31dc51b3ebda56b5cb92be",
+        "encoding": "utf-8",
+        "kind": "unchanged-published-transport"
+      },
+      {
+        "path": ".github/workflows/res11-p8-windows-source-original-receipt.yml",
+        "bytes": 1831,
+        "sha256": "eea69a318e1cd8f694d50be9fd1c9778f7bd0f9d95bf87478d0913c3640e58ee",
+        "blob": "a7a26ea8317cb02764b30e3da0fefcd629da0980",
+        "encoding": "utf-8",
+        "kind": "unchanged-published-transport"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-first-48500609583/original-receipt-freeze.json",
+        "kind": "published-review",
+        "encoding": "utf-8",
+        "bytes": 11478,
+        "sha256": "c7f872113dabf9ea2f5123d3ffb8a44737664eb6357c887ecefba6337ad957c4",
+        "blob": "166d496e28316cb73efe2bba956c9c65266302c9"
+      },
+      {
+        "path": "carr-library/docs/evidence/p8w-first-48500609583/original-receipt-root-review.json",
+        "kind": "published-review",
+        "encoding": "utf-8",
+        "bytes": 5146,
+        "sha256": "0a172a9b6af01ec86fe98107a836f68032c95e68484419587e254dbe45e8915d",
+        "blob": "5e0412057d1e89c970dc5350c3a4c2eec589cf82"
+      }
+    ]
+  },
+  "limits": {
+    "new_model_calls": 0,
+    "new_evaluator_calls": 0,
+    "new_product_runs": 0,
+    "original_attempt_retried": false,
+    "source_failure_reclassified": false,
+    "whole_plan_acceptance": false
+  }
+}
