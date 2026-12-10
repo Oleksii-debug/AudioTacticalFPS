@@ -1,0 +1,62 @@
+name: RES-13 visible publication selection exact qualification
+on:
+  push:
+    branches: ['verification/res13-overlay-visible-selection-20261208']
+    paths: ['.github/workflows/res13-overlay-visible-selection.yml']
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: a480d99bf42b6e979182e97266585f0e7f1842c9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a480d99bf42b6e979182e97266585f0e7f1842c9
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        id: source_identity
+        run: |
+          New-Item -ItemType Directory -Force res13-overlay-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-overlay-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Strict publication navigation and transport source regression
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_overlay_visible_selection.py tests/ui/test_media_overlay.py tests/ui/test_media_overlay_labels.py tests/ui/test_res08_overlay_intent.py 2>&1 | Tee-Object res13-overlay-results/source-tests.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-overlay-results/source-exit.txt
+          if ($rc -ne 0) { throw 'Source regression gate failed' }
+      - name: Existing native EN UK modal and independent provider observation
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_sync_reader.py 2>&1 | Tee-Object res13-overlay-results/native-probe.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-overlay-results/native-exit.txt
+          if ($rc -ne 0) { throw 'Native modal/provider gate failed' }
+      - name: Retain exact source test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-overlay-visible-a480d99
+          path: carr-library/res13-overlay-results/
+          if-no-files-found: error
+          retention-days: 7
