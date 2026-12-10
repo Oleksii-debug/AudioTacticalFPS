@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -84,6 +85,16 @@ class BindingContracts(unittest.TestCase):
     def test_native_variant_layout_is_exact_x64(self):
         self.assertEqual(q.C.sizeof(q._Variant),24)
         self.assertEqual(q._Variant.value.offset,8)
+
+    def test_actual_application_namespace_and_module_inventory_are_source_bound(self):
+        # The real application contains namespace packages with no __file__.
+        # Inventory them without excluding or fabricating an application module.
+        from carr_library.application import LibraryApp
+        source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=q.ROOT,text=True).strip()
+        report=q.source_inventory(source)
+        self.assertIn('carr_library.catalog',report['namespaces'])
+        self.assertIn('carr_library.application',report['modules'])
+        self.assertTrue(all(len(value)==40 for value in report['namespaces'].values()))
 
 
 class AudioContracts(unittest.TestCase):

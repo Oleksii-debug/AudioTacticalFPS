@@ -18,7 +18,8 @@ import argparse
 from array import array
 import ctypes as C
 from dataclasses import asdict, replace
-from hashlib import sha256
+from hashlib import sha1, sha256
+import importlib.machinery
 import importlib.metadata
 import json
 import os
@@ -538,19 +539,46 @@ def source_inventory(source):
             'This qualification must not install the application.')
     require(not subprocess.check_output(['git','diff','--name-only','HEAD'],cwd=ROOT,text=True).strip(),
             'Tracked source is modified.')
-    modules={}
+    tracked={}
+    listing=subprocess.check_output(['git','ls-tree','-r','-z','--full-tree','HEAD','--','carr-library/src'],cwd=ROOT.parent)
+    for row in listing.split(b'\0'):
+        if row:
+            header,path=row.split(b'\t',1)
+            mode,kind,object_id=header.decode('ascii').split()
+            require(kind=='blob', 'Unexpected tracked application entry.')
+            tracked[path.decode('utf-8')]=(mode,object_id)
+    modules,namespaces={},{}
     for name,module in tuple(sys.modules.items()):
         if name=='carr_library' or name.startswith('carr_library.'):
-            path=Path(module.__file__).resolve()
             expected=ROOT/'src'/Path(*name.split('.'))
+            if getattr(module,'__file__',None) is None:
+                spec=getattr(module,'__spec__',None)
+                require(spec is not None and spec.origin is None
+                        and isinstance(spec.loader,importlib.machinery.NamespaceLoader)
+                        and expected.is_dir() and not (expected/'__init__.py').exists()
+                        and tuple(Path(p).resolve(strict=True) for p in module.__path__)==(expected,)
+                        and tuple(Path(p).resolve(strict=True) for p in spec.submodule_search_locations)==(expected,),
+                        'Foreign or unbound application namespace: '+name)
+                relative=expected.relative_to(ROOT.parent).as_posix()
+                namespaces[name]=subprocess.check_output(['git','rev-parse','HEAD:'+relative],cwd=ROOT,text=True).strip()
+                require(subprocess.check_output(['git','cat-file','-t',namespaces[name]],cwd=ROOT,text=True).strip()=='tree',
+                        'Application namespace is not an exact tracked source tree.')
+                continue
+            path=Path(module.__file__).resolve()
             expected=expected/'__init__.py' if expected.is_dir() else expected.with_suffix('.py')
             require(path==expected,'Foreign application import: '+name)
-            modules[name]=digest(path)
+            raw=path.read_bytes()
+            identity=tracked.get(path.relative_to(ROOT.parent).as_posix())
+            require(identity is not None and identity[0] in ('100644','100755')
+                    and identity[1]==sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest(),
+                    'Application import differs from its exact tracked Git blob: '+name)
+            modules[name]=sha256(raw).hexdigest()
     scripts={p.name:digest(p) for p in (Path(__file__),HERE/'windows_render_endpoints.py',
         HERE/'windows_nvda_player_smoke.py',HERE/'nvda_render_capture.py',HERE/'windows_wasapi_capture.py',
         HERE/'windows_nvda_reader_smoke.py',HERE/'prepare_nvda_acceptance.ps1')}
     return dict(status='PASS',source_commit=source,source_tree=subprocess.check_output(
-        ['git','rev-parse','HEAD:carr-library/src'],cwd=ROOT,text=True).strip(),modules=modules,scripts=scripts)
+        ['git','rev-parse','HEAD:carr-library/src'],cwd=ROOT,text=True).strip(),
+        modules=modules,namespaces=namespaces,scripts=scripts)
 
 
 def owned_cleanup_status(broker):
@@ -649,6 +677,8 @@ def run(args):
         require(report['source']['scripts']==report['initial_source']['scripts'], 'Qualification source changed.')
         require(all(report['source']['modules'][name]==value for name,value in
                     report['initial_source']['modules'].items()), 'An initial application module changed.')
+        require(all(report['source']['namespaces'][name]==value for name,value in
+                    report['initial_source']['namespaces'].items()), 'An initial application namespace changed.')
         require(all(report.get(k,{}).get('status')=='PASS' for k in REQUIRED),'A frozen required row is incomplete.')
         report['status']='PASS'
     except BaseException as error:
@@ -744,6 +774,10 @@ def verify_retained(args):
         path=ROOT/'src'/Path(*name.split('.'))
         path=path/'__init__.py' if path.is_dir() else path.with_suffix('.py')
         require(digest(path)==value, 'An actual imported application module changed: '+name)
+    for name,value in report['source']['namespaces'].items():
+        relative=(ROOT/'src'/Path(*name.split('.'))).relative_to(ROOT.parent).as_posix()
+        require(subprocess.check_output(['git','rev-parse','HEAD:'+relative],cwd=ROOT,text=True).strip()==value,
+                'An actual imported namespace source tree changed: '+name)
     require(digest(args.ffmpeg)==report['ffmpeg_sha256'], 'Pinned runtime changed.')
     require(report['cleanup']['resource_leases']==[] and report['cleanup']['pending_native_cleanup']==[]
             and report['capture_owner_retired'] and not report['capture_cleanup_errors'], 'Owned native cleanup incomplete.')
