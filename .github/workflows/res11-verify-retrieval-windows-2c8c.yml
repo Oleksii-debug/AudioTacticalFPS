@@ -1,0 +1,175 @@
+name: RES-11 Windows job limits and retrieval consent for 4bf6c5df
+
+on:
+  push:
+    branches: ['res11/verify-retrieval-windows-2c8c-4bf6-20261210']
+
+permissions:
+  contents: read
+
+jobs:
+  native-controls:
+    name: Windows x64 source controls, 35 required cases
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      QUALIFICATION_SHA: '4bf6c5df18090b644940cc9b6e81a17f799d9e3f'
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve the committed UTF-8 and CMD line endings
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.QUALIFICATION_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /carr-library/pyproject.toml
+            /carr-library/src/
+            /carr-library/packaging/
+            /carr-library/docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt
+            /carr-library/scripts/windows_installer_launchers_smoke.py
+            /carr-library/scripts/prepare_p8_qwen3_scoring_head.py
+            /carr-library/tests/__init__.py
+            /carr-library/tests/conftest.py
+            /carr-library/tests/audio/__init__.py
+            /carr-library/tests/audio/conftest.py
+            /carr-library/tests/audio/test_windows_job_limits.py
+            /carr-library/tests/packaging/__init__.py
+            /carr-library/tests/packaging/conftest.py
+            /carr-library/tests/packaging/test_installer_launcher_streams.py
+            /carr-library/tests/packaging/test_retrieval_launcher_decline.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify the PR source and sealed helper files
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, platform, struct, subprocess, sys
+          from pathlib import Path
+          out = Path('windows-control-results')
+          out.mkdir(exist_ok=False)
+          def git(*args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], text=True).strip()
+          source = git('rev-parse', 'HEAD')
+          tree = git('rev-parse', 'HEAD^{tree}')
+          assert source == os.environ['QUALIFICATION_SHA'] == '4bf6c5df18090b644940cc9b6e81a17f799d9e3f'
+          assert tree == 'a3977cceb75491f5371e22053cf04deaefffc49a'
+          assert sys.platform == 'win32' and struct.calcsize('P') == 8 and sys.version_info[:2] == (3, 11)
+          pins = {
+              'tests/audio/test_windows_job_limits.py': 'b66453a5ef03a5d5b9a761efa5f3b88cb833e355',
+              'tests/packaging/test_installer_launcher_streams.py': 'b6aa0cac11f7ab246805f8d35cb4be73e469456b',
+              'tests/packaging/test_retrieval_launcher_decline.py': 'a6e909ff79885115373d2aee6353be367a1a6082',
+              'src/carr_library/audio/windows_job.py': 'fc5bcf60292fe070a0ea17c93fad35d17697dd5e',
+              'src/carr_library/audio/capture_process.py': 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8',
+              'scripts/windows_installer_launchers_smoke.py': 'ef0e9711d129d174bbde193d578f68a427dfbff7',
+              'packaging/prepare_p8_windows.py': '0e2102e515b020dba97ddf17fafcedcc5b444388',
+              'packaging/SetupRetrievalResource.cmd': '0102fa26648b824d52c5940d3fcd3eaaeabe26c7',
+              'packaging/p8-setup/source-lock.json': '2428085413f5b4191e7d9848d0ec58bb435d904e',
+              'tests/conftest.py': '2251b28b216497cf8a4b31a0bbef50d3c09ae58e',
+              'pyproject.toml': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+          }
+          hashes = {}
+          for relative, expected in pins.items():
+              raw = Path(relative).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              assert actual == expected, (relative, actual, expected)
+              hashes[relative] = hashlib.sha256(raw).hexdigest()
+          lock = json.loads(Path('packaging/p8-setup/source-lock.json').read_bytes())
+          assert len(lock['source_files']) == 12
+          for row in lock['source_files']:
+              raw = Path(row['path']).read_bytes()
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256'], row['path']
+              hashes[row['path']] = row['sha256']
+          for relative in ('docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt', 'packaging/SetupLocalModel.cmd',
+                           'packaging/StartLocalModel.cmd', 'packaging/SetupLocalResearchModel.cmd',
+                           'packaging/StartLocalResearchModel.cmd'):
+              hashes[relative] = hashlib.sha256(Path(relative).read_bytes()).hexdigest()
+          record = dict(source_commit=source, source_tree=tree, workflow_commit=os.environ['GITHUB_SHA'],
+                        run_id=os.environ['GITHUB_RUN_ID'], attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                        platform=platform.platform(), python=sys.version, sha256=hashes)
+          (out / 'source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, indent=2))
+          PY
+      - name: Install only the existing owner source test dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 zstandard==0.25.0 2>&1 | tee windows-control-results/dependencies.log
+          python -I -B -X utf8 -m pip list --format=json > windows-control-results/dependencies.json
+      - name: Run the three complete modules and require every original case
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          from collections import Counter
+          import hashlib, json, os, subprocess, sys, tempfile
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          out = Path('windows-control-results')
+          modules = ['tests/audio/test_windows_job_limits.py',
+                     'tests/packaging/test_installer_launcher_streams.py',
+                     'tests/packaging/test_retrieval_launcher_decline.py']
+          expected = {'tests.audio.test_windows_job_limits.JobLimitControls': 7,
+                      'tests.packaging.test_installer_launcher_streams': 9,
+                      'tests.packaging.test_retrieval_launcher_decline': 19}
+          # Identity digest of the 35 original (classname, name) pairs in the source JUnit.
+          required = 'e713052021f42b953d141126d15fdffb8620b99e06f9b03a98cd016a94991320'
+          original = json.loads((out / 'source.json').read_bytes())
+          xml = out / 'junit.xml'
+          with tempfile.TemporaryDirectory(prefix='r11-', dir=os.environ['RUNNER_TEMP']) as temporary:
+              command = [sys.executable, '-B', '-X', 'utf8', '-m', 'pytest', '-vv', '-ra',
+                         '-p', 'no:cacheprovider', '--strict-markers', '--basetemp', str(Path(temporary) / 't'),
+                         '--junitxml', str(xml), *modules]
+              print(json.dumps(command), flush=True)
+              with (out / 'pytest.log').open('wb') as log:
+                  code = subprocess.call(command, stdout=log, stderr=subprocess.STDOUT, timeout=360)
+          print((out / 'pytest.log').read_text(encoding='utf-8', errors='replace'), flush=True)
+          root = ET.parse(xml).getroot()
+          cases = sorted((node.attrib['classname'], node.attrib['name']) for node in root.iter('testcase'))
+          digest = hashlib.sha256(json.dumps(cases, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+          groups = dict(Counter(name for name, case in cases))
+          issues = {kind: len(list(root.iter(kind))) for kind in ('failure', 'error', 'skipped')}
+          changed = [path for path, sha in original['sha256'].items()
+                     if hashlib.sha256(Path(path).read_bytes()).hexdigest() != sha]
+          passed = (code == 0 and not any(issues.values()) and groups == expected and not changed
+                    and len(cases) == len(set(cases)) == 35 and digest == required)
+          receipt = dict(status='PASS' if passed else 'FAIL', source_commit=original['source_commit'],
+                         workflow_commit=original['workflow_commit'], run_id=original['run_id'], modules=modules,
+                         pytest_exit=code, cases=len(cases), distinct=len(set(cases)), groups=groups,
+                         issues=issues, case_identity_sha256=digest, expected_identity_sha256=required,
+                         source_changes=changed, application_install='NOT_RUN', model_acquisition='NOT_RUN',
+                         inference='NOT_RUN', retrieval_consent='DECLINE_ONLY', production_activation=False)
+          (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, indent=2))
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Preserve source identity, logs and original JUnit even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-windows-control-4bf6c5df-${{ github.run_id }}-${{ github.run_attempt }}
+          path: carr-library/windows-control-results/
+          if-no-files-found: error
+          retention-days: 14
