@@ -48,25 +48,43 @@ def _recheck_publication(case, report):
     exports = case / 'exports'
     for directory in (case.parent, case, exports, exports / 'files'):
         _require_directory(directory)
-    digest, _ = smoke.read_bound(exports / 'transcription-export.json',
-                                 smoke.MAX_ANNOTATION, lambda: False)
+    digest, receipt_raw = smoke.read_bound(exports / 'transcription-export.json',
+                                           smoke.MAX_ANNOTATION, lambda: False, retain=True)
     if digest != report['export_receipt_sha256']:
         raise ValueError('Smoke export receipt changed during matrix execution.')
     outputs = report['published_outputs']
     if type(outputs) is not list or len(outputs) != report['exported_files']:
         raise ValueError('Smoke export inventory is incomplete.')
+    receipt = json.loads(receipt_raw.decode('utf-8'), object_pairs_hook=smoke._unique_manifest_keys)
+    if (type(receipt) is not dict or 'outputs' not in receipt
+            or smoke.canonical(receipt['outputs']) != smoke.canonical(outputs)):
+        raise ValueError('Smoke export receipt inventory differs from the report.')
+    expected_pairs = {(index, fmt) for index in range(len(smoke.SELECTIONS[report['mode']]))
+                      for fmt in ('txt', 'srt', 'vtt', 'json')}
     files = (exports / 'files').resolve(strict=True)
-    seen = set()
+    seen, seen_pairs = set(), set()
+    expected_children = {files: set()}
     for output in outputs:
+        indexes = output['source_indexes']
+        if (type(indexes) is not list or len(indexes) != 1 or type(indexes[0]) is not int
+                or type(output['format']) is not str or type(output['bytes']) is not int
+                or output['bytes'] < 0):
+            raise ValueError('Invalid separate smoke export metadata.')
+        pair = (indexes[0], output['format'])
+        if pair not in expected_pairs or pair in seen_pairs:
+            raise ValueError('Unexpected or duplicate smoke export source/format.')
+        seen_pairs.add(pair)
         relative = output['path']
         if (type(relative) is not str or '\\' in relative or ':' in relative
                 or any(part in ('', '.', '..') for part in relative.split('/'))):
             raise ValueError('Invalid smoke export path.')
         path = files / relative
-        for parent in path.parents:
-            if parent == files:
-                break
+        child = path
+        while child != files:
+            parent = child.parent
             _require_directory(parent)
+            expected_children.setdefault(parent, set()).add(child.name)
+            child = parent
         resolved = path.resolve(strict=True)
         if not resolved.is_relative_to(files) or resolved in seen:
             raise ValueError('Unexpected or duplicate smoke export path.')
@@ -74,6 +92,17 @@ def _recheck_publication(case, report):
         digest, raw = smoke.read_bound(path, smoke.MAX_ANNOTATION, lambda: False, retain=True)
         if digest != output['sha256'] or len(raw) != output['bytes']:
             raise ValueError('Smoke export changed during matrix execution.')
+    if seen_pairs != expected_pairs:
+        raise ValueError('Smoke export source/format inventory is incomplete.')
+    for directory, children in expected_children.items():
+        _require_directory(directory)
+        remaining = children.copy()
+        for child in directory.iterdir():
+            if child.name not in remaining:
+                raise ValueError('Unexpected smoke export namespace.')
+            remaining.remove(child.name)
+        if remaining:
+            raise ValueError('Incomplete smoke export namespace.')
 
 
 def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256,
@@ -122,6 +151,7 @@ def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256
                                expected_runtime_sha256=runtime_pin,
                                expected_fixture_manifest_sha256=fixture_pin)
             digest = _bind_report(report_path, report, mode, runtime_pin, fixture_pin, model)
+            _recheck_publication(destination / mode, report)
             row.update(status='PASS', report=str(report_path.relative_to(destination).as_posix()),
                        report_sha256=digest, exported_files=report['exported_files'])
         except KeyboardInterrupt:

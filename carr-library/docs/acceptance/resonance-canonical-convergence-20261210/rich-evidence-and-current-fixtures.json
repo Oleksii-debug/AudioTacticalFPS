@@ -1,0 +1,140 @@
+{
+  "schema": "resonance-current-guard-intake/1",
+  "base": "38f9e535bae303e6bb4a26f099ac58fc0fc9d24f",
+  "base_tree": "4ebd81a3d90ba999d0f5fbeb5d4ec4593221c840",
+  "donor": "fdfb330b543f7f0d88922fcf50f45030616003e8",
+  "donor_tree": "81577614d65975ec4bcdc19f2569001df18988b4",
+  "windows_package_source": "c7200765767a093b144b35fbc9b022d31e4819f0",
+  "scope": "Seven exact donor files only; retain product history, current typed Studio fixture, stronger translation permutations, deduplicated SQL recovery test and current workflows. The receipt itself is not an application input.",
+  "material_files": [
+    {
+      "path": "carr-library/scripts/windows_language_evidence_text_smoke.py",
+      "base_blob": null,
+      "intake_equals_donor_and_package_blob": "3b1816c55dc58aadd9e33dfd86ea2da08a764a3e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "base_blob": "14719b1f26c0f24463c3050646634153e6243b24",
+      "intake_equals_donor_and_package_blob": "20e530e57dd111fd5d5de6c651b2455cc9874ab6"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_probe_export_binding.py",
+      "base_blob": "9ee2b17b315a70570682a4442f896ec010ef6d47",
+      "intake_equals_donor_and_package_blob": "92562df9fa0e602b9a67096d69f6dbef6b3d4c5f"
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_output_authority.py",
+      "base_blob": "3f7a38e194e8887220f9f6ac8571beda6b2c1e10",
+      "intake_equals_donor_and_package_blob": "27ef50e741ad9fdd7b8e72fa8b2b2f38358ac566"
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_runtime_union.py",
+      "base_blob": "51b8cd46772b47737b8e2d99e1973e9db37f019c",
+      "intake_equals_donor_and_package_blob": "90dfca2c8e57d57fd4a72c3f6e3652146b1f6221"
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_long_evidence.py",
+      "base_blob": null,
+      "intake_equals_donor_and_package_blob": "452fa1ad09f24b44e89b764ad38a77951b6da26a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res11_empty_ranked_guidance.py",
+      "base_blob": "5669b6e09f007a5ef6b4fa039fa5612ba4795108",
+      "intake_equals_donor_and_package_blob": "a9f8d1dd7b737623cb4f189960dd89cf75ecc39b"
+    }
+  ],
+  "identical_git_objects_across_intake_donor_and_package": {
+    "carr-library/src": "e3101db0d5990e6b364ba789a9c145437150c860",
+    "carr-library/bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "carr-library/packaging": "df59e549c1c618b652129353dcfaa283e5954983",
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "carr-library/MANIFEST.in": "0fe335a069e0ef39a6f373c8b26b5a4e5f75eceb",
+    "carr-library/README.md": "c0e69eb6d88b8dca94104ff1f17c05d19f9362c0"
+  },
+  "fixtures": [
+    "OmniVoice: assert current adapter cache identities, distinct worker source and admitted route instead of an obsolete ambient variable.",
+    "Thematic search: match the current English and Ukrainian empty-page guidance.",
+    "Export: use the current verifier for the fixture containing language attributes. Keep rehashed HTML mutation checks."
+  ],
+  "language": "Windows RichEdit for the two growing evidence controls only; text, tab order, and non-Windows styles preserved.",
+  "local": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "invocation": "From carr-library, PYTHONPATH=src:. python -m pytest -q -o addopts= --tb=line --junitxml=<report> <module paths below>",
+    "setup": "Initial collection required adding the missing bootstrap directory to the sparse checkout. All results below use the complete bootstrap subtree.",
+    "baseline": "Unmodified product: 172 passed, 28 failed. Corrected fixtures: the same 200 distinct cases passed. No skips or errors in these runs.",
+    "before": {
+      "junit_sha256": "0432d07e2c24a8dc38eb52a5b2edf9cf7e6d4b2f8d21c0333f794ce3a5dcd81d",
+      "seconds": 26.391,
+      "cases": 200,
+      "case_set_sha256": "b89cb028b0939f6813d5076bdfafe34cc5af8ada21422421f1aa1c2c7eb6a92c",
+      "by_module": {
+        "tests/audio/test_omnivoice_output_authority.py": {
+          "pass": 102,
+          "failure": 9
+        },
+        "tests/audio/test_omnivoice_runtime_union.py": {
+          "failure": 8,
+          "pass": 4
+        },
+        "tests/ui/test_res11_empty_ranked_guidance.py": {
+          "failure": 4,
+          "pass": 45
+        },
+        "tests/assistant/test_res09_probe_export_binding.py": {
+          "failure": 7,
+          "pass": 21
+        }
+      }
+    },
+    "after": {
+      "junit_sha256": "746cc3db676867f1f2c3445c880e8eae30575eaf814eba006d18a46e5d7e7575",
+      "seconds": 25.052,
+      "cases": 200,
+      "case_set_sha256": "b89cb028b0939f6813d5076bdfafe34cc5af8ada21422421f1aa1c2c7eb6a92c",
+      "by_module": {
+        "tests/audio/test_omnivoice_output_authority.py": {
+          "pass": 111
+        },
+        "tests/audio/test_omnivoice_runtime_union.py": {
+          "pass": 12
+        },
+        "tests/ui/test_res11_empty_ranked_guidance.py": {
+          "pass": 49
+        },
+        "tests/assistant/test_res09_probe_export_binding.py": {
+          "pass": 28
+        }
+      }
+    },
+    "language_scope": "All four tests/language_qualification modules with the RichEdit source, 67 passed. This does not observe native Windows controls.",
+    "language_suite": {
+      "junit_sha256": "296b29680b09c3cd5898e663e514a0bfe46b6ae8b24047fdb567f443c0371106",
+      "seconds": 1.824,
+      "cases": 67,
+      "case_set_sha256": "65aceccd272a1bb67c61a2fb283b32089274912c45300655232d3309e2db3859",
+      "by_module": {
+        "tests/language_qualification/test_catalog.py": {
+          "pass": 32
+        },
+        "tests/language_qualification/test_long_evidence.py": {
+          "pass": 4
+        },
+        "tests/language_qualification/test_res15_language_boundary.py": {
+          "pass": 11
+        },
+        "tests/language_qualification/test_ui.py": {
+          "pass": 20
+        }
+      }
+    }
+  },
+  "donor_only_preflight": {
+    "full_modules": 36,
+    "parent_cases_passed": 1801,
+    "failure": 0,
+    "skipped": 0,
+    "log_sha256": "067e2f92c7fea15542a1256d84fdcc514d13d581e92fd08d11f12d2abf374934"
+  },
+  "limits": "Donor preflight belongs to the donor tree. Other scripts, tests, workflows and documentation differ between trees. This records source identity, not a Windows UI Automation, installation, or release verdict."
+}

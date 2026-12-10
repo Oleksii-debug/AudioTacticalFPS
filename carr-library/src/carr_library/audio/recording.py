@@ -22,7 +22,7 @@ import wave
 from uuid import uuid4
 
 from .capture_types import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError, AudioUnavailable, integer
-from .capture_process import publish_file, run_process
+from .capture_process import AudioWorkerExit, publish_file, run_process
 from ..operations._state import atomic_json, local_path, regular
 from .jobs import read_json, sha256_file, file_identity, regular_file, RenderCancelled, verified_reader
 from ..operations import ResourceBroker, ResourceRequest
@@ -37,6 +37,10 @@ _SEGMENT = re.compile(r'segment-(?:00[0-9]|0[1-9][0-9]|1[01][0-9]|12[0-7])\.wav\
 MAX_RECORDING_SEGMENTS = 128
 MAX_PAUSED_SECONDS = 3600
 _FRAME_NOTICE = 'Retained PCM frames only; paused wall time is omitted. Review joins before use.'
+
+
+class DirectShowStartError(AudioWorkerExit):
+    """The first DirectShow worker exited before any recording was observed."""
 
 
 def is_recording_stage_name(name):
@@ -101,23 +105,30 @@ def parse_devices(raw):
         raise ValueError('Microphone discovery exceeded its diagnostic allowance.')
     found, selected, section, context = {}, None, None, None
     for line in raw.decode('utf-8', errors='strict').splitlines():
-        # Only the DirectShow listing can authorize a microphone identity.
-        owner = re.fullmatch(r'\[dshow @ ([^\]\r\n]+)\]\s*(.*)', line)
+        # Our sole -f dshow -list_devices input exits during open. Pinned
+        # FFmpeg 9.1 x64 still labels that context in#0, before /dshow is set.
+        owner = re.fullmatch(r'\[(dshow @ [^\]\r\n]+|in#0 @ [0-9a-fA-F]{16})\]\s*(.*)', line)
         if owner is None:
+            if context and context.startswith('in#0 '):
+                selected = None
             continue
         if owner[1] != context:
             context, selected, section = owner[1], None, None
         line = owner[2]
-        if line.startswith(('DirectShow audio devices', 'DirectShow video devices')):
+        modern = context.startswith('in#0 ')
+        if not modern and line.startswith(('DirectShow audio devices', 'DirectShow video devices')):
             section = 'audio' if line.startswith('DirectShow audio') else 'video'
             selected = None
             continue
-        match = re.search(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
+        # The generic input owner requires adjacent, complete typed rows.
+        # Only legacy dshow listings may infer media type from a section.
+        match_row = re.fullmatch if modern else re.search
+        match = match_row(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
         legacy = re.fullmatch(r'"([^"\r\n]+)"\s*', line)
         if match is not None:
             selected = match[1] if match[2] == 'audio' else None
         elif 'Alternative name' in line:
-            alternative = re.search(r'Alternative name\s+"([^"\r\n]+)"\s*$', line)
+            alternative = match_row(r'Alternative name\s+"([^"\r\n]+)"\s*$', line)
             if selected is not None:
                 if alternative is None:
                     raise ValueError('The microphone inventory has an invalid alternative identity.')
@@ -128,6 +139,8 @@ def parse_devices(raw):
                 found[device.id] = device
                 if len(found) > 128:
                     raise ValueError('The microphone inventory exceeds its device allowance.')
+            selected = None
+        elif modern:
             selected = None
         elif legacy is not None:
             selected = legacy[1] if section == 'audio' else None
@@ -593,7 +606,7 @@ class RecordingService:
 
     @staticmethod
     def _input_arguments(device):
-        return ['-thread_queue_size', '128', '-rtbufsize', '16M', '-f', 'dshow',
+        return ['-rtbufsize', '16M', '-f', 'dshow',
                 '-i', 'audio=' + device.alternative]
 
     @staticmethod
@@ -734,7 +747,9 @@ class RecordingService:
     def _command(self, device, staged, options, budget, seconds, *, streaming=False):
         return [self.ffmpeg, '-hide_banner', '-loglevel', 'error', '-n', '-nostats',
             '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1', '-stats_period', '0.1',
-            '-progress', 'pipe:1', *self._input_arguments(device), '-map', '0:a:0', '-vn',
+            '-progress', 'pipe:1', *self._input_arguments(device),
+            # FFmpeg 9.1 accepts this packet queue limit only on the output muxer.
+            '-thread_queue_size', '128', '-map', '0:a:0', '-vn',
             '-c:a', 'pcm_s16le', '-ar', str(options.sample_rate), '-ac', str(options.channels),
             '-t', str(seconds), *(['-flush_packets', '1'] if streaming else []),
             '-f', 'wav', '-rf64', 'never', str(staged)]
@@ -881,10 +896,24 @@ class RecordingService:
                         max_frames=remaining, timeout=budget.timeout, stopped=finish_segment,
                         cancelled=cancelled, progress=measured)
                 else:
-                    run_process(self._command(device, segment_path, options, budget,
-                        remaining / options.sample_rate, streaming=monitor is not None),
-                        budget=budget, cancelled=cancelled, stop_requested=finish_segment,
-                        watch=(staged.parent,), progress=measured, cwd=staged.parent, owned_tree=True)
+                    try:
+                        run_process(self._command(device, segment_path, options, budget,
+                            remaining / options.sample_rate, streaming=monitor is not None),
+                            budget=budget, cancelled=cancelled, stop_requested=finish_segment,
+                            watch=(staged.parent,), progress=measured, cwd=staged.parent, owned_tree=True)
+                    except AudioWorkerExit as exc:
+                        # A worker can write PCM before the first progress report.
+                        # Keep an ambiguous, resumed or stopped failure unchanged.
+                        if (attempts == 1 and live_state == 'opening' and not exc.stopped
+                                and not stop_requested() and not pause_requested() and not cancelled()):
+                            try:
+                                empty = (not optional_present(segment_path)
+                                         or regular(segment_path).st_size == 0)
+                            except (OSError, ValueError):
+                                empty = False
+                            if empty:
+                                raise DirectShowStartError(exc.returncode) from exc
+                        raise
                 if tap is not None:
                     tap.poll(cancelled=cancelled)
             except AudioCleanupPending as exc:

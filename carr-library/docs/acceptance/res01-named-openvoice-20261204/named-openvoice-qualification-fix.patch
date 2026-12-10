@@ -1,0 +1,87 @@
+diff --git a/.github/workflows/res01-openvoice-pcm-source.yml b/.github/workflows/res01-openvoice-pcm-source.yml
+index 76c04c5..647272c 100644
+--- a/.github/workflows/res01-openvoice-pcm-source.yml
++++ b/.github/workflows/res01-openvoice-pcm-source.yml
+@@ -7,6 +7,7 @@ on:
+       - 'carr-library/src/carr_library/audio/kx47_voice_profile.py'
+       - 'carr-library/src/carr_library/audio/kx47_named_voice.py'
+       - 'carr-library/tests/audio/test_openvoice_pcm_output.py'
++      - 'carr-library/tests/audio/test_res01_named_openvoice_output_authority.py'
+       - 'carr-library/tests/audio/test_openvoice_reference_signal.py'
+       - 'carr-library/tests/audio/test_kx47_voice_profile.py'
+       - 'carr-library/pyproject.toml'
+@@ -90,7 +91,7 @@ jobs:
+       - name: Run existing and received OpenVoice source contracts
+         run: |
+           set -euo pipefail
+-          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_voice_profiles.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res01_ci_scope.py tests/ui/test_res13_kx47_registration_locale.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
++          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_voice_profiles.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res01_ci_scope.py tests/ui/test_res13_kx47_registration_locale.py tests/audio/test_res01_named_openvoice_output_authority.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+       - name: Preserve source-only evidence
+         if: always()
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+diff --git a/.github/workflows/res15-integrated-source.yml b/.github/workflows/res15-integrated-source.yml
+index cd16a0f..7c08b0d 100644
+--- a/.github/workflows/res15-integrated-source.yml
++++ b/.github/workflows/res15-integrated-source.yml
+@@ -240,7 +240,7 @@ jobs:
+         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+         timeout-minutes: 18
+         run: |
+-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_openvoice_pcm_output.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res04_capture_settlement_boundary.py 2>&1 | Tee-Object res15-source-results/voice-recording-current.txt
++          python -B scripts/ci_check.py --jobs 2 tests/audio/test_openvoice_pcm_output.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_res01_named_openvoice_output_authority.py 2>&1 | Tee-Object res15-source-results/voice-recording-current.txt
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+       - name: Qualified Studio budget and completed output provenance receiver
+         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+diff --git a/carr-library/tests/audio/test_openvoice_pcm_output.py b/carr-library/tests/audio/test_openvoice_pcm_output.py
+index 1026c76..a29fc6e 100644
+--- a/carr-library/tests/audio/test_openvoice_pcm_output.py
++++ b/carr-library/tests/audio/test_openvoice_pcm_output.py
+@@ -130,5 +130,5 @@ def test_openvoice_cache_identity_invalidates_old_pcm(monkeypatch):
+     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kwargs: runtime)
+     identity = engine.cache_identity(engine.voice_id)
+     assert identity == {'revision':'a'*64,'local_profile_id':'synthetic',
+-                        'adapter':'kx47-registered-voice-4'}
++                        'adapter':'kx47-registered-voice-5'}
+     assert identity != {**identity,'adapter':'kx47-registered-voice-2'}
+diff --git a/carr-library/tests/audio/test_openvoice_reference_signal.py b/carr-library/tests/audio/test_openvoice_reference_signal.py
+index 8027ba1..7a5c83a 100644
+--- a/carr-library/tests/audio/test_openvoice_reference_signal.py
++++ b/carr-library/tests/audio/test_openvoice_reference_signal.py
+@@ -65,7 +65,7 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
+     monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
+     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda toolkit, *, cancelled: runtime)
+     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
+-    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-4'}
++    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-5'}
+     assert seen == [(row, language, cancel) for language, row in carriers.items()]
+ 
+ 
+diff --git a/carr-library/tests/audio/test_res01_voice_final_admission.py b/carr-library/tests/audio/test_res01_voice_final_admission.py
+index c3cdfc0..8c12cca 100644
+--- a/carr-library/tests/audio/test_res01_voice_final_admission.py
++++ b/carr-library/tests/audio/test_res01_voice_final_admission.py
+@@ -9,6 +9,7 @@ import pytest
+ 
+ from carr_library.audio import kx47_named_voice as named
+ from carr_library.audio import kx47_voice_profile as profile
++from carr_library.audio import jobs
+ 
+ 
+ def make_wav(path, channels=1, width=2, frames=17, *, truncate=False):
+@@ -86,9 +87,14 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
+     def gain(source, dest, vol, cb):
+         if fault=='gain': make_wav(dest,truncate=True)
+         else: shutil.copyfile(source,dest)
+-    def publish(source, output, *, cancelled):
++    def publish(source, output, *, cancelled, expected_stage_identity, expected_parent_identity):
+         if cancelled(): raise InterruptedError('cancelled')
+-        source.rename(output)
++        assert expected_stage_identity == jobs._replacement_identity(jobs.regular_file(source))
++        directory = output.parent.stat()
++        assert expected_parent_identity == (directory.st_dev, directory.st_ino)
++        jobs.publish_noreplace(source, output, cancelled=cancelled,
++            expected_stage_identity=expected_stage_identity,
++            expected_parent_identity=expected_parent_identity)
+     monkeypatch.setattr(named,'transfer_voice_profile',transfer)
+     monkeypatch.setattr(named,'_apply_pcm16_gain',gain)
+     monkeypatch.setattr(named,'openvoice_transfer_identity',lambda *a,**k:model_identity)

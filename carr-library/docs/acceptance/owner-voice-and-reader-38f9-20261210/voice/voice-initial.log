@@ -1,0 +1,67 @@
+................F....................................................... [ 38%]
+........................................................................ [ 77%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+__________ test_enrollment_counts_distinct_reference_bytes[distinct] ___________
+
+model_pair = (PosixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment_counts_distinc2/local'), PosixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment_counts_distinc2/local/Моделі/OpenVoiceV2'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment_counts_distinc2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1b4644bf50>
+kind = 'distinct'
+
+    @pytest.mark.parametrize('kind', ['copy', 'hardlink', 'distinct'])
+    def test_enrollment_counts_distinct_reference_bytes(model_pair, tmp_path, monkeypatch, kind):
+        root, models = model_pair
+        (models / module._ENCODER).write_bytes(b'encoder')
+        a = write_wav(tmp_path / 'один.wav', 1)
+        b = tmp_path / 'два.wav'
+        if kind == 'copy':
+            shutil.copyfile(a, b)
+        elif kind == 'hardlink':
+            try:
+                os.link(a, b)
+            except OSError:
+                pytest.skip('hard links unavailable in test directory')
+        else:
+            write_wav(b, 2)
+        original = [p.read_bytes() for p in (a, b)]
+        output = tmp_path / 'voice.npz'
+        calls = []
+    
+        def fake_child(*args, output, **kwargs):
+            calls.append(output)
+            # Use the same valid NPY payload as the direct-admission regressions.
+            from test_openvoice_direct_semantics import profile
+            profile(output)
+    
+        monkeypatch.setattr(module, 'run_engine', fake_child)
+        if kind != 'distinct':
+            with pytest.raises(ValueError, match='duplicate recording'):
+                module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+            assert not calls and not output.exists()
+        else:
+>           result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res01_copy_enrollment.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/kx47_voice_profile.py:425: in create_voice_profile
+    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
+src/carr_library/audio/kx47_voice_profile.py:373: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = PosixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment_counts_distinc2/.kx47-1lu06zm6/result.npz')
+args = ([PosixPath('/tmp/resonance-finish-venv-835de4/bin/python'), '-I', '-B', '-c', "\nfrom hashlib import sha256\nfrom pat...sixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment_counts_distinc2/local/Інструменти/перенести_голос.py'), ...],)
+kwargs = {'cancelled': <function <lambda> at 0x7f1b4639dee0>, 'cwd': PosixPath('/tmp/pytest-of-agent/pytest-184/test_enrollment...HF_HUB_DISABLE_TELEMETRY': '1', 'HF_HUB_OFFLINE': '1', 'LANG': 'C.UTF-8', 'MKL_NUM_THREADS': '1', ...}, 'timeout': 600}
+
+    def fake_child(*args, output, **kwargs):
+        calls.append(output)
+        # Use the same valid NPY payload as the direct-admission regressions.
+>       from test_openvoice_direct_semantics import profile
+E       ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+
+tests/audio/test_res01_copy_enrollment.py:124: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+1 failed, 186 passed in 5.64s

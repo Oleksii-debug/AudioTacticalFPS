@@ -292,6 +292,7 @@ class ReviewDialog:
                    0, wx.LEFT | wx.RIGHT, 8)
         reader = wx.TextCtrl(self.dialog, value=session.page.preview,
                              style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self._page_reader = reader
         reader.SetName(tr('Full extracted PDF page text'))
         reader.SetInsertionPoint(0)
         layout.Add(reader, 3, wx.EXPAND | wx.ALL, 8)
@@ -364,6 +365,14 @@ class ReviewDialog:
             reviewer = _reviewer(self.reviewer.GetValue())
             if self.confirmed.GetValue() is not True or self.session.page.state != 'unverified':
                 raise ValueError('An independent comparison must be confirmed before recording a review.')
+            # A readonly control can still truncate or transform its value.
+            # Allow native CRLF/LF presentation only. Never fold glyphs, strip
+            # spaces or change the original text bound to the review.
+            visible = self._page_reader.GetValue()
+            if visible.replace('\r\n', '\n') != self.session.page.preview.replace('\r\n', '\n'):
+                self.confirmed.SetValue(False)
+                self._update()
+                raise ValueError('The source preview changed. Open its review again.')
             self.decision = reviewer
             self.dialog.EndModal(self.wx.ID_OK)
         except Exception as exc:

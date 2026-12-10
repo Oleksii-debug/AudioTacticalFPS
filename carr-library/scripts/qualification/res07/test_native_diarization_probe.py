@@ -333,6 +333,8 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertEqual(report["inference"], "NOT_RUN")
         self.assertIsNone(report["child_exit_code"])
         self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["inference_mode"], "streaming")
+        self.assertEqual(report["segmentation_profile"], "default")
 
     def test_report_write_failure_does_not_replace_primary_admission_error(self):
         work, evidence = self.root / "work", self.root / "evidence"

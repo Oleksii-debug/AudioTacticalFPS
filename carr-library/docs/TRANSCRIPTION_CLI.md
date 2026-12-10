@@ -140,6 +140,16 @@ The old definition, completion and history are unchanged. No old executable
 path, live-setting file or approval is restored as authority. Start the new job
 only after reviewing its ID/settings, or include explicit `--run`.
 
+In the desktop **Local speech transcription** workspace, review the saved job,
+then choose **New job from these inputs (Alt+Y)**. The retained input list and
+settings become the starting point for a new job. Change the title, language,
+output formats or processing settings, choose the desired local runtime, then
+press **Prepare retained inputs**. This verifies and copies the retained bytes,
+so the original audio/video files need not remain at their previous locations.
+The earlier job and its results stay unchanged; **Start prepared job** remains
+a separate action. **New job** discards this draft and returns to a new source
+selection.
+
 Canonical historical `state/transcription` recovery remains the separately
 reviewed inert-history bridge and desktop action. This CLI does not import
 the old service or make its recorded status a current completion.

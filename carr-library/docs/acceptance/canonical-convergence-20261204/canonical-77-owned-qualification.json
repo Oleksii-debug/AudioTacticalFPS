@@ -1,0 +1,797 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T23:09:36.522982+00:00",
+  "scope": "Supplementary77c merge composition: SAPI4 guide inclusion, retained final notice admission, and audio case markers; plus one separately executed new BibTeX regression.",
+  "parent_commit": "292a01a581f92ec524ca59e8516825ab398ef0c4",
+  "incoming_commit": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "observed_checkout_head": "8ef433f2afb418542d1ce84289c508cd57fb3c52",
+  "complete_whole_modules": 4,
+  "full_module_counts": {
+    "tests": 112,
+    "passed": 112,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "tests/packaging/test_audio_ci_markers.py",
+      "module_sha256": "57003c87d4829919a768820d97d8ea88ebd90427afb180d2db5a5ce1183535e3",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-77-owned-qualified/runs/20261204T230735Z-bc257888/tests_packaging_test_audio_ci_markers_py-840f188baa.xml",
+      "selected_junit_sha256": "2214b28819c0fce2e4e4361a37ee10e0d4704c39c4a45dfd2ad22e7dc09824eb",
+      "counts": {
+        "tests": 7,
+        "passed": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_real_pytest_exit_and_last_case_survive[pass-0-0-0]"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_real_pytest_exit_and_last_case_survive[fail-1-1-0]"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_real_pytest_exit_and_last_case_survive[skip-0-0-1]"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_real_pytest_exit_and_last_case_survive[xfail-0-0-1]"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_real_pytest_exit_and_last_case_survive[interrupt-2-0-0]"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_oversized_collection_still_fails_before_any_case"
+        ],
+        [
+          "tests/packaging/test_audio_ci_markers.py",
+          "tests.packaging.test_audio_ci_markers",
+          "test_marker_write_failure_cannot_report_success"
+        ]
+      ],
+      "pytest_arguments": [
+        "--import-mode=importlib"
+      ],
+      "source_snapshot": "205c43d7451432e531a3ca90d9cca01228020b2a2b8ad86fd4a9f8c5d76aefde"
+    },
+    {
+      "module": "tests/packaging/test_res14_final_bundle_admission.py",
+      "module_sha256": "882e0964a8117e311c061f0c73ba2eb141e828d4ee85277da7f8c1d5e275cc42",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-77-final-admission-qualified/runs/20261204T230804Z-0c9dee61/tests_packaging_test_res14_final_bundle_admission_py-c481cc6d25.xml",
+      "selected_junit_sha256": "a71169394b50cb85df32b57a8355b92398cefd0266a3396b9fe7301fc604de8d",
+      "counts": {
+        "tests": 10,
+        "passed": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[wheel]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[lock]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[extra-wheel]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[missing-wheel]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[linked-wheel]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_late_staging_mutation_rejected[extra-dir]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_written_manifest_must_match_prepared_bytes[manifest]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_written_manifest_must_match_prepared_bytes[wheel]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_written_manifest_must_match_prepared_bytes[new-file]"
+        ],
+        [
+          "tests/packaging/test_res14_final_bundle_admission.py",
+          "tests.packaging.test_res14_final_bundle_admission",
+          "test_manifest_contains_exact_wheels_and_lock"
+        ]
+      ],
+      "pytest_arguments": [],
+      "source_snapshot": "cd52e7f209782ccbb90e074889fba26590682cec27710803d531eaff1c3b6686"
+    },
+    {
+      "module": "tests/packaging/test_res14_staged_wheel_runtime.py",
+      "module_sha256": "715dac3d9b9e1644ac322d48ffdf876c56b7a0117714f5661d8cce2b4c8c82a0",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-77-owned-qualified/runs/20261204T230735Z-bc257888/tests_packaging_test_res14_staged_wheel_runtime_py-25d5dabe55.xml",
+      "selected_junit_sha256": "3c84bddb7c536f23478ccea17aa7a2c776b755750898f0069dbc6acd90be688b",
+      "counts": {
+        "tests": 66,
+        "passed": 66,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad1-unsatisfied Windows dependency]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad2-unsatisfied Windows dependency]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad3-unsatisfied Windows dependency]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad4-wheel name and metadata differ]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_approved_dependency_metadata_not_earlier_path_version[bad5-wheel name and metadata differ]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_application_metadata_and_entrypoint_from_staged_wheel[bad0-production entrypoint]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_application_metadata_and_entrypoint_from_staged_wheel[bad1-unsatisfied Windows dependency]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_application_metadata_and_entrypoint_from_staged_wheel[bad2-wheel name and metadata differ]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_application_metadata_and_entrypoint_from_staged_wheel[bad3-wheel name and metadata differ]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_source_receipt_does_not_replace_staged_dependency_preflight"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_admitted_valid_dependency_and_windows_marker"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_late_application_replacement_after_admission_rejected"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_runtime_archive_replacement_after_initial_digest[changed synthetic runtime!]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_runtime_archive_replacement_after_initial_digest[other runtime content]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_runtime_provenance_exact_admitted_bytes"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_runtime_provenance_read_budget"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_valid_runtime_and_bundle_manifest"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_required_setup_sources_are_sealed_with_exact_bytes"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/SetupOnThisPC.cmd-SetupOnThisPC.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_local_install.py-tools/install-setup/setup_local_install.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/local-install-helper.lock.json-tools/install-setup/local-install-helper.lock.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/add_native_runtime.py-tools/install-setup/add_native_runtime.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/install_windows.py-tools/install-setup/install_windows.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/prepare_native_runtime.py-tools/install-setup/prepare_native_runtime.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/source-lock.json-tools/install-setup/native-runtime/source-lock.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/pe-compatibility.json-tools/install-setup/native-runtime/pe-compatibility.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/README.txt-tools/install-setup/native-runtime/README.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_INSTALL_SETUP_UK.md-LOCAL_INSTALL_SETUP_UK.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[scripts/prepare_supplied_asr.py-tools/transcription-setup/prepare_supplied_asr.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[scripts/supplied_asr_v43_bridge.py-tools/transcription-setup/supplied_asr_v43_bridge.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/Setup.cmd-Setup.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/SetupUkrainianVoices.cmd-SetupUkrainianVoices.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/SetupLocalModel.cmd-SetupLocalModel.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/StartLocalModel.cmd-StartLocalModel.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_local_native.py-tools/native-setup/setup_local_native.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_NATIVE_SETUP.md-LOCAL_NATIVE_SETUP.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_local_piper.py-tools/piper-setup/setup_local_piper.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/prepare_native_runtime.py-tools/piper-setup/prepare_native_runtime.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/source-lock.json-tools/piper-setup/native-runtime/source-lock.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/pe-compatibility.json-tools/piper-setup/native-runtime/pe-compatibility.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/native-runtime/README.txt-tools/piper-setup/native-runtime/README.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/UKRAINIAN_VOICES_SETUP.txt-UKRAINIAN_VOICES_SETUP.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/SAPI4_COMPATIBILITY_UK.md-SAPI4_COMPATIBILITY_UK.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_local_model.py-tools/qwen-setup/setup_local_model.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/qwen-setup/source-lock.json-tools/qwen-setup/source-lock.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/qwen-setup/LLAMA_LICENSE.txt-tools/qwen-setup/LLAMA_LICENSE.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/qwen-setup/LLVM_LICENSE.txt-tools/qwen-setup/LLVM_LICENSE.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/qwen-setup/QWEN_LICENSE.txt-tools/qwen-setup/QWEN_LICENSE.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/qwen-setup/QWEN_MODEL_CARD.md-tools/qwen-setup/QWEN_MODEL_CARD.md]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_MODEL_SETUP_UK.txt-LOCAL_MODEL_SETUP_UK.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_MODEL_SETUP_EN.txt-LOCAL_MODEL_SETUP_EN.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/START_MUSICGEN_UK.md-START_MUSICGEN_UK.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/SetupLocalTranslator.cmd-SetupLocalTranslator.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/StartLocalTranslator.cmd-StartLocalTranslator.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_local_translation.py-tools/hymt3-setup/setup_local_translation.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/hymt3-setup/source-lock.json-tools/hymt3-setup/source-lock.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/hymt3-setup/resonance_hymt3_protocol.py-tools/hymt3-setup/resonance_hymt3_protocol.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/hymt3-setup/resonance_hymt3_bridge.py-tools/hymt3-setup/resonance_hymt3_bridge.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/hymt3-setup/NOTICES.txt-tools/hymt3-setup/NOTICES.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_TRANSLATOR_SETUP_UK.txt-LOCAL_TRANSLATOR_SETUP_UK.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[docs/LOCAL_TRANSLATOR_SETUP_EN.txt-LOCAL_TRANSLATOR_SETUP_EN.txt]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/SetupCpuVoice.cmd-SetupCpuVoice.cmd]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/setup_omnivoice_cpu.py-tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json-tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json]"
+        ],
+        [
+          "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "tests.packaging.test_res14_staged_wheel_runtime",
+          "test_missing_required_setup_source_never_publishes[packaging/omnivoice-cpu-setup/README_UK.txt-tools/omnivoice-cpu-setup/README_UK.txt]"
+        ]
+      ],
+      "pytest_arguments": [
+        "--import-mode=importlib"
+      ],
+      "source_snapshot": "205c43d7451432e531a3ca90d9cca01228020b2a2b8ad86fd4a9f8c5d76aefde"
+    },
+    {
+      "module": "tests/packaging/test_windows_bundle.py",
+      "module_sha256": "4fa0d03b81a4cc853471f2778313b55175bfd681ffc5485801b01c6e87ff63c4",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-77-owned-qualified/runs/20261204T230735Z-bc257888/tests_packaging_test_windows_bundle_py-2367e8d06d.xml",
+      "selected_junit_sha256": "38f4034147926c2d05d76c00cfdd78dfa693bae9b053429caebba9f75f4f14af",
+      "counts": {
+        "tests": 29,
+        "passed": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_actual_sealed_builder_manifest_reaches_native_installation_checks"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_application_replaced_after_source_verification_is_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_application_without_entrypoint_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_changed_wheel_rejected_before_output"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_complete_bundle_verifies_without_network"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_duplicate_sbom_component_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_exact_verified_historical_tree_is_preserved_in_bundle"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_existing_installation_preserved"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_generated_install_lock_is_admitted_by_offline_bootstrap"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_installer_detects_tampering_and_extra_wheels"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_late_unapproved_wheel_notice_cannot_enter_final_bundle"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_local_model_setup_and_start_have_complete_sealed_source_closure"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_lock_rejects_network_options_and_missing_hashes"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_manifest_path_escape_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_missing_or_extra_wheel_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_piper_setup_closure_is_sealed_without_model_or_runtime_payload"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_platform_and_dependency_contracts_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_sbom_initial_mismatch_rejected"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_sbom_replaced_after_validation_cannot_change_sealed_bytes"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_source_commit_does_not_certify_an_unrelated_application_wheel"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.WindowsBundleTests",
+          "test_translator_setup_and_start_seal_complete_source_only_graph"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests",
+          "test_installer_roots_and_locks_include_declared_application_features"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests",
+          "test_installer_sbom_covers_all_declared_direct_roots"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests",
+          "test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph"
+        ],
+        [
+          "tests/packaging/test_windows_bundle.py",
+          "tests.packaging.test_windows_bundle.OfflineInstallerInventoryTests",
+          "test_sync_download_pins_are_identical_in_each_offline_installer"
+        ]
+      ],
+      "pytest_arguments": [
+        "--import-mode=importlib"
+      ],
+      "source_snapshot": "205c43d7451432e531a3ca90d9cca01228020b2a2b8ad86fd4a9f8c5d76aefde"
+    }
+  ],
+  "selected_case_identity_sha256": "778adba1b6987e4456fab9ef1e80da7304bfa7fb871115c9959788e792a82bc4",
+  "source_snapshots": [
+    {
+      "sha256": "205c43d7451432e531a3ca90d9cca01228020b2a2b8ad86fd4a9f8c5d76aefde",
+      "scope": "src/bootstrap/tests/scripts/packaging source code and configuration, plus repository workflows; binary fixtures and generated artifacts are outside this snapshot",
+      "no_drift_during_run": true
+    },
+    {
+      "sha256": "cd52e7f209782ccbb90e074889fba26590682cec27710803d531eaff1c3b6686",
+      "scope": "src/bootstrap/tests/scripts/packaging source code and configuration, plus repository workflows; binary fixtures and generated artifacts are outside this snapshot",
+      "no_drift_during_run": true
+    }
+  ],
+  "owned_source_hashes_identical_across_attempts": true,
+  "explanation_of_distinct_snapshots": "Other agents resolved selector/bulk metadata between the two runs; all six owned builder/marker/test source hashes were identical in both snapshots and remain current.",
+  "source_preservation": {
+    "runtime_exact_parent": [
+      {
+        "path": "src/carr_library/audio/engines.py",
+        "sha256": "aeb69f83177d955dc9351bc924db670d2e0c24aa846c24238c70b971d33ea32a",
+        "preserved_parent_blob": "4b98da80eb43d703bd3babc38ff8fe3aea28ccd9"
+      },
+      {
+        "path": "src/carr_library/audio/model_manifest.py",
+        "sha256": "f0dc043a63793abd3aec03c75843d9a8d9788c4cd6ea6080d93be800571fbf78",
+        "preserved_parent_blob": "10d28f37b043b046c941ad1c9f0abb625010856a"
+      },
+      {
+        "path": "src/carr_library/audio/sapi4.py",
+        "sha256": "b238a959c9fdbe8019780860e8bd5713d515552f86bedf0c239d57aa87229b1d",
+        "preserved_parent_blob": "fab3b2a21244c687812b49cc03c34fe1408b1b2a"
+      },
+      {
+        "path": "src/carr_library/audio/sapi4_worker.py",
+        "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889",
+        "preserved_parent_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f"
+      },
+      {
+        "path": "src/carr_library/runtime_settings.py",
+        "sha256": "a6d9c9acd8b2482c5202a3a0e5d63c520f565de6f540f78de919aba65c9d0899",
+        "preserved_parent_blob": "77b20b6007fc5ed263a515cb2ffb987f88409353"
+      },
+      {
+        "path": "src/carr_library/ui/engine_settings.py",
+        "sha256": "41f27a8940ba7673e35e47ce332a9ca3cddb09c8c85f65f302699d8c2a735fbc",
+        "preserved_parent_blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688"
+      },
+      {
+        "path": "src/carr_library/ui/engine_settings_labels.py",
+        "sha256": "cfa0d15505675cf6cf82575b2283ed21432145a15c04c4d4c031aa261f67c59e",
+        "preserved_parent_blob": "25252e335a38e77da77e8b9b8a54853ce0a58b6a"
+      },
+      {
+        "path": "src/carr_library/ui/sapi4_setup.py",
+        "sha256": "785e38b920da542b3ac4ce531ec7cdc910fb7c8ffa0a643aac8846ffd5346429",
+        "preserved_parent_blob": "7dd848b4349903409f9fb4918ca66d63688dd681"
+      }
+    ],
+    "builder_change": "Exactly two SAPI4 guide copy lines added; all other builder bytes unchanged.",
+    "windows_bundle_all_original_assertion_asts_retained": true,
+    "windows_bundle_original_assertion_calls": 116,
+    "windows_bundle_final_assertion_calls": 119,
+    "late_unapproved_notice_regression_retained": true,
+    "marker_script_and_test_exact_incoming": true,
+    "staged_wheel_runtime_exact_incoming": true,
+    "label_deduplication": {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "both_parent_maps_equal": true,
+      "non_dictionary_ast_equal": true,
+      "duplicate_keys_removed": 44,
+      "restored_parent": "292a01a581f92ec524ca59e8516825ab398ef0c4",
+      "old_bytes_sha256": "adb1fa7ed58693094703a4e6b74db867a869612d0706a516d711e3e3bfb197d4",
+      "final_bytes_sha256": "cfa0d15505675cf6cf82575b2283ed21432145a15c04c4d4c031aa261f67c59e",
+      "dictionary_items_final": 117,
+      "exact_content_preserved": true
+    }
+  },
+  "new_bibtex_case": {
+    "command": [
+      "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+      "-B",
+      "-m",
+      "pytest",
+      "-vv",
+      "--tb=short",
+      "-p",
+      "no:cacheprovider",
+      "tests/citations/test_bibliography_workbench.py::test_bibtex_roundtrip_keeps_protected_authors_and_rendered_bibliography",
+      "--import-mode=importlib",
+      "--basetemp=/tmp/resonance-c7cc-bibtex-new-20261204",
+      "--junitxml=/workspace/scratch/2f628550db2f/integration-c7cc-bibtex-new-regression/target.xml"
+    ],
+    "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+    "started_utc": "2026-12-04T23:07:37Z",
+    "purpose": "One exact added protected-author regression; not a full39-case module replacement.",
+    "files": {
+      "tests/citations/test_bibliography_workbench.py": "983f54271c869d18fc9d8185e0273e80c01f4986ed21ddde0527b3f18c1d1cef",
+      "src/carr_library/citations/bibliography_workbench.py": "30b8bb2d787f4e4be63b52b56dc58c71d13a23378271460175258c63cbcc613b",
+      "src/carr_library/research/academic_library.py": "724dba5e4eddaba27a3816766123e94936430dc41d8299f2191b3b5f07616443"
+    },
+    "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+    "returncode": 0,
+    "seconds": 16.204,
+    "maxrss_kib": 243604,
+    "files_after": {
+      "tests/citations/test_bibliography_workbench.py": "983f54271c869d18fc9d8185e0273e80c01f4986ed21ddde0527b3f18c1d1cef",
+      "src/carr_library/citations/bibliography_workbench.py": "30b8bb2d787f4e4be63b52b56dc58c71d13a23378271460175258c63cbcc613b",
+      "src/carr_library/research/academic_library.py": "724dba5e4eddaba27a3816766123e94936430dc41d8299f2191b3b5f07616443"
+    },
+    "counts": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "case_identities": [
+      [
+        "tests/citations/test_bibliography_workbench.py",
+        "tests.citations.test_bibliography_workbench",
+        "test_bibtex_roundtrip_keeps_protected_authors_and_rendered_bibliography"
+      ]
+    ],
+    "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-bibtex-new-regression/target.xml",
+    "selected_junit_sha256": "a88850097dafbe21e442100a5bfa1f5e6c7b883f8384c49b6d0f1723e4a0787c",
+    "full_module_replacement": false
+  },
+  "retained_initial_collection_error": {
+    "module": "tests/packaging/test_res14_final_bundle_admission.py",
+    "cause": "The optional importlib mode did not admit its existing bare sibling-fixture import. The unchanged full module passed10 cases with normal pytest import mode.",
+    "raw_receipt": "integration-77-owned-qualified/summary.json"
+  },
+  "qualification_limits": [
+    "The new BibTeX case is1 targeted PASS; it does not turn the previously inconclusive39-case bibliography module into a completed full-module result.",
+    "The earlier c7 packet remains immutable and retains both SIGKILL attempts and the transport-interrupted attempt. Their termination cause is unproved.",
+    "The4 whole modules overlap prior repository qualification.112PASS plus the targeted case must not be added blindly to historical aggregate totals.",
+    "No native Windows, SAPI4 synthesis or fresh whole-repository acceptance is claimed by this local packet."
+  ],
+  "archive": {
+    "path": "canonical-77-owned-evidence.tar.gz",
+    "sha256": "d2b22d89aab0ea54d3aecd3342c529f6b6a94daa8fe9a087553f85b10db4036d",
+    "bytes": 272354,
+    "original_files": 33,
+    "manifest": "evidence-manifest.json"
+  }
+}

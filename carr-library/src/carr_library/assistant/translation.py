@@ -459,6 +459,10 @@ class TranslationService:
                     if cancelled():
                         raise InterruptedError('Translation checkpoint preparation cancelled.')
                     output_size += output_increment(parts, job['receipts'], index, row['text'], boundaries)
+                # A retained prefix can already contain every receipt. No
+                # request loop remains to observe Stop after its last increment.
+                if cancelled():
+                    raise InterruptedError('Translation checkpoint preparation cancelled.')
                 for index in range(len(job['receipts']), len(parts)):
                     if cancelled():
                         job['status'] = 'paused'

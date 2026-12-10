@@ -1,0 +1,50 @@
+{
+  "state": "PASS",
+  "source_commit": "730934e44f4761453443677a36336aaf78c03c84",
+  "wheel_sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+  "commands": [
+    {
+      "command": [
+        "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "/workspace/scratch/65d05310cdc5/installed-730934e4-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+      ],
+      "returncode": 0,
+      "stdout_file": "install.stdout.log",
+      "stdout_bytes": 255,
+      "stdout_sha256": "24805730d8420f3f56af5ac331f1bcf0f979975b439c442f253448bb3a23ebda"
+    },
+    {
+      "command": [
+        "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "stdout_file": "pip-check.stdout.log",
+      "stdout_bytes": 30,
+      "stdout_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  ],
+  "origin_command": [
+    "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,importlib,importlib.metadata as m,json,site,sys,numpy as np\nfrom pathlib import Path\nassert np.__version__==m.version('numpy')=='2.3.5'\nrepo=Path(sys.argv[1]);selected={}\nfor name in ('carr_library','bootstrap','carr_library.reader._capture_original',\n 'carr_library.audio.media_worker','carr_library.conversion.service','carr_library.audio.jobs',\n 'carr_library.audio.capture_process','carr_library.ingest.pipeline',\n 'carr_library.ingest.publication_settlement','carr_library.extract.ocr_page_coverage',\n 'carr_library.ui.literal_edit_name','carr_library.ui.pdfium_credits'):\n module=importlib.import_module(name);path=Path(module.__file__).resolve(strict=True)\n assert path.is_relative_to(Path(sys.prefix).resolve()) and not path.is_relative_to(repo)\n if name=='bootstrap': expected=repo/'carr-library/bootstrap/__init__.py'\n elif name=='carr_library': expected=repo/'carr-library/src/carr_library/__init__.py'\n else: expected=(repo/'carr-library/src').joinpath(*name.split('.')).with_suffix('.py')\n assert path.read_bytes()==expected.read_bytes()\n selected[name]=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())\nprint(json.dumps(dict(isolated=bool(sys.flags.isolated),bytecode_disabled=bool(sys.flags.dont_write_bytecode),user_site_enabled=site.ENABLE_USER_SITE,python=sys.executable,prefix=sys.prefix,sys_path=sys.path,selected_modules=selected,pytest=m.version('pytest'),reportlab=m.version('reportlab'),numpy_version=np.__version__,numpy_origin=str(Path(np.__file__).resolve())),indent=2))\n",
+    "/resonance-work-65d05310cdc5/integration-work"
+  ],
+  "shared_test_environment_modified": false,
+  "downloads": false,
+  "selected_origin_modules": 12,
+  "all_three_new_runtime_modules_origin_verified": true,
+  "installed_capture_process_origin_verified": true
+}
