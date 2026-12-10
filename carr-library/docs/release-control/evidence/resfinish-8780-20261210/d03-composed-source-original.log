@@ -1,0 +1,199 @@
+RUN: required suite: tests/audio/test_res03_dialogue_explicit_prose.pyRUN: required suite: tests/audio/test_span_voices.py
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-izsou62n/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d03-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_ambiguous_titles_multiple_quotes_and_incomplete_quotes_are_not_guessed 
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_ambiguous_titles_multiple_quotes_and_incomplete_quotes_are_not_guessed PASSED [ 14%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_controller_save_restore_and_undo_preserve_original PASSED [ 28%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_existing_frozen_corpus_including_previously_missed_rows 
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_existing_frozen_corpus_including_previously_missed_rows PASSED [ 42%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_forged_attribution_is_rejected PASSED [ 57%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_rejection_preserves_full_literal_row_and_crlf PASSED [ 71%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_separated_roles_still_require_corroboration PASSED [ 85%]
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_unseen_explicit_clauses_and_literal_attribution 
+tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_unseen_explicit_clauses_and_literal_attribution PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-izsou62n/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_controller_save_restore_and_undo_preserve_original
+0.01s call     tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_ambiguous_titles_multiple_quotes_and_incomplete_quotes_are_not_guessed
+0.00s call     tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_existing_frozen_corpus_including_previously_missed_rows
+0.00s call     tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_unseen_explicit_clauses_and_literal_attribution
+0.00s setup    tests/audio/test_res03_dialogue_explicit_prose.py::ExplicitProseTests::test_ambiguous_titles_multiple_quotes_and_incomplete_quotes_are_not_guessed
+==================== 7 passed, 28 subtests passed in 0.46s =====================
+PASS: tests/audio/test_res03_dialogue_explicit_prose.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90
+RUN: required suite: tests/audio/test_res03_source_dialogue_suggestions.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-ax0ddyvz/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d03-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_already_structured_spelling_still_has_reversible_approval PASSED [ 14%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_controller_rejects_edited_source PASSED [ 28%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_exact_unicode_source_turns_and_corrected_roles PASSED [ 42%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_ordinary_labels_and_unmarked_prose_not_guessed PASSED [ 57%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_real_controller_save_reopen_immutable_original_and_mode PASSED [ 71%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_rejection_retains_literal_marker_and_name PASSED [ 85%]
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_stale_and_forged_and_invalid_review_rejected 
+tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_stale_and_forged_and_invalid_review_rejected PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ax0ddyvz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_already_structured_spelling_still_has_reversible_approval
+0.02s call     tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_real_controller_save_reopen_immutable_original_and_mode
+0.00s call     tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_stale_and_forged_and_invalid_review_rejected
+0.00s call     tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_ordinary_labels_and_unmarked_prose_not_guessed
+0.00s setup    tests/audio/test_res03_source_dialogue_suggestions.py::DialogueSuggestionTests::test_already_structured_spelling_still_has_reversible_approval
+===================== 7 passed, 6 subtests passed in 0.22s =====================
+PASS: tests/audio/test_res03_source_dialogue_suggestions.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+RUN: required suite: tests/audio/test_res03_dialogue_document_context.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-4q40soie/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d03-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_approval_preserves_suppressed_document_content_as_narration PASSED [ 16%]
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_colon_introducing_actual_speech_is_not_a_list 
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_colon_introducing_actual_speech_is_not_a_list PASSED [ 33%]
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_dramatic_role_named_author_or_editor_remains_reviewable 
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_dramatic_role_named_author_or_editor_remains_reviewable PASSED [ 50%]
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_frozen_corpus 
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_frozen_corpus PASSED [ 66%]
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_list_context_ends_at_first_non_dash_line 
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_list_context_ends_at_first_non_dash_line PASSED [ 83%]
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_other_metadata_fields_and_explicit_list_headings 
+tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_other_metadata_fields_and_explicit_list_headings PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4q40soie/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_approval_preserves_suppressed_document_content_as_narration
+0.00s call     tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_frozen_corpus
+0.00s call     tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_colon_introducing_actual_speech_is_not_a_list
+0.00s setup    tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_approval_preserves_suppressed_document_content_as_narration
+0.00s call     tests/audio/test_res03_dialogue_document_context.py::DocumentContextTests::test_dramatic_role_named_author_or_editor_remains_reviewable
+==================== 6 passed, 26 subtests passed in 0.33s =====================
+PASS: tests/audio/test_res03_dialogue_document_context.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+RUN: required suite: tests/ui/test_audio_studio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-du5df3oq/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d03-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_span_voices.py::SpanVoiceTests::test_actual_ffmpeg_render_reuses_untouched_page_and_selected_voice PASSED [  9%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_approximate_ranges_and_invalid_overlap_are_rejected PASSED [ 18%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_complete_characters_and_crlf_required 
+tests/audio/test_span_voices.py::SpanVoiceTests::test_complete_characters_and_crlf_required PASSED [ 27%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_composed_dialogue_approval_and_span_history_preserve_source PASSED [ 36%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_independent_serialized_record_reopen_and_removal PASSED [ 45%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_ordinary_studio_project_save_reopen_and_backup_admission PASSED [ 54%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_same_voice_is_identity_and_adjacent_ranges_remain_exact PASSED [ 63%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_selected_word_preserves_every_character_and_other_lines PASSED [ 72%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_snapshot_restore_preserves_saved_and_recovery_voice_assignments PASSED [ 81%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_stale_source_identity_and_reading_copy_fail_closed PASSED [ 90%]
+tests/audio/test_span_voices.py::SpanVoiceTests::test_strict_serialized_types_and_source_offsets 
+tests/audio/test_span_voices.py::SpanVoiceTests::test_strict_serialized_types_and_source_offsets PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-du5df3oq/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.19s call     tests/audio/test_span_voices.py::SpanVoiceTests::test_actual_ffmpeg_render_reuses_untouched_page_and_selected_voice
+0.07s call     tests/audio/test_span_voices.py::SpanVoiceTests::test_snapshot_restore_preserves_saved_and_recovery_voice_assignments
+0.05s call     tests/audio/test_span_voices.py::SpanVoiceTests::test_composed_dialogue_approval_and_span_history_preserve_source
+0.02s call     tests/audio/test_span_voices.py::SpanVoiceTests::test_ordinary_studio_project_save_reopen_and_backup_admission
+0.01s setup    tests/audio/test_span_voices.py::SpanVoiceTests::test_strict_serialized_types_and_source_offsets
+==================== 11 passed, 10 subtests passed in 2.73s ====================
+PASS: tests/audio/test_span_voices.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.47
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-0ae1cms1/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d03-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/ui/test_audio_studio.py::test_untouched_new_studio_project_has_no_unsaved_changes PASSED [  1%]
+tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state PASSED [  3%]
+tests/ui/test_audio_studio.py::test_project_never_imports_an_executable_or_remote_mode PASSED [  4%]
+tests/ui/test_audio_studio.py::test_save_conflict_disk_failure_cancel_preserve_old_project PASSED [  6%]
+tests/ui/test_audio_studio.py::test_recovery_is_bound_to_exact_saved_base_and_does_not_claim_commit PASSED [  7%]
+tests/ui/test_audio_studio.py::test_recovery_refuses_unrelated_file_and_external_changes PASSED [  9%]
+tests/ui/test_audio_studio.py::test_private_outputs_and_network_destinations_fail_before_renderer PASSED [ 10%]
+tests/ui/test_audio_studio.py::test_controller_passes_cancel_and_progress_and_checks_real_output_path PASSED [ 12%]
+tests/ui/test_audio_studio.py::test_controller_rejects_incomplete_service_and_concurrent_render PASSED [ 13%]
+tests/ui/test_audio_studio.py::test_readable_preview_and_voice_choices_no_wx_dependency PASSED [ 15%]
+tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script PASSED [ 16%]
+tests/ui/test_audio_studio.py::test_saved_interpretation_and_legacy_projects_are_unambiguous PASSED [ 18%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration] PASSED [ 19%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script] PASSED [ 21%]
+tests/ui/test_audio_studio.py::test_original_imported_file_cannot_be_replaced_by_project_or_reading_export PASSED [ 22%]
+tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation PASSED [ 24%]
+tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original PASSED [ 25%]
+tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision PASSED [ 27%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save] PASSED [ 28%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save_as] PASSED [ 30%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[recovery] PASSED [ 31%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[reading_copy] PASSED [ 33%]
+tests/ui/test_audio_studio.py::test_invalid_new_project_does_not_replace_current_draft PASSED [ 34%]
+tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry PASSED [ 36%]
+tests/ui/test_audio_studio.py::test_controller_voice_discovery_forwards_cancel_to_local_registry PASSED [ 37%]
+tests/ui/test_audio_studio.py::test_output_folder_uses_shared_local_drive_guard_before_accepting PASSED [ 39%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[save_as] PASSED [ 40%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[recovery] PASSED [ 42%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[reading_copy] PASSED [ 43%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[CON.json] PASSED [ 45%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json:stream] PASSED [ 46%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json.] PASSED [ 48%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-save_as] PASSED [ 50%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-export_copy] PASSED [ 51%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-save_as] PASSED [ 53%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-export_copy] PASSED [ 54%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[save_as] PASSED [ 56%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[export_copy] PASSED [ 57%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[save_as] PASSED [ 59%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[export_copy] PASSED [ 60%]
+tests/ui/test_audio_studio.py::test_reading_copy_captures_before_hashing_an_existing_destination PASSED [ 62%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[save_as] PASSED [ 63%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[reading_copy] PASSED [ 65%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[reading-copy] PASSED [ 66%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[project-save-as] PASSED [ 68%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[text-open] PASSED [ 69%]
+tests/ui/test_audio_studio.py::test_assistant_plan_opens_as_an_exact_editable_studio_project PASSED [ 71%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-] PASSED [ 72%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-\xef\xbb\xbf] PASSED [ 74%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-le-\xff\xfe] PASSED [ 75%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-be-\xfe\xff] PASSED [ 77%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-le-\xff\xfe\x00\x00] PASSED [ 78%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-be-\x00\x00\xfe\xff] PASSED [ 80%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-] PASSED [ 81%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-\xef\xbb\xbf] PASSED [ 83%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-le-\xff\xfe] PASSED [ 84%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-be-\xfe\xff] PASSED [ 86%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-le-\xff\xfe\x00\x00] PASSED [ 87%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-be-\x00\x00\xfe\xff] PASSED [ 89%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xffbad] PASSED [ 90%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfeA] PASSED [ 92%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xfe\xffA] PASSED [ 93%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00A] PASSED [ 95%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xffA] PASSED [ 96%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00\x00\x00\x11\x00] PASSED [ 98%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xff\x00\x00\xd8\x00] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0ae1cms1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision
+0.03s call     tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state
+0.03s call     tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original
+0.01s call     tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration]
+0.01s call     tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry
+============================== 66 passed in 0.85s ==============================
+PASS: tests/ui/test_audio_studio.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.41
+Required suites complete: 5; passed=5; failed=0

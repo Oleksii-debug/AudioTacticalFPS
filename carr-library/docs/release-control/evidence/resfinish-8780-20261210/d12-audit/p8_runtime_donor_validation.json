@@ -1,0 +1,66 @@
+{
+  "schema": "res11-p8-unactivated-adapter-donor/1",
+  "source_commit": "b0f001ec5a969b23ead0b919e2a73f9f5c8fefec",
+  "source_tree": "6fe8ead34f1e11efce0e8872db2c0f7c3d370e73",
+  "parent": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "branch": "res11/d12-p8-runtime-donor-8780-20261210",
+  "source_files": {
+    "carr-library/src/carr_library/semantic_p8_runtime.py": {
+      "bytes": 5396,
+      "sha256": "e2f8ed58d6a2a014e93fd8c11e8ab3d3ffd86589c2917aeb51b71f514ece4c7a",
+      "git_blob": "a6a36266f9033db944de7e8a28615e77f9e8ce70"
+    },
+    "carr-library/tests/search/test_plan6_p8_runtime.py": {
+      "bytes": 12343,
+      "sha256": "a4409c7a5325515f3fb548ae7395d8fb2dc7ae91250afda46fb3bbce2f06e611",
+      "git_blob": "6a9f63be3f8e2b01259e570fd9f9c13eaf52c834"
+    }
+  },
+  "local_runtime": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "native_models": "INERT_TEST_DOUBLES"
+  },
+  "source_validation": [
+    {
+      "suites": [
+        "test_plan6_p4_runtime.py",
+        "test_plan6_p5_runtime.py",
+        "test_plan6_p6_runtime.py",
+        "test_plan6_p7_runtime.py",
+        "test_plan6_p8_runtime.py",
+        "test_plan6_p8_pair_scorer.py",
+        "test_res11_selected_scope_intent.py",
+        "test_res11_selected_admission_policy.py"
+      ],
+      "result": "PASS",
+      "passed": 257,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "warning": "Existing deliberate float32-overflow assertion in test_plan6_p8_pair_scorer.py"
+    },
+    {
+      "suites": [
+        "test_res11_query_admission.py"
+      ],
+      "result": "PASS",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "resolved_test_setup_failures": [
+    "Default primary Python did not contain pytest; used existing source-venv with pytest9.0.2.",
+    "Initial sparse checkout omitted bootstrap; materialized exact existing f4e bootstrap blobs.",
+    "Combined nine-suite collection initially lacked calibrate_query_admission; imported six exact f4e script blobs with independent Git hash verification. Eight suites then passed257 and the ninth passed28."
+  ],
+  "patch_sha256": "ad19893a3d706a9aed995bfa252a30f3ccfeb9f4a7755678d1cde8e13935a3bf",
+  "production_activation": false,
+  "quality_acceptance": "NOT_ASSESSED",
+  "native_execution": "NOT_RUN",
+  "original_derived_numeric_parity": "NOT_RUN",
+  "ordinary_model_replay": "NOT_RUN",
+  "fresh_quality": "NOT_RUN",
+  "previous_failures_retained": true
+}

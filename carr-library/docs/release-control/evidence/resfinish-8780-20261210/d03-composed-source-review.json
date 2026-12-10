@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "scope": "New exact composition of accepted selected-span voice project and explicit literary dialogue; five complete Linux source suites only",
+  "status": "PASS",
+  "reviewed_utc": "2026-12-10T07:54:28.833931+00:00",
+  "head": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "tree": "c9e747d013e98220000a2bc9834323f2d929518c",
+  "source_tree": "dcfa260e2b5debab5b97edf8dd8ddc2429074d04",
+  "platform": "linux",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "pytest": "9.0.2",
+  "environment": "Shared source venv with system site packages; exact environment native/Windows evidence is separate",
+  "command": [
+    "/workspace/scratch/87801628b601/source-venv/bin/python",
+    "-B",
+    "-u",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/audio/test_span_voices.py",
+    "tests/audio/test_res03_dialogue_explicit_prose.py",
+    "tests/audio/test_res03_source_dialogue_suggestions.py",
+    "tests/audio/test_res03_dialogue_document_context.py",
+    "tests/ui/test_audio_studio.py"
+  ],
+  "cwd": "/workspace/scratch/87801628b601/d03-composed-review/carr-library",
+  "source_before": "clean tracked index",
+  "source_after": "clean tracked index",
+  "sparse_checkout": true,
+  "objects_hydrated": "Five current changed UTF-8 blobs read through GitHub connector, SHA1 verified before object admission after a failed promisor fetch; no product modifications",
+  "suites": [
+    {
+      "module": "tests/audio/test_res03_dialogue_explicit_prose.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.9
+    },
+    {
+      "module": "tests/audio/test_res03_source_dialogue_suggestions.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.67
+    },
+    {
+      "module": "tests/audio/test_res03_dialogue_document_context.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.58
+    },
+    {
+      "module": "tests/audio/test_span_voices.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.47
+    },
+    {
+      "module": "tests/ui/test_audio_studio.py",
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.41
+    }
+  ],
+  "total_passed": 97,
+  "failed": 0,
+  "skipped": 0,
+  "checker_exit": 0,
+  "log": {
+    "file": "d03-composed-source-original.log",
+    "bytes": 20583,
+    "sha256": "dadf3fc47f4e43dad7a7973c47ac5337983483a474f33419687b50c0222761b3"
+  },
+  "ffmpeg": {
+    "path": "/usr/bin/ffmpeg",
+    "sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983",
+    "version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/span_voices.py",
+      "git_blob": "e44d7a7dc113e5ad9e1895ec00150b2174295763",
+      "bytes": 8751,
+      "sha256": "28cd7147abef7cc2fce72c2be18b5120ac2e7cfeeb11d6ac0b345483229fcb60"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/studio_document.py",
+      "git_blob": "9cbe8ab203bc79a7c58ad3b4c88a6d7f1130e746",
+      "bytes": 7498,
+      "sha256": "c57d65ee6851049c9c965728683820a91342a3ae408755f64df30a6a7e7f37fd"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "2870fda5b70eda9983149cb1471c58e78fe94d58",
+      "bytes": 186658,
+      "sha256": "a2470b0de770145683630056025e5a8f402e08f29abc68a3f00f892da4da00a9"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "git_blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+      "bytes": 82379,
+      "sha256": "6e88380e4c4271ed15d7fcbd661d2a741b894e24cb67d760e266a19a546c08d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "git_blob": "2af2f9da1eeadf97d33005edf26a5cb6ba72547e",
+      "bytes": 11165,
+      "sha256": "7950779f13a03f7717b3b9f502c8495dd81b13e91bad3646083b6e79b77b94b4"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "git_blob": "4904083f09c6032157f327b8d513c0f3d19ead90",
+      "bytes": 19651,
+      "sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+      "bytes": 136431,
+      "sha256": "9567dd11020706697bd5240403f53cc2a56bfb00e4718f2066333c3f63c06629"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "git_blob": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+      "bytes": 52527,
+      "sha256": "2fa3d70f13037ff6c37eb12f8cfcdcfdaf0ceb1fe86a456394f1ea968ccc8b9a"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "3065e1cd98a4a7299dabb59702f6976b18ea5cb4",
+      "bytes": 26179,
+      "sha256": "6a4166cfbcd40212287264e85578ff83c087d2d3563012ab54ada2c447d2abfd"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+      "git_blob": "1245b7e4db79eec0d66c1ac40ef6c532d642479d",
+      "bytes": 4898,
+      "sha256": "d232a71c61d1974d773d9261a1f774ac850a0ccdabc96565f22c496b42aebf45"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_source_dialogue_suggestions.py",
+      "git_blob": "e74af024051d3ac756b16e366b7c2ccf63b99ec8",
+      "bytes": 5006,
+      "sha256": "79a0d11700128833dfe782c5b3ebefedafb8d6390111d6558c1c4d0e52aa2938"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_document_context.py",
+      "git_blob": "c66b7a341a43b74966c966752bde0e4a89d70ee2",
+      "bytes": 6367,
+      "sha256": "322898e383cbb934bfea19597b961acd2878ce0f16752696fc7f297edd499e0e"
+    },
+    {
+      "path": "carr-library/tests/audio/test_span_voices.py",
+      "git_blob": "098c2f9301f0856a76d498a4c73d04f1cecd1225",
+      "bytes": 14750,
+      "sha256": "68e3e8a14e065cdbf2915fa26eb23b3433437f6d858b97f03d4704fa87740901"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio.py",
+      "git_blob": "571eace05b5a489a445ed9a98bf534651e273a8f",
+      "bytes": 35344,
+      "sha256": "7111bd208ec1317a61a1d21488842e6c2e2911cca2287b5586e1b6512459c968"
+    }
+  ],
+  "limits": {
+    "voice": "Synthetic ToneEngine fixture with real FFmpeg, not acoustic or actual local voice acceptance",
+    "platform": "Linux only; no current merged Windows/native execution inferred",
+    "native_span": "Separate active RES-12 qualifier from issue comment7579077705; not executed here",
+    "original_plan2": "IN_PROGRESS; unchanged physical and listening requirements",
+    "junit": "Original temporary JUnit checked and removed by unchanged ci_check; not reconstructed"
+  }
+}
