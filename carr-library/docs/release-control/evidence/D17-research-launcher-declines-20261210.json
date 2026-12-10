@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T08:42:10Z",
+  "control_base": "0615a1493a75078abf38d1d3af75d84e85e6c874",
+  "aggregate_before": [
+    {
+      "id": "D17-A",
+      "status": "DONE",
+      "candidate_sha": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e"
+    },
+    {
+      "id": "D17-B",
+      "status": "IN_PROGRESS",
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+    },
+    {
+      "id": "D17-C",
+      "status": "BLOCKED",
+      "candidate_sha": null
+    }
+  ],
+  "aggregate_after": [
+    {
+      "id": "D17-A",
+      "status": "DONE",
+      "candidate_sha": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e"
+    },
+    {
+      "id": "D17-B",
+      "status": "IN_PROGRESS",
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f"
+    },
+    {
+      "id": "D17-C",
+      "status": "BLOCKED",
+      "candidate_sha": null
+    }
+  ],
+  "component": {
+    "id": "research_launcher_decline_harness_20261210",
+    "status": "DONE",
+    "scope": "Harness and focused source consent boundaries only; actual installed Windows research CMD qualification pending the single unified candidate",
+    "candidate_sha": "0602c4cb137d889393a09352f621011259cf3e4c",
+    "integrated_sha": "ee5a28c064a5a5f36a2ec484ede3b408de00fe33",
+    "receiver_base": "a6df5ec9b2da37f80d7df8a820fc6be94f101ca6",
+    "pr": 3909,
+    "source_validation": {
+      "smoke_stream_routing_modules": 3,
+      "passed": 12,
+      "failed": 0,
+      "windows_only_skipped": 8,
+      "selected_controller_passed": 7,
+      "selected_controller_deselected": 40,
+      "imported_product_blobs_verified": 18
+    },
+    "postimages": [
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "sha": "76f94ba367ff3164707e3fbaaba3fdeab43da93d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_installer_launcher_streams.py",
+        "sha": "b6aa0cac11f7ab246805f8d35cb4be73e469456b"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_installer_research_launcher_smoke.py",
+        "sha": "cf0bb6d23f0220b82761ca535177eec618f62471"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-smoke.xml",
+        "sha": "3e60040bb4de03718f606e084a6ee5ed7548fc1a"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-controller.xml",
+        "sha": "4ca2ffd458c3a9600422715a41904939c6ccc1e2"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res17-research-launcher-decline-20261210/README_UK.md",
+        "sha": "78ee501f1c4cf4b4f913d5a1100f5a95887ae06a"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-receipt.json",
+        "sha": "65765629ee5f94db7ddd3e827f230d896e66b641"
+      }
+    ],
+    "invocation": "windows_installer_launchers_smoke.py --bundle <installed-bundle> --local-research-helpers",
+    "baseline_default_cases": 14,
+    "opt_in_cases": 16,
+    "opt_in_receipt": "local_research_helpers=DECLINE_CHECKED",
+    "installed_native": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "signed_release": "NOT_RUN",
+    "verified_scope": "Root independently reviewed code/test patches and original JUnit counts, merged expected head 0602c4cb as ee5a28c0; all seven received postimages were independently read back unchanged. The two real installed CMD decline routes retain installed interpreter identity, owned read-only stdin and family cleanup, exact consent prompts, external fixture and sealed-helper/marker immutability. Default 14 and all older optional gates remain. Only explicit opt-in adds two routes; no original acceptance count is relaxed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3909",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ee5a28c064a5a5f36a2ec484ede3b408de00fe33/carr-library/docs/acceptance/res17-research-launcher-decline-20261210/README_UK.md",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ee5a28c064a5a5f36a2ec484ede3b408de00fe33/carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-receipt.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ee5a28c064a5a5f36a2ec484ede3b408de00fe33/carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-smoke.xml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ee5a28c064a5a5f36a2ec484ede3b408de00fe33/carr-library/docs/acceptance/res17-research-launcher-decline-20261210/source-controller.xml"
+    ],
+    "updated_utc": "2026-12-10T08:42:10Z",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "common_candidate_changed": false
+  }
+}
