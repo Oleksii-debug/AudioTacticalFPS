@@ -25,8 +25,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-# Exact original Windows collection; source/installed execution remains required.
-EXPECTED_PYTHON_FILES = 489
+# Declared Python files in the installed packages, excluding source-only probes.
+EXPECTED_PYTHON_FILES = 537
+# Preserve the original Windows collection until a new native run proves totals.
 EXPECTED_CASES = {'A': 7332, 'B': 173}
 EXPECTED_TOTAL = 7505
 MAX_TEXT_BYTES = 16 * 1024 * 1024
