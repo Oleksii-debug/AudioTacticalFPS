@@ -1,0 +1,63 @@
+
+function decodeP8RelayPart(log, expected, h) {
+  function must(ok, reason) { if (!ok) throw Error(reason); }
+  const prefix = "P8_PREPARATION_ORIGINAL_LOG_PART_";
+  const lines = log.split(/\r?\n/).map(x => x.replace(/^\uFEFF+/, "").replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z /, ""));
+  const frames = lines.filter(x => x.startsWith(prefix));
+  must(frames.length >= 3 && frames[0].startsWith(prefix+"BEGIN "), "missing part begin");
+  const header = h.strictJSON(frames[0].slice((prefix+"BEGIN ").length));
+  const keys = ["original_source","original_run","original_attempt","original_job","relay_source","relay_run","index","parts","bytes","sha256","chunks","original_log","manifest_sha256"].sort();
+  must(Object.keys(header).sort().join("|") === keys.join("|"), "part header keys");
+  must(header.original_source === "40ad8e881a4f6c08f2d55b03ad317209daf18045" &&
+       header.original_run === 48481060941 && header.original_attempt === 1 &&
+       header.original_job === 148928493418, "original identity");
+  for (const key of ["relay_source","relay_run","index","parts","bytes","sha256","manifest_sha256"])
+    must(header[key] === expected[key], "part binding "+key);
+  must(JSON.stringify(header.original_log) === JSON.stringify(expected.original_log), "full log identity");
+  must(Number.isInteger(header.index) && header.index >= 1 && header.index <= header.parts &&
+       Number.isInteger(header.parts) && header.parts >= 1 && header.parts <= 75 &&
+       Number.isInteger(header.bytes) && header.bytes > 0 && header.bytes <= 327680 &&
+       /^[0-9a-f]{64}$/.test(header.sha256), "part bounds");
+  const encodedLength = 4*Math.ceil(header.bytes/3);
+  must(header.chunks === Math.ceil(encodedLength/16384) && frames.length === header.chunks+2, "part chunk count");
+  let encoded = "";
+  for (let i=0;i<header.chunks;i++) {
+    const m = /^P8_PREPARATION_ORIGINAL_LOG_PART_CHUNK ([1-9][0-9]*)\/([1-9][0-9]*) ([A-Za-z0-9+/]+={0,2})$/.exec(frames[i+1]);
+    must(m && +m[1]===i+1 && +m[2]===header.chunks, "part chunk order");
+    must(m[3].length === Math.min(16384,encodedLength-i*16384), "part chunk length");
+    encoded += m[3];
+  }
+  must(frames[frames.length-1] === prefix+"END "+header.sha256, "part end");
+  const bytes = h.decode64(encoded);
+  must(bytes.length === header.bytes && h.encode64(bytes) === encoded &&
+       h.sha256Bytes(bytes) === header.sha256, "part payload identity");
+  return {header,bytes};
+}
+function decodeP8OriginalReceipt(log, h) {
+  function must(ok, reason) { if (!ok) throw Error(reason); }
+  const prefix="P8_QWEN3_PREPARATION_ONLY_";
+  const lines=log.split(/\r?\n/).map(x=>x.replace(/^\uFEFF+/, "").replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z /, ""));
+  const frames=lines.filter(x=>x.startsWith(prefix));
+  must(frames.length>=3 && frames[0].startsWith(prefix+"BEGIN "),"missing original begin");
+  const header=h.strictJSON(frames[0].slice((prefix+"BEGIN ").length));
+  must(Object.keys(header).sort().join("|")==="bytes|chunks|sha256","original header keys");
+  must(Number.isInteger(header.bytes)&&header.bytes>0&&header.bytes<=16777216&&/^[0-9a-f]{64}$/.test(header.sha256),"original bounds");
+  const encodedLength=4*Math.ceil(header.bytes/3);
+  must(header.chunks===Math.ceil(encodedLength/16384)&&frames.length===header.chunks+2,"original chunk count");
+  const bytes=new Uint8Array(header.bytes);
+  let offset=0;
+  for(let i=0;i<header.chunks;i++){
+    const m=/^P8_QWEN3_PREPARATION_ONLY_CHUNK ([1-9][0-9]*)\/([1-9][0-9]*) ([A-Za-z0-9+/]+={0,2})$/.exec(frames[i+1]);
+    must(m&&+m[1]===i+1&&+m[2]===header.chunks&&m[3].length===Math.min(16384,encodedLength-i*16384),"original chunk order/length");
+    const block=h.decode64(m[3]);
+    must(h.encode64(block)===m[3] && offset+block.length<=bytes.length,"original canonical chunk");
+    bytes.set(block,offset);
+    offset+=block.length;
+  }
+  must(frames.at(-1)===prefix+"END "+header.sha256,"original end");
+  must(offset===header.bytes&&h.sha256Bytes(bytes)===header.sha256,"original payload identity");
+  const raw=h.decodeUtf8(bytes),value=h.strictJSON(raw);
+  must(value.source_commit==="40ad8e881a4f6c08f2d55b03ad317209daf18045"&&value.schema==="res11-p8-qwen3-scoring-head-preparation/1","original receipt provenance");
+  return {raw,bytes,value,header};
+}
+return {decodeP8RelayPart,decodeP8OriginalReceipt};
