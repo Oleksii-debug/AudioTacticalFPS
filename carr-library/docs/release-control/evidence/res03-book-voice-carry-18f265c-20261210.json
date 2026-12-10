@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "status": "COMPATIBLE_SCOPED_ACCEPTED_SUCCESSORS",
+  "reviewed_utc": "2026-12-10T08:26:15Z",
+  "reviewer": "root1184 / D03 audiobooks drama",
+  "scope": "Finite mapping of the two remaining book critical postimages plus managed voice profile from elected Plan7 candidate to frozen current delivery. No global RELEASE or original Plan2/manual gate mutation.",
+  "elected_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "candidate_sha": "18f265c072902911fa447387c6d0ae35bea57207",
+  "runtime_receiver_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+  "application_run": 48501472900,
+  "origin_inventory": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/eb21ca728e9b233507cab06feb0f984c458e6eca/carr-library/docs/release-control/evidence/res12-receiver-carry-5dca6c5-20261210.json",
+  "mappings": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "elected_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+      "qualified_preimage_ref": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+      "qualified_preimage_blob": "0268966958746b8267530ec8c91647c69b3dd544",
+      "elected_exact_qualified_preimage": true,
+      "qualified_source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "qualified_postimage_blob": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "candidate_blob": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "candidate_exact_qualified_postimage": true,
+      "intervening_unmapped_path_delta": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "elected_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "qualified_preimage_ref": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+      "qualified_preimage_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "elected_exact_qualified_preimage": true,
+      "qualified_source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "qualified_postimage_blob": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "candidate_blob": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "candidate_exact_qualified_postimage": true,
+      "intervening_unmapped_path_delta": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "elected_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+      "qualified_preimage_ref": "b7c044d15ed68e83b3efefdbc5d4d7d49b13608f",
+      "qualified_preimage_blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+      "elected_exact_qualified_preimage": true,
+      "qualified_source": "380888dff51a2e87eb88ad35efcba2511fa3ee79",
+      "qualified_postimage_blob": "4bc405060b82102d8ad3507526c671a9ace58980",
+      "candidate_blob": "4bc405060b82102d8ad3507526c671a9ace58980",
+      "candidate_exact_qualified_postimage": true,
+      "intervening_unmapped_path_delta": false
+    }
+  ],
+  "primary_qualification": [
+    {
+      "pr": 3749,
+      "merge": "01791f92314947e228821d849d0b909d882499c3",
+      "run": 48416770143,
+      "jobs": [
+        148706903361,
+        148706903962
+      ],
+      "modules_per_os": 16,
+      "cases_per_os": 333,
+      "failed": 0,
+      "skipped": 0,
+      "qualified_sha": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "evidence_review": "Independent primary job log read; original artifact verification reused from prior durable control record."
+    },
+    {
+      "pr": 3825,
+      "merge": "4e65d3149507ebd1a69cb7f9feb981a972cdc0bb",
+      "run": 48471805296,
+      "jobs": [
+        148897610646,
+        148897610966
+      ],
+      "modules_per_os": 4,
+      "cases_per_os": 226,
+      "failed": 0,
+      "skipped": 0,
+      "new_late_authority_cases": 12,
+      "qualified_sha": "380888dff51a2e87eb88ad35efcba2511fa3ee79",
+      "evidence_review": "Independent primary job log read; existing strict complete-matrix gate."
+    }
+  ],
+  "implementation_review": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "effect": "Both fresh and retained chapter exports use the same local export_current wrapper. An opaque invocation token admits only that call's already acknowledged receipt when subsequent resource cleanup raises a control exception. Original exception is rethrown. Successful output row fields, saved project/backup formats and no-resynthesis reuse are preserved. No additional unmatched delta from the elected file."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "effect": "Retained export checking adds pure Stop checkpoints around directory/inventory/receipt/provenance/verified-output I/O and synchronization. The original source recheck, exact serialized comparisons, publisher, and content_cancelled API remain. Optional receipt_token binds only the propagated cleanup exception; it does not enter a durable receipt or change export schema. No unmatched delta from the elected file."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "effect": "The exact accepted #3825 change re-admits retained reference digest, registered carrier, consent snapshot and binding while the writer lock is held, on both existing publisher fences. Caller Stop runs before final authority and output PCM validation remains last. Existing no-replace/cleanup, saved profile schema and local alias contract are retained. The complete elected-to-current delta is this accepted successor, not a new inference or rights grant."
+    }
+  ],
+  "postimage_readback": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "expected": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "expected": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "525c09fd36402ea9c8b842b74716d039e15ffa35"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "expected": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "bed25539033b45dfe847ef5df2473a0b9c3a608d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_export_cleanup_receipt.py",
+      "expected": "9eb109372812e7a17df0bb2d09080468a9ecdfa9",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "9eb109372812e7a17df0bb2d09080468a9ecdfa9"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_export_receipt_identity.py",
+      "expected": "a188c54a56009c14c4a1245fb72fa9e8abcf5ad7",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "a188c54a56009c14c4a1245fb72fa9e8abcf5ad7"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_landmark_cancel.py",
+      "expected": "af2b272d41b7d3534246c2abe76dfe1a8d0df94a",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "af2b272d41b7d3534246c2abe76dfe1a8d0df94a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_render_stop.py",
+      "expected": "c289769ab550587aa1c043c5c052571d447227b6",
+      "source": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "c289769ab550587aa1c043c5c052571d447227b6"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_managed_admission.py",
+      "expected": "798d903eefdb4bd2ffd705c9f44e6e013cb7474b",
+      "source": "380888dff51a2e87eb88ad35efcba2511fa3ee79",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "798d903eefdb4bd2ffd705c9f44e6e013cb7474b"
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profiles.py",
+      "expected": "830ce2beb736f535bd630327c9f2fdd5f84ca0aa",
+      "source": "380888dff51a2e87eb88ad35efcba2511fa3ee79",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "postimage",
+      "actual": "830ce2beb736f535bd630327c9f2fdd5f84ca0aa"
+    }
+  ],
+  "direct_audio_dependencies_from_book_qualification": [
+    {
+      "name": "book_plan.py",
+      "old": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "current": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "equal": true
+    },
+    {
+      "name": "book_store.py",
+      "old": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "current": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "equal": true
+    },
+    {
+      "name": "book_landmarks.py",
+      "old": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+      "current": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+      "equal": true
+    },
+    {
+      "name": "jobs.py",
+      "old": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "current": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "equal": true
+    },
+    {
+      "name": "managed.py",
+      "old": "737c922e9759bb19c192871d5c416683899e38f9",
+      "current": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98",
+      "equal": false
+    },
+    {
+      "name": "runtime.py",
+      "old": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "current": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "equal": true
+    },
+    {
+      "name": "models.py",
+      "old": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "current": "d936b47a5730a5db50528145d43ee81f0dfa48f6",
+      "equal": false
+    },
+    {
+      "name": "production.py",
+      "old": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "current": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+      "equal": false
+    },
+    {
+      "name": "media_conversion.py",
+      "old": "24fef52ded5799eb680d8f868641cfd0cddae9ac",
+      "current": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+      "equal": false
+    },
+    {
+      "name": "publishing.py",
+      "old": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "current": "2d43834fb4ce406149a23e5935dfdb4d0f36fbdc",
+      "equal": false
+    },
+    {
+      "name": "paths.py",
+      "old": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "current": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "equal": true
+    },
+    {
+      "name": "cleanup.py",
+      "old": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "current": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "equal": true
+    },
+    {
+      "name": "ffmpeg.py",
+      "old": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+      "current": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "equal": false
+    },
+    {
+      "name": "model_manifest.py",
+      "old": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "current": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "equal": true
+    },
+    {
+      "name": "recording.py",
+      "old": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "current": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "equal": true
+    },
+    {
+      "name": "engines.py",
+      "old": "b8be804f1654580fd434c90bee715fd452596519",
+      "current": "09adb7923084e4b453f36985c8bc6315fb02497c",
+      "equal": false
+    }
+  ],
+  "external_dependency_readback": [
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "ref": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "kind": "dependency",
+      "actual": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "dependency",
+      "actual": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "ref": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "kind": "dependency",
+      "actual": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "dependency",
+      "actual": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "ref": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+      "kind": "dependency",
+      "actual": "004f847a5147fb2d7e398dba785b04cea36e23e0"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "dependency",
+      "actual": "004f847a5147fb2d7e398dba785b04cea36e23e0"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "ref": "380888dff51a2e87eb88ad35efcba2511fa3ee79",
+      "kind": "dependency",
+      "actual": "9fd5fa4519c85595672588deab59225f607615d8"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "ref": "18f265c072902911fa447387c6d0ae35bea57207",
+      "kind": "dependency",
+      "actual": "9fd5fa4519c85595672588deab59225f607615d8"
+    }
+  ],
+  "callable_comparison": [
+    {
+      "file": "production.py",
+      "function": "_lease_content_query",
+      "old_found": true,
+      "current_found": true,
+      "exact": true,
+      "old_lines": 15,
+      "current_lines": 15
+    },
+    {
+      "file": "production.py",
+      "function": "_public_result",
+      "old_found": true,
+      "current_found": true,
+      "exact": false,
+      "old_lines": 5,
+      "current_lines": 7
+    },
+    {
+      "file": "production.py",
+      "function": "_verified_output",
+      "old_found": true,
+      "current_found": true,
+      "exact": true,
+      "old_lines": 11,
+      "current_lines": 11
+    },
+    {
+      "file": "media_conversion.py",
+      "function": "_cancellation_queries",
+      "old_found": true,
+      "current_found": true,
+      "exact": true,
+      "old_lines": 19,
+      "current_lines": 19
+    },
+    {
+      "file": "models.py",
+      "function": "digest",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    },
+    {
+      "file": "models.py",
+      "function": "canonical",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    },
+    {
+      "file": "managed.py",
+      "function": "__init__",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    },
+    {
+      "file": "managed.py",
+      "function": "paths",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    },
+    {
+      "file": "managed.py",
+      "function": "locate",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    },
+    {
+      "file": "managed.py",
+      "function": "projects",
+      "old_found": true,
+      "current_found": true,
+      "exact": true
+    }
+  ],
+  "dependency_interpretation": {
+    "unchanged": "BookPlan/BookStore/book_landmarks, shared jobs publisher/read_json/locks, runtime resolver, paths, backup_files, book_source and runtime_settings remain byte-identical to book qualification; exact hashes are retained. Existing ManagedProjects constructor/paths/locate/projects bodies are identical; its added saved-favorite methods are not called in the book receipt path. Production _lease_content_query and _verified_output wrapper and media_conversion _cancellation_queries are exact. models.digest and canonical bodies are exact.",
+    "public_result": "The later _public_result adds subtitle_files while preserving all previous keys. This is the already accepted #3766 measured WebVTT/LRC/legacy receipt change, tested at8dde3faa87bfd7de813969342eab7851b98de0d4/run48419179608, 1335 strict cases per OS, independently retained prior artifact evidence in D03 state. No new claim of execution made here.",
+    "publication": "publishing.py current2d43834fb4ce406149a23e5935dfdb4d0f36fbdc is accepted #3798; combined source e3c611f2c6fbf4b655ed8ec0fd111c49c4f406e4/run48448557778 qualified178 strict cases per OS after mono-stem/DSP composition. This separate publication successor must not be misattributed as author of book_audio/book_export changes, which are exactly #3749.",
+    "voice": "At #3825 tested380888d versus frozen18f, voice_profiles, jobs, cleanup, ffmpeg, model_manifest, recording and engines are byte-identical; native_file_metadata is also exact. Existing final PCM publisher semantics therefore accompany the exact voice-profile successor.",
+    "broader_runtime": "Other production/rendering/optional effects, role-stem/resource deadline and engine changes are explicitly not blanket whole-module-equal to older e73 source. This finite receipt carries only the reviewed Plan7 source/acknowledged-export/cancellation/profile publication contracts; separate D04/D05/D06/D17 acceptance owns changed audio production policy, actual devices and final installed candidate."
+  },
+  "existing_evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3749",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416770143",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2d92f242f752347e6cc15d217362f37aa01484cb/carr-library/docs/release-control/evidence/plan2-book-receipts-e73-20261209/README_UK.md",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3825",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48471805296",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3766",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419179608",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3798",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48448557778"
+  ],
+  "limits": {
+    "new_test_execution": "NOT_RUN",
+    "new_native_or_inference": "NOT_RUN",
+    "original_artifact_zip_download": "NOT_REPEATED",
+    "physical_keyboard_or_listening": "NOT_CLAIMED",
+    "whole_head_native_or_installed_execution": "NOT_CLAIMED_BY_THIS_REVIEW",
+    "global_release_mutated": false,
+    "original_plan2_mutated": false,
+    "new_ceu": 0
+  }
+}
