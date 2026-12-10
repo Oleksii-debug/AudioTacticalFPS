@@ -1803,10 +1803,20 @@ class AudioStudioDialog:
                 self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
                 return
             self.controller.save_recovery()
+            # A timer must not reset the reader's cursor in a focused status.
+            # A successful retry must still clear a recovery error we displayed.
+            status = getattr(self, 'status', None)
+            previous_error = getattr(self, '_recovery_status_error', None)
+            self._recovery_status_error = None
+            if status is not None and status.HasFocus():
+                current = status.GetValue()
+                if current and current != previous_error:
+                    return
             self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
-            self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
-                                       error=_studio_text(self, str(exc))))
+            self._recovery_status_error = _studio_text(self, 'Recovery draft was not saved: {error}',
+                                                       error=_studio_text(self, str(exc)))
+            self._message(self._recovery_status_error)
 
     def import_text(self, event=None):
         if self.busy or not self._unsaved():
