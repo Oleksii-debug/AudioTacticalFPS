@@ -1,0 +1,58 @@
+{
+  "schema": "resonance-source-independent-review/1",
+  "reviewer": "root",
+  "decision": "ACCEPTED_SOURCE_REVIEW",
+  "source_commit_local": "50efa4c55621ce14d298d47273cce138d13b092b",
+  "source_commit_remote": "ce608fac85d967fc73fb30a16cf377548472d477",
+  "source_tree": "01c21d574d57977b653184aaa8383eb09adeaa17",
+  "parent": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "files_read": [
+    ".github/workflows/res07-export-final-contents.yml",
+    "carr-library/src/carr_library/operations/broker.py",
+    "carr-library/src/carr_library/transcription_exports.py",
+    "carr-library/tests/operations/test_res07_observed_lease_stop.py",
+    "carr-library/tests/test_res07_export_final_contents.py"
+  ],
+  "related_sources_read": [
+    "operations.ResourceLease.cancelled/checkpoint/release",
+    "operations.thermal.ThermalMonitor.fault",
+    "audio.jobs.read_json_bytes",
+    "audio.jobs.publish_noreplace",
+    "audio.model_manifest.digest_file",
+    "operations.__init__ ResourceLease export"
+  ],
+  "reasoning": [
+    "The final staged transcript, receipt and directory inventory follow the last externally supplied Stop observer at both actual publisher callbacks.",
+    "ResourceLease.observed_cancelled reads already latched Stop, execution deadline and cached thermal fault without calling the external observer or the physical sensor. Existing resources remain held until cleanup.",
+    "The pure final content pass preserves bounded file reading, exact sizes, hashes, unchanged staged identities, no-replace destination and post-publication sync failure semantics.",
+    "The baseline uses the same final regression against the exact original source; two last-boundary mutations fail on baseline and are rejected by candidate.",
+    "D06 thermal fix in production.py remains separate and can coexist with this additive broker API."
+  ],
+  "local_source_evidence": {
+    "baseline": {
+      "passed": 2,
+      "failed": 2
+    },
+    "candidate": {
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0,
+      "complete_modules": 7
+    },
+    "strict_runner": {
+      "passed_modules": 7,
+      "failed_modules": 0
+    }
+  },
+  "remote_qualification": {
+    "run": 48505942264,
+    "windows_job": 149011724823,
+    "ubuntu_job": 149011725470,
+    "status": "PENDING_PRIMARY_RESULTS"
+  },
+  "integration": "NOT_MERGED",
+  "limitations": [
+    "Synthetic protocol child; no actual ASR inference claimed.",
+    "No physical GPU, native NVDA, actual model quality or whole D07/plan completion."
+  ]
+}

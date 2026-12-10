@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-res07-export-final-contents-evidence/1",
+  "scope": "Saved transcription export bytes and owned resource Stop state",
+  "pull_request": 3905,
+  "baseline_commit": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "reviewed_local_commit": "50efa4c55621ce14d298d47273cce138d13b092b",
+  "remote_commit": "ce608fac85d967fc73fb30a16cf377548472d477",
+  "source_tree": "01c21d574d57977b653184aaa8383eb09adeaa17",
+  "source_bindings": {
+    ".github/workflows/res07-export-final-contents.yml": {
+      "git_blob": "82beb72b1a19096db0ce778363cac2b7c7a6f61a",
+      "sha256": "e2abdb553d305334c9e076fd7576ce074e9739a7bb5187fc416c9a88768906e6"
+    },
+    "carr-library/src/carr_library/operations/broker.py": {
+      "git_blob": "78a270e485b78654f2cbc8ff07159fead4dac9dc",
+      "sha256": "148320451ac701aa8bb18f0a5c0bf91e26300974d5ede9f8b26fe74c39ba89ef"
+    },
+    "carr-library/src/carr_library/transcription_exports.py": {
+      "git_blob": "ece9b58992a20c54f6b2b90f1fb681ef98692c95",
+      "sha256": "852898e7efdd405cf5042a3664c8630eabb577b9b8a472d3ba1771e58c891f1b"
+    },
+    "carr-library/tests/operations/test_res07_observed_lease_stop.py": {
+      "git_blob": "eac1d87427d06a85f21aa0dab43c6b7913303040",
+      "sha256": "cf5fe9837b5817c3a9971130958e463f3e8f8b46b5ff185bfa526ab97f1bc96a"
+    },
+    "carr-library/tests/test_res07_export_final_contents.py": {
+      "git_blob": "810db28dbea87a17837a9409e74a075b3cc6179f",
+      "sha256": "8db8241a36b0a6a4c181d340d4ec9933a43ec09fead73d00f9f36e7a89d1cf0c"
+    }
+  },
+  "baseline_and_candidate_regression_blob": "810db28dbea87a17837a9409e74a075b3cc6179f",
+  "local_environment": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "protocol_child": "synthetic",
+    "native_filesystem_and_leases": true
+  },
+  "local_results": {
+    "original_receiver": {
+      "tests": 4,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "original_failures": [
+      "test_last_stop_observer_cannot_publish_changed_staged_contents[2-transcript]",
+      "test_last_stop_observer_cannot_publish_changed_staged_contents[2-receipt]"
+    ],
+    "fixed": {
+      "tests": 140,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strict_complete_module_passes": {
+      "tests/test_res07_export_final_contents.py": 4,
+      "tests/test_res07_export_inventory.py": 15,
+      "tests/test_res07_export_boundaries.py": 19,
+      "tests/test_transcription_exports.py": 17,
+      "tests/operations/test_res06_thermal_policy.py": 25,
+      "tests/operations/test_res07_observed_lease_stop.py": 4,
+      "tests/operations/test_resources.py": 56
+    },
+    "strict_modules": 7,
+    "strict_failed_modules": 0,
+    "warnings": [
+      "Python 3.12 reported the existing multiprocessing fork deprecation warning in tests/operations/test_resources.py."
+    ]
+  },
+  "source_review": "ACCEPTED_SOURCE_REVIEW",
+  "ci_snapshot_at_evidence_creation": {
+    "run_id": 48505942264,
+    "attempt": 1,
+    "head_sha": "ce608fac85d967fc73fb30a16cf377548472d477",
+    "windows_job": 149011724823,
+    "ubuntu_job": 149011725470,
+    "status": "QUEUED",
+    "primary_results_received": false
+  },
+  "evidence": {
+    "d07-export-baseline.log": {
+      "sha256": "66a5a30f8ebd4a52556b2a2c87efaf7b5b7d1c16fa106c7fe8e0d34385ca1c3d",
+      "original_sha256": "66a5a30f8ebd4a52556b2a2c87efaf7b5b7d1c16fa106c7fe8e0d34385ca1c3d",
+      "bytes": 7182,
+      "redacted_environment_metadata": false
+    },
+    "d07-export-baseline.xml": {
+      "sha256": "02dee4c9eb4105a886788c2f72a3acea9292c1b9f96a677f161ac4c0a736e29c",
+      "original_sha256": "72825d22122f0d1a2e127cec1aff9255fab6d1a4d48836d3b7634da92be62ed3",
+      "bytes": 8089,
+      "redacted_environment_metadata": true
+    },
+    "d07-export-candidate.log": {
+      "sha256": "d8d601e1ffc04e1f5ca6cf537d75633fef68e53ebce7ae18fa4bb1f6f6e4ecf4",
+      "original_sha256": "d8d601e1ffc04e1f5ca6cf537d75633fef68e53ebce7ae18fa4bb1f6f6e4ecf4",
+      "bytes": 180,
+      "redacted_environment_metadata": false
+    },
+    "d07-export-candidate.xml": {
+      "sha256": "7391d62216fdcf2d10b53c0b0640149a38d1a62c2d05c9286222e704a30a4f07",
+      "original_sha256": "69e1dff252ccfc349136bbfb41d68e5e4f8198285b6e8fbb102e186ae7fa9294",
+      "bytes": 20562,
+      "redacted_environment_metadata": true
+    },
+    "d07-export-strict.log": {
+      "sha256": "bb1a376c4ed12137f6bfc81968ab38b48ae7115af51872ff4d7003e453ff008f",
+      "original_sha256": "68efd1b4bd93e1441cbd92d2bd8475bf5c1a486126ac2fc0f75bad76bfe0a91a",
+      "bytes": 26868,
+      "redacted_environment_metadata": true
+    },
+    "d07-source-independent-review.json": {
+      "sha256": "d7ce6b323b8ac81c6290a9cbbc85e76bb16f00f5e6725fdad373562e351e9731",
+      "original_sha256": "d7ce6b323b8ac81c6290a9cbbc85e76bb16f00f5e6725fdad373562e351e9731",
+      "bytes": 2512,
+      "redacted_environment_metadata": false
+    }
+  },
+  "redactions": "Local machine name and workspace prefix only. SHA-256 of every unmodified original is retained.",
+  "limitations": [
+    "No actual ASR inference or model quality claim.",
+    "No physical GPU test, installed Windows product or NVDA qualification.",
+    "D07-A, D07-B, D07-C and whole-plan completion remain separate decisions."
+  ]
+}

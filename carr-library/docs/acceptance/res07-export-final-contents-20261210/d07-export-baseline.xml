@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="1.237" timestamp="2026-12-10T08:28:10.179525+00:00" hostname="local-runner"><testcase classname="tests.test_res07_export_final_contents" name="test_last_stop_observer_cannot_publish_changed_staged_contents[1-transcript]" time="0.278" /><testcase classname="tests.test_res07_export_final_contents" name="test_last_stop_observer_cannot_publish_changed_staged_contents[1-receipt]" time="0.329" /><testcase classname="tests.test_res07_export_final_contents" name="test_last_stop_observer_cannot_publish_changed_staged_contents[2-transcript]" time="0.205"><failure message="Failed: DID NOT RAISE any of (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;)">prepared_environment = &lt;function prepared_environment.&lt;locals&gt;.make at 0x7f23aee51b20&gt;
+real_protocol_child = ['e5352565baf70b0a0328c5c63d0f9f053b6c12d9c96daf4b73647a888dd9ae33', 'e5352565baf70b0a0328c5c63d0f9f053b6c12d9c96daf4b73647a888dd9ae33']
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-143/test_last_stop_observer_cannot2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f23af263f80&gt;
+which = 'transcript', boundary = 2
+
+    @pytest.mark.parametrize('which', ['transcript', 'receipt'])
+    @pytest.mark.parametrize('boundary', [1, 2])
+    def test_last_stop_observer_cannot_publish_changed_staged_contents(
+            prepared_environment, real_protocol_child, tmp_path, monkeypatch, which, boundary):
+        service, manifest, original, settings = prepared_environment(
+            settings={'output_srt': True, 'output_json': True})
+        identity = service.prepare([original], manifest, settings)
+        summary = service.run(identity, manifest, timeout=10)
+        accepted = {row['path']: (Path(summary['results_root']) / row['path']).read_bytes()
+                    for row in summary['outputs']}
+        target = tmp_path / 'final-content-export'
+        original_inventory = exports._verify_stage_inventory
+        original_publish = exports.jobs.publish_noreplace
+        observed, armed, changed = [], [], []
+        publication_boundary = [0]
+    
+        def publish(stage, destination, **kwargs):
+            if destination != target:
+                return original_publish(stage, destination, **kwargs)
+            # Exercise both real publisher boundaries, before and after the final
+            # directory sync, independently of extra validation passes.
+            cancelled = kwargs.pop('cancelled')
+            def publisher_stop():
+                publication_boundary[0] += 1
+                return cancelled()
+            return original_publish(stage, destination, cancelled=publisher_stop, **kwargs)
+    
+        def checked(stage, *args, **kwargs):
+            result = original_inventory(stage, *args, **kwargs)
+            if publication_boundary[0] == boundary and boundary not in observed:
+                observed.append(boundary)
+                armed.append(stage)
+            return result
+    
+        def stop_observer():
+            if armed:
+                stage = armed.pop()
+                if which == 'transcript':
+                    row = next(row for row in summary['outputs'] if row['format'] == 'txt')
+                    path = stage / 'files' / row['path']
+                    before = path.read_bytes()
+                    path.write_bytes(b'X' + before[1:])
+                else:
+                    path = stage / 'transcription-export.json'
+                    value = json.loads(path.read_bytes())
+                    value['completion_sha256'] = '0' * 64
+                    path.write_text(json.dumps(value), encoding='utf-8')
+                changed.append(path.name)
+            return False
+    
+        monkeypatch.setattr(exports, '_verify_stage_inventory', checked)
+        monkeypatch.setattr(exports.jobs, 'publish_noreplace', publish)
+&gt;       with pytest.raises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;)
+
+tests/test_res07_export_final_contents.py:64: Failed</failure></testcase><testcase classname="tests.test_res07_export_final_contents" name="test_last_stop_observer_cannot_publish_changed_staged_contents[2-receipt]" time="0.215"><failure message="Failed: DID NOT RAISE any of (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;)">prepared_environment = &lt;function prepared_environment.&lt;locals&gt;.make at 0x7f23ae6d2ca0&gt;
+real_protocol_child = ['e5352565baf70b0a0328c5c63d0f9f053b6c12d9c96daf4b73647a888dd9ae33', 'e5352565baf70b0a0328c5c63d0f9f053b6c12d9c96daf4b73647a888dd9ae33']
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-143/test_last_stop_observer_cannot3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f23aed7c860&gt;
+which = 'receipt', boundary = 2
+
+    @pytest.mark.parametrize('which', ['transcript', 'receipt'])
+    @pytest.mark.parametrize('boundary', [1, 2])
+    def test_last_stop_observer_cannot_publish_changed_staged_contents(
+            prepared_environment, real_protocol_child, tmp_path, monkeypatch, which, boundary):
+        service, manifest, original, settings = prepared_environment(
+            settings={'output_srt': True, 'output_json': True})
+        identity = service.prepare([original], manifest, settings)
+        summary = service.run(identity, manifest, timeout=10)
+        accepted = {row['path']: (Path(summary['results_root']) / row['path']).read_bytes()
+                    for row in summary['outputs']}
+        target = tmp_path / 'final-content-export'
+        original_inventory = exports._verify_stage_inventory
+        original_publish = exports.jobs.publish_noreplace
+        observed, armed, changed = [], [], []
+        publication_boundary = [0]
+    
+        def publish(stage, destination, **kwargs):
+            if destination != target:
+                return original_publish(stage, destination, **kwargs)
+            # Exercise both real publisher boundaries, before and after the final
+            # directory sync, independently of extra validation passes.
+            cancelled = kwargs.pop('cancelled')
+            def publisher_stop():
+                publication_boundary[0] += 1
+                return cancelled()
+            return original_publish(stage, destination, cancelled=publisher_stop, **kwargs)
+    
+        def checked(stage, *args, **kwargs):
+            result = original_inventory(stage, *args, **kwargs)
+            if publication_boundary[0] == boundary and boundary not in observed:
+                observed.append(boundary)
+                armed.append(stage)
+            return result
+    
+        def stop_observer():
+            if armed:
+                stage = armed.pop()
+                if which == 'transcript':
+                    row = next(row for row in summary['outputs'] if row['format'] == 'txt')
+                    path = stage / 'files' / row['path']
+                    before = path.read_bytes()
+                    path.write_bytes(b'X' + before[1:])
+                else:
+                    path = stage / 'transcription-export.json'
+                    value = json.loads(path.read_bytes())
+                    value['completion_sha256'] = '0' * 64
+                    path.write_text(json.dumps(value), encoding='utf-8')
+                changed.append(path.name)
+            return False
+    
+        monkeypatch.setattr(exports, '_verify_stage_inventory', checked)
+        monkeypatch.setattr(exports.jobs, 'publish_noreplace', publish)
+&gt;       with pytest.raises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;)
+
+tests/test_res07_export_final_contents.py:64: Failed</failure></testcase></testsuite></testsuites>
