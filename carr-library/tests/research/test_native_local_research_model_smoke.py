@@ -449,3 +449,152 @@ def test_lost_firewall_owner_cannot_be_treated_as_unneeded_cleanup(tmp_path, mon
     else:
         assert proof.NativeFirewall.recover(tmp_path)['status'] == 'NOT_NEEDED'
     assert called == []
+
+
+@pytest.mark.parametrize('spelling', [None, 'PSModulePath', 'PSMODULEPATH', 'psmodulepath'])
+def test_legacy_child_replaces_inherited_pwsh_module_path_without_parent_mutation(tmp_path, spelling):
+    inherited = {'SystemRoot': str(tmp_path), 'PATH': 'unchanged-path', 'Other': 'unchanged-value'}
+    if spelling is not None:
+        inherited[spelling] = 'C:\\Program Files\\PowerShell\\7\\Modules;C:\\Users\\inert\\PowerShell\\Modules'
+    original = dict(inherited)
+    executable, child, context = proof.legacy_powershell_environment(inherited)
+    home = tmp_path / 'System32/WindowsPowerShell/v1.0'
+    assert inherited == original
+    assert executable == home / 'powershell.exe'
+    assert child['PSModulePath'] == str(home / 'Modules')
+    assert [name for name in child if name.casefold() == 'psmodulepath'] == ['PSModulePath']
+    assert {name: value for name, value in child.items() if name != 'PSModulePath'} == {
+        name: value for name, value in original.items() if name.casefold() != 'psmodulepath'}
+    assert context['scope'] == 'HELPER_CHILD_ONLY'
+    assert context['parent_environment_modified'] is False
+
+
+def test_legacy_child_removes_all_case_variants_before_one_canonical_override(tmp_path):
+    original = {'SYSTEMROOT': str(tmp_path), 'PSModulePath': 'first',
+                'psmodulepath': 'second', 'PSMODULEPATH': 'third'}
+    _, environment, context = proof.legacy_powershell_environment(original)
+    assert [key for key in environment if key.casefold() == 'psmodulepath'] == ['PSModulePath']
+    assert context['inherited_module_paths'] == {
+        'PSModulePath': 'first', 'psmodulepath': 'second', 'PSMODULEPATH': 'third'}
+    assert original['PSMODULEPATH'] == 'third'
+
+
+@pytest.mark.parametrize('root', [None, 'relative-system-root', 'C:relative-system-root'])
+def test_legacy_child_rejects_missing_or_relative_system_root_before_dispatch(root):
+    environment = {} if root is None else {'SystemRoot': root}
+    with pytest.raises(ValueError, match='absolute system root'):
+        proof.legacy_powershell_environment(environment)
+
+
+@pytest.mark.parametrize('stage,phase', [('install', 'worker'), ('after', 'worker'),
+    ('cleanup', 'worker'), ('cleanup', 'supervisor')])
+def test_every_firewall_helper_stage_uses_the_same_bound_environment(tmp_path, monkeypatch, stage, phase):
+    monkeypatch.setenv('SystemRoot', str(tmp_path))
+    monkeypatch.setenv('PSModulePath', 'C:\\Program Files\\PowerShell\\7\\Modules')
+    inherited = dict(proof.os.environ)
+    calls = []
+    def run(command, **options):
+        calls.append((command, options))
+    monkeypatch.setattr(proof.subprocess, 'run', run)
+    firewall = proof.NativeFirewall(tmp_path, tmp_path / 'llama-server.exe',
+                                   'RES11-qwen3-native-' + 'a' * 32)
+    firewall.operate(stage, phase)
+    assert dict(proof.os.environ) == inherited
+    assert len(calls) == 1
+    command, options = calls[0]
+    assert command == [str(tmp_path / 'System32/WindowsPowerShell/v1.0/powershell.exe'),
+                       '-NoProfile', '-NonInteractive', '-Command', proof.FIREWALL_SCRIPT]
+    assert options['check'] is True and options['timeout'] == proof.FIREWALL_SECONDS == 45
+    assert options['stdin'] is proof.subprocess.DEVNULL
+    assert options['env']['PSModulePath'] == str(tmp_path / 'System32/WindowsPowerShell/v1.0/Modules')
+    assert options['env']['CARR_PROOF_FIREWALL_STAGE'] == stage
+    assert options['env']['CARR_PROOF_FIREWALL_PHASE'] == phase
+    receipt = proof.decode((tmp_path / ('firewall-helper-' + stage + '-' + phase + '.json')).read_bytes())
+    assert receipt['inherited_module_paths'] == {
+        name: value for name, value in inherited.items() if name.casefold() == 'psmodulepath'}
+
+
+def test_module_bootstrap_retains_the_entire_original_hash_isolation_and_liveness_body():
+    original = proof.FIREWALL_SCRIPT[len(proof.LEGACY_POWERSHELL_MODULES):]
+    assert proof.FIREWALL_SCRIPT.startswith(proof.LEGACY_POWERSHELL_MODULES)
+    assert sha256(original.encode('utf-8')).hexdigest() == '8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3'
+    assert 'Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop' in proof.LEGACY_POWERSHELL_MODULES
+    assert '$env:PSModulePath = $res11SystemModuleRoot' in proof.LEGACY_POWERSHELL_MODULES
+    assert 'READ_ONLY_COMMAND_RESOLUTION' in proof.LEGACY_POWERSHELL_MODULES
+
+
+def module_context(module_root):
+    owners = {
+        'Get-FileHash': 'Microsoft.PowerShell.Utility',
+        'ConvertTo-Json': 'Microsoft.PowerShell.Utility',
+        'ConvertFrom-Json': 'Microsoft.PowerShell.Utility',
+        'Compare-Object': 'Microsoft.PowerShell.Utility',
+        'Sort-Object': 'Microsoft.PowerShell.Utility',
+        'Select-Object': 'Microsoft.PowerShell.Utility',
+        'Get-Item': 'Microsoft.PowerShell.Management',
+        'Get-Content': 'Microsoft.PowerShell.Management',
+        'Test-Path': 'Microsoft.PowerShell.Management',
+        'Join-Path': 'Microsoft.PowerShell.Management',
+        'Get-CimInstance': 'CimCmdlets',
+        'Get-NetFirewallProfile': 'NetSecurity',
+        'Set-NetFirewallProfile': 'NetSecurity',
+        'Get-NetFirewallRule': 'NetSecurity',
+        'Get-NetFirewallApplicationFilter': 'NetSecurity',
+        'New-NetFirewallRule': 'NetSecurity',
+        'Remove-NetFirewallRule': 'NetSecurity',
+    }
+    return {'schema': 'carr-native-legacy-powershell-modules/1', 'status': 'MODULES_RESOLVED',
+        'powershell_version': '5.1.26100.1', 'edition': 'Desktop',
+        'powershell_home': str(module_root.parent), 'module_root': str(module_root),
+        'effective_module_path': str(module_root), 'module_path_at_script_start': str(module_root),
+        'proof_scope': 'READ_ONLY_COMMAND_RESOLUTION', 'firewall_operations': 0, 'model_calls': 0,
+        'modules': [{'name': name, 'version': 'synthetic',
+                     'module_base': str(module_root / name),
+                     'manifest': str(module_root / name / (name + '.psd1'))}
+                    for name in ('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management',
+                                 'CimCmdlets', 'NetSecurity')],
+        'commands': [{'name': name, 'command_type': 'Function', 'module_name': owner,
+                      'module_base': str(module_root / owner)} for name, owner in owners.items()]}
+
+
+@pytest.mark.parametrize('outcome', ['complete', 'nonzero', 'timeout', 'wrong-root'])
+def test_read_only_module_preflight_keeps_original_output_and_fails_before_weights(tmp_path, monkeypatch, outcome):
+    monkeypatch.setenv('SystemRoot', str(tmp_path))
+    monkeypatch.setenv('PSModulePath', 'C:\\Program Files\\PowerShell\\7\\Modules')
+    calls = []
+    module_root = tmp_path / 'System32/WindowsPowerShell/v1.0/Modules'
+    observed = module_context(module_root)
+    if outcome == 'wrong-root':
+        observed['effective_module_path'] = 'unrelated-module-root'
+    def run(command, **options):
+        calls.append(command)
+        assert command[-1].startswith(proof.LEGACY_POWERSHELL_MODULES)
+        assert command[-1] != proof.FIREWALL_SCRIPT
+        assert 'if ($stage -eq' not in command[-1]
+        assert options['check'] is False and options['timeout'] == 45
+        assert options['env']['PSModulePath'] == str(module_root)
+        options['stdout'].write(b'First original helper stdout.\r\n')
+        options['stderr'].write(b'First original helper stderr.\r\n')
+        if outcome == 'timeout':
+            raise proof.subprocess.TimeoutExpired(command, 45)
+        if outcome != 'nonzero':
+            Path(options['env']['CARR_PROOF_MODULE_RECEIPT']).write_bytes(
+                (json.dumps(observed) + '\n').encode('utf-8'))
+        return SimpleNamespace(returncode=1 if outcome == 'nonzero' else 0)
+    monkeypatch.setattr(proof.subprocess, 'run', run)
+    if outcome == 'complete':
+        result = proof.legacy_module_preflight(tmp_path)
+        assert result['resolved_modules'] == observed
+        assert result['proof_scope'] == 'READ_ONLY_COMMAND_RESOLUTION'
+        assert result['firewall_operations'] == result['model_calls'] == 0
+        assert result['receipt_sha256'] == sha256((tmp_path / 'legacy-modules.json').read_bytes()).hexdigest()
+    else:
+        with pytest.raises((ValueError, proof.subprocess.TimeoutExpired)):
+            proof.legacy_module_preflight(tmp_path)
+    assert len(calls) == 1
+    assert (tmp_path / 'legacy-modules-stdout.txt').read_bytes() == b'First original helper stdout.\r\n'
+    assert (tmp_path / 'legacy-modules-stderr.txt').read_bytes() == b'First original helper stderr.\r\n'
+    process = proof.decode((tmp_path / 'legacy-module-process.json').read_bytes())
+    assert process['status'] == ('PASS' if outcome == 'complete' else 'FAIL')
+    assert process['model_calls'] == process['firewall_operations'] == 0
+    assert process['automatic_retry'] is False

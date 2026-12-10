@@ -160,7 +160,140 @@ def stop_confirmed(row, clicked_at):
 SERVER_SHA256 = '9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699'
 SERVER_BYTES = 5690880
 FIREWALL_SECONDS = 45
-FIREWALL_SCRIPT = r"""
+LEGACY_POWERSHELL_MODULES = r"""
+$ErrorActionPreference = 'Stop'
+$res11ModuleHome = [IO.Path]::Combine($env:SystemRoot, 'System32\WindowsPowerShell\v1.0')
+if (![IO.Path]::IsPathRooted($env:SystemRoot) -or $PSHOME -ine $res11ModuleHome -or
+    $PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
+    $PSVersionTable.PSVersion.Minor -ne 1 -or ![Environment]::Is64BitProcess) {
+    throw 'The native helper requires the existing system Windows PowerShell 5.1 x64'
+}
+$res11StartupModulePath = $env:PSModulePath
+$res11SystemModuleRoot = [IO.Path]::Combine($res11ModuleHome, 'Modules')
+$env:PSModulePath = $res11SystemModuleRoot
+$res11ModuleRecords = @()
+foreach ($res11ModuleName in @('Microsoft.PowerShell.Utility','Microsoft.PowerShell.Management','CimCmdlets','NetSecurity')) {
+    $res11ModuleBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11ModuleName)
+    $res11ModuleManifest = [IO.Path]::Combine($res11ModuleBase, $res11ModuleName + '.psd1')
+    if (![IO.File]::Exists($res11ModuleManifest)) { throw 'A required absolute system module manifest is missing' }
+    $res11Imported = @(Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop)
+    if ($res11Imported.Count -ne 1 -or $res11Imported[0].Name -cne $res11ModuleName -or
+        $res11Imported[0].ModuleBase -ine $res11ModuleBase) {
+        throw 'A native helper module resolved outside its absolute system module directory'
+    }
+    $res11ModuleRecords += [pscustomobject]@{
+        name=[string]$res11Imported[0].Name;version=[string]$res11Imported[0].Version;
+        module_base=[string]$res11Imported[0].ModuleBase;manifest=$res11ModuleManifest
+    }
+}
+$res11CommandOwners = [ordered]@{
+    'Get-FileHash'='Microsoft.PowerShell.Utility';'ConvertTo-Json'='Microsoft.PowerShell.Utility';
+    'ConvertFrom-Json'='Microsoft.PowerShell.Utility';'Compare-Object'='Microsoft.PowerShell.Utility';
+    'Sort-Object'='Microsoft.PowerShell.Utility';'Select-Object'='Microsoft.PowerShell.Utility';
+    'Get-Item'='Microsoft.PowerShell.Management';'Get-Content'='Microsoft.PowerShell.Management';
+    'Test-Path'='Microsoft.PowerShell.Management';'Join-Path'='Microsoft.PowerShell.Management';
+    'Get-CimInstance'='CimCmdlets';'Get-NetFirewallProfile'='NetSecurity';
+    'Set-NetFirewallProfile'='NetSecurity';'Get-NetFirewallRule'='NetSecurity';
+    'Get-NetFirewallApplicationFilter'='NetSecurity';'New-NetFirewallRule'='NetSecurity';
+    'Remove-NetFirewallRule'='NetSecurity'
+}
+$res11CommandRecords = @()
+foreach ($res11Owner in $res11CommandOwners.GetEnumerator()) {
+    $res11Command = @(Get-Command -Name $res11Owner.Key -CommandType Cmdlet,Function -ErrorAction Stop)
+    $res11ExpectedBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11Owner.Value)
+    if ($res11Command.Count -ne 1 -or $res11Command[0].ModuleName -cne $res11Owner.Value -or
+        $null -eq $res11Command[0].Module -or $res11Command[0].Module.ModuleBase -ine $res11ExpectedBase) {
+        throw 'A required native helper command did not resolve to its exact system module'
+    }
+    $res11CommandRecords += [pscustomobject]@{
+        name=[string]$res11Command[0].Name;command_type=[string]$res11Command[0].CommandType;
+        module_name=[string]$res11Command[0].ModuleName;
+        module_base=[string]$res11Command[0].Module.ModuleBase
+    }
+}
+$res11NativeModuleContext = [ordered]@{
+    schema='carr-native-legacy-powershell-modules/1';status='MODULES_RESOLVED';
+    powershell_version=[string]$PSVersionTable.PSVersion;edition=[string]$PSVersionTable.PSEdition;
+    powershell_home=[string]$PSHOME;module_root=$res11SystemModuleRoot;
+    module_path_at_script_start=$res11StartupModulePath;effective_module_path=$env:PSModulePath;
+    modules=$res11ModuleRecords;commands=$res11CommandRecords;
+    firewall_operations=0;model_calls=0;proof_scope='READ_ONLY_COMMAND_RESOLUTION'
+}
+"""
+
+
+
+def legacy_powershell_environment(inherited):
+    """Give only this legacy child the system module path, never the pwsh path."""
+    roots = [value for name, value in inherited.items() if name.casefold() == 'systemroot']
+    require(len(roots) == 1 and type(roots[0]) is str and Path(roots[0]).is_absolute()
+            and not any(character in roots[0] for character in (';', '\0', '\r', '\n')),
+            'The legacy helper requires one absolute system root.')
+    home = Path(roots[0]) / 'System32/WindowsPowerShell/v1.0'
+    environment = {name: value for name, value in inherited.items()
+                   if name.casefold() != 'psmodulepath'}
+    environment['PSModulePath'] = str(home / 'Modules')
+    context = {'schema': 'carr-native-legacy-powershell-environment/1',
+        'scope': 'HELPER_CHILD_ONLY', 'executable': str(home / 'powershell.exe'),
+        'inherited_module_paths': {name: value for name, value in inherited.items()
+                                   if name.casefold() == 'psmodulepath'},
+        'requested_module_path': environment['PSModulePath'],
+        'parent_environment_modified': False}
+    return home / 'powershell.exe', environment, context
+
+
+def legacy_module_preflight(directory):
+    """Resolve system commands read-only before acquisition; no firewall call."""
+    executable, environment, context = legacy_powershell_environment(os.environ)
+    first_json(directory / 'legacy-module-environment.json', context, 65536)
+    receipt_path = directory / 'legacy-modules.json'
+    environment['CARR_PROOF_MODULE_RECEIPT'] = str(receipt_path)
+    script = LEGACY_POWERSHELL_MODULES + r"""
+$raw = ([Text.UTF8Encoding]::new($false)).GetBytes(($res11NativeModuleContext | ConvertTo-Json -Depth 8) + [Environment]::NewLine)
+$stream = [IO.File]::Open($env:CARR_PROOF_MODULE_RECEIPT, [IO.FileMode]::CreateNew,
+                         [IO.FileAccess]::Write, [IO.FileShare]::None)
+try { $stream.Write($raw,0,$raw.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+"""
+    process = {'schema': 'carr-native-legacy-module-process/1', 'status': 'FAIL',
+        'proof_scope': 'READ_ONLY_COMMAND_RESOLUTION', 'hard_seconds': FIREWALL_SECONDS,
+        'model_calls': 0, 'firewall_operations': 0, 'automatic_retry': False}
+    started = monotonic()
+    try:
+        with (directory / 'legacy-modules-stdout.txt').open('xb') as stdout, (
+                directory / 'legacy-modules-stderr.txt').open('xb') as stderr:
+            completed = subprocess.run([str(executable), '-NoProfile', '-NonInteractive', '-Command', script],
+                env=environment, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                check=False, timeout=FIREWALL_SECONDS)
+        process['original_exit_code'] = completed.returncode
+        require(completed.returncode == 0, 'The read-only legacy system module bootstrap failed.')
+        require(receipt_path.is_file() and not receipt_path.is_symlink()
+                and 0 < receipt_path.stat().st_size <= 65536, 'The legacy module receipt is absent or oversized.')
+        raw = receipt_path.read_bytes()
+        value = decode(raw)
+        require(type(value) is dict and value.get('schema') == 'carr-native-legacy-powershell-modules/1'
+                and value.get('status') == 'MODULES_RESOLVED'
+                and value.get('edition') == 'Desktop'
+                and type(value.get('powershell_version')) is str and value['powershell_version'].startswith('5.1.')
+                and value.get('module_root') == context['requested_module_path']
+                and value.get('effective_module_path') == context['requested_module_path']
+                and value.get('proof_scope') == 'READ_ONLY_COMMAND_RESOLUTION'
+                and value.get('firewall_operations') == 0 and value.get('model_calls') == 0
+                and type(value.get('modules')) is list and len(value['modules']) == 4
+                and type(value.get('commands')) is list and len(value['commands']) == 17,
+                'The read-only legacy module receipt does not bind the fixed helper.')
+        process['status'] = 'PASS'
+        return {'proof_scope': 'READ_ONLY_COMMAND_RESOLUTION', 'model_calls': 0,
+            'firewall_operations': 0, 'receipt_bytes': len(raw),
+            'receipt_sha256': sha256(raw).hexdigest(), 'resolved_modules': value}
+    except BaseException as error:
+        process.update(error_type=type(error).__name__, error=str(error))
+        raise
+    finally:
+        process['elapsed_seconds'] = monotonic() - started
+        first_json(directory / 'legacy-module-process.json', process, 65536)
+
+
+FIREWALL_SCRIPT = LEGACY_POWERSHELL_MODULES + r"""
 $ErrorActionPreference = 'Stop'
 $stage = $env:CARR_PROOF_FIREWALL_STAGE
 $phase = $env:CARR_PROOF_FIREWALL_PHASE
@@ -278,11 +411,12 @@ class NativeFirewall:
     def operate(self, stage, phase='worker'):
         require(stage in ('install', 'after', 'cleanup') and phase in ('worker', 'supervisor'),
                 'Invalid bounded firewall action.')
-        executable = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
-        environment = dict(os.environ)
+        executable, environment, context = legacy_powershell_environment(os.environ)
         environment.update(CARR_PROOF_FIREWALL_STAGE=stage, CARR_PROOF_FIREWALL_PHASE=phase,
             CARR_PROOF_FIREWALL_DIRECTORY=str(self.directory),
             CARR_PROOF_FIREWALL_PROGRAM=str(self.program), CARR_PROOF_FIREWALL_NAME=self.name)
+        first_json(self.directory / ('firewall-helper-' + stage + '-' + phase + '.json'),
+                   dict(context, stage=stage, phase=phase), 65536)
         subprocess.run([str(executable), '-NoProfile', '-NonInteractive', '-Command', FIREWALL_SCRIPT],
             env=environment, stdin=subprocess.DEVNULL, check=True, timeout=FIREWALL_SECONDS)
 
@@ -1262,7 +1396,7 @@ def main(argv=None):
                 'Zero-model preflight does not accept a runtime target.')
         proof = {'schema': 'carr-native-research-model-preflight/1', 'status': 'PASS',
             'source': before, 'native_prerequisites': native_prerequisites(args.native_prerequisites),
-            'model_calls': 0}
+            'legacy_modules': legacy_module_preflight(args.output), 'model_calls': 0}
         first_json(args.output / 'preflight.json', proof, 65536)
         print(json.dumps(proof, ensure_ascii=False), flush=True)
         return 0
