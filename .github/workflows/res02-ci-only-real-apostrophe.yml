@@ -1,0 +1,32 @@
+name: RES-02 actual integrated reader classifier apostrophe diagnostic
+on:
+  push:
+    branches:
+      - 'qualification/res02-real-apostrophe-6c2e75b'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install only reviewed diagnostic wheels from FULL lock
+        run: |
+          python -m pip install --no-deps --only-binary=:all: --require-hashes -r carr-library/scripts/res02_py3langid_probe.lock
+      - name: Record exact source and candidate results
+        run: |
+          git rev-parse HEAD
+          git diff --name-only 6c2e75b4225814dc97123c466f560d79109795ec HEAD
+          python -B carr-library/scripts/res02_real_apostrophe_probe.py
