@@ -982,7 +982,7 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert report['max_output_tokens'] == 1536 and report['independent_claim_review'] == 'PENDING'
 
 
-def test_workflow_binds_nine_finite_jobs_and_retains_source_and_native_gates():
+def test_workflow_binds_ten_finite_jobs_and_retains_source_and_native_gates():
     workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
     source = workflow.split('  source-contracts:', 1)[1].split('  actual-qwen:', 1)[0]
     actual = workflow.split('  actual-qwen:', 1)[1].split('  aggregate-first-outputs:', 1)[0]
@@ -992,14 +992,15 @@ def test_workflow_binds_nine_finite_jobs_and_retains_source_and_native_gates():
     assert 'needs: [source-contracts, native-entrypoint]' in actual
     assert 'needs: [source-contracts, native-entrypoint, actual-qwen]' in workflow
     assert "--native-job-result '${{ needs.native-entrypoint.result }}'" in workflow
-    assert 'cohort: [' + ', '.join((*campaign.COHORTS[:8], 'untouched-v9')) + ']' in actual
+    assert 'cohort: [' + ', '.join(campaign.COHORTS) + ']' in actual
     assert '--kill-after=30s 3630s' in actual
     assert actual.count('--n-predict 1536') == 2 and '--n-predict 512' not in actual
     assert campaign.SERVER_PARAMETERS in actual
-    assert 'campaign-v9.json' in workflow and 'campaign-v8.json' not in workflow
+    assert 'campaign-v10.json' in workflow and 'campaign-v9.json' not in workflow
 
     for module in ('tests/e2e/test_provider_research_schema.py',
             'tests/e2e/test_provider_capabilities.py', 'tests/research/test_local_answers.py',
+            'tests/research/test_assessment_span_identity.py',
             'tests/research/test_local_answer_qualification.py',
             'tests/research/test_research_answer_campaign.py',
             'tests/reader/test_referenced_span_snapshot.py', 'tests/reader/test_span_snapshot.py',
@@ -1068,4 +1069,23 @@ def test_successor_preserves_exposed_corpora_policy_and_prior_first_failures():
     with pytest.raises(ValueError, match='Unknown campaign schema'):
         campaign.load_campaign(ROOT, path, digest)
     workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
+    assert digest not in workflow
+
+
+def test_wire6_successor_binds_the_independent_v10_and_preserves_every_prior_input():
+    directory = ROOT / 'docs/evidence/res11-local-research-answers-20261209'
+    path = directory / 'campaign-v10.json'
+    digest = sha256(path.read_bytes()).hexdigest()
+    successor, fixtures, raw = campaign.load_campaign(ROOT, path, digest)
+    assert sha256(raw).hexdigest() == digest
+    assert tuple(fixtures) == campaign.COHORTS
+    assert len(fixtures) == 10 and sum(map(len, fixtures.values())) == 100
+    assert successor['source_components']['prompt']['commit'] == '1d482b92896a9b1ba7490a8605ba5f1b3286210f'
+    assert successor['frozen_src_tree'] == campaign.FROZEN_SRC_TREE
+    assert successor['prior_first_outputs'][-1] == campaign.FIRST_V9_FAILURE
+    assert successor['schedule']['maximum_first_dispatches'] == 100
+    assert successor['schedule']['maximum_restore_receipts'] == 10
+    assert successor['schedule']['automatic_retry'] is False
+    workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
     assert workflow.count("CAMPAIGN_SHA256: '" + digest + "'") == 3
+    assert workflow.count('CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v10.json') == 3

@@ -1,0 +1,524 @@
+{
+  "schema": "carr-local-research-campaign/5",
+  "campaign_id": "plan6-wire6-independent-v10-first100-20261210",
+  "policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "source_components": {
+    "prompt": {
+      "commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+      "tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+      "files": {
+        "src/carr_library/research/local_answers.py": {
+          "sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+          "git_blob": "03078b76eba52fecfa2ab4c87de92a237c4b6599"
+        },
+        "tests/research/test_local_answers.py": {
+          "sha256": "4d0519eca74a2d829295cf0a38ccac90fadd57d83af8662ddc34d9723ff5aab7",
+          "git_blob": "1b182c805edb4981109999c981132696a0e7f241"
+        },
+        "src/carr_library/providers.py": {
+          "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+          "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+        },
+        "src/carr_library/provider_capabilities.py": {
+          "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+          "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+        },
+        "tests/e2e/test_provider_research_schema.py": {
+          "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+          "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+        },
+        "tests/e2e/test_provider_capabilities.py": {
+          "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+          "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+        },
+        "tests/ui/native_local_research_smoke.py": {
+          "sha256": "8f377b0339bdcf81cc086cfb11868cb9bcf5145c631658e1100b9c2d1dbb5984",
+          "git_blob": "82f13e35b1bb45ddc46da091e2e72b3ee3297064"
+        },
+        "src/carr_library/ui/research_answers.py": {
+          "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+          "git_blob": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+        },
+        "tests/research/test_assessment_span_identity.py": {
+          "sha256": "1db201d800b11c69cb90b785d49169e7ddac8fcc6255a7622f267203b7d2af0e",
+          "git_blob": "9f5f3d3b8c1c4cb9ab252d4de34f84bd514be139"
+        }
+      }
+    },
+    "qualifier": {
+      "commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+      "tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+      "files": {
+        "scripts/qualify_local_research_answers.py": {
+          "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+          "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56"
+        },
+        "tests/research/test_local_answer_qualification.py": {
+          "sha256": "b8caa8dd2191cb501927a53c437ea56315b2a5c675076176c734aae6bc74f568",
+          "git_blob": "a0198ea3f633e5030c9c153888fc141f88f34700"
+        }
+      }
+    }
+  },
+  "prompt_sha256_by_language_and_mode": {
+    "en": {
+      "answer": "89cd31050c9dd9d225d536b222750a0a127697e4f2c20b7417909e71a9a5fd47",
+      "summary": "77cbe5c0efc6a018e9f8c81dcd6961e43b06a0277fef792bdfc02e257761faa3"
+    },
+    "uk": {
+      "answer": "1adf684cb9c1b1b42e1dd9b87af6f6fedc8af50186ffc921759dc0cab16c6d9c",
+      "summary": "311b2449fce1a6bcd594f1242b0b900b486fafabb17f62b3d17344f18e2cc8c4"
+    }
+  },
+  "cohorts": [
+    {
+      "id": "regression-v1",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v2",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v3",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v4",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v5",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v6",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json",
+      "sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v7",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v7.json",
+      "sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v8",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+      "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+      "case_count": 10
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+      "id": "regression-v9",
+      "role": "REGRESSION",
+      "case_count": 10
+    },
+    {
+      "id": "untouched-v10",
+      "role": "UNTOUCHED",
+      "case_count": 10,
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261210_v10.json",
+      "sha256": "cc8ec17a59a00e98e1cfb87bd42e7554a8de61ed4eca6519e154749405d278f0"
+    }
+  ],
+  "provenance": {
+    "author": {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261210_v10.json",
+      "sha256": "3030e9f043c503aa0a85c13f6803357707e8506b444abc06e4f12aa22335891c"
+    },
+    "author_label_review": {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261210_v10.json",
+      "sha256": "6ebe334b31158c28449ae95d8b71f0493345580e4f6cefb7818bfe65b137aa36"
+    },
+    "independent_label_review": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v10/independent-label-review.json",
+      "sha256": "2ba7cfdcbd01e0ffb6ac6aacee2fc38858d2954102771ddc1b47df89007eac69"
+    },
+    "frozen_obligations": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v10/frozen-case-obligations.json",
+      "sha256": "d4c39bc865d2d05b7cf53008ed214d73cb27d832411b93d1be507ba1234d0590"
+    }
+  },
+  "schedule": {
+    "kind": "fixed_ten_cohort_matrix",
+    "fail_fast": false,
+    "max_parallel": 5,
+    "cases_per_cohort": 10,
+    "maximum_first_dispatches": 100,
+    "automatic_retry": false,
+    "qualifier_seconds_per_cohort": 3600,
+    "process_wrapper_seconds_per_cohort": 3630,
+    "kill_grace_seconds": 30,
+    "inference_step_minutes": 65,
+    "job_minutes": 90,
+    "maximum_sum_of_qualifier_seconds": 36000,
+    "resource_change": "Ten fixed independent ten-case jobs. Existing per-cohort/runtime/output bounds, max_parallel=5 and no-retry policy are unchanged. Exactly nine exposed regressions plus one new independently authored V10.",
+    "maximum_restore_receipts": 10
+  },
+  "model": {
+    "name": "qwen2.5-7b-instruct-q4_k_m",
+    "server_version": "6000 (4762ad73)",
+    "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+    "weight_sha256": [
+      "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+      "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+    ],
+    "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+    "server_n_predict": 1536
+  },
+  "preserved_product_bounds": {
+    "local_llm_total_seconds": 600,
+    "io_seconds": 30,
+    "parsed_output_bytes": 24000,
+    "claims": 8
+  },
+  "prior_first_outputs": [
+    {
+      "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+      "status": "FAIL",
+      "semantic_passes": 23,
+      "expected_cases": 30,
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+      "run": 48346277655,
+      "artifact": 16309090323,
+      "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+      "status": "FAIL",
+      "semantic_passes": 30,
+      "quality_failures": 4,
+      "request_without_response": 1,
+      "not_dispatched": 5,
+      "expected_cases": 40,
+      "original_shared_seconds": 1620,
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "dd044087e613b1b89cdb7011d6c442d753d8dc9d",
+      "run": 48362989018,
+      "status": "FAIL",
+      "automatic_passes": 44,
+      "semantic_passes": 41,
+      "expected_cases": 50,
+      "requests": 50,
+      "responses": 50,
+      "saved_and_reopened_drafts": 48,
+      "backup_restores": 5,
+      "independent_review_sha256": "59c994dd2518787b55fc67902b877fd019a7ee660b1b7bd9f0cd10666ead5be2",
+      "original_campaign_artifact": 16313518336,
+      "original_campaign_artifact_sha256": "b7ae43b131644dcba49dff3dc802e6a51cb9d2a413250b2643b1710f679e8c2d",
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "b80626a7488e310b32771fd73106b453b129e7b4",
+      "production_source_commit": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+      "run": 48376105722,
+      "status": "FAIL",
+      "expected_cases": 60,
+      "raw_outputs_replaced": false,
+      "review_state": "All60 original slots independently reviewed; complete first outputs and failures retained.",
+      "automatic_passes": 44,
+      "semantic_passes": 43,
+      "requests": 58,
+      "responses": 58,
+      "setup_not_run": 2,
+      "saved_and_reopened_drafts": 48,
+      "backup_restores": 6,
+      "independent_passes_by_cohort": [
+        7,
+        8,
+        8,
+        9,
+        7,
+        4
+      ],
+      "technical_review_sha256": "94c39e209bd99dfa87c3e8123080fe6d0e128a4ea0c0a4316ff70f7f6edfb95a",
+      "original_evidence_archive_commit": "111ec4006b3a330d98fb43733dd03a8c5c71486b",
+      "original_evidence_archive_path": "carr-library/docs/release-control/evidence/plan6-first-b806-bed9-20261209/original-evidence.zip",
+      "original_evidence_archive_sha256": "bc112406eec3b3de9014489fe22d672c58a7bf7696934efcfed163bacd1893f4"
+    },
+    {
+      "source_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+      "run": 48391975356,
+      "status": "FAIL",
+      "semantic_passes": 51,
+      "quality_failures": 19,
+      "automatic_passes": 58,
+      "expected_cases": 70,
+      "requests": 70,
+      "responses": 70,
+      "saved_and_reopened_drafts": 68,
+      "backup_restores": 7,
+      "untouched_v7_semantic_passes": 2,
+      "untouched_v7_cases": 10,
+      "original_campaign_artifact": 16331611493,
+      "original_campaign_artifact_sha256": "58e4b8988a52590b28ac1c3b380260c6d4da6c75fbf62376a2514e7db89bfa59",
+      "raw_outputs_replaced": false
+    },
+    {
+      "source_commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+      "run": 48418926564,
+      "status": "FAIL",
+      "expected_cases": 80,
+      "automatic_passes": 41,
+      "requests": 80,
+      "responses": 80,
+      "saved_and_reopened_drafts": 73,
+      "backup_restores": 8,
+      "independent_review_status": "PARTIAL_WITH_RETAINED_FAILURES; no complete semantic pass count established.",
+      "independently_reviewed_cohorts": [
+        {
+          "cohort": "regression-v2",
+          "passed": 5,
+          "cases": 10
+        },
+        {
+          "cohort": "untouched-v8",
+          "passed": 3,
+          "cases": 10,
+          "initial_passes": 4,
+          "correction_retained_separately": true
+        }
+      ],
+      "original_campaign_artifact": 16346856431,
+      "original_campaign_artifact_sha256": "f0c306c1965fd00c6ac9e036f41a8caf4dff91de019546bcb6b24fbf8abf3ccd",
+      "original_campaign_result": {
+        "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/original-campaign-result.json",
+        "sha256": "79b12a5708a97f5e8e8721454bb4fc513ac9d829de607a45d9bf8a09668b139b"
+      },
+      "original_evidence_archive_sha256": "dca04aef41fad0867e9b377c1511fc958ee305be9e2d8ff4e516c4ee9bc1302d",
+      "original_evidence_archive_bytes": 3027324,
+      "raw_outputs_replaced": false,
+      "original_evidence_archive_commit": "1c428fc503af80297e7919c2194ce17c1ef89155",
+      "original_evidence_archive_path": "carr-library/docs/release-control/evidence/res11-first-answer-d064-20261209/first-originals.zip",
+      "original_evidence_archive_git_blob": "d16f2e2f751f603939f419fbb060ecc21e11b914"
+    },
+    {
+      "source_commit": "bd277d25982bb1f6baf7d83052ab16211fc20368",
+      "run": 48432969555,
+      "status": "FAIL",
+      "expected_cases": 90,
+      "automatic_passes": 51,
+      "raw_outputs_replaced": false
+    }
+  ],
+  "preserved_evidence": [
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v4.json",
+      "sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v4.json",
+      "sha256": "5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/root-label-review.json",
+      "sha256": "ac0889e6706091c7eb88eb89d4c2fb36245102960b02821d74e31ea20a2ec9c2"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json",
+      "sha256": "4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json",
+      "sha256": "035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json",
+      "sha256": "9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+      "sha256": "2c52edaabe793bbd56843ae855e14d3acf467fc2441929a9774d8455203c7f62"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v6.json",
+      "sha256": "5053180445ee9318038145a3bd9cc0475982f197bdfd38d14d240a3c588bce48"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v6.json",
+      "sha256": "bd5bda9d084ac754ac0948a5ed618c1478faeea61ae8004389648e678cf30b89"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v6.json",
+      "sha256": "b0e6e3a48adb884623f7b65116e3a5e15d8588dc32b808e70a5b28214c619570"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v6/independent-label-review.json",
+      "sha256": "5a478dd815fd677dba55d8eaa84125879fefbbe498f019b78f3da7768b937048"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v6/frozen-case-obligations.json",
+      "sha256": "2155082a55ef8cab96413e11aaaad2d41852d3e824b045521466b73db63fca03"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v7.json",
+      "sha256": "62209365d231edab036bd1d2c3e2df1e6ab74e4b3642481c6302788b7f65e7f6"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v7.json",
+      "sha256": "948a51df629d4d035114a8024f2f208646a8f9da34ad9e5c76e4874c0332e8ac"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v7.json",
+      "sha256": "90c01b909da80264303337aadebb796ab5d9412db92858c7be3056474690c567"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v7/independent-label-review.json",
+      "sha256": "ad28bbd37e569b9f99978d63f8e93273a1afa2e372fc15ed5c46eeecda61b8bc"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v7/frozen-case-obligations.json",
+      "sha256": "60f9fdf2a45849cfd5b7fbc5036fd2fc571662b80b23555ac2aed0820b264c0b"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v8.json",
+      "sha256": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v8.json",
+      "sha256": "6df520ee906b4f2cb065e3521ee9e2c42ed396c90cdbd5b184b336274899dbb2"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v8.json",
+      "sha256": "4c56239f9e9344bd4743c0df1b5aa886771c6056f9dcb87268d17976ac3bc90d"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v8/independent-label-review.json",
+      "sha256": "e45cabde4a3714ac3c352ccfe799680ac08fdac2ff142c2b76878c42bf9bd8fc"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v8/frozen-case-obligations.json",
+      "sha256": "0ca7b8b14c15a836d7cf9794d496adc2d03fccc9ec00c6e7e12fbcc8ba17003e"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/first-originals-receipt.json",
+      "sha256": "88854ac74e9624be5cc3003b4235dbb83ecb2021621adc106bcd399410cac16b"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/independent-v2-review.json",
+      "sha256": "8c03cdc63735fd8ebae859405afb0be635b9c22b1b29b522bb823328f9d91561"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/independent-v8-case03-second-review.json",
+      "sha256": "768e135411209a70872bde062b39da650517f10be36387ea5a12ab26422d2b39"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/independent-v8-final-review.json",
+      "sha256": "039d2ee0ef0a867a34f0e1daa8526108f5fd6f101f768e408db45b5c117612c5"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/independent-v8-review.json",
+      "sha256": "399da578a4dd307ce4ae365d9ead0e3d6a287b0814fefcbeb0e704da03d5e200"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/original-campaign-result.json",
+      "sha256": "79b12a5708a97f5e8e8721454bb4fc513ac9d829de607a45d9bf8a09668b139b"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/first-d064-actual/review-correction.json",
+      "sha256": "e2a4b72b84ce32c6f3dfc5a1cf59c3ce27b8f43576eec9b9b4816f243cc6fdc6"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/public-source-freeze.json",
+      "sha256": "c3973af469bb8d691507d366229fd4616a43472a02bebb89cd0d87cf0603acb6"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/independent-source-review.json",
+      "sha256": "d9f50a53ce9dbbaf61153ef7e02b2adf8cce80820d134cb7973cf707a9a1679c"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v9.json",
+      "sha256": "a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v9.json",
+      "sha256": "c488ae7be732dd938c0499cd4393814e6cebef21dfce883a936584a2f925c64c"
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v9.json",
+      "sha256": "83b9ca69ae8b967fd3376bb855a023c079257a83ddc3128100e3db6952d162ff"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/independent-label-review.json",
+      "sha256": "75d439c3f8f3612ca4986e5b308c60fe7cf4060a255d1dac4cf5eaa63982f96f"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/frozen-case-obligations.json",
+      "sha256": "3d8a833daf641992be0e2a58cae3f8241e5584ed56368edb579d1b255812d224"
+    },
+    {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v10/author-original-receipt.json",
+      "sha256": "a68965c76b82cbfaf2d640ac235c58d3b9f36884bdff3afa88232734bc8674cd"
+    }
+  ],
+  "acceptance": "All 100 first dispatches and retained envelopes, every unchanged automatic criterion, ten actual backup/restore receipts and separate independent all-claim semantic review are required. The source and native jobs must pass before any target dispatch. No partial or source-only result is product acceptance. Every prior first FAIL remains unchanged; V1 through V9 are exposed regression cohorts and only the newly authored V10 is untouched.",
+  "preparation_status": "FROZEN_INPUTS_READY_FOR_REQUIRED_SOURCE_AND_NATIVE_GATES",
+  "research_wire": {
+    "draft_schema": "carr-research-draft/6",
+    "assessment_reference": "grouped_source_span_ids_single_table_missing_index",
+    "claim_reference": "derived_covered_check_source_union",
+    "max_output_tokens": 1536
+  },
+  "research_resource_change": {
+    "previous_server_n_predict": 512,
+    "selected_server_n_predict": 1536,
+    "request_max_output_tokens": 1536,
+    "request_budget_in_approval_fingerprint": true,
+    "reason": "Pinned b6000 clamps request max_tokens to a positive server n_predict. Both bounds explicitly agree for this research qualification.",
+    "unchanged": [
+      "Qwen model and weight hashes",
+      "runtime b6000/executable",
+      "CPU threads2",
+      "temperature0",
+      "seed42",
+      "context4096",
+      "per-request600 seconds",
+      "quality policye610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+    ],
+    "scope": "This research qualification only; no generic production gateway or unrelated server setting changes."
+  },
+  "public_source_freeze": {
+    "commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+    "src_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+    "immutable_public_readback_utc": "2026-12-10T05:19:39.531Z",
+    "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668#issuecomment-7575958007"
+  },
+  "frozen_src_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+  "protocol_notes": [
+    "Production source is the exact previously qualified wire/6 freeze. No runtime, prompt, policy, model or historical cohort changed after fresh authorship.",
+    "Fresh-context author read only the unchanged generic policy. Original corpus and receipt are retained byte-for-byte; source/label obligations received independent pre-inference review.",
+    "Authorship chronology uses the first actually observed authoring timestamp; exact task-start time was not instrumented and is explicitly not fabricated.",
+    "All nine earlier exposed cohorts and immutable first failures remain mandatory. No rerun/retry or replacement of a first output is permitted.",
+    "Full source and bilingual native-entrypoint gates are mandatory before any of the fixed 100 actual local-model requests. Automatic result is not independent claim acceptance.",
+    "This preparation does not complete D12-B, V3-08 or Plan 6. MiniLM quality and independent per-claim acceptance remain separate."
+  ],
+  "prepared_utc": "2026-12-10T08:17:48.989658+00:00"
+}
