@@ -1,0 +1,1070 @@
+{
+  "schema": "res11-native-module-identity-observation/1",
+  "status": "DIAGNOSTIC_ONLY",
+  "source": {
+    "commit": "a52daf20afd838b731ab6a4a297a339416c3fd13",
+    "tree": "043f477ebc38df291d2b1cb3ff95ea0b583c1504",
+    "native_source_sha256": "12e302dd13eea4cb1b51070e66a64467df186a8164a9cf41e28c6519b1fd4843",
+    "tracked_diff_empty": true
+  },
+  "process": {
+    "schema": "res11-native-module-identity-process/1",
+    "status": "DIAGNOSTIC_ONLY",
+    "original_failed_source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+    "original_failure_archive": "0714f08a8856c2bd4cb2349c3131769efe7d4f19",
+    "original_failure_stderr_blob": "87ff164cd9dcd315c08a9370efd587bb6d4ea031",
+    "child_attempts": 1,
+    "hard_seconds": 45,
+    "termination_seconds": 10,
+    "capture_completion_seconds": 5,
+    "stdout_stderr_bound_each": 65536,
+    "timed_out": false,
+    "stop_confirmed": true,
+    "exit_code": 0,
+    "first_error": null,
+    "model_calls": 0,
+    "firewall_operations": 0,
+    "resource_downloads": 0,
+    "automatic_retry": false,
+    "production_guards_modified": false,
+    "first_failure_replaced": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "stdout_observed_bytes": 0,
+    "stderr_observed_bytes": 0,
+    "output_truncated": false,
+    "elapsed_seconds": 6.2783455,
+    "parent_module_path_unchanged": true
+  },
+  "observations": [
+    {
+      "file": "record-01.xml",
+      "bytes": 1893,
+      "sha256": "ffc2b4b6ca6d8bd5756628925863d397b72528c52d34cf7f28d9f09b45489a77",
+      "value": {
+        "kind": "context",
+        "status": "DIAGNOSTIC_ONLY",
+        "schema": "res11-native-module-identity/1",
+        "powershell_version": "5.1.20348.5773",
+        "edition": "Desktop",
+        "powershell_home": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+        "module_root": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+        "system_root": "C:\\Windows",
+        "module_path_at_script_start": "C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+        "effective_module_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+        "original_platform_guard_would_pass": true,
+        "model_calls": 0,
+        "firewall_operations": 0,
+        "quality_acceptance": "NOT_ASSESSED"
+      }
+    },
+    {
+      "file": "record-02.xml",
+      "bytes": 5049,
+      "sha256": "e4adb319405fb65aafe1ffa1edf872b097f8149de14635361fe9e8e95b539f32",
+      "value": {
+        "kind": "module",
+        "expected_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "absolute_manifest": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+        "manifest_exists": true,
+        "manifest_identity": {
+          "status": "OBSERVED",
+          "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "bytes": 2473,
+          "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+        },
+        "import_error": null,
+        "imported_count": 1,
+        "imported_modules": [
+          {
+            "name": "Microsoft.PowerShell.Utility",
+            "version": "3.1.0.0",
+            "module_type": "Manifest",
+            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+            "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+            "root_module": "",
+            "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+            "path_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "bytes": 2473,
+              "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_name_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-03.xml",
+      "bytes": 5082,
+      "sha256": "0920810560504fc380d57b512afff9ef7a1f9842c2e47f3552e038332ddfa976",
+      "value": {
+        "kind": "module",
+        "expected_name": "Microsoft.PowerShell.Management",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "absolute_manifest": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+        "manifest_exists": true,
+        "manifest_identity": {
+          "status": "OBSERVED",
+          "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "bytes": 2576,
+          "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+        },
+        "import_error": null,
+        "imported_count": 1,
+        "imported_modules": [
+          {
+            "name": "Microsoft.PowerShell.Management",
+            "version": "3.1.0.0",
+            "module_type": "Manifest",
+            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+            "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+            "root_module": "",
+            "guid": "eefcb906-b326-4e99-9f54-8b4bb6ef3c6d",
+            "path_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+              "bytes": 2576,
+              "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_name_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-04.xml",
+      "bytes": 5102,
+      "sha256": "2c2892bdd5920d815bdc9decddc5b7a8fa1c159a82b049686d12ba8427a9e999",
+      "value": {
+        "kind": "module",
+        "expected_name": "CimCmdlets",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+        "absolute_manifest": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets\\CimCmdlets.psd1",
+        "manifest_exists": true,
+        "manifest_identity": {
+          "status": "OBSERVED",
+          "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets\\CimCmdlets.psd1",
+          "bytes": 1888,
+          "sha256": "c11649524f29913c6b6c2bfdaf87d21d4d04699c71c9a8dab370265786603902"
+        },
+        "import_error": null,
+        "imported_count": 1,
+        "imported_modules": [
+          {
+            "name": "CimCmdlets",
+            "version": "1.0.0.0",
+            "module_type": "Binary",
+            "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+            "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+            "root_module": "Microsoft.Management.Infrastructure.CimCmdlets",
+            "guid": "fb6cc51d-c096-4b38-b78d-0fed6277096a",
+            "path_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+              "bytes": 146944,
+              "sha256": "2fbfac13b157fef526959d0efc4fd7f42b449e57a7af6770fb9f3b36e47c1e8b"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_name_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-05.xml",
+      "bytes": 4880,
+      "sha256": "80dd21f1911204afb437dc42c25fd3f3bf2f6a494654d8eda9b77b40afc71fc4",
+      "value": {
+        "kind": "module",
+        "expected_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "absolute_manifest": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+        "manifest_exists": true,
+        "manifest_identity": {
+          "status": "OBSERVED",
+          "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+          "bytes": 5411,
+          "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+        },
+        "import_error": null,
+        "imported_count": 1,
+        "imported_modules": [
+          {
+            "name": "NetSecurity",
+            "version": "2.0.0.0",
+            "module_type": "Manifest",
+            "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+            "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+            "root_module": "",
+            "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+            "path_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "bytes": 5411,
+              "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_name_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-06.xml",
+      "bytes": 5995,
+      "sha256": "fd4fab79f2ad96970de4b8c9e51123248b8d797a69c155c577a7ce1129823d41",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-FileHash",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-FileHash",
+            "command_type": "Function",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-07.xml",
+      "bytes": 6645,
+      "sha256": "efb064ca3c011f2a6d04af922634a109474c853749cf22e8c53d2e70de138966",
+      "value": {
+        "kind": "command",
+        "expected_name": "ConvertTo-Json",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "ConvertTo-Json",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+              "bytes": 6804480,
+              "sha256": "febe43f029919da02d0603a3d14425d467bf2a8b0f88941d90c24b8db350541c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-08.xml",
+      "bytes": 6649,
+      "sha256": "dbd7df84ca98f33c7e913fa33a68adeb0bff08310ca04905c2786e488b3130fe",
+      "value": {
+        "kind": "command",
+        "expected_name": "ConvertFrom-Json",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "ConvertFrom-Json",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+              "bytes": 6804480,
+              "sha256": "febe43f029919da02d0603a3d14425d467bf2a8b0f88941d90c24b8db350541c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-09.xml",
+      "bytes": 6645,
+      "sha256": "79d886854746ca616b7f16128fa50d5d5328831f20fc0eac27ea7aed0fb65147",
+      "value": {
+        "kind": "command",
+        "expected_name": "Compare-Object",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Compare-Object",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+              "bytes": 6804480,
+              "sha256": "febe43f029919da02d0603a3d14425d467bf2a8b0f88941d90c24b8db350541c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-10.xml",
+      "bytes": 6639,
+      "sha256": "c736b2cb46af35ee710334c390cbf1e4c2423765e73cc82e9dbbecae3839cb9a",
+      "value": {
+        "kind": "command",
+        "expected_name": "Sort-Object",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Sort-Object",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+              "bytes": 6804480,
+              "sha256": "febe43f029919da02d0603a3d14425d467bf2a8b0f88941d90c24b8db350541c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-11.xml",
+      "bytes": 6643,
+      "sha256": "e8f0ccee6c045af2b726078e64f77231f1232d3bc14e7e111bcf906430d58a66",
+      "value": {
+        "kind": "command",
+        "expected_name": "Select-Object",
+        "expected_module_name": "Microsoft.PowerShell.Utility",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Select-Object",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Utility",
+            "module": {
+              "name": "Microsoft.PowerShell.Utility",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "1da87e53-152b-403e-98dc-74d7b4d63d59",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+                "bytes": 2473,
+                "sha256": "386e37c07f97ee68bbafed61c4b975b1fe9d4375b7c3cb7fa0eb6a044e72ecc6"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Utility\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Utility.dll",
+              "bytes": 6804480,
+              "sha256": "febe43f029919da02d0603a3d14425d467bf2a8b0f88941d90c24b8db350541c"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-12.xml",
+      "bytes": 6668,
+      "sha256": "e0b792805a1c67efb5ba319baef80af311d0ee950a1c0fa71764c5c441a77484",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-Item",
+        "expected_module_name": "Microsoft.PowerShell.Management",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-Item",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Management",
+            "module": {
+              "name": "Microsoft.PowerShell.Management",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "eefcb906-b326-4e99-9f54-8b4bb6ef3c6d",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+                "bytes": 2576,
+                "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+              "bytes": 586752,
+              "sha256": "da18597950c115efe569dcd8f7e379704a5ee002a1f0a10421ba269deb360183"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-13.xml",
+      "bytes": 6674,
+      "sha256": "96ad7983359c17c351286be5b3e11efc543da252d00e822ba0bdc5cf7c4f33a4",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-Content",
+        "expected_module_name": "Microsoft.PowerShell.Management",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-Content",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Management",
+            "module": {
+              "name": "Microsoft.PowerShell.Management",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "eefcb906-b326-4e99-9f54-8b4bb6ef3c6d",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+                "bytes": 2576,
+                "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+              "bytes": 586752,
+              "sha256": "da18597950c115efe569dcd8f7e379704a5ee002a1f0a10421ba269deb360183"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-14.xml",
+      "bytes": 6670,
+      "sha256": "21d3f451715bf5cea827242691bb8bb18bfcb6f2d666d7add49413dd40e2451d",
+      "value": {
+        "kind": "command",
+        "expected_name": "Test-Path",
+        "expected_module_name": "Microsoft.PowerShell.Management",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Test-Path",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Management",
+            "module": {
+              "name": "Microsoft.PowerShell.Management",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "eefcb906-b326-4e99-9f54-8b4bb6ef3c6d",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+                "bytes": 2576,
+                "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+              "bytes": 586752,
+              "sha256": "da18597950c115efe569dcd8f7e379704a5ee002a1f0a10421ba269deb360183"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-15.xml",
+      "bytes": 6670,
+      "sha256": "fc6c20a16dc6e71d662f18b1fc8e019f982b81ffe1230241a0b2f8c0bbeb0a10",
+      "value": {
+        "kind": "command",
+        "expected_name": "Join-Path",
+        "expected_module_name": "Microsoft.PowerShell.Management",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Join-Path",
+            "command_type": "Cmdlet",
+            "module_name": "Microsoft.PowerShell.Management",
+            "module": {
+              "name": "Microsoft.PowerShell.Management",
+              "version": "3.1.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+              "root_module": "",
+              "guid": "eefcb906-b326-4e99-9f54-8b4bb6ef3c6d",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+                "bytes": 2576,
+                "sha256": "0e1baec83e800913d28ac143a7aa92fbae731b3eeffd5d990feae7d29479131e"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Commands.Management\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Commands.Management.dll",
+              "bytes": 586752,
+              "sha256": "da18597950c115efe569dcd8f7e379704a5ee002a1f0a10421ba269deb360183"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": false,
+        "original_combined_guard_would_pass": false,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-16.xml",
+      "bytes": 6789,
+      "sha256": "e9f197dd6b9fa560f267450cba2e71496d3a3bd3c6109e0f9f193e9496c3d887",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-CimInstance",
+        "expected_module_name": "CimCmdlets",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-CimInstance",
+            "command_type": "Cmdlet",
+            "module_name": "CimCmdlets",
+            "module": {
+              "name": "CimCmdlets",
+              "version": "1.0.0.0",
+              "module_type": "Binary",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+              "root_module": "Microsoft.Management.Infrastructure.CimCmdlets",
+              "guid": "fb6cc51d-c096-4b38-b78d-0fed6277096a",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+                "bytes": 146944,
+                "sha256": "2fbfac13b157fef526959d0efc4fd7f42b449e57a7af6770fb9f3b36e47c1e8b"
+              }
+            },
+            "implementing_assembly": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+            "assembly_identity": {
+              "status": "OBSERVED",
+              "path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+              "bytes": 146944,
+              "sha256": "2fbfac13b157fef526959d0efc4fd7f42b449e57a7af6770fb9f3b36e47c1e8b"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-17.xml",
+      "bytes": 5897,
+      "sha256": "fd7951f3672ec73a597a993d8d16ec0ecb9ec64e3c94cc2fffb12c8e026cc92c",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-NetFirewallProfile",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-NetFirewallProfile",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-18.xml",
+      "bytes": 5897,
+      "sha256": "f1752381c2392c58d65e8d82de5c777dc681f75fe2a2ff1fddf80721021e0363",
+      "value": {
+        "kind": "command",
+        "expected_name": "Set-NetFirewallProfile",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Set-NetFirewallProfile",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-19.xml",
+      "bytes": 5891,
+      "sha256": "bd47c3b19c02d1a740b3ede0682942e4bca2061ef43dc77c66463bc207ad0aaa",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-NetFirewallRule",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-NetFirewallRule",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-20.xml",
+      "bytes": 5917,
+      "sha256": "37d88bc93255dae5dcb0c9ad11ff705b33a48a7174151309c2d38994eab393cf",
+      "value": {
+        "kind": "command",
+        "expected_name": "Get-NetFirewallApplicationFilter",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Get-NetFirewallApplicationFilter",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-21.xml",
+      "bytes": 5891,
+      "sha256": "972a052683229513c9eece3312c7ce8fd33489cc635e519b292b27f47d94394f",
+      "value": {
+        "kind": "command",
+        "expected_name": "New-NetFirewallRule",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "New-NetFirewallRule",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-22.xml",
+      "bytes": 5897,
+      "sha256": "15bc04bfe67888d669dea54086ee2a1c554bd8460ea3929e7cf91c319802f3e8",
+      "value": {
+        "kind": "command",
+        "expected_name": "Remove-NetFirewallRule",
+        "expected_module_name": "NetSecurity",
+        "expected_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "resolved_count": 1,
+        "command_error": null,
+        "resolved_commands": [
+          {
+            "name": "Remove-NetFirewallRule",
+            "command_type": "Function",
+            "module_name": "NetSecurity",
+            "module": {
+              "name": "NetSecurity",
+              "version": "2.0.0.0",
+              "module_type": "Manifest",
+              "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+              "module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+              "root_module": "",
+              "guid": "4b26ff51-7aee-4731-9cf7-508b82532cbf",
+              "path_identity": {
+                "status": "OBSERVED",
+                "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+                "bytes": 5411,
+                "sha256": "dbecc3bb76769565743e9676b31299ba8e47cc2cce86fa2cf0cf094aa6b2654c"
+              }
+            },
+            "implementing_assembly": null,
+            "assembly_identity": {
+              "status": "UNAVAILABLE",
+              "reason": "No file path reported"
+            }
+          }
+        ],
+        "original_count_disjunct_pass": true,
+        "original_owner_disjunct_pass": true,
+        "original_module_present_disjunct_pass": true,
+        "original_module_base_disjunct_pass": true,
+        "original_combined_guard_would_pass": true,
+        "command_invocations": 0,
+        "status": "DIAGNOSTIC_ONLY"
+      }
+    },
+    {
+      "file": "record-23.xml",
+      "bytes": 1401,
+      "sha256": "c4173038363380e00d7cdf84f2942feffcf76bcb7e3d13ff068b3433914c60dd",
+      "value": {
+        "kind": "complete",
+        "status": "DIAGNOSTIC_ONLY",
+        "execution_status": "OBSERVATIONS_COMPLETE",
+        "module_import_attempts": 4,
+        "command_resolution_attempts": 17,
+        "resolved_command_invocations": 0,
+        "model_calls": 0,
+        "firewall_operations": 0,
+        "production_guards_modified": false,
+        "first_failure_replaced": false,
+        "quality_acceptance": "NOT_ASSESSED"
+      }
+    }
+  ],
+  "note": "Observed identities may explain the old combined guard; no guard is changed and no first result is replaced.",
+  "model_calls": 0,
+  "firewall_operations": 0,
+  "quality_acceptance": "NOT_ASSESSED"
+}

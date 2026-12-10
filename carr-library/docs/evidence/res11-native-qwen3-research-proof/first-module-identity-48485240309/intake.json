@@ -1,0 +1,172 @@
+{
+  "schema": "res11-native-module-identity-first-observation-intake/1",
+  "status": "DIAGNOSTIC_ONLY",
+  "original": {
+    "source": "a52daf20afd838b731ab6a4a297a339416c3fd13",
+    "tree": "043f477ebc38df291d2b1cb3ff95ea0b583c1504",
+    "run": 48485240309,
+    "attempt": 1,
+    "job": 148942365721,
+    "conclusion": "success"
+  },
+  "original_failed_native_source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+  "original_failure_archive": "0714f08a8856c2bd4cb2349c3131769efe7d4f19",
+  "files": [
+    {
+      "name": "original-run-api.json",
+      "blob": "352bc5674c5d302e1e0e2354933b81e55f84e061",
+      "bytes": 13662,
+      "sha256": "eae9366db64bfed794e47da8068aef885dc08a9ba890e890635a6bffd9d29561"
+    },
+    {
+      "name": "original-jobs-api.json",
+      "blob": "b3353acdea4ca331b937752b95dc7ca820190fa5",
+      "bytes": 2203,
+      "sha256": "bde4af8b8f17e9e3bd1dfa6d45eab3bec6da38e4dc18667175d002d0836b7846"
+    },
+    {
+      "name": "original-artifacts-api.json",
+      "blob": "9bd7c6bfd8acca6df21c6e3c2a0bebf0b0ec9973",
+      "bytes": 838,
+      "sha256": "e09d322f774f7026b8c308ec8e42820f5b6ba9fecfb131e8af434f1b45121083"
+    },
+    {
+      "name": "original-job.log",
+      "blob": "5a869377f26a580dc53230632a4701b570bbf0ca",
+      "bytes": 157751,
+      "sha256": "cfee9f07adba0ae171820a5b43380c29793081fef45f0534ea890d94d597a983"
+    },
+    {
+      "name": "module-identity.json",
+      "blob": "58f1beea679ea510ab17046b435514196ff6747a",
+      "bytes": 50784,
+      "sha256": "28b524b6b568352057b8c0d39c7c25067a7d1ca38367c41249cd40e75fd16afc"
+    }
+  ],
+  "framing": {
+    "complete": true,
+    "ordered_chunks": 5,
+    "bytes": 50784,
+    "sha256": "28b524b6b568352057b8c0d39c7c25067a7d1ca38367c41249cd40e75fd16afc",
+    "utf8_roundtrip_exact": true,
+    "records": 23,
+    "context": 1,
+    "module_records": 4,
+    "command_records": 17,
+    "completion": 1
+  },
+  "observed": {
+    "process": {
+      "schema": "res11-native-module-identity-process/1",
+      "status": "DIAGNOSTIC_ONLY",
+      "original_failed_source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+      "original_failure_archive": "0714f08a8856c2bd4cb2349c3131769efe7d4f19",
+      "original_failure_stderr_blob": "87ff164cd9dcd315c08a9370efd587bb6d4ea031",
+      "child_attempts": 1,
+      "hard_seconds": 45,
+      "termination_seconds": 10,
+      "capture_completion_seconds": 5,
+      "stdout_stderr_bound_each": 65536,
+      "timed_out": false,
+      "stop_confirmed": true,
+      "exit_code": 0,
+      "first_error": null,
+      "model_calls": 0,
+      "firewall_operations": 0,
+      "resource_downloads": 0,
+      "automatic_retry": false,
+      "production_guards_modified": false,
+      "first_failure_replaced": false,
+      "quality_acceptance": "NOT_ASSESSED",
+      "stdout_observed_bytes": 0,
+      "stderr_observed_bytes": 0,
+      "output_truncated": false,
+      "elapsed_seconds": 6.2783455,
+      "parent_module_path_unchanged": true
+    },
+    "context": {
+      "kind": "context",
+      "status": "DIAGNOSTIC_ONLY",
+      "schema": "res11-native-module-identity/1",
+      "powershell_version": "5.1.20348.5773",
+      "edition": "Desktop",
+      "powershell_home": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+      "module_root": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+      "system_root": "C:\\Windows",
+      "module_path_at_script_start": "C:\\Program Files\\WindowsPowerShell\\Modules;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+      "effective_module_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+      "original_platform_guard_would_pass": true,
+      "model_calls": 0,
+      "firewall_operations": 0,
+      "quality_acceptance": "NOT_ASSESSED"
+    },
+    "modules": [
+      {
+        "name": "Microsoft.PowerShell.Utility",
+        "count": 1,
+        "actual_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+        "actual_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+        "expected_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility",
+        "count_pass": true,
+        "name_pass": true,
+        "module_base_pass": false
+      },
+      {
+        "name": "Microsoft.PowerShell.Management",
+        "count": 1,
+        "actual_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+        "actual_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+        "expected_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management",
+        "count_pass": true,
+        "name_pass": true,
+        "module_base_pass": false
+      },
+      {
+        "name": "CimCmdlets",
+        "count": 1,
+        "actual_path": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure.CimCmdlets\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.CimCmdlets.dll",
+        "actual_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+        "expected_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+        "count_pass": true,
+        "name_pass": true,
+        "module_base_pass": true
+      },
+      {
+        "name": "NetSecurity",
+        "count": 1,
+        "actual_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity\\NetSecurity.psd1",
+        "actual_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "expected_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+        "count_pass": true,
+        "name_pass": true,
+        "module_base_pass": true
+      }
+    ],
+    "commands": {
+      "total": 17,
+      "all_unique_expected_names": true,
+      "all_correct_module_owners": true,
+      "utility_management_old_base_guard_failures": 10,
+      "cim_netsecurity_old_base_guard_successes": 7,
+      "resolved_command_invocations": 0
+    }
+  },
+  "finding": "The existing combined source guard incorrectly assumes the Utility and Management manifest ModuleBase equals its manifest directory. This first diagnostic observed their exact trusted manifest Paths and names with ModuleBase equal to PSHOME. CimCmdlets and NetSecurity retain the expected per-module directory base. The same distinction appears in command.Module metadata.",
+  "causality_limit": "The prior failed native receipt did not expose individual module fields; this separate diagnostic observes and demonstrates the source-contract defect without replacing or claiming to rerun that original result.",
+  "next_source_scope": "A name-specific expected-base mapping for Utility and Management can preserve strict count/name/origin checks; exact trusted manifest Path binding should accompany that mapping. No blanket acceptance of arbitrary module bases or skipping the guard is justified.",
+  "artifact": {
+    "id": 16371742781,
+    "zip_bytes": 33747,
+    "sha256": "c51aa02e816aa38e9262934c6067bf5361088d69c321803546b14175f696cc29",
+    "digest_source": "GITHUB_ARTIFACT_API",
+    "zip_body_received": false,
+    "raw_xml_members_received": false,
+    "limitation": "Full observation values and original stdout receipt are retained here; raw XML members remain in the original uploaded artifact, identified in the receipt by length and SHA256."
+  },
+  "native_result": "OBSERVATIONS_COMPLETE_ONLY",
+  "production_activation": false,
+  "quality_acceptance": "NOT_ASSESSED",
+  "original_failures_replaced": false,
+  "model_calls": 0,
+  "firewall_operations": 0
+}
