@@ -1,8 +1,8 @@
-name: RES-11 read original native module failure receipt
+name: RES-11 read original native cleanup failure receipt
 
 on:
   push:
-    branches: ['res11/plan6-native-module-original-receipt-20261210']
+    branches: ['res11/plan6-native-cleanup-original-receipt-20261210']
     paths:
       - 'carr-library/scripts/read_native_module_original_receipt.py'
       - '.github/workflows/res11-native-module-original-receipt.yml'
@@ -12,7 +12,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: res11-native-module-original-receipt-${{ github.sha }}
+  group: res11-native-cleanup-original-receipt-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -48,7 +48,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res11-native-module-original-receipt-${{ github.sha }}
-          path: carr-library/res11-native-module-originals-48481659631/
+          name: res11-native-cleanup-original-receipt-${{ github.sha }}
+          path: carr-library/res11-native-cleanup-originals-48487454010/
           if-no-files-found: error
           retention-days: 14

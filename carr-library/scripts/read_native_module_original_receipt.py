@@ -1,4 +1,4 @@
-"""Read one already-failed native prerequisite artifact; never rerun its source."""
+"""Read one already-failed native cleanup artifact; never rerun its source."""
 from __future__ import annotations
 
 import base64
@@ -15,14 +15,14 @@ import time
 import zipfile
 
 READER_SHA256 = 'd1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d'
-RELAY_BRANCH = 'res11/plan6-native-module-original-receipt-20261210'
+RELAY_BRANCH = 'res11/plan6-native-cleanup-original-receipt-20261210'
 FROZEN = json.loads(r'''{
   "schema": "res11-fixed-native-module-original-receipt/1",
   "repository": "Oleksii-debug/AudioTacticalFPS",
   "run": {
-    "id": 48481659631,
+    "id": 48487454010,
     "attempt": 1,
-    "source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+    "source": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
     "branch": "res11/plan6-native-qwen3-research-proof-20261209",
     "workflow_path": ".github/workflows/res11-native-qwen3-research-proof.yml",
     "event": "push",
@@ -31,49 +31,56 @@ FROZEN = json.loads(r'''{
   },
   "jobs": [
     {
-      "id": 148930473802,
+      "id": 148949782497,
       "name": "zero-model-prerequisites",
       "status": "completed",
-      "conclusion": "failure"
+      "conclusion": "success"
     },
     {
-      "id": 148931187653,
+      "id": 148950392333,
       "name": "first-ordinary-model-route",
       "status": "completed",
-      "conclusion": "skipped"
+      "conclusion": "failure"
     }
   ],
   "artifact": {
-    "id": 16370187368,
-    "name": "res11-native-qwen3-prerequisites-766ba7bcb1a2be9713725c3846b28bec543a2bb1",
-    "bytes": 40675,
-    "sha256": "04155f806015ddcc39769142ad072e0a8584000235da2341a4b8756ae83e03dd",
-    "job_id": 148930473802
+    "id": 16372448493,
+    "name": "res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f",
+    "bytes": 72044,
+    "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+    "job_id": 148950392333
   },
   "frozen_metadata_source": "Original terminal run-attempt/jobs/artifacts APIs already read by reviewer; no fresh API evaluation and exactly one original artifact request.",
   "original_api_sha256": {
-    "run": "c25e4ff8a924f8068dacb2621ff414901d07f15dc93aa3173350b337a3e312da",
-    "jobs": "bedc2a413cb1987803c0f9a5900e41f7687ca59aea8a9c8c38326d19211b1334",
-    "artifacts": "615fbab7e95f9320745e7469b2d32c7184b5e2bf638b3a0393d9535153789b60",
-    "source_commit": "26562b9ea76d7c536e80c9bc2925b32b51b9a5c16d81bb769fa0867f5e238dc4"
+    "run": "2b37fa546dae523672daa2eae0e8189eec390b77801c1e1d2d379fdfee5bfe2f",
+    "jobs": "b0d62b323e7c04765bae9815cd6e72448f430ef52610711e96e90c5bf565b5d3",
+    "artifacts": "da62077402c651847c74343aa9403ec5c39c7d31b595deffd2f12d543eb618e0",
+    "source_commit": "a1cd7913808b835ff6540031efd79da99b2bcf273240159339dfd8b66c8a01a7"
   },
   "original_full_job_log": {
-    "job_id": 148930473802,
-    "bytes": 344525,
-    "sha256": "fb0964c62ad0c36cf968a1f1b4c0c9b65e185cab64af21a505897685df5b6897",
-    "blob_sha": "e9fbe47143e239fc971e66cc21519e21d9f00313"
+    "job_id": 148950392333,
+    "blob_sha": "5449475b0381f377bf8d8008cb91d7ff133949cb",
+    "bytes": 170666,
+    "sha256": "cf5d08d8ab614e8312421fdfe625bcf0c066e89e9c7b80239dd45c88e928252a"
   },
-  "original_product_result": "FAIL; ordinary actual route SKIPPED; no model acquisition or POST."
+  "original_product_result": "FAIL after actual native UI completion/save/reopen and post-send Stop PASS; exactly2 original POSTs; ordinary controller/firewall cleanup FAIL. No original output replaced."
 }''')
 SELECTED = frozenset((
-    'preflight/legacy-modules-stderr.txt',
-    'preflight/legacy-modules-stdout.txt',
-    'preflight/legacy-module-environment.json',
-    'preflight/legacy-module-process.json',
-    'preflight/legacy-modules.json',
-    'preflight.txt',
+    'ordinary-route/firewall-profiles-before.json',
+    'ordinary-route/firewall-owned.json',
+    'ordinary-route/firewall-before.json',
+    'ordinary-route/firewall-after.json',
+    'ordinary-route/firewall-cleanup-worker.json',
+    'ordinary-route/firewall-cleanup-supervisor.json',
+    'ordinary-route/firewall-cleanup-liveness-worker.json',
+    'ordinary-route/firewall-cleanup-liveness-supervisor.json',
+    'ordinary-route/firewall-helper-install-worker.json',
+    'ordinary-route/firewall-helper-cleanup-worker.json',
+    'ordinary-route/firewall-helper-cleanup-supervisor.json',
+    'ordinary-route/ordinary-controller-cleanup.json',
+    'ordinary-route/execution.json',
 ))
-OUTPUT = Path('res11-native-module-originals-48481659631')
+OUTPUT = Path('res11-native-cleanup-originals-48487454010')
 
 
 def main():
