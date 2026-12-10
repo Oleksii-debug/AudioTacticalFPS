@@ -1237,7 +1237,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-10T13:12:09Z",
+  "updated_utc": "2026-12-10T15:10:27Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -1603,20 +1603,25 @@
       "pending_run": null,
       "verified_scope": "Independent primary Windows job149180764502 and Linux job149180765091 each PASS 10/10 complete suites, including 20/20 strict audio bookmark cases and 33/33 actual FFmpeg book batch cases. Both primary logs explicitly PASS test_complete_library_backup_preserves_named_audio_bookmark_authority (5.67s Windows, 0.85s Linux), detached full-library create/verify/restore/rebackup with two exact sample coordinates and Unicode label, external sources deleted/replaced, exact queue/retained PCM bytes, refusal of stale cross-root bookmark review and absence of persisted device/sleep authority. Test blob e03154ee48677bc17754cd0cc6bad3562fbe0f5f retained on 69164867; compare from executed255b14d3 changes only deletion of temporary workflow. Exact direct receiver readback at662e5df6: library_backup.py, pending_backup.py, audio/backup.py, application.py, audio/jobs.py, ui/save_all.py identical to executed SHA; playlist.py and ui/playback_queue.py still identical to ancestor734820ef (named bookmark postimages not yet received). No new CI, no native/installed or whole common-candidate acceptance.",
       "test_blob": "e03154ee48677bc17754cd0cc6bad3562fbe0f5f",
-      "blocker": "Current #3914 not mergeable; existing owner composes async preset/immutable snapshot. Additionally exact receiver workflow blob 0dc80e72 differs from ancestor2a5d8d7 and PR08fdadda: preserve expanded source suite list, three native OCR/import probes and two extra installed audio suites, plus reviewed pinned source FFmpeg ordering and EN/UK preset gate; do not overwrite or trigger package runs without exact authorization. Compare of receiver from734820ef capped at 300 files; no claim of full conflict inventory.",
-      "next_action": "Coordinate existing #3914 owner to retain source-qualified bookmark postimages and current receiver workflow additions, qualify composed changed contracts; do not repeat unchanged test or initiate final build. D15 original 3/3 DONE/Plan7 election unchanged; D17-B remains IN_PROGRESS.",
+      "blocker": "Earlier async-preset reconciliation and workflow collision now addressed on #3914; see named_bookmark_composed_receiver_qualification. Current receiver advanced and #3914 remains unmergeable. Exact new package configuration NOT_RUN; do not infer new native/installed acceptance.",
+      "next_action": "Preserve workflow blob or exact stronger successor during current receiver reconciliation; consume existing changed source qualification, retain earlier full-library bookmark proof only for compatible scope, do not repeat unchanged suites. Coordinate owner #3914 and #3307; no competing product line.",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0c8511b9f9a1da08cfe95f6b57320a649456d508",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7587253022",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48554727879/job/149180764502",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48554727879/job/149180765091",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/255b14d3846bf8cd5b122f8dba3cfa7e950caddb...691648673c91cb563b67dbda52c4c69a61b8ed87",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7588965864"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7588965864",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f0b9884ed8099f4f259d9e2a5f04e8f596bb3432",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34ca24ecb0de1bfe0d1810480c7e5eda3bd58522...f0b9884ed8099f4f259d9e2a5f04e8f596bb3432",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48566852776/job/149223863976",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48566852776/job/149223864368",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7590575002"
       ],
-      "updated_utc": "2026-12-10T14:18:16Z",
+      "updated_utc": "2026-12-10T15:10:27Z",
       "test_publication_sha": "0c8511b9f9a1da08cfe95f6b57320a649456d508",
-      "current_pr_head": "691648673c91cb563b67dbda52c4c69a61b8ed87",
-      "receiver_sha": "662e5df65886908e24d1d6bd76b8ad5f72d8cdfb",
+      "current_pr_head": "d0d6b903f8133aa9e0ced6299fee1e7845258e37",
+      "receiver_sha": "6a5972a22cc4bcd85121ac57827549b51aef3427",
       "completed_run": 48554727879,
       "direct_receiver_blobs": {
         "library_backup.py": "8eec429796adee793b6d52b3e8a1367277f23bf6",
@@ -1630,6 +1635,39 @@
         "audio/playlist.py": "10b3dd4e53e00b98922ab34911566eed947ad8d4",
         "ui/playback_queue.py": "20699d532ec8d2f71b5333709e487883cf6a7f68"
       }
+    },
+    "named_bookmark_composed_receiver_qualification": {
+      "id": "D15-named-bookmark-and-book-preset-qualification-reconciliation-3914",
+      "status": "DONE_STATIC_WORKFLOW_COMPOSITION_SOURCE_SCOPES_PASS_RECEIVER_INTEGRATION_PENDING",
+      "candidate_sha": "f0b9884ed8099f4f259d9e2a5f04e8f596bb3432",
+      "parent_sha": "34ca24ecb0de1bfe0d1810480c7e5eda3bd58522",
+      "workflow_path": ".github/workflows/res14-owner-local-package.yml",
+      "workflow_blob": "78890d9d098f60995e70426a360cb0e45b5180d3",
+      "receiver_workflow_blob": "0dc80e72ade23b55c100f2137df413e8d2977c67",
+      "source_run": {
+        "sha": "2c5819488a44ff29abee386b4d471cf7b32f7660",
+        "run": 48566852776,
+        "windows_job": 149223863976,
+        "linux_job": 149223864368,
+        "tests_per_os": 204,
+        "modules_per_os": 6,
+        "failures": 0,
+        "test_skips": 0
+      },
+      "verified_scope": "Independently read primary Windows/Linux job logs: six full source modules per OS, 5+103+11+27+25+33 actual FFmpeg book-batch PASS, 0 failures or test skips. Named full-library bookmark test belongs to earlier run48554727879, not this run. Nontruncated source trees 255b14d3 and 2c581948: eight direct persistence/bookmark runtime blobs, test_audio_bookmarks and all nine operations blobs unchanged. Actual one-file workflow commit f0b9884e +9/-3: every nonblank receiver workflow line preserved, expanded source suites, three installed OCR/import probes and two installed audio suites; existing donor pinned FFmpeg ordering, strict bookmark and native EN/UK preset gate retained. All referenced Python test/script paths exist in nontruncated tree; exact receiver branch allowlist kept, no additional package trigger. Exact workflow readback at commit and later PR d0d6b903; no workflow run observed on f0b9884e. Static reconciliation only, not executed installation or full source/native acceptance.",
+      "compatibility": "PR head d0d6b903f8133aa9e0ced6299fee1e7845258e37 is one commit ahead of f0b9884e, only test_res06_prompt_studio_contract.py changed. Receiver 6a5972a22cc4bcd85121ac57827549b51aef3427 one ahead of d186aaa5, only test_res09_probe_current_export.py changed, exact receiver workflow unchanged. Current receiver operations/broker differs (78a270e4 versus fe62eb05 at composed 2c581948); no blanket transitive carry. Elected RELEASE.json candidate and D15-A/B/C accepted records remain unchanged.",
+      "pending_pr": 3914,
+      "pending_run": null,
+      "blocker": "PR #3914 still unmergeable; current receiver composition and material LLM/translation/test contracts need reconciliation and exact source qualification. New workflow config NOT_RUN; no package dispatch, new build or final installation authorized. D17-B incomplete.",
+      "next_action": "Preserve workflow blob or exact stronger successor during current receiver reconciliation; consume existing changed source qualification, retain earlier full-library bookmark proof only for compatible scope, do not repeat unchanged suites. Coordinate owner #3914 and #3307; no competing product line.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f0b9884ed8099f4f259d9e2a5f04e8f596bb3432",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34ca24ecb0de1bfe0d1810480c7e5eda3bd58522...f0b9884ed8099f4f259d9e2a5f04e8f596bb3432",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48566852776/job/149223863976",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48566852776/job/149223864368",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7590575002"
+      ],
+      "updated_utc": "2026-12-10T15:10:27Z"
     }
   }
 }
