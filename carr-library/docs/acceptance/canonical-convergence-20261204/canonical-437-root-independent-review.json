@@ -1,0 +1,665 @@
+{
+  "status": "DONE_INDEPENDENT_ROOT_COMPOSITION_REVIEW_ACCEPTED",
+  "reviewer": "readiness_audit",
+  "qualified_checkpoint": "06cdde63fd927380132ab26803d5676a7076e86d",
+  "canonical_advance": "437c77688bc846c06df78410fe44a3a201805bb1",
+  "qualified_merge_commit": "941d9c94ed56c93c86e5e29b40fac47c9ddbce0f",
+  "qualified_merge_tree": "c9465120fb05eff4208c94d5fa0bc16bc755026f",
+  "qualification": {
+    "summary": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/summary.json",
+    "summary_sha256": "4c1f4439c43542c940826f5088cb3d2b44a920677679510060109ec6b7c355bf",
+    "manifest": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/manifest.json",
+    "manifest_sha256": "a5817474498fbd0a4f51d3b7fe7d5b96ba82bb110ff23ff83a2c23f78f323a7c",
+    "attempt": "20261204T223253Z-34c4fec7",
+    "finished_utc": "2026-12-04T22:34:34.830960+00:00",
+    "completed_modules": 34,
+    "counts": {
+      "tests": 1670,
+      "passed": 1669,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "unique_case_identities": 1670,
+    "source_input_sha256": "d249446c3f3b6a27c7eacc9455dfea9b2b6317aaab2708c8116892b5f31c708b",
+    "source_changes_during_run": {},
+    "current_module_hashes_match": true,
+    "all_68_selected_junit_and_log_hashes_verified": true,
+    "skips": [
+      {
+        "module": "tests/audio/test_engines.py",
+        "class": "tests.audio.test_engines",
+        "name": "test_actual_installed_windows_sapi_voice",
+        "reason": "Actual SAPI synthesis requires Windows."
+      }
+    ],
+    "modules": [
+      {
+        "module": "tests/audio/test_book_batch.py",
+        "module_sha256": "5f4cb65657767835760b4f460fdd9b75945374300eb87e3e3088d7c32c522d8a",
+        "counts": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_batch_py-ead3b285c7.xml",
+        "junit_sha256": "cbcc405f9d6f1dd282077887e6c7b3334b0e7c4da13e4166e98641bffd1c77cd",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_batch_py-ead3b285c7.log",
+        "log_sha256": "6a13e99c115de3a7533a49da8c60280012809080ba890dd23a1ff4fe4cb95dd5"
+      },
+      {
+        "module": "tests/audio/test_book_cli.py",
+        "module_sha256": "106761ea6eed553623b2adbeb0e809a31376ad75c7af0561d777fe6335e7f9cf",
+        "counts": {
+          "tests": 13,
+          "passed": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_cli_py-9fbe0cf192.xml",
+        "junit_sha256": "673f3e6c66607e5ca9a32a868fa35551e84d4e654c5e85aa281707192f3e2877",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_cli_py-9fbe0cf192.log",
+        "log_sha256": "ab1e4e5af205953280ec4161a32e6522bd52be862c7d72117c46464e97b9ed52"
+      },
+      {
+        "module": "tests/audio/test_book_duration_cli.py",
+        "module_sha256": "4ccd20dd571a3ef5c42a339e5fe7f02ba149950e4ce7a3f1d696fb224e6bb520",
+        "counts": {
+          "tests": 1,
+          "passed": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_duration_cli_py-6ec48b7a46.xml",
+        "junit_sha256": "944224657e12a85d8b2258a099671083a28a6bc53d992cddf4aa2cf8bc8fb5c2",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_duration_cli_py-6ec48b7a46.log",
+        "log_sha256": "604e41aa72f61507806e08d2db6d6f4749157d229a46e5d9848c11ee2d740cab"
+      },
+      {
+        "module": "tests/audio/test_book_plans.py",
+        "module_sha256": "04bdba726e07fa691b1f3b22ba9189c1e54f375b6034ab1c3260488c384d5e21",
+        "counts": {
+          "tests": 16,
+          "passed": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_plans_py-3b82510a66.xml",
+        "junit_sha256": "a46eccaf4be0cd607668e6aee6907cdde0938b1cb120f8b674e8755adb4220fd",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_book_plans_py-3b82510a66.log",
+        "log_sha256": "04c1d85ff9988a0b1528a946609af6af4bff4b19d3c17722b2b96c47c368f5de"
+      },
+      {
+        "module": "tests/audio/test_clip_crossfade.py",
+        "module_sha256": "34cd15ad37986e620553b30dc5cd8d8f130023bc01546e5425697f1588e56967",
+        "counts": {
+          "tests": 56,
+          "passed": 56,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_clip_crossfade_py-e1bcefdc42.xml",
+        "junit_sha256": "fb24c6076ad1ab969a91c64f4faa86aa31d14dfd64793391da1b0675bcc4a906",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_clip_crossfade_py-e1bcefdc42.log",
+        "log_sha256": "70f821418387b042da9c0e656bc7b1ca04d89810cf1a2667e77183a6c7cf84a5"
+      },
+      {
+        "module": "tests/audio/test_engines.py",
+        "module_sha256": "756645f01d3494b36ebe7e7de7dc563c745ff3814a965a26807bef620a0beba1",
+        "counts": {
+          "tests": 73,
+          "passed": 72,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_engines_py-9a5bf5eae9.xml",
+        "junit_sha256": "ece4cec05c5b39fc7c21c1590b8ed24f170e5dd96e40ce913ebc7d70a10b7dfc",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_engines_py-9a5bf5eae9.log",
+        "log_sha256": "85239a5dbd31c03c2d7f2b2d4da514b4124c410e46603c749db7869d9b86baeb"
+      },
+      {
+        "module": "tests/audio/test_measured_book_audio.py",
+        "module_sha256": "2a4c0e07ad758fbb412a4a1526d1223462aef41d734b6427f3c9af0777ba1210",
+        "counts": {
+          "tests": 16,
+          "passed": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_measured_book_audio_py-d6e6043ce9.xml",
+        "junit_sha256": "fd42ccbc64d6b1d7934eb8191cd29242baf6e2fa0ba2c92715520ec06f96aef1",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_measured_book_audio_py-d6e6043ce9.log",
+        "log_sha256": "b315ce0592adf36cdb7da7d8193666980530d76897ad4b1b26b436e0207f24be"
+      },
+      {
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "module_sha256": "8720d45425f9b026949d2f9866487ec5ea19b964fa71f6915f30770e54e5c117",
+        "counts": {
+          "tests": 91,
+          "passed": 91,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_omnivoice_output_signal_py-c849961814.xml",
+        "junit_sha256": "76d2376e19d27360661c3a58271118b84dd9193df66aeb3faae2f667b98c215e",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_omnivoice_output_signal_py-c849961814.log",
+        "log_sha256": "8f4be598e37563776daf17c85ad28440e0fcc2115368f274c9e628b2ff797f7f"
+      },
+      {
+        "module": "tests/audio/test_res01_copy_enrollment.py",
+        "module_sha256": "a63d03165bc33f3c61f0217f90b8abc1c1931cb51d797a4e741f31e6eb2a59ef",
+        "counts": {
+          "tests": 17,
+          "passed": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res01_copy_enrollment_py-5d281a2c6c.xml",
+        "junit_sha256": "ba689614509b7e67d752376e4605bb0bc7521c491ebdb071540da1bfdd19dfd1",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res01_copy_enrollment_py-5d281a2c6c.log",
+        "log_sha256": "8003c87e9603cd12193f20fc05b35f783e78a20b07052fb753dc5d586c0b87ac"
+      },
+      {
+        "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+        "module_sha256": "5ac00c7d38f16a72f0ebfdea952f0ecac27158e024e9034723906d6256625910",
+        "counts": {
+          "tests": 31,
+          "passed": 31,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res01_omnivoice_final_admission_py-7886097b2a.xml",
+        "junit_sha256": "d38e0dd44eabe8c97d7d898b2164034072cc0ae24e640542189a2222d6018fdc",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res01_omnivoice_final_admission_py-7886097b2a.log",
+        "log_sha256": "c78983ad24458253c38e6d0d838280955e58707d8feb7131355dc8a3a2cbba7b"
+      },
+      {
+        "module": "tests/audio/test_res03_book_admission.py",
+        "module_sha256": "098ee00d8ff9de7e1fb637a0b291bc51ff25775a92a1e75f4c95437960eb2ab7",
+        "counts": {
+          "tests": 28,
+          "passed": 28,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_admission_py-be1370d220.xml",
+        "junit_sha256": "4b36f10851a3b95f45887462f64b457fcfdd7538c2dfd2108c7ebc638cc18b09",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_admission_py-be1370d220.log",
+        "log_sha256": "1456f30ad6b29683b3dbf2cf20e1e5b0035560e452e23e4bf259d32b29950e3e"
+      },
+      {
+        "module": "tests/audio/test_res03_book_error_receipts.py",
+        "module_sha256": "32fcbafee386e66d96f68faba7b1efcab18e092396c99f515cefa9a4fb8ad24a",
+        "counts": {
+          "tests": 19,
+          "passed": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_error_receipts_py-2e22783ce9.xml",
+        "junit_sha256": "cf0e194909c8222afbfed2a4f77d92f52996113ca7c4617feb5302ecc5b2afc6",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_error_receipts_py-2e22783ce9.log",
+        "log_sha256": "c8c4a58e9c3d6249dd58d635d1c101d5415ec101d1509aeccdb102e10086d2ed"
+      },
+      {
+        "module": "tests/audio/test_res03_book_export_unicode.py",
+        "module_sha256": "becbd7b0113a534795d4cc4da584c2c2ee7be9d73858581059a91b540a3aa7d0",
+        "counts": {
+          "tests": 30,
+          "passed": 30,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_export_unicode_py-adfd2f1115.xml",
+        "junit_sha256": "f3ac1eafcdff1644b6c4b8d24307c6094fb315d5994e673803f6f1bacd0c6e2c",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_export_unicode_py-adfd2f1115.log",
+        "log_sha256": "28e402e5d8633193a2c7837f8d7263664ac142684d7d52873d5f01b31cfb674c"
+      },
+      {
+        "module": "tests/audio/test_res03_book_store_cancel.py",
+        "module_sha256": "a5872a9dcae3a694c9635f6753fc2149c345b83caa2b7c25e3c1f07545a0dea5",
+        "counts": {
+          "tests": 19,
+          "passed": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_store_cancel_py-2757f2fe30.xml",
+        "junit_sha256": "db92bb67158b3f5999e2fe567e45cf162acb3415c922b6f17c126bab795783ff",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res03_book_store_cancel_py-2757f2fe30.log",
+        "log_sha256": "4e243c799a77f1d3cb76324f5cbb892e9fa8e7391ab7817981fa100fb2685ca8"
+      },
+      {
+        "module": "tests/audio/test_res04_book_provenance_inventory.py",
+        "module_sha256": "47e723fe465eb3dcb022ebfcc8fae02ae067ae9bc8562d0027813783511db4ff",
+        "counts": {
+          "tests": 63,
+          "passed": 63,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res04_book_provenance_inventory_py-07450a1fe9.xml",
+        "junit_sha256": "26d0a20fbaffc11271ed71f2aa885489f8a2c07e94457e3d6571848d5f6f72ff",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res04_book_provenance_inventory_py-07450a1fe9.log",
+        "log_sha256": "c7b18235f48691c98ea5d4ad934b93bf697db58c006ad76874271becfc65b1de"
+      },
+      {
+        "module": "tests/audio/test_res04_output_inventory.py",
+        "module_sha256": "f9d6b41badadf019d12ba2a532aaecc724ca153a9d16090371b7347a8f7a3b26",
+        "counts": {
+          "tests": 51,
+          "passed": 51,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res04_output_inventory_py-96ce23938d.xml",
+        "junit_sha256": "779426e9dd362b4b1e43ad77d51b7d0044274780ca926078c48f274bc4f97f53",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res04_output_inventory_py-96ce23938d.log",
+        "log_sha256": "f503e815db26abe0c195a8851e7a7d95bd3a1320d6fd65b1427812077bcd91ad"
+      },
+      {
+        "module": "tests/audio/test_res08_asf_extent.py",
+        "module_sha256": "a0d7ffdb43bf7ce928751aabfb6faddb7d3f6f7009933ee4fb38bc4fc6bdd872",
+        "counts": {
+          "tests": 672,
+          "passed": 672,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_asf_extent_py-45b6cd778b.xml",
+        "junit_sha256": "6d87a84eed0ea847eb9fbbe231a390da4fe4a3b848eae1b738c7eb1805824c81",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_asf_extent_py-45b6cd778b.log",
+        "log_sha256": "409d863f74749726ecfa714993c93ad7424ae52f5d174a381c9a87cdb2350108"
+      },
+      {
+        "module": "tests/audio/test_res08_avi_extent.py",
+        "module_sha256": "8eedd81d44597509c240c3003a3acaee79b374f7dfcfc85054d5c41c1f264ce4",
+        "counts": {
+          "tests": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_avi_extent_py-d92f31efdc.xml",
+        "junit_sha256": "3c8e38523984236fa0153b2cb841a0a87d019fa1a8d3d81465464e10dc308748",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_avi_extent_py-d92f31efdc.log",
+        "log_sha256": "b70ba6eae386aa2016a6ad73bb42d027729039603b9d0aad6d8f6886ddff166c"
+      },
+      {
+        "module": "tests/audio/test_res08_converter_owner_roundtrip.py",
+        "module_sha256": "eccba256bee59c6c01eb295cd9da25b511bce37748aefb7335eba146fccad136",
+        "counts": {
+          "tests": 55,
+          "passed": 55,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_converter_owner_roundtrip_py-f648d94822.xml",
+        "junit_sha256": "8ef4b7984100fb0eb36c20ceedf255488540ed31d3b3f57cd8a41e92503fe054",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_converter_owner_roundtrip_py-f648d94822.log",
+        "log_sha256": "c9d9383d1fddbd0b7cf765f4743222ed9160b3303540c833263a925ca18dd089"
+      },
+      {
+        "module": "tests/audio/test_res08_declared_extent.py",
+        "module_sha256": "f7ab632134c001cefa11ddf99077229ec2bf5e44ade3baadc187a2bf39a2ec98",
+        "counts": {
+          "tests": 40,
+          "passed": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_declared_extent_py-526a16f882.xml",
+        "junit_sha256": "f6966ee00e7b833bf452b5583880810681d940e8319e8d287677d7ee110c4d0a",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_declared_extent_py-526a16f882.log",
+        "log_sha256": "3eb49e90f1a7995262dbda42becfb450606ada9237ae18e287c5db2fbeb693ac"
+      },
+      {
+        "module": "tests/audio/test_res08_matroska_extent.py",
+        "module_sha256": "1108db803aa0aec534548947379e03cd67e815e39603a83d538145922213e9b1",
+        "counts": {
+          "tests": 54,
+          "passed": 54,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_matroska_extent_py-20314bc073.xml",
+        "junit_sha256": "d856cbb7dd2f65460c569c86a8cf7a2074d44a9231cbb15109fb9b64744053b4",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res08_matroska_extent_py-20314bc073.log",
+        "log_sha256": "fad654d99b01d1c69dfbbf620da0fb057af6b404b46cd6453d85ba3aca727f3b"
+      },
+      {
+        "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+        "module_sha256": "5e4c66d77198ca9fddc748a8a582491d00e5d1c754a4e5a76fc3abf4dd84ea2b",
+        "counts": {
+          "tests": 18,
+          "passed": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res12_audio_snapshot_reads_py-bd57e1322f.xml",
+        "junit_sha256": "03e9398b35c6960a148c145d880ba8465765f1f454724da41cbd84a0f63d6375",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_audio_test_res12_audio_snapshot_reads_py-bd57e1322f.log",
+        "log_sha256": "6fe4fe9af90e069d9cf71a7e9434b41ea519ec5da2824cf41ae8ae0fa9681df1"
+      },
+      {
+        "module": "tests/citations/test_pdf_review_attestation.py",
+        "module_sha256": "0e6e7e325bcad5a72af2a8cb3bab8ad1ed53b98f463aff3d9901c01191637687",
+        "counts": {
+          "tests": 13,
+          "passed": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_citations_test_pdf_review_attestation_py-8a7a970ec2.xml",
+        "junit_sha256": "bbd5e66df7741059f6b7a00c61bbb646333742376a1f5a281cd076353c976a2b",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_citations_test_pdf_review_attestation_py-8a7a970ec2.log",
+        "log_sha256": "9d33c8640dbbf31be16f695b885c13586520e5c5c5afe98b9fade87344640ab6"
+      },
+      {
+        "module": "tests/conversion/test_publication_text_identity.py",
+        "module_sha256": "09bd3cc28ce3b3adcb3b0f0268e8ddf852a379148bd49f9f797cf6573d1a5b9b",
+        "counts": {
+          "tests": 12,
+          "passed": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_conversion_test_publication_text_identity_py-8f24a0ac08.xml",
+        "junit_sha256": "4e15221e3f710c435c68ac27084855ff412f7437779107a085d8de713ca8bfee",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_conversion_test_publication_text_identity_py-8f24a0ac08.log",
+        "log_sha256": "ee45fc6b16f4c85d0dab80ad6bd56990a8e6f55e92823ce74cb19e3d8ba108d6"
+      },
+      {
+        "module": "tests/conversion/test_reading_handoff.py",
+        "module_sha256": "a7d475a1609be4f5c55b38b49d07ad0056ed4973af0143d5e32ff936138b648c",
+        "counts": {
+          "tests": 8,
+          "passed": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_conversion_test_reading_handoff_py-22f073f761.xml",
+        "junit_sha256": "aaaffa0c46ed2b3c826f016d2a957077c917f8dc685ea0bcb04afb051bd92796",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_conversion_test_reading_handoff_py-22f073f761.log",
+        "log_sha256": "5e847f5f822fbe1afa714fa867dab5b3ec4e7da301d1d3136d7e0020b5107be7"
+      },
+      {
+        "module": "tests/packaging/test_delivery_archive.py",
+        "module_sha256": "d93867b4c190eded1b28923c1aa018fcbb2e60b97dbe88c26bb28b38a84812f2",
+        "counts": {
+          "tests": 93,
+          "passed": 93,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_delivery_archive_py-524bf3e4f4.xml",
+        "junit_sha256": "84f1515627432c3248d5c485844e8dbdbac96b43a5eacc809e8a1c20f938405e",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_delivery_archive_py-524bf3e4f4.log",
+        "log_sha256": "a1e9c7db0676682d5ec5be39c6a2c8cba4e6e81ffc675e96eecf08d8949b4aa4"
+      },
+      {
+        "module": "tests/packaging/test_incremental_backup_native_probe.py",
+        "module_sha256": "cfa7bb5647d75355770bcf11f9a3a96c7c425a2c0ff86a710aa958dbe392ab2e",
+        "counts": {
+          "tests": 30,
+          "passed": 30,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_incremental_backup_native_probe_py-6517031dfb.xml",
+        "junit_sha256": "abb3a5916ca9737c096ec87cb9c92f4c73cd1c4b090593fd4b1071d45a8cb2bf",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_incremental_backup_native_probe_py-6517031dfb.log",
+        "log_sha256": "0d82aa40fba42b0887ac758dfa2b20f20356c49d87bc5d27dce11cc4a5e93407"
+      },
+      {
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "module_sha256": "fa081d4e8175a3cf5e990506235ad102dbd0ca33c1c89c9b26a6941507e19061",
+        "counts": {
+          "tests": 27,
+          "passed": 27,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_installed_bulk_qualification_py-d21fb7525c.xml",
+        "junit_sha256": "50957e41ce6b6c4d3f0e85ef5f78c75c46702660545eb34e754567af7b3902ae",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_installed_bulk_qualification_py-d21fb7525c.log",
+        "log_sha256": "80f0b7050f83fc3698c8530cb70f7b739adf62584c32a68b7714c222f73bd474"
+      },
+      {
+        "module": "tests/packaging/test_installer_command_help.py",
+        "module_sha256": "9e2bbf10c86718d99be3b5e2fae7ab969e3c4d5b68319c7c2d4c8d7d4edd3d9f",
+        "counts": {
+          "tests": 13,
+          "passed": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_installer_command_help_py-958a4d2b80.xml",
+        "junit_sha256": "064837c3280cfec47c567b64ae8bfa4c2bca329615eceb15722929779d2a29a4",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_installer_command_help_py-958a4d2b80.log",
+        "log_sha256": "0516f6ef8f9270b56985dab9c0c9c9877ee54ec0a71b4655372d2fbaa4415314"
+      },
+      {
+        "module": "tests/packaging/test_launcher_command_routing.py",
+        "module_sha256": "14cd0109dc3e24e2ed8f2ae205b5239e35350007e5c0790f046dc435a6e704aa",
+        "counts": {
+          "tests": 1,
+          "passed": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_launcher_command_routing_py-c02915c01a.xml",
+        "junit_sha256": "f28dc83115724b5628a89356fd7540f5c8b0e80e4865ff54ae0eb8c655338479",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_packaging_test_launcher_command_routing_py-c02915c01a.log",
+        "log_sha256": "a71df3ef716cabe43ead70bd8311cda3aeadcb986bea501da0ea9262f31c3925"
+      },
+      {
+        "module": "tests/reader/test_book_source.py",
+        "module_sha256": "561445b25154b903d08b6bf8e77d5dc9a0e0dbba9a2dbdcef95aa00b8954985c",
+        "counts": {
+          "tests": 21,
+          "passed": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_book_source_py-f723d86e8a.xml",
+        "junit_sha256": "9ff493184ca749faac430b970f99ecab8661c5a8c24a66de4af677d49016a230",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_book_source_py-f723d86e8a.log",
+        "log_sha256": "410c7f91243ead03f03a96eb43c9d9a74a9e48d4359cde614da7c6541b9495b2"
+      },
+      {
+        "module": "tests/reader/test_reading_desk.py",
+        "module_sha256": "91cb13071665af64f737e2b071d330d8caa40c6f1a39d6674f1ff5534cdbe2ff",
+        "counts": {
+          "tests": 32,
+          "passed": 32,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_reading_desk_py-94223b6462.xml",
+        "junit_sha256": "ef150edd0068fb26560f5e43678dc75bb89127c1882e86b75a49323b8ebf4668",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_reading_desk_py-94223b6462.log",
+        "log_sha256": "1c9fe09aaf36b0ca39d1284823e889e007d7bd48cdca2ad0a3bec73f08541fe4"
+      },
+      {
+        "module": "tests/reader/test_res02_capture_original.py",
+        "module_sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+        "counts": {
+          "tests": 27,
+          "passed": 27,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_res02_capture_original_py-f36b84c867.xml",
+        "junit_sha256": "18713a648f250fc36954d3da9ddcc3fba579f621ead3599aca0ff83cde09d306",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_reader_test_res02_capture_original_py-f36b84c867.log",
+        "log_sha256": "c32fe10bace7cc8bf434474e178964269b338b9e3502a94cf5cffbaf4fa2fc93"
+      },
+      {
+        "module": "tests/ui/test_book_batch_dialog.py",
+        "module_sha256": "a2357fe8faa160c7e49a70691cbb3820c3d9dcadb171e3bb641f1e5dbcf85ecd",
+        "counts": {
+          "tests": 10,
+          "passed": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_ui_test_book_batch_dialog_py-664789b144.xml",
+        "junit_sha256": "92e90c76ad4f72f565859685b44dea2b4a956bb746da85454efc1b7539bc1e9d",
+        "log": "/workspace/scratch/2f628550db2f/integration-437-root-qualified/runs/20261204T223253Z-34c4fec7/tests_ui_test_book_batch_dialog_py-664789b144.log",
+        "log_sha256": "da57924463144c475807d5c66466ceca129136d2763405e2b0d9822c31fc402b"
+      }
+    ]
+  },
+  "snapshot_scope_reconciliation": {
+    "root_runner_version": "v2",
+    "root_runner_sha256": "0c71ca7c1804d6d01a7e2d68112f26fea934352d67fe5f4421c15f19008c4e22",
+    "root_recorded_scope": "src/bootstrap/tests Python, SQL, JSON and test configuration",
+    "root_recorded_file_count": 2220,
+    "v3_ui_manifest": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/manifest.json",
+    "v3_ui_sha256": "9fc6baa50ea45dbbe1c086ef662f5619cdb208f2ed731e7d5a0be45e12af42f4",
+    "v3_recorded_file_count": 2588,
+    "v3_extra_file_count": 368,
+    "all_2220_common_hashes_identical": true,
+    "all_2588_v3_file_hashes_match_current_bytes": true,
+    "explanation": "The V2 root runner records src/bootstrap/tests/config; V3 also records scripts, packaging and workflow files. Different snapshot digests reflect that defined scope difference, not source mutation. The workflow below was independently reviewed and is covered by the separate unchanged V3 UI snapshot; no V2 workflow before/after coverage is claimed."
+  },
+  "audio_fixture_merge_review": [
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "ours_sha256": "34cd15ad37986e620553b30dc5cd8d8f130023bc01546e5425697f1588e56967",
+      "incoming_sha256": "8dab6845b3463c2fffd022723cff66b8656c3104e28b0102297fb8d4318d106a",
+      "merged_sha256": "34cd15ad37986e620553b30dc5cd8d8f130023bc01546e5425697f1588e56967",
+      "merged_equals_ours": true,
+      "all_assertion_asts_from_both_parents_retained": true,
+      "original_ours_assert_count": 41,
+      "original_incoming_assert_count": 41,
+      "merged_assert_count": 41,
+      "test_function_signatures_and_parameterizations_unchanged": true,
+      "merged_ast_equals_incoming": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+      "ours_sha256": "5e4c66d77198ca9fddc748a8a582491d00e5d1c754a4e5a76fc3abf4dd84ea2b",
+      "incoming_sha256": "3074ea53b97f75a75396caf93ac180506814a884009d272cd1668117b2f593c7",
+      "merged_sha256": "5e4c66d77198ca9fddc748a8a582491d00e5d1c754a4e5a76fc3abf4dd84ea2b",
+      "merged_equals_ours": true,
+      "all_assertion_asts_from_both_parents_retained": true,
+      "original_ours_assert_count": 24,
+      "original_incoming_assert_count": 23,
+      "merged_assert_count": 24,
+      "test_function_signatures_and_parameterizations_unchanged": true,
+      "merged_ast_equals_incoming": false
+    }
+  ],
+  "audio_fixture_rationale": {
+    "clip_crossfade": "Same AST as incoming437, with our ownership comment retained. Native opener returns its real resource; verified_reader owns closing; real source mutation/error assertions remain.",
+    "snapshot_reads": "Actual native opener is selected for JSON or payload reads. All assertions from both parents remain, plus a real one-open/closed-resource assertion. Existing bytes-plus-one read budgets stay unchanged."
+  },
+  "res02_workflow_review": {
+    "path": ".github/workflows/res02-source-reading.yml",
+    "ours_sha256": "61601623e7d0625484b9ddc46066214528fb9646acd13828a9c3efed8e92933d",
+    "incoming_sha256": "842fc5855855dd799837210ccbfe6d7c2ef0b09ab3ef160456a4295874dbc825",
+    "merged_sha256": "57eb88170f54ae4229166b762138f0fd2b093fc6cb2144cd5dd3f0fe7bd2d784",
+    "yaml_parsed": true,
+    "selections": {
+      "quoted_test_module_selection": {
+        "ours_count": 74,
+        "incoming_count": 70,
+        "merged_count": 88,
+        "exact_parent_union": true
+      },
+      "attested_import_selection": {
+        "ours_count": 23,
+        "incoming_count": 21,
+        "merged_count": 29,
+        "exact_parent_union": true
+      }
+    },
+    "step_ids_exact_union": true,
+    "duplicate_step_ids": false,
+    "canonical_pr_target_retained": true,
+    "integrity_contract_step_and_recorded_outcome_retained": true,
+    "read_only_github_permissions_retained": true,
+    "no_continue_on_error_added": true,
+    "native_and_installed_acceptance_limits_retained": true
+  },
+  "engine_composition_review": {
+    "path": "carr-library/src/carr_library/audio/engines.py",
+    "merged_sha256": "aeb69f83177d955dc9351bc924db670d2e0c24aa846c24238c70b971d33ea32a",
+    "equals_qualified_ours": true,
+    "all_non_registry_canonical_class_methods_ast_identical": true,
+    "unchanged_non_registry_methods": [
+      "SAPI5Engine.__init__",
+      "SAPI5Engine._call",
+      "SAPI5Engine._native_request",
+      "SAPI5Engine._native_voices",
+      "SAPI5Engine.voices",
+      "SAPI5Engine._record",
+      "SAPI5Engine.cache_identity",
+      "SAPI5Engine.synthesize",
+      "ESpeakEngine.__init__",
+      "ESpeakEngine.voices",
+      "ESpeakEngine.cache_identity",
+      "ESpeakEngine.synthesize",
+      "FliteEngine.__init__",
+      "FliteEngine.voices",
+      "FliteEngine.cache_identity",
+      "FliteEngine.synthesize",
+      "PiperEngine.__init__",
+      "PiperEngine._speaker_labels",
+      "PiperEngine._description",
+      "PiperEngine.voices",
+      "PiperEngine.review_voice",
+      "PiperEngine.cache_identity",
+      "PiperEngine.synthesize",
+      "DordiaiVoicesEngine.__init__",
+      "DordiaiVoicesEngine.voices",
+      "DordiaiVoicesEngine.cache_identity",
+      "DordiaiVoicesEngine.synthesize",
+      "DordiaiVoicesEngine._stream"
+    ],
+    "explanation": "Canonical SAPI voice registration/selection methods survive exactly. The retained cloud differences are VoiceRegistry inventory budgets, immutable field/UTF-8 validation, honest available-voice counts, and the explicit SAPI4 setup notice."
+  },
+  "limits": [
+    "These are34 complete source-test modules on941d, not a rerun of the historical full1635-module scope.",
+    "The single actual installed Windows SAPI voice synthesis case is skipped because this host is not Windows; source mocks do not satisfy that native requirement.",
+    "RES02 YAML and parent-union review is static; hosted Windows workflow execution is a separate gate.",
+    "Fresh installed wheel and final publication are owned by root and are not claimed by this report."
+  ]
+}

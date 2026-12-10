@@ -1,0 +1,191 @@
+{
+  "status": "DONE_FINAL_CI_COMPOSITION_QUALIFIED",
+  "qualified_commit": "8ef433f2afb418542d1ce84289c508cd57fb3c52",
+  "qualified_tree": "7b76d9cdd36f3b876c91c2bfc00dde3ba230753c",
+  "parents": [
+    "292a01a581f92ec524ca59e8516825ab398ef0c4",
+    "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778"
+  ],
+  "focused_tests": {
+    "complete_modules": 2,
+    "counts": {
+      "tests": 97,
+      "passed": 97,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source_input_sha256": "cd52e7f209782ccbb90e074889fba26590682cec27710803d531eaff1c3b6686",
+    "source_changes_during_run": {},
+    "summary": "/workspace/scratch/2f628550db2f/final77-ci-contracts-qualified/summary.json",
+    "summary_sha256": "d782b6bd85e0a94fc21b440570e391ff5d4cff51ab663189f78bf7f1a7986074",
+    "modules": [
+      {
+        "module": "tests/packaging/test_ci_check.py",
+        "module_sha256": "4dc161aa8348a95fc7c89017600cb9fa4cf7bf1b49d1ba33bebb6b003e73b068",
+        "counts": {
+          "tests": 70,
+          "passed": 70,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/final77-ci-contracts-qualified/runs/20261204T230825Z-e0c51258/tests_packaging_test_ci_check_py-4f27906d16.xml",
+        "junit_sha256": "00a86617925c29b8d89605153c59ea96f8906db0970477df2bf9ee7c296b96f7",
+        "log": "/workspace/scratch/2f628550db2f/final77-ci-contracts-qualified/runs/20261204T230825Z-e0c51258/tests_packaging_test_ci_check_py-4f27906d16.log",
+        "log_sha256": "61b2c0292f46d7e9550dd306cbcfc077a9b398ee25e9e70e2df9d3e80f5761dd"
+      },
+      {
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "module_sha256": "fa081d4e8175a3cf5e990506235ad102dbd0ca33c1c89c9b26a6941507e19061",
+        "counts": {
+          "tests": 27,
+          "passed": 27,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/final77-ci-contracts-qualified/runs/20261204T230825Z-e0c51258/tests_packaging_test_installed_bulk_qualification_py-d21fb7525c.xml",
+        "junit_sha256": "d7271652bb446d064c7bc9963f546e331b1d4c1b1dbb6c16711950fa4fa798fd",
+        "log": "/workspace/scratch/2f628550db2f/final77-ci-contracts-qualified/runs/20261204T230825Z-e0c51258/tests_packaging_test_installed_bulk_qualification_py-d21fb7525c.log",
+        "log_sha256": "d0a55560c01d83064d473a93bf87d6e664efd62dd931587b59b1d95aa8e95b51"
+      }
+    ]
+  },
+  "supplementary_probe": {
+    "module": "tests/ui/probe_catalog_insights_actions.py",
+    "counts": {
+      "tests": 38,
+      "passed": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source_sha256": "7d7348508aabc94c07c9ade82318bffbab40310ddf0884a09ffa7ee556980ebb",
+    "scope": "One previously uncounted explicit bulk selector, used to establish the full required case inventory."
+  },
+  "composition": {
+    "status": "FINAL77_SOURCE_FROZEN_PENDING_FOCUSED_TESTS",
+    "base": "292a01a581f92ec524ca59e8516825ab398ef0c4",
+    "incoming": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+    "final_core": {
+      "plan_sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff",
+      "plan_bytes": 30621,
+      "module_blobs_verified": 109,
+      "populations": {
+        "source": 105,
+        "installed": 81,
+        "installed_media": 19
+      },
+      "only_changed_pin": [
+        {
+          "path": "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "previous_blob": "9332361ceda474cf3311b79843a0cec8efe5c7b7",
+          "final_blob": "09e96759f7dc82e2c3843d00eea4ef71def4a9ba",
+          "source_sha256": "715dac3d9b9e1644ac322d48ffdf876c56b7a0117714f5661d8cce2b4c8c82a0"
+        }
+      ],
+      "actual_read_plan": "PASS"
+    },
+    "installed_bulk": {
+      "python_files": 481,
+      "expected_cases": {
+        "A": 6654,
+        "B": 118
+      },
+      "expected_total": 6772,
+      "all_239_selector_occurrences_retained": true,
+      "unique_selected_module_files": 234,
+      "every_selected_module_byte_identical_to_c7_merge292": true,
+      "guide_test_is_in_bulk": false,
+      "cardinality_explanation": "The new staged-wheel guide case is not selected by this legacy bulk inventory. Every one of its234 selected module files is byte-identical to292, so donor-only +1 is already accounted for in the accepted union and must not be added again.",
+      "diagnostic": "Retained incoming dynamic exact-total diagnostic; validation expression unchanged."
+    },
+    "workflow_pins": [
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "before": "d7e1ab8cf5355da1ac120922f18daae0937a5b27",
+        "after": "131fd18e1faf37e452178000242ed4081b359fdc"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+        "before": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+        "after": "e5f7f900e82857e5a37034f1eac771cd62a2ff40"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "before": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a",
+        "after": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "before": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "after": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "before": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "after": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "before": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "after": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      }
+    ],
+    "file_hashes": {
+      "carr-library/scripts/final_core_selectors.py": {
+        "git_blob": "d12a1870a706befa7d0b4fb50840faa2f922b24f",
+        "sha256": "cf8eff83851416c00663959e46104dc8727dad892f5b9faaeb1906b89b558e20"
+      },
+      "carr-library/scripts/final_core_windows_selectors.json": {
+        "git_blob": "51fdcd81d6faddda1654bf14cbef0b3621602157",
+        "sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff"
+      },
+      "carr-library/scripts/installed_bulk_qualification.py": {
+        "git_blob": "131fd18e1faf37e452178000242ed4081b359fdc",
+        "sha256": "71c5ffb07e61d22123b1675c71b2bf320169816e7521e4bf43b27131713c68ac"
+      },
+      ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+        "git_blob": "86470a0c7d7b20e0047203706016f4a88185fd5d",
+        "sha256": "17cb41ad92c86c48a55b620d5b933374b700f7b359a1a7fbc84a10701d14b5a7"
+      }
+    }
+  },
+  "strict_bulk_cardinality": {
+    "workers": {
+      "A": 6654,
+      "B": 118
+    },
+    "total": 6772,
+    "selector_occurrences": 239,
+    "unique_selectors": 237,
+    "unique_modules": 234,
+    "declared_installed_python_files": 481,
+    "source_packages": {
+      "carr_library": 466,
+      "bootstrap": 15
+    },
+    "all_selected_modules_unchanged_by77": true,
+    "why_no_extra_guide_case": "The staged-wheel guide test is in final-core109 but absent from the legacy bulk239 selectors. Adding donor-only +1 would count an unrelated selection change twice.",
+    "new_bibliography_case_executed": 1,
+    "custom_workbench_current_full_cases_executed": 23,
+    "native_installed_bulk_execution": "NOT_RUN",
+    "detailed_receipt_map": "cardinality/reconciliation.json in the companion evidence archive"
+  },
+  "independent_review": {
+    "path": "/workspace/scratch/2f628550db2f/integration/carr-library/docs/acceptance/canonical-convergence-20261204/final-workflow-integration-audit.json",
+    "sha256": "86716f38bf7f788f213ed6ab8b2775592fe097b0e2eb7258304c9e203fefbb63"
+  },
+  "limits": [
+    "The70 CI entrypoint and27 scheduler contract cases are complete fresh executions on the final source bytes.",
+    "The supplemental probe38 and existing source receipts support cardinality; they are not added to the focused97 total.",
+    "The current whole39-case bibliography module was not completed; its original38 unchanged cases and one separately executed new case establish the required cardinality.",
+    "Real installed Windows bulk, native SAPI, GUI and accessibility qualification remain separate execution gates."
+  ],
+  "receipt_notes": [
+    "The execution service refresh interrupted transport and removed the old interpreter base; root restored the exact CPython3.11.18 binary before these focused tests.",
+    "The initial probe launcher used the wrong modules-file shorthand and failed before pytest; its log is retained as a launcher error, not a test failure.",
+    "Missing temporary audio XMLs were read byte-identically from the already sealed audio evidence archive."
+  ]
+}

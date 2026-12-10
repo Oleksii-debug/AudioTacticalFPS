@@ -24,7 +24,7 @@ def main(argv=None):
     import wx
     from carr_library.extract.ocr_languages import discover_languages, store_preset, load_presets
     from carr_library.extract.ocr_runtime import check_runtime, discover_ocr_runtime
-    from carr_library.extract.page_ocr import Config
+    from carr_library.extract.page_ocr import Config, config_dict
     from carr_library.ui import ocr_language_dialog as ui
 
     checks, errors = [], []
@@ -127,6 +127,22 @@ def main(argv=None):
                 check('status is a native read-only multiline control',
                       bool(view.status.GetWindowStyleFlag() & wx.TE_READONLY)
                       and bool(view.status.GetWindowStyleFlag() & wx.TE_MULTILINE))
+                check('manual rotation is a native choice with an explicit clockwise name',
+                      isinstance(view.rotation, wx.Choice)
+                      and view.rotation.GetName() == 'Manual OCR rotation (clockwise degrees)')
+                check('manual rotation exposes all four explicit clockwise choices',
+                      list(view.rotation.GetItems()) == ['0 degrees; keep source orientation',
+                          '90 degrees clockwise', '180 degrees clockwise', '270 degrees clockwise'])
+                check('manual rotation defaults to unchanged source orientation',
+                      view.rotation.GetSelection() == 0 and view.current_config().rotation_clockwise == 0)
+                view.rotation.SetFocus()
+                application.Yield()
+                check('manual rotation receives native focus', wx.Window.FindFocus() is view.rotation)
+                # Synthetic native-control selection; this is not a keystroke
+                # simulation or evidence of NVDA speech.
+                view.rotation.SetSelection(3)
+                check('programmatic native rotation selection reaches canonical settings',
+                      view.current_config().rotation_clockwise == 270)
                 view.filter.SetFocus()
                 application.Yield()
                 check('filter receives native keyboard focus', wx.Window.FindFocus() is view.filter)
@@ -147,11 +163,16 @@ def main(argv=None):
                         expected_codes[-2], expected_codes[-1] = expected_codes[-1], expected_codes[-2]
                         check('native move changes recognition order', view.selected_codes == expected_codes)
                     store_preset(root, 'Native saved selection', view.current_config())
+                    view.rotation.SetSelection(0)
+                    check('manual rotation can differ from the saved preset before applying it',
+                          view.current_config().rotation_clockwise == 0)
                     view._presets()
                     index = next(i for i, item in enumerate(view.preset_items) if item[2] == 'Native saved selection')
                     view.presets.SetSelection(index)
                     click(view, 'Use &preset')
                     check('saved preset restores the same ordered choice', view.selected_codes == expected_codes)
+                    check('saved preset restores the explicit clockwise rotation',
+                          view.rotation.GetSelection() == 3 and view.current_config().rotation_clockwise == 270)
                 else:
                     check('missing engine is explicit without a false OCR result',
                           'No local OCR engine' in view.status.GetValue())
@@ -164,17 +185,28 @@ def main(argv=None):
                 drive(dialog, select, wx.ID_OK)
                 config = dialog.result
                 check('accepted native choice returns canonical OCR Config', isinstance(config, Config))
+                check('accepted native choice keeps the explicit clockwise rotation', config.rotation_clockwise == 270)
                 if inventory.integrity != 'unavailable':
                     check('custom preset survives reopening the file', load_presets(root)[0]['languages'] == config.languages)
+                    check('custom preset persists the explicit clockwise rotation',
+                          load_presets(root)[0]['rotation_clockwise'] == 270)
             finally:
                 dialog.Destroy()
+            accepted_settings = config_dict(config)
             second = ui.create_ocr_dialog(frame, config, preset_root=root)
             try:
                 def cancel(view):
                     check('reopened dialog preserves accepted order', view.selected_codes == config.languages.split('+'))
+                    check('reopened dialog preserves the accepted clockwise rotation',
+                          view.rotation.GetSelection() == 3 and view.current_config().rotation_clockwise == 270)
+                    view.rotation.SetSelection(1)
+                    check('cancel probe changes only the pending native rotation choice',
+                          view.current_config().rotation_clockwise == 90)
                     view.EndModal(wx.ID_CANCEL)
                 drive(second, cancel, wx.ID_CANCEL)
                 check('cancel does not return an accepted configuration', second.result is None)
+                check('cancelling an edited rotation leaves the accepted configuration unchanged',
+                      config_dict(config) == accepted_settings and config_dict(second.initial) == accepted_settings)
             finally:
                 second.Destroy()
             if arguments.require_bundled:

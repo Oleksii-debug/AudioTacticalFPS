@@ -1,0 +1,240 @@
+{
+  "schema": "resonance-dace-source-installed-independent-review/1",
+  "status": "APPROVE",
+  "created_utc": "2026-12-04T23:49:32.493073+00:00",
+  "source_commit": "2ca3ba1422066b17f706104289f49e8c8ee55a36",
+  "source_tree": "ddfe5e126bb57fb72405ec1614e38be0f99fe432",
+  "method": "Independent raw-line PASSED parsing and strict per-suite counters; exact input snapshots/current bytes; direct per-process receipt hashes, installed-to-source file identities, namespaces and real spawn-parent linkage. No tests rerun.",
+  "passed_node_pattern": "^(tests/[^\\r\\n]+?) PASSED(?:\\s|$)",
+  "suites": {
+    "source": {
+      "log_sha256": "dec09e432ec462186913ff293af1422b6842dbf25e2afc9c75b970bc413b74d8",
+      "returncode": 0,
+      "modules": 28,
+      "passed": 740,
+      "failed": 0,
+      "skipped": 0,
+      "unique_nodes": 740,
+      "ids_containing_literal_spaces": 99,
+      "per_module": {
+        "tests/ingest/test_application_atomic_gate.py": 1,
+        "tests/ingest/test_canonical_publication_binding.py": 6,
+        "tests/ingest/test_import_replay_identity.py": 24,
+        "tests/ingest/test_large_source_profiles.py": 29,
+        "tests/ingest/test_pipeline.py": 9,
+        "tests/ingest/test_publication_config_compatibility.py": 14,
+        "tests/ingest/test_res10_checkpoint_canonical.py": 78,
+        "tests/ingest/test_res10_txt_checkpoint_source.py": 100,
+        "tests/ingest/test_res12_catalog_acknowledgement.py": 40,
+        "tests/ingest/test_res12_catalog_commit.py": 72,
+        "tests/ingest/test_res12_catalog_commit_ack.py": 42,
+        "tests/ingest/test_res12_catalog_commit_receipt.py": 45,
+        "tests/ingest/test_res12_catalog_postcheck.py": 12,
+        "tests/ingest/test_res12_catalog_publication_recovery.py": 51,
+        "tests/ingest/test_res12_catalog_publisher_receipt.py": 32,
+        "tests/ingest/test_res12_ingest_journal_owners.py": 23,
+        "tests/ingest/test_res12_post_commit_validation.py": 4,
+        "tests/ingest/test_res12_retained_verifier_readers.py": 3,
+        "tests/ingest/test_res12_sqlite_commit_death.py": 15,
+        "tests/ingest/test_res12_terminal_receipt.py": 24,
+        "tests/ingest/test_streamed_ingest.py": 10,
+        "tests/ingest/test_terminal_replay_registration.py": 16,
+        "tests/ingest/test_txt_replay_registration.py": 5,
+        "tests/ingest/test_worker_publication_boundary.py": 40,
+        "tests/storage/test_res12_outer_transaction_owners.py": 14,
+        "tests/storage/test_res12_revision_savepoint_owners.py": 14,
+        "tests/storage/test_res12_storage_transaction_owners.py": 12,
+        "tests/storage/test_revisions.py": 5
+      },
+      "input_sha256": "288ffc71ea4596f406a2f939db122a10d005ca8634b05cd3fae5ffff16d54ef1",
+      "input_files": 2599,
+      "original_parser_rejections_retained": [
+        {
+          "file": "initial-proof-parser-nodes.json",
+          "sha256": "652f32ecb6d93444d808d80df084b9695747cc0582421b48c07b1a485f59de28",
+          "node_count": 641,
+          "test_returncode": null
+        },
+        {
+          "file": "initial-proof-parser-summary.json",
+          "sha256": "93f75ee1c960ce7ec6031d85080a4a04ede591c7d6af18cab1f845a8c30ab955",
+          "node_count": 641,
+          "test_returncode": 0
+        }
+      ],
+      "tests_reexecuted_for_correction": false,
+      "source_commit": "2ca3ba1422066b17f706104289f49e8c8ee55a36",
+      "source_tree": "ddfe5e126bb57fb72405ec1614e38be0f99fe432"
+    },
+    "installed": {
+      "log_sha256": "ebe5e703473f763f1f9bb243f2b7f033b02b0a38af70564788799ca30fb7e2da",
+      "returncode": 0,
+      "modules": 28,
+      "passed": 740,
+      "failed": 0,
+      "skipped": 0,
+      "unique_nodes": 740,
+      "ids_containing_literal_spaces": 99,
+      "per_module": {
+        "tests/ingest/test_application_atomic_gate.py": 1,
+        "tests/ingest/test_canonical_publication_binding.py": 6,
+        "tests/ingest/test_import_replay_identity.py": 24,
+        "tests/ingest/test_large_source_profiles.py": 29,
+        "tests/ingest/test_pipeline.py": 9,
+        "tests/ingest/test_publication_config_compatibility.py": 14,
+        "tests/ingest/test_res10_checkpoint_canonical.py": 78,
+        "tests/ingest/test_res10_txt_checkpoint_source.py": 100,
+        "tests/ingest/test_res12_catalog_acknowledgement.py": 40,
+        "tests/ingest/test_res12_catalog_commit.py": 72,
+        "tests/ingest/test_res12_catalog_commit_ack.py": 42,
+        "tests/ingest/test_res12_catalog_commit_receipt.py": 45,
+        "tests/ingest/test_res12_catalog_postcheck.py": 12,
+        "tests/ingest/test_res12_catalog_publication_recovery.py": 51,
+        "tests/ingest/test_res12_catalog_publisher_receipt.py": 32,
+        "tests/ingest/test_res12_ingest_journal_owners.py": 23,
+        "tests/ingest/test_res12_post_commit_validation.py": 4,
+        "tests/ingest/test_res12_retained_verifier_readers.py": 3,
+        "tests/ingest/test_res12_sqlite_commit_death.py": 15,
+        "tests/ingest/test_res12_terminal_receipt.py": 24,
+        "tests/ingest/test_streamed_ingest.py": 10,
+        "tests/ingest/test_terminal_replay_registration.py": 16,
+        "tests/ingest/test_txt_replay_registration.py": 5,
+        "tests/ingest/test_worker_publication_boundary.py": 40,
+        "tests/storage/test_res12_outer_transaction_owners.py": 14,
+        "tests/storage/test_res12_revision_savepoint_owners.py": 14,
+        "tests/storage/test_res12_storage_transaction_owners.py": 12,
+        "tests/storage/test_revisions.py": 5
+      },
+      "input_sha256": "288ffc71ea4596f406a2f939db122a10d005ca8634b05cd3fae5ffff16d54ef1",
+      "input_files": 2599,
+      "original_parser_rejections_retained": [
+        {
+          "file": "initial-proof-parser-nodes.json",
+          "sha256": "652f32ecb6d93444d808d80df084b9695747cc0582421b48c07b1a485f59de28",
+          "node_count": 641,
+          "test_returncode": null
+        },
+        {
+          "file": "initial-proof-parser-summary.json",
+          "sha256": "a49f003799ba63043ab9002a0f2c7b01898a3682534d99e6f455412869720b17",
+          "node_count": 641,
+          "test_returncode": 0
+        }
+      ],
+      "tests_reexecuted_for_correction": false,
+      "source_commit": "2ca3ba1422066b17f706104289f49e8c8ee55a36",
+      "source_tree": "ddfe5e126bb57fb72405ec1614e38be0f99fe432"
+    }
+  },
+  "source_installed_node_parity": true,
+  "source_installed_module_count_parity": true,
+  "unique_scenarios_across_modes": 740,
+  "snapshot_parity": true,
+  "snapshot_current_bytes_all_match": true,
+  "origins": {
+    "status": "PASS",
+    "receipt_count": 101,
+    "unique_process_ids": 101,
+    "pytest_parents": 28,
+    "linked_real_sqlite_death_children": 9,
+    "declared_installed_python_files": 482,
+    "all_declared_files_match_current_source": true,
+    "loaded_module_observations_verified": 5826,
+    "namespace_observations_verified": 775,
+    "all_raw_receipt_hashes_match_index": true,
+    "origin_index_sha256": "22ad38e0e770db40728e61283e98c249b7cc84896b7a68176a8c3352d2a4a092",
+    "installed_origins_sha256": "13bd95a7661164e7d394b2984515440559b2ed2ac5d6463ccc4d88f75ca427a7",
+    "observer_sha256": "4f0871d86d5e7a1497580fdd354c1150c9611c145950020bef6b5fc62d622e8d",
+    "observer_imports": [
+      "atexit",
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "sys"
+    ],
+    "observer_imports_no_application_or_dynamic_module_loader": true,
+    "all28_parent_child_code_exact_published_ci_runner": true,
+    "external_application_prebinding": false,
+    "death_parent_pid": 1960,
+    "children": [
+      {
+        "receipt": "loaded-production-1982.json",
+        "sha256": "cdd9da44f210f3613dca427f936e057f9ed77e80b7177f6a9b848c686d998b53",
+        "pid": 1982,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-1997.json",
+        "sha256": "b29137206f35cee15e06111c94607d34f35b96a59f851a8a29d2166f385040c6",
+        "pid": 1997,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2009.json",
+        "sha256": "f902fdc0ce8e70486f1fe0df4560079db0ec3a1a92822b9e461a45bc3c3071b9",
+        "pid": 2009,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2023.json",
+        "sha256": "724479ca60df0e3446d44c07cbc81a3ff19c63a7b5d73f3478c54202a8267696",
+        "pid": 2023,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2029.json",
+        "sha256": "139a942326803646e5902ce90e162c5f3fa756de0cb7ab2151296c0d2aca87c8",
+        "pid": 2029,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2044.json",
+        "sha256": "c7057a3db5885d75b48097376ea922ec21203899ece0915971e2cd00911a6b33",
+        "pid": 2044,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2057.json",
+        "sha256": "00007b66f1ade24d14a8075c28634fa1ed07628f857d1bfe5c7404a5bd75cabf",
+        "pid": 2057,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2065.json",
+        "sha256": "187b8ac0a3b00d5ac52835c1888adbbcfad7ea13766452bed9166f95d6374912",
+        "pid": 2065,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      },
+      {
+        "receipt": "loaded-production-2097.json",
+        "sha256": "ef14b5f3ab8a04ec1bbd614282baf608bee54c93a95210df39951ee85032f8ff",
+        "pid": 2097,
+        "parent_pid": 1960,
+        "status": "PASS",
+        "reason": "sqlite3.connect"
+      }
+    ]
+  },
+  "limits": [
+    "740 is one common scenario set executed separately in source and installed modes; not1480 distinct scenarios.",
+    "The initial641-node summaries were rejected proof-parser outputs; both test processes already exited0 with740 strict passes. Their original files and raw logs are preserved.",
+    "The101 receipts verify observed loaded modules and the9 real SQLite-death spawn boundaries. This does not claim Windows/native acceptance or arbitrary unobserved lifetime states."
+  ]
+}

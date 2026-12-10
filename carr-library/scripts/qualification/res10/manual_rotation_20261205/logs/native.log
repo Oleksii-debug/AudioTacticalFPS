@@ -1,0 +1,23 @@
+..............F.                                                         [100%]
+=================================== FAILURES ===================================
+___ test_actual_rotated_automatic_language_regions_use_the_transformed_frame ___
+
+tmp_path = PosixPath('/workspace/scratch/9f892dd08f7e/verification/manual-rotation/native/test_actual_rotated_automatic_0')
+
+    def test_actual_rotated_automatic_language_regions_use_the_transformed_frame(tmp_path):
+        path = tmp_path / 'long-sideways.pdf'
+        original = source(path, kind='long', source_clockwise=90)
+        result = page_ocr.extract_page(path, 1, Config(languages='eng+ukr', dpi=150,
+            timeout=120, model_policy=POLICY, rotation_clockwise=270, automatic_languages=True))
+        evidence(tmp_path / 'ocr-evidence.json', fixture='generated multiline region frame', explicit=result)
+        assert 'careful reader' in result['raw_text'].lower(), result
+        observation = result['provenance']['language_detection']
+        candidates = [row for row in observation['regions'] if row['status'] == 'ocr_candidate']
+>       assert candidates, observation
+E       AssertionError: {'document': {'confidence': 0.9995241165161133, 'language': 'en', 'margin': 0.9990510217903648, 'predicted_language': 'en', ...}, 'document_model': 'eng', 'document_selection': 'selected', 'max_regions': 12, ...}
+E       assert []
+
+tests/extract/test_manual_ocr_rotation_native.py:114: AssertionError
+=========================== short test summary info ============================
+FAILED tests/extract/test_manual_ocr_rotation_native.py::test_actual_rotated_automatic_language_regions_use_the_transformed_frame
+1 failed, 15 passed in 10.52s

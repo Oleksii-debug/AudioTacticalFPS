@@ -62,3 +62,20 @@ deliberately artificial annotations to exercise the scoring contract.
 WER 0.5, boundary mean 15 ms, DER 1/3 on the control do not describe the
 acoustic quality of any model. Private worker, weights, full checkout,
 production inference and Windows/NVDA remain NOT_RUN.
+
+
+### Optional normalized character error rate (CER)
+
+Pass `--cer` to the same observation scorer, or `include_cer=True` to
+`score()`. The default report remains unchanged. This emits an additional
+independent `metrics.cer` result for Ukrainian, English, mixed text and other
+scripts; WER, timing, DER, provenance and acceptance fields remain separate.
+
+The metric uses the existing normalized character units: letters and numbers
+with attached combining marks, NFC, Ukrainian stress normalization, case
+folding, and editorial punctuation/space omission. It is not raw code-point
+CER and is not directly comparable to differently normalized benchmarks.
+Both sides must fit the existing 2,000-character-unit limit. An exact empty
+reference denotes known silence: CER is undefined (JSON null) and insertions
+are counted. Null annotations mean NOT_RUN, not silence. No inference,
+listening or acoustic qualification is implied.

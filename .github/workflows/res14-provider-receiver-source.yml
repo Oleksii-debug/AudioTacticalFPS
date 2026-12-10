@@ -1,7 +1,7 @@
 name: RES-14 provider profile and response framing source qualification
 on:
   pull_request:
-    branches: [resonance/cloud-handoff]
+    branches: [resonance/cloud-handoff, carr-library]
     paths:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
@@ -120,6 +120,11 @@ on:
   workflow_call:
 permissions:
   contents: read
+# PR2227 keeps its active proof and one pending run; other runs stay independent.
+concurrency:
+  group: res14-provider-receiver-source-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   source:
     runs-on: ${{ matrix.os }}

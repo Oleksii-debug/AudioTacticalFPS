@@ -1,0 +1,52 @@
+....................................FFFFFF                               [100%]
+=================================== FAILURES ===================================
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'pending'
+E     
+E     - pending
+E     + failed
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'cancelled' == 'pending'
+E     
+E     - pending
+E     + cancelled
+_ test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'cancelled' == 'pending'
+E     
+E     - pending
+E     + cancelled
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-file-pdf]
+6 failed, 36 passed in 7.12s

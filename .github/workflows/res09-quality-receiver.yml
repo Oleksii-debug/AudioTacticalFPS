@@ -21,6 +21,8 @@ on:
       - 'carr-library/tests/assistant/test_res09_escaped_*.py'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/tests/assistant/test_res09_local_header_budget.py'
+      - 'carr-library/src/carr_library/ui/translation_dialog.py'
+      - 'carr-library/tests/ui/test_res09_dialog_admission.py'
 permissions:
   contents: read
 jobs:
@@ -81,7 +83,7 @@ jobs:
       - name: Verify quality corpus, observer schema, archive-pair freshness and probe regressions
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- scripts/res09_argos_archive_evidence.py scripts/res09_argos_installed_evidence.py scripts/res09_local_runtime_probe.py scripts/res09_quality_cases.py src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py src/carr_library/providers.py > res09-quality-results/module-blobs.txt
+          git ls-tree HEAD -- scripts/res09_argos_archive_evidence.py scripts/res09_argos_installed_evidence.py scripts/res09_local_runtime_probe.py scripts/res09_quality_cases.py src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py src/carr_library/providers.py src/carr_library/ui/translation_dialog.py tests/ui/test_res09_dialog_admission.py > res09-quality-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res09_quality_cases.py \
             tests/assistant/test_res09_quality_capture.py \
@@ -102,6 +104,7 @@ jobs:
             tests/assistant/test_res09_escaped_shared_index.py \
             tests/assistant/test_translation_structure.py \
             tests/assistant/test_res09_section_receipts.py \
+            tests/ui/test_res09_dialog_admission.py \
             2>&1 | tee res09-quality-results/strict-source.txt
       - name: Qualify installed Argos evidence with explicit native platform exclusions
         run: |
