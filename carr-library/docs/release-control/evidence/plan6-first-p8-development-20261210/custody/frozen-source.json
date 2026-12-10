@@ -1,0 +1,258 @@
+{
+  "schema": "RES11_P8_FIRST_DEVELOPMENT_ORIGINAL_RECEIPT_SOURCE_V1",
+  "status": "REVIEWED_LITERAL_REUSE_OF_SUCCESSFUL_FIXED_ARTIFACT_TRANSPORT",
+  "parent": {
+    "commit": "18c5acf0246bf0179f7baf7a5352c410f7df8d9c",
+    "tree": "f6703af7f4da5cea856252f7b1cac0a169edbcec",
+    "run": 48493038627,
+    "job": 148968395663,
+    "result": "SUCCESS_14_STREAMS_INDEPENDENTLY_VERIFIED",
+    "archive": "b635c2b630eedcf1f283cbfcdd6be33f34228920"
+  },
+  "files": [
+    {
+      "key": "wrapper",
+      "path": "carr-library/scripts/read_p8_development_original_receipts.py",
+      "blob": "7ce83464c6d7c9e2d589cf4954f15d9fa65df664",
+      "bytes": 10514,
+      "sha256": "f3e8628d49b0c94fa90f1a5b2f4b5f5fcd7fc27a0589b24dcabd697b28a11bfa"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-p8-development-original-receipts.yml",
+      "blob": "140d6db84d3a97d724738773db7b801b64942648",
+      "bytes": 1824,
+      "sha256": "e3cef83eed6463b3140a9be3d6b5bf152376713025885e5ff1c7d1752a44bfd7"
+    },
+    {
+      "key": "run",
+      "path": "carr-library/docs/release-control/evidence/plan6-p8-development-originals-source/original-run-api.json",
+      "blob": "9853632d7e12ea86381e1bc7e741db1228557306",
+      "bytes": 13537,
+      "sha256": "7c10e021fa1f04db7ad9c73ad94774ac05041ec2098d71703e96132805067d2c"
+    },
+    {
+      "key": "jobs",
+      "path": "carr-library/docs/release-control/evidence/plan6-p8-development-originals-source/original-jobs-api.json",
+      "blob": "3ebdb0fee0cca08fecaef3489375171810249412",
+      "bytes": 10819,
+      "sha256": "e0c9706fe8fbdc060443eba70801afd46a5a61c3a0ff71c7643065db0ac132f7"
+    },
+    {
+      "key": "artifacts",
+      "path": "carr-library/docs/release-control/evidence/plan6-p8-development-originals-source/original-artifacts-api.json",
+      "blob": "ddbdcb43866a6768c13d527a553e686608dad40d",
+      "bytes": 2436,
+      "sha256": "0804e692dd8c92f73c108cc4eb2869d1b585cde006ff5ed3a15e234ccdb2d4b5"
+    },
+    {
+      "key": "log",
+      "path": "carr-library/docs/release-control/evidence/plan6-p8-development-originals-source/original-development.log",
+      "blob": "4176ebf6442fa36fd0a8387f621a82210ed59f1a",
+      "bytes": 86435,
+      "sha256": "72d25f44951647c3b07fc94695032b098b3d57974f3780569f3e0c6dfe7811ca"
+    }
+  ],
+  "original": {
+    "schema": "res11-fixed-p8-development-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48492342637,
+      "attempt": 1,
+      "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+      "branch": "res11/plan6-p8-joint-development-20261209",
+      "workflow_path": ".github/workflows/res11-p8-joint-development.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "jobs": [
+      {
+        "id": 148966055021,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966055237,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966946288,
+        "name": "windows-development",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16375526873,
+        "name": "res11-p8-development-source-ubuntu-24.04-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "bytes": 48193,
+        "sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f",
+        "job_id": 148966055021,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success"
+      },
+      {
+        "role": "windows-development",
+        "id": 16375309140,
+        "name": "res11-p8-first-development-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "bytes": 218528,
+        "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0",
+        "job_id": 148966946288,
+        "job_name": "windows-development",
+        "job_conclusion": "success"
+      },
+      {
+        "role": "windows-source",
+        "id": 16374239535,
+        "name": "res11-p8-development-source-windows-2022-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "bytes": 47730,
+        "sha256": "d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8",
+        "job_id": 148966055237,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "success"
+      }
+    ],
+    "original_api_sha256": {
+      "run": "7c10e021fa1f04db7ad9c73ad94774ac05041ec2098d71703e96132805067d2c",
+      "jobs": "e0c9706fe8fbdc060443eba70801afd46a5a61c3a0ff71c7643065db0ac132f7",
+      "artifacts": "0804e692dd8c92f73c108cc4eb2869d1b585cde006ff5ed3a15e234ccdb2d4b5"
+    },
+    "original_full_development_log": {
+      "bytes": 86435,
+      "sha256": "72d25f44951647c3b07fc94695032b098b3d57974f3780569f3e0c6dfe7811ca"
+    },
+    "original_product_result": "Both existing source gates and first actual development completed successfully. Observed selection status CANDIDATE_REQUIRES_ACTUAL_REPLAY; ordinary quality and default activation remain unassessed.",
+    "transport": "Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; root separately decodes original members from those ZIP bytes. No source/model rerun, regenerated feature, substituted cutoff or acceptance relabelling."
+  },
+  "delta": {
+    "wrapper_exact_ordered_replacements": [
+      {
+        "before": "\"\"\"Read the two first P8 source artifacts; never rerun source or models.\"\"\"",
+        "after": "\"\"\"Read the complete first P8 development artifacts; never rerun source or models.\"\"\"",
+        "count": 1
+      },
+      {
+        "before": "FROZEN = json.loads(r'''{\n  \"schema\": \"res11-fixed-p8-source-original-receipts/1\",\n  \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\n  \"run\": {\n    \"id\": 48491285808,\n    \"attempt\": 1,\n    \"source\": \"c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1\",\n    \"branch\": \"res11/plan6-p8-joint-development-20261209\",\n    \"workflow_path\": \".github/workflows/res11-p8-joint-development.yml\",\n    \"event\": \"push\",\n    \"status\": \"completed\",\n    \"conclusion\": \"failure\"\n  },\n  \"jobs\": [\n    {\n      \"id\": 148962529046,\n      \"name\": \"source (windows-2022)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"failure\"\n    },\n    {\n      \"id\": 148962529492,\n      \"name\": \"source (ubuntu-24.04)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148963394406,\n      \"name\": \"windows-development\",\n      \"status\": \"completed\",\n      \"conclusion\": \"skipped\"\n    }\n  ],\n  \"artifacts\": [\n    {\n      \"role\": \"ubuntu-source\",\n      \"id\": 16374283228,\n      \"name\": \"res11-p8-development-source-ubuntu-24.04-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1\",\n      \"bytes\": 48135,\n      \"sha256\": \"0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f\",\n      \"job_id\": 148962529492,\n      \"job_name\": \"source (ubuntu-24.04)\",\n      \"job_conclusion\": \"success\",\n      \"expected_files\": 5\n    },\n    {\n      \"role\": \"windows-source\",\n      \"id\": 16373548891,\n      \"name\": \"res11-p8-development-source-windows-2022-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1\",\n      \"bytes\": 48065,\n      \"sha256\": \"a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20\",\n      \"job_id\": 148962529046,\n      \"job_name\": \"source (windows-2022)\",\n      \"job_conclusion\": \"failure\",\n      \"expected_files\": 5\n    }\n  ],\n  \"frozen_metadata_source\": \"Exact archived terminal attempt1 APIs and both complete original job logs; one fixed GET per source artifact, at most two total. No source or model retry.\",\n  \"original_archive\": {\n    \"commit\": \"240d57850cd99875beec916d025a6b870e251424\",\n    \"tree\": \"2c51c5e3126db9c3e0005ff895529ef0fa7d497e\",\n    \"intake\": {\n      \"path\": \"carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/root-intake.json\",\n      \"blob_sha\": \"c67375e718812cbba4be7bd9b7453fdd7cd47a29\",\n      \"bytes\": 13278,\n      \"sha256\": \"a2e27ac038a28e40a3cd5a9b8f4ecf91dfca83718fa96fcbc3e6f64ebf4236b3\"\n    }\n  },\n  \"original_api_sha256\": {\n    \"run\": \"cade2ecfae6361a593dc7d399bd7a98d65859fe5e88c1346e315a09bd07e3516\",\n    \"jobs\": \"b2308afa34d6e73243fabb0b3db5708beca80ef8d8c12693cd2f013602e42d13\",\n    \"artifacts\": \"a043f826ced9f741e508f5c022be00ecb5050f3c58791706318a85229365da16\",\n    \"source-commit\": \"21dad66b399bf09a36c4404524d2d8da308529a283ff87f0bc48062eb3daabb8\"\n  },\n  \"original_full_job_logs\": [\n    {\n      \"path\": \"carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-ubuntu-source.log\",\n      \"blob_sha\": \"fbcb9082aab311cf21b53fc68ffd92327ce9cb25\",\n      \"bytes\": 245989,\n      \"sha256\": \"8fba6bebae9517a62dcf741eb08120fdfdd54c6c8353da2fdb5db15247d965fe\"\n    },\n    {\n      \"path\": \"carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-windows-source.log\",\n      \"blob_sha\": \"c8a5888535822f368a6f493e7869794a6724d803\",\n      \"bytes\": 240419,\n      \"sha256\": \"ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765\"\n    }\n  ],\n  \"original_product_result\": \"First source gate FAIL: Windows acquisition path fixture1failure, Ubuntu808pass, actual development skipped; zero model sessions, inference calls, threshold selection or quality scores. These original results remain unchanged.\"\n}''')",
+        "after": "FROZEN = json.loads(r'''{\n  \"schema\": \"res11-fixed-p8-development-original-receipts/1\",\n  \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\n  \"run\": {\n    \"id\": 48492342637,\n    \"attempt\": 1,\n    \"source\": \"f4e0052574ac093ae83183fc533265a815c8dcd2\",\n    \"branch\": \"res11/plan6-p8-joint-development-20261209\",\n    \"workflow_path\": \".github/workflows/res11-p8-joint-development.yml\",\n    \"event\": \"push\",\n    \"status\": \"completed\",\n    \"conclusion\": \"success\"\n  },\n  \"jobs\": [\n    {\n      \"id\": 148966055021,\n      \"name\": \"source (ubuntu-24.04)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148966055237,\n      \"name\": \"source (windows-2022)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148966946288,\n      \"name\": \"windows-development\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    }\n  ],\n  \"artifacts\": [\n    {\n      \"role\": \"ubuntu-source\",\n      \"id\": 16375526873,\n      \"name\": \"res11-p8-development-source-ubuntu-24.04-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 48193,\n      \"sha256\": \"64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f\",\n      \"job_id\": 148966055021,\n      \"job_name\": \"source (ubuntu-24.04)\",\n      \"job_conclusion\": \"success\"\n    },\n    {\n      \"role\": \"windows-development\",\n      \"id\": 16375309140,\n      \"name\": \"res11-p8-first-development-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 218528,\n      \"sha256\": \"00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0\",\n      \"job_id\": 148966946288,\n      \"job_name\": \"windows-development\",\n      \"job_conclusion\": \"success\"\n    },\n    {\n      \"role\": \"windows-source\",\n      \"id\": 16374239535,\n      \"name\": \"res11-p8-development-source-windows-2022-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 47730,\n      \"sha256\": \"d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8\",\n      \"job_id\": 148966055237,\n      \"job_name\": \"source (windows-2022)\",\n      \"job_conclusion\": \"success\"\n    }\n  ],\n  \"original_api_sha256\": {\n    \"run\": \"7c10e021fa1f04db7ad9c73ad94774ac05041ec2098d71703e96132805067d2c\",\n    \"jobs\": \"e0c9706fe8fbdc060443eba70801afd46a5a61c3a0ff71c7643065db0ac132f7\",\n    \"artifacts\": \"0804e692dd8c92f73c108cc4eb2869d1b585cde006ff5ed3a15e234ccdb2d4b5\"\n  },\n  \"original_full_development_log\": {\n    \"bytes\": 86435,\n    \"sha256\": \"72d25f44951647c3b07fc94695032b098b3d57974f3780569f3e0c6dfe7811ca\"\n  },\n  \"original_product_result\": \"Both existing source gates and first actual development completed successfully. Observed selection status CANDIDATE_REQUIRES_ACTUAL_REPLAY; ordinary quality and default activation remain unassessed.\",\n  \"transport\": \"Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; root separately decodes original members from those ZIP bytes. No source/model rerun, regenerated feature, substituted cutoff or acceptance relabelling.\"\n}''')",
+        "count": 1
+      },
+      {
+        "before": "SELECTED = frozenset((\n    'dependencies.json',\n    'p8-preflight.json',\n    'source-tree.txt',\n    'strict-source.txt',\n    'tested-commit.txt',\n))",
+        "after": "SELECTED = frozenset()",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-p8-source-original-receipts-20261210",
+        "after": "res11/plan6-p8-development-original-receipts-20261210",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-source-originals-48491285808",
+        "after": "res11-p8-development-originals-48492342637",
+        "count": 1
+      },
+      {
+        "before": "P8_SOURCE_RECEIPT",
+        "after": "P8_DEVELOPMENT_RECEIPT",
+        "count": 5
+      },
+      {
+        "before": "res11-p8-source-original-receipt/1",
+        "after": "res11-p8-development-original-receipt/1",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-source-receipt-payload/1",
+        "after": "res11-p8-development-receipt-payload/1",
+        "count": 1
+      },
+      {
+        "before": "'artifact_fetches_total_limit': 2",
+        "after": "'artifact_fetches_total_limit': 3",
+        "count": 1
+      },
+      {
+        "before": "'original_conclusion': 'failure'",
+        "after": "'original_conclusion': 'success'",
+        "count": 1
+      }
+    ],
+    "workflow_exact_ordered_replacements": [
+      {
+        "before": "RES-11 read first P8 source original receipts",
+        "after": "RES-11 read first P8 development original receipts",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-p8-source-original-receipts-20261210",
+        "after": "res11/plan6-p8-development-original-receipts-20261210",
+        "count": 1
+      },
+      {
+        "before": "read_p8_source_original_receipts.py",
+        "after": "read_p8_development_original_receipts.py",
+        "count": 2
+      },
+      {
+        "before": "res11-p8-source-original-receipts",
+        "after": "res11-p8-development-original-receipts",
+        "count": 3
+      },
+      {
+        "before": "Read two fixed original source ZIPs with bounded transport",
+        "after": "Read three fixed original development run ZIPs with bounded transport",
+        "count": 1
+      },
+      {
+        "before": "P8_SOURCE_RECEIPT_GITHUB_TOKEN",
+        "after": "P8_DEVELOPMENT_RECEIPT_GITHUB_TOKEN",
+        "count": 1
+      },
+      {
+        "before": "Retain both original ZIPs, metadata and first read bytes",
+        "after": "Retain all three original ZIPs, metadata and first read bytes",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-source-originals-48491285808",
+        "after": "res11-p8-development-originals-48492342637",
+        "count": 1
+      }
+    ],
+    "full_inverse_to_proven_wrapper_and_workflow": true,
+    "main_control_flow_changed": false,
+    "shared_reader": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+    "selected_member_frames": "Empty selection; preserve every member in the complete3ZIPs plus complete validated inventory. Root will independently expand and check original bytes from received ZIPs.",
+    "artifact_gets": 3,
+    "compressed_bytes": 314451,
+    "existing_240s_cooperative_250s_hard_10s_kill_bounds_unchanged": true,
+    "existing_32MiB_uncompressed_4096members_6MiBstdout_bounds_unchanged": true,
+    "token_redirect_and_partial_bytes_guards_unchanged": true
+  },
+  "scope": {
+    "transport_only": true,
+    "model_calls": 0,
+    "rerun_original_workflow": false,
+    "source_or_quality_verdicts_recomputed": false,
+    "publisher_model_resource_downloads": 0,
+    "model_inference": 0,
+    "original_artifact_gets_maximum": 3
+  },
+  "publication": {
+    "branch": "res11/plan6-p8-development-original-receipts-20261210",
+    "workflow": ".github/workflows/res11-p8-development-original-receipts.yml",
+    "separate_transport_tree": true,
+    "no_product_tree_promotion": true
+  },
+  "limits": [
+    "No native quality or ordinary acceptance claim follows from development or this receipt.",
+    "Every original first failure and source identity remains preserved.",
+    "The helper can only fetch the3 literal artifacts once each; it cannot discover or select alternative runs/resources."
+  ]
+}

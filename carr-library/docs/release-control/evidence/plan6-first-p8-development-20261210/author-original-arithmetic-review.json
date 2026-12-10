@@ -1,0 +1,97 @@
+{
+  "schema": "plan6-p8-first-development-original-review/1",
+  "status": "PASS",
+  "role": "author-aware original-byte and arithmetic review",
+  "original_source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "run_id": 48492342637,
+  "run_attempt": 1,
+  "features_blob": "0a882839fc5bace95a68f7af201809a7f71c514a",
+  "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+  "selection_blob": "499dcc1452a9cc05d4c55deaacd572692b47d193",
+  "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+  "review": {
+    "status": "PASS",
+    "checks": 22768,
+    "failures": [],
+    "rows": 384,
+    "positives": 36,
+    "retained_positive": 36,
+    "admitted": 75,
+    "rejected": 309,
+    "admitted_negative": 39,
+    "counts": {
+      "overall": {
+        "positive": 36,
+        "retained_positive": 36,
+        "negative": 348,
+        "admitted_negative": 39
+      },
+      "uk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      },
+      "en": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 9
+      },
+      "sk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      }
+    },
+    "negative_by_subgroup": {
+      "original-negative": 22,
+      "wrong-edition": 17
+    },
+    "prior_negative_deltas": {
+      "p3": -14,
+      "p4": -13,
+      "p5": 10,
+      "p6": 0,
+      "p7": -13
+    },
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "interval": {
+      "high": -7.295455455780029,
+      "high_hex": "-0x1.d2e8be0000000p+2",
+      "low": -7.295953750610352,
+      "low_hex": "-0x1.d2f0e80000000p+2",
+      "midpoint": -7.29570460319519,
+      "midpoint_hex": "-0x1.d2ecd30000000p+2",
+      "strict_interior": true
+    },
+    "positive_witnesses": [
+      70
+    ],
+    "lower_witnesses": [
+      367
+    ],
+    "minimum_pair_tokens": 120,
+    "maximum_pair_tokens": 233,
+    "sum_pair_milliseconds": 229016.4905000013,
+    "collection_seconds": 239.70299999999997,
+    "load_seconds": 3.4220000000000255,
+    "ordinary_replay": "NOT_RUN",
+    "fresh_quality": "NOT_ASSESSED",
+    "default_activation": false
+  },
+  "network": {
+    "python_socket_policy": "BLOCKED",
+    "native_attempts": "NOT_MEASURED",
+    "firewall_before": "PASS",
+    "firewall_after": "PASS",
+    "firewall_cleanup": "PASS",
+    "cleanup_liveness": "QUIESCENT"
+  },
+  "limitations": [
+    "Original saved input_ids hashes were authenticated but tokenization was not rerun.",
+    "No additional native calls, ordinary replay, exposed-regression qualification, fresh-scope credit or default activation."
+  ]
+}

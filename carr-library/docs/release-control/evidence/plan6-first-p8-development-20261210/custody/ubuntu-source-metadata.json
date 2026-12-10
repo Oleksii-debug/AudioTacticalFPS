@@ -1,0 +1,153 @@
+{
+  "artifact": {
+    "bytes": 48193,
+    "id": 16375526873,
+    "job_conclusion": "success",
+    "job_id": 148966055021,
+    "job_name": "source (ubuntu-24.04)",
+    "name": "res11-p8-development-source-ubuntu-24.04-f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "role": "ubuntu-source",
+    "sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f"
+  },
+  "artifact_fetches": 1,
+  "artifact_fetches_total_limit": 3,
+  "automatic_retry": false,
+  "elapsed_seconds": 0.665401,
+  "evaluation_calls": 0,
+  "inventory": {
+    "files": [
+      {
+        "bytes": 3025,
+        "crc32": "3678024d",
+        "directory": false,
+        "name": "dependencies.json",
+        "sha256": "b71495636a7fbde013b8a769e1f9e3743c35c8e93cfdc1da7359d4aa0d3fc189"
+      },
+      {
+        "bytes": 95203,
+        "crc32": "3d26420c",
+        "directory": false,
+        "name": "p8-preflight.json",
+        "sha256": "5c40417559f0e4f3850088ddeb6094b4d4804b97c1aab8bdfc1b906b3c389329"
+      },
+      {
+        "bytes": 41,
+        "crc32": "88bd6b08",
+        "directory": false,
+        "name": "source-tree.txt",
+        "sha256": "b2562c9a14a92d2657384f6632e314850fdff9da2df6d8d92237b3d92c203724"
+      },
+      {
+        "bytes": 152587,
+        "crc32": "55050929",
+        "directory": false,
+        "name": "strict-source.txt",
+        "sha256": "7cdf5d8cd384dda6746498fe815d1a565bc9d7f088a0973aab7b2772daa257f5"
+      },
+      {
+        "bytes": 41,
+        "crc32": "7c512f82",
+        "directory": false,
+        "name": "tested-commit.txt",
+        "sha256": "59f3ac832b00590e1ed679e309ec3b967fb358ee2f712e62b9c337fe9d703d4b"
+      }
+    ],
+    "members": 5,
+    "uncompressed_bytes": 250897
+  },
+  "model_calls": 0,
+  "original": {
+    "artifacts": [
+      {
+        "bytes": 48193,
+        "id": 16375526873,
+        "job_conclusion": "success",
+        "job_id": 148966055021,
+        "job_name": "source (ubuntu-24.04)",
+        "name": "res11-p8-development-source-ubuntu-24.04-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "role": "ubuntu-source",
+        "sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f"
+      },
+      {
+        "bytes": 218528,
+        "id": 16375309140,
+        "job_conclusion": "success",
+        "job_id": 148966946288,
+        "job_name": "windows-development",
+        "name": "res11-p8-first-development-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "role": "windows-development",
+        "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0"
+      },
+      {
+        "bytes": 47730,
+        "id": 16374239535,
+        "job_conclusion": "success",
+        "job_id": 148966055237,
+        "job_name": "source (windows-2022)",
+        "name": "res11-p8-development-source-windows-2022-f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "role": "windows-source",
+        "sha256": "d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8"
+      }
+    ],
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 148966055021,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 148966055237,
+        "name": "source (windows-2022)",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 148966946288,
+        "name": "windows-development",
+        "status": "completed"
+      }
+    ],
+    "original_api_sha256": {
+      "artifacts": "0804e692dd8c92f73c108cc4eb2869d1b585cde006ff5ed3a15e234ccdb2d4b5",
+      "jobs": "e0c9706fe8fbdc060443eba70801afd46a5a61c3a0ff71c7643065db0ac132f7",
+      "run": "7c10e021fa1f04db7ad9c73ad94774ac05041ec2098d71703e96132805067d2c"
+    },
+    "original_full_development_log": {
+      "bytes": 86435,
+      "sha256": "72d25f44951647c3b07fc94695032b098b3d57974f3780569f3e0c6dfe7811ca"
+    },
+    "original_product_result": "Both existing source gates and first actual development completed successfully. Observed selection status CANDIDATE_REQUIRES_ACTUAL_REPLAY; ordinary quality and default activation remain unassessed.",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "attempt": 1,
+      "branch": "res11/plan6-p8-joint-development-20261209",
+      "conclusion": "success",
+      "event": "push",
+      "id": 48492342637,
+      "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+      "status": "completed",
+      "workflow_path": ".github/workflows/res11-p8-joint-development.yml"
+    },
+    "schema": "res11-fixed-p8-development-original-receipts/1",
+    "transport": "Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; root separately decodes original members from those ZIP bytes. No source/model rerun, regenerated feature, substituted cutoff or acceptance relabelling."
+  },
+  "original_conclusion": "success",
+  "original_outputs_replaced": false,
+  "product_source_executed": false,
+  "reader_sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+  "relay_attempt": 1,
+  "relay_run": "48494745337",
+  "relay_source": "a6df3a4bd2707b5b069c02556a0115adb5cee5d7",
+  "role": "ubuntu-source",
+  "schema": "res11-p8-development-original-receipt/1",
+  "scope": "ORIGINAL_ARTIFACT_TRANSPORT_ONLY",
+  "selected_members": [],
+  "selected_members_absent": [],
+  "status": "PASS",
+  "zip": {
+    "bytes": 48193,
+    "sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f"
+  }
+}
