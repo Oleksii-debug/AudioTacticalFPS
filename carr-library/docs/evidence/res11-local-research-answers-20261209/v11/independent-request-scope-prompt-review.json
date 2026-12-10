@@ -1,0 +1,70 @@
+{
+  "schema": "res11-request-scope-prompt-independent-source-review/1",
+  "status": "NO_SOURCE_REVIEW_BLOCKERS_REQUIRES_ACTUAL_QUALIFICATION",
+  "reviewer": "root",
+  "reviewed_commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+  "reviewed_tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+  "parent": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+  "file": "src/carr_library/research/local_answers.py",
+  "blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29",
+  "bytes": 33743,
+  "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+  "only_changed_assignments": [
+    "SYSTEM",
+    "SUMMARY_SYSTEM"
+  ],
+  "nonprompt_exact_equality": true,
+  "prompt_sha256": {
+    "answer/en": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+    "answer/uk": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+    "summary/en": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc",
+    "summary/uk": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+  },
+  "first_failed_outputs": {
+    "source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+    "run": 48440216215,
+    "attempt": 1,
+    "automatic_pass": 58,
+    "semantic_pass": 53,
+    "semantic_fail": 17,
+    "review_blob": "ffb08d54a8f2c049719fa5ddd9f37d3767c6135a",
+    "review_sha256": "773ce58b060747ac4d45e88e3af090e76a6be3ebced0c88bc0ddd93faa9234d9",
+    "outputs_replaced": false
+  },
+  "generic_corrections": [
+    "Only original-question requirements and necessary links can cause abstention; audit categories cannot invent unasked requirements.",
+    "A supported prohibition or decisive blocking condition supports a negative answer. Missing facts unnecessary to that decision are not unresolved.",
+    "Missing requested values and unsupported causal distinctions still require abstention; proposed observations and simultaneous changes do not isolate causation.",
+    "Keep the original actor, edition, baseline, frequency, condition and action-to-purpose relationship; do not add plausible explanations.",
+    "Use compact complete audit labels, then return to original spans for complete displayed findings. Audit fragments are not an answer template.",
+    "Preserve requested actions, methods, instruments, waits, repeats, conditions, exceptions and final steps in displayed findings."
+  ],
+  "invariant_review": {
+    "schema": "carr-research-draft/6",
+    "stored_schema": "carr-research-draft/1",
+    "all_functions_and_nonprompt_code": "BYTE_EXACT",
+    "source_authentication_approval_and_revalidation": "UNCHANGED",
+    "provider_and_qualifier": "UNCHANGED",
+    "one_call_max_tokens": 1536,
+    "second_inference": false,
+    "rewritten_questions": false,
+    "fixtures_labels_policy": "UNCHANGED",
+    "native_model_tests_by_reviewer": 0,
+    "hidden_audit_answer_credit": false,
+    "fixture_specific_handling": false
+  },
+  "budget_diagnosis": {
+    "case": "v6-uk-summary",
+    "finish_reason": "stop",
+    "completion_tokens": 474,
+    "request_cap": 1536,
+    "context": 4096,
+    "conclusion": "No output-budget exhaustion was observed. Audit-to-findings copying is an inference from the identical clipped wording, not a claimed internal trace."
+  },
+  "limits": [
+    "Prompt source review does not prove factual accuracy.",
+    "All70 exposed cases must be generated once on the new exact source, retained and semantically reviewed.",
+    "Fresh untouched qualification remains separate and must follow the final implementation freeze."
+  ],
+  "plan6_acceptance": false
+}

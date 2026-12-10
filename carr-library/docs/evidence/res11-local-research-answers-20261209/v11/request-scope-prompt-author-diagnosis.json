@@ -1,0 +1,300 @@
+{
+  "schema": "carr-wire7-prompt-proposal/1",
+  "status": "DRAFT_DONOR_FOR_INDEPENDENT_REVIEW",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": {
+    "source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+    "tree": "558c00b38e0efd50d9b7ecf467db453c9f6ae7dc",
+    "service_path": "carr-library/src/carr_library/research/local_answers.py",
+    "service_blob": "327af1a2bceff83ce51d7b9fa78fe99dbbe498ce",
+    "service_sha256": "16dd09740ffb16b484e65d8a5f3a9d9322e896c2c8ab0da747ff4cfa98b02603",
+    "semantic_review": {
+      "passed": 53,
+      "failed": 17,
+      "total": 70,
+      "blobs": {
+        "v1_v2": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2",
+        "v3_v5": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb",
+        "v6_v7": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+      }
+    }
+  },
+  "donor": {
+    "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+    "parent": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+    "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+    "changed_files": [
+      {
+        "path": "carr-library/src/carr_library/research/local_answers.py",
+        "blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29",
+        "bytes": 33743,
+        "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+        "changed_symbols": [
+          "SYSTEM",
+          "SUMMARY_SYSTEM"
+        ]
+      }
+    ],
+    "research_prompt_sha256": {
+      "answer_en": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+      "answer_uk": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+      "summary_en": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc",
+      "summary_uk": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+    },
+    "full_source_and_parent_readback": "VERIFIED",
+    "branch_published": false
+  },
+  "source_boundary_proof": {
+    "all_non_prompt_text_byte_exact": true,
+    "normalization": "Replace exactly the complete SYSTEM and SUMMARY_SYSTEM triple-quoted assignments, separately, with the same named assignment whose literal content is PROMPT_ONLY; retain all other bytes.",
+    "non_prompt_sha256": "48f9c233a444f8df3ac0384a7060aa2df1f36eb84c47674a78760e08858dafb2",
+    "unchanged": [
+      "All functions and imports",
+      "carr-research-draft/6 schema and stored schema",
+      "Parser and unresolved-to-abstain behavior",
+      "Provider and exactly one approved request",
+      "max_output_tokens 1536",
+      "Every source/span/audit/finding/output bound",
+      "All existing tests",
+      "All 70 exposed fixtures and eligibility/quality policy"
+    ]
+  },
+  "corrections": [
+    "Define required facts by the original request and the facts needed to establish its answer. Coverage fields do not add questions or require uniform detail across summarized procedures.",
+    "Check all source spans before declaring a gap. Keep known prohibitions, stop conditions and unasked properties out of unresolved; retain abstention for any genuinely missing requested fact or necessary relation.",
+    "Derive a supported NO from an established applicable blocking condition. Apply later resets before selecting observations and distinguish performing a check from obtaining its required successful result.",
+    "Preserve actors, editions, baseline conditions and causal uncertainty. Simultaneous changes and unperformed proposed tests do not establish a specific cause.",
+    "Preserve quantifiers, frequencies, conditions and the action to which a purpose belongs. Add no plausible explanation unsupported by the excerpts.",
+    "Use short complete factual audit labels. Return to original spans to write complete connected findings independently; carry all requested methods, instruments, waits, repeats, exceptions and final actions into displayed prose."
+  ],
+  "retrospective_failures": [
+    {
+      "cohort": "v1",
+      "ordinal": 9,
+      "category": "false_abstention",
+      "diagnosis": "Both requested actions and intervals are supplied; an unasked method or cost becomes an artificial gap."
+    },
+    {
+      "cohort": "v3",
+      "ordinal": 9,
+      "category": "false_abstention",
+      "diagnosis": "The stated procedures are answerable; the model demands a missing condition or uniform interval detail that the original summary does not require."
+    },
+    {
+      "cohort": "v5",
+      "ordinal": 6,
+      "category": "false_abstention",
+      "diagnosis": "An explicit prohibition supports NO, but the known prohibition itself is copied into unresolved."
+    },
+    {
+      "cohort": "v5",
+      "ordinal": 9,
+      "category": "false_abstention",
+      "diagnosis": "Both separate edition values are supplied and appear in unsaved findings; an invented missing-value fragment suppresses them."
+    },
+    {
+      "cohort": "v6",
+      "ordinal": 1,
+      "category": "false_abstention",
+      "diagnosis": "Both prerequisites and the authorized signaling actor are supplied. Secondary raw-answer defect: the actor is incorrectly transferred to another person."
+    },
+    {
+      "cohort": "v6",
+      "ordinal": 4,
+      "category": "false_abstention",
+      "diagnosis": "Both editions' intervals and responsible roles are supplied; an already established interval is marked missing."
+    },
+    {
+      "cohort": "v7",
+      "ordinal": 1,
+      "category": "false_abstention",
+      "diagnosis": "A known failed necessary condition settles the requested current decision as NO; an unasked future time is treated as required."
+    },
+    {
+      "cohort": "v7",
+      "ordinal": 4,
+      "category": "false_abstention",
+      "diagnosis": "The separate editions' dry/wet timing and additional wet-condition requirement are stated; a known condition is still marked missing."
+    },
+    {
+      "cohort": "v7",
+      "ordinal": 6,
+      "category": "false_abstention",
+      "diagnosis": "Valid remaining observations settle the current decision. Secondary raw-answer defects use an invalidated observation and a wrong interval comparison."
+    },
+    {
+      "cohort": "v7",
+      "ordinal": 10,
+      "category": "false_abstention",
+      "diagnosis": "The complete ordered procedure and explicit stop condition are supplied; that known stop condition is incorrectly treated as unresolved."
+    },
+    {
+      "cohort": "v5",
+      "ordinal": 8,
+      "category": "required_fact_not_established",
+      "diagnosis": "The asked-for measured width is absent. Related alignment facts and an explanation of absence do not supply the requested value; unresolved must remain nonempty."
+    },
+    {
+      "cohort": "v7",
+      "ordinal": 3,
+      "category": "required_fact_not_established",
+      "diagnosis": "Simultaneous changes do not isolate the requested cause; proposed distinguishing tests were not performed. The answer also changes the recorded baseline condition."
+    },
+    {
+      "cohort": "v4",
+      "ordinal": 5,
+      "category": "unsupported_added_or_strengthened_claim",
+      "diagnosis": "The answer adds an unstated purpose to otherwise supported actions and intervals."
+    },
+    {
+      "cohort": "v5",
+      "ordinal": 5,
+      "category": "unsupported_added_or_strengthened_claim",
+      "diagnosis": "The answer strengthens a general timing phrase into an additional universal frequency."
+    },
+    {
+      "cohort": "v6",
+      "ordinal": 5,
+      "category": "unsupported_added_or_strengthened_claim",
+      "diagnosis": "The source's purpose for one stage is reassigned to another action. Secondary requested-completeness defect: a stated method restriction is omitted."
+    },
+    {
+      "cohort": "v5",
+      "ordinal": 10,
+      "category": "displayed_requested_content_incomplete",
+      "diagnosis": "The audit contains the requested cleaning method, but displayed findings retain only timing and seasonal conditions."
+    },
+    {
+      "cohort": "v6",
+      "ordinal": 10,
+      "category": "displayed_requested_content_incomplete",
+      "diagnosis": "Complete JSON contains finding texts cut mid-word or mid-phrase, with requested actions, waits and conditions omitted. Findings repeat abbreviated audit phrasing."
+    }
+  ],
+  "v6_case10_diagnosis": {
+    "reading_aid_blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+    "evidence_scope": "All seven original per-case members are available in the reading aid. This diagnosis does not claim that the separate full wire6 transport receipt passed; the reading aid records its source-before stream limitation.",
+    "original_member_bindings": {
+      "input.json": {
+        "path": "actual/case-10/input.json",
+        "bytes": 5504,
+        "sha256": "fa855a59bc658e894e82282b47ef7b258b2b5616f63e596490798e6717dd8b10",
+        "crc32": "5f11ee72",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "request.json": {
+        "path": "actual/case-10/request.json",
+        "bytes": 9985,
+        "sha256": "4cc3fefb78826e7c3a0a33dbbeb7702018086c06b2c3ea1754392be2d0a0e143",
+        "crc32": "cc844968",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "response.json": {
+        "path": "actual/case-10/response.json",
+        "bytes": 2110,
+        "sha256": "b6edd7f2d12548ce07bd26a3370d053c22f1f7e6372d7015e14c6d8737bfd492",
+        "crc32": "d6d1ad0e",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "draft.json": {
+        "path": "actual/case-10/draft.json",
+        "bytes": 6452,
+        "sha256": "12950da1c2ad4e178c5a47a2bfab01ce7ebf4bba2655d6344d4be1bd2348492a",
+        "crc32": "3c11fb31",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "result.json": {
+        "path": "actual/case-10/result.json",
+        "bytes": 3427,
+        "sha256": "ff351f001c41ef770a0e8c3e7cc3a35b9ddd618e118490f9c78afcc4947d7e35",
+        "crc32": "728a0966",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "source-metadata-binding.json": {
+        "path": "actual/case-10/source-metadata-binding.json",
+        "bytes": 1370,
+        "sha256": "17fe46a8521d3ac099ec5ae9c1d5bcf8bdb25e08aafad388e0cd9a996ce09164",
+        "crc32": "3e7f1eb9",
+        "parse_status": "PARSED_ORIGINAL_JSON"
+      },
+      "draft.txt": {
+        "path": "actual/case-10/draft.txt",
+        "bytes": 4963,
+        "sha256": "e124a88cff914682af38332495c1f9bdc460403439048809705866a15dbd1101",
+        "crc32": "107ff9bd"
+      }
+    },
+    "response_finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 474,
+      "prompt_tokens": 1526,
+      "total_tokens": 2000
+    },
+    "requested_max_tokens": 1536,
+    "server_configuration_source": {
+      "source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+      "path": ".github/workflows/res11-whole-request-research.yml",
+      "blob": "67006d2a05e9f4f17aecc26c41c13eef9b282c5b",
+      "context_tokens": 4096,
+      "n_predict": 1536
+    },
+    "schema": "carr-research-draft/6",
+    "closed_valid_response_json": true,
+    "closed_valid_model_content_json": true,
+    "finding_max_characters": 1800,
+    "audit_action_max_characters": 80,
+    "unresolved": [],
+    "audit_action": "Для картонних карт маршрутів: 1) знімають крихти гумки м'якою щіткою; 2) клали м",
+    "original_findings": [
+      {
+        "basis": [
+          "E1.1",
+          "E1.2"
+        ],
+        "text": "Для картонних карт маршрутів в майстерні «Рибограй» спочатку знімають крихти гумки м'якою щіткою, потім клали м"
+      },
+      {
+        "basis": [
+          "E2.1",
+          "E2.2",
+          "E2.3"
+        ],
+        "text": "Для рельєфних килимків в майстерні «Рибограй» спочатку вичищують сухий пісок із борозенок щіткою, потім споліску"
+      }
+    ],
+    "observation": "The response stopped normally after 474 completion tokens. The entire response is valid closed schema6 JSON; the truncated wording is inside finding strings, not a cut response body.",
+    "cause_inference": "The first displayed finding repeats the clipped ending of the bounded audit action phrase. This is consistent with copying an abbreviated audit into findings. Internal model causation cannot be proved from outputs alone.",
+    "budget_conclusion": "No observed output-token or context limit exhaustion justifies a schema, parser or budget change."
+  },
+  "validation": {
+    "exact_git_readback": "PASS",
+    "one_file_parent_compare": "PASS",
+    "non_prompt_byte_comparison": "PASS",
+    "existing_prompt_phrase_requirements": {
+      "status": "STATICALLY_PRESERVED",
+      "checks": 22,
+      "python_test_execution": false
+    },
+    "existing_relevant_test_file": {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc",
+      "modified": false,
+      "coverage": [
+        "Exact approved request and source text",
+        "One local request and no retry",
+        "Supported negative answer",
+        "Missing required relation suppresses all findings",
+        "Audit never enters the saved/displayed answer",
+        "Exact finding preservation up to existing bound",
+        "Schema and source/span/output limits"
+      ]
+    },
+    "new_native_tests": "NOT_RUN",
+    "new_model_calls": 0,
+    "new_fixtures": 0,
+    "new_semantic_result": "NOT_MEASURED",
+    "remaining_gate": "Root independent prompt review and mandatory exact composed-source CI before the unchanged 70-case actual regression campaign."
+  },
+  "production_acceptance": false,
+  "plan6_completion": "NOT_DECIDED_BY_THIS_DONOR"
+}

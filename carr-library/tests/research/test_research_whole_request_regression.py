@@ -58,14 +58,16 @@ def frozen(tmp_path):
                   for mode in ('answer','summary')} for lang in ('en','uk')},
         preserved_evidence=[copy_file(item['path']) for item in
             (campaign.FIRST70_REVIEW, campaign.WIRE5_REVIEW, campaign.WIRE5_INTAKE,
+             campaign.WIRE6_REVIEW, campaign.WIRE6_INTAKE,
              campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
+        prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
         research_wire=dict(campaign.RESEARCH_WIRE),
         preserved_product_bounds=dict(local_llm_total_seconds=600,io_seconds=30,
             parsed_output_bytes=24000,claims=33),
         schedule=dict(kind='fixed_seven_regression_matrix',fail_fast=False,automatic_retry=False,
-            max_parallel=5,cases_per_cohort=10,maximum_first_dispatches=70,
+            max_parallel=7,cases_per_cohort=10,maximum_first_dispatches=70,
             maximum_restore_receipts=7,qualifier_seconds_per_cohort=3600,
             process_wrapper_seconds_per_cohort=3630,kill_grace_seconds=30,
             inference_step_minutes=65,job_minutes=90,maximum_sum_of_qualifier_seconds=25200),
@@ -91,6 +93,8 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     assert all(c['role']=='REGRESSION' for c in spec['cohorts'])
     assert {c['id']:c['sha256'] for c in spec['cohorts']}==campaign.KNOWN_CORPORA
     assert sum(len(v) for v in fixtures.values())==70
+    assert spec['schedule']['max_parallel']==7
+    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-request-scope-cohort-' + SOURCE + '-regression-v1'
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
 
 @pytest.mark.parametrize('mutate',[
@@ -105,6 +109,7 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     lambda s:s['cohorts'].pop(),
     lambda s:s['cohorts'][0].update(case_count=9),
     lambda s:s['schedule'].update(automatic_retry=True),
+    lambda s:s['schedule'].update(max_parallel=5),
     lambda s:s['schedule'].update(maximum_first_dispatches=80),
     lambda s:s['schedule'].update(qualifier_seconds_per_cohort=7200),
     lambda s:s['preserved_product_bounds'].update(claims=8),
@@ -123,6 +128,12 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     lambda s:s['prior_wire5_first70'].update(status='PASS'),
     lambda s:s['prior_wire5_first70'].update(outputs_replaced=True),
     lambda s:s['prior_wire5_first70'].update(independent_accepted=68),
+    lambda s:s['prior_wire6_first70'].update(status='PASS'),
+    lambda s:s['prior_wire6_first70'].update(outputs_replaced=True),
+    lambda s:s['prior_wire6_first70'].update(independent_accepted=58),
+    lambda s:s['prior_wire6_first70'].update(archive_commit='0'*40),
+    lambda s:s['preserved_evidence'].__delitem__(3),
+    lambda s:s['preserved_evidence'].__delitem__(4),
     lambda s:s['preserved_evidence'].__delitem__(1),
     lambda s:s['preserved_evidence'].pop(),
     lambda s:s['policy'].update(sha256='0'*64),

@@ -1,4 +1,4 @@
-"""Frozen seven exposed-cohort prerequisites for whole-request research wire6.
+"""Frozen seven exposed-cohort prerequisites for request-scope research wire /6.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -54,6 +54,16 @@ PRIOR_WIRE5 = dict(source_commit='7aa886498bc7093987128554f21948fa9963c599',
     saved_drafts=70, protocol_rejections=0, backup_restores=7,
     archive_commit='cb92c3dafbb9f9ee2bc43ed27ab4e1293c60e0f7',
     independent_review_sha256=WIRE5_REVIEW['sha256'], outputs_replaced=False)
+WIRE6_REVIEW = dict(path='docs/release-control/evidence/plan6-first-wire6-feb5-20261209/semantic-review-summary.json',
+    sha256='773ce58b060747ac4d45e88e3af090e76a6be3ebced0c88bc0ddd93faa9234d9')
+WIRE6_INTAKE = dict(path='docs/release-control/evidence/plan6-first-wire6-feb5-20261209/root-intake.json',
+    sha256='dd0d2d75c22534d5d79baafa643bd76e5b6a5b6727eca80d44f99c80562a7794')
+PRIOR_WIRE6 = dict(source_commit='feb5e6c937f8f46bda96fa20cba3630a329f49ed',
+    run_id=48440216215, run_attempt=1, status='FAIL', requests=70, responses=70,
+    automatic_passes=58, independent_accepted=53, meaning_failures=17,
+    saved_drafts=70, protocol_rejections=0, backup_restores=7,
+    archive_commit='5e3671eb6f09088306a3afeaedd74aacfdfd5346',
+    independent_review_sha256=WIRE6_REVIEW['sha256'], outputs_replaced=False)
 RESOURCE_CHANGE = dict(previous_claims=33, claims=33, max_sources=32,
     max_output_tokens=1536, parsed_output_bytes=24000,
     reason='At most 33 directly displayed findings after a bounded whole-original-request audit; no second inference or rewritten question.')
@@ -72,7 +82,8 @@ INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reade
     '../.github/workflows/res11-local-research-answers.yml',
     '../.github/workflows/res11-source-group-research.yml',
     '../.github/workflows/res11-part-grounded-research.yml',
-    '../.github/workflows/res11-whole-request-research.yml')
+    '../.github/workflows/res11-whole-request-research.yml',
+    '../.github/workflows/res11-request-scope-research.yml')
 
 
 def require(condition, message):
@@ -137,7 +148,7 @@ def load_campaign(root, path, digest):
     schedule = campaign['schedule']
     require(schedule['kind'] == 'fixed_seven_regression_matrix'
         and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
-        and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
+        and schedule['max_parallel'] == 7 and schedule['cases_per_cohort'] == 10
         and schedule['maximum_first_dispatches'] == 70
         and schedule['maximum_restore_receipts'] == 7
         and schedule['qualifier_seconds_per_cohort'] == 3600
@@ -198,6 +209,12 @@ def load_campaign(root, path, digest):
                 'The complete original wire5 failure and independent review must remain bound.')
     require(campaign['prior_wire5_first70'] == PRIOR_WIRE5,
             'The original wire5 first70 failure may not be replaced or relabelled.')
+    for required in (WIRE6_REVIEW, WIRE6_INTAKE):
+        require(any(item['path'] == required['path'] and item['sha256'] == required['sha256']
+                    for item in preserved),
+                'The complete original wire6 failure and independent review must remain bound.')
+    require(campaign['prior_wire6_first70'] == PRIOR_WIRE6,
+            'The original wire6 first70 failure may not be replaced or relabelled.')
     for item in preserved:
         bound_file(root, item)
     require(campaign['qualification_scope'] == QUALIFICATION_SCOPE
@@ -586,7 +603,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
 
 
 def artifact_name(source, cohort_id):
-    return 'res11-whole-request-cohort-' + source + '-' + cohort_id
+    return 'res11-request-scope-cohort-' + source + '-' + cohort_id
 
 
 def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):
