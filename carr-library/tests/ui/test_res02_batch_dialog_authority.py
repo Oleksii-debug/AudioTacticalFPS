@@ -199,7 +199,8 @@ def shell(state, *, controls=False):
         'pattern','ignore_case','template','format','rate','first','last','duration_index','duration_ms',
         'duration_template','duration_output'):
         setattr(view, key, Control())
-    view.effect_presets = ui.builtin_effect_presets()
+    view.builtin_effect_presets = ui.builtin_effect_presets()
+    view.effect_presets = view.builtin_effect_presets
     view.effect_preset.SetItems(['No effect preset', *(preset.name for preset in view.effect_presets)])
     view.effect_preset_preview.value = ui.preset_text('', ())
     view.title.value = state.title

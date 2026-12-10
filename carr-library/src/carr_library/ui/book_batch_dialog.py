@@ -86,6 +86,7 @@ _BOOK_UK = {
     'No effect preset': 'Без пресета ефектів',
     'Saved effect chain': 'Збережений ланцюжок ефектів',
     'Effect preset: %s': 'Пресет ефектів: %s',
+    'From file: %s': 'З файлу: %s',
     'No audio effects.': 'Без звукових ефектів.',
     'Load saved effect preset...': 'Завантажити збережений пресет ефектів…',
     'Load a saved Studio effect preset': 'Завантажити збережений пресет ефектів студії',
@@ -731,8 +732,11 @@ class BookBatchDialog:
 
     def preset_changed(self):
         preset = self.selected_effect_preset()
+        name = preset.name if preset else ''
+        if preset and self.effect_preset.GetSelection() > len(self.builtin_effect_presets):
+            name = self._text('From file: %s') % name
         self.effect_preset_preview.ChangeValue(preset_text(
-            preset.name if preset else '', preset.effects if preset else (),
+            name, preset.effects if preset else (),
             tr=self._text, language=dialog_language(self.frame)))
 
     def load_effect_preset(self):
@@ -770,8 +774,10 @@ class BookBatchDialog:
                     'The preset could not be loaded. Choose a preset again before capturing a book.'))
                 raise error
             self.effect_presets = (*self.builtin_effect_presets, preset)
+            # Keep custom origin audible even when its name matches a built-in or dry choice.
             self.effect_preset.SetItems([self._text('No effect preset'),
-                                       *(item.name for item in self.effect_presets)])
+                                       *(item.name for item in self.builtin_effect_presets),
+                                       self._text('From file: %s') % preset.name])
             self.effect_preset.SetSelection(len(self.effect_presets))
             self.preset_changed()
             self.report('Preset checked. Review the steps, then Add or Replace the book review.')

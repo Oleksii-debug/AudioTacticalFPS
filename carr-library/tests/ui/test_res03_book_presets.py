@@ -18,7 +18,8 @@ def preset_view(index, *, language='en'):
     view.tr = dialog_translator(view.frame, _BOOK_UK)
     view.voices = ({'id': 'fixture:uk'},)
     view.voice = SimpleNamespace(GetSelection=lambda: 0)
-    view.effect_presets = builtin_effect_presets()
+    view.builtin_effect_presets = builtin_effect_presets()
+    view.effect_presets = view.builtin_effect_presets
     view.effect_preset = SimpleNamespace(
         GetSelection=lambda: index,
         GetStringSelection=lambda: view.effect_presets[index - 1].name if 1 <= index <= len(view.effect_presets) else view.tr('No effects'))
