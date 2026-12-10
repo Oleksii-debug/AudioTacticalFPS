@@ -582,7 +582,7 @@ def verify_native(files, repository, entries):
             "Installed desktop receipt differs")
     modules = module_maps(desktop, wheel_files)
     require(modules > 0, "Installed desktop module identity evidence absent")
-    require(object_at(files, "native-ocr-controls.json").get("status") == "PASS",
+    require(object_at(files, "native-ocr-controls.json").get("result") == "PASS",
             "Original native OCR receipt is not PASS")
     identity = object_at(files, "installed-piper-identity.json")
     piper = object_at(files, "installed-piper-result.json")

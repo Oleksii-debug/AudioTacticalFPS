@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           observed="$(git -C reader hash-object -- carr-library/scripts/read_owner_original_artifacts.py)"
-          test "$observed" = 'bcdb168e7a19c7475f5eb739ef7a809079422352'
+          test "$observed" = 'a55d54d30f7cb37e1e0ecd6d75d6a0d35467c328'
           python -I -B -X utf8 reader/carr-library/scripts/read_owner_original_artifacts.py \
             --application "$GITHUB_WORKSPACE/application" \
             --output "$RUNNER_TEMP/res14-original-reader-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
