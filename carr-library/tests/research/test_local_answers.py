@@ -152,7 +152,10 @@ def test_factual_protocol_has_selected_locale_and_no_rewrite(language, mode):
     assert 'without a second inference' in prompt
     assert 'Original edition' not in prompt and '37 minutes' not in prompt
     expected = 'Ukrainian (uk)' if language == 'uk' else 'English (en)'
-    assert f'Write audit and finding text in {expected}.' in prompt
+    assert 'Write audit.reasoning in English (en).' in prompt
+    assert f'Write every finding.text in {expected}.' in prompt
+    stages = ('TARGET:', 'PREMISES/RULE:', 'RESULT:', 'COVERAGE:')
+    assert [prompt.index(stage) for stage in stages] == sorted(prompt.index(stage) for stage in stages)
 
 @pytest.mark.parametrize(('language', 'historical_sha256'), [('en', 'c76d2d28f39ef8e621c36127a3cce08e7f28e4b1e3394f4ee9f08a1e66921be0'), ('uk', '0eecbcd1d01313adb25e3e16e7ca6a5dedd3342367535f257c2a61993f995870')])
 def test_summary_protocol_preserves_complete_procedures_after_historical_failures(language, historical_sha256):
@@ -165,7 +168,7 @@ def test_summary_protocol_preserves_complete_procedures_after_historical_failure
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_answer_protocol_keeps_requested_relation_and_supported_negative(language):
     answer = ' '.join(research_prompt(language, 'answer').split())
-    for phrase in ('missing trigger', 'explicit triggering facts', 'Sequence, proximity', 'actual observations, including later records, resets and exceptions', 'different answers remain compatible', 'audit is NOT displayed'):
+    for phrase in ('missing trigger', 'Explicit triggering facts', 'Sequence, proximity', 'actual observations, including later records, resets and exceptions', 'different answers remain compatible', 'audit is NOT displayed'):
         assert phrase in answer
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -947,13 +950,19 @@ def test_canonical_span_order_cannot_disguise_a_duplicate_finding(research):
     with pytest.raises(ValueError, match='duplicated'):
         _parse(json.dumps(response(findings=[first, second])), selected)
 
-def test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer(research):
-    marker = 'GROUNDING_AUDIT_NOT_FOR_DISPLAY'
-    text = 'The observation lasted 37 minutes.'
+@pytest.mark.parametrize(('language', 'text'), [
+    ('en', 'The observation lasted 37 minutes.'),
+    ('uk', 'Спостереження тривало 37 хвилин.'),
+])
+def test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer(research, language, text):
+    selected = replace(research.selected, language=language)
+    marker = 'The excerpt establishes the requested duration. GROUNDING_AUDIT_NOT_FOR_DISPLAY.'
     research.document['audit']['reasoning'] = marker
     research.document['findings'][0]['text'] = text
-    draft = generate(research)
-    assert draft.claims[0].text == text
+    draft = generate(research, selected=selected)
+    assert draft.input.language == language and draft.claims[0].text == text
+    assert research.calls[0]['messages'][0]['content'] == research_prompt(language)
+    assert json.loads(research.calls[0]['messages'][1]['content'])['language'] == language
     assert marker not in render_research(draft)
     saved = save_research(research.app, draft)
     reopened = LibraryApp(research.app.root)
