@@ -1596,20 +1596,40 @@
     },
     "named_bookmark_full_library": {
       "id": "D15-named-bookmark-complete-library-detached-3914",
-      "status": "NOT_RUN",
-      "candidate_sha": "0c8511b9f9a1da08cfe95f6b57320a649456d508",
+      "status": "PASS_EXACT_SOURCE_SCOPE_PENDING_RECEIVER_INTEGRATION",
+      "candidate_sha": "255b14d3846bf8cd5b122f8dba3cfa7e950caddb",
       "parent_sha": "7e4201764f7b0f2597b8a9d1b9a1db9b608db383",
       "pending_pr": 3914,
       "pending_run": null,
-      "verified_scope": "Source-only additive exact test publication and readback: one file +38/-0, no runtime changes. Whole-library create/verify/restore/rebackup in detached root, two named sample coordinates, Unicode label, external source deletion/replacement, identical retained queue/PCM bytes and cross-root stale review rejection; test not executed.",
+      "verified_scope": "Independent primary Windows job149180764502 and Linux job149180765091 each PASS 10/10 complete suites, including 20/20 strict audio bookmark cases and 33/33 actual FFmpeg book batch cases. Both primary logs explicitly PASS test_complete_library_backup_preserves_named_audio_bookmark_authority (5.67s Windows, 0.85s Linux), detached full-library create/verify/restore/rebackup with two exact sample coordinates and Unicode label, external sources deleted/replaced, exact queue/retained PCM bytes, refusal of stale cross-root bookmark review and absence of persisted device/sleep authority. Test blob e03154ee48677bc17754cd0cc6bad3562fbe0f5f retained on 69164867; compare from executed255b14d3 changes only deletion of temporary workflow. Exact direct receiver readback at662e5df6: library_backup.py, pending_backup.py, audio/backup.py, application.py, audio/jobs.py, ui/save_all.py identical to executed SHA; playlist.py and ui/playback_queue.py still identical to ancestor734820ef (named bookmark postimages not yet received). No new CI, no native/installed or whole common-candidate acceptance.",
       "test_blob": "e03154ee48677bc17754cd0cc6bad3562fbe0f5f",
-      "blocker": "Existing #3914 merge-conflicted; no push/PR workflow runs observed for predecessor or new SHA. Prior owner source receipts do not cover added test.",
-      "next_action": "Preserve test in existing #3914 reconciliation, qualify exact authorized successor through existing workflow's required tests/audio/test_audio_bookmarks.py; no duplicate CI or release build.",
+      "blocker": "Current #3914 not mergeable; existing owner composes async preset/immutable snapshot. Additionally exact receiver workflow blob 0dc80e72 differs from ancestor2a5d8d7 and PR08fdadda: preserve expanded source suite list, three native OCR/import probes and two extra installed audio suites, plus reviewed pinned source FFmpeg ordering and EN/UK preset gate; do not overwrite or trigger package runs without exact authorization. Compare of receiver from734820ef capped at 300 files; no claim of full conflict inventory.",
+      "next_action": "Coordinate existing #3914 owner to retain source-qualified bookmark postimages and current receiver workflow additions, qualify composed changed contracts; do not repeat unchanged test or initiate final build. D15 original 3/3 DONE/Plan7 election unchanged; D17-B remains IN_PROGRESS.",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0c8511b9f9a1da08cfe95f6b57320a649456d508",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7587253022"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7587253022",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48554727879/job/149180764502",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48554727879/job/149180765091",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/255b14d3846bf8cd5b122f8dba3cfa7e950caddb...691648673c91cb563b67dbda52c4c69a61b8ed87",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7588965864"
       ],
-      "updated_utc": "2026-12-10T13:12:09Z"
+      "updated_utc": "2026-12-10T14:18:16Z",
+      "test_publication_sha": "0c8511b9f9a1da08cfe95f6b57320a649456d508",
+      "current_pr_head": "691648673c91cb563b67dbda52c4c69a61b8ed87",
+      "receiver_sha": "662e5df65886908e24d1d6bd76b8ad5f72d8cdfb",
+      "completed_run": 48554727879,
+      "direct_receiver_blobs": {
+        "library_backup.py": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+        "pending_backup.py": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+        "audio/backup.py": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+        "application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+        "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "ui/save_all.py": "0d67c4f8226f11effce089b5480b15a5083e72d2"
+      },
+      "pending_named_postimages": {
+        "audio/playlist.py": "10b3dd4e53e00b98922ab34911566eed947ad8d4",
+        "ui/playback_queue.py": "20699d532ec8d2f71b5333709e487883cf6a7f68"
+      }
     }
   }
 }
