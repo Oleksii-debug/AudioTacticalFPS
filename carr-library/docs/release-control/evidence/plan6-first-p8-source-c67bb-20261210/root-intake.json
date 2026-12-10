@@ -1,0 +1,450 @@
+{
+  "schema": "RES11_PLAN6_P8_FIRST_SOURCE_FAILURE_INTAKE_V1",
+  "status": "FIRST_SOURCE_GATE_FAILURE_PRESERVED_NO_MODEL_EXECUTION",
+  "original": {
+    "source_commit": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+    "source_tree": "1b552f4ea13522154ab0b3ea829b260422d928c9",
+    "run_id": 48491285808,
+    "run_attempt": 1,
+    "run_conclusion": "failure",
+    "jobs": [
+      {
+        "id": 148962529046,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148962529492,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148963394406,
+        "name": "windows-development",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "results": {
+    "windows": [
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p8_pair_scorer.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/search/test_plan6_p8_acquisition.py",
+        "passed": 61,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 1
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_pair_scorer.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_development.py",
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_acquisition.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_pair_scorer.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p8_development.py",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_acquisition.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_pair_scorer.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_development.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_acquisition.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_development.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_atomic_coverage.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_runtime.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_semantic_bundle_integrity.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_candidate_receipts.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_semantic_source_id.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_semantic_token_admission.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_model_bundle.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_semantic_cache_boundary.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "ubuntu": [
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p8_pair_scorer.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p8_acquisition.py",
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_pair_scorer.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_development.py",
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p7_acquisition.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_pair_scorer.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p8_development.py",
+        "passed": 103,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_acquisition.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_pair_scorer.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p6_development.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_acquisition.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_runtime.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_atomic_coverage.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p5_development.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_plan6_p4_candidate_receipts.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_semantic_bundle_integrity.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_semantic_source_id.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_semantic_token_admission.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_semantic_cache_boundary.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_model_bundle.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ]
+  },
+  "failure": {
+    "case": "tests/search/test_plan6_p8_acquisition.py::test_unsafe_zip_paths_are_rejected_before_any_extraction[a\\\\b]",
+    "observed": "Windows DID NOT RAISE AcquisitionError;61 acquisition cases passed,1 failed; all19 other suites passed. Ubuntu all20 suites/808 cases passed.",
+    "failed_acquisition_suite_passed": 61,
+    "failed_acquisition_suite_failed": 1,
+    "windows_total_passed": 807,
+    "windows_total_failed": 1,
+    "ubuntu_total_passed": 808,
+    "ubuntu_total_failed": 0,
+    "skipped_tests": 0
+  },
+  "zero_model_boundary": {
+    "actual_development_job": 148963394406,
+    "actual_development_conclusion": "skipped",
+    "resource_acquisition": 0,
+    "model_sessions": 0,
+    "native_inference": 0,
+    "quality_scores": 0,
+    "threshold_selected": false
+  },
+  "preserved": {
+    "files": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-windows-source.log",
+        "blob": "c8a5888535822f368a6f493e7869794a6724d803",
+        "bytes": 240419,
+        "sha256": "ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-ubuntu-source.log",
+        "blob": "fbcb9082aab311cf21b53fc68ffd92327ce9cb25",
+        "bytes": 245989,
+        "sha256": "8fba6bebae9517a62dcf741eb08120fdfdd54c6c8353da2fdb5db15247d965fe"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-run-api.json",
+        "blob": "8a65efc1bf14902240b7b610e81c2a9674fbd6bc",
+        "bytes": 13576,
+        "sha256": "cade2ecfae6361a593dc7d399bd7a98d65859fe5e88c1346e315a09bd07e3516"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-jobs-api.json",
+        "blob": "eb9fbe68cf1ea716bce04a4aba4fd21767135a56",
+        "bytes": 7327,
+        "sha256": "b2308afa34d6e73243fabb0b3db5708beca80ef8d8c12693cd2f013602e42d13"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-artifacts-api.json",
+        "blob": "a2d0e5c3922e6e3a130c89d2c896ad24f5910bf7",
+        "bytes": 1643,
+        "sha256": "a043f826ced9f741e508f5c022be00ecb5050f3c58791706318a85229365da16"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-source-commit-api.json",
+        "blob": "0338d21abc3e8f340c1ee07738b0fd4e806f4c3e",
+        "bytes": 1230,
+        "sha256": "21dad66b399bf09a36c4404524d2d8da308529a283ff87f0bc48062eb3daabb8"
+      }
+    ],
+    "full_original_job_logs": true,
+    "terminal_api_bodies": true,
+    "artifacts": [
+      {
+        "id": 16374283228,
+        "name": "res11-p8-development-source-ubuntu-24.04-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48135,
+        "digest": "sha256:0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+        "expired": false,
+        "body_received": false
+      },
+      {
+        "id": 16373548891,
+        "name": "res11-p8-development-source-windows-2022-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48065,
+        "digest": "sha256:a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+        "expired": false,
+        "body_received": false
+      }
+    ],
+    "artifact_body_limitation": "Original source-only artifact ZIP bodies are still retained by GitHub and bound by exact terminal API/log digests. They are not represented as locally received ZIPs in this intake. The complete original job logs and exact immutable source are preserved here.",
+    "outputs_replaced": false
+  },
+  "diagnosis": {
+    "status": "SOURCE_SUPPORTED_NOT_A_RETRY_RESULT",
+    "finding": "The exact Python3.11.9 ZipInfo constructor stores orig_filename, then normalizes filename for platform separators and NUL. The Windows fixture therefore constructs a canonical name, while original raw names must still be guarded before extraction.",
+    "primary_source": "https://github.com/python/cpython/blob/v3.11.9/Lib/zipfile.py",
+    "prospective_scope": "Only acquisition original-member-name admission and the corresponding existing fixture/negative-case tests; no relaxed rejection, threshold, model, schedule, workflow or quality-policy changes."
+  },
+  "acceptance": {
+    "plan6": "IN_PROGRESS",
+    "quality": "NOT_ASSESSED",
+    "unchanged_source_retry": false
+  }
+}
