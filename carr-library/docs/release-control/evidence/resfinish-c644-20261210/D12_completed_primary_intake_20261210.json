@@ -1,0 +1,247 @@
+{
+  "schema": "resonance-d12-completed-primary-intake/1",
+  "date": "2026-12-10",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "D12-B / Plan 6 completed primary intake; no product acceptance",
+  "intake_status": "PASS",
+  "product_gate": "IN_PROGRESS",
+  "model_calls_by_this_intake": 0,
+  "untouched_qualification_corpus_read": false,
+  "thresholds_or_cohorts_changed": false,
+  "original_artifacts_changed": false,
+  "checks": {
+    "p8-first-original-16375309140.zip:exact_bytes": true,
+    "p8-first-original-16375309140.zip:member_count_and_crc": true,
+    "features.json:unique_member": true,
+    "selection.json:unique_member": true,
+    "p8:immutable_provenance": true,
+    "p8:complete_384_original_ordinals": true,
+    "p8:one_model_source_unchanged_released": true,
+    "p8:all_768_f32_logits_and_384_binary64_differences": true,
+    "p8:all_384_token_budgets": true,
+    "p8:all_384_anchor_identity_and_eligibility": true,
+    "p8:frozen_strict_midpoint_and_witnesses": true,
+    "p8:all_384_saved_raw_and_product_masks": true,
+    "p8:all_recounted_scope_and_subgroup_counts": true,
+    "p8:p3_saved_delta_and_mask_difference": true,
+    "p8:p4_saved_delta_and_mask_difference": true,
+    "p8:p5_saved_delta_and_mask_difference": true,
+    "p8:p6_saved_delta_and_mask_difference": true,
+    "p8:p7_saved_delta_and_mask_difference": true,
+    "p8:honest_unqualified_state": true,
+    "answer-aggregate-original-16377126891.zip:exact_bytes": true,
+    "answer-aggregate-original-16377126891.zip:member_count_and_crc": true,
+    "result.json:unique_member": true,
+    "answer:original_result_matches_full_primary_log": true,
+    "answer:immutable_provenance_and_9_cohorts": true,
+    "answer:complete_90_first_requests_responses_and_records": true,
+    "answer:86_automatic_passes_4_retained_failures": true,
+    "answer:four_retained_failed_case_ids": true,
+    "answer:nine_no_model_restore_receipts": true,
+    "answer:honest_first_failure_and_unqualified_state": true,
+    "p8:source_primary_809_each_os_no_fail_skip": true
+  },
+  "p8": {
+    "run_id": 48492342637,
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492342637",
+    "source_commit": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "actual_job_id": 148966946288,
+    "source_job_ids": {
+      "ubuntu-24.04": 148966055021,
+      "windows-2022": 148966055237
+    },
+    "source_suites_per_os": 20,
+    "source_passes_per_os": 809,
+    "artifact_id": 16375309140,
+    "artifact": {
+      "file": "p8-first-original-16375309140.zip",
+      "bytes": 218528,
+      "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0",
+      "members": 36,
+      "crc": "PASS"
+    },
+    "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+    "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+    "protocol_sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+    "candidate_status": "CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+    "quality_acceptance": "NOT_ASSESSED",
+    "model_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "actual_development_pairs": 384,
+    "actual_model_instances": 1,
+    "development_elapsed_seconds": 239.70299999999997,
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "low": -7.295953750610352,
+    "high": -7.295455455780029,
+    "low_witness": [
+      367
+    ],
+    "high_witness": [
+      70
+    ],
+    "counts": {
+      "en": {
+        "positive": 12,
+        "negative": 116,
+        "retained_positive": 12,
+        "admitted_negative": 9
+      },
+      "uk": {
+        "positive": 12,
+        "negative": 116,
+        "retained_positive": 12,
+        "admitted_negative": 15
+      },
+      "sk": {
+        "positive": 12,
+        "negative": 116,
+        "retained_positive": 12,
+        "admitted_negative": 15
+      },
+      "overall": {
+        "positive": 36,
+        "negative": 348,
+        "retained_positive": 36,
+        "admitted_negative": 39
+      }
+    },
+    "negative_by_subgroup": {
+      "wrong-edition": 17,
+      "original-negative": 22
+    },
+    "admitted": 75,
+    "rejected": 309,
+    "arithmetic_saved_mask_parity": "PASS",
+    "ordinary_product_replay": "NOT_PROVIDED_BY_THIS_RUN",
+    "original_vs_derived_graph_numeric_parity": "NOT_ESTABLISHED_BY_THIS_INTAKE",
+    "native_egress": "NOT_MEASURED",
+    "timing_scope": "DEVELOPMENT_NOT_PRODUCT_LATENCY",
+    "production_activation": false
+  },
+  "grounded_answer": {
+    "run_id": 48492143013,
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492143013",
+    "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "aggregate_job_id": 148976339111,
+    "artifact_id": 16377126891,
+    "artifact": {
+      "file": "answer-aggregate-original-16377126891.zip",
+      "bytes": 22947,
+      "sha256": "982b8d78498bd83011f0401cd3a411a22e31a7442575d511b1f3ee964d0ae004",
+      "members": 2,
+      "crc": "PASS"
+    },
+    "result_json_sha256": "083eeb6e087a9f8bb80d4b571b0bea6e3512b5aac4dd0d4297728d7eb699c874",
+    "primary_log_structurally_equals_original_result": true,
+    "campaign_id": "plan6-proof-prompt-v15-20261210",
+    "campaign_sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "status": "FAIL",
+    "model_calls": 90,
+    "request_artifacts": 90,
+    "response_envelopes": 90,
+    "case_records": 90,
+    "automatic_passes": 86,
+    "automatic_failures": 4,
+    "restore_receipts": 9,
+    "failed_case_ids": [
+      "uk_present_alcohol_prohibition",
+      "av7_uk_relation",
+      "V8-UK-08",
+      "V9-UK-04"
+    ],
+    "cohorts": [
+      {
+        "id": "regression-v1",
+        "passes": 10,
+        "calls": 10,
+        "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v2",
+        "passes": 10,
+        "calls": 10,
+        "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v3",
+        "passes": 10,
+        "calls": 10,
+        "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v4",
+        "passes": 10,
+        "calls": 10,
+        "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v5",
+        "passes": 9,
+        "calls": 10,
+        "status": "FAIL",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v6",
+        "passes": 10,
+        "calls": 10,
+        "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v7",
+        "passes": 9,
+        "calls": 10,
+        "status": "FAIL",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v8",
+        "passes": 9,
+        "calls": 10,
+        "status": "FAIL",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      },
+      {
+        "id": "regression-v9",
+        "passes": 9,
+        "calls": 10,
+        "status": "FAIL",
+        "restore": "PASS_WITHOUT_MODEL_CALL"
+      }
+    ],
+    "raw_cohort_artifacts_reaudited_by_this_intake": false,
+    "independent_claim_review": "PENDING",
+    "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+    "fresh_cases": 0,
+    "production_acceptance": false,
+    "automatic_retry": false,
+    "first_failed_attempt_replaced": false
+  },
+  "ownership": {
+    "semantic_root_pr": 3652,
+    "semantic_root_head": "95b4b0830f81cbb51fa653e390805137f19f9345",
+    "integration_root_pr": 3702,
+    "integration_root_head": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+    "answer_root_pr": 3668,
+    "observed_p8_runtime_donor_branch": "res11/d12-p8-runtime-donor-8780-20261210",
+    "observed_p8_runtime_donor_state": "Two untracked runtime/test paths at f4e005257; not integrated or accepted by this intake",
+    "parallel_replay_or_model_campaign_started": false,
+    "control_writes": "Root coordinator only"
+  },
+  "next_actions": [
+    "Record both completed primary outcomes in the live D12 continuation; replace stale running prose without marking D12 DONE.",
+    "Existing P8 owner freezes the candidate runtime and consumes independent arithmetic review; preserve the first development output.",
+    "Run the protocol-required exact 384 ordinary product replay and all 21 primary reports / 15 quality scopes across five exposed groups under unchanged gates only after overlap/resource checks.",
+    "Record original/derived numerical parity separately if required; arithmetic parity over saved logits does not establish graph or host numerical parity.",
+    "Existing grounded-answer owner retains all four current failed cases and completes independent claim review; no unchanged automatic rerun or first-failure replacement.",
+    "Only after exposed prerequisites pass, independently freeze and qualify a fresh corpus; distribution/activation remains separately gated."
+  ]
+}
