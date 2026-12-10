@@ -335,10 +335,14 @@ class StudioQueue:
     def _bookmark_text(self, title, prompt, value):
         wx = self.owner.wx
         dialog = wx.TextEntryDialog(self.owner.dialog, prompt, self._text(title), value=value)
-        dialog.SetName(self._text(title))
-        dialog.GetTextCtrl().SetName(prompt)
-        dialog.GetTextCtrl().SetMaxLength(256)
         try:
+            dialog.SetName(self._text(title))
+            dialog.SetMaxLength(256)
+            # wx.TextEntryDialog exposes SetMaxLength, but not GetTextCtrl
+            # in wxPython Phoenix. Name the actual native edit control.
+            for child in dialog.GetChildren():
+                if isinstance(child, wx.TextCtrl):
+                    child.SetName(prompt)
             return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()

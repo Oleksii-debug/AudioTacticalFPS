@@ -18,8 +18,8 @@ class Prompt:
     def SetName(self, value):
         self.names.append(value)
 
-    def GetTextCtrl(self):
-        return self
+    def GetChildren(self):
+        return [self]
 
     def SetMaxLength(self, maximum):
         self.maximum = maximum
@@ -42,6 +42,7 @@ def prompts(owner, responses):
     observed, dialogs = [], []
     owner.dialog = SimpleNamespace()
     owner.wx.ID_OK = 1
+    owner.wx.TextCtrl = Prompt
     def create(parent, message, caption, *args, **kwargs):
         observed.append((message, caption, args, kwargs))
         dialog = responses.pop(0)
@@ -70,6 +71,9 @@ def test_ordinary_add_defaults_measured_time_then_lists_and_deletes_after_restar
     assert seen[1][3]['value'] == '0.5'  # Actual measured frame4000 at8000Hz.
     assert seen[0][1] == studio_text(language, 'Audio bookmark name')
     assert all(dialog.destroyed for dialog in dialogs)
+    assert all(dialog.maximum == 256 for dialog in dialogs)
+    assert all(dialog.names == [shown[1], shown[0]]
+               for dialog, shown in zip(dialogs, seen))
     settle(window)
     bookmark = queue.review.state.bookmarks[0]
     assert (bookmark.label, bookmark.index, bookmark.frame) == ('Повернення', 1, 3000)
@@ -177,3 +181,17 @@ def test_decimal_time_uses_sample_frames_and_captions_are_available_in_both_lang
                     'Audio bookmark saved.', 'Audio bookmark deleted.', 'Audio bookmarks'):
         assert studio_text('en', caption) == caption
         assert studio_text('uk', caption) != caption
+
+
+def test_native_text_dialog_cleanup_covers_configuration_failure(window):
+    owner, queue, *_ = window
+
+    class BrokenPrompt(Prompt):
+        def SetMaxLength(self, maximum):
+            raise RuntimeError('Native text setup failed')
+
+    dialog = BrokenPrompt('')
+    prompts(owner, [dialog])
+    with pytest.raises(RuntimeError, match='Native text setup failed'):
+        queue._bookmark_text('Audio bookmark name', 'Name this audio bookmark.', '')
+    assert dialog.destroyed
