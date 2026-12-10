@@ -39,6 +39,7 @@ jobs:
             carr-library/tests
             carr-library/scripts
             carr-library/packaging
+            carr-library/bootstrap
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -126,7 +127,7 @@ jobs:
             $after | Set-Content span-native-results/firewall-after.json
             if ($after -cne $before) { throw 'The original firewall profile policy changed' }
           }
-          git diff --exit-code -- src tests scripts packaging
+          git diff --exit-code -- src tests scripts packaging bootstrap
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
