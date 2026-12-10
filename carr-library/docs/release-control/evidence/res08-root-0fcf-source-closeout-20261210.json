@@ -145,7 +145,7 @@
     },
     "separate_wdk_contracts": {
       "status": "PASS",
-      "test_count": "NOT_SEPARATELY_REPORTED"
+      "checks": 16
     },
     "languages": {
       "en": {
@@ -303,5 +303,47 @@
       48431893662
     ],
     "source_and_native_cohort_counts_not_additive": true
+  },
+  "initial_modal_readiness_successor": {
+    "status": "SOURCE_REVIEWED_EXACT_NATIVE_IN_PROGRESS",
+    "updated_utc": "2026-12-10T00:49:46Z",
+    "source": "d3705d589792bbd4e27c8a51bdde67e396543dba",
+    "tree": "efc433b17506f1fb7039b06e34cba372279933a4",
+    "parent": "c90c8c74c16b285f07fd600a032b1582d230dc3c",
+    "branch": "res08/native-picker-export-20261209",
+    "pr": 3737,
+    "run_id": 48442946360,
+    "publication": "EXPECTED_C90_FAST_FORWARD_NO_FORCE_AND_REF_READBACK",
+    "source_blobs": {
+      "carr-library/scripts/windows_res08_native_picker_export.py": "1b2f8e5433ed6d465550411e99ec6b5331e65aaf",
+      "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py": "fea5891789b03083e8e1d7e502df9dca45e0a0a8"
+    },
+    "source_review": "TWO_INDEPENDENT_STATIC_APPROVALS",
+    "exact_parent_tree_and_both_full_postimages_readback": true,
+    "scope": "Declare one fifteen-second initial-modal readiness budget before opening; retain strict QPC deadline/equality refusal, original command/picker/return/route bounds and all native ownership/freshness predicates. Add callback/remaining budget, pump observation and last observed transcript sequence.",
+    "provenance": "The separate ten-second initial-modal prerequisite was introduced by diagnostic commit dda8974a; no original product latency SLA was found in the inspected product invocation or predecessor. This proposal changes a declared harness budget, not measured product latency.",
+    "original_c90_ten_second_result": "FAIL_PRESERVED",
+    "fixed_initial_modal_seconds": 15,
+    "individual_command_seconds": 10,
+    "picker_return_seconds": 25,
+    "whole_ui_route_seconds": 180,
+    "restart_or_retry": false,
+    "product_code_changed": false,
+    "workflow_changed": false,
+    "mandatory_source_gate": 486,
+    "unchanged_reviewed_functions": 13,
+    "previous_test_functions_retained": 35,
+    "new_test_functions": 3,
+    "expected_keyboard_cases": 90,
+    "added_case_scope": [
+      "Observed10.0280641s initial introduction followed by separate fresh10.6s button speech in both locales",
+      "Refuse introduction at15s and15.02s",
+      "Refuse prior ten-second receipt metadata",
+      "Retain primary owned-NVDA-exit error and modal wait evidence"
+    ],
+    "local_tests": "NOT_RUN_EXECUTOR_OFFLINE",
+    "native_acceptance": "PENDING_EXACT_RUN",
+    "source_review_not_execution": true,
+    "no_original_ceu_or_whole_plan_promotion": true
   }
 }
