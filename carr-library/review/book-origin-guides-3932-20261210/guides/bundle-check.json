@@ -1,0 +1,23 @@
+{
+  "source": "b30bccb01bda88e9bef2d918b3357ab521e01340",
+  "case": "tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network",
+  "qualifier": "Existing synthetic wheel fixture. Verify exact staged bytes and sealed SHA-256 for both guides before cleanup.",
+  "native_windows": false,
+  "model_execution": false,
+  "status": "PASS",
+  "guides": {
+    "START_UK.txt": {
+      "bytes": 25078,
+      "sha256": "1fc4931ea656da67e91aaef397bdcdf8e37dbc01d8c0fbba0ab3bedfc6714ec1",
+      "matches_source_bytes": true,
+      "matches_sealed_manifest": true
+    },
+    "START_V3_UK.txt": {
+      "bytes": 45225,
+      "sha256": "1fdd90c2b40164df50f0fb2fbe44e741587b1f005a3f1e8136c2bcb1525481e1",
+      "matches_source_bytes": true,
+      "matches_sealed_manifest": true
+    }
+  },
+  "existing_fixture_tamper_case": "Existing unrelated SAPI4 guide modification rejected by install_windows.verify."
+}
