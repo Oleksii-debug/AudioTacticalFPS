@@ -7,6 +7,8 @@ on:
       - '.github/workflows/res07-live-language-route.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
       - 'carr-library/scripts/public_windows_asr_live_route.py'
+      - 'carr-library/scripts/public_windows_asr_identity.py'
+      - 'carr-library/scripts/test_public_windows_asr_identity.py'
       - 'carr-library/scripts/runtime_language_switch.py'
       - 'carr-library/scripts/test_runtime_language_switch.py'
       - 'carr-library/scripts/public_windows_asr_uk_quality.py'
@@ -56,11 +58,11 @@ jobs:
         run: |
           python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B -m py_compile scripts/runtime_language_switch.py scripts/public_windows_asr_live_route.py scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py scripts/public_windows_asr_robustness.py scripts/qualification/res07/vad_split_decode.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
+          python -B -m py_compile scripts/public_windows_asr_identity.py scripts/test_public_windows_asr_identity.py scripts/runtime_language_switch.py scripts/public_windows_asr_live_route.py scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py scripts/public_windows_asr_robustness.py scripts/qualification/res07/vad_split_decode.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the matched public ASR comparison contract
         run: |
-          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py scripts/qualification/res07/test_public_windows_asr_robustness.py scripts/qualification/res07/test_vad_split_decode.py scripts/test_runtime_language_switch.py
+          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py scripts/qualification/res07/test_public_windows_asr_robustness.py scripts/qualification/res07/test_vad_split_decode.py scripts/test_runtime_language_switch.py scripts/test_public_windows_asr_identity.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify native imports and actual public Small-model inference
         run: |
@@ -75,7 +77,7 @@ jobs:
       - name: Measure paired baseline and actual runtime selection, decoder calls and latency
         if: env.PROBE_RUN_INFERENCE == 'true'
         run: |
-          python -B scripts/public_windows_asr_live_route.py --context-route --work-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work') --evidence-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence') --source-commit $env:PROBE_SOURCE_SHA
+          python -B scripts/public_windows_asr_live_route.py --identity-route --work-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work') --evidence-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence') --source-commit $env:PROBE_SOURCE_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain public observations and generated or attributed corpus audio only
         if: always()
