@@ -1,0 +1,192 @@
+{
+  "schema": "carr-research-reasoned-labeled-composition-root-review/1",
+  "source_composition": {
+    "commit": "410ec43ba94d8bdbddbea29990014a85bd843f65",
+    "tree": "44bed1fc5a01ed303ee833e2362f7d6f8c658cf6",
+    "parent": "fe22b4c3ab0581e6814f949a6d174ec025dd4ada",
+    "files": [
+      {
+        "path": "carr-library/scripts/qualify_local_research_answers.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "99c11d9ac973da8897ad94d65e00d29546639a56"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/local_answers.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88da278c71781bc9d68d7a1fb9bd80d35944be6e"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/research_answers.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+      },
+      {
+        "path": "carr-library/tests/research/test_local_answer_qualification.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b47ebe71f9238dabd1564d0e5d3673605cf4b1e3"
+      },
+      {
+        "path": "carr-library/tests/research/test_local_answers.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629"
+      },
+      {
+        "path": "carr-library/tests/ui/native_local_research_smoke.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7c401411d2803d76ba2838cb35311ae485bff103"
+      },
+      {
+        "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7e70dc57b4f966ea48fd8775166b78e251ca1cc4"
+      },
+      {
+        "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4cc0e96205724a7631617588ee72ac7ce096ac6b"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/service-schema-author-freeze.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "80f64ef1f85b1401a7ce07e0b9f5828b9f9bba2f"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/service-label-author-freeze.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a99ff432e0590ca53b628d4c1ebbfe40561bbdf3"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/auditor-schema-author-freeze.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "21067e700a582f1525c02bb29c41def23b594cdb"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/auditor-label-author-freeze.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2db8cd6dc9f767760c91abce0c7fdc36db7c62ba"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/outer-first-independent-review.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "57496c6ea8a6c4c3b8caefcb3f32abe111295e23"
+      }
+    ]
+  },
+  "role": "Root integrated source postimages and authored the outer harness extension; independent service and harness reviews are separately attributed.",
+  "independent_service_review": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v13/service-independent-review.json",
+    "git_blob": "a758f8b828443641a34cb0e8f0f32a3ef1bee5a8",
+    "sha256": "86de641a39d11d9d0f088a83b3f7fd78340d7320d98b3536574db32ef717f309",
+    "scope": "Exact six service/UI/qualifier/test postimages; source-only independent review."
+  },
+  "independent_outer_review": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v13/outer-nine-independent-review.json",
+    "git_blob": "9743844a9fc27f28376d044340c421907a3f131f",
+    "sha256": "00b249542f0845fd7d4497a9ef3cb61035d4ee59cfebb44a7601c4303bde3b9a",
+    "scope": "Exact12-path successor;20of23helpers unchanged, allnine exposed inputs and immutable prior90failure verified."
+  },
+  "root_independent_auditor_review": {
+    "source_donor": "8c45da30a4367afa5a4f5357b65fd8ded4bbf3c5",
+    "script_git_blob": "7e70dc57b4f966ea48fd8775166b78e251ca1cc4",
+    "script_sha256": "761a3140291ac546f00e72d0667b7e61b6959b656f1b3d1f0d5c92bbab9ad734",
+    "test_git_blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+    "test_sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3",
+    "findings": [
+      "Strict independently implemented exact reasoned-verdict parser preserves all finding/source guards and validates all findings before deciding abstention.",
+      "Fixed catalog source checks bind exact title/edition, original asset and whole logical segments before request reconstruction.",
+      "Expected request discloses only id,labels(title,edition),spans; combined quote and canonical-label byte bound is24000.",
+      "Only hash-pinned pure prompt/schema/span functions are extracted; no product parser, model or library replay imported.",
+      "Typed provider1536-token budget and zero-call whole-cohort preparation order checked statically; root read exact source and independently matched SHA256."
+    ],
+    "native_tests": "NOT_RUN",
+    "model_quality": "NOT_ASSESSED"
+  },
+  "path_binding_review": {
+    "status": "PASS",
+    "checks": 105,
+    "git_blobs_checked": 74,
+    "hash_only": [
+      "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v4.json",
+      "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v4.json",
+      "docs/evidence/res11-local-research-answers-20261209/v4/root-label-review.json",
+      "docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json",
+      "docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json",
+      "docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json",
+      "docs/evidence/res11-local-research-answers-20261209/campaign-v5.json",
+      "docs/evidence/res11-local-research-answers-20261209/campaign-v6.json",
+      "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v6.json",
+      "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v6.json",
+      "docs/evidence/res11-local-research-answers-20261209/v6/independent-label-review.json",
+      "docs/evidence/res11-local-research-answers-20261209/v6/frozen-case-obligations.json",
+      "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v7.json",
+      "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v7.json",
+      "docs/evidence/res11-local-research-answers-20261209/v7/independent-label-review.json",
+      "docs/evidence/res11-local-research-answers-20261209/v7/frozen-case-obligations.json",
+      "docs/evidence/res11-local-research-answers-20261209/campaign-v7.json",
+      "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/failure.json",
+      "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/source-job.log",
+      "docs/evidence/res11-local-research-answers-20261209/v8/first-c181/native-job.log",
+      "docs/release-control/evidence/plan6-first-wire5-7aa-20261209/independent-review/independent-semantic-review.json",
+      "docs/release-control/evidence/plan6-first-wire5-7aa-20261209/root-original-intake.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v7.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+      "tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json"
+    ]
+  },
+  "outer_blob_readback": {
+    "status": "PASS",
+    "new_blobs": 8,
+    "existing_blobs": 4,
+    "whole_donor": "fe22b4c3ab0581e6814f949a6d174ec025dd4ada"
+  },
+  "manifest": {
+    "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/regression-prerequisites.json",
+    "sha256": "9a747cac0f9fbf163345267a9a53ec5ae24d2990cbe07135e76fdd8110731a12",
+    "bytes": 38998
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-reasoned-research-regression.yml",
+    "sha256": "fa4c643cb7ae25f821de75872f7e118337f2d7a5cfc5ae814218e085a70af7e1",
+    "bytes": 25182
+  },
+  "finite_scope": {
+    "cohorts": 9,
+    "first_requests": 90,
+    "model_free_restores": 9,
+    "max_parallel": 7,
+    "qualifier_seconds_per_cohort": 3600,
+    "aggregate_qualifier_seconds": 32400,
+    "source_and_windows_native_must_pass_before_inference": true,
+    "automatic_retry": false,
+    "fresh_cases": 0,
+    "product_acceptance": false
+  },
+  "limits": {
+    "executor_unavailable": true,
+    "python_tests": "NOT_RUN",
+    "windows_native_tests": "NOT_RUN",
+    "model_calls": 0,
+    "whole_plan6": "IN_PROGRESS",
+    "main_merge": false,
+    "installer_build_install_release": false
+  }
+}

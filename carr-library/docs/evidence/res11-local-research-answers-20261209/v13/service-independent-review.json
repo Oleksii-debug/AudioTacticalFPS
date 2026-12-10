@@ -1,0 +1,258 @@
+{
+  "schema": "res11-reasoned-research-service-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY_PENDING_REQUIRED_CI_AND_SEMANTIC_REVIEW",
+  "reviewer": "/root/p7_ordinary_finish",
+  "independence": {
+    "service_prompt_parser_test_label_source_author": false,
+    "other_lane_authorship": "P7 retrieval ordinary-source donor; disjoint from this review",
+    "exposed_request_cases_used_for_new_implementation": false
+  },
+  "scope": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "base": "e135aec288f2da611245e23caf6c9614f92a443a",
+    "candidate": "018aeec00c8515b8b9fbc17ff057c02ad9e88bca",
+    "tree": "fa32ad581d0d3e819fc493c3c3a44f5370c6cea4",
+    "effective_modified_files": 6,
+    "added_files": 0,
+    "deleted_files": 0,
+    "model_calls": 0,
+    "source_edits_by_reviewer": 0
+  },
+  "readback": [
+    {
+      "blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e",
+      "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+      "bytes": 34123,
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "hash_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "blob": "2c6e879c50c763a29173875b6906c2e9d98354b4",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+      "bytes": 15633,
+      "hash_verified": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "bytes": 24652,
+      "hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "blob": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629",
+      "sha256": "8ad20875072b76181f4e419916f463e7ddc1282ba2accc451370ed7a80512d0f",
+      "bytes": 62973,
+      "hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "blob": "b47ebe71f9238dabd1564d0e5d3673605cf4b1e3",
+      "sha256": "9b1d796c855eb4b161a803af49a46779d67490129f8ae305c020e9e7c60f1a8e",
+      "bytes": 18074,
+      "hash_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "blob": "7c401411d2803d76ba2838cb35311ae485bff103",
+      "sha256": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e",
+      "bytes": 36091,
+      "hash_verified": true
+    }
+  ],
+  "structural_comparison": {
+    "serviceChanged": [
+      "research_schema",
+      "prepare_research",
+      "research_request",
+      "_parse"
+    ],
+    "serviceAdded": [
+      "research_source_labels",
+      "_research_source_bytes"
+    ],
+    "serviceUnchanged": [
+      "_abstention",
+      "research_prompt",
+      "_check",
+      "_text",
+      "ResearchSource",
+      "ResearchInput",
+      "ResearchSpan",
+      "research_spans",
+      "ResearchClaim",
+      "ResearchDraft",
+      "_revalidate",
+      "_parse_stored_draft",
+      "generate_research",
+      "render_research",
+      "save_research"
+    ],
+    "labelCopies": [
+      {
+        "name": "research_source_labels",
+        "exact": true
+      },
+      {
+        "name": "_research_source_bytes",
+        "exact": true
+      },
+      {
+        "name": "prepare_research",
+        "exact": true
+      },
+      {
+        "name": "research_request",
+        "exact": true
+      }
+    ],
+    "labelsOnlyChangesVsPre": [
+      "prepare_research",
+      "research_request"
+    ],
+    "findingsValidationExact": true,
+    "uiLabelDonorExact": true,
+    "qualifierLabelDonorExact": true,
+    "testCounts": {
+      "old": 63,
+      "pre": 65,
+      "new": 71
+    },
+    "removedVsPre": [],
+    "changedVsPre": [
+      "test_approved_actual_request_uses_its_immutable_mode_prefix",
+      "test_schema_order_and_worst_case_source_span_budget_remain_bounded"
+    ],
+    "copiedLabelTests": [
+      {
+        "name": "test_source_label_swap_changes_actual_request_without_changing_original_spans",
+        "exact": true
+      },
+      {
+        "name": "test_source_labels_preserve_missing_values_and_exact_unicode",
+        "exact": true
+      },
+      {
+        "name": "test_invalid_source_labels_fail_before_any_local_request",
+        "exact": true
+      },
+      {
+        "name": "test_source_labels_share_the_existing_evidence_budget",
+        "exact": true
+      },
+      {
+        "name": "test_source_label_change_cannot_reuse_an_old_consent_fingerprint",
+        "exact": true
+      },
+      {
+        "name": "test_source_labels_are_disclosed_by_the_ordinary_consent_dialog",
+        "exact": true
+      }
+    ],
+    "labelHelperExact": true
+  },
+  "protocol_findings": {
+    "schema": "carr-research-draft/7",
+    "root_fields": [
+      "audit",
+      "findings",
+      "schema"
+    ],
+    "audit_fields": [
+      "reasoning",
+      "verdict"
+    ],
+    "reasoning_maximum": 800,
+    "reasoning_validation": "Unchanged _text: nonblank str; at most800 Unicode characters; printable characters or LF only; strict UTF8 encoding; no trimming or normalization.",
+    "verdict_validation": "Exact str answer or abstain; no truthiness, case normalization or coercion.",
+    "ordering": "Canonical schema keys preserve audit before findings and reasoning before verdict.",
+    "findings": "Entire old finding/span/source-reference validation block byte-identical. Every finding and reference is validated before abstain discards claims. Answer requires at least one valid cited finding.",
+    "generation": "generate_research byte-identical; one explicit LOCAL_ONLY request; all source/profile/ledger revalidation preserved.",
+    "storage": "Stored schema carr-research-draft/1, stored-parser/render/save unchanged.",
+    "limits": {
+      "sources": 32,
+      "source_quote_and_canonical_label_utf8_bytes": 24000,
+      "claims": 33,
+      "finding_characters": 1800,
+      "response_utf8_bytes": 24000,
+      "source_spans": 256,
+      "source_span_characters": 384,
+      "basis_spans": 64,
+      "default_output_tokens": 1536,
+      "total_local_llm_seconds": 600
+    }
+  },
+  "label_composition": {
+    "source_donor": "ee3c83dbea134f81682584512688187ebeee8bf3",
+    "reviewed_pr": 3770,
+    "exact_functions": [
+      "research_source_labels",
+      "_research_source_bytes",
+      "prepare_research",
+      "research_request"
+    ],
+    "whole_ui_and_qualifier_exact": true,
+    "allowed_fields": [
+      "title",
+      "edition"
+    ],
+    "privacy": "Author, volume, path, note text and full fixture binding remain outside model request; exact authentic source spans remain unchanged.",
+    "consent": "Actual canonical request fingerprint includes labels; ordinary EN/UK consent text discloses them; a changed label cannot reuse old request approval.",
+    "budget": "Both preparation and request construction enforce the unchanged24000-byte quote-plus-canonical-label bound; no extra metadata budget."
+  },
+  "prompt_review": {
+    "hashes": {
+      "answer_en": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+      "answer_uk": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+      "summary_en": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae",
+      "summary_uk": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9"
+    },
+    "assessment": "Generic source-premise and rule/relation reasoning; explicit missing requested values/identity/causal links abstain; supported negative answer remains answer; preserve direction, successful conditions, negation and qualifiers; no case facts added.",
+    "proof_limit": "Prompt constraints do not prove model semantic correctness."
+  },
+  "synthetic_controls_review": {
+    "main_test_functions": {
+      "base": 63,
+      "prelabel_successor": 65,
+      "final": 71
+    },
+    "prelabel_test_names_removed": 0,
+    "copied_label_tests": 6,
+    "changed_prelabel_test_bodies": [
+      "test_approved_actual_request_uses_its_immutable_mode_prefix",
+      "test_schema_order_and_worst_case_source_span_budget_remain_bounded"
+    ],
+    "closed_verdict_invalid_values": 11,
+    "invalid_unicode_parameterizations": 24,
+    "unicode_matrix": "2 verdicts x2 fields x6 invalid characters",
+    "boundary_checks": "Strict800/801 reasoning and1800/1801 finding limits for both verdicts, with no trimming; answer requires claims; malformed later findings still reject abstaining output.",
+    "maximum_schema_and_request": "256-span schema construction remains within64KiB separately from undispatchable artificial98304-byte source table. Real32-source request exactly24000B including labels is accepted, one extra quote byte rejected; default1536 retained.",
+    "execution": "NOT_RUN_BY_REVIEWER"
+  },
+  "native_review": {
+    "blob": "7c401411d2803d76ba2838cb35311ae485bff103",
+    "sha256": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e",
+    "exact_inverse_check": "Replacing only the synthetic evidence/request_coverage/unresolved response payload with reasoning/verdict reproduces the successor byte-for-byte.",
+    "journey_other_bytes_unchanged": true,
+    "execution": "NOT_RUN_BY_REVIEWER"
+  },
+  "provider": {
+    "blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+    "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+    "capabilities_sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+    "read_from_candidate": true,
+    "changed_files": 0
+  },
+  "blockers": [],
+  "limitations": {
+    "python_source_tests": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "windows_native_tests": "NOT_RUN_BY_REVIEWER",
+    "model_semantic_quality": "NOT_ASSESSED",
+    "production_default_activation": "NOT_REVIEWED_NOT_PERFORMED",
+    "whole_plan": "NOT_ACCEPTED",
+    "source_approval_does_not_qualify_new_request_model_outputs": true
+  },
+  "required_next_action": "Run required source and Windows native gates on the composed exact source, then preserve original finite cohort outputs and independently review actual generated findings. No failed prior output is replaced."
+}

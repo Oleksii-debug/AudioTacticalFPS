@@ -1,0 +1,223 @@
+{
+  "schema": "carr-independent-nine-cohort-label-harness-review/1",
+  "verdict": "PASS_SOURCE_REVIEW",
+  "scope": "Static independent review of exact donorfe22 and preserved exposure provenance. Native tests, model execution and semantic acceptance are not claimed.",
+  "donor": {
+    "commit": "fe22b4c3ab0581e6814f949a6d174ec025dd4ada",
+    "tree": "5655e34725d302d585bbe2efa32974eb336a0cb7",
+    "parents": [
+      "490bc2029fdf2365f1116ef102e84fcbe87deaa6",
+      "98679eb261b22717a158bb3a5964d3328f61f992"
+    ],
+    "files": [
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine-cohort-capture.json",
+        "status": "added",
+        "blob": "6ffc16cfd58525f391e0cf7da4660ec43fc29c7d"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/aggregate-primary.log",
+        "status": "added",
+        "blob": "409ddceb762d2c33739e831814f7049624cdcaef"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/aggregate-printed-json.json",
+        "status": "added",
+        "blob": "3a96afbfbb9d53fee18ffc3cea6389437722e240"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/artifacts.json",
+        "status": "added",
+        "blob": "5dc571acc0080c6856a97d5d2833297b6cf15ed6"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/campaign-v9.json",
+        "status": "added",
+        "blob": "e8fda20fdfc80bdbea8bd8015b85be6caa0809b4"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/owner-review-comments.json",
+        "status": "added",
+        "blob": "708f9408b2d20fc616fdf15bc1400f468654ce98"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/prior-nine/run.json",
+        "status": "added",
+        "blob": "1d06096549dc7851ce2f7a31211f12752873fc09"
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/source-labels-donor-summary.json",
+        "status": "added",
+        "blob": "b53851153640c55528491ee6baef6968694663b1"
+      },
+      {
+        "path": "carr-library/scripts/research_whole_request_regression.py",
+        "status": "modified",
+        "blob": "38a9b15a2116b4b7e5e693c6834b0d2ed03c62e3"
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+        "status": "added",
+        "blob": "050848e73222e8836f841f747a85ee84f62bd99a"
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+        "status": "added",
+        "blob": "28f6bbcfd956a254a7eec10c8c31f095695887d9"
+      },
+      {
+        "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "status": "modified",
+        "blob": "495ac091d63f578706fa741f1b916ce1a3d63d74"
+      }
+    ]
+  },
+  "source_pins": [
+    {
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "38a9b15a2116b4b7e5e693c6834b0d2ed03c62e3",
+      "bytes": 50786,
+      "sha256": "3ba42b5a612533bc46b1382e88cc66c31bc0c7b31b7200fa8c42427c85a98109"
+    },
+    {
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "495ac091d63f578706fa741f1b916ce1a3d63d74",
+      "bytes": 21978,
+      "sha256": "a9a17bf373b24f727069da4a6652a1525c963d5a0f91cc34a7762732c0317b14"
+    }
+  ],
+  "comparison": {
+    "old": 23,
+    "new": 23,
+    "unchanged": [
+      "require",
+      "unique",
+      "read_raw",
+      "decode",
+      "read_json",
+      "write_json",
+      "bound_file",
+      "current_source",
+      "inventory",
+      "binding",
+      "ancestry",
+      "validate_integrity",
+      "validate_source_proof",
+      "prepare",
+      "finish_source",
+      "execute_one",
+      "audit_runtime",
+      "audit_cohort",
+      "artifact_name",
+      "main"
+    ],
+    "changed": [
+      "load_campaign",
+      "retained_research_request",
+      "aggregate"
+    ]
+  },
+  "findings": [
+    "Git comparison confirms exactly12 paths: two modified current harness/test files, two added immutable exposed V8/V9 fixture files, and eight additive evidence documents. Historical research_answer_campaign.py and its tests are not modified.",
+    "The two full current source hashes independently match the supplied pins. Twenty of23 helper text blocks remain byte-identical; changes are confined to load_campaign, retained_research_request and aggregate.",
+    "load_campaign now requires exactly nine distinct ten-case REGRESSION cohorts, the pinned prior nine-cohort failure, and the exact source-label scope. Both V8/V9 blob identities were verified against the original bd277d source directory and their SHA256 identities match the original completed campaign manifest and original cohort report.",
+    "The existing source-label provenance repair is reused byte-exact: six preparation lines and two catalog-equality lines from donor98679. After the existing workspace/edition membership validation, title and edition must equal the fixed catalog import mapping before request reconstruction. Equal original bytes cannot authorize another edition's metadata.",
+    "The request-builder allowlist is tested as exact id/labels/spans with labels exactly title/edition; the fixed service018aeec supplies this implementation. No notes, local locators, author or volume are added to model input.",
+    "Finite arithmetic is consistent: nine cohorts times10 is90 first calls/responses/cases; nine restores; nine times3600 is32400 aggregate qualifier seconds. Parallelism stays7, per-cohort qualifier/wrapper3600/3630, kill grace30, product600, I/O30, output1536 tokens/24000 bytes, and existing model/runtime/server settings remain unchanged.",
+    "The aggregate can reach only the existing pending-independent-review status when all nine cohorts and all90 first case artifacts/automatic outcomes plus nine restore receipts meet the existing conditions. No production acceptance or fresh-case credit is introduced.",
+    "The added controls are meaningful:10 frozen-metadata cases cover two equal-byte editions with and without shared-work mapping and title/edition/swap/drop mutations; six aggregate controls exercise the ninth cohort and missing response/restore/pass/artifact outcomes. Six new history/scope mutations preserve prior FAIL and byte limits.",
+    "Original first90 run48432969555 attempt1 sourcebd277d remains FAIL. The original V9 UNTOUCHED designation is retained in the historical record; the successor correctly treats those already executed inputs as REGRESSION.",
+    "Owner-reported36/90 semantic acceptance is attributed to its preserved issue comments only. It is not root/reviewer semantic credit. No original first output is replaced."
+  ],
+  "prior_exposure": {
+    "source_commit": "bd277d25982bb1f6baf7d83052ab16211fc20368",
+    "run_id": 48432969555,
+    "run_attempt": 1,
+    "status": "FAIL",
+    "capture": {
+      "key": "nine-capture",
+      "blob": "6ffc16cfd58525f391e0cf7da4660ec43fc29c7d",
+      "bytes": 4514,
+      "sha256": "553045981b5dbc71e121aeb4578a9d265aba3f22998a489a062ab424e1ea9f0d"
+    },
+    "primary_log": {
+      "key": "nine-primary-log",
+      "blob": "409ddceb762d2c33739e831814f7049624cdcaef",
+      "bytes": 295458,
+      "sha256": "a5da5ee6741ef873a68871bb8f3bda517a871d3cb721dadb6f792c9f5965910d"
+    },
+    "retained_printed_aggregate": {
+      "key": "nine-printed-aggregate",
+      "blob": "3a96afbfbb9d53fee18ffc3cea6389437722e240",
+      "bytes": 161062,
+      "sha256": "e46e5c1b5c1f75d0d23891f4bb2501f09ebf6d7c50401675757890328b1c99d1"
+    },
+    "original_manifest": {
+      "key": "nine-old-manifest",
+      "blob": "e8fda20fdfc80bdbea8bd8015b85be6caa0809b4",
+      "bytes": 23033,
+      "sha256": "a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345"
+    },
+    "run_api": {
+      "blob": "1d06096549dc7851ce2f7a31211f12752873fc09",
+      "bytes": 15080,
+      "sha256": "a289f07d7b6e8cdf916ddfc966ca707dcb3d4939e681fb4445f395145727cfd3"
+    },
+    "artifacts_api": {
+      "blob": "5dc571acc0080c6856a97d5d2833297b6cf15ed6",
+      "bytes": 9564,
+      "sha256": "18864139b938742fe31bde303fd84014694b76eb1d58ae9a6c5dd6a4671e5b5a"
+    },
+    "original_v8": {
+      "key": "fixture-v8",
+      "blob": "050848e73222e8836f841f747a85ee84f62bd99a",
+      "bytes": 12765,
+      "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d"
+    },
+    "original_v9": {
+      "key": "fixture-v9",
+      "blob": "28f6bbcfd956a254a7eec10c8c31f095695887d9",
+      "bytes": 18807,
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac"
+    },
+    "verification": {
+      "primary_aggregate_extracted_complete": true,
+      "extracted_value_equality_with_retained_json": true,
+      "extracted_text_plus_lf_byte_identical_to_retained": true,
+      "primary_counts": {
+        "model_calls": 90,
+        "observed_request_artifacts": 90,
+        "observed_response_artifacts": 90,
+        "retained_response_envelopes": 90,
+        "validated_response_drafts": 57,
+        "automatic_passes": 51,
+        "case_records": 90,
+        "actual_restore_receipts": 9
+      },
+      "all_nine_status_fail": true,
+      "original_v9_role": "UNTOUCHED",
+      "current_all_nine_exposed": true,
+      "original_fixture_hashes_match_new_known_corpora": true,
+      "all_seven_captured_document_pins_match": true,
+      "provenance_additions_exact_3819_lines": 8,
+      "native_calls": 0
+    },
+    "aggregate_artifact": {
+      "id": 16352660753,
+      "bytes": 24432,
+      "sha256": "21e19c2b93c4afcb8f8a96c9754b5f19415576a076894c50ad35cadc7bbc5e53",
+      "primary_upload_digest_matches_retained_api": true,
+      "zip_downloaded_by_this_review": false
+    },
+    "interpretation": "Timestamp removal recovers the complete printed JSON byte-exact relative to the retained printed-json file. This is not an independent original ZIP-member byte claim."
+  },
+  "limits": {
+    "native_python_tests": "NOT_RUN_BY_REVIEWER; fresh source CI remains mandatory before inference.",
+    "final_composite_manifest_and_workflow": "SEPARATE_REVIEW_PENDING",
+    "model_calls": 0,
+    "replays": 0,
+    "fixture_or_label_edits": 0,
+    "branch_publications": 0,
+    "independent_semantic_acceptance": "NOT_ASSESSED"
+  }
+}
