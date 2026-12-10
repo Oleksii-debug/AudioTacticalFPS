@@ -448,12 +448,17 @@ class TranslationService:
                     raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
-            boundaries = job_section_boundaries(job)
-            output_size = sum(output_increment(parts, job['receipts'], index, row['text'], boundaries)
-                              for index, row in enumerate(job['receipts']))
             job['status'] = 'running'
             self.jobs.save(job)
             try:
+                # Stop also applies to preparation of a resumed checkpoint.
+                # Settle through the same no-replay path as chunk processing.
+                boundaries = job_section_boundaries(job, cancelled=cancelled)
+                output_size = 0
+                for index, row in enumerate(job['receipts']):
+                    if cancelled():
+                        raise InterruptedError('Translation checkpoint preparation cancelled.')
+                    output_size += output_increment(parts, job['receipts'], index, row['text'], boundaries)
                 for index in range(len(job['receipts']), len(parts)):
                     if cancelled():
                         job['status'] = 'paused'
