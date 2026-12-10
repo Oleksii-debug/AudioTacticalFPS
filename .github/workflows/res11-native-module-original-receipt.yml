@@ -1,0 +1,54 @@
+name: RES-11 read original native module failure receipt
+
+on:
+  push:
+    branches: ['res11/plan6-native-module-original-receipt-20261210']
+    paths:
+      - 'carr-library/scripts/read_native_module_original_receipt.py'
+      - '.github/workflows/res11-native-module-original-receipt.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res11-native-module-original-receipt-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  original-receipt:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Read one fixed original ZIP with unchanged bounded transport
+        timeout-minutes: 5
+        env:
+          NATIVE_RECEIPT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=10s 250s python -I -B scripts/read_native_module_original_receipt.py
+          git diff --exit-code HEAD --
+      - name: Retain original ZIP, metadata and any first read failure bytes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-native-module-original-receipt-${{ github.sha }}
+          path: carr-library/res11-native-module-originals-48481659631/
+          if-no-files-found: error
+          retention-days: 14
