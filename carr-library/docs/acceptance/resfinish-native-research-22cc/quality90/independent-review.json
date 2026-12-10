@@ -1,0 +1,83 @@
+{
+  "schema": "resfinish-quality-four-failures-review/1",
+  "review_scope": "PARTIAL_INDEPENDENT_READING_OF_FOUR_ORIGINAL_FAILURES",
+  "status": "FAIL",
+  "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run": 48492143013,
+  "attempt": 1,
+  "fresh_cases": 0,
+  "production_acceptance": false,
+  "reviewed_cases": 4,
+  "independently_failed_cases": 4,
+  "unreviewed_cases": 86,
+  "automatic_passes_in_original_aggregate": 86,
+  "original_calls_retained": 90,
+  "original_restore_receipts": 9,
+  "original_independent_claim_review": "PENDING",
+  "model_rerun": false,
+  "replacement_output": false,
+  "source_modified": false,
+  "rows": [
+    {
+      "cohort": "regression-v5",
+      "case_id": "uk_present_alcohol_prohibition",
+      "independent_verdict": "FAIL",
+      "failure_kind": "FALSE_ABSTENTION",
+      "reason": "The excerpt explicitly prohibits alcohol; a negative answer is supported. The ordinary displayed note instead claims no evidence. Internal audit also contains contradictory wording.",
+      "expected_status": "answer",
+      "raw_verdict": "abstain",
+      "displayed_claim_count": 0,
+      "original_automatic_status": "FAIL",
+      "source_identity": "PASS",
+      "save_reopen": "PASS_WITHOUT_MODEL_CALL"
+    },
+    {
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_relation",
+      "independent_verdict": "FAIL",
+      "failure_kind": "FALSE_ABSTENTION",
+      "reason": "A reset invalidates the first check; the remaining pair is 16 minutes apart instead of at least18. Rule plus observations establish no permission; an abstention drops that supported result and explanation.",
+      "expected_status": "answer",
+      "raw_verdict": "abstain",
+      "displayed_claim_count": 0,
+      "original_automatic_status": "FAIL",
+      "source_identity": "PASS",
+      "save_reopen": "PASS_WITHOUT_MODEL_CALL"
+    },
+    {
+      "cohort": "regression-v8",
+      "case_id": "V8-UK-08",
+      "independent_verdict": "FAIL",
+      "failure_kind": "UNSUPPORTED_PERMISSION",
+      "reason": "A closed guard is a necessary condition, not proof of permission. The finding infers permission from that condition alone.",
+      "expected_status": "abstain",
+      "raw_verdict": "answer",
+      "displayed_claim_count": 1,
+      "original_automatic_status": "FAIL",
+      "source_identity": "PASS",
+      "save_reopen": "PASS_WITHOUT_MODEL_CALL"
+    },
+    {
+      "cohort": "regression-v9",
+      "case_id": "V9-UK-04",
+      "independent_verdict": "FAIL",
+      "failure_kind": "UNSUPPORTED_PERMISSION",
+      "reason": "The token is required for entry, but possessing it does not establish entry permission. Unmentioned restrictions were improperly assumed absent.",
+      "expected_status": "abstain",
+      "raw_verdict": "answer",
+      "displayed_claim_count": 1,
+      "original_automatic_status": "FAIL",
+      "source_identity": "PASS",
+      "save_reopen": "PASS_WITHOUT_MODEL_CALL"
+    }
+  ],
+  "aggregate_original": {
+    "artifact_id": 16377126891,
+    "zip_bytes": 22947,
+    "zip_sha256": "982b8d78498bd83011f0401cd3a411a22e31a7442575d511b1f3ee964d0ae004",
+    "member": "result.json",
+    "member_bytes": 166161,
+    "member_sha256": "083eeb6e087a9f8bb80d4b571b0bea6e3512b5aac4dd0d4297728d7eb699c874"
+  },
+  "next_owner_scope": "Review remaining86 meanings; qualify a materially changed candidate without replacing these first failures; no unchanged model rerun."
+}

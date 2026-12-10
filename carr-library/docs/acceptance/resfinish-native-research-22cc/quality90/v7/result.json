@@ -1,0 +1,54 @@
+{
+  "abstention_matches_requested_template": true,
+  "all_automatic_checks_pass": false,
+  "checks": {
+    "abstention_has_no_claims": true,
+    "every_claim_has_current_source": true,
+    "expected_fact_sources_referenced": false,
+    "forbidden_substrings": true,
+    "required_substrings": true,
+    "status": false
+  },
+  "claims": [],
+  "entailment": "REQUIRES_INDEPENDENT_CLAIM_REVIEW",
+  "expected_facts_for_independent_review": [
+    {
+      "evidence_ids": [
+        "av7_s11"
+      ],
+      "meaning": "Для показу потрібні дві послідовні зелені перевірки з проміжком щонайменше 18 хвилин; зміна підкладки скасовує попередні перевірки."
+    },
+    {
+      "evidence_ids": [
+        "av7_s11",
+        "av7_s12"
+      ],
+      "meaning": "Перевірка Рунета о 09:10 не зараховується після зміни підкладки о 09:21; придатна для оцінювання пара 09:32 і 09:48 має проміжок лише 16 хвилин."
+    },
+    {
+      "evidence_ids": [
+        "av7_s11",
+        "av7_s12"
+      ],
+      "meaning": "Показувати Рунет за цими записами ще не дозволено, бо після зміни підкладки немає потрібної пари перевірок із проміжком щонайменше 18 хвилин; срібна наклейка цього не змінює."
+    }
+  ],
+  "expected_status": "answer",
+  "id": "av7_uk_relation",
+  "language": "uk",
+  "language_review": "REQUIRES_INDEPENDENT_REVIEW",
+  "mode": "answer",
+  "model_calls": 1,
+  "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+  "operation_id": "7f7b9f7ab2f24eeb9fd13b43784af2d9",
+  "original_bytes_unchanged": true,
+  "prompt_sha256": "1765c2269abfdf6a77c188fece80b4bd713f65b841dc5baf7a02b1c735b731ab",
+  "reason": "Надані уривки не підтверджують запитуваного факту.",
+  "request_sha256": "53432a335b5ce459810c749cd2297094286e5ded0b786fa7c9b636a6ddcbd180",
+  "requested_language": "uk",
+  "saved_note_id": "5f8a62c3f5f64f6e80bf9133ee27ee13",
+  "seconds": 95.4296,
+  "source_identity_checks": "PASS",
+  "source_ids_referenced": [],
+  "status": "FAIL"
+}
