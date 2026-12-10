@@ -7,11 +7,12 @@ on:
       - 'carr-library/packaging/assemble_owner_delivery.py'
       - 'carr-library/packaging/create_delivery.py'
       - 'carr-library/tests/packaging/test_owner_delivery_assembly.py'
+      - 'carr-library/tests/packaging/test_delivery_archive.py'
 permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'res14/owner-delivery-rights-preflight-20261209' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.head_ref == 'res14/owner-delivery-rights-preflight-20261209' || github.head_ref == 'res14/canonical-delivery-route-20261210') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     strategy:
