@@ -50,8 +50,8 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     for name, definition in definitions.items():
         unit = definition['unit']
         minimum, maximum = definition['minimum'], definition['maximum']
-        field_name = {'pre_delay_ms': 'Reverb pre-delay', 'damping': 'Reverb damping'}.get(
-            name, name.replace('_', ' '))
+        field_name = {'pre_delay_ms': 'Reverb pre-delay', 'damping': 'Reverb damping',
+                      'hold_ms': 'Gate hold'}.get(name, name.replace('_', ' '))
         label = studio_text(language, '{name} ({unit}; {minimum} to {maximum})',
                             name=studio_text(language, field_name), unit=unit,
                             minimum=minimum, maximum=maximum)
@@ -535,6 +535,7 @@ def effect_reference(language='en'):
              'Graphic equalizer bands with zero gain are bypassed. Each enabled frequency must be below half the actual input audio rate.',
              'Save named preset writes a separate reusable file after destination approval.',
              'Preset files contain only a name and typed numeric effects, never voices or executable paths.',
+             'Gate hold keeps the linked detector open after its last threshold crossing; release follows the selected interval. Zero uses the original gate.',
              'Reverb uses four reflections. Pre-delay shifts only reflections; damping reduces their high frequencies. Zero keeps the original response. Pitch and tempo are separate controls.',
              'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',
              'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',
