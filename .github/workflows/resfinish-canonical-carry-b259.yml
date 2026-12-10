@@ -1,4 +1,4 @@
-name: Resonance canonical source carry and Windows collection
+name: Resonance bound inventory controller source qualification
 
 on:
   push:
@@ -45,13 +45,6 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
-      - name: Provision explicit Linux document conversion tools
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pandoc tesseract-ocr tesseract-ocr-eng
       - name: Install retained dependency pins and record exact source
         run: |
           import json, os, pathlib, subprocess, sys, tomllib
@@ -78,22 +71,17 @@ jobs:
           subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
           (results / 'dependencies.json').write_text(subprocess.check_output(
               [sys.executable, '-m', 'pip', 'list', '--format=json'], text=True), encoding='utf-8')
-      - name: Run every declared source module with strict execution evidence
+      - name: Require the complete bound installed-bulk controller module
         run: |
           import hashlib, importlib.util, json, pathlib, subprocess, sys
           import xml.etree.ElementTree as ET
           root = pathlib.Path.cwd().resolve()
           results = root / 'canonical-carry-results'
-          spec = importlib.util.spec_from_file_location('carry_inventory', root / 'scripts/collect_resfinish_canonical_inventory.py')
-          inventory = importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(inventory)
-          selected = [path for path in inventory.SOURCE_MODULES
-                      if sys.platform != 'win32' or path != inventory.NATIVE_SOURCE_MODULE]
-          assert len(selected) == (20 if sys.platform == 'win32' else 21)
+          selected = ['tests/packaging/test_installed_bulk_qualification.py']
           assert len(set(selected)) == len(selected)
           hashes = {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in selected}
           manifest = {'source_modules': selected, 'source_module_sha256': hashes,
-                      'host_native_document_tools': 'PROVISIONED' if sys.platform != 'win32' else 'NOT_IN_THIS_SOURCE_COHORT',
+                      'host_native_document_tools': 'NOT_IN_THIS_SOURCE_COHORT',
                       'windows_native_document_execution': 'NOT_CLAIMED',
                       'full_installer': 'NOT_RUN', 'model_inference': 'NOT_RUN'}
           (results / 'source-cohort.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
@@ -115,51 +103,6 @@ jobs:
           (results / 'source-result.json').write_text(json.dumps(
               {'status': 'PASS', 'source_modules': len(selected), 'parent_cases': len(cases),
                'failed': 0, 'skipped': 0, 'installed_qualification': 'NOT_CLAIMED'}, indent=2) + '\n', encoding='utf-8')
-      - name: Build only the first-party Windows source wheel
-        if: runner.os == 'Windows'
-        run: |
-          import os, pathlib, subprocess, sys
-          wheelhouse = pathlib.Path(os.environ['RUNNER_TEMP']) / 'canonical-carry-first-party-wheel'
-          wheelhouse.mkdir()
-          subprocess.run([sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
-                          '--wheel-dir', str(wheelhouse), '.'], check=True)
-          wheels = list(wheelhouse.glob('*.whl'))
-          assert len(wheels) == 1, wheels
-          pathlib.Path('canonical-carry-results/wheel-path.txt').write_text(str(wheels[0]) + '\n', encoding='utf-8')
-      - name: Collect every Windows bulk selector without running its tests
-        if: runner.os == 'Windows'
-        run: |
-          import json, os, pathlib, subprocess, sys
-          assert sys.platform == 'win32'
-          results = pathlib.Path('canonical-carry-results')
-          wheel = pathlib.Path((results / 'wheel-path.txt').read_text(encoding='utf-8').strip())
-          receipts = {}
-          for cohort in ('A', 'B'):
-              output = results / ('collection-' + cohort + '.json')
-              completed = subprocess.run([sys.executable, '-B', 'scripts/collect_resfinish_canonical_inventory.py',
-                  '--source-commit', os.environ['GITHUB_SHA'], '--wheel', str(wheel), '--cohort', cohort,
-                  '--output', str(output)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-              (results / ('collection-' + cohort + '.log')).write_text(completed.stdout, encoding='utf-8')
-              print(completed.stdout, flush=True)
-              assert completed.returncode == 0, (cohort, completed.returncode)
-              receipt = json.loads(output.read_text(encoding='utf-8'))
-              assert receipt['status'] == 'COLLECTED_ONLY' and receipt['platform'] == 'win32'
-              assert receipt['source_commit'] == os.environ['GITHUB_SHA']
-              assert receipt['pytest_exit'] == 0 and receipt['collected_cases'] > 0
-              assert not receipt['collection_adverse'] and not receipt['deselected'] and receipt['executed_reports'] == 0
-              receipts[cohort] = receipt
-          assert receipts['A']['wheel'] == receipts['B']['wheel']
-          assert set(receipts['A']['nodeids']).isdisjoint(receipts['B']['nodeids'])
-          assert sum(len(row['selector_occurrences']) for row in receipts.values()) == 243
-          result = {'status': 'COLLECTED_ONLY', 'source_commit': os.environ['GITHUB_SHA'],
-                    'source_tree': receipts['A']['source_tree'],
-                    'cases': {name: row['collected_cases'] for name, row in receipts.items()},
-                    'total': sum(row['collected_cases'] for row in receipts.values()),
-                    'first_party_python_files': receipts['A']['wheel']['python_files'],
-                    'source_wheel': receipts['A']['wheel'],
-                    'test_execution': 'NOT_RUN', 'installed_qualification': 'NOT_CLAIMED'}
-          (results / 'windows-inventory.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-          print(json.dumps({key: value for key, value in result.items() if key != 'source_wheel'}), flush=True)
       - name: Verify the selected source stayed unchanged
         if: ${{ !cancelled() }}
         run: |

@@ -28,9 +28,9 @@ CLEANUP_RESERVE_SECONDS = 60
 # The selector union is reviewable before an actual Windows collection binds
 # this exact source and its first-party wheel. Unbound totals cannot execute
 # or acknowledge installed qualification; collection itself is not a PASS.
-EXPECTED_PYTHON_FILES = None
-EXPECTED_CASES = {'A': None, 'B': None}
-EXPECTED_TOTAL = None
+EXPECTED_PYTHON_FILES = 539
+EXPECTED_CASES = {'A': 8241, 'B': 245}
+EXPECTED_TOTAL = 8486
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
