@@ -136,6 +136,113 @@ class SpanVoiceArtifactTests(unittest.TestCase):
                 self.verify({**self.evidence, key: value})
 
 
+class SpanVoiceChoiceSpeechTests(unittest.TestCase):
+    def setUp(self):
+        # Source-only counterexamples model the observed NVDA digit spacing.
+        # They are not native execution or synthesized audio evidence.
+        self.label = "Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898"
+        self.spoken = "Microsoft David Desktop — en-US — sapi 5:a 4a 21a 4d 14ca 43b 3714c 2898  "
+        self.owners = dict(control_handle=333, product_pid=444, nvda_pid=555)
+        focus = dict(name=self.label, role="LISTITEM", window_handle=333, process_id=444,
+                     states=["FOCUSABLE", "FOCUSED", "SELECTABLE", "SELECTED"], app_name="python")
+        common = dict(pid=555, synth="espeak", focus=focus)
+        self.events = [dict(sequence=9, perf_counter_ns=90),
+            dict(common, sequence=10, perf_counter_ns=100, kind="generated_speech", text=self.label,
+                 commands=["FocusLossCancellableSpeechCommand"]),
+            dict(deepcopy(common), sequence=11, perf_counter_ns=110, kind="synth_speech", text=self.spoken,
+                 commands=["LangChangeCommand", "IndexCommand"], speech_indices=[17],
+                 speech_link=dict(schema="nvda-generated-synth-link/1", generated_sequence=10, utterance_index=17))]
+
+    def observed(self, events=None, boundary=1):
+        return probe.director_span_choice_speech(self.events if events is None else events,
+            boundary, self.label, **self.owners)
+
+    def test_only_whitespace_changes_preserve_exact_spoken_identifier(self):
+        receipt = self.observed()
+        self.assertEqual(receipt["generated_sequence"], 10)
+        self.assertEqual(receipt["synth_sequence"], 11)
+        self.assertEqual(receipt["expected_native_label"], self.label)
+        for value in (self.label, self.spoken, self.spoken.replace(" ", "\t")):
+            with self.subTest(value=value):
+                events = deepcopy(self.events)
+                events[2]["text"] = value
+                self.assertEqual(self.observed(events), receipt)
+        for value in (self.spoken[:-5], self.spoken.replace("a 4a", "a 4b"),
+                      self.spoken.lower(), self.spoken.replace("—", "-"),
+                      "prefix " + self.spoken, self.spoken + "suffix"):
+            with self.subTest(value=value):
+                events = deepcopy(self.events)
+                events[2]["text"] = value
+                self.assertIsNone(self.observed(events))
+
+    def test_generated_and_native_labels_and_owners_remain_exact(self):
+        mutations = [((1, "text"), self.label + " "), ((1, "pid"), 999),
+                     ((2, "pid"), 999), ((2, "synth"), "silence"),
+                     ((1, "focus", "name"), self.label + " "),
+                     ((2, "focus", "window_handle"), 999),
+                     ((2, "focus", "process_id"), 999),
+                     ((2, "focus", "states"), ["SELECTED"]),
+                     ((2, "focus", "app_name"), "different")]
+        for path, value in mutations:
+            with self.subTest(path=path):
+                events = deepcopy(self.events)
+                target = events
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                self.assertIsNone(self.observed(events))
+
+    def test_explicit_causal_link_is_required_not_event_proximity(self):
+        for key in ("speech_link", "speech_indices", "commands"):
+            events = deepcopy(self.events)
+            del events[2][key]
+            with self.subTest(missing=key):
+                self.assertIsNone(self.observed(events))
+        for field, value in (("schema", "other"), ("generated_sequence", 9),
+                             ("generated_sequence", True), ("utterance_index", 18),
+                             ("utterance_index", True)):
+            events = deepcopy(self.events)
+            events[2]["speech_link"][field] = value
+            with self.subTest(field=field, value=value):
+                self.assertIsNone(self.observed(events))
+        for indices in ([17, 17], [True], []):
+            events = deepcopy(self.events)
+            events[2]["speech_indices"] = indices
+            with self.subTest(indices=indices):
+                self.assertIsNone(self.observed(events))
+        for index in (0, 10000):
+            events = deepcopy(self.events)
+            events[2]["speech_indices"] = [index]
+            events[2]["speech_link"]["utterance_index"] = index
+            with self.subTest(outside_observer_index_range=index):
+                self.assertIsNone(self.observed(events))
+
+    def test_stale_reordered_or_missing_synthesis_does_not_pass(self):
+        self.assertIsNone(self.observed(boundary=2))
+        self.assertIsNone(self.observed(self.events[:2]))
+        self.assertIsNone(self.observed([self.events[0], self.events[2], self.events[1]]))
+        self.assertIsNone(self.observed(self.events + [self.events[2]]))
+        for index, value in ((1, 90), (1, 110), (2, 100)):
+            events = deepcopy(self.events)
+            events[index]["perf_counter_ns"] = value
+            with self.subTest(index=index, time=value):
+                self.assertIsNone(self.observed(events))
+
+    def test_receipt_consumer_replays_exact_pair_without_promoting_other_speech(self):
+        assertion = dict(name="selected-span concrete local voice", required_text=[self.label],
+            sequences=[11], actual_text=[self.spoken], native_choice_speech=self.observed())
+        owners = {key: value for key, value in self.owners.items() if key != "control_handle"}
+        self.assertTrue(probe.verify_director_span_choice_speech(self.events, assertion, self.label, **owners))
+        for key, value in (("name", "assistant review"), ("required_text", ["Microsoft David"]),
+                           ("sequences", [10]), ("actual_text", [self.label])):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                probe.verify_director_span_choice_speech(self.events, {**assertion, key: value}, self.label, **owners)
+        altered = deepcopy(assertion)
+        altered["native_choice_speech"]["boundary"]["sequence"] = 8
+        with self.assertRaises(AssertionError):
+            probe.verify_director_span_choice_speech(self.events, altered, self.label, **owners)
+
+
 class SpanVoiceNativeFixtureTests(unittest.TestCase):
     def setUp(self):
         self.tree = ast.parse(PROBE.read_text(encoding="utf-8"))

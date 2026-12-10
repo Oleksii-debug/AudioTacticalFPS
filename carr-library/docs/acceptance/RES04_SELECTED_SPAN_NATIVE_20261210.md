@@ -27,10 +27,11 @@ director limit. No old acceptance assertion is removed or weakened.
 
 ## Current execution status
 
-Native selected-span execution: **NOT_RUN at this source freeze**. The next step
-is root review and one exact branch publication/qualification, followed by
-inspection of both original locale receipts. Do not retry an unexplained
-failure to obtain a green result.
+The initial source freeze was NOT_RUN. The first exact publication was
+`2edb153a49ee28a594225aa9ed133559f68e6645`, run `48501530663`, attempt 1.
+Its Ukrainian job `148996743958` is **FAIL**; its English job
+`148996744535` is pending at this correction freeze. No original failed result
+is promoted by an offline interpretation or an unchanged rerun.
 
 Source contracts distinguish malformed or recomputed-hash receipts, native
 UTF-16 offsets versus source offsets, silent default-voice changes, cancelled
@@ -52,6 +53,46 @@ discovery/deadline limits nor the six required speech assertions.
 After this review correction, all 11 targeted source cases passed again with
 zero failures, errors or skips; both changed Python files compiled and
 `git diff --check` passed.
+
+## First native failure and bounded correction
+
+The original Ukrainian archive `16381490548` is 11,336,265 bytes and contains
+49 CRC-valid entries. Independently recomputed SHA-256:
+`97dd25a09b808188fd97d01bf38ad7e63548d03e43ceea321089324188f304de`.
+The original 521 source cases passed. The report retains 680 completed checks,
+the original 27 director/favorite speech assertions and the first two new
+span assertions. Native selection mapped UTF-16 offsets 10–18 to source 9–17.
+Escape followed by actual Ctrl+S preserved baseline bytes exactly.
+
+The next 12-second speech assertion failed on the concrete voice identifier.
+The exact generated/native label was
+`Microsoft David Desktop — en-US — sapi5:a4a21a4d14ca43b3714c2898`.
+Actual eSpeak event 1567 is causally linked to generated event 1563 through
+utterance 556, with identical focus and owned process identities. Its text was
+`Microsoft David Desktop — en-US — sapi 5:a 4a 21a 4d 14ca 43b 3714c 2898`.
+NVDA inserted whitespace into the alphanumeric token, so the qualifier's raw
+substring condition did not match. The secondary owned NVDA shutdown timeout
+after 15 seconds and forced termination remain part of that failed result.
+Assignment/save/reopen/removal and their remaining speech checks were not
+reached; this failure does not establish a product defect or complete acceptance.
+
+Before a successor run, only the two token-containing choice assertions use
+an exact causal comparison. The native/generated label stays exact. A fresh
+generated event must link explicitly to an actual eSpeak event with the same
+NVDA PID, product PID, native list-item handle, name and complete focus record.
+The utterance index, source ordering and monotonic timestamps are checked.
+The linked synth text must contain precisely the same non-whitespace characters
+in the same order and case. There is no substring, punctuation replacement,
+case folding, event-proximity or generated-only fallback. The workflow replays
+this proof from the original transcript and binds the expected label to the
+saved voice/assignment evidence.
+
+The other 31 speech assertions keep their prior predicates. All 33 assertions,
+the 12-second speech bound, 30-second discovery bound, 300-second journey bound,
+source-origin, native cleanup and actual audio gates remain required. Five
+additional source cases reject missing links, wrong owners/focus, stale or
+reordered events, modified identifiers and altered receipts. The targeted
+16-case module and compilation pass; no product file is changed.
 
 This qualifier performs no model acquisition or production voice synthesis.
 Physical keyboard use, human listening, independent pronunciation quality,

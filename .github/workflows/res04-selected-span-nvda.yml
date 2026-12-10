@@ -389,8 +389,15 @@ jobs:
                       assert all(row["focus"]["window_handle"] == assertion["focus_handle"]
                                  and row["focus"]["name"] == name
                                  and "READONLY" in row["focus"]["states"] for row in rows)
-                  joined = " ".join(assertion["actual_text"]).casefold()
-                  assert all(part.casefold() in joined for part in assertion["required_text"])
+                  if assertion["name"] in probe.SPAN_VOICE_CHOICE_SPEECH:
+                      key = ("voice_choice" if assertion["name"] == "selected-span concrete local voice"
+                             else "reopened_assignment")
+                      assert probe.verify_director_span_choice_speech(events, assertion,
+                          report["studio_span_voices"][key], product_pid=report["product_pid"],
+                          nvda_pid=report["nvda"]["pid"])
+                  else:
+                      joined = " ".join(assertion["actual_text"]).casefold()
+                      assert all(part.casefold() in joined for part in assertion["required_text"])
               audio = report["loopback_render_audio"]
               endpoint = receipt["render_capture"]["endpoint"]
               assert report["selected_render_endpoint"] == endpoint

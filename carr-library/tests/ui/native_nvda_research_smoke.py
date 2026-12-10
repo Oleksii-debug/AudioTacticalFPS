@@ -60,6 +60,82 @@ SPAN_VOICE_TEXT = "selected"
 SPAN_VOICE_SPEECH = ("selected-span editable source", "selected-span assignment action",
                      "selected-span concrete local voice", "selected-span manage action",
                      "selected-span reopened assignment", "selected-span removal survives reopen")
+SPAN_VOICE_CHOICE_SPEECH = ("selected-span concrete local voice", "selected-span reopened assignment")
+
+
+def director_span_choice_speech(events, boundary, expected, *, control_handle, product_pid, nvda_pid):
+    """Bind an exact native choice to its synth call, allowing only whitespace.
+
+    NVDA inserts whitespace into alphanumeric voice identifiers. The original
+    native/generated label remains byte-exact; no punctuation, case, character
+    or ordering change is admitted in the linked synthesizer observation.
+    """
+    assert type(boundary) is int and 0 <= boundary <= len(events)
+    assert type(expected) is str and expected and not expected.isspace()
+    assert all(type(value) is int and value > 0 for value in (control_handle, product_pid, nvda_pid))
+    previous = events[boundary - 1] if boundary else {"sequence": 0, "perf_counter_ns": 0}
+    floor = dict(event_index=boundary, sequence=previous["sequence"],
+                 perf_counter_ns=previous["perf_counter_ns"])
+    assert all(type(value) is int and value >= 0 for value in floor.values())
+    fresh = events[boundary:]
+    sequences = [row.get("sequence") for row in fresh]
+    if any(type(value) is not int for value in sequences) or len(set(sequences)) != len(sequences):
+        return None
+
+    def owned(row, kind):
+        focus = row.get("focus", {})
+        return (row.get("kind") == kind and row.get("pid") == nvda_pid
+                and row.get("synth") == "espeak" and focus.get("process_id") == product_pid
+                and focus.get("window_handle") == control_handle and focus.get("name") == expected
+                and focus.get("role") == "LISTITEM"
+                and {"FOCUSED", "SELECTED"}.issubset(focus.get("states", ()))
+                and type(row.get("sequence")) is int and row["sequence"] > floor["sequence"]
+                and type(row.get("perf_counter_ns")) is int and row["perf_counter_ns"] > floor["perf_counter_ns"]
+                and type(row.get("text")) is str and bool(row["text"].strip()))
+
+    generated = {row["sequence"]: (position, row) for position, row in enumerate(fresh)
+                 if owned(row, "generated_speech") and row["text"] == expected
+                 and row.get("commands") == ["FocusLossCancellableSpeechCommand"]}
+    for position, row in enumerate(fresh):
+        if not owned(row, "synth_speech"):
+            continue
+        link, indices, commands = row.get("speech_link"), row.get("speech_indices"), row.get("commands")
+        if (type(link) is not dict or set(link) != {"schema", "generated_sequence", "utterance_index"}
+                or link["schema"] != "nvda-generated-synth-link/1"
+                or type(link["generated_sequence"]) is not int
+                or type(link["utterance_index"]) is not int or not 1 <= link["utterance_index"] <= 9999
+                or type(indices) is not list or not indices
+                or any(type(index) is not int or not 1 <= index <= 9999 for index in indices)
+                or len(set(indices)) != len(indices) or link["utterance_index"] not in indices
+                or type(commands) is not list or commands.count("IndexCommand") != len(indices)):
+            continue
+        source = generated.get(link["generated_sequence"])
+        if source is None:
+            continue
+        source_position, raw = source
+        if (source_position >= position or raw["sequence"] >= row["sequence"]
+                or raw["perf_counter_ns"] >= row["perf_counter_ns"] or raw["focus"] != row["focus"]
+                or "".join(row["text"].split()) != "".join(expected.split())):
+            continue
+        return dict(schema="native-span-choice-speech/1", boundary=floor,
+                    control_handle=control_handle, expected_native_label=expected,
+                    generated_sequence=raw["sequence"], synth_sequence=row["sequence"],
+                    utterance_index=link["utterance_index"])
+    return None
+
+
+def verify_director_span_choice_speech(events, assertion, expected, *, product_pid, nvda_pid):
+    """Recompute the native/generated/synth binding from the retained transcript."""
+    assert assertion["name"] in SPAN_VOICE_CHOICE_SPEECH
+    assert assertion["required_text"] == [expected]
+    receipt = assertion["native_choice_speech"]
+    actual = director_span_choice_speech(events, receipt["boundary"]["event_index"], expected,
+        control_handle=receipt["control_handle"], product_pid=product_pid, nvda_pid=nvda_pid)
+    assert actual is not None and receipt == actual
+    assert assertion["sequences"] == [actual["synth_sequence"]]
+    row, = [row for row in events if row["sequence"] == actual["synth_sequence"]]
+    assert assertion["actual_text"] == [row["text"]]
+    return True
 
 
 def director_span_voice_fixture(library):
@@ -1738,7 +1814,26 @@ def main():
                         yield from wait(lambda: control.GetSelection() == index, stage + " native selection")
                         value = control.GetString(index)
                         if assertion:
-                            yield from speech(stage, [value], assertion)
+                            observed = {}
+
+                            def actual_choice_speech():
+                                receipt = director_span_choice_speech(event_reader(events_path), marks[stage], value,
+                                    control_handle=control.GetHandle(), product_pid=os.getpid(), nvda_pid=identity["pid"])
+                                if receipt is not None:
+                                    observed["receipt"] = receipt
+                                return receipt
+
+                            yield from wait(actual_choice_speech, "NVDA speech: " + assertion, 12)
+                            receipt = observed["receipt"]
+                            events = event_reader(events_path)
+                            actual, = [row for row in events if row["sequence"] == receipt["synth_sequence"]]
+                            entry = dict(name=assertion, required_text=[value],
+                                sequences=[actual["sequence"]], actual_text=[actual["text"]],
+                                native_choice_speech=receipt)
+                            check(assertion + " exact native/generated/synth binding",
+                                  verify_director_span_choice_speech(events, entry, value,
+                                      product_pid=os.getpid(), nvda_pid=identity["pid"]))
+                            report["speech_assertions"].append(entry)
                         press(wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
                         yield from wait(lambda: not dialog or not dialog.IsShown(), stage + " chooser returned")
                         return value
