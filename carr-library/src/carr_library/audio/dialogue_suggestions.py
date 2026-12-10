@@ -43,7 +43,7 @@ def _list_intro(line):
 
 # One complete quotation with an explicit, immediately neighboring reporting
 # clause. Never guess a speaker from a name or assign unmarked quoted titles.
-_QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»')
+_QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»|"([^"“”«»\n]+)"')
 _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
 _REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured)"
 _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
@@ -56,11 +56,14 @@ _REPORT_AFTER = re.compile(
 
 def _attributed_quote(line):
     matches = tuple(_QUOTE.finditer(line))
-    if len(matches) != 1 or sum(line.count(c) for c in '“”«»') != 2:
+    # A straight double quote is common in plain-text book exports. A mixed,
+    # nested, repeated or escaped quotation still requires manual review.
+    if (len(matches) != 1 or sum(line.count(c) for c in '“”«»"') != 2
+            or '\\"' in line):
         return None
     match = matches[0]
     before, after = line[:match.start()], line[match.end():]
-    spoken = match.group(1) or match.group(2)
+    spoken = next(group for group in match.groups() if group is not None)
     if not spoken.strip():
         return None
     # A full reporting clause is required on one side. Preserve all remaining
