@@ -1,0 +1,233 @@
+{
+  "schema": "res11-p6-first-ordinary-custody-independent-source-review/1",
+  "status": "NO_SOURCE_REVIEW_BLOCKERS_FOR_FIXED_READ_ONLY_CUSTODY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "donor": {
+    "commit": "9a7b21b0c43e4d9767faa20776261d41975da3e4",
+    "tree": "00cb59ce8863fffeb6e06c52f344e7c09c97e692",
+    "parent": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "added": 11,
+    "modified": 0,
+    "deleted": 0
+  },
+  "original": {
+    "run_id": 48448285043,
+    "run_attempt": 1,
+    "source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "conclusion": "failure",
+    "source_jobs": "SUCCESS_ON_BOTH_OS",
+    "ordinary_replay_step": "FAILURE",
+    "primary_evaluations": "ALL19_NOT_RUN",
+    "qualifier": "INVALID_MISSING_CALIBRATION_REPORT"
+  },
+  "reviewed_files": {
+    "collector": {
+      "blob": "a1424d6bf298a80cef2a220009fcd78ff0cdb43a",
+      "bytes": 41525,
+      "sha256": "6652d209039175d5fcda05a620f751b28c8f2b8b76f0b1539f323bea32e0ebbc"
+    },
+    "receiver": {
+      "blob": "296510f8c7c8c4279099a6ab5ed4c264d9e55818",
+      "bytes": 20898,
+      "sha256": "9b503822591d6972f5f73977d29425200d4094f1f7aee8f9da5498985bfb50df"
+    },
+    "tests": {
+      "blob": "9623ec6f11987e6bdd483bd7e23aba86b5a786cc",
+      "bytes": 15115,
+      "sha256": "550bb7f2495a6ad6059937c12b37f6e09023b8bdfab71a6ab1698ac2da9e4780"
+    },
+    "workflow": {
+      "blob": "be448c1875131b2a9cecac4690a22ecc8dc6b1b4",
+      "bytes": 3060,
+      "sha256": "1432cf6602fa8f012f279087272c01309225c28974faafb3e66f62d951bdc7a2"
+    },
+    "manifest": {
+      "blob": "6014e434f2851418f7d55fd012ae630b946a8a0f",
+      "bytes": 1639,
+      "sha256": "455115487a9dedf07e85411af18f36061256d85cf4970c7fc46b7d3d768e2e24"
+    },
+    "preparation_inventory": {
+      "blob": "57ba648c3242cd6a21500b1c81a06c9fe57177d9",
+      "bytes": 3776,
+      "sha256": "3ab5da1aec97354ab40c1d38fad5a49c2a1916906795bf8c7472417b86dbb936"
+    }
+  },
+  "original_api_evidence": {
+    "run-api": {
+      "blob": "c828a72a88ce68c29323966d4aa3a25ee55ce25a",
+      "sha256": "9f14b73c268e21b2b2da76a91238371611b8d298e2bde6c5859cf2f6206b55ea",
+      "bytes": 13600,
+      "exactReadback": true
+    },
+    "jobs-api": {
+      "blob": "b01f7e3ac122a1c1304d403635ee9ac33625dbb5",
+      "sha256": "27eb647f680c0c8a5640ef756a8ad17221a3183c654ca6063a1dd087994bf937",
+      "bytes": 11966,
+      "exactReadback": true
+    },
+    "artifacts-api": {
+      "blob": "379eac6a7dc1701c44314e72c3cad09dca9209cf",
+      "sha256": "67010463e50439ff8b9f3e7ca5fcffca857618826023089a8822f59014e49e99",
+      "bytes": 2417,
+      "exactReadback": true
+    }
+  },
+  "api_validation": {
+    "run": true,
+    "jobs": true,
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "match": true
+      },
+      {
+        "role": "windows-source",
+        "match": true
+      },
+      {
+        "role": "ordinary",
+        "match": true
+      }
+    ]
+  },
+  "original_log_intake": {
+    "blob": "11ad83fe3099600725afe2d5c9f6525b3aecc712",
+    "sha256": "b054b3f0b16a2927481ecde6858ccf40ba561ec70f64a56265191b10cd54a270",
+    "scope": "Preserves source success, first replay step failure and downstream NOT_RUN/INVALID without inventing quality metrics or replay cause."
+  },
+  "inherited_review": {
+    "donor": "8f05639f554a460abff308231a4b79a831b5dbdb",
+    "review_blob": "1d720a0d5c0e875a96e1c2f1431a4546a0aacaac",
+    "review_sha256": "b8d3fc9fef5d98fc72586d56bc03827c50fdf11640fe464559b64026821fbe62",
+    "collector_blob": "d7b65b8f470faa4d276ccba71fc0fcd9225784ef",
+    "receiver_blob": "36794ec1cc050266aa99acf8cf3c27da8962a63d",
+    "tests_blob": "c203d8c000bbd9fcef6b14d094aadd40f582ac09",
+    "method": "Prior full collector/receiver review applies through an independently verified exact text transformation, with the only additional receiver behavior inspected below."
+  },
+  "exact_transformations": {
+    "declared_literal_substitutions": [
+      [
+        "95f4bad3972b6ada189cb73362de92863960ada5",
+        "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699"
+      ],
+      [
+        "48443827886",
+        "48448285043"
+      ],
+      [
+        "p6-joint-development",
+        "p6-ordinary-regression"
+      ],
+      [
+        "p6_first_development",
+        "p6_first_ordinary"
+      ],
+      [
+        "p6_development",
+        "p6_ordinary"
+      ],
+      [
+        "p6-development",
+        "p6-ordinary"
+      ],
+      [
+        "P6_DEVELOPMENT",
+        "P6_ORDINARY"
+      ],
+      [
+        "P6Development",
+        "P6Ordinary"
+      ],
+      [
+        "p6Development",
+        "p6Ordinary"
+      ],
+      [
+        "development",
+        "ordinary"
+      ],
+      [
+        "res11-p6-ordinary-source-",
+        "res11-p6-source-"
+      ],
+      [
+        "res11-p6-first-ordinary-",
+        "res11-p6-model-evaluation-"
+      ]
+    ],
+    "collector_entire_source_equal_after_substitutions": true,
+    "receiver_extra_behavior": "Move the existing one-leading-U+FEFF removal from the start of the complete raw log to the start of each raw line, before existing timestamp parsing. No original payload decoding, chunk order, checksum, metadata or role validation changes.",
+    "receiver_exact_old_lines": "for(const rawLine of rawLog.replace(/^\\ufeff/,\"\").split(/\\r?\\n/)){\\n    const line=rawLine.replace(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[.]\\d+Z /,\"\");",
+    "receiver_exact_new_lines": "for(const rawLine of rawLog.split(/\\r?\\n/)){\\n    const line=rawLine.replace(/^\\ufeff/,\"\").replace(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[.]\\d+Z /,\"\");",
+    "receiver_scope": "Exactly one framing BOM at the absolute line start. A BOM inside base64, after the timestamp, or a second leading BOM is not stripped.",
+    "tests": "The entire prior test source remains after the same literal substitutions; one insertion adds exactly eight focused framing controls.",
+    "additional_controls": [
+      "One interior chunk line with a leading BOM preserves exact ZIP and members.",
+      "Every timestamp line with one leading BOM preserves exact ZIP and members.",
+      "Missing chunks remain rejected with BOM framing.",
+      "Duplicate chunks remain rejected with BOM framing.",
+      "Reordered chunks remain rejected with BOM framing.",
+      "A BOM inside base64 remains rejected.",
+      "A BOM after the timestamp is not stripped.",
+      "Two leading BOMs do not broaden the one-BOM correction."
+    ]
+  },
+  "preserved_custody_mechanics": {
+    "collection": "Only the three fixed original roles and manifest-bound artifacts. Three fixed metadata GETs and one original ZIP acquisition per role; no evaluation or model imports/calls.",
+    "authentication": "Token is restricted to the initial GitHub API request. Redirect requests construct new headers without Authorization; HTTPS targets and redirect count remain bounded. Error messages remain fixed local codes.",
+    "requests": "No automatic retry, mutable artifact selection, rerun lookup or follow-up model action.",
+    "limits": {
+      "zip_bytes": 4194304,
+      "member_bytes": 8388608,
+      "total_uncompressed_bytes": 33554432,
+      "members": 4096,
+      "manifest_bytes": 131072,
+      "stdout_bytes": 6291456,
+      "base64_chunk_characters": 16384,
+      "cooperative_seconds": 240,
+      "hard_seconds": 250,
+      "kill_grace_seconds": 10
+    },
+    "archive": "First original ZIP is saved before inspection. All members are checked without extraction, with path/type/duplicate/encryption/compression bounds and decompression/CRC checks.",
+    "member_preservation": "Every selected nested JSON/TXT member is transferred as original bytes, including failed, partial and malformed report content. Failure does not become a synthetic pass or empty result.",
+    "receiver": "Requires exact stream counts/order, chunks, byte sizes, SHA256, selected-member CRC, fixed manifest/run/source/job/artifact bindings, process completion and complete intake. ZIP decompression remains the frozen collector's boundary.",
+    "first_failure": "First output reservations, partial original bytes, process receipts, hard deadlines and always-upload behavior are retained.",
+    "historical_wire6": "Only a new P6 ordinary receiver is added. No prior wire6 receiver or original log is modified; old strict-reader rejection records remain unchanged."
+  },
+  "workflow": {
+    "permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "jobs": 3,
+    "roles": [
+      "ubuntu-source",
+      "windows-source",
+      "ordinary"
+    ],
+    "max_parallel": 3,
+    "fail_fast": false,
+    "operating_system": "ubuntu-24.04",
+    "job_timeout_minutes": 10,
+    "collection_step_minutes": 5,
+    "first_attempt_only": true,
+    "checkout": "exact github.sha with persist-credentials:false",
+    "before_any_download": "Python isolated stdlib self-test and actual Node receiver tests are mandatory before the token-bearing collection step.",
+    "output": "Original ZIP, all metadata, first failure bytes and control outputs uploaded with always().",
+    "source_unchanged": "git diff --exit-code after custody collection"
+  },
+  "execution_by_reviewer": {
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "original_zip_downloads": 0,
+    "python_tests": 0,
+    "node_tests": 0,
+    "branch_changes": 0,
+    "source_edits": 0
+  },
+  "validation_scope": "Static source, exact transformation and original API binding review. Parent reports43 V8 receiver controls passed; that is not relabelled here as a Node or Python execution by this reviewer. Mandatory original custody CI gates remain authoritative.",
+  "blocking_findings": [],
+  "quality_verdict": "NOT_ASSESSED_BY_CUSTODY",
+  "original_outputs_replaced": false,
+  "plan6_acceptance": "NOT_DECIDED"
+}
