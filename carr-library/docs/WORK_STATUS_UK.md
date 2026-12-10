@@ -1,5 +1,19 @@
 # Реєстр виконання «Резонансу»
 
+## 2026-12-10 — DONE: прийнята сумісність D13 і виправлення ізольованої перевірки діалогів
+
+SWARM_LANE_KEY: RESFINISH_BFEF_RECEIVED_20261210
+
+1. **DONE — матеріальна перевірка D13 на точному receiver 59d92.** [PR #3864](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3864) прийнятий як `7e91ebe044d8d2e517700e56a521181e749d6195`. Зіставлено первинні залежності цитування, дослідницьких дій, великих джерел і acquisition; відмінності класифіковано за їхніми прийнятими наступниками. Це не переносить результат на довільний пізніший receiver. Три окремі незалежні review FULL-classifier і owner-package прийняті через [#3899](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3899), merge `a6df5ec9b2da37f80d7df8a820fc6be94f101ca6`; історичні NOT_RUN і межі фактичного NVDA збережені.
+
+2. **DONE — завантаження незмінного корпусу діалогів в ізольованих перевірках.** [PR #3907](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3907) прийнятий як `396c2314f16a7b9b297d8e2959293d1f2711ea9a`. Один імпорт замінений на `tests.audio...`; production-код, CORPUS і всі assertions незмінні. На точному wheel APP3ced відтворено початковий collection ERROR, після виправлення повні модулі пройшли: 7 methods + 28 subtests та 6 methods + 26 subtests. Незалежний review звірив AST, усі receipts і побайтову тотожність збереженого первинного Windows-журналу. Початковий [48500968591](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968591) залишається FAIL; це Linux isolated reproduction, не нове Windows-приймання кандидата.
+
+3. **IN_PROGRESS — D08: збереження первинної помилки й підтверджених результатів конвертації.** Реальне виправлення [#3889](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3889), source `20f018be1f08cc9019d215109fdcd444ed903a5a`: початкові 4 FAIL відтворені, 336 різних перевірок трьох повних модулів пройшли на Linux, незалежний review завершений. Точний [Windows run 48503337066](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503337066) ще очікує виконання; результат наперед не прийнятий.
+
+4. **IN_PROGRESS — #3023, реальний FULL classifier після встановлення.** Перевірений qualifier зберігає первинні 158 + 365 assertions і 16 missing-component перевірок; extracted-wheel preflight 523 PASS. Один [Windows run 48503818279](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503818279), PROBE `918010a3b50932a9e5da36bf4461b3baa23088cb`, повторно використовує exact APP33d3 wheel без нового application build. Native результат ще не отриманий.
+
+Ці DONE позначають лише названі прийняті роботи. Початковий план 7 залишається завершеним раніше; нові повні плани, незалежна якість моделей, фізичне приймання та підписаний фінальний випуск цим записом не оголошені завершеними.
+
 ## 2026-12-10 — DONE: чотири інтегровані виправлення; оновлений Windows-комплект
 
 1. **DONE — експорт транскрипції, #3848.** Запит зберігає точне завдання, покоління й підтверджені дані протягом діалогів, черги та публікації; нове завдання скасовує застарілий експорт і його повідомлення. Початковий відтворювач 1 FAIL; три повні source-модулі **128 PASS**, без пропусків. Інтеграція `c21f5a144cf78ee9db4777fb8c4243b98d89a775`; [оригінальні докази](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/c21f5a144cf78ee9db4777fb8c4243b98d89a775/carr-library/docs/acceptance/transcription-export-authority-20261210). RES-07 уже незалежно прийняв компонент у D07-A; увесь D07-A лишається IN_PROGRESS.
