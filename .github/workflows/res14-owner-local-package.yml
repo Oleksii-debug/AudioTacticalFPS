@@ -67,6 +67,39 @@ jobs:
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Prepare pinned real FFmpeg for source workflow regressions
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $pin = python -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $work 'source-audio-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned source FFmpeg archive mismatch.' }
+          $audio = Join-Path $work 'source-audio-runtime'
+          python -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES08_SOURCE_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require complete new workflow regressions
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path -LiteralPath $env:RES08_SOURCE_FFMPEG -PathType Leaf)) { throw 'Verified source FFmpeg is unavailable.' }
+          $env:CARR_FFMPEG = $env:RES08_SOURCE_FFMPEG
+          $env:PATH = "$(Split-Path $env:CARR_FFMPEG);$env:PATH"
+          python -B scripts/ci_check.py tests/audio/test_book_plans.py tests/ui/test_book_batch_presets.py tests/ui/test_book_batch_dialog.py tests/audio/test_book_batch.py tests/ui/test_res02_batch_dialog_authority.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/assistant/test_res06_review_to_studio.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_typed_scene_handoff.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_translation_sources_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_import_center.py tests/ui/test_import_center_locale.py tests/ui/test_ocr_model_manager.py tests/ui/test_ocr_model_manager_locale.py tests/ui/test_ocr_options.py tests/ui/test_streamed_import.py tests/ui/test_large_source_import.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_audio_bookmark_controls.py tests/ui/test_res08_queue_activation.py tests/ui/test_managed_playback_queue.py tests/audio/test_audio_bookmarks.py tests/audio/test_managed_playback_queue.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Assemble the exact owner-local base through existing pinned builders
         timeout-minutes: 25
         run: |
@@ -149,6 +182,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            foreach ($bookLanguage in @('en', 'uk')) {
+              $bookReport = Join-Path $evidence ('installed-book-presets-' + $bookLanguage + '.json')
+              $bookLog = Join-Path $evidence ('installed-book-presets-' + $bookLanguage + '.txt')
+              & $installed -I -B -X utf8 scripts/windows_book_batch_preset_smoke.py --native --bundle $bundle --source-commit $env:GITHUB_SHA --ui-language $bookLanguage --report $bookReport 2>&1 | Tee-Object $bookLog
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $bookReceipt = Get-Content -LiteralPath $bookReport -Raw -Encoding UTF8 | ConvertFrom-Json
+              if ($bookReceipt.status -cne 'PASS' -or $bookReceipt.source_commit -cne $env:GITHUB_SHA -or $bookReceipt.ui_language -cne $bookLanguage -or $bookReceipt.per_book_preset_keyboard -cne 'PASS' -or $bookReceipt.prepare_and_reopen -cne 'PASS' -or $bookReceipt.native_key_events -le 0 -or @($bookReceipt.captured_plans).Count -ne 2) { throw 'Both exact installed per-book preset keyboard routes are required.' }
+            }
             # Test-only packages extend the disposable installed environment after
             # its production checks; they are absent from the shipped file inventory.
             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
@@ -430,7 +471,7 @@ jobs:
             if ((@($receipt.languages | ForEach-Object { $_.language } | Sort-Object) -join ',') -cne 'en,uk') { throw 'The installed NVDA receipt must contain English and Ukrainian exactly once.' }
             foreach ($language in $receipt.languages) {
               if ($language.status -cne 'PASS' -or $language.actual_nvda_queued_speech -cne 'PASS' -or $language.native_keyboard -cne 'PASS' -or $language.ordinary_shutdown -cne 'PASS' -or $language.nvda_ordinary_exit -cne 'PASS' -or $language.native_window_destroyed -ne $true -or @($language.speech_checks).Count -ne 5) { throw 'A mandatory native speech, keyboard or shutdown gate did not pass.' }
-              if ($language.transcription.status -cne 'PASS' -or $language.transcription.worker_execution -cne 'NOT_RUN' -or $language.transcription.ordinary_close -ne $true -or $language.transcription.menu_opened -ne $true -or $language.transcription.menu_closed -ne $true -or @($language.transcription.speech_checks).Count -ne 4 -or ((@($language.transcription.speech_checks | ForEach-Object { $_.kind } | Sort-Object) -join ',') -cne 'error_name,error_value,listed_name,listed_value')) { throw 'The localized native transcription status and runtime-admission feedback must be read by actual NVDA.' }
+              if ($language.transcription.keyboard_menu_route -cne 'Alt+T' -or $language.transcription.native_popup_observed -ne $true -or $language.transcription.status -cne 'PASS' -or $language.transcription.worker_execution -cne 'NOT_RUN' -or $language.transcription.ordinary_close -ne $true -or $language.transcription.menu_opened -ne $true -or $language.transcription.menu_closed -ne $true -or @($language.transcription.speech_checks).Count -ne 4 -or ((@($language.transcription.speech_checks | ForEach-Object { $_.kind } | Sort-Object) -join ',') -cne 'error_name,error_value,listed_name,listed_value')) { throw 'The localized native transcription status and runtime-admission feedback must be read by actual NVDA.' }
               if ($language.app_owned_job_identity -cne 'PASS' -or $language.app_launcher_pid -le 0 -or $language.app_pid -le 0 -or $language.nvda_pid -le 0 -or $language.nvda_runtime.target_pid -ne $language.app_pid -or $language.nvda_runtime.nvda_pid -ne $language.nvda_pid -or $language.nvda_runtime.version -cne $pin.version -or $language.nvda_runtime.synthesizer -cne 'oneCore') { throw 'The installed interpreter and real NVDA driver must match their owned process identities.' }
             }
           } finally {

@@ -118,3 +118,36 @@ def test_pure_decoders_bound_repeated_lists_before_encoding(library, monkeypatch
     value['items'] = value['items'] * 33
     with pytest.raises(ValueError, match='Invalid'):
         BookBatch.from_dict(value)
+
+
+def test_legacy_plan_omits_preset_name_and_retains_exact_bytes_and_job_identity(library):
+    plan = make_plan(library)
+    original = encode(plan.to_dict())
+    assert 'preset_name' not in plan.to_dict()
+    reopened = BookPlan.from_dict(plan.to_dict())
+    assert reopened.preset_name == ''
+    assert encode(reopened.to_dict()) == original
+    assert reopened.fingerprint == plan.fingerprint
+    assert reopened.job_id(1) == plan.job_id(1)
+    assert reopened.role.effects == plan.role.effects
+
+
+@pytest.mark.parametrize('name', [None, True, '', ' ', 'x' * 121, 'bad\nname', '\ud800'])
+def test_saved_preset_label_is_bounded_visible_metadata(library, name):
+    value = make_plan(library).to_dict()
+    value['preset_name'] = name
+    with pytest.raises(ValueError):
+        BookPlan.from_dict(value)
+
+
+def test_named_preset_keeps_exact_typed_chain_in_existing_production_plan(library):
+    from carr_library.audio.builtin_effect_presets import builtin_effect_presets
+    preset = builtin_effect_presets()[1]
+    original = make_plan(library)
+    named = replace(original, role=replace(original.role, effects=preset.effects), preset_name=preset.name)
+    reopened = BookPlan.from_dict(named.to_dict())
+    assert reopened.preset_name == preset.name
+    assert reopened.project(1).roles == (named.role,)
+    assert reopened.source_json == original.source_json
+    assert reopened.fingerprint == named.fingerprint
+    assert reopened.document(1)['output_dir'] is None

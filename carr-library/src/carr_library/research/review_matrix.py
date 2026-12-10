@@ -10,6 +10,7 @@ import io
 from ..catalog.membership import Catalog
 from ..catalog.read_views import _snapshot
 from ..citations.anchors import format_citation
+from .anchored_export import _sources
 from .evidence_export import _encoded
 from .saved_evidence import SavedEvidenceStore
 from .topic_tree import TopicTree, _id, _name
@@ -32,6 +33,7 @@ HEADERS = (
     'physical_page', 'logical_segment', 'printed_page_json',
     'printed_page_verified', 'start', 'end',
 )
+SOURCE_HEADERS = ('source_group', 'source_groups', 'source_records_json')
 
 
 class _BoundedOutput(io.StringIO):
@@ -44,6 +46,58 @@ class _BoundedOutput(io.StringIO):
         if self.bytes_written > MAX_BYTES:
             raise ValueError('The review matrix is too large. Export a smaller collection.')
         return super().write(value)
+
+
+class _MatrixRows:
+    """One bounded read, with legacy CSV bytes when no references are emitted.
+
+    The final header is known only after the last authenticated record. Retain
+    bounded encoded rows, charging the exact applicable output size before each
+    append. Extra fields are also bounded by MAX_SOURCE_SLICES and the byte
+    budget once any referenced source is present; no second source read occurs.
+    """
+    def __init__(self):
+        self.buffer = io.StringIO(newline='')
+        self.writer = csv.writer(self.buffer, lineterminator='\n')
+        self.header = self._encode(HEADERS)
+        self.source_header = self._encode(HEADERS + SOURCE_HEADERS)
+        self.regular_bytes = len(self.header.encode('utf-8'))
+        self.source_bytes = len(self.source_header.encode('utf-8'))
+        self.referenced = False
+        self.rows = []
+        self._check_size()
+
+    def _encode(self, values):
+        self.buffer.seek(0)
+        self.buffer.truncate()
+        self.writer.writerow(values)
+        return self.buffer.getvalue()
+
+    def _check_size(self):
+        if (self.source_bytes if self.referenced else self.regular_bytes) > MAX_BYTES:
+            raise ValueError('The review matrix is too large. Export a smaller collection.')
+
+    def append(self, values, source_index, source_count, memberships, referenced):
+        regular = self._encode(values)
+        origins = [dict(topic_id=ref.topic_id, evidence_id=ref.evidence_id,
+                        checksum=ref.checksum) for ref in memberships]
+        extra = self._encode((source_index, source_count, _encoded(origins)))
+        size = len(regular.encode('utf-8'))
+        self.regular_bytes += size
+        # Replacing the first LF with a comma leaves the byte sum unchanged.
+        self.source_bytes += size + len(extra.encode('utf-8'))
+        self.referenced = self.referenced or referenced
+        self._check_size()
+        self.rows.append((regular, extra))
+
+    def getvalue(self, check):
+        output = _BoundedOutput()
+        output.write(self.source_header if self.referenced else self.header)
+        for regular, extra in self.rows:
+            check()
+            output.write(regular[:-1] + ',' + extra if self.referenced else regular)
+        check()
+        return output.getvalue()
 
 
 def _topic_paths(topics, check):
@@ -152,9 +206,7 @@ def export_review_matrix(db, workspace, load_page, attest_metadata, *,
         _name(topic.name)
     paths = _topic_paths(topics, check)
     store = SavedEvidenceStore(db, workspace, load_page, attest_metadata)
-    output = _BoundedOutput()
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(HEADERS)
+    output = _MatrixRows()
     evidence_count = slice_count = 0
     for topic in sorted(topics, key=lambda item: (paths[item.id], item.id)):
         check()
@@ -163,32 +215,39 @@ def export_review_matrix(db, workspace, load_page, attest_metadata, *,
             evidence_count += 1
             if evidence_count > MAX_EVIDENCE:
                 raise ValueError('Too many saved items for a single review matrix.')
-            if collection is not None and not db.execute(
-                    'SELECT 1 FROM catalog_membership WHERE workspace=? '
-                    'AND collection=? AND edition=?',
-                    (workspace, collection, saved.anchor.identity.edition_id)).fetchone():
-                continue
-            tags = _matrix_tags(db, workspace, topic.id, saved.evidence_id, check)
-            for position, anchor in enumerate(saved.anchors, 1):
+            groups = _sources(saved)
+            tags = None
+            for source_index, (anchors, memberships) in enumerate(groups, 1):
                 check()
-                slice_count += 1
-                if slice_count > MAX_SOURCE_SLICES:
-                    raise ValueError('Too many source slices for a single review matrix.')
-                identity, locator, metadata = anchor.identity, anchor.locator, anchor.metadata
-                writer.writerow((
-                    'json-string-v1', _encoded(workspace), _encoded(collection),
-                    _encoded(topic.id), _encoded(paths[topic.id]),
-                    _encoded(saved.evidence_id), _encoded(metadata.title),
-                    _encoded(metadata.author), _encoded(metadata.edition),
-                    _encoded(metadata.volume), position, len(saved.anchors),
-                    _encoded(format_citation(anchor)), _encoded(anchor.quote),
-                    _encoded(saved.note), _encoded(tags), _encoded(identity.edition_id),
-                    _encoded(identity.revision), _encoded(identity.asset_sha256),
-                    _encoded(anchor.raw_sha256), locator.kind,
-                    locator.index if locator.kind == 'physical_page' else '',
-                    locator.index if locator.kind == 'logical_segment' else '',
-                    _encoded(locator.printed if locator.verified else None),
-                    'true' if locator.verified else 'false', anchor.start, anchor.end,
-                ))
+                # Membership filters the cited source, not the primary source
+                # of the research note. Every source was authenticated above.
+                if collection is not None and not db.execute(
+                        'SELECT 1 FROM catalog_membership WHERE workspace=? '
+                        'AND collection=? AND edition=?',
+                        (workspace, collection, anchors[0].identity.edition_id)).fetchone():
+                    continue
+                if tags is None:
+                    tags = _matrix_tags(db, workspace, topic.id, saved.evidence_id, check)
+                for position, anchor in enumerate(anchors, 1):
+                    check()
+                    slice_count += 1
+                    if slice_count > MAX_SOURCE_SLICES:
+                        raise ValueError('Too many source slices for a single review matrix.')
+                    identity, locator, metadata = anchor.identity, anchor.locator, anchor.metadata
+                    output.append((
+                        'json-string-v1', _encoded(workspace), _encoded(collection),
+                        _encoded(topic.id), _encoded(paths[topic.id]),
+                        _encoded(saved.evidence_id), _encoded(metadata.title),
+                        _encoded(metadata.author), _encoded(metadata.edition),
+                        _encoded(metadata.volume), position, len(anchors),
+                        _encoded(format_citation(anchor)), _encoded(anchor.quote),
+                        _encoded(saved.note), _encoded(tags), _encoded(identity.edition_id),
+                        _encoded(identity.revision), _encoded(identity.asset_sha256),
+                        _encoded(anchor.raw_sha256), locator.kind,
+                        locator.index if locator.kind == 'physical_page' else '',
+                        locator.index if locator.kind == 'logical_segment' else '',
+                        _encoded(locator.printed if locator.verified else None),
+                        'true' if locator.verified else 'false', anchor.start, anchor.end,
+                    ), source_index, len(groups), memberships, bool(saved.references))
     check()
-    return output.getvalue()
+    return output.getvalue(check)

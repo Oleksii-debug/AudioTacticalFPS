@@ -274,13 +274,37 @@ def app_child(args, report):
         hwnd = state['hwnd']
         thread_id = native.GetWindowThreadProcessId(hwnd, None)
 
-        def owned_popup():
+        def popup_snapshot():
             info = GuiThreadInfo()
             info.cbSize = ctypes.sizeof(info)
-            return (native.GetForegroundWindow() == hwnd and thread_id
-                    and native.GetGUIThreadInfo(thread_id, ctypes.byref(info))
-                    and info.hwndMenuOwner == hwnd and info.flags & 0x4
-                    and info.flags & 0x10 and not info.flags & 0x8)
+            foreground = native.GetForegroundWindow()
+            pid = wintypes.DWORD()
+            native.GetWindowThreadProcessId(foreground, ctypes.byref(pid))
+            observed = bool(thread_id and native.GetGUIThreadInfo(thread_id, ctypes.byref(info)))
+            states = [native.GetMenuState(submenu, command, 0) for command in commands]
+            highlighted = [command for command, flags in zip(commands, states)
+                           if flags != 0xffffffff and flags & 0x80 and not flags & 0x3]
+            valid = all(flags != 0xffffffff for flags in states)
+            return dict(foreground=int(foreground or 0), foreground_pid=int(pid.value),
+                        expected_hwnd=int(hwnd), thread_id=int(thread_id), observed=observed,
+                        flags=int(info.flags), menu_owner=int(info.hwndMenuOwner or 0),
+                        active=int(info.hwndActive or 0), focus=int(info.hwndFocus or 0),
+                        menu_opened=bool(record['menu_opened']),
+                        menu_commands=list(record['observed_menu_open_commands']),
+                        native_inventory_valid=valid, highlighted=highlighted)
+
+        def owned_popup(snapshot=None):
+            p = snapshot if snapshot is not None else popup_snapshot()
+            # A menu-bar dropdown need not be a TrackPopupMenu popup.
+            # Require the exact owned foreground/menu owner, actual wx menu
+            # inventory event and a highlighted enabled native command in
+            # the already verified Tools submenu instead of relying on the
+            # GUI_POPUPMENUMODE bit alone. System menus remain forbidden.
+            return (p['foreground'] == hwnd and p['foreground_pid'] == os.getpid()
+                    and p['observed'] and p['menu_owner'] == hwnd
+                    and p['flags'] & 0x4 and not p['flags'] & 0x8
+                    and p['menu_opened'] and p['native_inventory_valid']
+                    and len(p['highlighted']) == 1)
 
         def native_key(code):
             require(not stop.is_set() and owned_popup(),
@@ -292,20 +316,31 @@ def app_child(args, report):
 
         try:
             require(thread_id and submenu, 'The actual native Tools popup is absent.')
+            last_snapshot = None
+            diagnostics = []
+            record['popup_diagnostics'] = diagnostics
             while monotonic() < deadline and not stop.is_set():
-                if record['menu_opened'] and owned_popup():
-                    events = read_events(events_path)
-                    if any(row['sequence'] > cursor and row['kind'] == 'focus'
-                           and row.get('target_pid') == os.getpid()
-                           and row.get('nvda_pid') == nvda_pid
-                           and isinstance(row.get('focus'), dict)
-                           and row['focus'].get('process_id') == os.getpid()
-                           and row['focus'].get('role') == 'MENUITEM'
-                           and row['focus'].get('window_handle') != hwnd
-                           for row in events):
-                        break
+                snapshot = popup_snapshot()
+                events = read_events(events_path)
+                focus_rows = [row for row in events
+                              if row['sequence'] > cursor and row['kind'] == 'focus'
+                              and row.get('target_pid') == os.getpid()
+                              and row.get('nvda_pid') == nvda_pid
+                              and isinstance(row.get('focus'), dict)
+                              and row['focus'].get('process_id') == os.getpid()
+                              and row['focus'].get('role') == 'MENUITEM'
+                              and row['focus'].get('window_handle') != hwnd]
+                snapshot['fresh_menu_focus'] = [row['sequence'] for row in focus_rows]
+                if snapshot != last_snapshot:
+                    last_snapshot = snapshot
+                    if len(diagnostics) < 32:
+                        diagnostics.append(snapshot)
+                        print('TRANSCRIPTION_POPUP_STATE ' + json.dumps(snapshot), flush=True)
+                if owned_popup(snapshot) and focus_rows:
+                    break
                 sleep(.05)
             else:
+                print('TRANSCRIPTION_POPUP_LAST ' + json.dumps(last_snapshot), flush=True)
                 raise AssertionError('The real Tools popup and fresh NVDA menu-item focus were not observed.')
             record['native_popup_observed'] = True
             print('TRANSCRIPTION_POPUP_OBSERVED', flush=True)
@@ -650,33 +685,10 @@ def app_child(args, report):
                 require(native.GetForegroundWindow() == state['hwnd'],
                         'The desktop must own foreground before the Tools accelerator.')
                 record['pre_menu_foreground'] = int(native.GetForegroundWindow())
-                # The direct combined Alt+T input timed out twice on the
-                # previous exact candidates. Use the ordinary Windows F10
-                # menubar activation, then the actual localized mnemonic.
-                # Do not claim that the earlier Alt+T failure is repaired.
-                record['keyboard_menu_route'] = 'F10,T'
-                advance('transcription_menubar_active')
-                wx.CallLater(100, tick)
-                key(wx.WXK_F10)
-                return
-            elif phase == 'transcription_menubar_active':
-                require(not dialogs(), 'F10 unexpectedly opened a dialog.')
-                info = GuiThreadInfo()
-                info.cbSize = ctypes.sizeof(info)
-                thread_id = native.GetWindowThreadProcessId(state['hwnd'], None)
-                require(thread_id and native.GetGUIThreadInfo(thread_id, ctypes.byref(info)),
-                        'Cannot observe the actual native menu activation.')
-                record = report['transcription']
-                record['menubar_activation'] = dict(flags=int(info.flags),
-                    hwnd_menu_owner=int(info.hwndMenuOwner or 0))
-                # GUI_INMENUMODE; reject the system menu and any unrelated
-                # popup. Wait only within the original 25-second stage limit.
-                if not info.flags & 0x4:
-                    return wx.CallLater(100, tick)
-                require(not info.flags & 0x8 and info.hwndMenuOwner == state['hwnd'],
-                        'F10 did not activate the owned application menu bar.')
-                require(not record['observed_menu_open_commands'],
-                        'F10 opened an unexpected dropdown before mnemonic selection.')
+                # The exact #3941 product correction removes the competing
+                # child mnemonic. Qualify the original direct Alt+T route
+                # rather than relabelling the earlier F10 fallback as PASS.
+                record['keyboard_menu_route'] = 'Alt+T'
                 # The previous actual trace reached the Tools dropdown and
                 # spoke its first item, but the main-thread Char remained in
                 # Windows' modal menu loop until the process watchdog. Start
@@ -689,7 +701,7 @@ def app_child(args, report):
                 state['transcription_driver'] = driver
                 driver.start()
                 wx.CallLater(100, tick)
-                key(ord('T'))
+                key(ord('T'), wx.MOD_ALT)
                 return
             elif phase == 'transcription_dialog':
                 require(not report['transcription'].get('menu_driver_error'),
