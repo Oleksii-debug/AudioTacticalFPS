@@ -20,7 +20,7 @@ import audit_source_group_research_cohort as audit
 # Preserve the original wire4 source/provider pins after the live service evolves.
 SERVICE = SOURCE / 'tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt'
 PROVIDER = SOURCE / 'tests/research/fixtures/historical_wire4_providers_c3f5.py.txt'
-QUALIFIER = SOURCE / 'scripts/qualify_local_research_answers.py'
+QUALIFIER = SOURCE / 'tests/research/fixtures/historical_wire4_qualifier_c3f5.py.txt'
 POLICY = SOURCE / 'tests/research/fixtures/plan6_research_answer_acceptance_v1.json'
 
 
