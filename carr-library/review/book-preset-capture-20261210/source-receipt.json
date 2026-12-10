@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "Original Plan 2, V3-04 bullet 1: explicit per-book effect-preset capture through the existing batch screen",
+  "base_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "tested_source_sha": "62ee4cbf7780ea7f3218743f7f4a6f4133557d0f",
+  "tested_tree_sha": "03e24001191596a02bf988118f856ba0d8bc2860",
+  "status": "LOCAL_SOURCE_PASS",
+  "whole_plan_or_ceu_promoted": false,
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "application_import": "/workspace/scratch/2c8cf5e5d6e1/resonance-audio/carr-library/src/carr_library",
+    "kind": "source checkout; application not built or installed"
+  },
+  "command": "PYTHONPATH=src:. /workspace/scratch/2c8cf5e5d6e1/resonance-venv/bin/python -m pytest -q tests/ui/test_book_batch_dialog.py tests/ui/test_res02_batch_dialog_authority.py tests/ui/test_remaining_dialog_locale.py tests/audio/test_book_plans.py tests/audio/test_book_batch.py --junitxml=review/book-preset-capture-20261210/source.xml",
+  "result": {
+    "tests": 231,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 72.66,
+    "started_utc": "2026-12-10T07:54:52.489799+00:00",
+    "modules": {
+      "tests.audio.test_book_batch": 33,
+      "tests.audio.test_book_plans": 16,
+      "tests.ui.test_book_batch_dialog": 27,
+      "tests.ui.test_remaining_dialog_locale": 52,
+      "tests.ui.test_res02_batch_dialog_authority": 103
+    },
+    "new_cases": 17,
+    "new_case_names": [
+      "test_preset_controls_start_dry_and_review_is_passive_and_localized[en]",
+      "test_preset_controls_start_dry_and_review_is_passive_and_localized[uk]",
+      "test_builtin_chain_is_captured_per_book_and_survives_managed_reopen[1]",
+      "test_builtin_chain_is_captured_per_book_and_survives_managed_reopen[2]",
+      "test_builtin_chain_is_captured_per_book_and_survives_managed_reopen[3]",
+      "test_loaded_preset_captures_order_parameters_bypass_without_retaining_file",
+      "test_unaccepted_preset_load_preserves_previous_choice_and_reviews[cancel]",
+      "test_unaccepted_preset_load_preserves_previous_choice_and_reviews[invalid]",
+      "test_unaccepted_preset_load_preserves_previous_choice_and_reviews[oversized]",
+      "test_unaccepted_preset_load_preserves_previous_choice_and_reviews[foreign_scope]",
+      "test_late_loaded_preset_never_changes_abandoned_owner[cancel]",
+      "test_late_loaded_preset_never_changes_abandoned_owner[scope]",
+      "test_late_loaded_preset_never_changes_abandoned_owner[closed]",
+      "test_invalid_preset_selection_cannot_capture_another_chain[-1]",
+      "test_invalid_preset_selection_cannot_capture_another_chain[-2]",
+      "test_invalid_preset_selection_cannot_capture_another_chain[99]",
+      "test_effect_review_keeps_parameter_precision_and_empty_defaults"
+    ]
+  },
+  "files": {
+    "src/carr_library/ui/book_batch_dialog.py": {
+      "sha256": "7c2a6b59ae486b3d93fbda5aad554ea1717027687287061792e9b135b64359fb",
+      "git_blob": "b014465b09d69ac43b981e58bcf1c25d5ec9e1d0"
+    },
+    "tests/ui/test_book_batch_dialog.py": {
+      "sha256": "d5fd574550a34423169fccd3c9f143610e3cf82d04fd6132f6e8247beac11cf0",
+      "git_blob": "9f91fa5746f2a90605aa68fc8d8b697dd769910a"
+    },
+    "tests/ui/test_res02_batch_dialog_authority.py": {
+      "sha256": "cc145812183261d1cd5fec987767ea5bdeac3fb4f59d32ce247229ac495d141d",
+      "git_blob": "3ea1dfb1b11aa8badc5f8857145726f0601a982f"
+    }
+  },
+  "evidence": {
+    "initial-source.log": {
+      "bytes": 261,
+      "sha256": "5ca203b1b1c681c448a897f44ba0c16e9b588f90530cf7b46b90841f6f6f3a27"
+    },
+    "initial-source.xml": {
+      "bytes": 28233,
+      "sha256": "fdcf56f5fa1500cff97e07cc9c95a82397c5afe435bb928dde2f4506dc7b87dd"
+    },
+    "source.log": {
+      "bytes": 351,
+      "sha256": "19c4303269f15db059557d0a03fcb8d4c313f8cd58ac6c85d192442d43e649f6"
+    },
+    "source.xml": {
+      "bytes": 34751,
+      "sha256": "637f9f298a0dd4ae319f2bdad4970ba47d9eedb78e6dc55be4fc8b8ef188c0cb"
+    }
+  },
+  "overlap": "The initial 182-pass three-module run is retained. All 182 cases are included in the final 231-case run; they are not added to it.",
+  "verified_scope": [
+    "No-effects default and explicit built-in/custom preset selection with existing Ukrainian/English field and button naming.",
+    "Actual retained-source Add handler captures immutable typed Role.effects. Three existing built-ins survive ordinary prepare/save/reopen, keep exact source, and do not restore export authority.",
+    "Loaded JSON remains bounded by the existing EffectPreset/read_json validation. Bad/oversized files, picker cancellation, changed scope and late cancelled/closed callbacks do not replace the previous chain.",
+    "A later preset or dry choice changes only subsequent explicit captures; exact chain order, numeric precision, parameters and bypass state are reviewed without synthesis.",
+    "Existing book plans/batches, managed-source verification, real local FFmpeg renders with synthetic ToneEngine audio, retained reuse and recovery pass unchanged full modules."
+  ],
+  "not_run": [
+    "Real Windows wx/native controls and new-control keyboard/NVDA route",
+    "Physical recording/playback devices or independent human listening",
+    "Real voice/model inference or new acoustic/model-quality qualification",
+    "Final application build/install/release or whole common-candidate acceptance"
+  ],
+  "next_action": "Independent review of these exact source/test blobs; publish/integrate through the existing receiver with fresh changed-path compatibility. Reuse existing Windows book/native qualifiers for changed controls as needed; do not promote whole Plan 2 or D04 physical quality."
+}

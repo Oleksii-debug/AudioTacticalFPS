@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "reviewer": "/root/platform_sections",
+  "implementation_sha": "62ee4cbf7780ea7f3218743f7f4a6f4133557d0f",
+  "baseline_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "verdict": "PASS_SOURCE_SCOPE",
+  "changed_files": [
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "sha256": "7c2a6b59ae486b3d93fbda5aad554ea1717027687287061792e9b135b64359fb"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "sha256": "d5fd574550a34423169fccd3c9f143610e3cf82d04fd6132f6e8247beac11cf0"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res02_batch_dialog_authority.py",
+      "sha256": "cc145812183261d1cd5fec987767ea5bdeac3fb4f59d32ce247229ac495d141d"
+    }
+  ],
+  "source_findings": [
+    "All three working-tree files read back byte-identical to the frozen implementation.",
+    "Existing immutable EffectPreset and Effect tuples are captured inside each Role before asynchronous source capture. Later selection/import replaces only the next review choice; existing plans retain their exact effects.",
+    "Three existing builtin presets retain their bilingual names. New control names, help, status and passive review labels have EN/UK text. Exact effect type/parameter data and user-authored names are preserved.",
+    "The custom loader reuses load_preset and its typed schema/64 KiB JSON bound. No model, network, DSP or output-schema change is introduced.",
+    "Load callbacks use the existing begin owner token, scope, cancellation and closed-window checks; rejected and late callbacks cannot replace the accepted preset.",
+    "Prepared managed batches use the already-supported Role.effects serialization. Reopen needs no external preset file, and accepted output authority is deliberately reset for fresh review.",
+    "Independent review of the test additions covers dry defaults, each builtin, custom order/bypass/precision, invalid selection, cancelled/invalid/oversized loads, scope changes, late cancellation/close and managed reopen."
+  ],
+  "validation": {
+    "mode": "Read existing primary test output and JUnit; no duplicate test execution.",
+    "log": "source.log",
+    "junit": "source.xml",
+    "junit_sha256": "637f9f298a0dd4ae319f2bdad4970ba47d9eedb78e6dc55be4fc8b8ef188c0cb",
+    "distinct_testcases": 231,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "modules": {
+      "tests.ui.test_book_batch_dialog": 27,
+      "tests.ui.test_res02_batch_dialog_authority": 103,
+      "tests.ui.test_remaining_dialog_locale": 52,
+      "tests.audio.test_book_plans": 16,
+      "tests.audio.test_book_batch": 33
+    }
+  },
+  "blocking_findings": [],
+  "not_established": [
+    "Windows native keyboard/NVDA execution of the new controls",
+    "physical device or manual listening quality",
+    "whole original Plan 2 or whole-product completion"
+  ],
+  "new_ceu_done": [],
+  "reviewer_test_runs": 0
+}
