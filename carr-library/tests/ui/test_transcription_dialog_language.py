@@ -189,3 +189,46 @@ def test_unselected_typed_choice_has_a_localized_setting_name():
     controls['task'].SetSelection(-1)
     with pytest.raises(ValueError, match='Виберіть значення параметра «Завдання обробки мовлення»'):
         ui.settings_from_controls(controls, translate=translator('uk'))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_oversized_verified_output_exposes_limit_without_disabling_export(tmp_path, language):
+    from carr_library.transcription_service import READING_COPY_MAX_BYTES
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.t = translator(language)
+    view.session.t = view.t
+    view.current_job = 'a' * 32
+    view.service.reading_copy = Mock()
+    summary = dict(input_count=1, output_count=2, completion_sha256='c' * 64,
+        outputs=[dict(path='Large {raw}&.txt', format='txt', bytes=READING_COPY_MAX_BYTES + 1),
+                 dict(path='Small.txt', format='txt', bytes=READING_COPY_MAX_BYTES)])
+    before = deepcopy(summary)
+    view._verified(summary)
+    assert summary == before
+    assert view.outputs.items[0].startswith('Large {raw}&.txt')
+    assert view.outputs.items[0].endswith(view.t(' — unavailable for reading copy (8 MiB text limit)'))
+    assert not view.buttons['reading'].enabled and not view.buttons['compare'].enabled
+    assert view.buttons['export'].enabled
+    view.reading()
+    view.compare_words()
+    assert not view.frame.calls and not view.session.busy
+    view.service.reading_copy.assert_not_called()
+    assert view.status.GetValue() == view.t('Choose a verified text output of at most 8 MiB for the reading editor.')
+    view.outputs.SetSelection(1)
+    view.controls()
+    assert view.buttons['reading'].enabled and view.buttons['compare'].enabled
+    assert view.buttons['export'].enabled
+
+
+@pytest.mark.parametrize('message,expected', [
+    ('The reviewed transcription changed. Verify the current outputs first.',
+     'Переглянуте розпізнавання змінилося. Спочатку перевірте поточні результати.'),
+    ('Choose a verified text output of at most 8 MiB for the reading editor.',
+     'Виберіть перевірений текстовий результат розміром до 8 МіБ для редактора читання.'),
+    ('The selected transcript changed before opening the editor.',
+     'Вибраний розпізнаний текст змінився перед відкриттям редактора.'),
+])
+def test_known_reading_copy_refusals_are_actionable_in_both_ui_languages(message, expected):
+    assert ui._error_text(ValueError(message), translator('en')) == message
+    assert ui._error_text(ValueError(message), translator('uk')) == expected
