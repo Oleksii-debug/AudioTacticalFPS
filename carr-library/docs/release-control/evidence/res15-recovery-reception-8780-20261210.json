@@ -1,0 +1,183 @@
+{
+  "schema": "res15-recovery-reception/1",
+  "reviewed_utc": "2026-12-10T08:32:03Z",
+  "scope": "Two existing bounded source/recovery fixes received into current product; historical D15/Plan7 DONE unchanged.",
+  "canonical_json_parent": {
+    "status": "DONE_SOURCE",
+    "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+    "merge": "67c3ee4b8fc8bf64dac78b651f08f7f5a1fc6044",
+    "pr": 3880,
+    "runtime_blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "independent_code_review": "One runtime statement rebases the original filename onto the already checked canonical parent. Complete atomic_json, stage/target/parent identity checks, symlink/reparse/hardlink refusal, precommit guards, immutable no-replace semantics and owned cleanup remain unchanged.",
+    "receiver_preimage": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+    "receiver_preimage_at": "619dded1de29c3b9ff80f3934ffe76b6a4805dda",
+    "receiver_exact_preimage": true,
+    "original_source_log": {
+      "compressed_git_blob": "f8d3e1aedd511133adcb15cda631bbd209b9ce64",
+      "decompressed_bytes": 62142,
+      "sha256": "548cc64a3778a0a6f238b5b3eb38f16701bbdfe93beb0b5ae89647b70d57d265",
+      "independently_decompressed_and_rehashed": true,
+      "modules": 12,
+      "passed": 356,
+      "failed": 0,
+      "skipped": 0
+    },
+    "actual_windows_alias": {
+      "status": "PENDING",
+      "run": 48502749249,
+      "windows_job": 149000879233,
+      "linux_job": 149000879739,
+      "last_observed": "QUEUED",
+      "contract": "Unchanged7054 baseline must produce precisely2mutableFAIL/2immutablePASS on actualGetShortPathNameW aliases; exact candidate must pass all4cases plus356regressions. Source integration does not claim that result."
+    }
+  },
+  "canonical_stop_v1_receipts": {
+    "status": "DONE_SOURCE_WINDOWS_LINUX",
+    "source": "bce1ab7ab951819f7b7be152ed914414794bbd0f",
+    "merge": "6a1d551dd777cf7993509b3cf8ca8cd518b7f0f3",
+    "pr": 3875,
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "exact_canonical_test_postimages": [
+      {
+        "path": "carr-library/tests/security/test_controller.py",
+        "sha": "752c5ef6b1aeb654bbe3cc8c9b874be99f97f8af"
+      },
+      {
+        "path": "carr-library/tests/security/test_independent_review_boundaries.py",
+        "sha": "529ba909201701dd2eba89225b987bd092c21a06"
+      },
+      {
+        "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+        "sha": "48b13686b7a685a2a9a5001f8d9b2422ae5145b1"
+      }
+    ],
+    "runtime_changes": false,
+    "review": "Preserves exact V1 receipt inode and bytes before and after maintenance/recovery/detached restore. Keeps exact Stop error type/text and worker cancellation while moving only test clocks after real transport/acceptance entry.",
+    "run": 48502002420,
+    "primary_jobs": [
+      {
+        "os": "windows-2022",
+        "job": 148998329446,
+        "conclusion": "SUCCESS",
+        "complete_modules": 3,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "os": "ubuntu-24.04",
+        "job": 148998330047,
+        "conclusion": "SUCCESS",
+        "complete_modules": 3,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "primary_full_logs_read": true,
+    "artifact_metadata_matches_upload_logs": [
+      {
+        "id": 16383465442,
+        "bytes": 150960,
+        "digest": "sha256:2da96fe2fe352f1a69c176e2eccc572f4bf5b173362dae83a43dcbf2f5860ce5",
+        "expired": false
+      },
+      {
+        "id": 16382831531,
+        "bytes": 151310,
+        "digest": "sha256:9da9d08444931f1cc27701cae1fc01aee7d31d541b4fa03365891b6e025a8361",
+        "expired": false
+      }
+    ],
+    "artifact_zip_redownloaded": false,
+    "source_inventories_before_after": "PASS"
+  },
+  "postimages": [
+    {
+      "pr": 3880,
+      "path": ".github/workflows/res15-json-canonical-parent.yml",
+      "sha": "5d9c7e21f628f9a6895fc2520d5549649e7824d6"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/docs/evidence/res15-json-parent-20261210/README_UK.md",
+      "sha": "6c57899f503d00b60d0f2adbd3d4d517cc213188"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/docs/evidence/res15-json-parent-20261210/independent-source-review.json",
+      "sha": "f4a4ce2874ac6897f404b3c2401aad87fb1a98e7"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/docs/evidence/res15-json-parent-20261210/local-source.json",
+      "sha": "08a911e309e8abb006e8814405a083a41b3bd43e"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/docs/evidence/res15-json-parent-20261210/local-source.log.gz",
+      "sha": "f8d3e1aedd511133adcb15cda631bbd209b9ce64"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/scripts/qualification/res15/json_parent_cases.json",
+      "sha": "4ebd5958436eeb2fabc817fd5f60815cfd413425"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/scripts/qualification/test_res15_json_short_parent.py",
+      "sha": "610467f0fd2ee0e2cddd0456b665a689dbbad857"
+    },
+    {
+      "pr": 3880,
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "3c8054ad601356cc43f740f832744cf480a6fa89"
+    },
+    {
+      "pr": 3875,
+      "path": ".github/workflows/res12-security-contract-reception-source.yml",
+      "sha": "f24eb98d236f9eea9e4c4660ff20ece3aaf45a72"
+    },
+    {
+      "pr": 3875,
+      "path": "carr-library/tests/security/test_controller.py",
+      "sha": "752c5ef6b1aeb654bbe3cc8c9b874be99f97f8af"
+    },
+    {
+      "pr": 3875,
+      "path": "carr-library/tests/security/test_independent_review_boundaries.py",
+      "sha": "529ba909201701dd2eba89225b987bd092c21a06"
+    },
+    {
+      "pr": 3875,
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "sha": "48b13686b7a685a2a9a5001f8d9b2422ae5145b1"
+    }
+  ],
+  "compatibility": [
+    {
+      "pr": 3880,
+      "ahead": 64,
+      "behind": 0,
+      "changed_paths": 197,
+      "protected_postimage_overlap": [],
+      "security_operations_runtime_overlap": []
+    },
+    {
+      "pr": 3875,
+      "ahead": 43,
+      "behind": 0,
+      "changed_paths": 162,
+      "protected_postimage_overlap": [],
+      "security_operations_runtime_overlap": []
+    }
+  ],
+  "new_execution_by_reviewer": false,
+  "whole_plan_promoted": false,
+  "common_release_candidate_promoted": false,
+  "limitations": [
+    "Distinct Windows8.3 alias gate remains queued at read time.",
+    "No new installed-final, physical keyboard/audio, NVDA or model-quality evidence.",
+    "Original historical D15/Plan7 DONE applies to its elected source; these are explicitly bounded successors."
+  ]
+}
