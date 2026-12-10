@@ -20,7 +20,7 @@ jobs:
   zero-model-prerequisites:
     if: ${{ github.run_attempt == 1 }}
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -78,6 +78,16 @@ jobs:
         timeout-minutes: 4
         run: |
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/research/test_native_local_research_model_smoke.py 2>&1 | Tee-Object res11-native-qwen3-prerequisites/observer-controls.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Parse the fixed Windows firewall program without executing its commands
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:CARR_SOURCE_PYTHON -B -c "from pathlib import Path; from scripts.native_local_research_model_smoke import FIREWALL_SCRIPT; Path('res11-native-qwen3-prerequisites/firewall-source.ps1').write_text(FIREWALL_SCRIPT,encoding='utf-8',newline='\n')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:CARR_PROOF_FIREWALL_PARSE_PATH = (Resolve-Path -LiteralPath res11-native-qwen3-prerequisites/firewall-source.ps1).Path
+          $legacy = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
+          & $legacy -NoProfile -NonInteractive -Command '$tokens=$null; $errors=$null; [System.Management.Automation.Language.Parser]::ParseFile($env:CARR_PROOF_FIREWALL_PARSE_PATH,[ref]$tokens,[ref]$errors) | Out-Null; if ($errors.Count -ne 0) { $errors | Format-List | Out-String | Write-Output; exit 2 }; Write-Output "PASS: fixed firewall source parsed only; no firewall command executed."' 2>&1 | Tee-Object res11-native-qwen3-prerequisites/firewall-syntax.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve the unchanged early bilingual native synthetic route
         timeout-minutes: 5
