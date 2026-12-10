@@ -39,7 +39,7 @@ def long_original(tmp_path):
     state = SimpleNamespace(app=app, workspace=workspace, topic=topic, raw=raw,
         selected=selected, source=source, spans=spans, profile=profile, store=store,
         calls=[], document=dict(schema=SCHEMA, status='answer', reason='',
-            assessment=dict(checks=[deepcopy(part), deepcopy(part)], missing=None),
+            assessment=dict(checks=[deepcopy(part), deepcopy(part)], missing_index=None),
             claims=[dict(text='The original is retained.', covers=[1, 2])]))
 
     class Transport:
@@ -74,8 +74,8 @@ def test_duplicate_part_rejects_every_span_order_without_retry_or_save(
         second['evidence'][0]['span_ids'].reverse()
     state.document['status'] = status
     if status == 'abstain':
-        assessment['missing'] = assessment['checks'].pop()
-        assessment['missing']['sufficient'] = False
+        assessment['missing_index'] = 2
+        assessment['checks'][1]['sufficient'] = False
         state.document['claims'] = []
         state.document['reason'] = 'The supplied excerpts do not establish the requested fact.'
     before = state.app.evidence(state.workspace, state.topic)
