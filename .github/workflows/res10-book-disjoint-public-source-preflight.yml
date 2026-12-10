@@ -1,7 +1,7 @@
-name: RES-10 public source admission preflight (no inference or training)
+name: RES-10 exact Poe local-file identity (no inference or training)
 on:
   push:
-    branches: [res10/book-disjoint-public-source-preflight-20261210]
+    branches: [res10/poe-local-file-identity-f160-20261210]
 permissions:
   contents: read
 jobs:
@@ -67,6 +67,74 @@ jobs:
                   raise AssertionError("non-PD raster accepted")
           assert require_public_domain(dict(base, extmetadata={"LicenseShortName": {"value": "Public domain"}})) == "Public domain"
 
+          from urllib.parse import urlencode, urlsplit
+          assert Path("receipts/donor-blob.txt").read_text().strip() == "b5b9eec0ad6a07e9875706fdb0ec5115a34246f6"
+          # Reuse the two approved-for-quarantine-only development identities.
+          # Do not acquire those scans again or treat them as held-out quality data.
+          development = [{"physical_page":13,"revision":107098,"source_file_sha1":"69ccfcdd30952484126934be0804701fe63e4fea","scan_sha256":"b507daa15566cd19143c054106dce50eb5f8843fddc6c627af5c7be17238785f","reference_sha256":"83900e55d8d675ad5e43040319cb36b5c85e1685dfec8368631bccf96f07efad","raster_size":[500,837]},{"physical_page":102,"revision":459203,"source_file_sha1":"69ccfcdd30952484126934be0804701fe63e4fea","scan_sha256":"36357911524217b009203cfca238e47d02eef8562e24ce4dbdf4c62b1fef16e5","reference_sha256":"2d8c8d730e64acdd8b545583bfe4e76711b763fa05f347f4c8f1685043706cf8","raster_size":[500,835]}]
+          original_archive = "124c364c21d545ff2ef3c74dd8ba612c919c72da50e968b0146f7ad31d7e8cc2"
+          sources = sources[2:]
+          assert [(x[2], x[3]) for x in sources] == [(31, 243713), (56, 243818)]
+          assert all(x[0] == "reserved_candidate" and x[1] == sources[0][1] for x in sources)
+          fixed_title = sources[0][1]
+          local = "uk.wikisource.org"
+          commons = "commons.wikimedia.org"
+          directory = Path("receipts/lookup")
+          directory.mkdir()
+          def lookup(label, host, **params):
+              assert host in (local, commons)
+              query = urlencode({"format": "json", "formatversion": 2, "action": "query", **params})
+              url = "https://" + host + "/w/api.php?" + query
+              raw = donor.fetch(url)
+              (directory / (label + ".json")).write_bytes(raw)
+              donor.write_json(directory / (label + ".identity"), {
+                  "url":url,"bytes":len(raw),"sha256":donor.digest(raw)})
+              value = json.loads(raw)
+              if "error" in value:
+                  raise ValueError("API refused " + label)
+              return value
+          def page_info(book, page, revision):
+              title = "Сторінка:" + book + "/" + str(page)
+              meta = lookup(str(page) + "-page", local, titles=title,
+                            prop="proofread|revisions", rvprop="ids|timestamp")
+              details = dict(prop="imageinfo", titles="File:" + book,
+                  iiprop="url|sha1|timestamp|extmetadata|size|mime", iiurlwidth=1800,
+                  iiurlparam=f"page{page}-1800px")
+              shared = lookup(str(page) + "-commons", commons, **details)
+              onsite = lookup(str(page) + "-local", local, **details)
+              source = donor.only_page(meta)
+              if source.get("title") != title or source["revisions"][0]["revid"] != revision:
+                  raise ValueError("exact page identity changed; no replacement")
+              if source.get("proofread", {}).get("quality") != 4:
+                  raise ValueError("fixed page is no longer independently proofread")
+              public = shared["query"]["pages"]
+              if len(public) != 1 or not public[0].get("missing"):
+                  raise ValueError("Commons no longer unambiguously missing; separate identity review needed")
+              target = donor.only_page(onsite)
+              if target.get("imagerepository") != "local" or target.get("ns") != 6:
+                  raise ValueError("not an exact local file on Ukrainian Wikisource")
+              if target["title"].partition(":")[2] != book:
+                  raise ValueError("local file title mismatch")
+              info = target["imageinfo"][0]
+              if info.get("mime") != "image/vnd.djvu" or (info.get("width"),info.get("height")) != (1819,2399):
+                  raise ValueError("underlying DJVU identity requires independent review")
+              if urlsplit(info["descriptionurl"]).hostname != local:
+                  raise ValueError("unexpected attribution domain")
+              for key, host in (("url","upload.wikimedia.org"),("thumburl",None)):
+                  link = urlsplit(info[key])
+                  if (link.scheme != "https" or (link.hostname != host if host else link.hostname not in
+                      {"upload.wikimedia.org","thumb.wikimedia.org"}) or "/wikisource/uk/" not in link.path):
+                      raise ValueError("unexpected file repository path")
+              require_public_domain(info)
+              return onsite
+          original_api = donor.api
+          def retained_lookup(host, **params):
+              if host == commons and params.get("prop") == "imageinfo":
+                  if params.get("titles") != "File:" + fixed_title or params.get("iiurlparam") != f"page{page}-1800px":
+                      raise ValueError("unbound file request")
+                  return observed_file
+              return original_api(host, **params)
+          donor.api = retained_lookup
           root = Path("public-source-preflight")
           root.mkdir(exist_ok=False)
           rows = []
@@ -77,6 +145,7 @@ jobs:
               folder.mkdir()
               row = dict(split=split, book=book, physical_page=page, expected_revision=revision)
               try:
+                  observed_file = page_info(book, page, revision)
                   truth, scan, info = donor.acquire(folder, "uk", book, page)
                   if info["revision"] != revision:
                       raise ValueError("proofread revision changed; no substitution")
@@ -103,7 +172,13 @@ jobs:
               raise AssertionError("volume identity crosses partition")
           if len({r["scan_sha256"] for r in good}) != len(good):
               raise AssertionError("duplicate raster")
-          report = dict(scope="SOURCE_PREFLIGHT_ONLY", planned=len(sources), quarantined=len(good),
+          if len({r["source_file_sha1"] for r in good}) > 1:
+              raise AssertionError("reserved volume identity changed")
+          for row in good:
+              if any(row["source_file_sha1"] == dev["source_file_sha1"] or
+                     row["scan_sha256"] == dev["scan_sha256"] for dev in development):
+                  raise AssertionError("frozen development/reserved overlap")
+          report = dict(previous_archive_sha256=original_archive, frozen_development=development, scope="SOURCE_PREFLIGHT_ONLY", planned=len(sources), quarantined=len(good),
                         source_split="by whole book", reference_license="CC BY-SA 4.0; Wikisource contributors",
                         model_inference="NOT_RUN", training="NOT_RUN", quality="NOT_RUN",
                         original_thresholds="UNCHANGED", rows=rows)
@@ -115,12 +190,13 @@ jobs:
         if: always()
         run: |
           if [ -d public-source-preflight ]; then
+            (cd receipts/lookup && find . -type f -print0 | sort -z | xargs -0 sha256sum) > receipts/lookup.sha256
             (cd public-source-preflight && find . -type f -print0 | sort -z | xargs -0 sha256sum) > receipts/evidence.sha256
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res10-public-source-preflight-${{ github.sha }}
+          name: res10-poe-metadata-${{ github.sha }}
           path: |
             receipts/
             public-source-preflight/
