@@ -2,7 +2,7 @@ name: RES-14 current first-party bootstrap prerequisite
 
 on:
   push:
-    branches: ['resonance/res14-owner-local-current-8780-20261209', 'resonance/owner-core-recovery-88047-20261210']
+    branches: ['resonance/res14-owner-local-current-8780-20261209', 'resonance/owner-core-recovery-88047-20261210', 'resonance/res14-owner-local-current-8780-20261210']
     paths:
       - carr-library/**
       - .github/workflows/res14-owner-local-package.yml
@@ -59,7 +59,7 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
           "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 openpyxl==3.1.5 et-xmlfile==2.0.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Assemble the exact owner-local base through existing pinned builders
@@ -140,13 +140,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-research-helpers 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $launcherReport = Get-Content -LiteralPath (Join-Path $evidence 'shipped-launchers.txt') -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($launcherReport.status -cne 'PASS' -or $launcherReport.checks -ne 16 -or $launcherReport.local_research_helpers -cne 'DECLINE_CHECKED' -or $launcherReport.model_inference -cne 'NOT_RUN') { throw 'Require all 14 original launcher checks and both installed research consent declines without inference.' }
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # Test-only packages extend the disposable installed environment after
             # its production checks; they are absent from the shipped file inventory.
-            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 openpyxl==3.1.5 et-xmlfile==2.0.0
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -154,6 +156,12 @@ jobs:
             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_ocr_models_smoke.py 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-model-manager.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 tests/ui/probe_streamed_import_native.py 2>&1 | Tee-Object (Join-Path $evidence 'native-streamed-import.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 tests/ui/probe_large_source_import_native.py 2>&1 | Tee-Object (Join-Path $evidence 'native-large-source-import.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $qualify = @'
           import hashlib, importlib.util, json, pathlib, sys
@@ -224,7 +232,7 @@ jobs:
           $audio | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Require actual installed Piper Studio, independent restoration and exact exports offline
-        timeout-minutes: 15
+        timeout-minutes: 35
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:RES10_PACKAGE_WORK
@@ -317,7 +325,9 @@ jobs:
           '@
             $studio | & $installed -I -B -X utf8 - $bundle $evidence $runtime $env:CARR_FFMPEG $result $env:GITHUB_SHA 2>&1 | Tee-Object (Join-Path $evidence 'installed-piper-studio.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py', 'tests/assistant/test_res09_archive_pair_content.py', 'tests/assistant/test_res09_archive_pair_freshness.py', 'tests/assistant/test_res09_quality_literal_slices.py', 'tests/audio/test_res01_direct_stage_authority.py', 'tests/audio/test_res04_book_provenance_inventory.py', 'tests/audio/test_res04_output_inventory.py', 'tests/audio/test_res04_recording_publication.py', 'tests/audio/test_res04_short_fixed_effects.py', 'tests/audio/test_res04_stem_publication_authority.py', 'tests/audio/test_engines.py')
+            # Current integrated source is exercised through the same verified installed wheel.
+            $env:PATH = (Split-Path -Parent $env:CARR_FFMPEG) + [IO.Path]::PathSeparator + $env:PATH
+            $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py', 'tests/assistant/test_res09_archive_pair_content.py', 'tests/assistant/test_res09_archive_pair_freshness.py', 'tests/assistant/test_res09_quality_literal_slices.py', 'tests/audio/test_res01_direct_stage_authority.py', 'tests/audio/test_res04_book_provenance_inventory.py', 'tests/audio/test_res04_output_inventory.py', 'tests/audio/test_res04_recording_publication.py', 'tests/audio/test_res04_short_fixed_effects.py', 'tests/audio/test_res04_stem_publication_authority.py', 'tests/audio/test_engines.py', 'tests/audio/test_span_voices.py', 'tests/audio/test_res03_dialogue_explicit_prose.py', 'tests/audio/test_res03_dialogue_document_context.py', 'tests/audio/test_res03_source_dialogue_suggestions.py', 'tests/ui/test_audio_studio.py', 'tests/reader/test_res02_long_language_route.py', 'tests/reader/test_utterance_boundaries.py', 'tests/reader/test_live_speech.py', 'tests/reader/test_res02_language_ranking.py', 'tests/ui/test_keyboard_manager.py', 'tests/ui/test_res13_keyboard_live_selection.py', 'tests/operations/test_res06_production_deadline.py', 'tests/operations/test_res06_thermal_policy.py', 'tests/test_transcription_subtitles.py', 'tests/audio/test_res06_book_deadline.py', 'tests/ui/test_import_center_locale.py', 'tests/ui/test_ocr_model_manager_locale.py', 'tests/ui/test_translation_sources_locale.py', 'tests/ui/test_translation_source_locale.py', 'tests/ui/test_res09_dialog_admission.py', 'tests/ui/test_res15_translation_lifecycle.py', 'tests/ui/test_reader_appearance.py', 'tests/ui/test_res13_appearance_export_locale.py', 'tests/ui/test_res13_spelling_locale.py', 'tests/e2e/test_extended_document_workflows.py', 'tests/extract/test_document_formats_xml.py', 'tests/ui/test_translation_advanced.py', 'tests/ui/test_res03_studio_autosave_feedback.py')
             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-export-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {

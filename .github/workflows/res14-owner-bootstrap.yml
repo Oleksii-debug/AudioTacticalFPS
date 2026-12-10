@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
+      - resonance/res14-owner-local-current-8780-20261210
       - res14/helper-unicode-20261209-a617
       - resonance/finish-477ea96-20261210
       - resonance/owner-core-recovery-88047-20261210
@@ -630,8 +631,10 @@ jobs:
           Remove-Item Env:PYTHONPATH, Env:CARR_FFMPEG -ErrorAction SilentlyContinue
           $application = Join-Path $env:GITHUB_WORKSPACE 'qualified-application/carr-library'
           $installed = Join-Path $env:OWNER_APPLICATION '.venv/Scripts/python.exe'
-          & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installer_launchers_smoke.py') --bundle $env:OWNER_APPLICATION 2>&1 | Tee-Object bootstrap-results/shipped-launchers.txt
+          & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installer_launchers_smoke.py') --bundle $env:OWNER_APPLICATION --local-research-helpers 2>&1 | Tee-Object bootstrap-results/shipped-launchers.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $launcherReport = Get-Content -LiteralPath 'bootstrap-results/shipped-launchers.txt' -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($launcherReport.status -cne 'PASS' -or $launcherReport.checks -ne 16 -or $launcherReport.local_research_helpers -cne 'DECLINE_CHECKED' -or $launcherReport.model_inference -cne 'NOT_RUN') { throw 'Require all 14 original launcher checks and both installed research consent declines without inference.' }
           & $installed -I -B -X utf8 (Join-Path $application 'scripts/windows_installed_desktop_smoke.py') --bundle $env:OWNER_APPLICATION --source-commit $env:APPLICATION_SHA --report (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/installed-desktop.json') 2>&1 | Tee-Object bootstrap-results/installed-desktop.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
