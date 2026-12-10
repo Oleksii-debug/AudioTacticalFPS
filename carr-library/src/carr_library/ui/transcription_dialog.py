@@ -8,7 +8,7 @@ from pathlib import Path
 import threading
 
 from ..transcription_receipt import DEFAULT_SETTINGS, WHISPER_LANGUAGE_NAMES, validate_settings
-from ..transcription_service import TranscriptionService
+from ..transcription_service import TranscriptionService, reading_copy_eligible
 from .studio_dialog_language import accessible_caption
 from .transcription_labels import transcription_translator
 
@@ -75,8 +75,11 @@ def _error_text(error, translate=None):
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
     if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
-        # Reuse the localized application prompt rather than exposing worker data.
-        return t('Verify and select one output first.')
+        return t('The reviewed transcription changed. Verify the current outputs first.')
+    if isinstance(error, ValueError) and str(error) == 'Choose a verified text output of at most 8 MiB for the reading editor.':
+        return t('Choose a verified text output of at most 8 MiB for the reading editor.')
+    if isinstance(error, ValueError) and str(error) == 'The selected transcript changed before opening the editor.':
+        return t('The selected transcript changed before opening the editor.')
     if isinstance(error, OSError):
         return t('A local file could not be accessed: {details}',
                  details=error.strerror or t('check the selected files and available space.'))
@@ -428,7 +431,7 @@ class TranscriptionDialog:
         self.buttons['prepare'].Enable(editable and bool(self.sources or batch) and bool(self.manifest_path))
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
-        self.buttons['reading'].Enable(idle and self.summary is not None and self.outputs.GetSelection() >= 0)
+        self.buttons['reading'].Enable(idle and reading_copy_eligible(self._selected_output()))
         selected = self.outputs.GetSelection()
         self.buttons['subtitles'].Enable(idle and self.summary is not None
             and 0 <= selected < len(self.summary['outputs'])
@@ -706,7 +709,9 @@ class TranscriptionDialog:
     def _verified(self, summary):
         self.summary = summary
         self.outputs.SetItems([self._t('{path} — {format} — {bytes} bytes',
-            path=row['path'], format=row['format'].upper(), bytes=row['bytes']) for row in summary['outputs']])
+            path=row['path'], format=row['format'].upper(), bytes=row['bytes']) +
+            ('' if reading_copy_eligible(row) else self._t(' — unavailable for reading copy (8 MiB text limit)'))
+            for row in summary['outputs']])
         if summary['outputs']:
             self.outputs.SetSelection(0)
         self.controls()
@@ -793,12 +798,23 @@ class TranscriptionDialog:
         self.session.submit(self._t('Verifying completed transcription outputs'),
             lambda: self.service.completed(identity, cancelled=self.session.stopped), self._verified, kind='verify')
 
-    def reading(self, event=None):
+    def _selected_output(self):
         index = self.outputs.GetSelection()
         if self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs']):
+            return None
+        return self.summary['outputs'][index]
+
+    def reading(self, event=None):
+        if self.session.busy:
+            return
+        row = self._selected_output()
+        if row is None:
             self.report(self._t('Verify and select one output first.'))
             return
-        identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        if not reading_copy_eligible(row):
+            self.report(self._t('Choose a verified text output of at most 8 MiB for the reading editor.'))
+            return
+        identity, relative = self.current_job, row['path']
         completion_sha = self.summary['completion_sha256']
         def open_copy(project):
             from ..reader.narration import NarrationStore
@@ -921,7 +937,8 @@ class TranscriptionDialog:
             return None
         row = self.summary['outputs'][index]
         kind = row.get('format')
-        if kind == 'txt' and not self.summary.get('output_settings', {}).get('include_headers'):
+        if (kind == 'txt' and reading_copy_eligible(row)
+                and not self.summary.get('output_settings', {}).get('include_headers')):
             return row['path'], kind
         if kind == 'json' and len(row.get('source_indexes', ())) == 1:
             return row['path'], kind
