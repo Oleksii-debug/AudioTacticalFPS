@@ -1,0 +1,30 @@
+{
+  "schema": "res11-native-module-identity-root-review/1",
+  "decision": "APPROVE_ONE_READ_ONLY_OBSERVATION",
+  "donor": {
+    "commit": "ec085bacd947a1fb9afd36edc5399260c04dfc9c",
+    "tree": "52023baba9634f3e1eec6f6a1bdd64e24b157ff4",
+    "parent": "0714f08a8856c2bd4cb2349c3131769efe7d4f19"
+  },
+  "file": {
+    "path": ".github/workflows/res11-native-powershell-module-identity.yml",
+    "blob": "f03e9552da977e88975a14098740d4f6fdd0ecee",
+    "bytes": 23584,
+    "sha256": "7cff1d0d88578c3cc0dd74a155cb488b530a73d3c8ba9068effa02d63d0b8d9b"
+  },
+  "author_freeze": "44cd7c7d3a87ff23d84ee03948c6a6494c206b52",
+  "independent_review": "7852109710fa6f3514bbeb6df597d55b96288e57",
+  "root_findings": {
+    "complete_workflow_read": true,
+    "exact_blob_bytes_and_sha256": true,
+    "purpose": "Observe the actual Count/Name/Path/ModuleBase/assembly identities at the original combined guard failure, without changing that guard or invoking the product.",
+    "exact_context": "Same absolute legacy Windows PowerShell5.1x64 and four absolute module manifest imports, same17 Get-Command lookups, child-only module environment and original guarded source hash.",
+    "side_effect_scope": "Only process-local imports and diagnostic files; no resolved command invocation, firewall change, model, provider, resource acquisition or evaluator.",
+    "provenance": "Original failure766ba7 archived0714f08 remains FAIL. Exclusive incremental23 XML observations avoid Utility JSON dependency, direct framed first receipt and full output artifact.",
+    "bounds": "45-second primary child wait, at most two separate10-second termination waits,5-second capture completion;2-minute enclosing step,5-minute job.64KiB per retained child stream/record,256KiB final receipt,64MiB bounded local identity hashing.",
+    "claim_limit": "This is diagnosis, not acceptance; old predicate booleans may be false while the isolated observation still completes. No new acceptance gate or repeated source/model tests."
+  },
+  "model_calls": 0,
+  "quality": "NOT_ASSESSED",
+  "plan6_done": false
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "res11-native-system-module-identity-source-freeze/1",
+  "status": "DIAGNOSTIC_ONLY_SOURCE_READY",
+  "donor": {
+    "commit": "ec085bacd947a1fb9afd36edc5399260c04dfc9c",
+    "tree": "52023baba9634f3e1eec6f6a1bdd64e24b157ff4",
+    "parent": "0714f08a8856c2bd4cb2349c3131769efe7d4f19"
+  },
+  "file": {
+    "path": ".github/workflows/res11-native-powershell-module-identity.yml",
+    "blob": "f03e9552da977e88975a14098740d4f6fdd0ecee",
+    "bytes": 23584,
+    "sha256": "7cff1d0d88578c3cc0dd74a155cb488b530a73d3c8ba9068effa02d63d0b8d9b"
+  },
+  "branch": "res11/plan6-native-powershell-module-identity-20261210",
+  "observed_original": {
+    "source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+    "archive": "0714f08a8856c2bd4cb2349c3131769efe7d4f19",
+    "archive_tree": "5192be7e31b42db24aff83c79c123f10c9df298a",
+    "intake_blob": "7f021c0b54e576aa325828a6b00f41bd8683b3fe",
+    "intake_sha256": "21d235019c535aaa9976c2cb4c79f3071cf70e4ad361fde4de5b3f0dbb34929d",
+    "stderr_blob": "87ff164cd9dcd315c08a9370efd587bb6d4ea031",
+    "stderr_bytes": 471,
+    "stderr_sha256": "26795ddc61c436ed67475db069d2ccac11f8cd3082bb4304f7ac95ee4e073edb",
+    "environment_blob": "b4eba7f41eb6e2d92590d72fe5b188f06856b361",
+    "guard": "Imported module Count/Name/ModuleBase combined guard, line20.",
+    "individual_failed_disjunct": "NOT_RECORDED",
+    "actual_model_calls": 0,
+    "actual_firewall_operations": 0,
+    "original_result": "FAIL_PRESERVED"
+  },
+  "purpose": "Observe actual system module and command identities without changing or bypassing the original production guard. Binary-module ModuleBase differences are only a hypothesis pending these observations.",
+  "execution": {
+    "runner": "windows-2022",
+    "launcher": "Existing pwsh/.NET ProcessStartInfo directly invokes absolute SystemRoot/System32/WindowsPowerShell/v1.0/powershell.exe; no interpreter acquisition or application import.",
+    "environment": "Copy inherited process environment, remove every case-insensitive PSModulePath key from child ProcessStartInfo.Environment, set only the child to the absolute system Modules directory; reset startup additions inside that same child. Parent module path is compared before/after.",
+    "platform_guard": "Original WindowsPowerShell5.1/Desktop/x64/PSHOME check retained.",
+    "imports": "Same four absolute system manifest paths and exact Import-Module -Name ... -PassThru -ErrorAction Stop call.",
+    "command_resolution": "Same seventeen-entry owner map and exact Get-Command -Name ... -CommandType Cmdlet,Function -ErrorAction Stop call. Resolved commands are never invoked.",
+    "module_observations": [
+      "Import result count",
+      "Name",
+      "Version",
+      "ModuleType",
+      "Path",
+      "ModuleBase",
+      "RootModule",
+      "GUID",
+      "Manifest existence/SHA256",
+      "Reported module file identity",
+      "Each old guard disjunct separately"
+    ],
+    "command_observations": [
+      "Resolution count",
+      "Name",
+      "CommandType",
+      "ModuleName",
+      "Module object identity",
+      "Implementing assembly location/SHA256 when available",
+      "Each old guard disjunct separately"
+    ],
+    "partial_preservation": "Context, four module rows, seventeen command rows and completion are separate exclusive UTF8 XML files using built-in PSSerializer, independent of Utility JSON command availability. Exceptions are recorded per import/lookup so remaining identities can still be observed.",
+    "no_side_effect_claim": "No firewall cmdlet, model, provider, service control, remote resource or evaluator call; imports are only the same four trusted system modules. Only diagnostic files and process-local state are written."
+  },
+  "bounds": {
+    "child_attempts": 1,
+    "child_seconds": 45,
+    "stream_completion_seconds": 5,
+    "stdout_and_stderr_each_bytes": 65536,
+    "maximum_identity_records": 23,
+    "each_identity_record_bytes": 65536,
+    "parent_receipt_bytes": 262144,
+    "local_identity_hash_file_bytes": 67108864,
+    "step_minutes": 2,
+    "job_minutes": 5,
+    "automatic_retry": false,
+    "termination_seconds_per_wait": 10,
+    "maximum_termination_waits": 2,
+    "note": "The normal timeout path and final fallback can each wait10seconds for termination; no60second total ceiling is claimed. The2minute diagnostic step and5minute job enclose setup,45second child, both possible10second waits, stream completion and receipt retention."
+  },
+  "outputs": "Complete framed receipt and a readable JSON identity summary go directly to stdout. Original child stdout/stderr, observer script, incremental XML, environment, source-before/after, process and full receipt are always uploaded. Overflow/timeout/partial observations remain explicit; no guard result becomes quality or production acceptance.",
+  "source_verification": {
+    "exact_one_addition": true,
+    "workflow_exact_readback": true,
+    "original_native_source_blob": "4ce3390c85e0f8ac88ab8f6b8b6365ffaca038f2",
+    "original_native_source_sha256": "12e302dd13eea4cb1b51070e66a64467df186a8164a9cf41e28c6519b1fd4843",
+    "original_seventeen_command_map_exact": true,
+    "original_import_expression_exact": true,
+    "original_lookup_expression_exact": true,
+    "native_execution": "NOT_RUN",
+    "new_control_suite": false
+  },
+  "unchanged": "All existing source paths,69-control suite, original firewall/hash/liveness bodies, acquisition limits, provider/model, native workflow and all failure archives remain byte-exact. This donor adds only one isolated diagnostic workflow.",
+  "author_actions": {
+    "workflow_publication": 0,
+    "workflow_runs": 0,
+    "resource_downloads": 0,
+    "model_calls": 0,
+    "firewall_operations": 0,
+    "quality_evaluations": 0
+  }
+}
