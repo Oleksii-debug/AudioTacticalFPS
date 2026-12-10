@@ -56,9 +56,21 @@ def run_native(language, report):
     caption = lambda value: studio_text(language, value)
 
     def stop_modals():
-        for window in reversed(list(wx.GetTopLevelWindows())):
-            if isinstance(window, wx.Dialog) and window.IsModal():
-                window.EndModal(wx.ID_CANCEL)
+        # End only the innermost visible modal. A wxMSW EndModal can hide
+        # a dialog before its nested loop has unwound; ending an outer loop
+        # in that same callback can trigger an IsRunning assertion.
+        windows = [window for window in wx.GetTopLevelWindows()
+                   if isinstance(window, wx.Dialog) and not window.IsBeingDeleted()
+                   and window.IsShown() and window.IsModal()]
+        if not windows:
+            return
+        leaves = [window for window in windows
+                  if not any(other.GetParent() is window for other in windows)]
+        if len(leaves) != 1:
+            report['failures'].append('Cannot identify the innermost owned modal for cleanup.')
+            return
+        leaves[0].EndModal(wx.ID_CANCEL)
+        timers.append(wx.CallLater(25, stop_modals))
 
     def failure():
         report['failures'].append(traceback.format_exc())
@@ -97,31 +109,42 @@ def run_native(language, report):
         if not control.GetEventHandler().ProcessEvent(event):
             raise AssertionError('The ordinary native button event was not handled.')
 
-    def choose(action_label, title, index, accept, tag):
+    def choose(action_label, title, index, accept, tag, *, language_index=None):
         observed = []
+        steps = [(title, index, accept, tag)]
+        if language_index is not None:
+            if not accept:
+                raise AssertionError('A cancelled voice choice cannot have a language choice.')
+            steps.append(('Language for selected text', language_index, True, tag + ' language'))
 
-        def answer():
+        def answer(step=0):
+            expected_title, expected_index, approved, label = steps[step]
             matches = [item for item in wx.GetTopLevelWindows()
                        if isinstance(item, wx.SingleChoiceDialog)
+                       and not item.IsBeingDeleted() and item.IsShown()
                        and item.GetParent() is view.dialog and item.IsModal()]
-            if len(matches) != 1:
-                raise AssertionError('One owned ordinary voice chooser is required.')
+            if len(matches) != 1 or matches[0].GetTitle() != caption(expected_title):
+                schedule(lambda: answer(step))
+                return
             dialog = matches[0]
-            check(tag + ': localized native chooser',
-                  dialog.GetTitle() == caption(title) and dialog.GetName() == caption(title))
-            dialog.SetSelection(index)
+            check(label + ': localized native chooser',
+                  dialog.GetTitle() == caption(expected_title) and dialog.GetName() == caption(expected_title))
+            dialog.SetSelection(expected_index)
             selected = dialog.GetSelection()
-            identity = wx.ID_OK if accept else wx.ID_CANCEL
+            identity = wx.ID_OK if approved else wx.ID_CANCEL
             control = dialog.FindWindow(identity)
-            expected = ('Гаразд' if accept else 'Скасувати') if language == 'uk' else ('OK' if accept else 'Cancel')
-            check(tag + ': localized confirmation name',
+            expected = ('Гаразд' if approved else 'Скасувати') if language == 'uk' else ('OK' if approved else 'Cancel')
+            check(label + ': localized confirmation name',
                   control is not None and control.GetName() == expected)
             observed.append(selected)
+            if step + 1 < len(steps):
+                schedule(lambda: answer(step + 1), 50)
             press(control)
 
         schedule(answer, 50)
         press(button(action_label))
-        check(tag + ': one completed native choice', observed == [index] and not report['failures'])
+        check(tag + ': completed native choices',
+              observed == [step[1] for step in steps] and not report['failures'])
 
     watchdog = wx.CallLater(TIMEOUT_SECONDS * 1000, timeout)
     try:
@@ -143,13 +166,16 @@ def run_native(language, report):
                 if view.busy:
                     schedule(journey)
                     return
-                rows = view.voice_rows
+                rows = [row for row in view.voice_rows if row.get('available', True)]
                 candidates = [i for i, row in enumerate(rows)
-                              if row['id'].startswith('sapi5:') and row.get('available', True)
+                              if row['id'].startswith('sapi5:')
                               and any(value.split('-')[0] == 'en' for value in row['languages'])]
                 check('ordinary local SAPI discovery completed', bool(candidates))
                 index = candidates[0]
                 selected_voice = rows[index]['id']
+                languages = tuple(dict.fromkeys(rows[index]['languages']))
+                chosen_language = next(value for value in languages if value.split('-')[0] == 'en')
+                language_index = 1 + languages.index(chosen_language)
                 report['selected_local_voice'] = {key: rows[index][key] for key in ('id', 'name', 'languages')}
                 check('original CRLF and supplementary character retained', controller.script == source)
                 first = view.script.XYToPosition(0, 1)
@@ -159,13 +185,16 @@ def run_native(language, report):
                 choose('Voice for selected text...', 'Voice for selected text', index, False, 'cancel assignment')
                 check('cancel preserves source and saved bytes', controller.span_voices is None
                       and controller.draft.to_dict() == original_draft and path.read_bytes() == original_bytes)
-                choose('Voice for selected text...', 'Voice for selected text', index, True, 'assign')
+                choose('Voice for selected text...', 'Voice for selected text', index, True, 'assign',
+                       language_index=language_index)
                 record = controller.span_voices
                 first = source.index('Selected')
                 check('native assignment uses exact original offsets', record is not None and len(record.selections) == 1
                       and (record.selections[0].start, record.selections[0].end,
                            record.selections[0].source_start, record.selections[0].source_end,
                            record.selections[0].voice) == (first, first + 8, first, first + 8, selected_voice))
+                check('native assignment retains the explicitly selected voice language',
+                      record.selections[0].language == chosen_language)
                 check('assignment preserves original text and default voice',
                       controller.draft.to_dict() == original_draft and controller.voice == 'sapi5:default')
                 planned = controller.plan()
