@@ -1,0 +1,196 @@
+{
+  "schema": "res11-p6-root-first-development-independent-review/1",
+  "status": "MATCH_DEVELOPMENT_ONLY",
+  "source": "95f4bad3972b6ada189cb73362de92863960ada5",
+  "run": 48443827886,
+  "attempt": 1,
+  "original_features": {
+    "blob": "0b15ee086bb9770e416e6b06ae0616db153a0be3",
+    "bytes": 470505,
+    "sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b"
+  },
+  "original_selection": {
+    "blob": "f7227ea85fb7f7458d0bd8e50db6fd1ff0d7cb20",
+    "bytes": 4861,
+    "sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9"
+  },
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "prior_features_sha256": "1bccebdca32d41e923de8ad0aa059bb16273085d190619f15e10a621447f96c5",
+  "prior_selection_sha256": "0bf7d019e2f429a5fcfb6d2648113adb317dbb62d3cdcfdf1a42ffb1895a21ae",
+  "scope_rows": 384,
+  "source_query_label_window_checks": 4608,
+  "historical_binding_checks": 8064,
+  "prediction_mismatches": 0,
+  "cutoff": -2.643500566482544,
+  "cutoff_hex": "-0x1.525e3a0000000p+1",
+  "witness_ordinals": [
+    155
+  ],
+  "counts": {
+    "overall": {
+      "positive": 36,
+      "retained_positive": 36,
+      "negative": 348,
+      "admitted_negative": 39
+    },
+    "uk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 16
+    },
+    "en": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 15
+    },
+    "sk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 8
+    }
+  },
+  "admitted": 75,
+  "rejected": 309,
+  "negative_by_subgroup": {
+    "wrong-edition": 15,
+    "original-negative": 24
+  },
+  "original_negative_queries": 8,
+  "wrong_edition_queries": 8,
+  "difference_ordinals": {
+    "p3": [
+      13,
+      45,
+      55,
+      88,
+      97,
+      100,
+      113,
+      115,
+      127,
+      132,
+      192,
+      221,
+      285,
+      293,
+      302,
+      313,
+      330,
+      331,
+      332,
+      336,
+      337,
+      338
+    ],
+    "p4": [
+      13,
+      45,
+      55,
+      88,
+      97,
+      100,
+      113,
+      115,
+      127,
+      132,
+      192,
+      221,
+      272,
+      285,
+      293,
+      302,
+      313,
+      330,
+      331,
+      332,
+      336,
+      337,
+      338
+    ],
+    "p5": [
+      13,
+      29,
+      45,
+      55,
+      72,
+      73,
+      78,
+      88,
+      113,
+      132,
+      176,
+      196,
+      199,
+      206,
+      209,
+      221,
+      266,
+      268,
+      272,
+      285,
+      292,
+      293,
+      294,
+      302,
+      337,
+      338,
+      339,
+      367
+    ]
+  },
+  "negative_delta_vs_p5": 10,
+  "maximum_complete_pair_tokens": 81,
+  "graph_contract": {
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "token_type_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "logits",
+        "shape": [
+          "batch_size",
+          1
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "elapsed_seconds": 27.734000000000037,
+  "timing_scope": "DEVELOPMENT_NOT_PRODUCT_LATENCY",
+  "scope_note": "The fixed positive-only minimum and all384 outputs match. The39 development negative admissions are not a quality pass and are10 more than P5. No cutoff retuning, model replay or original replacement.",
+  "production_activation": false,
+  "quality_acceptance": "NOT_ASSESSED",
+  "old_regression_quality": "NOT_RUN",
+  "fresh_quality": "NOT_RUN",
+  "plan6_acceptance": "NOT_DECIDED",
+  "model_calls_by_reader": 0
+}

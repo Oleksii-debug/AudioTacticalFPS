@@ -1,0 +1,95 @@
+{
+  "schema": "res11-p6-legacy-qualifier-adapter-independent-draft-review/1",
+  "status": "PASS_DRAFT_ADAPTER_LOGIC_NOT_EXECUTION_ELIGIBLE",
+  "reviewed_capsule": {
+    "blob": "7b095885371c57ae230c86a2293c1478b756a54d",
+    "bytes": 80681,
+    "sha256": "1a4b72fef7b464810a350ff34f662fdfed85d05462eb9574b0a5742f61499844"
+  },
+  "source_parent": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+  "files": [
+    {
+      "path": "scripts/qualify_p6_regressions.py",
+      "bytes": 31154,
+      "sha256": "33fcc63543664ee92e6e19accd82763261ca1bbce7c8f24281732f589b4e1d41"
+    },
+    {
+      "path": "tests/search/test_p6_regression_qualification.py",
+      "bytes": 37912,
+      "sha256": "8469d6255eca76597643ba40a8822febcdbcfc9f8f40bcee4ff5fbce9524d522"
+    }
+  ],
+  "scope": "Independent static review of the new legacy P6 profile adapter, its integration in the read-only qualifier and focused inert controls. No source files were edited or executed.",
+  "mechanical_comparison": {
+    "base": "Exact original e719 qualifier, tests, legacy validator and receipt verifier fetched through immutable GitHub source.",
+    "qualifier_old_function_count": 21,
+    "qualifier_new_function_count": 23,
+    "existing_functions_exact_after_p5_to_p6_namespace": 19,
+    "remaining_existing_functions": {
+      "assess_cohorts": "Only one extra blank line.",
+      "assess_artifacts": "Exact replacement of legacy.validate_reports with validate_legacy_p6_reports; all other body bytes match after namespace transformation."
+    },
+    "new_functions": [
+      "bind_p6_catalog",
+      "validate_legacy_p6_reports"
+    ],
+    "prefix": "Exact normalized e719 prefix except the intentionally unsealed all-zero protocol hash.",
+    "old_legacy_source_blob": "c950fe081e25b32402f3dbd7125e12e1bfd85f03",
+    "old_legacy_source_sha256": "962fcda0c8724fac484770041421b21529efe419fe1bf41fb7bfccebc7a64491"
+  },
+  "findings": [
+    {
+      "area": "Original defect and narrow compatibility correction",
+      "status": "PASS",
+      "detail": "The original e719 legacy.validate_reports requires the retired minimum_concept_coverage, concept_coverage_protocol, diagnostic coverage flag and semantic_coverage/question_terms modules. The new adapter authenticates the P6 catalog/profile instead of asserting those obsolete execution requirements. It does not mutate a report or call the incompatible original profile validator."
+    },
+    {
+      "area": "Legacy noncoverage profile requirements",
+      "status": "PASS",
+      "detail": "All five exact fixture/receipt axes, fixture SHA, original MiniLM model identity, k=5, executed semantic/thematic mode order, semantic source evidence PASS, .25 similarity floor, original query floor, false diagnostic overrides, no prominence/numeric/score diagnostics, original diverse ranking, CPU provider and exact integer threads2 checks remain. P6 generation and candidate class are explicitly required."
+    },
+    {
+      "area": "Resource and identity requirements",
+      "status": "PASS_WITH_DECLARED_FINAL_RUNTIME_DEPENDENCY",
+      "detail": "Each legacy report is passed through verify(raw,report) and then verify_p6_admission_catalog. Its complete cross-axis identity now also covers candidate class, both after-verifications, pair manifest/identity, pair graph and two resource paths. Before the adapter is invoked, assess_artifacts separately calls bind_all_p6_resources across all19 primary reports and ordinary384. The final runtime verifier implementation is outside this draft capsule; this review does not independently claim its transitive resource checks were executed or read here."
+    },
+    {
+      "area": "Original labels and ordering",
+      "status": "PASS",
+      "detail": "The exact original holdout-topic/holdout-answer and frozen-topic/frozen-answer compare_axes checks remain. Existing all19-primary verification, five byte-identical diverse aliases, thirteen quality receipts and additional diverse/relevance paired-ranking checks are preserved by exact normalized source comparison."
+    },
+    {
+      "area": "Quality arithmetic and limits",
+      "status": "PASS",
+      "detail": "The adapter returns unchanged legacy.assess over the original semantic metrics and hash-pinned original reference. Topic recall/MRR loss, per-axis FPR, pooled FPR and language/count validity are neither replaced nor relaxed. Existing calibration and all eight exposed regression scopes retain their old assessment bodies."
+    },
+    {
+      "area": "Focused controls",
+      "status": "STATICALLY_REVIEWED_NOT_EXECUTED",
+      "detail": "Five added test functions yield17 pytest cases after parametrization, covering18 control paths because the final test exercises both arithmetic and catalog rejection propagation. The tests reproduce the retired-coverage rejection, assert no source/report mutation, check the adapter's five-axis calls and paired order, reject12 fixture/profile/resource mutations, and exercise unchanged real legacy.assess for valid, topic-FPR-failing and recall-loss-failing metrics."
+    },
+    {
+      "area": "Evidence and scope",
+      "status": "PASS",
+      "detail": "Exclusive original outputs, first-attempt context, fixed committed inputs, source checks before/after, original19-report collection, unchanged arithmetic, native-isolation and replay binding, historical P5 INVALID/independent FAIL, and REGRESSION_ONLY/nonactivation outcomes remain preserved. No new gate or quality-policy change is introduced."
+    }
+  ],
+  "remaining_declared_freeze_work": [
+    "Actual first P6 development source/receipt archive, cutoff/hex/witnesses, complete feature/selection hashes, admissions and all original P3/P4/P5 difference ordinals remain intentionally unsealed.",
+    "All old literal65/29 outcome assertions and protocol fields must be sealed to the actual first P6 outputs before this draft becomes executable; no favorable outcome is assumed.",
+    "The final P6 runtime/verifier source must supply the declared verify_p6_admission_catalog and verify_p6_resources implementations and generation binding. The final exact composition, including adapter tests, still needs the existing mandatory source CI.",
+    "PROTOCOL_SHA256 is intentionally all zeros and protocol fields are null; the draft is correctly ineligible for execution. The new focused tests are already present even though the capsule's older missing-list still includes their preparation."
+  ],
+  "blocking_adapter_logic_findings": [],
+  "tests_executed_by_reviewer": 0,
+  "model_calls_by_reviewer": 0,
+  "source_edits": false,
+  "branch_updates": false,
+  "source_ci_evidence_for_this_adapter": "NOT_YET_EXECUTED",
+  "first_development_ci_success_is_adapter_ci_success": false,
+  "quality_arithmetic_changed": false,
+  "quality_limits_changed": false,
+  "additional_post_qualification_gates": false,
+  "production_activation": false,
+  "plan6_done": false
+}

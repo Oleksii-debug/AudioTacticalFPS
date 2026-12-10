@@ -1,0 +1,121 @@
+{
+  "schema": "res11-p6-ordinary-workflow-independent-static-review/1",
+  "status": "PASS_WORKFLOW_MECHANICS_PENDING_FINAL_SOURCE_FREEZE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/res11-p6-ordinary-regression.yml",
+  "candidate": {
+    "blob": "2994cbf6e3b1568b98def0233b2b6e44a5a564f8",
+    "sha256": "4bf45b8a2032a019d8b340a0321e5bc8d04ae3ec08bd75ca78664ccb42512273",
+    "bytes": 33672
+  },
+  "baseline": {
+    "commit": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+    "path": ".github/workflows/res11-p5-ordinary-regression.yml",
+    "sha256": "c122ced63bcd98fef94bdabcb1367c8ba816a5368d6f9f5905085a08bb318f78",
+    "bytes": 33267
+  },
+  "exact_transformation": {
+    "exactTransformation": true,
+    "oldSourceSuites": 42,
+    "newSourceSuites": 49,
+    "newSuites": [
+      "tests/search/test_plan6_p6_pair_scorer.py",
+      "tests/search/test_plan6_p6_development.py",
+      "tests/search/test_plan6_p6_acquisition.py",
+      "tests/search/test_plan6_p6_runtime.py",
+      "tests/search/test_plan6_p6_candidate_receipts.py",
+      "tests/search/test_plan6_p6_product_replay.py",
+      "tests/search/test_p6_regression_qualification.py"
+    ],
+    "p5OccurrencesOnlyHistoricalTestLines": true
+  },
+  "source_gates": {
+    "operating_systems": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "matrix_fail_fast": false,
+    "timeout_minutes": 25,
+    "source_suite_count": 49,
+    "old42_suites_preserved_in_original_order": true,
+    "new7_suites_only_appended": true,
+    "native_model_job_needs_source": true,
+    "first_workflow_attempt_only": true,
+    "checkout_exact_github_sha": true,
+    "preserve_source_line_endings": true,
+    "application_installed": false,
+    "preflight_before_model_acquisition": true,
+    "declared_dependencies_only": true,
+    "source_artifacts_always_uploaded": true
+  },
+  "runtime_namespaces": {
+    "pair_acquisition": "scripts/acquire_p6_development.py",
+    "pair_bundle_environment": "CARR_P6_MODEL_DIR",
+    "pair_bundle_directory": "res11-p6-ordinary-bundle",
+    "ordinary_replay": "scripts/replay_p6_selected_development.py",
+    "qualifier": "scripts/qualify_p6_regressions.py",
+    "all_three_evaluation_command_sites_admission_generation": "p6",
+    "old_p5_execution_or_resource_references": 0,
+    "remaining_p5_text": "Only the seven preserved historical P5 source-test paths.",
+    "whole_query_resource": "Existing approved sealed MiniLM remains distinct from the P6 pair model."
+  },
+  "finite_execution": {
+    "model_job_os": "windows-2022",
+    "model_job_timeout_minutes": 70,
+    "model_python": "3.11 x64",
+    "hash_locked_runtime_dependencies": [
+      "packaging/windows-semantic-cp311.lock",
+      "packaging/windows-sync-test-cp311.lock"
+    ],
+    "acquisition_attempts": 1,
+    "acquisition_hard_timeout_seconds": 330,
+    "acquisition_stop_confirmation_seconds": 10,
+    "ordinary_replay_attempts": 1,
+    "ordinary_search_slots": 384,
+    "ordinary_native_resources": 2,
+    "ordinary_hard_timeout_seconds": 1230,
+    "ordinary_stop_confirmation_seconds": 10,
+    "step_timeouts_preserved": true,
+    "cpu_contract": "The workflow retains the original CPU dependency/runtime settings and environment limits; P6 runtime source retains its reviewed CPU2/1 contract. No GPU provider or changed threads argument is introduced in this workflow.",
+    "all_runtime_supervisor_bytes_preserved_after_namespace_change": true,
+    "retry": false
+  },
+  "evaluation_inventory": {
+    "calibration_commands": 1,
+    "legacy_axes": 5,
+    "rankings": [
+      "diverse",
+      "relevance"
+    ],
+    "legacy_commands": 10,
+    "exposed_topic_selected_commands": 8,
+    "total_primary_commands": 19,
+    "ordinary_replay_separate": true,
+    "legacy_diverse_aliases": 5,
+    "alias_identity": "Exclusive existence guard, exact original Copy-Item bytes and matching SHA256.",
+    "source_labels_and_sidecars": "Original fixtures, projected label axes, selection sidecars, ranking order and k5 are unchanged.",
+    "quality_scopes": 13,
+    "fresh_cohorts": 0,
+    "model_free_qualifier_runs_after_cleanup_with_always": true
+  },
+  "isolation_and_failure_preservation": {
+    "before_after": "The same exact two qualified interpreter paths are blocked for native outbound traffic across all three active firewall profiles. Before/after evidence is retained.",
+    "cleanup": "Exact e719 CIM liveness block: unknown executable paths or a still-running qualified interpreter produce UNCONFIRMED/NOT_RESTORED and retain isolation until runner teardown. Only owned rule names and original profile state are restored after confirmed quiescence.",
+    "first_process_outputs": "First stdout/stderr and initial/terminal process receipts remain separate from original acquisition/replay output.",
+    "partial_outputs": "Always-upload model evidence and failed first pair-resource bytes remain unchanged.",
+    "continue_on_error": false,
+    "original_failures_replaced": false
+  },
+  "limitations": [
+    "This review establishes an exact source transformation and static workflow mechanics; no YAML execution, new source tests or model run was performed by the reviewer.",
+    "The final immutable P6 runtime, qualifier protocol, actual first-development cutoff and output bindings remain pending. This workflow is not by itself authorization to execute an unsealed draft.",
+    "Final composed source must pass the existing mandatory both-OS source gates before the sole model job can proceed.",
+    "No quality, latency, fresh qualification, production activation or Plan6 completion is inferred."
+  ],
+  "blocking_workflow_findings": [],
+  "source_changes_by_reviewer": false,
+  "branch_changes_by_reviewer": false,
+  "new_or_relaxed_quality_gates": false,
+  "production_activation": false,
+  "plan6_done": false
+}
