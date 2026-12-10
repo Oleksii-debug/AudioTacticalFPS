@@ -459,6 +459,46 @@ def test_new_author_schema_cannot_lose_freshness_chronology_or_hash_guards(froze
             sha256(frozen_inputs.manifest.read_bytes()).hexdigest())
 
 
+@pytest.mark.parametrize('fault', [None, 'instruction-path', 'instruction-hash',
+    'policy-path', 'policy-hash', 'extra-read', 'duplicate-policy'])
+def test_author_discloses_only_exact_root_instructions_beside_bound_policy(frozen_inputs, fault):
+    spec = deepcopy(frozen_inputs.spec)
+    record = spec['provenance']['author']
+    author = campaign.read_json(frozen_inputs.root / record['path'])
+    reads = author['allowed_content_reads']
+    reads.append(dict(path='AGENTS.md',
+        sha256='42169283a241ab4c875fd42f25ac01be911ca16f65cfafba806f2c9d9938ba4e'))
+    if fault == 'instruction-path':
+        reads[1]['path'] = 'src/carr_library/research/local_answers.py'
+    elif fault == 'instruction-hash':
+        reads[1]['sha256'] = '0' * 64
+    elif fault == 'policy-path':
+        reads[0]['path'] = 'prior-cohort.json'
+    elif fault == 'policy-hash':
+        reads[0]['sha256'] = '0' * 64
+    elif fault == 'extra-read':
+        reads.append(dict(path='prior-output.json', sha256='0' * 64))
+    elif fault == 'duplicate-policy':
+        reads[1] = dict(reads[0])
+    spec['provenance']['author'] = freeze_json(frozen_inputs.root, record['path'], author)
+    review_record = spec['provenance']['independent_label_review']
+    review = campaign.read_json(frozen_inputs.root / review_record['path'])
+    for row in review['input_artifacts']:
+        if row['role'] == 'author':
+            row.update(spec['provenance']['author'])
+    spec['provenance']['independent_label_review'] = freeze_json(
+        frozen_inputs.root, review_record['path'], review)
+    put(frozen_inputs.manifest, spec)
+    digest = sha256(frozen_inputs.manifest.read_bytes()).hexdigest()
+    if fault:
+        with pytest.raises(ValueError, match='read manifest'):
+            campaign.load_campaign(frozen_inputs.root, frozen_inputs.manifest, digest)
+    else:
+        actual, fixtures, raw = campaign.load_campaign(frozen_inputs.root, frozen_inputs.manifest, digest)
+        assert actual == spec and len(fixtures) == 10
+        assert sha256(raw).hexdigest() == digest
+
+
 def test_one_unchanged_evaluator_call_has_its_own_deadline_and_failure_cannot_retry(synthetic, monkeypatch):
     monkeypatch.setattr(campaign, 'current_source', lambda *_: SOURCE)
     calls = []

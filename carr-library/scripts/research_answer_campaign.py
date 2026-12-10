@@ -26,6 +26,7 @@ ROLES = ('REGRESSION',) * 9 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 REVIEW_READY = 'READY_FOR_FIRST_V10_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
+AUTHOR_INSTRUCTIONS_SHA256 = '42169283a241ab4c875fd42f25ac01be911ca16f65cfafba806f2c9d9938ba4e'
 FROZEN_SRC_TREE = 'cc850829f079469a9f871ca08bf5888e93125cb5'
 HISTORICAL_V9 = dict(path='docs/evidence/res11-local-research-answers-20261209/campaign-v9.json',
                      sha256='a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345')
@@ -186,13 +187,22 @@ def load_campaign(root, path, digest):
             'Unknown fresh-author provenance schema.')
     authorship, attestation = author['authorship'], author['unexposed_attestation']
     author_freeze = authorship['source_freeze']
+    # Repository instructions are an explicit permitted input, not a corpus or
+    # implementation exposure. Keep that read visible instead of asking the
+    # author to omit it from a truthful access manifest. No other extra read is
+    # admitted, and the original policy-only provenance remains valid.
+    reads = author['allowed_content_reads']
+    require(type(reads) is list and 1 <= len(reads) <= 2
+            and reads[0]['path'] == campaign['policy']['path']
+            and reads[0]['sha256'] == campaign['policy']['sha256']
+            and (len(reads) == 1 or (reads[1]['path'] == 'AGENTS.md'
+                and reads[1]['sha256'] == AUTHOR_INSTRUCTIONS_SHA256)),
+            'Fresh author read manifest contains an unbound or unpermitted input.')
     require(author_freeze['source_commit'] == freeze['commit']
             and author_freeze['full_tree'] == freeze['tree']
             and author_freeze['production_source_tree'] == campaign['frozen_src_tree']
             and author_freeze['service_sha256'] == service
-            and authorship['generic_policy_sha256'] == campaign['policy']['sha256']
-            and len(author['allowed_content_reads']) == 1
-            and author['allowed_content_reads'][0]['sha256'] == campaign['policy']['sha256'],
+            and authorship['generic_policy_sha256'] == campaign['policy']['sha256'],
             'Fresh author provenance does not bind the public source and unchanged policy.')
     require(all(authorship[key] is False for key in
                 ('production_implementation_or_prompt_inspected',
