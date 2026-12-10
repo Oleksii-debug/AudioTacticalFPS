@@ -1,0 +1,165 @@
+{
+  "status": "DONE",
+  "scope": "V3-04 bullet 3: native selected-span Ukrainian Piper voice/language, persistence, focused confirmation and cache",
+  "source": "a4f466b3cde883256bf46abec8d16904dc715a9a",
+  "src_tree": "2b2ab2f85267b4841152311272fb0cffff4655a7",
+  "run": 48503492818,
+  "job": 149003405320,
+  "artifact": 16384781684,
+  "original": {
+    "file": "third-a4-native.zip",
+    "bytes": 58735,
+    "sha256": "9477a5ea9ce8328d3d2dcd3dda8ce774444f0a0f817587a7b0131991595d4a0b",
+    "git_blob": "1ee9e0662741c6629934c8080c54058b01a23211"
+  },
+  "log": {
+    "file": "third-a4-job.log",
+    "bytes": 226538,
+    "sha256": "6b87444041f77c8c4e053105d560b27bb9b2e0ba97b38cf6bea48725cb33539e",
+    "git_blob": "721957bdb200910f959a0efaf2dab4b0207c00dd"
+  },
+  "source_modules": {
+    "tests/ui/test_res03_studio_autosave_feedback.py": 10,
+    "tests/ui/test_studio_autosave_status.py": 18,
+    "tests/ui/test_studio_voice_discovery_editing.py": 13,
+    "tests/ui/test_res13_studio_remaining_locale.py": 83,
+    "tests/ui/test_audio_studio.py": 66,
+    "tests/ui/test_res13_studio_action_locale.py": 23,
+    "tests/ui/test_save_all_receipt_delivery.py": 12,
+    "tests/ui/test_save_all_current_drafts.py": 3,
+    "tests/ui/test_save_all.py": 59,
+    "tests/ui/test_res04_external_save_boundary.py": 7,
+    "tests/ui/test_res04_managed_controller_roundtrip.py": 5,
+    "tests/ui/test_res04_controller_save_admission.py": 15,
+    "tests/audio/test_span_voice_languages.py": 14,
+    "tests/audio/test_span_voices.py": 11
+  },
+  "cases_passed": 339,
+  "subtests_passed": 29,
+  "skips": 0,
+  "failures": 0,
+  "firewall_profiles_restored": true,
+  "locales": {
+    "en": {
+      "ordered_cases": [
+        "baseline",
+        "cancel_assignment",
+        "assign_and_save",
+        "reopen_assignment",
+        "render_changed_span",
+        "repeat_reuses_cache",
+        "cancel_removal",
+        "remove_save_reopen",
+        "original_cache_reused"
+      ],
+      "checks": 39,
+      "injected_events": 63,
+      "uia_and_msaa_value": "Selected-text voice and language assigned. Save the project to retain them.",
+      "renders": [
+        {
+          "case": "baseline",
+          "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77",
+          "output_sha256": "97b31e595d01033e2220769903f405c78c79bfc88d49267b0018bb284c61ac8a",
+          "frames": 247128,
+          "sample_rate": 48000,
+          "synthesis_calls": 2
+        },
+        {
+          "case": "render_changed_span",
+          "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29",
+          "output_sha256": "53c4534e0afe735fc9cf2ee7ec56fcb29888a249234727a1e62fd5cc905cce8f",
+          "frames": 288063,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        },
+        {
+          "case": "repeat_reuses_cache",
+          "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29",
+          "output_sha256": "53c4534e0afe735fc9cf2ee7ec56fcb29888a249234727a1e62fd5cc905cce8f",
+          "frames": 288063,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        },
+        {
+          "case": "original_cache_reused",
+          "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77",
+          "output_sha256": "97b31e595d01033e2220769903f405c78c79bfc88d49267b0018bb284c61ac8a",
+          "frames": 247128,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        }
+      ],
+      "voice_language": "uk-UA",
+      "source_modules": 93,
+      "source_sha256": "30e6edaeadb247ce4972c4a15b6c4f4730ce32a248fec6c3df9a1db71852afe3",
+      "raw_sha256": "94ca4b935bd4693acf7309e16de9a792727e1b01f6583d0af24c3d928694d74e"
+    },
+    "uk": {
+      "ordered_cases": [
+        "baseline",
+        "cancel_assignment",
+        "assign_and_save",
+        "reopen_assignment",
+        "render_changed_span",
+        "repeat_reuses_cache",
+        "cancel_removal",
+        "remove_save_reopen",
+        "original_cache_reused"
+      ],
+      "checks": 39,
+      "injected_events": 69,
+      "uia_and_msaa_value": "Голос і мову виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.",
+      "renders": [
+        {
+          "case": "baseline",
+          "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77",
+          "output_sha256": "76532310861c5646a5ca8d447f48cbfb307cbccdb16e1fcd12bca89b20c1cbbf",
+          "frames": 244899,
+          "sample_rate": 48000,
+          "synthesis_calls": 2
+        },
+        {
+          "case": "render_changed_span",
+          "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29",
+          "output_sha256": "4b3a6c099b95e46b40952face2414c96bf03dd1dbd69de1cdf0c3243f2d2ee4d",
+          "frames": 301438,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        },
+        {
+          "case": "repeat_reuses_cache",
+          "run_key": "6d0ff5f3a0795ec684f08b6ad72a9fbf414a72608f6c6cdaf94d975676733b29",
+          "output_sha256": "4b3a6c099b95e46b40952face2414c96bf03dd1dbd69de1cdf0c3243f2d2ee4d",
+          "frames": 301438,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        },
+        {
+          "case": "original_cache_reused",
+          "run_key": "37867d759c65397bbb6a80e33ed834e84aaf5258a29a40e74567d9ae7fc2fe77",
+          "output_sha256": "76532310861c5646a5ca8d447f48cbfb307cbccdb16e1fcd12bca89b20c1cbbf",
+          "frames": 244899,
+          "sample_rate": 48000,
+          "synthesis_calls": 5
+        }
+      ],
+      "voice_language": "uk-UA",
+      "source_modules": 93,
+      "source_sha256": "30e6edaeadb247ce4972c4a15b6c4f4730ce32a248fec6c3df9a1db71852afe3",
+      "raw_sha256": "ef30635e2f581226a0a4911c1c6e7bb021384f172f49f399bcb4563dbdbc968f"
+    }
+  },
+  "previous_unsuccessful_runs": [
+    48500406147,
+    48500862079
+  ],
+  "excluded": [
+    "installation",
+    "physical keyboard",
+    "manual NVDA",
+    "listening",
+    "voice cloning quality",
+    "whole plans",
+    "release"
+  ]
+}
