@@ -1,7 +1,7 @@
 name: RES-11 exact source convergence
 on:
   push:
-    branches: ['resonance/res11-convergence-*']
+    branches: ['resonance/res11-convergence-*', 'finish/research-export-ceed-20261210']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
@@ -33,6 +33,9 @@ jobs:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
     steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -69,10 +72,12 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res11-source-results/dependencies.json
       - name: Require complete literal search and locator admission on the received source
+        if: ${{ github.ref != 'refs/heads/finish/research-export-ceed-20261210' }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
       - name: Strict offline source qualification, skips are not passes
+        if: ${{ github.ref != 'refs/heads/finish/research-export-ceed-20261210' }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
@@ -177,6 +182,32 @@ jobs:
             tests/security/test_managed_installation.py \
             tests/ui/test_federated_labels.py \
             2>&1 | tee res11-source-results/strict-source.txt
+      - name: Require complete original-reference export and outline contracts
+        if: ${{ github.ref == 'refs/heads/finish/research-export-ceed-20261210' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/research/test_referenced_evidence_export.py \
+            tests/reader/test_evidence_export.py \
+            tests/reader/test_anchored_export.py \
+            tests/reader/test_academic_documents.py \
+            tests/reader/test_finish_export_formats.py \
+            tests/research/test_res11_export_preflight.py \
+            tests/research/test_res11_dossier_admission.py \
+            tests/research/test_res11_export_roundtrip.py \
+            tests/reader/test_outline_export.py \
+            tests/research/test_outline_export.py \
+            tests/research/test_res11_outline_admission.py \
+            tests/reader/test_topic_literature_matrix.py \
+            tests/reader/test_res11_matrix_admission.py \
+            tests/ui/test_literature_matrix.py \
+            tests/reader/test_saved_reference_graph.py \
+            tests/e2e/test_academic_document_export.py \
+            tests/e2e/test_res11_topic_export_cancellation.py \
+            2>&1 | tee res11-source-results/referenced-export-source.txt
+          git diff --exit-code HEAD -- src bootstrap tests scripts packaging
+          git status --porcelain --untracked-files=no > res11-source-results/post-run-tracked-status.txt
+          test ! -s res11-source-results/post-run-tracked-status.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

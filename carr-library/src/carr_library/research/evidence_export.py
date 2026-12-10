@@ -14,6 +14,14 @@ from ..citations.anchors import Locator
 
 
 @dataclass(frozen=True)
+class SourceReference:
+    """Authenticated saved-record membership, separate from a source span."""
+    topic_id: str
+    evidence_id: str
+    checksum: str
+
+
+@dataclass(frozen=True)
 class Evidence:
     workspace_id: str
     topic_id: str
@@ -39,6 +47,9 @@ class Evidence:
     volume: str = ""
     span_index: int = 1
     span_count: int = 1
+    source_index: int = 1
+    source_count: int = 1
+    source_references: tuple[SourceReference, ...] = ()
 
 
 def _identity(value):
@@ -49,6 +60,23 @@ def _identity(value):
     except UnicodeError as exc:
         raise ValueError("invalid evidence identity Unicode") from exc
     return value
+
+
+def _check_references(topic, evidence, references):
+    if type(references) is not tuple:
+        raise ValueError('invalid saved source references')
+    seen = set()
+    for ref in references:
+        if (not isinstance(ref, SourceReference) or ref.topic_id != topic
+                or ref.evidence_id == evidence or not isinstance(ref.checksum, str)
+                or re.fullmatch('[0-9a-f]{64}', ref.checksum) is None):
+            raise ValueError('invalid or cross-scope saved source reference')
+        _identity(ref.topic_id)
+        _identity(ref.evidence_id)
+        key = (ref.topic_id, ref.evidence_id)
+        if key in seen:
+            raise ValueError('duplicate saved source reference')
+        seen.add(key)
 
 
 def _check(scope, topic, row):
@@ -77,6 +105,12 @@ def _check(scope, topic, row):
     if (type(row.span_index) is not int or type(row.span_count) is not int
             or not 1 <= row.span_index <= row.span_count):
         raise ValueError("invalid source slice position")
+    if (type(row.source_index) is not int or type(row.source_count) is not int
+            or not 1 <= row.source_index <= row.source_count):
+        raise ValueError('invalid independent source position')
+    _check_references(topic, row.evidence_id, row.source_references)
+    if row.source_index > 1 and (not row.source_references or row.note):
+        raise ValueError('referenced source requires membership and no private source note')
     if not re.fullmatch(r"[0-9a-f]{64}", row.asset_sha256):
         raise ValueError("invalid asset digest")
     if hashlib.sha256(row.raw_text.encode("utf-8")).hexdigest() != row.raw_text_sha256:
@@ -118,18 +152,32 @@ def _locator(row):
 def _records(workspace_id, topic_id, rows):
     _identity(workspace_id)
     _identity(topic_id)
-    seen = {}
+    seen, groups, memberships = {}, {}, {}
     for row in rows:
         _check(workspace_id, topic_id, row)
-        previous = seen.get(row.evidence_id)
+        key = (row.evidence_id, row.source_index)
+        previous = seen.get(key)
         if previous is None:
             if row.span_index != 1:
                 raise ValueError("missing first source slice")
+            sources = groups.setdefault(row.evidence_id, [])
+            if row.source_index != len(sources) + 1:
+                raise ValueError('missing or unordered independent source')
+            if sources and row.source_count != sources[0].source_count:
+                raise ValueError('inconsistent independent source count')
+            sources.append(row)
+            origins = memberships.setdefault(row.evidence_id, set())
+            for ref in row.source_references:
+                member = (ref.topic_id, ref.evidence_id)
+                if member in origins:
+                    raise ValueError('saved source reference belongs to multiple source groups')
+                origins.add(member)
         else:
             if row.span_index != previous.span_index + 1:
                 raise ValueError("duplicate evidence ID or source slice")
             stable = ('edition_id', 'revision_id', 'asset_sha256', 'kind',
-                      'title', 'author', 'edition', 'volume', 'note', 'span_count')
+                      'title', 'author', 'edition', 'volume', 'note', 'span_count',
+                      'source_count', 'source_references')
             if any(getattr(row, key) != getattr(previous, key) for key in stable):
                 raise ValueError("inconsistent evidence span")
             index = row.physical_index if row.kind == 'physical_page' else row.segment_index
@@ -137,10 +185,33 @@ def _records(workspace_id, topic_id, rows):
                      else previous.segment_index)
             if index != prior + 1 or row.start != 0 or previous.end != len(previous.raw_text):
                 raise ValueError("noncontiguous evidence span")
-        seen[row.evidence_id] = row
+        seen[key] = row
         yield row
     if any(row.span_index != row.span_count for row in seen.values()):
         raise ValueError("incomplete evidence span")
+    if any(len(sources) != sources[0].source_count for sources in groups.values()):
+        raise ValueError('incomplete independent sources')
+
+
+def _source_groups(items):
+    """Keep every independent span under its real citing evidence identity."""
+    records = {}
+    for row in items:
+        sources = records.setdefault(row.evidence_id, {})
+        sources.setdefault(row.source_index, []).append(row)
+    return tuple(tuple(slices) for sources in records.values() for slices in sources.values())
+
+
+def _source_label(index, count):
+    kind = 'Primary source' if index == 1 else 'Referenced source'
+    return f'{kind} {index} of {count}'
+
+
+def _reference_fields(references):
+    for number, ref in enumerate(references, 1):
+        yield f'Source record {number} topic ID', ref.topic_id
+        yield f'Source record {number} evidence ID', ref.evidence_id
+        yield f'Source record {number} snapshot SHA-256', ref.checksum
 
 
 def _citation(row):
@@ -177,6 +248,8 @@ def _csv(items):
     """
     output = io.StringIO(newline='')
     writer = csv.writer(output, lineterminator='\n')
+    referenced = any(row.source_references for row in items)
+    extra_headers = ('source_group', 'source_groups', 'source_records_json') if referenced else ()
     writer.writerow(('text_encoding', 'workspace_id_json', 'topic_id_json',
                      'evidence_id_json', 'source_slice', 'source_slices',
                      'edition_id_json', 'revision_id_json', 'asset_sha256_json',
@@ -184,8 +257,12 @@ def _csv(items):
                      'logical_segment', 'printed_page_json', 'printed_page_verified',
                      'start', 'end', 'citation_json', 'quotation_json',
                      'research_note_json', 'title_json', 'author_json',
-                     'edition_json', 'volume_json'))
+                     'edition_json', 'volume_json') + extra_headers)
     for row in items:
+        # Structured origins are a JSON array, never a spreadsheet expression.
+        origins = [dict(topic_id=ref.topic_id, evidence_id=ref.evidence_id,
+                        checksum=ref.checksum) for ref in row.source_references]
+        extra = (row.source_index, row.source_count, _encoded(origins)) if referenced else ()
         writer.writerow(('json-string-v1', _encoded(row.workspace_id),
                          _encoded(row.topic_id), _encoded(row.evidence_id),
                          row.span_index, row.span_count, _encoded(row.edition_id),
@@ -196,7 +273,7 @@ def _csv(items):
                          'true' if row.printed_label_verified else 'false',
                          row.start, row.end, _encoded(_citation(row)),
                          _encoded(row.quote), _encoded(row.note), _encoded(row.title),
-                         _encoded(row.author), _encoded(row.edition), _encoded(row.volume)))
+                         _encoded(row.author), _encoded(row.edition), _encoded(row.volume)) + extra)
     return output.getvalue()
 
 
@@ -221,11 +298,20 @@ def _bibtex_text(value):
     return ''.join(result)
 
 
-def _bibliography_locator(slices):
+def _bibliography_locator(slices, *, provenance=False):
     """State uncertainty in a note, never as a fabricated edition field."""
     locator = 'Source locator: ' + '; '.join(_locator(row) for row in slices)
     if not slices[0].edition.strip():
         locator += '; edition unknown'
+    first = slices[0]
+    if first.source_references or provenance:
+        locator += '; ' + _source_label(first.source_index, first.source_count)
+        locator += '; Citing evidence ID: ' + _encoded(first.evidence_id)
+        for label, value in (('Edition ID', first.edition_id), ('Revision ID', first.revision_id),
+                             ('Asset SHA-256', first.asset_sha256)):
+            locator += '; ' + label + ': ' + _encoded(value)
+        for label, value in _reference_fields(first.source_references):
+            locator += '; ' + label + ': ' + _encoded(value)
     return locator
 
 
@@ -236,14 +322,14 @@ def _bibtex(workspace, topic, items):
     Cite-specific page labels belong in the source-locator note, not in the
     publication's pages field. Enumerate them without inventing a page range.
     """
-    grouped = {}
-    for row in items:
-        grouped.setdefault(row.evidence_id, []).append(row)
     chunks = ['% Bibliography only; source quotations and research notes are omitted.',
               '% Metadata line breaks and tabs are represented as spaces.']
-    for evidence, slices in grouped.items():
+    for slices in _source_groups(items):
         first = slices[0]
-        key = hashlib.sha256(json.dumps([workspace, topic, evidence],
+        identity = [workspace, topic, first.evidence_id]
+        if first.source_index > 1:
+            identity.append(first.source_index)
+        key = hashlib.sha256(json.dumps(identity,
                              ensure_ascii=True, separators=(',', ':')).encode('ascii')).hexdigest()
         fields = [('title', first.title)]
         for name in ('author', 'edition', 'volume'):
@@ -302,11 +388,9 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
             def set_header(self, count):
                 return ''
 
-        grouped = {}
-        for row in items:
-            grouped.setdefault(row.evidence_id, []).append(row)
         refs = []
-        for slices in grouped.values():
+        referenced = any(row.source_references for row in items)
+        for slices in _source_groups(items):
             # A span is one bibliographic reference; each source quote remains
             # a separate slice in text/Markdown, never a fabricated joined quote.
             row = slices[0]
@@ -314,14 +398,25 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
                 if any(unicodedata.category(c).startswith('C') or c in '\u2028\u2029' for c in value):
                     raise ValueError("unsafe multiline RIS metadata")
                 return value
-            ref = dict(type_of_reference="GEN", id=single(row.evidence_id),
+            identity = row.evidence_id
+            if referenced:
+                # RIS ID is a bibliography key. The generated note below keeps
+                # both real record identities. Use one key namespace throughout
+                # this export so a real evidence ID cannot collide with a key.
+                scoped = [workspace_id, topic_id, row.evidence_id]
+                if row.source_index > 1:
+                    scoped.append(row.source_index)
+                identity = 'evidence_' + hashlib.sha256(json.dumps(
+                    scoped,
+                    ensure_ascii=True, separators=(',', ':')).encode('ascii')).hexdigest()
+            ref = dict(type_of_reference="GEN", id=single(identity),
                        title=single(row.title), authors=[single(row.author)] if row.author else [],
                        edition=single(row.edition), volume=single(row.volume))
             if not row.edition.strip():
                 del ref['edition']
             # Pinpoint locators are not the publication's start/end pages.
             # Only this generated locator note is exported, never row.note.
-            ref['notes'] = [single(_bibliography_locator(slices))]
+            ref['notes'] = [single(_bibliography_locator(slices, provenance=referenced))]
             refs.append(ref)
         return dumps(refs, implementation=PlainRisWriter)
     chunks = ["# Research evidence" if format == "markdown" else "Research evidence"]
@@ -329,14 +424,19 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
     for row in items:
         n = numbers.setdefault(row.evidence_id, len(numbers) + 1)
         heading = f"Evidence {n}"
+        if row.source_count > 1:
+            heading += ', ' + _source_label(row.source_index, row.source_count).lower()
         if row.span_count > 1:
             heading += f", source slice {row.span_index} of {row.span_count}"
         chunks.append(f"## {heading}" if format == "markdown" else heading)
-        fields = (("Citation", _citation(row)), ("Exact quotation", row.quote),
-                  ("Research note", row.note), ("Evidence ID", row.evidence_id),
+        fields = (("Citation", _citation(row)), ("Exact quotation", row.quote))
+        if row.source_index == 1:
+            fields += (("Research note", row.note),)
+        fields += (("Evidence ID", row.evidence_id),
                   ("Edition ID", row.edition_id), ("Revision ID", row.revision_id),
                   ("Asset SHA-256", row.asset_sha256), ("Raw text SHA-256", row.raw_text_sha256),
                   ("Offsets (half-open Unicode)", f"{row.start}:{row.end}"))
+        fields += tuple(_reference_fields(row.source_references))
         for label, value in fields:
             chunks.append(f"### {label}\n\n{_block(value)}" if format == "markdown"
                           else f"{label}: {_encoded(value)}")
