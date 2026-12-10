@@ -218,7 +218,7 @@ def write_cohort(frozen, cohort_id):
         body = dict(schema=local_answers.SCHEMA, status='answer', reason='',
             assessment=dict(checks=[dict(requirement=f'What does synthetic source {source.key} state?',
                 evidence=[dict(source_id=source.key, span_ids=[span.key for span in local_answers.research_spans(selected)
-                    if span.source_key == source.key])], sufficient=True) for source in selected.sources], missing=None),
+                    if span.source_key == source.key])], sufficient=True) for source in selected.sources], missing_index=None),
             claims=[dict(text=claim.text, covers=[index]) for index, claim in enumerate(draft.claims, 1)])
         result['cases'].append(row)
         directory = actual / f'case-{number:02}'
@@ -941,9 +941,9 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert source_span['text'] == 'A synthetic excerpt.'
     branches = wire['response_format']['schema']['anyOf']
     for branch in branches:
-        assert branch['properties']['schema']['const'] == 'carr-research-draft/5'
+        assert branch['properties']['schema']['const'] == 'carr-research-draft/6'
         groups = branch['properties']['assessment']['properties']
-        assert set(groups) == {'checks', 'missing'}
+        assert set(groups) == {'checks', 'missing_index'}
         part = groups['checks']['items']['properties']
         assert set(part) == {'requirement', 'evidence', 'sufficient'}
         source = part['evidence']['items']['anyOf'][0]['properties']
@@ -952,7 +952,7 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     claim = branches[0]['properties']['claims']['items']['properties']['text']
     assert 'enum' not in claim and 'const' not in claim
     report = audit(synthetic, campaign.COHORTS[0])
-    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/5'
+    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/6'
     assert report['max_output_tokens'] == 1536 and report['independent_claim_review'] == 'PENDING'
 
 
