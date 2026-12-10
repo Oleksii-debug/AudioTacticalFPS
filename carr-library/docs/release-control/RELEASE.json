@@ -1582,6 +1582,23 @@
           "executed_source": "82f49e41f56d8552f79b8ba368718ae9f6b90bf5",
           "integrated_receiver": "7e8da1e360973b81312b8c1b31d3c963bbaede9c",
           "limits": "Source/actual FFmpeg-ToneEngine only; existing independent audio-quality, native/NVDA, selected-GPU and whole-plan requirements remain."
+        },
+        {
+          "id": "plan3-d04-ffmpeg91-output-queue-3934",
+          "status": "DONE",
+          "scope": "Recording command source correction only. Preserve input device and real-time buffer. Place the 128-packet queue limit on the output according to pinned FFmpeg 9.1. Both regression cases failed on the prior source, 132/132 passed on Linux after correction. Original native capture error -22 retained; missing stderr, no causal or recording success claim.",
+          "tested_sha": "8dbdb1ea12d06c9caa6c86eef547a7e872683e26",
+          "received_sha": "eef931f2969a96f54aaf08d1b6bc4b01e67199cf",
+          "product_blob": "9a1e293441226b69d51e87fc39aa3c302fd6508c",
+          "native_retest_commit": "3a8b103caea470efce71c3404e24afa0912fd9f9",
+          "full_native_capture": "NOT_ACCEPTED",
+          "whole_criterion_promoted": false,
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3934",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/9445c995ae99ed7f6822f381892d045b45c32bf2/carr-library/docs/acceptance/res04-ffmpeg91-queue-2c8c-20261210",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48517946788"
+          ]
         }
       ],
       "favorite_component_evidence": {

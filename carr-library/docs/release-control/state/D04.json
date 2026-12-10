@@ -579,7 +579,7 @@
       ],
       "pending_run": [],
       "blocker": "Discovery corrected. #3853 actual DirectShow capture before first progress returned signed -22 without a retained capture reason. #3846 WinMM still fails to open (1), with fixture removal 3010. No native PCM, full nine-predicate or physical acceptance.",
-      "next_action": "Check the current #3853 owner for a materially changed, bounded diagnostic of the capture phase (not the listing phase). Preserve device and path privacy, no automatic input substitution. Require actual PCM, all nine original predicates and independent cleanup. Do not repeat either unchanged run. Manual/physical D04-C remains separate.",
+      "next_action": "Consume the existing materially changed native capture run 48517946788 (3a8b103c), with only the recording.py postimage of #3934 applied to #3853. Preserve original -22, WinMM failures, all nine predicates and cleanup requirements. No repeat of unchanged runs. Manual D04-C remains separate.",
       "updated_utc": "2026-12-10T09:43:13Z",
       "blocker_history": [
         {
@@ -730,7 +730,26 @@
           "job_id": 149030653721,
           "observation": "First actual capture segment failed to open the selected Windows microphone (1). Removal code 3010. Log-only intake; no transfer of the other run's cleanup."
         }
-      }
+      },
+      "component_completions": [
+        {
+          "id": "plan3-d04-ffmpeg91-output-queue-3934",
+          "status": "DONE",
+          "scope": "Recording command source correction only. Preserve input device and real-time buffer. Place the 128-packet queue limit on the output according to pinned FFmpeg 9.1. Both regression cases failed on the prior source, 132/132 passed on Linux after correction. Original native capture error -22 retained; missing stderr, no causal or recording success claim.",
+          "tested_sha": "8dbdb1ea12d06c9caa6c86eef547a7e872683e26",
+          "received_sha": "eef931f2969a96f54aaf08d1b6bc4b01e67199cf",
+          "product_blob": "9a1e293441226b69d51e87fc39aa3c302fd6508c",
+          "native_retest_commit": "3a8b103caea470efce71c3404e24afa0912fd9f9",
+          "full_native_capture": "NOT_ACCEPTED",
+          "whole_criterion_promoted": false,
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3934",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/9445c995ae99ed7f6822f381892d045b45c32bf2/carr-library/docs/acceptance/res04-ffmpeg91-queue-2c8c-20261210",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48517946788"
+          ]
+        }
+      ]
     },
     {
       "id": "D04-C",
