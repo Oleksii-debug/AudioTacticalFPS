@@ -1,0 +1,103 @@
+{
+  "schema": "res11-native-legacy-powershell-module-fix/1",
+  "status": "SOURCE_PREPARATION_ONLY",
+  "donor": "9c1f77e7c05e66bc79b62555d79337c9de05136f",
+  "tree": "87a44486311ab6f40f7fb082a4b10c71817abea7",
+  "parent": "2eb3b3bde4e71bf4db22397f46c8c8933f1f7267",
+  "original_source": "6cb2220500c12f2c8d4254bfbde6d703b55b47e9",
+  "paths": [
+    {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "blob": "4ce3390c85e0f8ac88ab8f6b8b6365ffaca038f2",
+      "bytes": 81532,
+      "sha256": "12e302dd13eea4cb1b51070e66a64467df186a8164a9cf41e28c6519b1fd4843"
+    },
+    {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "blob": "b066a0bbf9d84c276e36950ea3f7655bb76dc4ce",
+      "bytes": 30967,
+      "sha256": "b7d20f182fc6ec930f436a9644915243f70f2b89ab35eae43c097884a05d26b2"
+    }
+  ],
+  "first_failure": {
+    "run": 48478714975,
+    "attempt": 1,
+    "job": 148921371824,
+    "log_blob": "41ccb576d8d25d133fa7ed4cd853946ebd3e225d",
+    "log_bytes": 79729,
+    "log_sha256": "a5545989c7f83cd354daf4bb629039f9335c2edf57cb7fcaec192c659a33c2df",
+    "archive": "2eb3b3bde4e71bf4db22397f46c8c8933f1f7267",
+    "intake_blob": "2c27e59ff5ea0e13981f2b2896ac02db82e41b2d",
+    "intake_sha256": "f0a5978843793f8f570b0fa185feb8cebd0ddf8ca14b3e070da9bc75bd0e049c",
+    "acquisition": "PASS",
+    "ordinary_proof": "FAIL",
+    "model_posts_sent": 0,
+    "original_calls": [],
+    "original_outcome_replaced": false,
+    "observed_error": "Get-FileHash CommandNotFoundException at original PowerShell install line44.",
+    "observed_launch_chain": "Job shell C:\\Program Files\\PowerShell\\7\\pwsh.EXE launches Python3.11.18; traceback records absolute SystemRoot WindowsPowerShell/v1.0/powershell.exe helper.",
+    "original_module_path_or_module_inventory": "NOT_RECORDED",
+    "source_order_inference": "Hash guard precedes profile/ownership receipt writes and firewall mutations; helper.install precedes actual server spawn.",
+    "underlying_cause_status": "INFERRED_FROM_DOCUMENTED_MECHANISM_AND_SOURCE; exact failed-run module resolution was not observed."
+  },
+  "diagnosis": {
+    "source_mechanism": "NativeFirewall.operate copied os.environ, forwarding inherited PowerShell7 module discovery paths unchanged into the WindowsPowerShell5.1 grandchild.",
+    "primary_sources": [
+      {
+        "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-5.1",
+        "role": "Documents incompatible inherited PS7 paths in Windows PowerShell launched through an intermediate process."
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-7.6",
+        "role": "Documents the Python intermediary, case-insensitive removal of PSModulePath, and startup insertion of other module paths."
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1",
+        "role": "Confirms Get-FileHash is a Windows PowerShell5.1 Utility command."
+      },
+      {
+        "url": "https://github.com/PowerShell/PowerShell/issues/27774",
+        "role": "Primary project report of this exact grandchild/Get-FileHash failure; corroborating mechanism, not evidence from our original runner."
+      }
+    ]
+  },
+  "change": {
+    "helper_environment": "Copy environment, remove every case spelling of PSModulePath, set only the helper child's absolute SystemRoot/System32/WindowsPowerShell/v1.0/Modules; parent environment unchanged.",
+    "bootstrap": "Use original system WindowsPowerShell5.1 x64, reset startup-added paths inside this child, import four absolute system manifests and resolve17 required commands to their exact system module bases.",
+    "modules": [
+      "Microsoft.PowerShell.Utility",
+      "Microsoft.PowerShell.Management",
+      "CimCmdlets",
+      "NetSecurity"
+    ],
+    "early_probe": "Existing zero-model preflight runs only the shared module bootstrap, writes actual module/command paths and original stdout/stderr/process result, and precedes weights. No firewall cmdlet or model call is executed by this probe.",
+    "actual_guard": "Every real install/after/cleanup helper runs the same bootstrap before the unchanged firewall program.",
+    "preflight_deadline_seconds": 45,
+    "original_firewall_literal_bytes": 6533,
+    "original_firewall_literal_sha256": "8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3",
+    "source_recipe_inverse_exact": true,
+    "original_tests_exact_prefix": true,
+    "retained_original_control_cases": 52,
+    "added_focused_control_cases": 17,
+    "expected_total_control_cases": 69
+  },
+  "preserved": [
+    "Entire original executable SHA256/size checks and exact server/source-lock pins.",
+    "Entire original firewall profile/rule ownership, before/after checks, liveness and cleanup/restoration program.",
+    "Original model, resource, Python3.11.18 bootstrap, workflow, provider, prompts, source-route and maximum2 POST bounds.",
+    "Original first FAIL and complete failure archive inherited through the parent.",
+    "No OS registry, profile, persistent module path, PowerShell version or production source change."
+  ],
+  "validation": {
+    "exact_inverse": "PASS",
+    "original_firewall_body": "BYTE_EXACT",
+    "original52_controls": "BYTE_EXACT; prior outcome retained",
+    "new_controls": "NOT_RUN; no local executor attempt",
+    "native_module_imports": "NOT_RUN",
+    "next_required_validation": "Original source/zero-model CI plus69 controls and actual read-only helper bootstrap before any resource acquisition.",
+    "model_calls": 0,
+    "branch_publication": false,
+    "semantic_quality": "NOT_ASSESSED",
+    "plan6_done": false
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "schema": "carr-native-legacy-module-fix-independent-source-review/1",
+  "status": "APPROVED_AT_FINITE_SOURCE_SCOPE_PENDING_REQUIRED_CI_NOT_EXECUTED",
+  "reviewer": "/root/p7_ordinary_finish",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "target": {
+    "commit": "9c1f77e7c05e66bc79b62555d79337c9de05136f",
+    "tree": "87a44486311ab6f40f7fb082a4b10c71817abea7",
+    "parent": "2eb3b3bde4e71bf4db22397f46c8c8933f1f7267",
+    "parent_is_preserved_first_corrected_failure": true,
+    "author_freeze": {
+      "git_blob": "6835a09cbfcc9b51ae087f3fa427f67aa68879db",
+      "bytes": 5851,
+      "sha256": "abf9c0f5c011be23570c9687b03a95a412efccfbdc0ce0050fe484a6586f6790",
+      "exact_readback": true
+    }
+  },
+  "scope": "Two existing native-proof files only: the fixed Windows helper source and its existing inert-control suite. This review does not alter or newly accept the controller, service, model quality, resource selection, installed application, or whole Plan6.",
+  "files": [
+    {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "before": "5f9564c9bedfcb5b4bd8738b78793cb5a7eac235",
+      "after": "4ce3390c85e0f8ac88ab8f6b8b6365ffaca038f2",
+      "bytes": 81532,
+      "sha256": "12e302dd13eea4cb1b51070e66a64467df186a8164a9cf41e28c6519b1fd4843",
+      "exact_readback": true
+    },
+    {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "before": "cb6465baa2581d2b7923aedb41cafdae43376530",
+      "after": "b066a0bbf9d84c276e36950ea3f7655bb76dc4ce",
+      "bytes": 30967,
+      "sha256": "b7d20f182fc6ec930f436a9644915243f70f2b89ab35eae43c097884a05d26b2",
+      "exact_readback": true
+    }
+  ],
+  "first_failure": {
+    "source": "6cb2220500c12f2c8d4254bfbde6d703b55b47e9",
+    "run_id": 48478714975,
+    "attempt": 1,
+    "actual_job_id": 148921371824,
+    "prerequisite_job_id": 148920631868,
+    "archive_commit": "2eb3b3bde4e71bf4db22397f46c8c8933f1f7267",
+    "intake_blob": "2c27e59ff5ea0e13981f2b2896ac02db82e41b2d",
+    "intake_sha256": "f0a5978843793f8f570b0fa185feb8cebd0ddf8ca14b3e070da9bc75bd0e049c",
+    "full_actual_log_blob": "41ccb576d8d25d133fa7ed4cd853946ebd3e225d",
+    "full_actual_log_sha256": "a5545989c7f83cd354daf4bb629039f9335c2edf57cb7fcaec192c659a33c2df",
+    "observed": "Get-FileHash was unresolved in the absolute legacy powershell.exe helper at original script line44; original acquisition PASS, actual proof FAIL, original_calls=[], model_posts_sent=0.",
+    "original_failure_remains_fail": true,
+    "causality_limit": "The original runner did not record PSModulePath or module versions. Its inherited-module-path explanation remains an inference from the observed launch chain and documented mechanism."
+  },
+  "direct_review": {
+    "whole_source_inverse_exact": true,
+    "inverse_recipe": [
+      "Remove only the new LEGACY_POWERSHELL_MODULES literal and its two Python helper functions, and restore the original FIREWALL_SCRIPT assignment.",
+      "Restore the original two-line NativeFirewall.operate executable/environment construction; remove only its new per-stage environment receipt.",
+      "Remove only the legacy_modules entry from the existing main preflight proof."
+    ],
+    "inverse_result_git_blob": "5f9564c9bedfcb5b4bd8738b78793cb5a7eac235",
+    "inverse_result_sha256": "7f332fcaba8e31d0fa3f29d2ea83c482dd3dbea7560a824158db4ee8232b554c",
+    "original_firewall_literal_exact": true,
+    "original_firewall_literal_bytes": 6533,
+    "original_firewall_literal_sha256": "8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3",
+    "original_helpers": {
+      "old_count": 41,
+      "unchanged": [
+        "require",
+        "unique",
+        "decode",
+        "first_bytes",
+        "first_json",
+        "source_identity",
+        "native_prerequisites",
+        "load_controller",
+        "stop_confirmed",
+        "__init__@NativeFirewall",
+        "install@NativeFirewall",
+        "active_receipt@NativeFirewall",
+        "after@NativeFirewall",
+        "cleanup@NativeFirewall",
+        "recover@NativeFirewall",
+        "__init__@OriginalCalls",
+        "begin@OriginalCalls",
+        "sent@OriginalCalls",
+        "retain@OriginalCalls",
+        "finish@OriginalCalls",
+        "observing@OriginalCalls",
+        "__init__@OrdinaryServer",
+        "__enter__@OrdinaryServer",
+        "await_ready@OrdinaryServer",
+        "__exit__@OrdinaryServer",
+        "run_native_route",
+        "check@OrdinaryServer",
+        "fail@OrdinaryServer",
+        "later@OrdinaryServer",
+        "wait_for@OrdinaryServer",
+        "dialog@OrdinaryServer",
+        "owned_foreground@OrdinaryServer",
+        "press@OrdinaryServer",
+        "tab_to@OrdinaryServer",
+        "click@OrdinaryServer",
+        "observe_control@OrdinaryServer",
+        "absent@OrdinaryServer",
+        "validate_preflight",
+        "worker"
+      ],
+      "changed": [
+        "operate@NativeFirewall",
+        "main"
+      ],
+      "added": [
+        "legacy_powershell_environment",
+        "legacy_module_preflight"
+      ]
+    },
+    "unchanged_helper_comparison_method": "Named top-level and direct class-method source blocks compared byte for byte; whole-file inverse additionally proves there are no other changes. This is text/source inspection, not Python AST compilation or execution.",
+    "original_test_file_is_exact_prefix": true,
+    "comparison": {
+      "changed_files": 2,
+      "added_files": 0,
+      "deleted_files": 0,
+      "ahead": 1,
+      "behind": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "child-only-environment",
+      "status": "PASS_SOURCE",
+      "finding": "One absolute SystemRoot is required. Every case spelling of PSModulePath is removed from a copied mapping and one fixed system Modules path inserted. No parent os.environ, registry, shell profile or persistent setting is changed. The executable remains the absolute SystemRoot System32 WindowsPowerShell v1.0 powershell.exe with NoProfile and NonInteractive."
+    },
+    {
+      "id": "deterministic-native-module-resolution",
+      "status": "PASS_SOURCE",
+      "finding": "The shared literal confirms the existing Desktop5.1 x64 host and expected PSHOME, resets startup-added module paths inside this child, imports four absolute system manifests and resolves the17 used noncore commands to their exact module names/bases. Any missing, ambiguous or foreign module/command throws before the firewall body.",
+      "modules": [
+        "Microsoft.PowerShell.Utility",
+        "Microsoft.PowerShell.Management",
+        "CimCmdlets",
+        "NetSecurity"
+      ],
+      "commands": [
+        "Get-FileHash",
+        "ConvertTo-Json",
+        "ConvertFrom-Json",
+        "Compare-Object",
+        "Sort-Object",
+        "Select-Object",
+        "Get-Item",
+        "Get-Content",
+        "Test-Path",
+        "Join-Path",
+        "Get-CimInstance",
+        "Get-NetFirewallProfile",
+        "Set-NetFirewallProfile",
+        "Get-NetFirewallRule",
+        "Get-NetFirewallApplicationFilter",
+        "New-NetFirewallRule",
+        "Remove-NetFirewallRule"
+      ]
+    },
+    {
+      "id": "read-only-pre-acquisition-check",
+      "status": "PASS_SOURCE",
+      "finding": "Existing main preflight evaluates legacy_module_preflight before writing its PASS proof. That helper only imports/resolves commands and emits their identity; it does not append or execute the firewall install/after/cleanup body. Existing workflow prerequisites must succeed before the separate actual-route resource acquisition job. Each actual helper also repeats the same bootstrap, so a prerequisite host is not treated as proof of later host command resolution.",
+      "bounds": {
+        "timeout_seconds": 45,
+        "receipt_max_bytes": 65536,
+        "attempts": 1,
+        "model_calls": 0,
+        "firewall_operations": 0
+      }
+    },
+    {
+      "id": "first-output-custody",
+      "status": "PASS_SOURCE",
+      "finding": "Environment context, raw stdout/stderr and process receipt use exclusive first writes. Failure/timeout is propagated with the process receipt left FAIL. Successful metadata is size checked, strict-JSON decoded, bound to the requested module path and included by exact byte count/hash in the existing preflight. Actual install/after/cleanup records its own helper-child environment before dispatch. No retry or overwrite is added."
+    },
+    {
+      "id": "original-firewall-and-cleanup",
+      "status": "PASS_SOURCE",
+      "finding": "The entire original firewall literal is unchanged after the new bootstrap prefix. This preserves exact5690880-byte/9691... server authentication, fixed source-lock binding, unique owned rule, no adoption, before/after ActiveStore/profile checks, confirmed owned-process liveness before removal, exact profile restoration and fail-closed unconfirmed cleanup. Existing supervised process owner, NativeFirewall.recover, OrdinaryServer and their source-order firewall-before-spawn boundary are byte-identical."
+    },
+    {
+      "id": "execution-contract",
+      "status": "PASS_SOURCE",
+      "finding": "Source/runtime admission remains exact Windows x64 CPython3.11.18. The ordinary setup controller, profile, lock, fixed4B/b6000 resource, original native route and first-output recorder are unchanged. Completion/save/reopen/active Stop, max2 original POSTs, first-attempt-only, no automatic retry, original source identity, 900/1200-second workers, existing job limits and semantic-quality NOT_ASSESSED remain unchanged. Workflow d125 is not edited."
+    }
+  ],
+  "synthetic_controls": {
+    "original_count": 52,
+    "original_source_preserved": true,
+    "added_expected_count": 17,
+    "total_expected_count": 69,
+    "execution": "NOT_RUN_BY_REVIEWER",
+    "cases": [
+      {
+        "test": "test_legacy_child_replaces_inherited_pwsh_module_path_without_parent_mutation",
+        "count": 4,
+        "meaning": "Absent/canonical/uppercase/lowercase inherited path; fixed child path and exact parent retention."
+      },
+      {
+        "test": "test_legacy_child_removes_all_case_variants_before_one_canonical_override",
+        "count": 1,
+        "meaning": "Multiple simultaneous case aliases are collapsed into one child key; original mapping retained."
+      },
+      {
+        "test": "test_legacy_child_rejects_missing_or_relative_system_root_before_dispatch",
+        "count": 3,
+        "meaning": "Missing and both relative-root forms fail before command dispatch."
+      },
+      {
+        "test": "test_every_firewall_helper_stage_uses_the_same_bound_environment",
+        "count": 4,
+        "meaning": "Install, after, worker cleanup and supervisor cleanup retain exact command,45-second bound,stdin policy, stage/phase and first context receipt."
+      },
+      {
+        "test": "test_module_bootstrap_retains_the_entire_original_hash_isolation_and_liveness_body",
+        "count": 1,
+        "meaning": "Sealed original firewall suffix SHA binds the actual previous guards; required absolute-import/bootstrap text remains."
+      },
+      {
+        "test": "test_read_only_module_preflight_keeps_original_output_and_fails_before_weights",
+        "count": 4,
+        "meaning": "Success, original nonzero exit, timeout and wrong module-root receipt; one call only, zero mutating body, exact stdout/stderr and honest process status."
+      }
+    ],
+    "limit": "These synthetic controls do not execute Windows module imports. The unchanged workflow's actual read-only preflight must establish host command availability before acquisition; that is the correction's existing validation point, not an extra standalone campaign."
+  },
+  "primary_documentation": [
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-5.1",
+      "retrieved_reference": "turn822415969view0",
+      "support": "Microsoft documents that Windows PowerShell launched through an intermediate process can inherit PowerShell7 module paths and fail shared-module autoloading. This supports the mechanism, not observation of this failed runner's environment."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1",
+      "retrieved_reference": "turn822415969view1",
+      "support": "Microsoft documents Get-FileHash as part of Microsoft.PowerShell.Utility in Windows PowerShell5.1."
+    }
+  ],
+  "unchanged_critical_identities": {
+    "workflow_blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+    "controller_blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+    "source_lock_blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26",
+    "source_lock_sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10",
+    "profile_blob": "3d641058c2e330ae01bcb22404ce2fa7cd443972",
+    "runtime_python": "3.11.18",
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "quality_model_30b": "OUTSIDE_THIS_DONOR"
+  },
+  "blockers": [],
+  "disposition": "Approve this exact two-file source successor for the already required prerequisite and finite actual-route workflow. This is not a CI PASS, not a module-import execution receipt and not actual native/model acceptance. Preserve both earlier first failures unchanged.",
+  "actions": {
+    "source_read_and_diff": true,
+    "original_full_log_consumed": true,
+    "git_blob_readback": true,
+    "source_or_test_execution": false,
+    "model_download_or_calls": false,
+    "workflow_dispatch_or_rerun": false,
+    "branch_publication": false,
+    "production_source_changes": false,
+    "extra_gate_added": false
+  }
+}
