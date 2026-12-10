@@ -180,6 +180,14 @@ def source_identity(commit):
         importlib.metadata.distributions(), carr_library.__file__, CHECKOUT)
 
 
+def native_menu_matches(menu, command_ids):
+    """Use the complete native command inventory across distinct wx wrappers."""
+    if menu is None or not command_ids or len(command_ids) > 64:
+        return False
+    observed = tuple(item.GetId() for item in menu.GetMenuItems() if not item.IsSeparator())
+    return observed == command_ids and len(set(observed)) == len(observed)
+
+
 def app_child(args, report):
     import ctypes
     from ctypes import wintypes
@@ -217,7 +225,7 @@ def app_child(args, report):
 
     def tick():
         import wx
-        from carr_library.ui.desktop_app import DesktopFrame
+        from carr_library.ui.desktop_app import DesktopFrame, DesktopSearchPanel
         simulator = wx.UIActionSimulator()
 
         def owned_foreground():
@@ -296,8 +304,65 @@ def app_child(args, report):
                     require(rows[0].name == 'NVDA regression library'
                             and rows[0].description == 'Synthetic accessible library',
                             'Keyboard-created library data differs from the entered text.')
-                    advance('search_query')
-                    key(ord('F'), wx.MOD_CONTROL | wx.MOD_ALT)
+                    panels = [(index, frame.book.GetPage(index))
+                              for index in range(frame.book.GetPageCount())
+                              if isinstance(frame.book.GetPage(index), DesktopSearchPanel)]
+                    require(len(panels) == 1, 'Expected one native desktop search panel.')
+                    index, panel = panels[0]
+                    frame.book.ChangeSelection(index)
+                    panel.query.SetFocus()
+                    menus = [(frame.menu_bar.GetMenu(i), frame.menu_bar.GetMenuLabel(i))
+                             for i in range(frame.menu_bar.GetMenuCount())
+                             if re.search(r'(?<!&)&[Aa](?!&)', frame.menu_bar.GetMenuLabel(i))]
+                    require(len(menus) == 1, 'Academic must own a unique Alt+A menu mnemonic.')
+                    academic, label = menus[0]
+                    require(label == ('Академічна бібліотека (&A)'
+                                      if args.language == 'uk' else '&Academic'),
+                            'Alt+A resolved to a different localized menu.')
+                    commands = tuple(item.GetId() for item in academic.GetMenuItems()
+                                     if not item.IsSeparator())
+                    require(native_menu_matches(academic, commands),
+                            'Academic menu commands must be nonempty, bounded and unique.')
+                    state['academic_menu_commands'] = commands
+                    report['academic_menu'] = dict(label=label, command_ids=list(commands),
+                                                  opened=False, closed=False)
+
+                    def opened(event):
+                        if native_menu_matches(event.GetMenu(), state['academic_menu_commands']):
+                            report['academic_menu']['opened'] = True
+                        event.Skip()
+
+                    def closed(event):
+                        if (native_menu_matches(event.GetMenu(), state['academic_menu_commands'])
+                                and report['academic_menu']['opened']):
+                            report['academic_menu']['closed'] = True
+                        event.Skip()
+
+                    frame.Bind(wx.EVT_MENU_OPEN, opened)
+                    frame.Bind(wx.EVT_MENU_CLOSE, closed)
+                    advance('academic_focused')
+            elif phase == 'academic_focused':
+                focus = wx.Window.FindFocus()
+                if focus is not None and focus is state['frame'].book.GetCurrentPage().query:
+                    advance('academic_open')
+                    # A native menu can run a nested event loop during Char.
+                    # Arm the continuation before dispatching real Alt+A.
+                    wx.CallLater(100, tick)
+                    key(ord('A'), wx.MOD_ALT)
+                    return
+            elif phase == 'academic_open' and report['academic_menu']['opened']:
+                require(not dialogs(), 'Alt+A opened a dialog instead of the Academic menu.')
+                advance('academic_closed')
+                key(wx.WXK_ESCAPE)
+            elif phase == 'academic_closed' and report['academic_menu']['closed']:
+                require(not dialogs(), 'Closing Academic unexpectedly opened a dialog.')
+                # The first Escape closes the dropdown; leave native menubar
+                # keyboard mode before exercising the next accelerator.
+                advance('academic_left')
+                key(wx.WXK_ESCAPE)
+            elif phase == 'academic_left':
+                advance('search_query')
+                key(ord('F'), wx.MOD_CONTROL | wx.MOD_ALT)
             elif phase == 'search_query' and heard(search_caption(
                     'Search query (Enter starts search)', args.language).split(' (', 1)[0]):
                 advance('search_method')
@@ -352,6 +417,8 @@ def app_child(args, report):
         require(not native.IsWindow(state['hwnd']) and not wx.GetTopLevelWindows(),
                 'The actual desktop left native top-level windows open.')
         require(len(report['speech_checks']) == 5, 'A required fresh NVDA speech check is absent.')
+        require(report['academic_menu']['opened'] and report['academic_menu']['closed'],
+                'The actual Academic Alt+A and Escape route did not complete.')
         report.update(status='PASS', actual_nvda_queued_speech='PASS', native_keyboard='PASS',
                       ordinary_shutdown='PASS', native_window_destroyed=True)
     finally:
@@ -479,7 +546,7 @@ def main(argv=None):
         print('This acceptance requires an actual Windows desktop and NVDA.', file=sys.stderr)
         return 77
     report = dict(schema=1, status='FAIL', source_commit=args.source_commit,
-                  scope='Installed desktop, library creation/cancel and Search Center keyboard navigation',
+                  scope='Installed desktop, library creation/cancel, Academic Alt+A and Search Center keyboard navigation',
                   selected_synthesizer=args.synthesizer,
                   manual_nvda='NOT_RUN', auditory_quality='NOT_RUN', physical_braille='NOT_RUN')
     output_owned = args.child_root is not None
