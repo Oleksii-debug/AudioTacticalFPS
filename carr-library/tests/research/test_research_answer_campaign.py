@@ -1018,9 +1018,28 @@ def test_successor_preserves_exposed_corpora_policy_and_prior_first_failures():
     assert successor['cohorts'][-1]['sha256'] not in {
         row['sha256'] for row in successor['cohorts'][:-1]}
     digest = sha256(path.read_bytes()).hexdigest()
-    loaded, fixtures, raw = campaign.load_campaign(ROOT, path, digest)
-    assert loaded['schema'] == 'carr-local-research-campaign/4'
-    assert tuple(fixtures) == campaign.COHORTS and all(len(cases) == 10 for cases in fixtures.values())
-    assert sha256(raw).hexdigest() == digest
+    # V9 belongs to the immutable wire/5 source and cannot qualify wire/6.
+    # Check every preserved non-source input by its original digest, including
+    # the fresh cohort, policy, evidence and provenance; do not rewrite any.
+    assert successor['schema'] == 'carr-local-research-campaign/4'
+    assert successor['research_wire']['draft_schema'] == 'carr-research-draft/5'
+    assert campaign.RESEARCH_WIRE['draft_schema'] == 'carr-research-draft/6'
+    assert digest == 'a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345'
+    policy = campaign.decode(campaign.bound_file(ROOT, successor['policy']))
+    assert policy['required_case_count'] == 10 and set(policy['required_languages']) == {'en', 'uk'}
+    fixtures = {}
+    for cohort in successor['cohorts']:
+        cases = campaign.decode(campaign.bound_file(ROOT, cohort))['cases']
+        assert len(cases) == len({case['id'] for case in cases}) == 10
+        assert {case['language'] for case in cases} == {'en', 'uk'}
+        assert all(case['mode'] in ('answer', 'summary') for case in cases)
+        fixtures[cohort['id']] = cases
+    assert tuple(fixtures) == campaign.COHORTS
+    for item in [*successor['preserved_evidence'], *successor['provenance'].values()]:
+        campaign.bound_file(ROOT, item)
+    # The live execution admission stays strict: historical inputs cannot be
+    # silently reused by a different wire protocol, even with correct digests.
+    with pytest.raises(ValueError, match='compact-span wire protocol'):
+        campaign.load_campaign(ROOT, path, digest)
     workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
     assert workflow.count("CAMPAIGN_SHA256: '" + digest + "'") == 3
