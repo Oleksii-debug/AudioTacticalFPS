@@ -109,6 +109,54 @@ class SpanVoiceTests(unittest.TestCase):
         self.assertEqual(sum(len(s.events) for s in plan.scenes), 5)
         self.assertEqual(plan.scenes[0].events[1].text, self.source[self.start:self.end + 4])
 
+    def test_complete_characters_and_crlf_required(self):
+        draft = NarrationDraft('á b\r\nc')
+        record = SpanVoices.empty(draft)
+        for start, end in ((0, 1), (1, 2), (3, 5), (5, 7)):
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                record.assign(draft, start, end, 'local:alternate')
+
+    def test_ordinary_studio_project_save_reopen_and_backup_admission(self):
+        from carr_library.ui.audio_studio import StudioController
+        from carr_library.audio.backup import _studio
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            private = root / 'private'
+            private.mkdir()
+            studio = StudioController(private_root=private)
+            studio.new(self.source, source_id=self.draft.source_id)
+            before = studio.to_dict()
+            self.assertEqual(before['version'], 2)
+            self.assertTrue(studio.assign_span_voice(self.start, self.end, 'local:alternate'))
+            self.assertEqual(studio.voice, before['voice'])
+            self.assertEqual(studio.to_dict()['version'], 5)
+            self.assertEqual(studio.draft.to_dict(), before['draft'])
+            plan = studio.plan()
+            path = root / 'studio.json'
+            studio.save(path)
+            payload = json.loads(path.read_text(encoding='utf-8'))
+            self.assertEqual(_studio(payload), payload)
+            opened = StudioController(private_root=private)
+            opened.open(path)
+            self.assertEqual(opened.plan(), plan)
+            self.assertEqual(opened.span_voices, studio.span_voices)
+            with self.assertRaises(ValueError):
+                opened.edit_script(self.source + '!')
+            with self.assertRaises(ValueError):
+                opened.replace_literal('голос', 'інше')
+            with self.assertRaises(ValueError):
+                opened.configure(input_kind='script')
+            bad = json.loads(json.dumps(payload))
+            bad['span_voices']['selections'][0]['source_end'] += 1
+            with self.assertRaises(ValueError):
+                _studio(bad)
+            self.assertTrue(opened.assign_span_voice(self.start, self.end, None))
+            self.assertEqual(opened.to_dict()['version'], 2)
+            opened.edit_script(self.source + '!')
+            self.assertEqual(opened.script, self.source + '!')
+            self.assertIsNone(opened.span_voices)
+            self.assertFalse(opened.clear_span_voices())
+
     def test_actual_ffmpeg_render_reuses_untouched_page_and_selected_voice(self):
         ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
         self.assertTrue(ffmpeg.is_file(), 'Actual FFmpeg is required for this gate.')

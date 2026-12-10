@@ -160,6 +160,7 @@ class StudioController:
         self.voice, self.language = 'sapi5:default', 'en'
         self.output_settings = {}
         self.asset_favorites = []
+        self.span_voices = None
         self.project_id = uuid4().hex
         self.source_reference = source_reference
         self.project_path = self.output_dir = self.result = None
@@ -237,6 +238,8 @@ class StudioController:
             raise ValueError('Remove unresolved markers, correct the script, then add the reviewed markers again.')
 
     def edit_script(self, text, *, reason='Explicit script edit'):
+        if self.span_voices is not None and text != self.script:
+            self.guard_span_voice_edit()
         self._preserve_markers(text)
         changed = self.draft.edit_text(text, reason=reason)
         if changed:
@@ -244,6 +247,8 @@ class StudioController:
         return changed
 
     def replace_literal(self, needle, replacement, *, all_occurrences=True):
+        if self.span_voices is not None and needle != replacement and needle and needle in self.script:
+            self.guard_span_voice_edit()
         from ..audio.markers import has_markers
         if self.input_kind == 'script' and has_markers(self.script):
             preview = NarrationDraft.from_dict(self.draft.to_dict())
@@ -267,6 +272,8 @@ class StudioController:
         if input_kind is not None:
             if input_kind not in ('narration', 'script'):
                 raise ValueError('Choose literal narration or a structured production script.')
+            if input_kind != 'narration' and self.span_voices is not None:
+                self.guard_span_voice_edit()
             values['input_kind'] = input_kind
         if output_dir is not None:
             values['output_dir'] = self._output_folder(output_dir)
@@ -333,6 +340,31 @@ class StudioController:
                          ('available' if item.get('available') else item.get('reason', 'not installed'))
                          for item in registry.capabilities())
 
+    def guard_span_voice_edit(self):
+        if self.span_voices is not None:
+            raise ValueError('Remove selected-span voice overrides before changing the reading text or mode.')
+
+    def assign_span_voice(self, start, end, voice):
+        from ..audio.span_voices import SpanVoices
+        if self.input_kind != 'narration' or is_book_part(self.source_reference) or self.parser is not None:
+            raise ValueError('Selected-span voices require an independent literal narration.')
+        previous = self.span_voices
+        record = previous if previous is not None else SpanVoices.empty(self.draft)
+        updated = record.assign(self.draft, start, end, voice)
+        value = updated if updated.selections else None
+        if value == previous:
+            return False
+        self.span_voices = value
+        self.result = None
+        return True
+
+    def clear_span_voices(self):
+        if self.span_voices is None:
+            return False
+        self.span_voices = None
+        self.result = None
+        return True
+
     def plan(self):
         if not self.script.strip():
             raise ValueError('Enter or import a script before previewing or rendering.')
@@ -345,7 +377,14 @@ class StudioController:
             from ..audio.production import parse_script, plan_narration
             parser = plan_narration if self.input_kind == 'narration' else parse_script
         self.draft.assert_source()
-        plan = parser(self.script, title=self.title, voice=self.voice, language=self.language)
+        if self.span_voices is not None:
+            from ..audio.span_voices import plan_with_span_voices
+            if self.input_kind != 'narration' or self.parser is not None:
+                raise ValueError('Selected-span voices require an independent literal narration.')
+            plan = plan_with_span_voices(self.draft, self.span_voices, title=self.title,
+                                         voice=self.voice, language=self.language)
+        else:
+            plan = parser(self.script, title=self.title, voice=self.voice, language=self.language)
         return replace(plan, **self.output_settings) if self.output_settings else plan
 
     def preview(self):
@@ -365,6 +404,14 @@ class StudioController:
             from ..audio.asset_favorites import validate_favorites
             value.update(version=4, output_settings=dict(self.output_settings),
                          asset_favorites=validate_favorites(self.asset_favorites))
+        if self.span_voices is not None:
+            if self.input_kind != 'narration' or is_book_part(self.source_reference):
+                raise ValueError('Selected-span voices require an independent literal narration.')
+            from ..audio.asset_favorites import validate_favorites
+            self.span_voices.validate(self.draft)
+            value.update(version=5, output_settings=dict(self.output_settings),
+                         asset_favorites=validate_favorites(self.asset_favorites),
+                         span_voices=self.span_voices.to_dict())
         return value
 
     @property
@@ -524,6 +571,9 @@ class StudioController:
                   'output_settings': settings}
         from ..audio.asset_favorites import validate_favorites
         values['asset_favorites'] = validate_favorites(payload.get('asset_favorites', []))
+        from ..audio.span_voices import SpanVoices
+        values['span_voices'] = (SpanVoices.from_dict(payload['span_voices'], values['draft'])
+                                 if payload.get('version') == 5 else None)
         output = payload['output_dir']
         # Saved destinations are suggestions until Render revalidates them. The
         # project remains readable when an external drive is disconnected.
@@ -989,6 +1039,8 @@ class AudioStudioDialog:
         self._button(script_page, script_buttons, 'Import canonical project',
                      lambda event: import_canonical_project(self, event))
         self._button(script_page, script_buttons, 'Role and master effect chains', self.add_effect)
+        self._button(script_page, script_buttons, 'Voice for selected text...', self.choose_span_voice)
+        self._button(script_page, script_buttons, 'Manage selected-text voices...', self.manage_span_voices)
         self._button(script_page, script_buttons, 'Script and keyboard help', self.help)
         script_layout.Add(script_buttons, 0, wx.ALL, 5)
         script_page.SetSizer(script_layout)
@@ -1806,6 +1858,8 @@ class AudioStudioDialog:
     def undo(self, event=None):
         try:
             self._capture()
+            if getattr(self.controller, 'span_voices', None) is not None:
+                self.controller.guard_span_voice_edit()
             changed = self.controller.draft.undo()
             if changed:
                 self.controller.result = None
@@ -1817,6 +1871,8 @@ class AudioStudioDialog:
     def redo(self, event=None):
         try:
             self._capture()
+            if getattr(self.controller, 'span_voices', None) is not None:
+                self.controller.guard_span_voice_edit()
             changed = self.controller.draft.redo()
             if changed:
                 self.controller.result = None
@@ -1847,6 +1903,85 @@ class AudioStudioDialog:
             dialog.ShowModal()
         finally:
             dialog.Destroy()
+
+    def choose_span_voice(self, event=None):
+        from .live_reading import selected_source_offsets
+        from .research_actions import NativeDialogs
+        try:
+            self._capture()
+            controller, draft = self.controller, self.controller.draft
+            source = controller.script
+            start, end = selected_source_offsets(self.script, source)
+            if start == end:
+                raise ValueError('Select spoken text before choosing its voice.')
+            from ..audio.span_voices import SpanVoices
+            record = controller.span_voices or SpanVoices.empty(draft)
+            # Validate the selected source range before opening the native choice.
+            record.assign(draft, start, end, controller.voice)
+            rows = tuple((item['id'], item['name'], tuple(item.get('languages') or ()))
+                         for item in self.voice_rows if item.get('available', True))
+            if not rows:
+                raise ValueError('No local voice is available. Install/configure a supported local voice and reload.')
+            binding = (controller.project_id, controller.input_kind, controller.span_voices,
+                       getattr(self, '_save_edit_generation', 0))
+            title = _studio_text(self, 'Voice for selected text')
+            selected = source[start:end]
+            caption = _studio_text(self, 'Choose a local voice for the selected text. The original and default voice remain unchanged.')
+            preview = selected[:160]
+            if len(selected) > 160:
+                preview += '…'
+            index = NativeDialogs().choose(self.dialog, title, caption + '\n' + preview,
+                          [f"{name} — {', '.join(languages)} — {voice}" for voice, name, languages in rows])
+            if index is None:
+                return
+            current_rows = tuple((item['id'], item['name'], tuple(item.get('languages') or ()))
+                                 for item in self.voice_rows if item.get('available', True))
+            if (self.closed or self.close_pending or self.busy or self.controller is not controller
+                    or controller.draft is not draft or controller.script != source
+                    or self._script_dirty or rows != current_rows
+                    or binding != (controller.project_id, controller.input_kind, controller.span_voices,
+                                   getattr(self, '_save_edit_generation', 0))):
+                raise ValueError('The Studio text or project changed. Review selected voices again.')
+            controller.assign_span_voice(start, end, rows[index][0])
+            self._changed()
+            self._message(_studio_text(self, 'Selected-text voice assigned. Save the project to retain it.'), focus=True)
+        except Exception as exc:
+            self._error(exc)
+
+    def manage_span_voices(self, event=None):
+        from .research_actions import NativeDialogs
+        try:
+            if self.closed or self.close_pending or self.busy:
+                return
+            controller, draft = self.controller, self.controller.draft
+            record = controller.span_voices
+            if record is None:
+                self._message(_studio_text(self, 'No selected-text voice overrides are saved.'), focus=True)
+                return
+            # Clearing remains available even if a pending native text edit
+            # has not yet been accepted. Never refresh away that text.
+            rows = [_studio_text(self, 'Remove all selected-text voices')]
+            for item in record.selections:
+                rows.append(f'{item.start}–{item.end}: {draft.text[item.start:item.end][:80]} — {item.voice}')
+            binding = (controller.project_id, record, getattr(self, '_save_edit_generation', 0))
+            index = NativeDialogs().choose(self.dialog, _studio_text(self, 'Manage selected-text voices'),
+                      _studio_text(self, 'Choose which saved voice assignment to remove.'), rows)
+            if index is None:
+                return
+            if (self.closed or self.close_pending or self.busy or self.controller is not controller
+                    or controller.draft is not draft
+                    or binding != (controller.project_id, controller.span_voices,
+                                   getattr(self, '_save_edit_generation', 0))):
+                raise ValueError('The Studio text or project changed. Review selected voices again.')
+            if index == 0:
+                controller.clear_span_voices()
+            else:
+                item = record.selections[index - 1]
+                controller.assign_span_voice(item.start, item.end, None)
+            self._changed()
+            self._message(_studio_text(self, 'Selected-text voice assignment removed. Save the project.'), focus=True)
+        except Exception as exc:
+            self._error(exc)
 
     def show_original(self, event=None):
         self._show_text(_studio_text(self, 'Immutable original text — not edited by narration preparation'),
@@ -2097,6 +2232,7 @@ class AudioStudioDialog:
                     controller.ffmpeg, controller.parser, draft.source_id, draft.source_sha256,
                     draft.source_text, draft.edits, _json_text(controller.source_reference),
                     _json_text(controller.output_settings), _json_text(controller.result),
+                    getattr(controller, 'span_voices', None),
                     getattr(self, '_save_edit_generation', 0), getattr(self, '_script_dirty', False))
 
         def current():

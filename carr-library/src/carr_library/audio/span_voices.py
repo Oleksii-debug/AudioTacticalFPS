@@ -7,6 +7,7 @@ digests. A stale or approximate selection must be reviewed again.
 from bisect import bisect_right
 from dataclasses import dataclass, asdict, replace
 import hashlib
+import unicodedata
 
 from .models import Role, ProductionPlan
 from .production import plan_narration
@@ -85,6 +86,12 @@ class SpanVoices:
             selected = reading[item.start:item.end]
             if not selected.strip() or '\f' in selected:
                 raise ValueError('Select spoken text within one source segment.')
+            for boundary in (item.start, item.end):
+                if 0 < boundary < len(reading) and (
+                        reading[boundary - 1:boundary + 1] == '\r\n'
+                        or unicodedata.category(reading[boundary]).startswith('M')
+                        or '\u200d' in reading[boundary - 1:boundary + 1]):
+                    raise ValueError('Select complete characters and line breaks for a voice override.')
             first, last, exact = draft.source_range(item.start, item.end)
             if (not exact or (first, last) != (item.source_start, item.source_end)
                     or draft.source_text[first:last] != selected):
