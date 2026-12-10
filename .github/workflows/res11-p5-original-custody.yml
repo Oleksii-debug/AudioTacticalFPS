@@ -1,0 +1,60 @@
+name: RES-11 recover original P5 e719 artifact custody
+
+on:
+  push:
+    branches: ['res11/plan6-p5-original-custody-20261209']
+    paths:
+      - 'carr-library/scripts/custody_p5_e719_originals.py'
+      - '.github/workflows/res11-p5-original-custody.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res11-p5-e719-original-custody-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  preserve-originals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check artifact custody URL, ZIP, CRC and base64 controls without network
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B scripts/custody_p5_e719_originals.py self-test 2>&1 | tee res11-p5-custody-source-controls.json
+      - name: Recover the three fixed original ZIPs once with a hard process bound
+        timeout-minutes: 5
+        env:
+          P5_CUSTODY_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/custody_p5_e719_originals.py supervise --output res11-p5-original-custody
+          git diff --exit-code
+      - name: Retain original custody bytes and first failure evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p5-original-custody-${{ github.sha }}
+          path: |
+            carr-library/res11-p5-original-custody/
+            carr-library/res11-p5-custody-source-controls.json
+          if-no-files-found: error
+          retention-days: 14
