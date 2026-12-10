@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T00:21:57Z",
+  "status": "PRE_OUTPUT_SCOPE_ACCEPTED_FINAL_SOURCE_REVIEW_PENDING",
+  "gate": "D04-B",
+  "base": "d442caa3c31c4e92687fea29d2804f46dafe3a7c",
+  "original_gate_source": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f858a1aa48c2f814a76a2cdd3168e1e61b557399/carr-library/docs/release-control/GATES.json",
+  "original_criterion": "Нативний Windows-маршрут запису/відтворення на підтриманих пристроях, редагування, багатодоріжковий мікс і експорт; фактичні виміри.",
+  "provenance": "Root independently read and accepted the nine-row local res04-audit/acceptance-map.json before any native output. This is a new semantic cloud checkpoint, not a claimed byte-identical copy of the unavailable local file. Final three source postimage hashes were not captured before the executor outage.",
+  "planned_paths": [
+    ".github/workflows/res04-native-input-qualification.yml",
+    "carr-library/scripts/qualify_res04_native_input.py",
+    "carr-library/scripts/test_res04_native_input_qualification.py"
+  ],
+  "SWARM_LANE_KEY": "RES04_NATIVE_INPUT_QUALIFICATION_20261210",
+  "CLAIM_SCOPE": "Three qualification paths only; actual ordinary native input execution on an existing owned signed fixture.",
+  "UPSTREAM_IDENTITY": "d442caa3c31c4e92687fea29d2804f46dafe3a7c",
+  "PURPOSE": "Qualify the literal original D04-B execution gap without adding a physical-operator-only restriction or waiving the broader monitoring/manual requirements.",
+  "required_rows": [
+    {
+      "id": "capture",
+      "criterion": "Real RecordingService-discovered DirectShow or WinMM capture. Two stable MMDevice capture/topology observations bind exact owned adapter; DirectShow moniker/WaveInID binds real waveIn endpoint where selected. Independently parsed nonzero PCM and unchanged existing two-cycle six-tone scorer in each retained segment. No lavfi/mock/monkeypatch/name-only fallback."
+    },
+    {
+      "id": "controls",
+      "criterion": "Actual recording→paused→recording→stopped state and progress, stable retained frames during pause, two segment identities and exact joined PCM."
+    },
+    {
+      "id": "cancel",
+      "criterion": "Separate actual capture cancelled after progress gives AudioCancelled, publishes no new take, preserves previous WAV/receipt and releases every resource lease."
+    },
+    {
+      "id": "reopen",
+      "criterion": "New RecordingService opens and validates the same saved take, complete hashes, geometry and segments."
+    },
+    {
+      "id": "edit",
+      "criterion": "Normal ClipEditor adds and explicitly trims/changes gain of the actual recorded take while original input remains exact."
+    },
+    {
+      "id": "mix_export",
+      "criterion": "Normal typed production plan uses actual FFmpeg for two nonzero foreground stems, master effect and WAV/MP3 export. Every master PCM sample agrees with the sum of both retained stems under -3dB within one PCM16 conversion unit; both contribute and existing .95 limiter is inactive. Manifest/geometry/reopen checks pass."
+    },
+    {
+      "id": "playback",
+      "criterion": "Real WavePlayer plays exported master on the exact owned output. Independent WASAPI loopback passes existing tone/packet/signal/hash and endpoint checks."
+    },
+    {
+      "id": "cleanup",
+      "criterion": "Actual capture worker, players and loopback owners retire; no outstanding leases; original signed fixture/owned registry changes cleaned. Primary failure and all cleanup failures retained; cleanup failure fails overall."
+    },
+    {
+      "id": "source",
+      "criterion": "Exact final source/tree/HEAD, qualifier and imported module hashes, pinned runtime/fixture hashes and unchanged postflight. Complete source contract output and every actual outcome retained."
+    }
+  ],
+  "fixture_bounds": {
+    "tone_scorer": "Existing match_tone_sequence(speed=1.0), unchanged two six-tone cycles,40ms windows,energy>=1e-5,dominant>=.75,other<=.12,>=4windows/tone,.5±.10s adjacency.",
+    "wasapi": "Existing180s/64MiB bounds,>=10signal packets and existing identity/format/resource predicates.",
+    "capture": "Existing24kHz mono PCM16;60s/32MiB finite allowance;two9s capture segments and9s playback are fixture choices, not a universal minimum.",
+    "native_step_minutes": 10,
+    "job_minutes": 60
+  },
+  "monitoring": {
+    "status": "NOT_RUN",
+    "reason": "The two observed render endpoints share actual adapter_device_id and are not proven independent non-feedback sinks.",
+    "gate_effect": "Bounded literal D04-B may be assessed, but original V3-04 dry monitoring and whole Plan2/D04-C physical/manual/listening obligations remain required."
+  },
+  "permission": "Observe desktop microphone policy without modification and require successful explicit native open on authorized generated stimulus. No claim of a human microphone permission decision.",
+  "native_run": "NOT_RUN",
+  "remote_branch": null,
+  "pull_request": null,
+  "final_source_hashes": "UNAVAILABLE_PENDING_EXECUTOR_RECOVERY",
+  "run_condition": "After restored filesystem access, inspect exact final delta/log/YAML and all three postimages; obtain independent SHA-bound source review and root concrete review; only then one ordinary push on res04/native-owned-input-20261210. No final app install, model run, receiver merge or DONE from this preparation."
+}

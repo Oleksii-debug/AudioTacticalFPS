@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T00:21:57Z",
+  "status": "ACCEPT_SCOPED_DDA_NATIVE_AND_RECEIVING",
+  "evidence_basis": "Original GitHub ZIPs inspected by plan2_review; root inspected original d0b failure, complete dda source delta, receiving composition, seven local postimage identities and seven remote readbacks before execution-host outage. This cloud checkpoint records already observed facts and does not replace original artifacts.",
+  "d0b_failure": {
+    "source": "d0b88cbb0677b0affb0c3115c395db31f223112e",
+    "run": 48431893662,
+    "job": 148760408734,
+    "artifact": 16349145619,
+    "bytes": 35436105,
+    "sha256": "e776f051f9b47bb3b7a038b7ca4d488cad953198fe3027d2447ed888f7be28b4",
+    "members": 59,
+    "crc": "PASS",
+    "english": "PASS",
+    "ukrainian": "FAIL_FRESH_FILES_SPEECH_ABSENT",
+    "after": 44,
+    "last_observed": 49,
+    "raw_correct_speech": 50,
+    "dispatch_attempts": 459,
+    "deadline_and_finished": 1100.234,
+    "normal_nvda_exit": true,
+    "limits": "Only last Yield span retained; no claim all dispatches were short, no mixed-clock exact lateness, no causal COM diagnosis."
+  },
+  "a0dd_success": {
+    "source": "a0ddf50eb1055acd7c9b8eedf30b0b5ce43d56df",
+    "run": 48432479576,
+    "job": 148763394918,
+    "artifact": 16349086971,
+    "bytes": 43707185,
+    "sha256": "374fbc8e1ecfff93d23ab70fd87cc6261de3dcf57aae2dc0ae2972f49793e7ae",
+    "members": 69,
+    "crc": "PASS",
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "source_cases": 474,
+    "product_cases": 579,
+    "first_files_wait_seconds": [
+      9.641,
+      9.485
+    ],
+    "strict_successor_guarantee": "NOT_CARRIED_BACK"
+  },
+  "dda_success": {
+    "source": "dda8974a978ac6a162c3f1bbfc0678883ffd6786",
+    "run": 48434030747,
+    "job": 148767922254,
+    "artifact": 16348769555,
+    "bytes": 43853104,
+    "sha256": "f85eee8fdb43e5020a7baf49893a5f93c0baea50abc6f291a98866dcdccdb563",
+    "members": 69,
+    "crc": "PASS",
+    "source_cases": 474,
+    "product_suites": 16,
+    "product_cases": 629,
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "native_actions_each": 15,
+    "owned_pickers_each": 3,
+    "fresh_returns_each": 2,
+    "raw_wasapi_captures": 8,
+    "source_maps_each": [
+      300,
+      300,
+      301
+    ],
+    "modal_qpc_seconds": [
+      9.4902475,
+      9.0764152
+    ],
+    "first_files_wait_seconds": [
+      0.438,
+      0.547
+    ],
+    "focus_speech_waits_each": 30,
+    "all_observed_waits_finish_before_deadline": true,
+    "owned_nvda_pids": [
+      1980,
+      5700
+    ],
+    "owned_exit_codes": [
+      0,
+      0
+    ],
+    "forced_termination": false,
+    "desktop_retirement": "PASS",
+    "live_final_transcripts_byte_equal": true,
+    "phase_records_each": 6,
+    "stack_snapshots_each": 3
+  },
+  "new_semantics": "Fixed ten-second modal-arrival prerequisite starts before ShowModal and requires fresh QPC title/dialog speech, exact NVDA/product PID, live same-modal child HWND, foreground ownership, active modal and disabled parent. First exact BUTTON speech uses this new modal introduction as explicit watermark; later row in the same read batch is eligible, pre-modal/stale/foreign speech is not. Other actions keep current-tail watermark. Pump refuses readiness at or after deadline after dispatch/liveness and predicate.",
+  "receiving": {
+    "commit": "86c977be01632789db5b8c11cc8d43c6abd06aa7",
+    "parent": "6664227c957a651a16999ec8b738e0db87d68359",
+    "tree": "57a0a19217de63e342c4237207c7fb1c59cd0b43",
+    "qualified_source": "dda8974a978ac6a162c3f1bbfc0678883ffd6786",
+    "qualified_native_run": 48434030747,
+    "source_composition_base": "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882",
+    "source_cohort": 486,
+    "whole_receiver_native": "NOT_RUN",
+    "exact_readbacks": [
+      {
+        "path": ".github/workflows/res08-native-picker-export.yml",
+        "blob": "e7152b4f25cae739103e4733038cbb5618a4ea2f",
+        "sha256": "53fd0bfcbced589bdd6938349f1474c585fa258d19e82395e9f9890d9c5e0199"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_diagnostics.py",
+        "blob": "741282ddb6fa94ef7b85c7db3afb657eff57085b",
+        "sha256": "37b749abe61e2d72ec3547703c22839a9cc24efd17b4fe43b2bf30ae20ef8cd4"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+        "blob": "4f870fd9c16148809c138442cac45c62d483a0ef",
+        "sha256": "4ef6bd4e27d5ead1454fc40edaf3ee65aa0f25b52bd1a02acd968cc0c1b4c778"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_shutdown.py",
+        "blob": "4b0ef6d2961853cacdb342038447a1988d0fa654",
+        "sha256": "018fa9aec0cf85ed892beb23177ca836a385c0e3a496f27f7ce3f34da002eb3f"
+      },
+      {
+        "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+        "blob": "1f14827168195f02f0d7047b17a6b3938fe4987d",
+        "sha256": "8036527832d40387ec5ed9d9797fbb1b5b87b9dade58afafeda478186ca0d8b8"
+      },
+      {
+        "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+        "blob": "587a9ce1216bb80e7c9215422c4262c717d1c5ad",
+        "sha256": "c4f5ddf9c552f64633c60f52d6d21c42b99edab882e0d48c8f5c2aff114daa2c"
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "blob": "4eac83390efac220cd79187acb32116b35f693ff",
+        "sha256": "6cdec84916fb3fe50b272a912a7124f16610bc6a87191c120443595c42228f8d"
+      }
+    ],
+    "ahead_by": 1,
+    "behind_by": 0,
+    "changed_files": 7,
+    "first_lease_race": {
+      "expected": "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882",
+      "observed": "6664227c957a651a16999ec8b738e0db87d68359",
+      "first_unreferenced_commit": "ac00631dedfbaeb84f435a1a041fdcea1a915652",
+      "force": false
+    },
+    "later_base_delta": [
+      {
+        "path": ".github/workflows/resonance-online-owner.yml",
+        "blob": "cb047923b9f7de39f9ea27f0a9ddf1998e262d26"
+      },
+      {
+        "path": "carr-library/packaging/install_windows.py",
+        "blob": "ba06bbd43ef10300534a09e6d847236d5924d026"
+      },
+      {
+        "path": "carr-library/packaging/setup_local_install.py",
+        "blob": "5eac289f5f477039bd42f07db388ce07e4cb88ba"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_install_bytecode.py",
+        "blob": "f76ecffc022789001d41957a7bb62676b49c2f16"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_local_install_setup.py",
+        "blob": "bafd66adac1021ce5a00b1e512d363aa65323a09"
+      }
+    ],
+    "historical_failures_retained": true
+  },
+  "source_composition_review": "Root verified exact seven postimages; five equal qualified dda. Workflow assertion changes474 to actual486. All20 receiver test classes retained; only intentional OwnedShutdownTests changed; pending-control and11favorite cases preserved. One complete Linux486-case cohort passed. Fresh packaging-only five-path delta to666 was reviewed before expected-head reception; no direct changed-installer reference in source cohort. No source test was repeated.",
+  "historical_8ea_timeout_cause": "NOT_ESTABLISHED; original8ea/4db/d0b FAIL retained",
+  "limits": [
+    "Source cohorts overlap; do not add counts.",
+    "Qualified native source is dda; source486 composition is b3. Full receiver86 native/installed acceptance NOT_RUN.",
+    "Preset/job selections remain harness-driven.",
+    "Manual physical keyboard/NVDA, hearing and elected common candidate remain unaccepted.",
+    "No new CEU or whole Plan4 acceptance."
+  ]
+}
