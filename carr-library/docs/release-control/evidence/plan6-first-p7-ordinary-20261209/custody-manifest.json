@@ -1,0 +1,56 @@
+{
+  "schema": "res11-fixed-campaign-artifact-custody/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 48468655819,
+    "attempt": 1,
+    "source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+    "branch": "res11/plan6-p7-ordinary-regression-20261209",
+    "event": "push",
+    "conclusion": "failure",
+    "workflow_path": ".github/workflows/res11-p7-ordinary-regression.yml"
+  },
+  "jobs": [
+    {
+      "id": 148887021896,
+      "name": "source (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148887022249,
+      "name": "source (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148888620516,
+      "name": "windows-model-evaluation",
+      "conclusion": "failure"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "ubuntu-source",
+      "id": 16364696327,
+      "name": "res11-p7-source-ubuntu-24.04-8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+      "bytes": 85638,
+      "sha256": "c02bc48f7bc0c622cf055ff4f041e0cdcc83d900605724ee97f7ab4162681eda",
+      "job_id": 148887022249
+    },
+    {
+      "role": "windows-source",
+      "id": 16365196724,
+      "name": "res11-p7-source-windows-2022-8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+      "bytes": 86031,
+      "sha256": "467281e122ae6a11d96646349caea2b58a34c05df02c320a8f599dce3aa0c00f",
+      "job_id": 148887021896
+    },
+    {
+      "role": "ordinary",
+      "id": 16364657978,
+      "name": "res11-p7-model-evaluation-8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+      "bytes": 415730,
+      "sha256": "c70ae52334f29169bd6587a8b4b20fc358cc4e0d1db7b5aa8f390241c6075baf",
+      "job_id": 148888620516
+    }
+  ]
+}
