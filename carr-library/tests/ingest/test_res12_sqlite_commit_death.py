@@ -221,3 +221,55 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
             assert _checkpoints(ingest, job) == checkpoints
             storage.check()
             assert (tmp_path / relative).read_bytes() == original
+
+@pytest.mark.parametrize("route", ["ordinary", "streamed", "file-pdf"])
+@pytest.mark.parametrize("kind", ["io", "stop"])
+def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, monkeypatch, route, kind):
+    target = tmp_path / "library.sqlite"
+    relative, original = _source(tmp_path, route)
+    original_connect = sqlite3.connect
+    armed = False
+    error = (OSError(errno.EIO, "injected after commit") if kind == "io"
+             else InterruptedError("injected after commit"))
+
+    class Fault(sqlite3.Connection):
+        def commit(self):
+            super().commit()
+            if armed:
+                raise error
+
+    def connect(database, *args, **kwargs):
+        if database == target:
+            kwargs["factory"] = Fault
+        return original_connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    with closing(revisions.Storage(target)) as storage:
+        with closing(_engine(tmp_path, storage, route)) as ingest:
+            job = ingest.start("A", "edition", tmp_path, relative)
+            armed = True
+            try:
+                # The fault repeats during the recovery integrity check, so
+                # this run cannot acknowledge even the committed publication.
+                # Preserve the original error and resumable pending receipt;
+                # do not misreport a durable catalog change as cancellation.
+                with pytest.raises(type(error)) as caught:
+                    ingest.run("A", job, tmp_path, relative)
+                assert caught.value is error
+                assert ingest.inspect("A", job)["state"] == "pending"
+                assert any("publication recovery" in note for note in error.__notes__)
+            finally:
+                armed = False
+            checkpoints = _checkpoints(ingest, job)
+            graph = _graph(storage)
+            assert storage.db.execute("SELECT count(*) FROM sealed").fetchone()[0] == 1
+    with closing(revisions.Storage(target)) as storage:
+        with closing(_engine(tmp_path, storage, route)) as ingest:
+            monkeypatch.setattr(storage, "publish_revision",
+                                lambda *a, **k: pytest.fail("durable revision must not be republished"))
+            assert ingest.inspect("A", job)["state"] == "pending"
+            assert ingest.run("A", job, tmp_path, relative)["state"] == "complete"
+            assert _graph(storage) == graph
+            assert _checkpoints(ingest, job) == checkpoints
+            storage.check()
+            assert (tmp_path / relative).read_bytes() == original

@@ -1,0 +1,582 @@
+{
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "decisions": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "931b16465854df8f1444d3f968d1f01572e4b281",
+      "receiver_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "reason": "Preserve receiver ranking argument forwarding. The separate active RES11 selected-edition change remains owned by its existing PRs.",
+      "prepared_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "conservative_hunks": 5,
+      "decision": "retain_receiver",
+      "canonical_blob": "44bb4c111e1b6117e7ab59e5b10f4960ec315a95",
+      "receiver_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+      "reason": "Receiver retains one approved audio.plan operation and hash-bound source; adds selected-script digests and printable proposal summaries without sending retained local source.",
+      "prepared_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "conservative_hunks": 4,
+      "decision": "retain_receiver",
+      "canonical_blob": "7d8fb9580367425b5e626cf3c0baea589233da8a",
+      "receiver_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+      "reason": "Canonical render receipt fields remain; receiver adds native snapshots, content seals and current editable-plan binding.",
+      "prepared_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+      "conservative_hunks": 5,
+      "decision": "retain_receiver",
+      "canonical_blob": "eb015bd370a1d97139e7e8607ce336ef34efde2b",
+      "receiver_blob": "428ca034cdb2cc178b0aed3d62daef22c2046a65",
+      "reason": "Canonical JSON escaping is factored into one helper; receiver additionally escapes goal/settings and preserves source fingerprints.",
+      "prepared_blob": "428ca034cdb2cc178b0aed3d62daef22c2046a65"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "conservative_hunks": 4,
+      "decision": "retain_receiver",
+      "canonical_blob": "c472a223021140d56fb3b5d3f73be803b3f8c3ea",
+      "receiver_blob": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+      "reason": "Current schema/context terminology routes retain canonical catalog binding, receipt replay and derivative seam budget checks; restored canonical regressions exercise them.",
+      "prepared_blob": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "abc389297a544ac9ba8001caae3aa80e6fb1022c",
+      "receiver_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce",
+      "reason": "Receiver retains historical literal policies while extending current punctuation and quoted-span boundaries; exact source and historical receipts remain unchanged.",
+      "prepared_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+      "receiver_blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+      "reason": "Receiver keeps the current context-aware splitter and source/terminology policy; canonical plain/historical writers remain explicit supported routes.",
+      "prepared_blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "conservative_hunks": 12,
+      "decision": "retain_receiver",
+      "canonical_blob": "66cd0e123da15bc93542309098ecdc7130ff8322",
+      "receiver_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+      "reason": "Canonical translation_chunk_boundaries is represented by job_section_boundaries (frozenset); rendered_translation and output validation use it. /6,/7 aliases retain values; later schemas add context/terms.",
+      "prepared_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "conservative_hunks": 10,
+      "decision": "retain_receiver",
+      "canonical_blob": "80f9a9e7f5638bbf615488f47d70f378dafbb071",
+      "receiver_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf",
+      "reason": "Receiver preserves bounded historical replay and adds semantic inline/fence HTML. Exact text/JSON originals and historical receipt indexes are retained; tests use current HTML presentation.",
+      "prepared_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "740eae65d48110084d121fd92af294f60a382f75",
+      "receiver_blob": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+      "reason": "Receiver closes staged resources through the existing common cleanup helper, retaining canonical scandir lifetime and cancellation handling.",
+      "prepared_blob": "be1441c0ca914a92e5f68ff5da247716c95dcf8d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "30d384754a539c79912ef4bbb3163efe992e2560",
+      "receiver_blob": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "reason": "Canonical export operation is factored through export_current while retaining source context and current publication receipts.",
+      "prepared_blob": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "conservative_hunks": 3,
+      "decision": "retain_receiver",
+      "canonical_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "receiver_blob": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "reason": "Receiver brackets verification with cancellation checks and adds the current publication receipt token.",
+      "prepared_blob": "525c09fd36402ea9c8b842b74716d039e15ffa35"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "conservative_hunks": 3,
+      "decision": "retain_receiver",
+      "canonical_blob": "4884247a30315b7a0f8bdbbd67bb9f7361fb149c",
+      "receiver_blob": "b9ea5aabc12558a813863638acc928dafef96235",
+      "reason": "Receiver extends source scope, ready-file identity and content rechecks; canonical publication admission remains.",
+      "prepared_blob": "b9ea5aabc12558a813863638acc928dafef96235"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+      "receiver_blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "reason": "The per-file conservative merge reports an identical-content conflict; explicit tree merge resolves to the receiver blob. No functional canonical difference was lost.",
+      "prepared_blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "conservative_hunks": 7,
+      "decision": "retain_receiver",
+      "canonical_blob": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+      "receiver_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "reason": "Receiver retains canonical staged identity and adds post-publication content checks, scoped cancellation and cache-root binding.",
+      "prepared_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "4d984da11ec603a65a73a8c656a9676b0f399268",
+      "receiver_blob": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d",
+      "reason": "Receiver preserves caller registration/model/carrier admission and exact PCM publication; later registration checks remain.",
+      "prepared_blob": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "conservative_hunks": 6,
+      "decision": "retain_receiver",
+      "canonical_blob": "6a8069a75274fae0251b4f4a883b0d1e63924134",
+      "receiver_blob": "228f64322e211b1404daf544a4da68394b7dc9f7",
+      "reason": "Keep separate sealed and toolkit workers, explicit CPU affinity/readback and accepted optimized quality policy. Current cache revisions 4/7 replace canonical 3/6. Runtime identity comes from admitted manifest and worker/path, not ambient env.",
+      "prepared_blob": "228f64322e211b1404daf544a4da68394b7dc9f7"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+      "receiver_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "reason": "Receiver admits one native FFmpeg report header while keeping standalone fixture report support and measurement fields.",
+      "prepared_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "af23b3ca1a16956b2ebeef5cd1ac61c989967908",
+      "receiver_blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+      "reason": "Retain canonical publication helpers and receiver JSON receipt bytes plus resource-lease observation during cancellation.",
+      "prepared_blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "68063fc4900c4eceb2e07902cd2f269ea5035791",
+      "receiver_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "reason": "Receiver adds verified RF64/AIFF extents while preserving RIFF and unknown-outer-header bounded read checks.",
+      "prepared_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "conservative_hunks": 13,
+      "decision": "retain_receiver",
+      "canonical_blob": "5f202b934e19c52eed805e6e0902e0f2b5614790",
+      "receiver_blob": "3d962bc71315cec1426d926807b2f1c9753578ee",
+      "reason": "Receiver retains canonical queue/receipt contracts and adds float-only pre-gain PCM, exact assets/config admission, continuation geometry and resume-prefix budgeting.",
+      "prepared_blob": "3d962bc71315cec1426d926807b2f1c9753578ee"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "conservative_hunks": "add/add",
+      "decision": "retain_receiver",
+      "canonical_blob": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+      "receiver_blob": "30bb23650a7a1b2ed04dddc97a27198586005acb",
+      "reason": "Add/add review: canonical content is retained; the only operational difference is receiver current-registration recheck immediately before exact-PCM publication.",
+      "prepared_blob": "30bb23650a7a1b2ed04dddc97a27198586005acb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "conservative_hunks": 6,
+      "decision": "retain_receiver",
+      "canonical_blob": "553558c98745b7077066da0e35ba20b3aa6e5009",
+      "receiver_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+      "reason": "Receiver retains canonical render invariants and adds master measurement seals, subtitle revision, whole-attempt deadline and current budgets.",
+      "prepared_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "095cee71d19bb60ed510a5f8401910421b89f762",
+      "receiver_blob": "64e91f78d141e9264888bac1bcefff94b7e44701",
+      "reason": "Retain current source/marker identity and publication contract; canonical validation is present with the later receipt lifecycle.",
+      "prepared_blob": "64e91f78d141e9264888bac1bcefff94b7e44701"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+      "receiver_blob": "4bc405060b82102d8ad3507526c671a9ace58980",
+      "reason": "Receiver retains canonical profile preparation and extends registration/publication rechecks.",
+      "prepared_blob": "4bc405060b82102d8ad3507526c671a9ace58980"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "873d4e0f0649219055b1cf39bca116aa267b701f",
+      "receiver_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "reason": "Persisted anchors use explicit historical replay; new admission remains stricter. Current metadata does not invent an edition label.",
+      "prepared_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "b385ef93a257b2d9a117f50a6cad6a26f1b1bc7e",
+      "receiver_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+      "reason": "Receiver preserves literal Word locator/source contract and handles historical persisted locator separately from new admission.",
+      "prepared_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "conservative_hunks": 7,
+      "decision": "retain_receiver",
+      "canonical_blob": "725e594d11edb440d003db82b50151b36d28122b",
+      "receiver_blob": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "reason": "Receiver retains canonical static HTML/email reader provenance and adds reviewed source positions/revisions; no source normalization is introduced.",
+      "prepared_blob": "a062a414ee9b68641026e6fa3925be8d7fe52a25",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "6ec380043080c61bc37f85ac81884d727523bac6",
+      "receiver_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "reason": "Receiver extends ordered extraction to explicit page/column breaks as newline; original file bytes remain unchanged.",
+      "prepared_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "receiver_blob": "cbae8a3935a8f1144e46bddc42558189ccba44a6",
+      "reason": "Receiver owns image handles in ExitStack and retains canonical OCR frame/blank-frame admission and cleanup.",
+      "prepared_blob": "cbae8a3935a8f1144e46bddc42558189ccba44a6"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "receiver_blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "reason": "Receiver uses retained native descriptors and denies conflicting Windows writes during admitted snapshot reads.",
+      "prepared_blob": "9fd5fa4519c85595672588deab59225f607615d8"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+      "receiver_blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d",
+      "reason": "Receiver retains common resource admission and adds thermal-monitor ownership.",
+      "prepared_blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_routing.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+      "receiver_blob": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17",
+      "reason": "Receiver retains canonical language ranking with guarded ranker startup/caching; apparent absent rank_entry block is a relocation.",
+      "prepared_blob": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "92e63df683c4aca35ea55544a1d309c7e6353576",
+      "receiver_blob": "83863cbecbfcd75290c995ab26c56357f2cf3791",
+      "reason": "Receiver preserves ordered exact reading and extends clause routing while reusing the accepted utterance/punctuation contract.",
+      "prepared_blob": "83863cbecbfcd75290c995ab26c56357f2cf3791"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "3c8dfd2bf168cbea1d6b872bf8f5b3a46e7fa922",
+      "receiver_blob": "a1335cd288eafd8860730a283f74c65682c8792e",
+      "reason": "Receiver retains canonical scientific/unit guards and extends protected tokens/mail grammar; speech normalization never changes source text.",
+      "prepared_blob": "a1335cd288eafd8860730a283f74c65682c8792e"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "conservative_hunks": 7,
+      "decision": "retain_receiver",
+      "canonical_blob": "30f6d679e723af1f2cc5b11097218f3621a3af8b",
+      "receiver_blob": "eae2c0bc1f590917a985b8386a6184ed0328cc1c",
+      "reason": "Receiver retains exact-source/whole-word checks and broadens combining-mark handling to all Unicode mark/Cn categories.",
+      "prepared_blob": "eae2c0bc1f590917a985b8386a6184ed0328cc1c"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "2195a131a5f32cb61d267a66f92b7b8bf4473433",
+      "receiver_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "reason": "Receiver retains canonical model/runtime registration and current voice cache/quality selection.",
+      "prepared_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+      "receiver_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "reason": "Use the explicit persisted-locator constructor for historical source rows; new locator admission remains separate.",
+      "prepared_blob": "348351f41b5fb5f157486234ef6592f87a427a5e"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+      "receiver_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "reason": "Use the explicit persisted-locator constructor while retaining current bounded source-window/ranking behavior.",
+      "prepared_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "c1a41f9674ea1a90f1b47c4ec69e919c2ee9dff6",
+      "receiver_blob": "a8d3160b5fbba331ac61585cb7a5f30033e08c82",
+      "reason": "Conflicting lines are comment/spacing around already-retained cancellation helpers. Keep receiver staged snapshot implementation.",
+      "prepared_blob": "a8d3160b5fbba331ac61585cb7a5f30033e08c82"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+      "receiver_blob": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+      "reason": "Receiver retains canonical source bridge and uses shared MAX_JSON_BYTES plus current publication checks.",
+      "prepared_blob": "d99c6f3a88e644e1a404fe83115b931aa1741e4b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+      "receiver_blob": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d",
+      "reason": "Canonical key/value entries are a subset of receiver localization; retain later labels.",
+      "prepared_blob": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "conservative_hunks": 11,
+      "decision": "retain_receiver",
+      "canonical_blob": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "receiver_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "reason": "Retain canonical source/approval semantics with current modal lifetime, task policy, context and terminology controls.",
+      "prepared_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "conservative_hunks": 3,
+      "decision": "retain_receiver",
+      "canonical_blob": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+      "receiver_blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+      "reason": "Receiver retains canonical generation parameters with current native modal ownership and locale handling.",
+      "prepared_blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "conservative_hunks": 8,
+      "decision": "retain_receiver",
+      "canonical_blob": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+      "receiver_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "reason": "Receiver retains canonical marker editing and adds localized/current owner lifetime handling.",
+      "prepared_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+      "receiver_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "reason": "Receiver retains canonical export metadata checks with current localized owner/publication result handling.",
+      "prepared_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "324e9778abb12464b3aa5832b442ed6fa44e6692",
+      "receiver_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+      "reason": "Retain receiver app action wiring and lifetime; separate accepted keyboard fixes are incorporated by their reviewed commits.",
+      "prepared_blob": "01955cd93ef1f40fafad8323a0433aabca593a08",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "conservative_hunks": 15,
+      "decision": "retain_receiver",
+      "canonical_blob": "31e30733f6db71bf6e4c13f1fa251da35f925782",
+      "receiver_blob": "a690e212e174a4619cd92df7b9149c6a60298360",
+      "reason": "Canonical Ukrainian dictionary is already present at its new location. Receiver factors native executable chooser, freezes library/cancel scope, rejects modal reentry and adds six-dot BRF; keep these current paths.",
+      "prepared_blob": "a690e212e174a4619cd92df7b9149c6a60298360"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "conservative_hunks": "clean change",
+      "decision": "retain_receiver",
+      "canonical_blob": "9d977fd03bdacdd2e3f9decaec838d76824a45dd",
+      "receiver_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "reason": "Reject clean merge: it only reorders nine identical dictionary entries.",
+      "prepared_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "conservative_hunks": 4,
+      "decision": "retain_receiver",
+      "canonical_blob": "7f3293aa9d203f4727cacfacaf90b41f56ff2efd",
+      "receiver_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "reason": "Receiver retains canonical empty-page/no-answer guidance with current bounded ranking/diversity semantics and more accurate thematic wording.",
+      "prepared_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "ab346b7f50b80ef1fd204e775e673740a75ca055",
+      "receiver_blob": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+      "reason": "Retain current native keyboard dialog/lifetime path with the canonical label/check present.",
+      "prepared_blob": "3f180934b18b33a7c53e3c9df42947f306506b1c",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+      "conservative_hunks": "add/add",
+      "decision": "retain_receiver",
+      "canonical_blob": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+      "receiver_blob": "dafd5317705048d6cce13531222074a0841a3d67",
+      "reason": "Add/add review: all canonical entries/functions are retained; receiver adds import review, rename and localized persisted-state captions.",
+      "prepared_blob": "dafd5317705048d6cce13531222074a0841a3d67"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "conservative_hunks": 4,
+      "decision": "retain_receiver",
+      "canonical_blob": "022af4aedd0bf71ad1745213a504207d268f62d3",
+      "receiver_blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+      "reason": "Receiver retains canonical conversion controls and current cancellation/scope/localization handling.",
+      "prepared_blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "conservative_hunks": "clean change",
+      "decision": "retain_receiver",
+      "canonical_blob": "5bb57b77d1ae464fbe552be6a22dff2f7a7b86a1",
+      "receiver_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "reason": "Reject clean merge: it would add a second older _SYNC_DIALOG_UK assignment and overwrite the larger current dictionary.",
+      "prepared_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "e50bc65725c3ffdbc68eefae2bf1e11f3ad0d91a",
+      "receiver_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "reason": "Receiver keeps the localized all-library backup wording and later operation messages; identifier/state semantics do not change.",
+      "prepared_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+      "receiver_blob": "c1556ea38d91305e868bbb5d833e29386566fd59",
+      "reason": "Retain current localized shortcut choices and ownership; canonical controls remain.",
+      "prepared_blob": "c1556ea38d91305e868bbb5d833e29386566fd59"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "2f061233677f5b160e3ca772d1cd9d13dd74773e",
+      "receiver_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+      "reason": "Retain current thematic guidance and all canonical label keys; accepted search semantics no longer require the old all-concepts-one-span wording.",
+      "prepared_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+      "receiver_blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+      "reason": "Retain current script-help text describing the accepted expanded studio syntax; canonical controls remain.",
+      "prepared_blob": "e8e74116af37ad2bfa491a7f0ebeba2b30d92ec2",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "conservative_hunks": 2,
+      "decision": "retain_receiver",
+      "canonical_blob": "95739b846ee857685fdd6a2c5a261bd488a15498",
+      "receiver_blob": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "reason": "Receiver retains canonical source/topic actions and adds current topic/lifecycle controls.",
+      "prepared_blob": "adc1380987e5d29e36a0d6675c9822e021903f58"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "conservative_hunks": 3,
+      "decision": "retain_receiver",
+      "canonical_blob": "82d7046ff171544f7da0b587f01e507702b50571",
+      "receiver_blob": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+      "reason": "Receiver retains source verification while extending cancellation/lifetime and selected export handling.",
+      "prepared_blob": "9e83c9161d802129448ffc5e85ba59cf4d7d7a27",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "conservative_hunks": "clean change",
+      "decision": "retain_receiver",
+      "canonical_blob": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+      "receiver_blob": "711a12de235fdd83466ddb8780b99318b024737c",
+      "reason": "Reject clean merge: nine proposed dictionary keys already exist with identical values in the current dictionary.",
+      "prepared_blob": "711a12de235fdd83466ddb8780b99318b024737c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "conservative_hunks": 9,
+      "decision": "retain_receiver",
+      "canonical_blob": "eed56a0a1bb49b6418c6ed0e075f3e30b0a05d3c",
+      "receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "reason": "Receiver retains canonical reviewed catalog/job binding and adds current source/context/term controls and modal ownership.",
+      "prepared_blob": "fdf375fc455c7fe09587937bc2caa4872273b102",
+      "later_carry": "Includes the separately accepted live receiver or reviewed language/keyboard commit; final composition CI is required."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "conservative_hunks": 1,
+      "decision": "retain_receiver",
+      "canonical_blob": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "receiver_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "reason": "Receiver localizes presentation for owner status while preserving signed review-document bytes and status identity.",
+      "prepared_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294"
+    }
+  ],
+  "live_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "prepared_code_commit": "11dd42035c7b9ee222482670b466663e99288f3b"
+}

@@ -2,7 +2,7 @@ name: RES-15 receiver recovery and audio source regressions
 
 on:
   push:
-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']
+    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification', 'work/resonance-canonical-convergence-20261210-6349']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -147,6 +147,93 @@ jobs:
             tests/packaging/test_res15_nvda_console.py \
             tests/test_transcription_terminal_diagnostics.py \
             2>&1 | tee final-regression-results/source-contracts.txt
+      - name: Require restored canonical contracts and accessible evidence controls
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_local_director_piper.py \
+            tests/assistant/test_res06_control_admission.py \
+            tests/assistant/test_res09_argos_installed_evidence.py \
+            tests/assistant/test_res09_chunk_separators.py \
+            tests/assistant/test_res09_probe_export_binding.py \
+            tests/assistant/test_translation.py \
+            tests/audio/test_omnivoice_output_authority.py \
+            tests/audio/test_omnivoice_runtime_union.py \
+            tests/audio/test_res01_dialog_manifest_authority.py \
+            tests/ingest/test_res12_sqlite_commit_death.py \
+            tests/reader/test_res02_fragment_admission.py \
+            tests/security/test_schema_transition_health.py \
+            tests/security/test_controller.py \
+            tests/security/test_res12_retained_lease_maintenance.py \
+            tests/test_res12_retained_legacy_leases.py \
+            tests/test_res10_scan_control_signal.py \
+            tests/test_res06_studio_defaults.py \
+            tests/ui/test_res11_empty_ranked_guidance.py \
+            tests/language_qualification/test_catalog.py \
+            tests/language_qualification/test_ui.py \
+            tests/language_qualification/test_res15_language_boundary.py \
+            tests/language_qualification/test_long_evidence.py \
+            tests/packaging/test_ci_check.py \
+            tests/packaging/test_installed_bulk_qualification.py \
+            scripts/qualification/res07/test_product_diarization_probe.py \
+            scripts/qualification/res07/test_native_diarization_probe.py \
+            scripts/qualification/res07/test_public_asr_quality_matrix.py \
+            scripts/qualification/res07/test_product_smoke_matrix.py \
+            scripts/qualification/res07/test_score_observation.py \
+            2>&1 | tee final-regression-results/canonical-contracts.txt
+      - name: Require restored translation contracts on admitted numeric loopback
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/assistant/test_res09_gateway_loopback.py \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            2>&1 | tee final-regression-results/canonical-loopback.txt
+      - name: Require the composed narration-span and original-dialogue routes
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/audio/test_span_voices.py \
+            tests/audio/test_span_voice_languages.py \
+            tests/ui/test_audio_studio.py \
+            tests/audio/test_res03_source_dialogue_suggestions.py \
+            tests/audio/test_res03_dialogue_document_context.py \
+            tests/audio/test_res03_dialogue_explicit_prose.py \
+            tests/audio/test_production.py \
+            2>&1 | tee final-regression-results/composed-narration.txt
+      - name: Require actual selected document tools and retained blank-page contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Linux' }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc tesseract-ocr tesseract-ocr-eng
+          pandoc --version > final-regression-results/pandoc.txt
+          tesseract --version > final-regression-results/tesseract.txt 2>&1
+          python -X utf8 scripts/ci_check.py tests/conversion/test_selected_adapters_native.py \
+            2>&1 | tee final-regression-results/canonical-native-documents.txt
+      - name: Prepare the existing Windows desktop dependencies
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Windows' }}
+        id: desktop
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: wxPython==4.2.4 comtypes==1.5.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete native language-evidence text in English and Ukrainian
+        if: ${{ !cancelled() && steps.desktop.outcome == 'success' && runner.os == 'Windows' }}
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          foreach ($language in @('en', 'uk')) {
+            python -I -B -X utf8 scripts/windows_language_evidence_text_smoke.py --language $language --source-commit $env:GITHUB_SHA --report "final-regression-results/native-language-$language.json" 2>&1 | Tee-Object "final-regression-results/native-language-$language.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code -- src scripts tests packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve original text evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -155,5 +242,6 @@ jobs:
           path: |
             carr-library/final-regression-results/*.txt
             carr-library/final-regression-results/*.json
+            carr-library/ci-results/*.xml
           if-no-files-found: error
           retention-days: 7

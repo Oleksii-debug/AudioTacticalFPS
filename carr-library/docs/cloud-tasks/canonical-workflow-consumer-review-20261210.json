@@ -1,0 +1,143 @@
+{
+  "schema": "resonance.canonical-workflow-consumer-review/1",
+  "status": "SCOPED_FIX_AND_CONSUMER_COMPATIBILITY_REVIEW",
+  "review_date": "2026-12-10",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "latest_receiver_readback": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "review_boundary": "No release-control mutation, final package execution, new owner installation or whole-candidate acceptance. The reviewed nine-path subtree is unchanged from b8 to latest7e91.",
+  "path_bindings": [
+    {
+      "path": ".github/scripts/run_canonical_focused_cohort.py",
+      "canonical_blob": "3c9d294f4ae371c1dbd2082d9cf2e0d1785032b5",
+      "receiver_blob": "f054afd9a09a9f8668e187328d865882d8e24a0b",
+      "latest_blob": "f054afd9a09a9f8668e187328d865882d8e24a0b"
+    },
+    {
+      "path": ".github/scripts/canonical_product_full_bundle.ps1",
+      "canonical_blob": "c6cd63ef5b8791548e94ecb2f56e517d464ebab7",
+      "receiver_blob": null,
+      "latest_blob": null
+    },
+    {
+      "path": ".github/scripts/canonical_product_source_binding.ps1",
+      "canonical_blob": "bd91707ec7846700561793b6fcc0ac7855e024fb",
+      "receiver_blob": null,
+      "latest_blob": null
+    },
+    {
+      "path": ".github/scripts/carr_windows_full_bundle.ps1",
+      "canonical_blob": "d8b031e05912ecd36533b2682b437d0f84ce4d4c",
+      "receiver_blob": null,
+      "latest_blob": null
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "canonical_blob": "b148a883ed41e05c91e57664b03c211e6ae3b2ad",
+      "receiver_blob": "1de2a9458e7e0b1d4ea84af668ab21c9843fffd0",
+      "latest_blob": "1de2a9458e7e0b1d4ea84af668ab21c9843fffd0"
+    },
+    {
+      "path": ".github/workflows/resonance-canonical-focused-product.yml",
+      "canonical_blob": "156483fd8a97bacd0ffb85259b3113543ce64c76",
+      "receiver_blob": "fdfb5b6d4ffb69b931092ac91d619e124a6727b8",
+      "latest_blob": "fdfb5b6d4ffb69b931092ac91d619e124a6727b8"
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "canonical_blob": "0ef786e70f25f78083173453f9a0c4d47e217367",
+      "receiver_blob": "8ae30f9d36fa7d9dd7549ebcea228aefdf93fb40",
+      "latest_blob": "8ae30f9d36fa7d9dd7549ebcea228aefdf93fb40"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_full_bundle_evidence.py",
+      "canonical_blob": "35246069ae9a22f3b0d409af211607af82b8744a",
+      "receiver_blob": "665d2d58d722bddafe5b034172d7830ff1c30b25",
+      "latest_blob": "665d2d58d722bddafe5b034172d7830ff1c30b25"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "canonical_blob": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
+      "receiver_blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619",
+      "latest_blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619"
+    }
+  ],
+  "scoped_fix": {
+    "problem": "Both live inline complete-bundle producers call spellcheck_sbom_bytes with two arguments, while the actual retained builder requires bom, spelling and pins. Python refuses the call before deriving the spelling SBOM.",
+    "paths": [
+      ".github/workflows/carr-windows.yml",
+      ".github/workflows/resonance-canonical-focused-product.yml"
+    ],
+    "before": "builder.spellcheck_sbom_bytes(base, spelling)",
+    "after": "builder.spellcheck_sbom_bytes(base, spelling, pins)",
+    "source_of_pins": "The same embedded Python block already calls builder.read_lock(project / 'packaging/windows-semantic-cp311.lock') and checks its exact correspondence to the source CycloneDX component inventory.",
+    "donor": "The identical three-argument call is present in canonical .github/scripts/carr_windows_full_bundle.ps1 and canonical_product_full_bundle.ps1.",
+    "unchanged": "Builder, lock, SBOM, expected source hashes, module counts, admission predicates, test inventories, deadlines and setup routes are unchanged.",
+    "verification": [
+      "Actual builder AST signature requires three positional arguments. Binding the preimage two arguments raised TypeError: missing a required argument: pins.",
+      "Both actual embedded Python blocks parse after the fix; their sole spellcheck_sbom_bytes call binds exactly base, spelling, pins.",
+      "The pins value is the existing parsed semantic lock in each block. No replacement inventory or guessed pin is introduced.",
+      "Each workflow postimage equals latest7e91 with exactly the one named call substitution; git diff --check passes."
+    ],
+    "review_tool_history": "An initial static verification incorrectly expected the lock-reader name load_pins and stopped. The actual unchanged reader is read_lock; the corrected AST check verifies that exact existing assignment. This was a review-script assertion, not a product test result.",
+    "windows_full_bundle_execution": "NOT_RUN"
+  },
+  "focused_runner": {
+    "decision": "KEEP_RECEIVER_FROZEN_RUNNER_WITH_ITS_EXISTING_CONSUMER",
+    "receiver_product": "a30ac4e821a24b4a69a034d05f6187630f79346f",
+    "canonical_product": "81137205780ec6dd7892229c28b4eea633828b63",
+    "reason": "These are two frozen historical qualification protocols, not interchangeable runtime helpers. The current resonance-canonical-focused-product workflow calls source/installed modes without owner-build or owner-work and reads ci-results. Canonical main requires both owner arguments, reads owner-install-results, switches installed audio to the separately verified owner runtime, and validates a different 69-module/3441-case source inventory. A wholesale function or pin replacement would sever the active consumer contract and cannot qualify the current tree.",
+    "canonical_added_symbols": [
+      "verify_retained_case_identity",
+      "verify_source_only_result",
+      "source_diagnostics_main",
+      "focused_pytest_child",
+      "owner_json",
+      "owner_records",
+      "pinned_source_module",
+      "owner_binding",
+      "execute_owner_setup_command",
+      "owner_command_mode",
+      "retain_original_owner_wheel"
+    ],
+    "canonical_changed_existing_symbols": [
+      "source_binding",
+      "run_module",
+      "installed_identity",
+      "verify_bundle",
+      "main"
+    ],
+    "original_owner_proof": "Canonical owner_records/owner_binding bind original transfer B and actual local installation I, preserve source/wheel/sealed-manifest hashes, and require successful owned process cleanup. execute_owner_setup_command additionally requires HEAD^ equal to the fixed PRODUCT and the exact shipped CMD execution. retain_original_owner_wheel requires matching actual source/installed receipts and final successful owner run. Their existence, copying, or source equality cannot substitute for that execution on a new product.",
+    "case_accounting": "Canonical retained-ID hashes and the exact six Windows-only POSIX setup skips belong to its own recorded cohort. Its adapter retains real teardown and keeps skipped setup separate from successful phases. Do not copy 3441/3420/3408, 69, 566/491/489, or a historical PASS into current candidate reporting. The receiver likewise remains bound to its own old 65-module source. Current common-source qualification must report its actual collected IDs, complete phases, process results and current source identity.",
+    "runtime_function_loss": "No application or packaging runtime imports this workflow helper. A canonical-tree grep found no test reference to the eleven new symbol names in carr-library/tests; the observed callers are historical workflow/evidence protocols. The missing symbols do not remove a product setup command.",
+    "current_owner_route": "The receiver resonance-owner-install workflow retains its actual setup, advertised setup command, native desktop, source/installed contracts, full transfer archive and consumer-byte checks. This review preserves it without promoting its historical results to a new source."
+  },
+  "canonical_new_powershell": [
+    {
+      "path": ".github/scripts/canonical_product_source_binding.ps1",
+      "decision": "DO_NOT_ACTIVATE_AS_CURRENT_BINDER",
+      "reason": "CONFIG fixes source811372, exact single parent and complete historical tree/lineage/inventory. HEAD^ and full parent list must equal that source before a SOURCE_BOUND receipt is written. It is not a dynamic binder for the convergence tree."
+    },
+    {
+      "path": ".github/scripts/canonical_product_full_bundle.ps1",
+      "decision": "KEEP_CURRENT_INLINE_CONSUMER; TAKE_ONLY_IDENTIFIED_COMPATIBLE_CALL_FIX",
+      "reason": "Extracted historical focused full-bundle payload. Current producer still has its inline payload and later transfer/owner stages. No dot-source migration is needed for the source CI or this two-argument defect."
+    },
+    {
+      "path": ".github/scripts/carr_windows_full_bundle.ps1",
+      "decision": "KEEP_CURRENT_INLINE_CONSUMER; TAKE_ONLY_IDENTIFIED_COMPATIBLE_CALL_FIX",
+      "reason": "Canonical extraction also changes the installed aggregate deadline, acquires rapidfuzz and selects additional installed contracts. Those additions are not evidence of installed execution on the convergence tree. The actual metadata capture function is byte-identical to current inline production code."
+    }
+  ],
+  "new_script_storage_boundary": "If canonical additive files are retained as part of the repository union, keep their original historical pins and leave them unreferenced by the current producer. Do not activate them or present them as current acceptance. Omitting their workflow migration does not remove any current producer step.",
+  "full_bundle_evidence_consumer": {
+    "decision": "KEEP_RECEIVER_TEST_WHILE_WORKFLOW_REMAINS_INLINE",
+    "reason": "The canonical test delta moves the capture fixture from the workflow to the extracted PS file and asserts that dot-sourcing occurs exactly once. Receiver currently has the real inline implementation. Mixing the canonical consumer test with that inline workflow would fail an extraction-layout assertion, not reveal a missing metadata admission rule.",
+    "capture_block_lines": 51,
+    "capture_block_byte_identical": true,
+    "capture_block_sha256": "c3813e5838f7a84d685630af3bc0e8b89f2027b38902c3a20dbe6a183bbe5cb2",
+    "existing_checks": "Both variants retain final-native-bundle before capture before installation, immutable final wheel proof and sealed manifest, standard installer smoke, legacy Unicode CLI selector and inclusion of the evidence suite.",
+    "new_installer_test_execution": "NOT_RUN_UNCHANGED_CAPTURE_BOUNDARY"
+  },
+  "remaining_current_gate": "Use the actual convergence-source qualification and, when admitted, a real final owner/bundle run with an exact source-bound artifact. Historical focused counts and this source review alone do not satisfy D17-B or D17-C."
+}

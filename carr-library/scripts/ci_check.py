@@ -521,7 +521,10 @@ def main() -> int:
     selected = {}
     for suite in args.suites:
         relative, separator, function = suite.partition('::')
-        identity = (ROOT / relative).resolve()
+        try:
+            identity = (ROOT / relative).resolve()
+        except (OSError, RuntimeError) as exc:
+            parser.error(f'Cannot resolve required suite {suite!r}: {exc}')
         function = function if separator else None
         selection = (identity, function)
         if selection in selected:

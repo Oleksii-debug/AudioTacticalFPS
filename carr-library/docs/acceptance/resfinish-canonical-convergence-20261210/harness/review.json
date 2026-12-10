@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "scope": "canonical finite qualification harness intake",
+  "status": "SOURCE_PASS",
+  "base_receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "changes": [
+    "Retain receiver numeric-loopback allowlist and duplicate/overlap admission; restore canonical path-resolution failure handling.",
+    "Restore the exact canonical installed bulk selector composition, original prefix hashes, three missing required modules and existing bound inventory refusal.",
+    "Restore canonical UTF-8 child output and six retained suite-selection tests; preserve receiver stricter empty/missing-suite assertions."
+  ],
+  "source_result": {
+    "parent_cases": 98,
+    "failed": 0,
+    "skipped": 0,
+    "passing_subtests_not_additional_cases": 140,
+    "python": "3.12.16",
+    "platform": "Linux",
+    "pytest": "9.0.2",
+    "junit": "source.xml",
+    "log": "source.log"
+  },
+  "initial_attempt": {
+    "status": "ENVIRONMENT_FAIL",
+    "cause": "Isolated child interpreters ignore PYTHONPATH and could not import pytest from the temporary target directory.",
+    "original_receipt": "initial-environment-failure.xml",
+    "resolution": "Use an isolated-test-capable virtual environment with the same pinned dependencies installed. No product, test assertion, policy or timeout change between attempts."
+  },
+  "limitations": [
+    "No full installed application execution or current bulk case-count claim. Restored 7505/489 bindings remain those of the canonical historical cohort; current final installed inventory must be independently bound and executed.",
+    "No real Windows, model, NVDA, physical device, package, final-plan or whole-release acceptance."
+  ],
+  "postimages": {
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "9225142f7074155304de08b8eae3d34d2c024067",
+      "sha256": "ed2e4a3c03fecde5538659b8d519daa11851f00d038a5b3fffc15da8e3acf53c"
+    },
+    "carr-library/scripts/installed_bulk_qualification.py": {
+      "git_blob": "30c9be185d1570490c6adf4d5c709f8dff4dea90",
+      "sha256": "08075f95cff56cdd10838e16dff8a3aade697217b1cad8b961daec0badb2c50f"
+    },
+    "carr-library/tests/packaging/test_ci_check.py": {
+      "git_blob": "92e01ebc71f7b1c90bc53ed1e5f52b3db0cde1c2",
+      "sha256": "3cd14f674cd572a126737dc7c7c8c4a73cb2a81fe470ddd5a546549685d27a9d"
+    },
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": {
+      "git_blob": "d8f6ac7eff5204aa4f0d5365e80c78a2715486f1",
+      "sha256": "0aebc59be0510a48867a498e9312258720f9494de07c57a5ac6525bda8836991"
+    }
+  },
+  "receipts": {
+    "source.log": "88399eab27fa62d6c81d5cb0d9e5b6c9655ce9b1b169768c01e67a6e190a5372",
+    "initial-environment-failure.xml": "da2a459b9a411dacb388101b3cc808c368c9098aa1d08424f279da17cc787b6d",
+    "source.xml": "5bac90fd642579ee428c0a250eeaa3717daa6e5121e38bb4b177ad16745a5534"
+  }
+}

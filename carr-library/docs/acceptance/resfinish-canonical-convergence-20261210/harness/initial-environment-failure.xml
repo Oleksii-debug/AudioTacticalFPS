@@ -1,0 +1,1523 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="56" skipped="0" tests="238" time="12.961" timestamp="2026-12-10T08:08:46.937915+00:00" hostname="406030158929"><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close" time="0.242" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_actual_spool_close_error_cannot_turn_success_into_a_pass" time="0.124" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_actual_spool_close_errors_preserve_timeout_and_control_signals" time="0.473" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup" time="0.031"><failure message="AssertionError: 1 is not None : Pytest exited before its descendant started">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup&gt;
+
+    def test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup(self):
+&gt;       self._assert_real_owned_suite_family(timed_out=False)
+
+tests/packaging/test_ci_check.py:714: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_ci_check.py:675: in _assert_real_owned_suite_family
+    result = runner.main()
+             ^^^^^^^^^^^^^
+scripts/ci_check.py:539: in main
+    results = [runner(suite) for suite in args.suites]
+               ^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1204: in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/packaging/test_ci_check.py:658: in with_test_deadline
+    return real_run_suite(suite, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/ci_check.py:456: in run_suite
+    returncode = _run_test_process([
+scripts/ci_check.py:180: in _run_test_process
+    raise failure
+scripts/ci_check.py:143: in _run_test_process
+    process = owner.start_owned_process(command, cwd=directory, env=env,
+tests/packaging/test_ci_check.py:627: in observe_started_descendant
+    self.assertIsNone(process.poll(), 'Pytest exited before its descendant started')
+E   AssertionError: 1 is not None : Pytest exited before its descendant started</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_control_signals_propagate_only_after_real_spooled_child_quiescence" time="0.327" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_directory_overlap_rejected_before_launch_in_both_orders" time="0.341" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_disjoint_directory_and_file_still_run" time="0.107"><failure message="AssertionError: 1 != 0 : RUN: required suite: fixtures&#10;RUN: required suite: other/test_second.py&#10;FAIL: fixtures: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-m0n09qxk/junit.xml'&#10;FAIL: other/test_second.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-y0dh4q_w/junit.xml'&#10;Required suites complete: 2; passed=0; failed=2&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_disjoint_directory_and_file_still_run&gt;
+
+    def test_disjoint_directory_and_file_still_run(self):
+        result = self.run_fixture('def test_ok(): assert True\n',
+                                  '--jobs', '2', 'fixtures', 'other/test_second.py',
+                                  fixture_path='fixtures/test_sample.py',
+                                  second_fixture_path='other/test_second.py')
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : RUN: required suite: fixtures
+E       RUN: required suite: other/test_second.py
+E       FAIL: fixtures: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-m0n09qxk/junit.xml'
+E       FAIL: other/test_second.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-y0dh4q_w/junit.xml'
+E       Required suites complete: 2; passed=0; failed=2
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:450: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_disjoint_functions_in_one_module_still_run_all_parameters" time="0.111"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_first&#10;RUN: required suite: ./test_sample.py::test_second&#10;FAIL: ./test_sample.py::test_second: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-fhdx3yon/junit.xml'&#10;FAIL: test_sample.py::test_first: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ekb2e9cg/junit.xml'&#10;Required suites complete: 2; passed=0; failed=2&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_disjoint_functions_in_one_module_still_run_all_parameters&gt;
+
+        def test_disjoint_functions_in_one_module_still_run_all_parameters(self):
+            source = '''import pytest
+    @pytest.mark.parametrize('value', [0, 1])
+    def test_first(value): assert value in (0, 1)
+    def test_second(): pass
+    def test_unselected_failure(): assert False
+    '''
+            result = self.run_fixture(source, '--jobs', '2',
+                                      'test_sample.py::test_first',
+                                      './test_sample.py::test_second')
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_first
+E           RUN: required suite: ./test_sample.py::test_second
+E           FAIL: ./test_sample.py::test_second: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-fhdx3yon/junit.xml'
+E           FAIL: test_sample.py::test_first: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ekb2e9cg/junit.xml'
+E           Required suites complete: 2; passed=0; failed=2
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:484: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_distinct_functions_share_module_without_duplicate_parameter_execution" time="0.107"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_first&#10;RUN: required suite: ./test_sample.py::test_second&#10;FAIL: test_sample.py::test_first: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-eqca4fr8/junit.xml'&#10;FAIL: ./test_sample.py::test_second: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5dye7ioh/junit.xml'&#10;Required suites complete: 2; passed=0; failed=2&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_distinct_functions_share_module_without_duplicate_parameter_execution&gt;
+
+    def test_distinct_functions_share_module_without_duplicate_parameter_execution(self):
+        source = ('import pytest\n@pytest.mark.parametrize("value", [0, 1])\n'
+                  'def test_first(value): pass\ndef test_second(): pass\n')
+        result = self.run_fixture(source, '--jobs', '2', 'test_sample.py::test_first',
+                                  './test_sample.py::test_second')
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_first
+E       RUN: required suite: ./test_sample.py::test_second
+E       FAIL: test_sample.py::test_first: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-eqca4fr8/junit.xml'
+E       FAIL: ./test_sample.py::test_second: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5dye7ioh/junit.xml'
+E       Required suites complete: 2; passed=0; failed=2
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:217: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_duplicate_function_aliases_rejected_before_launch" time="0.097" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_duplicate_module_and_function_aliases_rejected_before_launch" time="0.316" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_duplicate_required_suite_is_rejected_before_launch" time="0.100" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_empty_deselection_notification_allows_pass" time="0.097"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-sisce1rw/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_empty_deselection_notification_allows_pass&gt;
+
+    def test_empty_deselection_notification_allows_pass(self):
+        result = self.run_fixture(
+            'def test_ok(): pass\n', 'test_sample.py',
+            conftest='def pytest_collection_modifyitems(config, items):\n'
+                     '    config.hook.pytest_deselected(items=[])\n')
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E       FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-sisce1rw/junit.xml'
+E       Required suites complete: 1; passed=0; failed=1
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:387: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_empty_not_green" time="0.115"><failure message="AssertionError: 'ValueError: Missing or inconsistent JUnit cases' not found in &quot;RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_b1fjaoy/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_empty_not_green&gt;
+
+    def test_empty_not_green(self):
+        result = self.run_fixture('# no tests\n', 'test_sample.py')
+        self.assertEqual(result.returncode, 1)
+&gt;       self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
+E       AssertionError: 'ValueError: Missing or inconsistent JUnit cases' not found in "RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_b1fjaoy/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n"
+
+tests/packaging/test_ci_check.py:321: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_explicit_function_runs_all_parameters_without_collecting_other_functions" time="0.109"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_selected&#10;FAIL: test_sample.py::test_selected: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-g7hvvena/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_function_runs_all_parameters_without_collecting_other_functions&gt;
+
+        def test_explicit_function_runs_all_parameters_without_collecting_other_functions(self):
+            source = '''import pytest
+    @pytest.mark.parametrize('value', [0, 1, 2])
+    def test_selected(value): assert value in (0, 1, 2)
+    def test_unselected_failure(): assert False
+    @pytest.mark.skip(reason='another platform')
+    def test_unselected_skip(): pass
+    '''
+            result = self.run_fixture(source, 'test_sample.py::test_selected')
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py::test_selected
+E           FAIL: test_sample.py::test_selected: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-g7hvvena/junit.xml'
+E           Required suites complete: 1; passed=0; failed=1
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:84: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_explicit_nonstrict_xpass_not_green" time="0.104" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings" time="2.725"><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_durable_review_handoff.py&#10;FAIL: tests/assistant/test_res06_durable_review_handoff.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-3qrm76ne/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_durable_review_handoff.py
+E                   FAIL: tests/assistant/test_res06_durable_review_handoff.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-3qrm76ne/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_local_budget_review_handoff.py&#10;FAIL: tests/assistant/test_res06_local_budget_review_handoff.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-63zg64k4/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_local_budget_review_handoff.py
+E                   FAIL: tests/assistant/test_res06_local_budget_review_handoff.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-63zg64k4/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_local_wire_budget.py&#10;FAIL: tests/assistant/test_res06_local_wire_budget.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ilqglkdz/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_local_wire_budget.py
+E                   FAIL: tests/assistant/test_res06_local_wire_budget.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ilqglkdz/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_music_profile_admission.py&#10;FAIL: tests/assistant/test_res06_music_profile_admission.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-bgkbi2bj/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_music_profile_admission.py
+E                   FAIL: tests/assistant/test_res06_music_profile_admission.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-bgkbi2bj/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_proposal_authority.py&#10;FAIL: tests/assistant/test_res06_proposal_authority.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ym5ehz01/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_proposal_authority.py
+E                   FAIL: tests/assistant/test_res06_proposal_authority.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ym5ehz01/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_real_loopback_review.py&#10;FAIL: tests/assistant/test_res06_real_loopback_review.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_wr2pxfh/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_real_loopback_review.py
+E                   FAIL: tests/assistant/test_res06_real_loopback_review.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_wr2pxfh/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_real_studio_production.py&#10;FAIL: tests/assistant/test_res06_real_studio_production.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-m3eq4_vz/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_real_studio_production.py
+E                   FAIL: tests/assistant/test_res06_real_studio_production.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-m3eq4_vz/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_review_voice_loopback.py&#10;FAIL: tests/assistant/test_res06_review_voice_loopback.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-23iqu7oq/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_review_voice_loopback.py
+E                   FAIL: tests/assistant/test_res06_review_voice_loopback.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-23iqu7oq/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_script_disk_budget.py&#10;FAIL: tests/assistant/test_res06_script_disk_budget.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ra75mwtt/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res06_script_disk_budget.py
+E                   FAIL: tests/assistant/test_res06_script_disk_budget.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-ra75mwtt/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res09_gateway_loopback.py&#10;FAIL: tests/assistant/test_res09_gateway_loopback.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-l2u5so54/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res09_gateway_loopback.py
+E                   FAIL: tests/assistant/test_res09_gateway_loopback.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-l2u5so54/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res09_runtime_probe_wire.py&#10;FAIL: tests/assistant/test_res09_runtime_probe_wire.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-d5cbh793/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/assistant/test_res09_runtime_probe_wire.py
+E                   FAIL: tests/assistant/test_res09_runtime_probe_wire.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-d5cbh793/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_local_planning.py&#10;FAIL: tests/loopback/test_local_planning.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-mea_vf28/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_local_planning.py
+E                   FAIL: tests/loopback/test_local_planning.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-mea_vf28/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_local_adapter.py&#10;FAIL: tests/loopback/test_translation_local_adapter.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-rqscf5fr/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_local_adapter.py
+E                   FAIL: tests/loopback/test_translation_local_adapter.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-rqscf5fr/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_qwen_adapter.py&#10;FAIL: tests/loopback/test_translation_qwen_adapter.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-g3338222/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_qwen_adapter.py
+E                   FAIL: tests/loopback/test_translation_qwen_adapter.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-g3338222/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_schema_convergence.py&#10;FAIL: tests/loopback/test_translation_schema_convergence.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-f4b29rap/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/loopback/test_translation_schema_convergence.py
+E                   FAIL: tests/loopback/test_translation_schema_convergence.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-f4b29rap/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/packaging/test_local_model_setup.py&#10;FAIL: tests/packaging/test_local_model_setup.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-8xwc4rgs/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/packaging/test_local_model_setup.py
+E                   FAIL: tests/packaging/test_local_model_setup.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-8xwc4rgs/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: tests/packaging/test_local_translation_setup.py&#10;FAIL: tests/packaging/test_local_translation_setup.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-2v_fvxdo/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings&gt;
+
+        def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+            source = """import socket,pytest
+    def test_local_only():
+        with socket.socket() as server:
+            server.bind(('127.0.0.1', 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2) as client:
+                with server.accept()[0] as accepted:
+                    client.sendall(b'fixture')
+                    assert accepted.recv(7) == b'fixture'
+        for denied in (
+                lambda: socket.getaddrinfo('example.invalid', 443),
+                lambda: socket.getaddrinfo('localhost', 80),
+                lambda: socket.gethostbyname('127.0.0.1'),
+                lambda: socket.socket().bind(('0.0.0.0', 0)),
+                lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                denied()
+    """
+            for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                         'tests/assistant/test_res06_local_budget_review_handoff.py',
+                         'tests/assistant/test_res06_local_wire_budget.py',
+                         'tests/assistant/test_res06_music_profile_admission.py',
+                         'tests/assistant/test_res06_proposal_authority.py',
+                         'tests/assistant/test_res06_real_loopback_review.py',
+                         'tests/assistant/test_res06_real_studio_production.py',
+                         'tests/assistant/test_res06_review_voice_loopback.py',
+                         'tests/assistant/test_res06_script_disk_budget.py',
+                         'tests/assistant/test_res09_gateway_loopback.py',
+                         'tests/assistant/test_res09_runtime_probe_wire.py',
+                         'tests/loopback/test_local_planning.py',
+                         'tests/loopback/test_translation_local_adapter.py',
+                         'tests/loopback/test_translation_qwen_adapter.py',
+                         'tests/loopback/test_translation_schema_convergence.py',
+                         'tests/packaging/test_local_model_setup.py',
+                         'tests/packaging/test_local_translation_setup.py'):
+                with self.subTest(path=path):
+                    result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+&gt;                   self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E                   AssertionError: 1 != 0 : RUN: required suite: tests/packaging/test_local_translation_setup.py
+E                   FAIL: tests/packaging/test_local_translation_setup.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-2v_fvxdo/junit.xml'
+E                   Required suites complete: 1; passed=0; failed=1
+E                   Traceback (most recent call last):
+E                     File "&lt;string&gt;", line 123, in &lt;module&gt;
+E                   ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:799: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup" time="0.410" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_failure_not_green" time="0.104" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_function_and_containing_module_or_directory_rejected_before_launch" time="0.205" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_function_selector_does_not_expand_numeric_loopback_allowlist" time="0.056" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_function_selector_retains_existing_path_boundary_and_requires_python_file" time="0.004" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_inactive_xfail_marker_allows_pass" time="0.102"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-iu84adp0/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_inactive_xfail_marker_allows_pass&gt;
+
+    def test_inactive_xfail_marker_allows_pass(self):
+        result = self.run_fixture(
+            "import pytest\n@pytest.mark.xfail(False, reason='inactive')\ndef test_ok(): assert True\n",
+            'test_sample.py')
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E       FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-iu84adp0/junit.xml'
+E       Required suites complete: 1; passed=0; failed=1
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:368: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_inherited_loopback_environment_does_not_change_default_offline_policy" time="0.096"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-rpy1fwe1/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_inherited_loopback_environment_does_not_change_default_offline_policy&gt;
+
+        def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
+            source = """import socket,pytest
+    def test_offline():
+        with pytest.raises(OSError, match='disabled during offline verification'):
+            socket.create_connection(('127.0.0.1', 1))
+    """
+            result = self.run_fixture(source, 'test_sample.py', extra_env={'CARR_CI_ALLOW_LOOPBACK': '1'})
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E           FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-rpy1fwe1/junit.xml'
+E           Required suites complete: 1; passed=0; failed=1
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:759: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_inherited_pytest_addopts_cannot_turn_failure_green" time="0.132" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_missing_explicit_function_does_not_fall_back_to_whole_module" time="0.105"><failure message="AssertionError: 'ValueError: Missing or inconsistent JUnit cases' not found in &quot;RUN: required suite: test_sample.py::test_missing\nFAIL: test_sample.py::test_missing: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-w5y2dgke/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_missing_explicit_function_does_not_fall_back_to_whole_module&gt;
+
+    def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
+        result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;       self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
+E       AssertionError: 'ValueError: Missing or inconsistent JUnit cases' not found in "RUN: required suite: test_sample.py::test_missing\nFAIL: test_sample.py::test_missing: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-w5y2dgke/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n"
+
+tests/packaging/test_ci_check.py:95: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_missing_suite_not_hidden_by_passing_suite" time="0.098" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_mixed_pass_xpass_not_green" time="0.103" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_module_and_function_overlap_rejected_in_both_orders" time="0.311" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_non_function_selector_syntax_is_rejected_before_launch" time="0.005" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_numeric_loopback_requires_the_explicit_fixture_path" time="0.192" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_offline_gate_blocks_connections_and_name_resolution" time="0.120"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-k5o0_asf/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_offline_gate_blocks_connections_and_name_resolution&gt;
+
+        def test_offline_gate_blocks_connections_and_name_resolution(self):
+            source = '''import socket
+    import pytest
+    def test_offline():
+        for action in (lambda: socket.create_connection(('example.invalid', 443)),
+                       lambda: socket.getaddrinfo('example.invalid', 443)):
+            with pytest.raises(OSError, match='disabled during offline verification'):
+                action()
+    '''
+            result = self.run_fixture(source, 'test_sample.py')
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E           FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-k5o0_asf/junit.xml'
+E           Required suites complete: 1; passed=0; failed=1
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:311: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_outside_tree_rejected" time="0.088" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_overlapping_required_suites_rejected_before_launch" time="0.435" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_owned_runner_accepts_probe_directory_and_explicit_timeout" time="0.036" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_parallel_failures_remain_failed_required_suites" time="0.114" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_parallel_missing_suite_cannot_hide_passing_suite" time="0.105"><failure message="AssertionError: 'Required suites complete: 2; passed=1; failed=1' not found in &quot;FAIL: missing or out-of-tree required suite: missing.py\nRUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-n_n95jwt/junit.xml'\nRequired suites complete: 2; passed=0; failed=2\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_parallel_missing_suite_cannot_hide_passing_suite&gt;
+
+    def test_parallel_missing_suite_cannot_hide_passing_suite(self):
+        result = self.run_fixture('def test_ok(): assert True\n',
+                                  '--jobs', '2', 'missing.py', 'test_sample.py')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;       self.assertIn('Required suites complete: 2; passed=1; failed=1', result.stdout)
+E       AssertionError: 'Required suites complete: 2; passed=1; failed=1' not found in "FAIL: missing or out-of-tree required suite: missing.py\nRUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-n_n95jwt/junit.xml'\nRequired suites complete: 2; passed=0; failed=2\n"
+
+tests/packaging/test_ci_check.py:409: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_parallel_skips_remain_failed_required_suites" time="0.102" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_parallel_workers_are_real_independent_processes" time="0.099"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;RUN: required suite: test_second.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-kgxpu85d/junit.xml'&#10;FAIL: test_second.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-bl29p5ga/junit.xml'&#10;Required suites complete: 2; passed=0; failed=2&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_parallel_workers_are_real_independent_processes&gt;
+
+        def test_parallel_workers_are_real_independent_processes(self):
+            source = '''from pathlib import Path
+    import os,time
+    def test_parallel_barrier():
+        marker=Path.cwd()/('ready-'+str(os.getpid()))
+        marker.write_text('ready')
+        deadline=time.monotonic()+15
+        while len(tuple(Path.cwd().glob('ready-*'))) &lt; 2:
+            assert time.monotonic()&lt;deadline, 'The second isolated suite never started'
+            time.sleep(.02)
+    '''
+            result = self.run_fixture(source, '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                      second_fixture_path='test_second.py')
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E           RUN: required suite: test_second.py
+E           FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-kgxpu85d/junit.xml'
+E           FAIL: test_second.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-bl29p5ga/junit.xml'
+E           Required suites complete: 2; passed=0; failed=2
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:402: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_pass" time="0.093"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-u5puqfxx/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_pass&gt;
+
+    def test_pass(self):
+        result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E       FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-u5puqfxx/junit.xml'
+E       Required suites complete: 1; passed=0; failed=1
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 123, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:298: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_persistent_report_cleanup_permission_error_is_named_and_never_passes" time="0.004" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence" time="0.104" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_report_cleanup_permission_error_preserves_original_timeout" time="0.005" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_selected_adverse_outcomes_remain_failed_required_suites" time="0.407" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_selected_function_cannot_hide_one_of_its_parameter_variants" time="0.094"><failure message="AssertionError: 'unexpected deselection' not found in &quot;RUN: required suite: test_sample.py::test_selected\nFAIL: test_sample.py::test_selected: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5opbf4l0/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_selected_function_cannot_hide_one_of_its_parameter_variants&gt;
+
+        def test_selected_function_cannot_hide_one_of_its_parameter_variants(self):
+            source = ("import pytest\n@pytest.mark.parametrize('value', [0, 1, 2])\n"
+                      "def test_selected(value): pass\n")
+            hook = """def pytest_collection_modifyitems(config, items):
+        hidden = [item for item in items if item.name == 'test_selected[2]']
+        items[:] = [item for item in items if item not in hidden]
+        config.hook.pytest_deselected(items=hidden)
+    """
+            result = self.run_fixture(source, 'test_sample.py::test_selected', conftest=hook)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;           self.assertIn('unexpected deselection', result.stdout)
+E           AssertionError: 'unexpected deselection' not found in "RUN: required suite: test_sample.py::test_selected\nFAIL: test_sample.py::test_selected: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5opbf4l0/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n"
+
+tests/packaging/test_ci_check.py:128: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_single_directory_and_disjoint_nested_modules_remain_accepted" time="0.275"><failure message="AssertionError: 1 != 0 : RUN: required suite: cases&#10;FAIL: cases: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-7tw5vj8d/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_single_directory_and_disjoint_nested_modules_remain_accepted&gt;
+
+    def test_single_directory_and_disjoint_nested_modules_remain_accepted(self):
+        source = 'def test_selected(): pass\n'
+        for suites, expected in ((('cases',), 1),
+                                 (('cases/first/test_sample.py', 'cases/second/test_other.py'), 2)):
+            with self.subTest(suites=suites):
+                result = self.run_fixture(source, *suites,
+                    fixture_path='cases/first/test_sample.py',
+                    extra_files={'cases/second/test_other.py': source})
+&gt;               self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E               AssertionError: 1 != 0 : RUN: required suite: cases
+E               FAIL: cases: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-7tw5vj8d/junit.xml'
+E               Required suites complete: 1; passed=0; failed=1
+E               Traceback (most recent call last):
+E                 File "&lt;string&gt;", line 123, in &lt;module&gt;
+E               ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:232: AssertionError</failure><failure message="AssertionError: 1 != 0 : RUN: required suite: cases/first/test_sample.py&#10;FAIL: cases/first/test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-h9ttx7b3/junit.xml'&#10;RUN: required suite: cases/second/test_other.py&#10;FAIL: cases/second/test_other.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-77hzk0q0/junit.xml'&#10;Required suites complete: 2; passed=0; failed=2&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_single_directory_and_disjoint_nested_modules_remain_accepted&gt;
+
+    def test_single_directory_and_disjoint_nested_modules_remain_accepted(self):
+        source = 'def test_selected(): pass\n'
+        for suites, expected in ((('cases',), 1),
+                                 (('cases/first/test_sample.py', 'cases/second/test_other.py'), 2)):
+            with self.subTest(suites=suites):
+                result = self.run_fixture(source, *suites,
+                    fixture_path='cases/first/test_sample.py',
+                    extra_files={'cases/second/test_other.py': source})
+&gt;               self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E               AssertionError: 1 != 0 : RUN: required suite: cases/first/test_sample.py
+E               FAIL: cases/first/test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-h9ttx7b3/junit.xml'
+E               RUN: required suite: cases/second/test_other.py
+E               FAIL: cases/second/test_other.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-77hzk0q0/junit.xml'
+E               Required suites complete: 2; passed=0; failed=2
+E               Traceback (most recent call last):
+E                 File "&lt;string&gt;", line 123, in &lt;module&gt;
+E               ModuleNotFoundError: No module named 'pytest'
+E               Traceback (most recent call last):
+E                 File "&lt;string&gt;", line 123, in &lt;module&gt;
+E               ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:232: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_skipped_not_green" time="0.102"><failure message="AssertionError: 'skipped=1' not found in &quot;RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_3woatv1/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_skipped_not_green&gt;
+
+    def test_skipped_not_green(self):
+        result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')
+        self.assertEqual(result.returncode, 1)
+&gt;       self.assertIn('skipped=1', result.stdout)
+E       AssertionError: 'skipped=1' not found in "RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-_3woatv1/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n"
+
+tests/packaging/test_ci_check.py:328: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_source_subprocess_imports_both_reviewed_package_roots" time="0.091"><failure message="AssertionError: 1 != 0 : RUN: required suite: test_sample.py&#10;FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5w8jgwsc/junit.xml'&#10;Required suites complete: 1; passed=0; failed=1&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 123, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_source_subprocess_imports_both_reviewed_package_roots&gt;
+
+        def test_source_subprocess_imports_both_reviewed_package_roots(self):
+            source = """import subprocess, sys
+    from pathlib import Path
+    
+    def test_child(tmp_path):
+        root = Path(__file__).resolve().parent
+        for relative, marker in (('bootstrap', 'root'), ('src/carr_source_fixture', 'src')):
+            package = root / relative
+            package.mkdir(parents=True, exist_ok=True)
+            (package / '__init__.py').write_text('MARKER = ' + repr(marker), encoding='utf-8')
+        code = ('import bootstrap, carr_source_fixture; '
+                'from pathlib import Path; '
+                'assert bootstrap.MARKER == "root"; '
+                'assert carr_source_fixture.MARKER == "src"; '
+                'assert Path(bootstrap.__file__).resolve().parent == Path('
+                + repr(str(root / 'bootstrap')) + ').resolve(); '
+                'assert Path(carr_source_fixture.__file__).resolve().parent == Path('
+                + repr(str(root / 'src/carr_source_fixture')) + ').resolve()')
+        child = subprocess.run([sys.executable, '-c', code], cwd=tmp_path,
+                               capture_output=True, text=True, encoding='utf-8',
+                               errors='strict', timeout=10)
+        assert child.returncode == 0, child.stderr
+    """
+            result = self.run_fixture(source, 'test_sample.py')
+&gt;           self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E           AssertionError: 1 != 0 : RUN: required suite: test_sample.py
+E           FAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-5w8jgwsc/junit.xml'
+E           Required suites complete: 1; passed=0; failed=1
+E           Traceback (most recent call last):
+E             File "&lt;string&gt;", line 123, in &lt;module&gt;
+E           ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:750: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates" time="0.020" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed" time="0.037"><failure message="AssertionError: 1 is not None : Pytest exited before its descendant started">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed&gt;
+
+    def test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed(self):
+&gt;       self._assert_real_owned_suite_family(timed_out=True)
+
+tests/packaging/test_ci_check.py:711: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_ci_check.py:675: in _assert_real_owned_suite_family
+    result = runner.main()
+             ^^^^^^^^^^^^^
+scripts/ci_check.py:539: in main
+    results = [runner(suite) for suite in args.suites]
+               ^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:1204: in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/packaging/test_ci_check.py:657: in with_test_deadline
+    return real_run_suite(suite, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/ci_check.py:456: in run_suite
+    returncode = _run_test_process([
+scripts/ci_check.py:180: in _run_test_process
+    raise failure
+scripts/ci_check.py:143: in _run_test_process
+    process = owner.start_owned_process(command, cwd=directory, env=env,
+tests/packaging/test_ci_check.py:627: in observe_started_descendant
+    self.assertIsNone(process.poll(), 'Pytest exited before its descendant started')
+E   AssertionError: 1 is not None : Pytest exited before its descendant started</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_transient_report_cleanup_permission_error_is_retried_before_pass" time="0.008" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_unexpected_deselection_not_green" time="0.110"><failure message="AssertionError: 'unexpected deselection' not found in &quot;RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-nbe90bmt/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n&quot;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_unexpected_deselection_not_green&gt;
+
+        def test_unexpected_deselection_not_green(self):
+            hook = """def pytest_collection_modifyitems(config, items):
+        hidden = [item for item in items if item.name == 'test_hidden']
+        items[:] = [item for item in items if item not in hidden]
+        config.hook.pytest_deselected(items=hidden)
+    """
+            result = self.run_fixture(
+                'def test_ok(): pass\ndef test_hidden(): assert False\n',
+                'test_sample.py', conftest=hook)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;           self.assertIn('unexpected deselection', result.stdout)
+E           AssertionError: 'unexpected deselection' not found in "RUN: required suite: test_sample.py\nFAIL: test_sample.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-nbe90bmt/junit.xml'\nRequired suites complete: 1; passed=0; failed=1\n"
+
+tests/packaging/test_ci_check.py:380: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_worker_limit_is_explicit_and_bounded" time="0.150" /><testcase classname="tests.packaging.test_ci_check.CIEntrypointTests" name="test_xfail_not_green" time="0.098" /><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_actual_child_records_exact_partition" time="0.030"><failure message="AssertionError: 1 != 0 : Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 128, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.SyncPlatformPolicyTests testMethod=test_actual_child_records_exact_partition&gt;
+
+    def test_actual_child_records_exact_partition(self):
+        result, selection = self.child()
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : Traceback (most recent call last):
+E         File "&lt;string&gt;", line 128, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:1065: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_actual_missing_reviewed_module_fails_collection" time="0.030"><failure message="AssertionError: 'Sync POSIX inventory changed' not found in 'Traceback (most recent call last):\n  File &quot;&lt;string&gt;&quot;, line 128, in &lt;module&gt;\nModuleNotFoundError: No module named \'pytest\'\n'">self = &lt;test_ci_check.SyncPlatformPolicyTests testMethod=test_actual_missing_reviewed_module_fails_collection&gt;
+
+    def test_actual_missing_reviewed_module_fails_collection(self):
+        (self.target / 'tests/sync/test_crypto.py').unlink()
+        result, selection = self.child()
+        self.assertNotEqual(result.returncode, 0)
+&gt;       self.assertIn('Sync POSIX inventory changed', result.stdout + result.stderr)
+E       AssertionError: 'Sync POSIX inventory changed' not found in 'Traceback (most recent call last):\n  File "&lt;string&gt;", line 128, in &lt;module&gt;\nModuleNotFoundError: No module named \'pytest\'\n'
+
+tests/packaging/test_ci_check.py:1098: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_additional_filter_cannot_hide_common_cases" time="0.032"><failure message="AssertionError: 'does not permit additional test filters' not found in 'Traceback (most recent call last):\n  File &quot;&lt;string&gt;&quot;, line 128, in &lt;module&gt;\nModuleNotFoundError: No module named \'pytest\'\n'">self = &lt;test_ci_check.SyncPlatformPolicyTests testMethod=test_additional_filter_cannot_hide_common_cases&gt;
+
+    def test_additional_filter_cannot_hide_common_cases(self):
+        result, selection = self.child('-k', 'not common')
+        self.assertNotEqual(result.returncode, 0)
+&gt;       self.assertIn('does not permit additional test filters', result.stdout + result.stderr)
+E       AssertionError: 'does not permit additional test filters' not found in 'Traceback (most recent call last):\n  File "&lt;string&gt;", line 128, in &lt;module&gt;\nModuleNotFoundError: No module named \'pytest\'\n'
+
+tests/packaging/test_ci_check.py:1091: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_duplicate_test_identity_is_rejected" time="0.002" /><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_missing_dependency_collection_skip_is_fatal" time="0.032"><failure message="TypeError: 'NoneType' object is not subscriptable">self = &lt;test_ci_check.SyncPlatformPolicyTests testMethod=test_missing_dependency_collection_skip_is_fatal&gt;
+
+    def test_missing_dependency_collection_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_dependency.py').write_text(
+            'import pytest\npytest.importorskip("carr_sync_missing_dependency_fixture")\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;       self.assertEqual(selection['status'], 'FAIL')
+                         ^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/packaging/test_ci_check.py:1085: TypeError</failure></testcase><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_missing_or_added_parameter_variant_requires_inventory_review" time="0.003" /><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_unlisted_runtime_skip_is_fatal" time="0.028"><failure message="TypeError: 'NoneType' object is not subscriptable">self = &lt;test_ci_check.SyncPlatformPolicyTests testMethod=test_unlisted_runtime_skip_is_fatal&gt;
+
+    def test_unlisted_runtime_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_skip.py').write_text(
+            'import pytest\n@pytest.mark.skip(reason="unqualified")\ndef test_skip(): pass\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+&gt;       self.assertEqual(selection['status'], 'FAIL')
+                         ^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/packaging/test_ci_check.py:1077: TypeError</failure></testcase><testcase classname="tests.packaging.test_ci_check.SyncPlatformPolicyTests" name="test_windows_partition_retains_every_common_and_similarly_named_case" time="0.002" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_changed_shipped_python_is_rejected" time="0.005" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_declared_wheel_python_excludes_unshipped_developer_probe" time="0.005" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_installed_sync_caller_cannot_bypass_changed_installed_bytes" time="0.051" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_installed_sync_caller_runs_real_origin_and_offline_child_contract" time="0.048"><failure message="AssertionError: 1 != 0 : PASS: isolated installed package bytes match this exact source checkout; 5 declared Python files&#10;Traceback (most recent call last):&#10;  File &quot;&lt;string&gt;&quot;, line 130, in &lt;module&gt;&#10;ModuleNotFoundError: No module named 'pytest'">self = &lt;test_ci_check.InstalledIdentityTests testMethod=test_installed_sync_caller_runs_real_origin_and_offline_child_contract&gt;
+
+    def test_installed_sync_caller_runs_real_origin_and_offline_child_contract(self):
+        result, cases = self._sync_probe_child()
+&gt;       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 1 != 0 : PASS: isolated installed package bytes match this exact source checkout; 5 declared Python files
+E       Traceback (most recent call last):
+E         File "&lt;string&gt;", line 130, in &lt;module&gt;
+E       ModuleNotFoundError: No module named 'pytest'
+
+tests/packaging/test_ci_check.py:1201: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_missing_application_root_cannot_shrink_installed_verification" time="0.004" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_missing_shipped_python_is_rejected" time="0.004" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_source_shadowing_is_rejected" time="0.005" /><testcase classname="tests.packaging.test_ci_check.InstalledIdentityTests" name="test_unexpected_installed_python_is_rejected" time="0.006" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_duplicate_ordinary_call_report_is_still_refused" time="0.000" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_equal_junit_count_with_wrong_case_or_failure_is_refused" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_final_extension_cannot_replace_duplicate_or_expand_the_retained_prefix" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_junit_refuses_forged_totals_or_a_foreign_parent_allowance" time="0.002" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate" time="0.002" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_missing_reordered_extra_or_filter_argument_is_refused_before_launch" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_missing_teardown_is_not_complete_despite_equal_counts" time="0.000" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_partition_keeps_every_occurrence_and_both_real_duplicates" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_prefix_only_or_swapped_completed_occurrence_is_refused" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.SelectionAndResults" name="test_subreport_ledger_rejects_adverse_or_foreign_parent_records" time="0.001" /><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases" time="0.036"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases&gt;
+
+    def test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases(self):
+&gt;       evidence = self.run_observed(
+            "import unittest\n"
+            "class Case(unittest.TestCase):\n"
+            " def test_case(self):\n"
+            "  for value in (1,2):\n"
+            "   with self.subTest(value=value): self.assertGreater(value,0)\n", expected=1)
+
+tests/packaging/test_installed_bulk_qualification.py:351: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count" time="0.036"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count&gt;
+
+    def test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count(self):
+&gt;       evidence = self.run_observed('def test_keep(): pass\ndef test_drop(): pass\n',
+                                     expected=1, extra=('-k', 'keep'))
+
+tests/packaging/test_installed_bulk_qualification.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused" time="0.188"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused&gt;
+
+    def test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused(self):
+        for body, reason in (("assert False, 'original assertion'", 'original assertion'),
+                             ("pytest.skip('original skip')", 'original skip'),
+                             ("pytest.xfail('original expected failure')", 'original expected failure')):
+            with self.subTest(body=body):
+&gt;               evidence = self.run_observed('import pytest\ndef test_case(): ' + body + '\n', expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused&gt;
+
+    def test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused(self):
+        for body, reason in (("assert False, 'original assertion'", 'original assertion'),
+                             ("pytest.skip('original skip')", 'original skip'),
+                             ("pytest.xfail('original expected failure')", 'original expected failure')):
+            with self.subTest(body=body):
+&gt;               evidence = self.run_observed('import pytest\ndef test_case(): ' + body + '\n', expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused&gt;
+
+    def test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused(self):
+        for body, reason in (("assert False, 'original assertion'", 'original assertion'),
+                             ("pytest.skip('original skip')", 'original skip'),
+                             ("pytest.xfail('original expected failure')", 'original expected failure')):
+            with self.subTest(body=body):
+&gt;               evidence = self.run_observed('import pytest\ndef test_case(): ' + body + '\n', expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_pytest_keeps_original_duplicate_argument_collection_semantics" time="0.038"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_keeps_original_duplicate_argument_collection_semantics&gt;
+
+    def test_real_pytest_keeps_original_duplicate_argument_collection_semantics(self):
+&gt;       evidence = self.run_observed(
+            "import pytest\n@pytest.mark.parametrize('text',['a.b','x::y'])\n"
+            "def test_parameter(text): assert text\n", expected=2, duplicate=True)
+
+tests/packaging/test_installed_bulk_qualification.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent" time="0.036"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent&gt;
+
+    def test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent(self):
+&gt;       evidence = self.run_observed(
+            "import pytest\n"
+            "@pytest.fixture\n"
+            "def phases(subtests):\n"
+            " with subtests.test(phase='setup'): assert True\n"
+            " yield\n"
+            " with subtests.test(phase='teardown'): assert True\n"
+            "def test_case(phases,subtests):\n"
+            " with subtests.test(phase='call'): assert True\n", expected=1)
+
+tests/packaging/test_installed_bulk_qualification.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.ActualPytestObserver" name="test_real_subtest_failures_skips_and_xfail_keep_original_reasons" time="0.281"><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_subtest_failures_skips_and_xfail_keep_original_reasons&gt;
+
+    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
+        variants = [
+            ('unittest', "self.fail('original unittest subtest assertion')",
+             'original unittest subtest assertion'),
+            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
+             'original unittest subtest skip'),
+            ('pytest', "assert False, 'original pytest subtest assertion'",
+             'original pytest subtest assertion'),
+            ('pytest', "pytest.skip('original pytest subtest skip')",
+             'original pytest subtest skip'),
+            ('pytest', "pytest.xfail('original pytest subtest xfail')",
+             'original pytest subtest xfail')]
+        for flavour, body, reason in variants:
+            with self.subTest(flavour=flavour, reason=reason):
+                if flavour == 'unittest':
+                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
+                              " def test_case(self):\n"
+                              "  with self.subTest(marker='original nested context'):\n"
+                              "   " + body + "\n")
+                else:
+                    source = ("import pytest\ndef test_case(subtests):\n"
+                              " with subtests.test(marker='original nested context'):\n"
+                              "  " + body + "\n")
+&gt;               evidence = self.run_observed(source, expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:423: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_subtest_failures_skips_and_xfail_keep_original_reasons&gt;
+
+    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
+        variants = [
+            ('unittest', "self.fail('original unittest subtest assertion')",
+             'original unittest subtest assertion'),
+            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
+             'original unittest subtest skip'),
+            ('pytest', "assert False, 'original pytest subtest assertion'",
+             'original pytest subtest assertion'),
+            ('pytest', "pytest.skip('original pytest subtest skip')",
+             'original pytest subtest skip'),
+            ('pytest', "pytest.xfail('original pytest subtest xfail')",
+             'original pytest subtest xfail')]
+        for flavour, body, reason in variants:
+            with self.subTest(flavour=flavour, reason=reason):
+                if flavour == 'unittest':
+                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
+                              " def test_case(self):\n"
+                              "  with self.subTest(marker='original nested context'):\n"
+                              "   " + body + "\n")
+                else:
+                    source = ("import pytest\ndef test_case(subtests):\n"
+                              " with subtests.test(marker='original nested context'):\n"
+                              "  " + body + "\n")
+&gt;               evidence = self.run_observed(source, expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:423: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_subtest_failures_skips_and_xfail_keep_original_reasons&gt;
+
+    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
+        variants = [
+            ('unittest', "self.fail('original unittest subtest assertion')",
+             'original unittest subtest assertion'),
+            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
+             'original unittest subtest skip'),
+            ('pytest', "assert False, 'original pytest subtest assertion'",
+             'original pytest subtest assertion'),
+            ('pytest', "pytest.skip('original pytest subtest skip')",
+             'original pytest subtest skip'),
+            ('pytest', "pytest.xfail('original pytest subtest xfail')",
+             'original pytest subtest xfail')]
+        for flavour, body, reason in variants:
+            with self.subTest(flavour=flavour, reason=reason):
+                if flavour == 'unittest':
+                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
+                              " def test_case(self):\n"
+                              "  with self.subTest(marker='original nested context'):\n"
+                              "   " + body + "\n")
+                else:
+                    source = ("import pytest\ndef test_case(subtests):\n"
+                              " with subtests.test(marker='original nested context'):\n"
+                              "  " + body + "\n")
+&gt;               evidence = self.run_observed(source, expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:423: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_subtest_failures_skips_and_xfail_keep_original_reasons&gt;
+
+    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
+        variants = [
+            ('unittest', "self.fail('original unittest subtest assertion')",
+             'original unittest subtest assertion'),
+            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
+             'original unittest subtest skip'),
+            ('pytest', "assert False, 'original pytest subtest assertion'",
+             'original pytest subtest assertion'),
+            ('pytest', "pytest.skip('original pytest subtest skip')",
+             'original pytest subtest skip'),
+            ('pytest', "pytest.xfail('original pytest subtest xfail')",
+             'original pytest subtest xfail')]
+        for flavour, body, reason in variants:
+            with self.subTest(flavour=flavour, reason=reason):
+                if flavour == 'unittest':
+                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
+                              " def test_case(self):\n"
+                              "  with self.subTest(marker='original nested context'):\n"
+                              "   " + body + "\n")
+                else:
+                    source = ("import pytest\ndef test_case(subtests):\n"
+                              " with subtests.test(marker='original nested context'):\n"
+                              "  " + body + "\n")
+&gt;               evidence = self.run_observed(source, expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:423: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure><failure message="AssertionError: 1 != 0">self = &lt;test_installed_bulk_qualification.ActualPytestObserver testMethod=test_real_subtest_failures_skips_and_xfail_keep_original_reasons&gt;
+
+    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
+        variants = [
+            ('unittest', "self.fail('original unittest subtest assertion')",
+             'original unittest subtest assertion'),
+            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
+             'original unittest subtest skip'),
+            ('pytest', "assert False, 'original pytest subtest assertion'",
+             'original pytest subtest assertion'),
+            ('pytest', "pytest.skip('original pytest subtest skip')",
+             'original pytest subtest skip'),
+            ('pytest', "pytest.xfail('original pytest subtest xfail')",
+             'original pytest subtest xfail')]
+        for flavour, body, reason in variants:
+            with self.subTest(flavour=flavour, reason=reason):
+                if flavour == 'unittest':
+                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
+                              " def test_case(self):\n"
+                              "  with self.subTest(marker='original nested context'):\n"
+                              "   " + body + "\n")
+                else:
+                    source = ("import pytest\ndef test_case(subtests):\n"
+                              " with subtests.test(marker='original nested context'):\n"
+                              "  " + body + "\n")
+&gt;               evidence = self.run_observed(source, expected=1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_installed_bulk_qualification.py:423: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_installed_bulk_qualification.py:318: in run_observed
+    self.assertEqual(code, 0)
+E   AssertionError: 1 != 0</failure></testcase><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_close_and_evidence_failures_do_not_replace_original_failure" time="0.058" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_completed_leader_cannot_leave_a_descendant_alive" time="0.077" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_deferred_cleanup_retains_both_streams_until_actual_family_settlement" time="0.108" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_failure_marker_cancels_both_before_the_leader_exits" time="0.060" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_failure_stops_parallel_waiting_family_and_preserves_original_trace" time="0.059" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_output_overrun_stops_both_without_accepting_truncation" time="0.061" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_second_stream_open_failure_closes_first_and_stops_existing_family" time="0.008" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_shared_deadline_stops_both_real_families_before_logs_close" time="0.240" /><testcase classname="tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers" name="test_two_real_children_complete_without_default_600_second_wrapper" time="0.071" /></testsuite></testsuites>

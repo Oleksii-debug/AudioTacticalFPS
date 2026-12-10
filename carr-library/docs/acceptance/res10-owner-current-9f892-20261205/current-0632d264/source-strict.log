@@ -1,0 +1,101 @@
+RUN: required suite: tests/conversion/test_automatic_ocr.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[whole-page-selected-model] PASSED [ 16%]
+tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames] PASSED [ 33%]
+tests/conversion/test_automatic_ocr.py::test_actual_manual_raster_mode_never_constructs_a_detector PASSED [ 50%]
+tests/conversion/test_automatic_ocr.py::test_actual_raster_detector_absence_is_explicit_and_keeps_baseline PASSED [ 66%]
+tests/conversion/test_automatic_ocr.py::test_raster_optional_evidence_budget_refuses_extra_work_before_detector PASSED [ 83%]
+tests/conversion/test_automatic_ocr.py::test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage_is_removed PASSED [100%]
+
+- generated xml file: /tmp/ocr-owner-current-native-9f892/carr-ci-fdxhax4u/junit.xml -
+============================= slowest 5 durations ==============================
+2.08s call     tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames]
+1.91s call     tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[whole-page-selected-model]
+1.07s call     tests/conversion/test_automatic_ocr.py::test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage_is_removed
+0.39s call     tests/conversion/test_automatic_ocr.py::test_actual_manual_raster_mode_never_constructs_a_detector
+0.34s call     tests/conversion/test_automatic_ocr.py::test_actual_raster_detector_absence_is_explicit_and_keeps_baseline
+============================== 6 passed in 6.31s ===============================
+PASS: tests/conversion/test_automatic_ocr.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.63
+RUN: required suite: tests/extract/test_manual_ocr_rotation_native.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[90-eng] PASSED [  6%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[90-ukr] PASSED [ 12%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[180-eng] PASSED [ 18%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[180-ukr] PASSED [ 25%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[270-eng] PASSED [ 31%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_short_scan_uses_only_selected_clockwise_correction[270-ukr] PASSED [ 37%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-en] PASSED [ 43%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-uk] PASSED [ 50%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[blank] PASSED [ 56%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[nontext] PASSED [ 62%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[ambiguous-numbers] PASSED [ 68%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-0-180] PASSED [ 75%]
+tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-90-270] PASSED [ 81%]
+tests/extract/test_manual_ocr_rotation_native.py::test_selected_wrong_rotation_is_not_silently_overridden_by_osd PASSED [ 87%]
+tests/extract/test_manual_ocr_rotation_native.py::test_actual_rotated_automatic_language_regions_use_the_transformed_frame PASSED [ 93%]
+tests/extract/test_manual_ocr_rotation_native.py::test_rotation_does_not_bypass_the_existing_render_pixel_limit PASSED [100%]
+
+- generated xml file: /tmp/ocr-owner-current-native-9f892/carr-ci-yl6c8q8_/junit.xml -
+============================= slowest 5 durations ==============================
+1.58s call     tests/extract/test_manual_ocr_rotation_native.py::test_actual_rotated_automatic_language_regions_use_the_transformed_frame
+1.10s call     tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-90-270]
+0.91s call     tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-0-180]
+0.87s call     tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-en]
+0.71s call     tests/extract/test_manual_ocr_rotation_native.py::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[ambiguous-numbers]
+============================= 16 passed in 10.44s ==============================
+PASS: tests/extract/test_manual_ocr_rotation_native.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.77
+RUN: required suite: tests/conversion/test_manual_rotation_conversion.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.pdf-1-90] PASSED [ 25%]
+tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.png-1-180] PASSED [ 50%]
+tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.tiff-2-270] PASSED [ 75%]
+tests/conversion/test_manual_rotation_conversion.py::test_rotated_raster_automatic_region_receipt_keeps_parent_frame PASSED [100%]
+
+- generated xml file: /tmp/ocr-owner-current-native-9f892/carr-ci-hleypepm/junit.xml -
+============================= slowest 5 durations ==============================
+1.97s call     tests/conversion/test_manual_rotation_conversion.py::test_rotated_raster_automatic_region_receipt_keeps_parent_frame
+1.00s call     tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.tiff-2-270]
+0.70s call     tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.pdf-1-90]
+0.59s call     tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.png-1-180]
+0.00s setup    tests/conversion/test_manual_rotation_conversion.py::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.pdf-1-90]
+============================== 4 passed in 4.39s ===============================
+PASS: tests/conversion/test_manual_rotation_conversion.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.61
+RUN: required suite: tests/storage/test_manual_ocr_rotation_replay.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[full] PASSED [ 50%]
+tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[pending] PASSED [100%]
+
+- generated xml file: /tmp/ocr-owner-current-native-9f892/carr-ci-bh26y787/junit.xml -
+============================= slowest 5 durations ==============================
+2.52s call     tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]
+2.47s call     tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[full]
+0.02s setup    tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[full]
+0.00s setup    tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]
+0.00s teardown tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]
+============================== 2 passed in 5.60s ===============================
+PASS: tests/storage/test_manual_ocr_rotation_replay.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.85
+Required suites complete: 4; passed=4; failed=0

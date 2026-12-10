@@ -1,0 +1,90 @@
+{
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "code_commit": "4c65edf1f85896e99f34a0ea55fe161c2b0661d2",
+  "runs": [
+    {
+      "name": "source-compatibility",
+      "role": "10 unchanged-runtime compatibility modules; two isolated worker dependency failures",
+      "xml_sha256": "66ac793e5bf62d21060c408bf6793c989181b021226bc1c91143e63ee32d627a",
+      "parent_cases": 1182,
+      "failure": 2,
+      "error": 0,
+      "skipped": 0,
+      "passed": 1180,
+      "pytest_reported_tests_including_subtests": 1182,
+      "seconds": 17.007
+    },
+    {
+      "name": "canonical-backup",
+      "role": "full backup module rerun after installing pinned filelock in isolated venv",
+      "xml_sha256": "2e88cf24856c40f8430f03436085c48e1d84a7adeecf55d26255b4556f30438b",
+      "parent_cases": 40,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "passed": 40,
+      "pytest_reported_tests_including_subtests": 40,
+      "seconds": 5.101
+    },
+    {
+      "name": "restored-tests",
+      "role": "first donor-test restoration; stale fixture/import errors retained as initial outcome",
+      "xml_sha256": "8d4a00209e8f18ec7bc29437ed6de3278b1b086ede9b82dc897dcbe9d799e342",
+      "parent_cases": 390,
+      "failure": 41,
+      "error": 2,
+      "skipped": 0,
+      "passed": 347,
+      "pytest_reported_tests_including_subtests": 463,
+      "seconds": 47.915
+    },
+    {
+      "name": "restored-tests-v2",
+      "role": "restored tests plus canonical RES07 validators; eight old cache-identity literals remain",
+      "xml_sha256": "4a087fca6df1dd2ac8dc2e655eba97cb14c9babc26b969b35e6627152837d923",
+      "parent_cases": 722,
+      "failure": 8,
+      "error": 0,
+      "skipped": 0,
+      "passed": 714,
+      "pytest_reported_tests_including_subtests": 853,
+      "seconds": 65.098
+    },
+    {
+      "name": "runtime-union-v3",
+      "role": "command started before intended fixture edit due wrong cwd; not a new successful result",
+      "xml_sha256": "3b77b7829b87b0b4313086f7c0bb8ed9920b8b1d79b0d60f225d56351b7b8a5b",
+      "parent_cases": 44,
+      "failure": 8,
+      "error": 0,
+      "skipped": 0,
+      "passed": 36,
+      "pytest_reported_tests_including_subtests": 87,
+      "seconds": 1.885
+    },
+    {
+      "name": "runtime-union-v4",
+      "role": "entire runtime-union and native-probe unit modules after exact current cache-identity binding",
+      "xml_sha256": "e3d5060645458589eb32e2989b523cec09035e06545bf3d51c84d658654081c0",
+      "parent_cases": 44,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "passed": 44,
+      "pytest_reported_tests_including_subtests": 87,
+      "seconds": 1.818
+    }
+  ],
+  "latest_unique_parent_case_outcomes": {
+    "PASS": 1936,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "limits": [
+    "Linux source/fixture runs, not installed Windows/NVDA or native voice quality acceptance.",
+    "No final composition/new live receiver claim; root must qualify the exact resulting tree.",
+    "System cryptography 50.0.0 vs lock 50.0.2 and pypdf 6.21.4 vs lock 7.1.1 remain local environment differences.",
+    "JUnit tests attribute includes subtests; parent counts are the number of testcase elements."
+  ]
+}

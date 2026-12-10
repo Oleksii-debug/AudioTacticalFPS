@@ -1,0 +1,406 @@
+{
+  "schema": "resonance-independent-assertion-review/1",
+  "reviewed_canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "reviewed_candidate": "4c65edf1f85896e99f34a0ea55fe161c2b0661d2",
+  "inventory_sha256": "f1efa64b15455e2bd89bcd247efbd3cfa9a030524026c9d838893d70998bcd38",
+  "scope": "All 60 same-name assertion changes in the supplied inventory, plus the guarded fixtures and relevant receiver runtime. Not a complete whole-repository test audit.",
+  "decision": "APPROVED_AFTER_LISTED_GUARD_COMMITS_AND_PARENT_BULK_RESTORE",
+  "no_runtime_changes": true,
+  "executed_qualification": [
+    {
+      "commit": "2e5a885bb324382d36da65eb84333ee58e370fda",
+      "modules": 2,
+      "passed": 145,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "/workspace/scratch/6349606e0823/resonance-guard-review.xml"
+    },
+    {
+      "commit": "c39ba44ee8296df8806a5177925be4994f4a89b1",
+      "modules": 3,
+      "passed": 478,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "/workspace/scratch/6349606e0823/resonance-retained-guard-review.xml"
+    },
+    {
+      "commit": "436a62a2046ce9074dbbcd7febfbbd1f4bb4ffc5",
+      "modules": 2,
+      "passed": 96,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "/workspace/scratch/6349606e0823/resonance-catalog-archive-guard-review.xml"
+    }
+  ],
+  "rows": [
+    {
+      "path": "carr-library/tests/assistant/test_library_search_pages.py",
+      "test": "test_ranked_search_reports_local_window_order_without_global_claim",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Ordering now explicitly discloses work diversity; the bounded-window and no-global-ranking assertions remain."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_planning_handlers.py",
+      "test": "test_selection_changed_during_confirmation_cannot_use_old_approval",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Exact stale explanatory wording changes to an explicit changed-before-admission refusal. No model calls, no pending execution, disabled Run, and no committed jobs remain asserted."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_planning_handlers.py",
+      "test": "test_same_length_narration_edit_during_confirmation_invalidates_approval",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Exact stale explanatory wording changes to an explicit changed-before-admission refusal. No model calls, no pending execution, disabled Run, and no committed jobs remain asserted."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_control_admission.py",
+      "test": "test_malformed_control_inventory_is_rejected",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored canonical validated and legacy catalogue parameterization, empty inventory and rejection notice, one read and no output publication.",
+      "restoration_commit": "436a62a2046ce9074dbbcd7febfbbd1f4bb4ffc5"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_language_admission.py",
+      "test": "test_review_rejects_missing_or_malformed_language_inventory",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Retains empty usable-voice inventory and matching unavailable-engine notice; any() tolerates other legitimate registry notices without losing the target rejection."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+      "test": "test_render_proof_requires_complete_confined_receipts",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Positive fixture uses an actual nonempty 4800-frame render receipt. Confined complete receipt and negative receipt mutations remain."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "test": "test_held_native_change_time_with_blind_stat",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored successful second content-verification round (4 metadata observations); changed first read still rejects after 2.",
+      "restoration_commit": "c39ba44ee8296df8806a5177925be4994f4a89b1"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_autolink_literals.py",
+      "test": "test_heading_literal_chunks_and_single_semantic_heading",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "HTML now emits semantic code nodes inside headings; exact original/derivative text and provider-call/literal boundaries remain."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_autolink_literals.py",
+      "test": "test_all_literal_heading_keeps_semantics_without_provider_request",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "HTML now emits semantic code nodes inside headings; exact original/derivative text and provider-call/literal boundaries remain."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_gateway_loopback.py",
+      "test": "test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Strengthened complete source/target language structure and exactly one inline code node, plus durable reopen/refusal checks."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_multiline_paragraphs.py",
+      "test": "test_multiline_export_does_not_absorb_fences_or_headings",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Fenced code remains one semantic block; explicitly rejects the former line-splitting shape and preserves exact original preformatted content."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_structure.py",
+      "test": "test_bilingual_html_marks_selected_direction_without_changing_receipts",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Semantic pre/code structure replaces bare pre; direction, source contents and unmodified receipt guards remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_engines.py",
+      "test": "test_piper_local_cli_applies_pcm_volume",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Pinned Piper command expectation follows the chosen output protocol while forbidding volume/speaker injection; exact output operand and PCM-volume checks remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_adapters.py",
+      "test": "test_isolated_ace_step_contract_and_pcm_receipt_without_weights",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Float PCM worker contract checks actual parsed frames and 32-bit sample-data extent; later native conversion owns int16 output."
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_adapters.py",
+      "test": "test_ace_step_worker_path_mutations",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Float PCM worker contract checks actual parsed frames and 32-bit sample-data extent; later native conversion owns int16 output."
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_float_parent.py",
+      "test": "test_musicgen_float_parent",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Additional conversion enforces signal/gain admission; frame count, no clipping, peak limit and integer fallback refusal strengthen the prior count-only check."
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+      "test": "test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Adapter revision increments deliberately invalidate old cache admission. Prior-revision digest inequality and separate runtime/voice identities remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+      "test": "test_original_default_and_vulkan_profiles_keep_their_own_runtime",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Adapter revision increments deliberately invalidate old cache admission. Prior-revision digest inequality and separate runtime/voice identities remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+      "test": "test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Adapter revision increments deliberately invalidate old cache admission. Prior-revision digest inequality and separate runtime/voice identities remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+      "test": "test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Adapter revision moves to the currently admitted CPU contract; installed registration and ordinary registry route remain checked."
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_output_signal.py",
+      "test": "test_old_admission_cache_identity_is_not_reused",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Expected adapter revision reflects new output admission and prevents reuse of the old signal contract."
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+      "test": "test_openvoice_cache_identity_invalidates_old_pcm",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Parameterized prior adapter revisions strengthen explicit old-PCM cache invalidation."
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+      "test": "test_new_admission_has_separate_cache_identity",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Reference verification now occurs before and after admitted runtime acquisition; exact cancellation forwarding and toolkit identity are added."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+      "test": "test_dialog_registration_binds_prepared_bytes",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored canonical expected parent/stage identity assertions and absent destination for rejected pre-publication manifest changes; no registered profile or success message remains required.",
+      "restoration_commit": "2e5a885bb324382d36da65eb84333ee58e370fda"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_portable_receipt.py",
+      "test": "test_relocation_retains_voice_and_receipt_changes",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Current cache adapter revision changes; relocation keeps voice identity and byte-bound receipt change behavior."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "test": "test_receipt_snapshot_recheck_stops_at_file_boundary",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "This test continues to verify stop exactly at the file boundary, closed streams, no duplicate reads and byte-exact output. Explicit pure Stop forwarding is separately covered by test_res03_snapshot_content_authority and test_res03_content_stop_forwarding."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_acestep_real_conversion.py",
+      "test": "test_real_ffmpeg_boundary",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Additional real FFmpeg conversion is the reviewed output admission/normalization stage; frame and gain/quantization assertions remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_acestep_real_conversion.py",
+      "test": "test_float_worker_output_preserves_gain_before_quantization",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Additional real FFmpeg conversion is the reviewed output admission/normalization stage; frame and gain/quantization assertions remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_musicgen_strict_receipt.py",
+      "test": "test_valid_receipt",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "One extra verified conversion stage is expected; strict receipt identity and completion tests remain."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_duration_disclosure.py",
+      "test": "test_prepared_report",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Locale-specific complete warning and actual file/frame display replace English-only fragments; AAC/WMA warnings are required only for their exact codecs."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_duration_disclosure.py",
+      "test": "test_verified_report",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Locale-specific complete warning and actual file/frame display replace English-only fragments; AAC/WMA warnings are required only for their exact codecs."
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+      "test": "test_reads_only_admitted_bytes_plus_one",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "All opened handles must close; each admitted read stays capped to exact bytes plus one EOF probe despite a split backup read."
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion_ui.py",
+      "test": "test_office_choice_and_shared_application_broker_reach_existing_worker",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Cancellation is asserted behaviorally before and after the frame event changes, allowing the current forwarding wrapper while retaining the shared broker/root."
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "test": "test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Expected offline files include current receipt provenance, with ledger-bound versus literal evidence explicitly checked; complete byte comparison remains."
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+      "test": "test_historical_qwen_partition_survives_resume_export_and_backup",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "The historical source fixture is parameterized; original and translated exports must equal that exact selected source."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "test": "CIEntrypointTests.test_missing_explicit_function_does_not_fall_back_to_whole_module",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Strict failing exit, zero completed suites, no false PASS and no fallback test execution remain; the JUnit failure is now reported by the supervising runner."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "test": "CIEntrypointTests.test_empty_not_green",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Strict failing exit, zero completed suites, no false PASS and no fallback test execution remain; the JUnit failure is now reported by the supervising runner."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_full_bundle_evidence.py",
+      "test": "test_workflow_captures_after_final_native_bundle_and_before_installation",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "The reviewed receiver inlines bundle capture into the workflow; ordering and exact retained source/manifest verification remain asserted. If final integration refactors the workflow, preserve these guards against the new helper location."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "test": "SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+      "verdict": "REQUIRES_PARENT_BULK_RESTORE",
+      "reason": "BLOCKER corrected by parent commit eae86ba2: retain all 242 canonical historical selectors plus the final incremental-media selector (243), order/duplicates and pinned inventory hashes. Receiver-only 240 was insufficient.",
+      "restoration_commit": "eae86ba2"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_installer.py",
+      "test": "test_control_flow_is_not_swallowed",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Keyboard interruption is deliberately mapped to CLI exit 130 with its expected message; SystemExit still propagates and no successful installation is invented."
+    },
+    {
+      "path": "carr-library/tests/reader/test_context_admission.py",
+      "test": "test_missing_optional_metadata_still_has_accessible_fallback",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Unknown edition text is omitted under the current citation display contract; unknown author/title and exact segment fallback still remain accessible."
+    },
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "test": "test_manual_job_rejects_late_transport_reply_without_advancing_grant",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored deterministic expiry at admitted transport, separate cancellation/deadline type and reason, cancelled worker state, late-reply refusal and unchanged signed grant.",
+      "restoration_commit": "2e5a885bb324382d36da65eb84333ee58e370fda"
+    },
+    {
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "test": "test_failed_first_update_retains_v1_namespace_and_original_program",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored retained legacy JSON receipt/inode identity across failed and successful maintenance; current broker expressly preserves these owned legacy slots.",
+      "restoration_commit": "c39ba44ee8296df8806a5177925be4994f4a89b1"
+    },
+    {
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "test": "test_current_update_and_detached_restore_preserve_retained_slots",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored retained legacy JSON receipt/inode identity across failed and successful maintenance; current broker expressly preserves these owned legacy slots.",
+      "restoration_commit": "c39ba44ee8296df8806a5177925be4994f4a89b1"
+    },
+    {
+      "path": "carr-library/tests/test_reader_document_admission.py",
+      "test": "test_changed_document_rejected",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Cross-platform test now distinguishes a refused Windows replacement from a successfully mutated source. It proves the intended boundary was reached and admits only the original bytes."
+    },
+    {
+      "path": "carr-library/tests/test_res06_studio_defaults.py",
+      "test": "test_original_defaults_reconstruct_inherited_role",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Already restored by 4c65edf1: actual parser and editable controller, exact typed-plan equality, malformed/wrong defaults refusal and new explicit typed-role mutation refusal."
+    },
+    {
+      "path": "carr-library/tests/test_res06_studio_defaults.py",
+      "test": "test_legacy_defaults_keep_exact_equality",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Already restored by 4c65edf1: actual parser and editable controller, exact typed-plan equality, malformed/wrong defaults refusal and new explicit typed-role mutation refusal."
+    },
+    {
+      "path": "carr-library/tests/test_res10_scan_control_signal.py",
+      "test": "test_preflight_control_signal_and_retry",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored owned archive-stream closure after interruption using the shared real-read fixture; exact exception, cursor/retry order and unchanged sources remain.",
+      "restoration_commit": "436a62a2046ce9074dbbcd7febfbbd1f4bb4ffc5"
+    },
+    {
+      "path": "carr-library/tests/test_res12_retained_legacy_leases.py",
+      "test": "test_retained_legacy_inventory_does_not_grow_with_new_work",
+      "verdict": "CANONICAL_GUARD_RESTORED",
+      "reason": "Restored the original legacy receipt inode and byte equality, rather than allowing a vacuous already-empty receipt snapshot.",
+      "restoration_commit": "c39ba44ee8296df8806a5177925be4994f4a89b1"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_diarization.py",
+      "test": "test_full_attention_native_child_retains_mode_through_save_reopen_export",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "JSON round-trip equality remains unchanged. Explicit UTF-8 would improve platform-independent test input; current CI uses UTF-8 mode and this is not a weakened content assertion."
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitles.py",
+      "test": "test_editor_retains_complete_source_bridge_timing_contract",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Invalid zero-length SRT cues are refused with the exact cue id; explicit output expands the selected cue to 1ms while leaving project and JSON unchanged."
+    },
+    {
+      "path": "carr-library/tests/ui/probe_topic_panel.py",
+      "test": "TopicPanelTest.test_uk_constructor_names_and_readable_status",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "One new actual topic action increases the exact localized control count from 8 to 9."
+    },
+    {
+      "path": "carr-library/tests/ui/probe_workspace_shell.py",
+      "test": "Tests.test_native_scope_label_is_adjacent_without_changing_focusable_sibling_order",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "New nonfocusable status caption is excluded; exact focusable sibling ordering remains unchanged."
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "test": "test_real_profile_form_localizes_controls_and_keeps_literal_values",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Expanded real profile form has 14 distinct access keys instead of 6; controls, uniqueness and literal field values remain checked."
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_braille_dialog.py",
+      "test": "test_locale_does_not_change_table_identity_or_approved_path",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Localized progress text, typed receipt path and explicit page geometry/output format strengthen the previous English-only expectation."
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_project_lifecycle_locale.py",
+      "test": "test_unsaved_failed_save_does_not_authorize_transition",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Adds the localized native Save/Discard/Cancel chooser and modal ordering; failed save still cannot authorize a transition."
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "test": "test_reading_action_reuses_existing_editor_only_after_service_reverification",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Reading/comparison now forwards the exact approved completion SHA as well as cancellation, strengthening service reverification."
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "test": "test_compare_expected_words_reports_character_omission_in_ukrainian_ui",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Reading/comparison now forwards the exact approved completion SHA as well as cancellation, strengthening service reverification."
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "test": "test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Reading/comparison now forwards the exact approved completion SHA as well as cancellation, strengthening service reverification."
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "test": "test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity",
+      "verdict": "CURRENT_CONTRACT_GUARD_RETAINED",
+      "reason": "Only an assertion failure diagnostic was added; the original worker-start and committed-identity condition is unchanged."
+    }
+  ]
+}
