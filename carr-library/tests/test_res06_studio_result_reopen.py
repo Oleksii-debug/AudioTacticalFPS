@@ -44,7 +44,8 @@ def test_reopen_reads_same_job_and_returns_detached_exact_copy():
     assert captured[0][:2] == (2, 'job-a')
     service = Service(report({'voices': []}, copy.deepcopy(row)))
     reopened = current_studio_result(service, captured, 0)
-    assert service.reads == ['job-a']
+    # The successful route re-reads after the final Stop probe.
+    assert service.reads == ['job-a', 'job-a']
     assert reopened == row
     reopened['production_plan']['original_script'] = 'edited'
     assert row['production_plan']['original_script'] == 'Привіт\r\nHello\fNext'

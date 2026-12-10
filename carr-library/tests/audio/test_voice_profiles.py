@@ -639,7 +639,7 @@ def test_managed_voice_rechecks_installed_carrier_after_initial_admission(
             assert result is None
         else:
             assert output.read_bytes() == before
-        assert len(calls) == 2
+        assert len(calls) == (3 if operation == 'publish' else 2)
     elif operation == 'voices':
         assert invoke() == ()
     else:
@@ -900,3 +900,69 @@ def test_voice_wrapper_pcm_digest_survives_writable_publication(tmp_path, monkey
         assert calls == ['Reviewed.']
     assert not list(tmp_path.glob('.managed-voice-*'))
     assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+
+@pytest.mark.parametrize('boundary', ['publisher-entry', 'post-flush'])
+@pytest.mark.parametrize('fault', ['unchanged', 'catalog', 'binding', 'reference', 'carrier', 'cancel'])
+def test_managed_voice_rechecks_consent_at_publication(tmp_path, monkeypatch, boundary, fault):
+    """Actual private PCM, local consent records and atomic publisher; no model."""
+    from carr_library.audio import jobs
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    output = tmp_path / 'final-consented.wav'
+    before = original.read_bytes()
+    reference = store.root / saved['profile']['versions'][-1]['reference']['filename']
+    actual_publish = jobs.publish_noreplace
+    armed = [False]
+    observed = []
+
+    def cancelled():
+        if not armed[0]:
+            return False
+        armed[0] = False
+        observed.append(fault)
+        if fault == 'catalog':
+            value = json.loads(store.path.read_text('utf-8'))
+            value['revision'] += 1
+            store.path.write_text(json.dumps(value), encoding='utf-8')
+        elif fault == 'binding':
+            value = json.loads(store.activation_path.read_text('utf-8'))
+            value['bindings'][saved['profile']['id']]['engine_sha256'] = 'f' * 64
+            store.activation_path.write_text(json.dumps(value), encoding='utf-8')
+        elif fault == 'reference':
+            wav(reference, sample=-4096)
+        elif fault == 'carrier':
+            engine.revision = 'fixture-v2'
+        return fault == 'cancel'
+
+    def publish(source, destination, **kwargs):
+        if Path(destination) != output:
+            return actual_publish(source, destination, **kwargs)
+        callback = kwargs['cancelled']
+        probes = 0
+
+        def observe():
+            nonlocal probes
+            probes += 1
+            if probes == (1 if boundary == 'publisher-entry' else 2):
+                armed[0] = True
+            return callback()
+
+        kwargs['cancelled'] = observe
+        return actual_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    if fault == 'unchanged':
+        assert managed.synthesize('Reviewed.', output, voice=voice, language='en',
+                                  cancelled=cancelled) == output
+        assert output.read_bytes() == before
+    else:
+        with pytest.raises((EngineUnavailable, InterruptedError, RuntimeError, ValueError, OSError)):
+            managed.synthesize('Reviewed.', output, voice=voice, language='en', cancelled=cancelled)
+        assert not output.exists()
+    assert observed == [fault]
+    assert len(engine.calls) == 1
+    assert original.read_bytes() == before
+    assert not list(tmp_path.glob('.managed-voice-*'))

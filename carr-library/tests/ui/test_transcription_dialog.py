@@ -388,7 +388,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view, finish = view_fixture(tmp_path)
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': 'Україна.txt', 'format': 'txt'}]}
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': 'Україна.txt', 'format': 'txt', 'bytes': 12}]}
     view.outputs.SetSelection(0)
     original = object()
     view.service.reading_copy = Mock(side_effect=ValueError('The output changed.') if failed else None,
@@ -514,7 +514,7 @@ def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_p
     view.frame.ui_language = 'uk'
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': '日本語.txt', 'format': 'txt'}]}
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': '日本語.txt', 'format': 'txt', 'bytes': 21}]}
     view.outputs.SetSelection(0)
     view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='今日は晴れす。'))
     show = Mock()
@@ -537,8 +537,8 @@ def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels
     view.current_job = 'a' * 32
     view.summary = {'completion_sha256': 'c' * 64, 'output_settings': {'include_headers': True}, 'outputs': [
         {'path': 'headings.txt', 'format': 'txt'},
-        {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1]},
-        {'path': 'single.json', 'format': 'json', 'source_indexes': [1]}]}
+        {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1], 'bytes': 50},
+        {'path': 'single.json', 'format': 'json', 'source_indexes': [1], 'bytes': 50}]}
     cues = Mock(return_value={'cues': [{'text': 'Доброго', 'speakers': ['Label one']},
                                       {'text': 'дня!', 'speakers': ['Label two']}]})
     show = Mock()
@@ -690,3 +690,31 @@ def test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement(tm
     delivered.assert_not_called()
     assert closed == [True] and session.closed and not session.busy
     assert all('Stopping' in report for report in reports)
+
+
+@pytest.mark.parametrize('kind,size,admitted', [
+    ('txt', 0, True), ('srt', 8 * 1024**2, True),
+    ('vtt', 8 * 1024**2 + 1, False), ('json', 1, True),
+    ('txt', 8 * 1024**2 + 1, False), ('wav', 12, False),
+    ('txt', -1, False), ('txt', True, False), ('txt', None, False),
+])
+def test_reading_copy_preflight_matches_service_bound(kind, size, admitted):
+    from carr_library.transcription_service import reading_copy_eligible
+    assert reading_copy_eligible({'format': kind, 'bytes': size}) is admitted
+    assert not reading_copy_eligible(None)
+
+
+@pytest.mark.parametrize('kind,indexes,size,admitted', [
+    ('json', [0], 16 * 1024**2, True),
+    ('json', [0], 16 * 1024**2 + 1, False),
+    ('json', [0, 1], 12, False),
+    ('json', [], 12, False),
+    ('json', None, 12, False),
+    ('json', [0], True, False),
+    ('json', [0], -1, False),
+    ('txt', [0], 12, False),
+])
+def test_timed_output_receipt_preflight(kind, indexes, size, admitted):
+    from carr_library.transcription_subtitles import timed_output_eligible
+    assert timed_output_eligible(dict(format=kind, source_indexes=indexes, bytes=size)) is admitted
+    assert not timed_output_eligible(None)

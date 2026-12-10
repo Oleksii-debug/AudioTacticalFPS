@@ -847,3 +847,104 @@ def test_named_openvoice_metadata_rechecks_carriers_after_runtime(input_data, mo
     assert len(reviews) == 1
     assert (recording.read_bytes(), embedding.read_bytes(), manifest.read_bytes()) == original
     assert not list(embedding.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['embedding', 'manifest', 'unchanged'])
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'publish-first', 'publish-last'])
+def test_named_voice_revalidates_saved_profile_bytes_at_final_boundary(input_data, monkeypatch, operation, action):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    library = embedding.parent / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'named-profile',
+        name='Test clone', registry=registry, authorized=True, carrier='fixture:voice', language='en')
+    profile = store.register(manifest)
+    engine = named.NamedOpenVoiceEngine(store, profile, registry)
+    output = embedding.parent / 'late-profile.wav'
+    # Confirm the fixture is genuinely usable before injecting a late change.
+    assert engine.voices()[0].id == engine.voice_id
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+
+    selected = manifest.parent / 'profile.npz' if action == 'embedding' else manifest
+    original = selected.read_bytes()
+    initial = store.snapshot()
+    source_bytes = recording.read_bytes(), embedding.read_bytes()
+    observations = []
+
+    def revoke():
+        observations.append(action)
+        if action != 'unchanged':
+            # Keep the container syntactically readable but invalidate its exact
+            # approved bytes. Registration metadata remains byte-for-byte unchanged.
+            selected.write_bytes(original + b'\n')
+
+    if operation in ('voices', 'cache'):
+        verify = engine._verify_runtime
+
+        def revoke_after_review(*args, **kwargs):
+            verify(*args, **kwargs)
+            revoke()
+
+        monkeypatch.setattr(engine, '_verify_runtime', revoke_after_review)
+        invoke = (engine.voices if operation == 'voices'
+                  else lambda: engine.cache_identity(engine.voice_id))
+    else:
+        publish = named.publish_noreplace
+        probes = []
+        target = 1 if operation == 'publish-first' else 2
+
+        def revoke_on_publication(source, destination, *, cancelled, **kwargs):
+            def probe():
+                probes.append(1)
+                if len(probes) == target:
+                    # This is not a Stop: the callback returns the same
+                    # cancellation result, but local authorization changed.
+                    revoke()
+                return cancelled()
+            return publish(source, destination, cancelled=probe, **kwargs)
+
+        monkeypatch.setattr(named, 'publish_noreplace', revoke_on_publication)
+        invoke = lambda: engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
+
+    try:
+        if action == 'unchanged':
+            invoke()
+            assert output.exists() == operation.startswith('publish')
+        else:
+            message = 'Checksum mismatch for local asset: profile.npz' if action == 'embedding' else 'local model manifest has changed'
+            with pytest.raises(ValueError, match=message):
+                invoke()
+            assert not output.exists()
+            assert selected.read_bytes() == original + b'\n'
+        assert observations == [action]
+        assert store.snapshot() == initial
+        assert (recording.read_bytes(), embedding.read_bytes()) == source_bytes
+        assert not list(output.parent.glob('.kx47-voice-*'))
+    finally:
+        selected.write_bytes(original)
+    # The exact approved profile can be reopened after the controlled mutation.
+    if operation in ('voices', 'cache'):
+        monkeypatch.setattr(engine, '_verify_runtime', verify)
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+

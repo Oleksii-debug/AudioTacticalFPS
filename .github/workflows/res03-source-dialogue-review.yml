@@ -1,17 +1,21 @@
-name: RES-06 Plan 3 whole-render policy source qualification
+name: RES-03 source-bound dialogue review
 on:
   push:
-    branches: ['res06/plan3-whole-render-budget-20261210']
+    branches: ['resonance/res03-source-dialogue-review-20261210']
+    paths: ['carr-library/**', '.github/workflows/res03-source-dialogue-review.yml']
 permissions:
   contents: read
+concurrency:
+  group: res03-source-dialogue-review-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   source:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-24.04]
+        os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
@@ -20,9 +24,13 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
-      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,32 +39,40 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Windows source dependencies
-        if: runner.os == 'Windows'
+      - name: Record exact source and install only declared test dependencies
         run: |
-          set -e
-          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
-          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
-          python -m pip check
-      - name: Linux source dependencies
-        if: runner.os == 'Linux'
-        run: |
-          set -e
+          set -euo pipefail
+          mkdir -p res03-source-dialogue-review-results
+          git rev-parse HEAD | tee res03-source-dialogue-review-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:carr-library/src | tee res03-source-dialogue-review-results/source-tree.txt
           python - <<'PY'
-          import sys, subprocess, tomllib
+          import importlib.metadata as metadata
           from pathlib import Path
-          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
           PY
           python -m pip check
-      - name: Prepare evidence directory
-        run: mkdir -p res06-whole-render-results
+          python -m pip list --format=json > res03-source-dialogue-review-results/dependencies.json
       - name: Verify the separate pinned Windows audio runtime
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $env:PYTHONPATH = (Resolve-Path src).Path
-          $audioRoot = Join-Path $env:RUNNER_TEMP 'res06-whole-render-audio'
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res03-source-dialogue-review-audio'
           New-Item -ItemType Directory -Force $audioRoot | Out-Null
           $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -66,7 +82,7 @@ jobs:
           $audioBin = Join-Path $audioRoot 'audio-runtime'
           python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res06-whole-render-results/ffmpeg-runtime.json
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res03-source-dialogue-review-results/ffmpeg-runtime.json
           "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Admit local FFmpeg and FFprobe on Linux
@@ -78,8 +94,8 @@ jobs:
       - name: Record actual decoder identities
         run: |
           set -euo pipefail
-          ffmpeg -version > res06-whole-render-results/ffmpeg-version.txt
-          ffprobe -version > res06-whole-render-results/ffprobe-version.txt
+          ffmpeg -version > res03-source-dialogue-review-results/ffmpeg-version.txt
+          ffprobe -version > res03-source-dialogue-review-results/ffprobe-version.txt
           python - <<'PY'
           import hashlib, json, shutil
           from pathlib import Path
@@ -88,20 +104,21 @@ jobs:
               path = Path(shutil.which(name)).resolve(strict=True)
               with path.open('rb') as stream:
                   result[name] = {'path': str(path), 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()}
-          Path('res06-whole-render-results/decoder-identities.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+          Path('res03-source-dialogue-review-results/decoder-identities.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
           PY
-      - name: Exact source and contract evidence
+      - name: Strict dialogue review and current Studio regressions
         run: |
           set -euo pipefail
-          mkdir -p res06-whole-render-results
-          git rev-parse HEAD | tee res06-whole-render-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res06-whole-render-results/receiver.xml tests/operations/test_res06_thermal_policy.py tests/operations/test_res06_production_deadline.py tests/operations/test_resources.py tests/operations/test_policy.py tests/operations/test_res12_policy_dashboard.py 2>&1 | tee res06-whole-render-results/receiver.txt
-      - name: Preserve source evidence
-        if: always()
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res03_source_dialogue_suggestions.py \
+            tests/ui/test_audio_studio.py \
+            tests/audio/test_production.py \
+            tests/ui/test_res13_studio_action_locale.py \
+            2>&1 | tee res03-source-dialogue-review-results/strict-source.txt
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res06-whole-render-${{ matrix.os }}-${{ github.sha }}
-          path: carr-library/res06-whole-render-results/
-          if-no-files-found: warn
+          name: res03-source-dialogue-review-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res03-source-dialogue-review-results/
+          if-no-files-found: error
           retention-days: 7

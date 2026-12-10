@@ -33,6 +33,15 @@ from .transcription_state import (
     read_definition, validate_definition, content_hash, admit_input_path, validate_termination,
 )
 
+READING_COPY_MAX_BYTES = 8 * 1024**2
+
+
+def reading_copy_eligible(row):
+    """The editor's bounded admission; export remains independent of this limit."""
+    return (row is not None and row.get('format') in ('txt', 'srt', 'vtt', 'json')
+            and type(row.get('bytes')) is int and 0 <= row['bytes'] <= READING_COPY_MAX_BYTES)
+
+
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
 
 
@@ -863,13 +872,13 @@ class TranscriptionService:
                 raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
             check_cancelled(cancelled)
             chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
-            if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
+            if not reading_copy_eligible(chosen):
                 raise ValueError('Choose a verified text output of at most 8 MiB for the reading editor.')
             check_cancelled(cancelled)
             path = Path(verified['results_root']).joinpath(*relative_path(chosen['path']).parts)
             with verified_reader(path) as stream:
                 check_cancelled(cancelled)
-                raw = stream.read(8 * 1024**2 + 1)
+                raw = stream.read(READING_COPY_MAX_BYTES + 1)
             check_cancelled(cancelled)
             if len(raw) != chosen['bytes'] or hashlib.sha256(raw).hexdigest() != chosen['sha256']:
                 raise ValueError('The selected transcript changed before opening the editor.')
