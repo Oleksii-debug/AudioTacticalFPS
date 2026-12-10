@@ -1522,17 +1522,19 @@ class PublicationService:
                 stage_directory_identity = (stage.stat().st_dev, stage.stat().st_ino)
 
                 def before_publish():
-                    if book_format != 'pcm-parts':
-                        return stopping()
+                    # The no-replace helper calls this again after the final
+                    # stage flush. Bind all formats to the same reviewed source
+                    # and destination at that last pre-move boundary.
                     scope()
                     checked_directory(stage)
                     if (stage.stat().st_dev, stage.stat().st_ino) != stage_directory_identity:
-                        raise ValueError('The measured publication stage changed.')
+                        raise ValueError('The publication stage changed.')
                     if file_identity(regular_file(staged)) != stage_identity:
-                        raise ValueError('The measured publication bytes changed before commit.')
+                        raise ValueError('The publication bytes changed before commit.')
                     if self._source(run_key, check, lambda _: None)[3] != production_proof:
-                        raise ValueError('The completed source changed before measured publication.')
-                    source_guard()
+                        raise ValueError('The completed source changed before publication.')
+                    if book_format == 'pcm-parts':
+                        source_guard()
                     scope()
                     return False
 
