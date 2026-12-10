@@ -427,16 +427,28 @@ def _edit_line_directive(script, lineno, existing, directive):
 def replace_role_voice(script, role_name, selected_voice, selected_language, *,
                        voice='sapi5:default', language='en'):
     """Set one role's voice and locale without rewriting the dialogue or effects."""
+    return _replace_role_settings(script, role_name,
+        {'voice': selected_voice, 'language': selected_language}, voice=voice, language=language)
+
+
+def replace_role_stem_layout(script, role_name, layout, *, voice='sapi5:default', language='en'):
+    """Change only the role's independent exported stem, preserving master pan."""
+    return _replace_role_settings(script, role_name, {'stem_layout': layout},
+                                  voice=voice, language=language)
+
+
+def _replace_role_settings(script, role_name, selected, *, voice, language):
     line_sources, role_sources = {}, {}
     plan = parse_script(script, voice=voice, language=language,
                         _line_sources=line_sources, _role_sources=role_sources)
     role = next((item for item in plan.roles if item.name == role_name), None)
     if role is None:
         raise ValueError('Choose a role from the current production plan.')
-    candidate = replace(role, voice=selected_voice, language=selected_language)
+    candidate = replace(role, **selected)
     if candidate == role:
         return script
-    if any(mark in selected_voice or mark in selected_language for mark in ('\r', '\n', '\t')):
+    if any(isinstance(value, str) and any(mark in value for mark in ('\r', '\n', '\t'))
+           for value in selected.values()):
         raise ValueError('A voice or language must fit in one script directive.')
     existing, tokens = role_sources.get(role_name, (None, ['role', role_name]))
     if existing is None:
@@ -448,9 +460,9 @@ def replace_role_voice(script, role_name, selected_voice, selected_language, *,
             raise ValueError('Place the cursor on a spoken line of that role.')
     else:
         first = existing
-    settings = [token for token in tokens[2:] if not token.startswith(('voice=', 'language='))]
+    settings = [token for token in tokens[2:] if not token.startswith(tuple(key + '=' for key in selected))]
     directive = '[' + shlex.join([*tokens[:2], *settings,
-                                 'voice=' + candidate.voice, 'language=' + candidate.language]) + ']'
+                                 *(key + '=' + str(getattr(candidate, key)) for key in selected)]) + ']'
     result = _edit_line_directive(script, first, existing, directive)
     parse_script(result, voice=voice, language=language)
     return result
