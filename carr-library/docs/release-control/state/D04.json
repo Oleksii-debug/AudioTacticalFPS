@@ -665,6 +665,17 @@
         "whole_criterion_promoted": false,
         "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/79d4b310bf991902f241acdd20e5c428a7a753f3/carr-library/docs/release-control/evidence/res04-first-owned-winmm-f694ddc37-20261210",
         "updated_utc": "2026-12-10T08:45:56Z"
+      },
+      "independent_3916_source_replay": {
+        "status": "DONE_SCOPED_SOURCE_ONLY",
+        "source_commit": "ddc4a06617c5cba2a86927e83afd427c9c4ea36a",
+        "received_commit": "dd95ff3e9ddb13b8d49ee743c4f10ad44923e47a",
+        "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/fb7450e906ce33ed5a058805855c6e747e1c1aca/carr-library/docs/release-control/evidence/resfinish-c644-20261210/d04-3916-independent-source-receipt.json",
+        "original_failure_run": 48504370135,
+        "actual_raw_sha256": "f5e8e8f06a1eb34639e340c9d6df7547dafbc7586ca015c622455cae0ee85ceb",
+        "source_checks": 130,
+        "actual_capture_accepted": false,
+        "summary": "DONE у вузькому source scope: виправлено виявлення мікрофона через актуальний pinned FFmpeg на Windows. Парсер розпізнає точний owner in#0 та зв’язує сусідні повні audio/alternative рядки лише в одному контексті. Оригінальні 328 байтів stderr незалежно відтворено; результат збігається з обома фактичними COM inventories і WaveInID 0. Продуктовий PR #3916 вже прийнято в receiver dd95ff3e9ddb13b8d49ee743c4f10ad44923e47a; обидва postimage blobs перевірено. На exact published source ddc4a06617c5cba2a86927e83afd427c9c4ea36a незалежно пройшли 130 перевірок у чотирьох повних модулях без помилок і пропусків. D04-B залишається IN_PROGRESS до фактичного приймання всіх дев’яти рядків та cleanup у чинному #3853 run 48507861330; D04-C і сухий моніторинг не закрито."
       }
     },
     {
