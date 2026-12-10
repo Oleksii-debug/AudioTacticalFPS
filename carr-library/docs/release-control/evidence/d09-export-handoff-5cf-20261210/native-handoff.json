@@ -1,0 +1,558 @@
+{
+  "schema": "carr-native-selected-provider-handoff/1",
+  "status": "PASS",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "input_method": "programmatic native selection and button events",
+  "application_build": "NOT_RUN",
+  "application_installation": "NOT_RUN",
+  "actual_model_inference": "NOT_RUN",
+  "paid_provider": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "last_checkpoint": {
+    "stage": "qualification_complete",
+    "process_id": 5096,
+    "monotonic": 970.343,
+    "result_count": 8
+  },
+  "source": {
+    "commit": "c0b23bbdfb36d080f4dc51b646e85551cc4c1ff0",
+    "source_tree": "196f19a558efbc0e086cef6b2317c3aed229fa6c",
+    "probe_sha256": "53cc59896776126eef16077aa2690eb6d2174d8bdce5b221a80351939527df66"
+  },
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+  "cases": [
+    {
+      "language": "en",
+      "scenario": "unchanged",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_unchanged",
+        "connections_returned_after_modal_destroy",
+        "translation_native_choice_matches_selected_profile"
+      ],
+      "localized_reports": [],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "en",
+      "scenario": "changed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_changed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "The selected translation connection changed or was removed. Reopen AI/API connections and select it again."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "en",
+      "scenario": "removed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_removed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "The selected translation connection changed or was removed. Reopen AI/API connections and select it again."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "en",
+      "scenario": "library_changed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_library_changed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "The selected library changed. Reopen translation before reviewing a request."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "uk",
+      "scenario": "unchanged",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_unchanged",
+        "connections_returned_after_modal_destroy",
+        "translation_native_choice_matches_selected_profile"
+      ],
+      "localized_reports": [],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "uk",
+      "scenario": "changed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_changed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "uk",
+      "scenario": "removed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_removed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    },
+    {
+      "language": "uk",
+      "scenario": "library_changed",
+      "status": "PASS",
+      "events": [
+        "second_native_profile_selected",
+        "production_run_handler_returned",
+        "deferred_profile_state_library_changed",
+        "connections_returned_after_modal_destroy",
+        "localized_stale_handoff_refused"
+      ],
+      "localized_reports": [
+        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту."
+      ],
+      "selected_profile_id": "chosen-local",
+      "selected_profile_fingerprint": "2ebb342b61acda75dec3e2b5360c17db53fa8c992175e1a903ba22321b72aeef",
+      "selected_native_row": 1,
+      "background_jobs": 0,
+      "profiles_unchanged_after_deferred_handoff": true
+    }
+  ],
+  "modules": {
+    "carr_library.offline_policy": {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "sha256": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a"
+    },
+    "carr_library": {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.provider_audio": {
+      "path": "carr-library/src/carr_library/provider_audio.py",
+      "sha256": "407a18a32b371170b88069a50323ae1e58cdf20fdd78ea60e00e6aaf9755210f"
+    },
+    "carr_library.security": {
+      "path": "carr-library/src/carr_library/security/__init__.py",
+      "sha256": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f"
+    },
+    "carr_library.security._files": {
+      "path": "carr-library/src/carr_library/security/_files.py",
+      "sha256": "254d4aadd7aa20ad178b7efee91b17b129007398c2125acb5ebe7b6c8d6ca154"
+    },
+    "carr_library.provider_ocr": {
+      "path": "carr-library/src/carr_library/provider_ocr.py",
+      "sha256": "3abd8f03a7ab39f64641318daeb53a2ef8672bfb37100260ca4c376224c3d9ae"
+    },
+    "carr_library.providers": {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha256": "a8252c15dee2e99239fb3565cf9bc061cd29db99f962dd669538d4d1f59df487"
+    },
+    "carr_library.catalog": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/catalog"
+      ]
+    },
+    "carr_library.native_file_metadata": {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c"
+    },
+    "carr_library.catalog._filetype": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/catalog/_filetype"
+      ]
+    },
+    "carr_library.catalog._filetype.base": {
+      "path": "carr-library/src/carr_library/catalog/_filetype/base.py",
+      "sha256": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f"
+    },
+    "carr_library.catalog._filetype.archive": {
+      "path": "carr-library/src/carr_library/catalog/_filetype/archive.py",
+      "sha256": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3"
+    },
+    "carr_library.catalog.office_archive": {
+      "path": "carr-library/src/carr_library/catalog/office_archive.py",
+      "sha256": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b"
+    },
+    "carr_library.catalog.intake": {
+      "path": "carr-library/src/carr_library/catalog/intake.py",
+      "sha256": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72"
+    },
+    "carr_library.catalog.membership": {
+      "path": "carr-library/src/carr_library/catalog/membership.py",
+      "sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0"
+    },
+    "carr_library.catalog.read_views": {
+      "path": "carr-library/src/carr_library/catalog/read_views.py",
+      "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+    },
+    "carr_library.catalog.registration": {
+      "path": "carr-library/src/carr_library/catalog/registration.py",
+      "sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1"
+    },
+    "carr_library.citations": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/citations"
+      ]
+    },
+    "carr_library.citations.anchors": {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "sha256": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535"
+    },
+    "carr_library.citations.historical": {
+      "path": "carr-library/src/carr_library/citations/historical.py",
+      "sha256": "8c07b12a41a4189519dc786aa8f007e06ba5da6fcf11b54ccc4dbc11cb753b90"
+    },
+    "carr_library.citations.text_attestation": {
+      "path": "carr-library/src/carr_library/citations/text_attestation.py",
+      "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192"
+    },
+    "carr_library.citations.pdf_review_attestation": {
+      "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+      "sha256": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd"
+    },
+    "carr_library.citations.printed_label_attestation": {
+      "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+      "sha256": "1b110ae47e19137045556285f2e9925696913abeb04b1e2817005fd1925bea7c"
+    },
+    "carr_library.ingest": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/ingest"
+      ]
+    },
+    "carr_library.extract": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/extract"
+      ]
+    },
+    "carr_library.extract.pinned_tessdata": {
+      "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+      "sha256": "7d249256f8912fa8778dc008999d593b6fc37baf544b3956b621827e85e8c273"
+    },
+    "carr_library.audio": {
+      "path": "carr-library/src/carr_library/audio/__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.paths": {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.jobs": {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d"
+    },
+    "carr_library.extract.ocr_languages": {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "sha256": "8b967c15d0c69fa2ce7221e05ca7000095d6cba2febd82fdb4ae615277df28b3"
+    },
+    "carr_library.extract.ocr_runtime": {
+      "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+      "sha256": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8"
+    },
+    "carr_library.extract.ocr_process": {
+      "path": "carr-library/src/carr_library/extract/ocr_process.py",
+      "sha256": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e"
+    },
+    "carr_library.installation_lease": {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.extract.ocr_model_catalog": {
+      "path": "carr-library/src/carr_library/extract/ocr_model_catalog.py",
+      "sha256": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a"
+    },
+    "carr_library.extract.language_manager": {
+      "path": "carr-library/src/carr_library/extract/language_manager.py",
+      "sha256": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f"
+    },
+    "carr_library.extract.page_ocr": {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "sha256": "922be61b5c9174d7cc17717eed269db131f4d020ea6e59982beb42a622a2d7a6"
+    },
+    "carr_library.storage": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/storage"
+      ]
+    },
+    "carr_library.storage.research_schema": {
+      "path": "carr-library/src/carr_library/storage/research_schema.py",
+      "sha256": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90"
+    },
+    "carr_library.storage.academic_schema": {
+      "path": "carr-library/src/carr_library/storage/academic_schema.py",
+      "sha256": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0"
+    },
+    "carr_library.storage.revisions": {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130"
+    },
+    "carr_library.ingest.publication_settlement": {
+      "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+      "sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618"
+    },
+    "carr_library.ingest.pipeline": {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9"
+    },
+    "carr_library.extract.document_formats": {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c"
+    },
+    "carr_library.ingest.retained_assets": {
+      "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7"
+    },
+    "carr_library.ingest.writer_guard": {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.reader": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/reader"
+      ]
+    },
+    "carr_library.reader.context": {
+      "path": "carr-library/src/carr_library/reader/context.py",
+      "sha256": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9"
+    },
+    "carr_library.research": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/research"
+      ]
+    },
+    "carr_library.research.topic_tree": {
+      "path": "carr-library/src/carr_library/research/topic_tree.py",
+      "sha256": "ee626674de0e54ef3482b2e15607562336cac1b403477ec9ee9fa0e7e45f03d4"
+    },
+    "carr_library.research.evidence_export": {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "sha256": "aab0b904214507a770459b233294177a95f9cdb5dfbb473a9b953945c6184ab9"
+    },
+    "carr_library.research.anchored_export": {
+      "path": "carr-library/src/carr_library/research/anchored_export.py",
+      "sha256": "f0ce576d445353d5e8bed658ff956da8d3d11435f3e7ee4852e40fe38e7832cf"
+    },
+    "carr_library.research.span_snapshot": {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "sha256": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73"
+    },
+    "carr_library.research.saved_evidence": {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "sha256": "f43c0154fdd43225a2f2f8b77a185dbec9fde96b3586569d07fb7ef0b866c922"
+    },
+    "carr_library.research.topic_search": {
+      "path": "carr-library/src/carr_library/research/topic_search.py",
+      "sha256": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085"
+    },
+    "carr_library.research.saved_topic_query": {
+      "path": "carr-library/src/carr_library/research/saved_topic_query.py",
+      "sha256": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e"
+    },
+    "carr_library.search": {
+      "namespace_paths": [
+        "carr-library/src/carr_library/search"
+      ]
+    },
+    "carr_library.search.ranking": {
+      "path": "carr-library/src/carr_library/search/ranking.py",
+      "sha256": "de72e575d02a974bebe8dea1b5598168306f0f4c9b33e96b044383758e13d5d2"
+    },
+    "carr_library.search.thematic": {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "sha256": "114dea3b7d45d88d95ad12f17628a1f13af4df43132e9768a64fe7e66c8324c7"
+    },
+    "carr_library.search.literal": {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "sha256": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf"
+    },
+    "carr_library.data_paths": {
+      "path": "carr-library/src/carr_library/data_paths.py",
+      "sha256": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1"
+    },
+    "carr_library.application": {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b"
+    },
+    "carr_library.assistant.models": {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "sha256": "12d0bff498628255c61eb7d750fb67b22bca9706ff8f530558ed7d7f44d910f0"
+    },
+    "carr_library.assistant.planner": {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "sha256": "cd6c55a000a5cf4cdd62427abf0e9feb8d4ea8138525afeec891e7014fa49c73"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "sha256": "80c3c2b9c22a1556e6c658e4a184bb8187602991708048db212457a8424c48a1"
+    },
+    "carr_library.assistant.schedule_model": {
+      "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.validation": {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "sha256": "5f22f52bfb2fa19576acf8e8d846ad1ed70bcf0d55ac6308839975224b894fda"
+    },
+    "carr_library.assistant.state": {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "sha256": "b65c97e25c3113457f9117e1bea5e74ff325feee00e7817fd40a4542cd68d704"
+    },
+    "carr_library.assistant.service": {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "sha256": "0bcd11827abc774dad9b5675f11a4fa357416b6c96b2201b6241610b5395412b"
+    },
+    "carr_library.assistant": {
+      "path": "carr-library/src/carr_library/assistant/__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.translation_qwen": {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha256": "a7708287db7c9416d6803c2c0e785b2da56dbfd0ba73ca7ee685666d822cd4a8"
+    },
+    "carr_library.ui": {
+      "path": "carr-library/src/carr_library/ui/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "carr_library.research.export_file": {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "sha256": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3"
+    },
+    "carr_library.provider_preferences": {
+      "path": "carr-library/src/carr_library/provider_preferences.py",
+      "sha256": "950bbdb6ce2c79b042485d5118b41c2ce8177b4ddf68c96917e6c7bfe4bb7ef8"
+    },
+    "carr_library.provider_capabilities": {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "sha256": "e3d302b12d1adb6f267eb7193bfc4a41e1f2fc64b463ffb0b69175fe8938a9dc"
+    },
+    "carr_library.ui.progress_labels": {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "sha256": "3c9ae2864cf8a7c5e2fbdc75982eacf9ecf1ad9109008591709cc524836a8af1"
+    },
+    "carr_library.ui.studio_dialog_language": {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b"
+    },
+    "carr_library.ui.provider_ocr_labels": {
+      "path": "carr-library/src/carr_library/ui/provider_ocr_labels.py",
+      "sha256": "7fd1d5c8413b094aa32c688db4d48fc48f6bfbdd7ab540ff53262fd488563480"
+    },
+    "carr_library.ui.api_connection_labels": {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "sha256": "73be50c6bbe31a1c8a7c54552deb1ff6795780f0eb167aaffac24814b2e19a70"
+    },
+    "carr_library.ui.api_connections": {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha256": "c48430542be10cfe0df220c38c81bb445483d969f9d09960cd2ad6de78d1b077"
+    },
+    "carr_library.ui.translation_labels": {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "sha256": "bdee2425d6265f6ad1a45dc9659ffc646997bc6fd30d67a1e613800025c2a970"
+    },
+    "carr_library.backup_files": {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0"
+    },
+    "carr_library.research.academic_library": {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "sha256": "c7e1802626bf5c16ed2aa82609c827440a1e717e53e23c65053e1d1d3f0b727e"
+    },
+    "carr_library.assistant.translation_state": {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha256": "fd1ee74f82848051d2ffb4b29990d52e7f832bfdf82a652104f969bce59bcfea"
+    },
+    "carr_library.reader.reading_state": {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de"
+    },
+    "carr_library.reader.legacy_reading": {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "sha256": "026fb717301f432339ee0bcbdcce667a1326cd3b0c9e5c1560143b4d9d4fad11"
+    },
+    "carr_library.assistant.translation_structure": {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "sha256": "bb0439bbfc5e8c502ecef195cff92963f562555d4d41cc57881ed75a8d6b9608"
+    },
+    "carr_library.reader.narration_text": {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4"
+    },
+    "carr_library.assistant.translation": {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "sha256": "b0e51a7c041c8b30edbbd97a56f4d35367b39350cd291a70099d5ce72c477d9c"
+    },
+    "carr_library.ui.translation_terminology": {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "sha256": "8a0b0cbfaa793c5d0560b6ec22e10b04a38b8b9d2a47e7c484670e000f51f6cc"
+    },
+    "carr_library.ui.translation_dialog": {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "sha256": "94131bd3d49925cb42886f66123ed4214ed87f5b33f02904488b238ce638f486"
+    }
+  },
+  "provider_transport_attempts": 0
+}
