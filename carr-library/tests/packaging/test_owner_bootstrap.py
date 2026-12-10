@@ -665,6 +665,141 @@ def test_owned_failure_without_audio_recovery_authority_keeps_generic_failure(fa
     assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
 
 
+def invoke_optional_model(h, monkeypatch, *, step="local-semantic-model", with_audio=True,
+                          change=lambda: None, cleanup_error=False):
+    # The shipped helper has completed before the separate voice/model step.
+    h.report.update(status="PASS", audio="PASS" if with_audio else "NOT_REQUESTED")
+    h.report.pop("error", None)
+    (h.output / "local-install-receipt.json").write_bytes(encoded(h.report))
+    events = []
+
+    def start(arguments, **options):
+        events.append("start")
+        options["stdout"].write(b"The selected optional model download failed.")
+        change()
+        return SimpleNamespace(returncode=1, poll=lambda: 1)
+
+    def stop(child):
+        events.append("stop")
+        if cleanup_error:
+            raise RuntimeError("The optional model process family remains unconfirmed.")
+
+    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=stop)
+
+    def prepare(*args, **kwargs):
+        setup._run_optional_model(owner, ["never-executed-model-fixture"], h.work, {}, step,
+                                  output=h.output, recipe=h.recipe, core=h.core, with_audio=with_audio)
+        pytest.fail("A failed model must not publish the completed launcher or receipt.")
+
+    monkeypatch.setattr(setup, "prepare", prepare)
+    assert setup.main(["--download", "--work", str(h.work), "--output", str(h.output)]) == 1
+    assert events == ["start", "stop"]
+    assert not (h.work / "result.json").exists()
+    assert not h.output.with_name(h.output.name + "-setup.json").exists()
+    assert not h.output.with_name(h.output.name + "-start.cmd").exists()
+
+
+@pytest.mark.parametrize("step,component,with_audio", [
+    ("local-ukrainian-voice", "Piper", True), ("voice-registration", "Piper", True),
+    ("local-semantic-model", "MiniLM", True), ("local-semantic-model", "MiniLM", False),
+    ("offline-semantic-inference", "MiniLM", True), ("offline-semantic-inference", "MiniLM", False),
+])
+def test_late_model_failure_keeps_verified_core_accessible_without_claiming_completion(
+        failed_audio_installation, monkeypatch, capsys, step, component, with_audio):
+    h = failed_audio_installation
+    before = {p: p.read_bytes() for p in h.bundle.rglob("*") if p.is_file()}
+    invoke_optional_model(h, monkeypatch, step=step, with_audio=with_audio)
+    text = capsys.readouterr().err
+    assert "Core Resonance application is installed." in text
+    assert "Open core application: " + str(h.bundle / "ResearchLibrary.cmd") in text
+    assert "Component setup failed: " + component in text
+    assert str(h.work / (step + ".txt")) in text
+    assert str(h.output / "local-install-receipt.json") in text
+    assert "Full setup is incomplete." in text
+    assert "This launcher does not connect MiniLM" in text
+    assert "SetupResonance.cmd again into a new installation folder" in text
+    assert {p: p.read_bytes() for p in h.bundle.rglob("*") if p.is_file()} == before
+    # Keep the existing successful *core* helper receipt, without manufacturing
+    # a successful overall owner receipt for the failed optional component.
+    assert json.loads((h.output / "local-install-receipt.json").read_bytes())["status"] == "PASS"
+
+
+@pytest.mark.parametrize("change", ["payload", "launcher", "verifier", "interpreter", "marker",
+                                   "manifest", "receipt", "receipt-cleanup", "missing-redirector"])
+def test_model_failure_never_advertises_changed_or_unconfirmed_core(
+        failed_audio_installation, monkeypatch, capsys, change):
+    h = failed_audio_installation
+
+    def alter():
+        selected = {"payload": "README.txt", "launcher": "ResearchLibrary.cmd",
+                    "verifier": "install_windows.py", "interpreter": ".venv/Scripts/python.exe",
+                    "marker": ".venv/.installation-complete", "manifest": "bundle-manifest.json"}
+        if change in selected:
+            (h.bundle / selected[change]).write_bytes(b"changed during failed optional model setup")
+        elif change.startswith("receipt"):
+            h.report["process_cleanup" if change == "receipt-cleanup" else "installation"] = "UNCONFIRMED"
+            (h.output / "local-install-receipt.json").write_bytes(encoded(h.report))
+        else:
+            (h.bundle / "runtime/Lib/venv/scripts/nt/python.exe").unlink()
+
+    invoke_optional_model(h, monkeypatch, change=alter)
+    text = capsys.readouterr().err
+    assert "Installation did not complete" in text
+    assert "Core Resonance application is installed" not in text
+    assert "Open core application:" not in text
+
+
+def test_model_failure_with_unconfirmed_process_cleanup_has_no_launch_guidance(
+        failed_audio_installation, monkeypatch, capsys):
+    invoke_optional_model(failed_audio_installation, monkeypatch, cleanup_error=True)
+    text = capsys.readouterr().err
+    assert "Installation did not complete" in text
+    assert "Core Resonance application is installed" not in text
+    assert "Open core application:" not in text
+
+
+def test_model_recovery_refuses_a_changed_retained_failure_log(
+        failed_audio_installation, monkeypatch, capsys):
+    h = failed_audio_installation
+    original = setup._verified_core_recovery
+
+    def verify(*args, **kwargs):
+        launcher = original(*args, **kwargs)
+        (h.work / "local-semantic-model.txt").write_bytes(b"Changed retained failure log.")
+        return launcher
+
+    monkeypatch.setattr(setup, "_verified_core_recovery", verify)
+    invoke_optional_model(h, monkeypatch)
+    text = capsys.readouterr().err
+    assert "Installation did not complete" in text
+    assert "Open core application:" not in text
+
+
+def test_optional_model_success_preserves_child_result_and_does_not_run_recovery(
+        failed_audio_installation, monkeypatch):
+    h = failed_audio_installation
+    events = []
+
+    def start(arguments, **options):
+        events.append("start")
+        options["stdout"].write(b'{"status":"PREPARED"}\n')
+        return SimpleNamespace(returncode=0, poll=lambda: 0)
+
+    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=lambda child: events.append("stop"))
+    monkeypatch.setattr(setup, "_verified_core_recovery", lambda *a, **k: pytest.fail("Successful model needs no recovery."))
+    raw = setup._run_optional_model(owner, ["inert-success"], h.work, {}, "local-semantic-model",
+                                    output=h.output, recipe=h.recipe, core=h.core, with_audio=True)
+    assert raw == b'{"status":"PREPARED"}\n' and events == ["start", "stop"]
+
+
+def test_core_installation_failures_cannot_enter_optional_model_recovery(failed_audio_installation):
+    h = failed_audio_installation
+    owner = SimpleNamespace(start_owned_process=lambda *a, **k: pytest.fail("No core step dispatch from model helper."))
+    with pytest.raises(ValueError, match="Only the separate Piper and MiniLM"):
+        setup._run_optional_model(owner, [], h.work, {}, "local-install", output=h.output,
+                                  recipe=h.recipe, core=h.core, with_audio=True)
+
+
 @pytest.mark.parametrize("field,value", [
     ("schema", True), ("status", "FAIL"), ("installation", "NOT_RUN"),
     ("audio", "PREPARED"), ("process_cleanup", "UNKNOWN"),
