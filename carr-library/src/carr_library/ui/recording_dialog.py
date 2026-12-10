@@ -98,6 +98,7 @@ def show_recording(frame, *, on_selected=None):
     cancelled, stopped, paused = threading.Event(), threading.Event(), threading.Event()
     busy, alive, closing, devices, records, holds, selected_result = False, True, False, (), (), [], None
     generation = 0
+    verifying_playback = False
     outputs, recording_state = (), 'idle'
     active_future = None
     cleanup_owner = cleanup_future = cleanup_retry = None
@@ -146,7 +147,7 @@ def show_recording(frame, *, on_selected=None):
         buttons['cancel'].Enable(busy)
         for key in ('preview', 'use'):
             buttons[key].Enable(not busy and 0 <= saved.GetSelection() < len(records))
-        buttons['stop_preview'].Enable(not busy)
+        buttons['stop_preview'].Enable(not busy or verifying_playback)
 
     def release_holds():
         nonlocal holds
@@ -224,11 +225,12 @@ def show_recording(frame, *, on_selected=None):
         saved.SetSelection(selected)
         display_record()
 
-    def run(operation, complete, phase, *, prepared=False, measured=False):
-        nonlocal busy, active_future
+    def run(operation, complete, phase, *, prepared=False, measured=False, playback=False):
+        nonlocal busy, active_future, verifying_playback
         if (busy and not prepared) or not current():
             return
         busy = True
+        verifying_playback = playback
         controls()
         def observe(method, *args, **kwargs):
             try:
@@ -252,6 +254,7 @@ def show_recording(frame, *, on_selected=None):
             active_future = future
         except Exception:
             busy = False
+            verifying_playback = False
             release_holds()
             controls()
             raise
@@ -259,10 +262,11 @@ def show_recording(frame, *, on_selected=None):
         def finished(future):
             release_completed(future)
             def apply():
-                nonlocal busy, closing, recording_state
+                nonlocal busy, closing, recording_state, verifying_playback
                 if not alive:
                     return
                 busy = False
+                verifying_playback = False
                 recording_state = 'idle'
                 paused.clear()
                 if not current():
@@ -534,7 +538,8 @@ def show_recording(frame, *, on_selected=None):
 
             content_request = progress.media_action(play_selected, alive=selected_current,
                 failed=lambda exc: status.SetValue(tr(str(exc))) if selected_current() else None)
-        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete, tr('Verifying saved recording'))
+        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete,
+            tr('Verifying saved recording'), playback=True)
 
     def use(event=None):
         nonlocal generation
@@ -583,6 +588,10 @@ def show_recording(frame, *, on_selected=None):
 
     def stop_playback(event=None):
         nonlocal generation
+        # A queued native button event may arrive after capture or selection
+        # started. Only playback verification shares this stop intent.
+        if not current() or busy and not verifying_playback:
+            return
         generation += 1
         cancel_content_request()
         player.stop()

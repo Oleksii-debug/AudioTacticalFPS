@@ -1071,7 +1071,10 @@ def main(argv=None):
         prepare(args.package, args.work, output, language=args.ui_language, with_audio=not args.without_audio)
         return 0
     except KeyboardInterrupt:
-        print("Installation interrupted. Existing inputs and any prepared application folder were retained.", file=sys.stderr)
+        print("Встановлення перервано. Вихідні файли та підготовлену папку програми збережено."
+              if args.ui_language == "uk" else
+              "Installation interrupted. Existing inputs and any prepared application folder were retained.",
+              file=sys.stderr)
         return 130
     except _OptionalAudioSetupError as error:
         print("Основну програму Resonance встановлено / Core Resonance application is installed.", file=sys.stderr)
@@ -1085,7 +1088,8 @@ def main(argv=None):
         print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
         return 1
     except Exception as error:
-        print("Installation did not complete: " + str(error), file=sys.stderr)
+        heading = "Встановлення не завершено: " if args.ui_language == "uk" else "Installation did not complete: "
+        print(heading + str(error), file=sys.stderr)
         return 1
 
 
