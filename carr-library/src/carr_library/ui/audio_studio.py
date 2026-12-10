@@ -1035,9 +1035,12 @@ class AudioStudioDialog:
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
         self._button(production_page, production_buttons, 'Edit scene markers...', self.edit_markers)
         from .dialogue_take import (export_rendered_line, play_rendered_line,
-                                    show_dialogue_take, show_line_delivery, show_line_language, show_role_voice)
+                                    show_dialogue_take, show_line_delivery, show_line_language,
+                                    show_role_stem_layout, show_role_voice)
         self._button(production_page, production_buttons, 'Role voice at script cursor...',
                      lambda event: show_role_voice(self))
+        self._button(production_page, production_buttons, 'Role stem channels at script cursor...',
+                     lambda event: show_role_stem_layout(self))
         self._button(production_page, production_buttons, 'Dialogue language at script cursor...',
                      lambda event: show_line_language(self))
         self._button(production_page, production_buttons, 'Dialogue take at script cursor...',
