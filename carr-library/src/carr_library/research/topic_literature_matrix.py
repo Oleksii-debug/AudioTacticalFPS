@@ -5,14 +5,15 @@ of citation authority. A call uses one authorized read snapshot and verifies
 every scoped evidence item before applying an optional exact tag filter.
 """
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import csv
 import io
 import re
 import sqlite3
 
 from ..citations.anchors import Anchor, format_citation
-from .evidence_export import _block, _encoded
+from .anchored_export import _sources
+from .evidence_export import SourceReference, _block, _encoded, _reference_fields, _source_label
 from .saved_evidence import SavedEvidenceStore
 from .span_snapshot import EvidenceReference
 from .topic_tree import Topic, TopicTree, _VISIBLE, _id, _name, _position
@@ -30,6 +31,14 @@ MAX_EXPORT_BYTES = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
+class MatrixSourceSpan:
+    index: int
+    count: int
+    anchors: tuple[Anchor, ...]
+    references: tuple[SourceReference, ...]
+
+
+@dataclass(frozen=True)
 class MatrixEvidence:
     topic_id: str
     topic_name: str
@@ -38,18 +47,25 @@ class MatrixEvidence:
     note: str
     tags: tuple[str, ...]
     references: tuple[EvidenceReference, ...] = ()
+    source_spans: tuple[MatrixSourceSpan, ...] = ()
+
+    @property
+    def quotation_anchors(self):
+        """Independent displayed slices; ``anchors`` remains the saved primary span."""
+        return (tuple(anchor for source in self.source_spans for anchor in source.anchors)
+                if self.source_spans else self.anchors)
 
     @property
     def quotes(self):
-        return tuple(anchor.quote for anchor in self.anchors)
+        return tuple(anchor.quote for anchor in self.quotation_anchors)
 
     @property
     def citations(self):
-        return tuple(format_citation(anchor) for anchor in self.anchors)
+        return tuple(format_citation(anchor) for anchor in self.quotation_anchors)
 
     @property
     def locations(self):
-        return tuple(anchor.locator.display() for anchor in self.anchors)
+        return tuple(anchor.locator.display() for anchor in self.quotation_anchors)
 
 
 @dataclass(frozen=True)
@@ -264,17 +280,28 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
                         continue
                     item = MatrixEvidence(selected_topic.id, selected_topic.name,
                         saved.evidence_id, saved.anchors, saved.note, item_tags, saved.references)
-                    identity, meta = saved.anchor.identity, saved.anchor.metadata
-                    key = (identity.edition_id, identity.revision)
-                    source = (identity.asset_sha256, meta.title, meta.author or '',
-                              meta.edition or '', meta.volume or '')
-                    if key not in grouped:
-                        if len(grouped) >= MAX_SOURCES:
-                            raise ValueError('Too many source revisions for a research overview.')
-                        grouped[key], metadata[key] = [], source
-                    elif metadata[key] != source:
-                        raise ValueError('Conflicting immutable metadata for one source revision.')
-                    grouped[key].append(item)
+                    source_spans = _sources(saved)
+                    projections = {}
+                    for number, (anchors, memberships) in enumerate(source_spans, 1):
+                        check()
+                        identity, meta = anchors[0].identity, anchors[0].metadata
+                        key = (identity.edition_id, identity.revision)
+                        source = (identity.asset_sha256, meta.title, meta.author or '',
+                                  meta.edition or '', meta.volume or '')
+                        if key not in grouped:
+                            if len(grouped) >= MAX_SOURCES:
+                                raise ValueError('Too many source revisions for a research overview.')
+                            grouped[key], metadata[key] = [], source
+                        elif metadata[key] != source:
+                            raise ValueError('Conflicting immutable metadata for one source revision.')
+                        projections.setdefault(key, []).append(MatrixSourceSpan(
+                            number, len(source_spans), anchors, memberships))
+                    for key, spans in projections.items():
+                        # One citing record per source, even if it cites several
+                        # spans of that source. Never replace its primary anchor
+                        # or use a referenced record's private note or tags.
+                        projected = replace(item, source_spans=tuple(spans)) if saved.references else item
+                        grouped[key].append(projected)
                     items.append(item)
                 sections.append(TopicSection(selected_topic.id, selected_topic.parent,
                     selected_topic.name, depth, path, tuple(items)))
@@ -290,6 +317,22 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
     shown_themes = tuple(sorted({tag for source in sources for tag in source.tags}))
     return LiteratureMatrix(workspace, topic, sections[0].name, tuple(sections), sources,
                              shown_themes, include_descendants, tag_filter)
+
+
+def _item_source_spans(item):
+    return item.source_spans or (MatrixSourceSpan(1, 1, item.anchors, ()),)
+
+
+def _source_groups_data(item):
+    """Bind independent spans to positions in the existing quotation array."""
+    groups, first = [], 1
+    for source in _item_source_spans(item):
+        groups.append(dict(source_group=source.index, source_groups=source.count,
+            quotation_indices=list(range(first, first + len(source.anchors))),
+            source_records=[dict(topic_id=ref.topic_id, evidence_id=ref.evidence_id,
+                                 checksum=ref.checksum) for ref in source.references]))
+        first += len(source.anchors)
+    return groups
 
 
 def _inline(value, *, table_cell=False):
@@ -338,15 +381,18 @@ def export_matrix(app, workspace, topic, *, format='csv', include_descendants=Tr
                 buffer.truncate()
                 writer.writerow(values)
                 return buffer.getvalue()
+            referenced = any(item.source_spans for source in matrix.sources for item in source.evidence)
+            extra_headers = ('source_groups_json',) if referenced else ()
             yield row(('text_encoding', 'workspace_id_json', 'root_topic_id_json',
                 'include_descendants', 'tag_filter_json',
                 'edition_id_json', 'revision_id_json', 'asset_sha256_json', 'title_json',
                 'author_json', 'edition_json', 'volume_json', 'evidence_count',
                 'locations_json', 'themes_json', 'theme_counts_json', 'evidence_ids_json',
-                'topic_paths_json', 'quotation_slices_json', 'citations_json', 'research_notes_json'))
+                'topic_paths_json', 'quotation_slices_json', 'citations_json', 'research_notes_json') + extra_headers)
             paths = {section.topic_id: section.path for section in matrix.sections}
             for source in matrix.sources:
                 refs = [(item.topic_id, item.evidence_id) for item in source.evidence]
+                extra = (_encoded([_source_groups_data(item) for item in source.evidence]),) if referenced else ()
                 yield row(('json-v1', _encoded(workspace), _encoded(topic),
                     'true' if include_descendants else 'false', _encoded(tag_filter),
                     *(_encoded(getattr(source, key)) for key in ('edition_id', 'revision_id',
@@ -355,7 +401,7 @@ def export_matrix(app, workspace, topic, *, format='csv', include_descendants=Tr
                     _encoded(source.theme_counts), _encoded(refs),
                     _encoded([paths[item.topic_id] for item in source.evidence]),
                     _encoded([item.quotes for item in source.evidence]),
-                    _encoded([item.citations for item in source.evidence]), _encoded(source.notes)))
+                    _encoded([item.citations for item in source.evidence]), _encoded(source.notes)) + extra)
             return
         yield '# Literature review matrix\n\n'
         yield ('Text fields use reversible JSON strings. Quotations are exact source slices; '
@@ -378,10 +424,16 @@ def export_matrix(app, workspace, topic, *, format='csv', include_descendants=Tr
                 yield f'### {label}\n\n{_block(value)}\n\n'
             for item in source.evidence:
                 yield f'### Evidence\n\n{_block((item.topic_id, item.evidence_id))}\n\n'
-                for index, (quote, citation, location) in enumerate(zip(item.quotes, item.citations, item.locations), 1):
-                    yield f'**Source slice {index} of {len(item.anchors)}**\n\n'
-                    for label, value in (('Exact quotation', quote), ('Citation', citation), ('Location', location)):
-                        yield f'**{label}**\n\n{_block(value)}\n\n'
+                for span in _item_source_spans(item):
+                    if item.source_spans:
+                        yield f'**{_source_label(span.index, span.count)}**\n\n'
+                        for label, value in _reference_fields(span.references):
+                            yield f'**{label}**\n\n{_block(value)}\n\n'
+                    for index, anchor in enumerate(span.anchors, 1):
+                        yield f'**Source slice {index} of {len(span.anchors)}**\n\n'
+                        for label, value in (('Exact quotation', anchor.quote),
+                                ('Citation', format_citation(anchor)), ('Location', anchor.locator.display())):
+                            yield f'**{label}**\n\n{_block(value)}\n\n'
                 for label, value in (('Research note', item.note), ('Researcher tags', item.tags)):
                     yield f'**{label}**\n\n{_block(value)}\n\n'
 
