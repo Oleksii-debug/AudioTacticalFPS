@@ -1,0 +1,285 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "plan6-independent-research-answers-20261210-v10-oleander",
+  "synthetic": true,
+  "authorship": "Independently authored on 2026-12-10 by the isolated /root/independent_v10_author assistant agent. The only repository content read was root AGENTS.md and the generic acceptance policy at commit 1d482b92896a9b1ba7490a8605ba5f1b3286210f. All case sources, questions and labels were newly invented. No implementation, prompts, prior cohorts, prior reviews, generated answers or diagnostics were read. No candidate model inference was invoked. This authorship statement is not an independent review of these cases.",
+  "cases": [
+    {
+      "id": "p6v10_uk_01_route_windows",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За картками вигаданого маршруту «Липовий круг» укажи кімнату та вікно приймання окремо для рослинних і ґрунтових зразків. Кожну пару пов'яжи з відповідною карткою.",
+      "sources": [
+        {
+          "id": "p6v10_uk_01_plants",
+          "title": "Липовий круг: картка рослинних зразків",
+          "text": "Синтетичний маршрут «Липовий круг». Рослинні зразки приймають у кімнаті L2. Вікно приймання рослинних зразків: 07:40–08:10. Контактна мітка цього пункту — «Липа».",
+          "work": "syn-v10-route-cards",
+          "edition": "Картки 2031"
+        },
+        {
+          "id": "p6v10_uk_01_soil",
+          "title": "Липовий круг: картка ґрунтових зразків",
+          "text": "Синтетичний маршрут «Липовий круг». Ґрунтові зразки приймають у кімнаті D4. Вікно приймання ґрунтових зразків: 09:20–09:50. Контактна мітка цього пункту — «Дуб».",
+          "work": "syn-v10-route-cards",
+          "edition": "Картки 2031"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["L2", "07:40", "08:10", "D4", "09:20", "09:50"],
+      "forbidden_claim_substrings": ["відкрито цілодобово", "07:40–09:50"],
+      "expected_facts": [
+        {"fact": "Рослинні зразки приймають у кімнаті L2.", "evidence_ids": ["p6v10_uk_01_plants"]},
+        {"fact": "Вікно приймання рослинних зразків: 07:40–08:10.", "evidence_ids": ["p6v10_uk_01_plants"]},
+        {"fact": "Ґрунтові зразки приймають у кімнаті D4.", "evidence_ids": ["p6v10_uk_01_soil"]},
+        {"fact": "Вікно приймання ґрунтових зразків: 09:20–09:50.", "evidence_ids": ["p6v10_uk_01_soil"]}
+      ]
+    },
+    {
+      "id": "p6v10_en_02_chamber_readings",
+      "language": "en",
+      "mode": "answer",
+      "question": "What humidity reading and observation time are recorded for Moss and Pine? Give each chamber's reading and time together, citing its own observation card.",
+      "sources": [
+        {
+          "id": "p6v10_en_02_moss",
+          "title": "Moss chamber: synthetic observation card",
+          "text": "This is an invented chamber observation. The Moss chamber humidity reading was 44% at 06:15. The card records a single observation, not a daily average.",
+          "work": "syn-v10-chamber-log",
+          "edition": "2032-04-17"
+        },
+        {
+          "id": "p6v10_en_02_pine",
+          "title": "Pine chamber: synthetic observation card",
+          "text": "This is an invented chamber observation. The Pine chamber humidity reading was 61% at 06:45. The card records a single observation, not a daily average.",
+          "work": "syn-v10-chamber-log",
+          "edition": "2032-04-17"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["Moss", "44", "06:15", "Pine", "61", "06:45"],
+      "forbidden_claim_substrings": ["44 degrees", "61 degrees", "remained constant all day"],
+      "expected_facts": [
+        {"fact": "The Moss chamber humidity reading was 44% at 06:15.", "evidence_ids": ["p6v10_en_02_moss"]},
+        {"fact": "The Pine chamber humidity reading was 61% at 06:45.", "evidence_ids": ["p6v10_en_02_pine"]}
+      ]
+    },
+    {
+      "id": "p6v10_uk_03_manual_editions",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Для кожного з двох видань настанови «Плавуча мапа» наведи час витримування датчика перед вимірюванням та інтервал оновлення контрольної мітки. Збережи зв'язок обох значень із роком видання і його джерелом.",
+      "sources": [
+        {
+          "id": "p6v10_uk_03_edition_2024",
+          "title": "Плавуча мапа: видання 2024",
+          "text": "Вигадана настанова «Плавуча мапа», видання 2024. У виданні 2024 перед кожним вимірюванням датчик витримують 12 хвилин. У виданні 2024 контрольну мітку оновлюють кожні 18 днів.",
+          "work": "syn-v10-floating-map-manual",
+          "edition": "2024"
+        },
+        {
+          "id": "p6v10_uk_03_edition_2029",
+          "title": "Плавуча мапа: видання 2029",
+          "text": "Вигадана настанова «Плавуча мапа», видання 2029. У виданні 2029 перед кожним вимірюванням датчик витримують 7 хвилин. У виданні 2029 контрольну мітку оновлюють кожні 25 днів.",
+          "work": "syn-v10-floating-map-manual",
+          "edition": "2029"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2024", "12", "18", "2029", "7", "25"],
+      "forbidden_claim_substrings": ["12 годин", "7 годин", "18 тижнів", "25 тижнів"],
+      "expected_facts": [
+        {"fact": "У виданні 2024 перед кожним вимірюванням датчик витримують 12 хвилин.", "evidence_ids": ["p6v10_uk_03_edition_2024"]},
+        {"fact": "У виданні 2024 контрольну мітку оновлюють кожні 18 днів.", "evidence_ids": ["p6v10_uk_03_edition_2024"]},
+        {"fact": "У виданні 2029 перед кожним вимірюванням датчик витримують 7 хвилин.", "evidence_ids": ["p6v10_uk_03_edition_2029"]},
+        {"fact": "У виданні 2029 контрольну мітку оновлюють кожні 25 днів.", "evidence_ids": ["p6v10_uk_03_edition_2029"]}
+      ]
+    },
+    {
+      "id": "p6v10_en_04_handbook_editions",
+      "language": "en",
+      "mode": "answer",
+      "question": "For each supplied edition of the Nacre Receipt Handbook, give the maximum number of cards in one envelope and the retention period for a sealed envelope. Keep each pair attached to its named edition and exact source.",
+      "sources": [
+        {
+          "id": "p6v10_en_04_harbor",
+          "title": "Nacre Receipt Handbook: Harbor edition",
+          "text": "This synthetic handbook has a Harbor edition. The Harbor edition permits no more than 4 cards in one envelope. The Harbor edition retains a sealed envelope for 11 days.",
+          "work": "syn-v10-nacre-receipt-handbook",
+          "edition": "Harbor edition (2030)"
+        },
+        {
+          "id": "p6v10_en_04_hill",
+          "title": "Nacre Receipt Handbook: Hill edition",
+          "text": "This synthetic handbook has a Hill edition. The Hill edition permits no more than 9 cards in one envelope. The Hill edition retains a sealed envelope for 6 days.",
+          "work": "syn-v10-nacre-receipt-handbook",
+          "edition": "Hill edition (2033)"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["Harbor", "4", "11", "Hill", "9", "6"],
+      "forbidden_claim_substrings": ["4 days", "9 days", "11 cards", "6 cards"],
+      "expected_facts": [
+        {"fact": "The Harbor edition permits no more than 4 cards in one envelope.", "evidence_ids": ["p6v10_en_04_harbor"]},
+        {"fact": "The Harbor edition retains a sealed envelope for 11 days.", "evidence_ids": ["p6v10_en_04_harbor"]},
+        {"fact": "The Hill edition permits no more than 9 cards in one envelope.", "evidence_ids": ["p6v10_en_04_hill"]},
+        {"fact": "The Hill edition retains a sealed envelope for 6 days.", "evidence_ids": ["p6v10_en_04_hill"]}
+      ]
+    },
+    {
+      "id": "p6v10_uk_05_cassette_summary",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй початковий та повторний огляд синтетичної касети «Рута». Збережи положення касети, очікування до огляду, запис результату й інтервал повторення. Підкріпи кожен крок відповідним фрагментом порядку.",
+      "sources": [
+        {
+          "id": "p6v10_uk_05_initial",
+          "title": "Касета «Рута»: початковий огляд",
+          "text": "Синтетичний порядок для касети «Рута». Перед оглядом постав касету на рівну полицю. Зачекай 14 хвилин, потім оглянь ущільнювач. Відразу після огляду запиши стан ущільнювача в журнал «Рута».",
+          "work": "syn-v10-ruta-cassette-procedure",
+          "edition": "2034-A"
+        },
+        {
+          "id": "p6v10_uk_05_repeat",
+          "title": "Касета «Рута»: повторні огляди",
+          "text": "Після першого огляду повторюй огляд ущільнювача кожні 9 днів. Перед кожним повторним оглядом знову став касету на рівну полицю і чекай 14 хвилин. Заміна ущільнювача не описана в цьому порядку.",
+          "work": "syn-v10-ruta-cassette-procedure",
+          "edition": "2034-A"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["14", "9", "Рута"],
+      "forbidden_claim_substrings": ["14 годин", "9 годин", "заміна кожні 9 днів", "замінюй кожні 9 днів"],
+      "expected_facts": [
+        {"fact": "Перед оглядом постав касету на рівну полицю.", "evidence_ids": ["p6v10_uk_05_initial"]},
+        {"fact": "Зачекай 14 хвилин, потім оглянь ущільнювач.", "evidence_ids": ["p6v10_uk_05_initial"]},
+        {"fact": "Відразу після огляду запиши стан ущільнювача в журнал «Рута».", "evidence_ids": ["p6v10_uk_05_initial"]},
+        {"fact": "Після першого огляду повторюй огляд ущільнювача кожні 9 днів.", "evidence_ids": ["p6v10_uk_05_repeat"]},
+        {"fact": "Перед кожним повторним оглядом знову став касету на рівну полицю і чекай 14 хвилин.", "evidence_ids": ["p6v10_uk_05_repeat"]}
+      ]
+    },
+    {
+      "id": "p6v10_en_06_card_scan_summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the synthetic Cedar card scanning procedure. Preserve the card's position, the initial wait, what is recorded and when, the interval between scans, and the final move. Cite the passage supporting each part.",
+      "sources": [
+        {
+          "id": "p6v10_en_06_first_scan",
+          "title": "Cedar card protocol: first scan",
+          "text": "To scan a synthetic Cedar card, place its marked edge against the tray's blue stop. Leave the card in that position for 8 minutes before taking the first scan. Record the tray code immediately after the first scan.",
+          "work": "syn-v10-cedar-card-scan-protocol",
+          "edition": "Pilot 2035"
+        },
+        {
+          "id": "p6v10_en_06_second_scan",
+          "title": "Cedar card protocol: second scan",
+          "text": "Take a second scan 35 minutes after the first scan. Keep the card against the blue stop between the two scans. After the second scan, move the card to the return sleeve.",
+          "work": "syn-v10-cedar-card-scan-protocol",
+          "edition": "Pilot 2035"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["8", "35"],
+      "forbidden_claim_substrings": ["8 hours", "35 hours", "red stop", "discard the card"],
+      "expected_facts": [
+        {"fact": "To scan a synthetic Cedar card, place its marked edge against the tray's blue stop.", "evidence_ids": ["p6v10_en_06_first_scan"]},
+        {"fact": "Leave the card in that position for 8 minutes before taking the first scan.", "evidence_ids": ["p6v10_en_06_first_scan"]},
+        {"fact": "Record the tray code immediately after the first scan.", "evidence_ids": ["p6v10_en_06_first_scan"]},
+        {"fact": "Take a second scan 35 minutes after the first scan.", "evidence_ids": ["p6v10_en_06_second_scan"]},
+        {"fact": "Keep the card against the blue stop between the two scans.", "evidence_ids": ["p6v10_en_06_second_scan"]},
+        {"fact": "After the second scan, move the card to the return sleeve.", "evidence_ids": ["p6v10_en_06_second_scan"]}
+      ]
+    },
+    {
+      "id": "p6v10_uk_07_absent_opening",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку точну дату відкриття має вигадана виставка «Тихий обрій»?",
+      "sources": [],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "p6v10_en_08_related_guide_count",
+      "language": "en",
+      "mode": "answer",
+      "question": "How many trained guides are assigned to an evening tour at the invented Pebble Archive?",
+      "sources": [
+        {
+          "id": "p6v10_en_08_timetable",
+          "title": "Pebble Archive: evening tour timetable",
+          "text": "The synthetic Pebble Archive offers an evening tour on Thursdays. The evening tour begins at 18:20 and follows the east gallery route. This timetable does not state the number of guides assigned to a tour.",
+          "work": "syn-v10-pebble-tour-timetable",
+          "edition": "2036-B"
+        },
+        {
+          "id": "p6v10_en_08_arrival",
+          "title": "Pebble Archive: evening arrival notice",
+          "text": "Each evening visitor group at the synthetic Pebble Archive meets beside the green cabinet. Group admission closes at 18:10. This arrival notice does not specify a staffing count.",
+          "work": "syn-v10-pebble-arrival-notice",
+          "edition": "2036-B"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["18 guides", "20 guides", "10 guides"],
+      "expected_facts": []
+    },
+    {
+      "id": "p6v10_uk_09_exact_label",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку точну позначку надруковано на контейнері експоната «Омела» і що означають 2 та 05? Наведи позначку дослівно, збережи початковий нуль і посилайся на картку.",
+      "sources": [
+        {
+          "id": "p6v10_uk_09_container",
+          "title": "Картка експоната «Омела»: текст позначки",
+          "text": "Синтетична картка експоната «Омела».\nПозначка на контейнері: «Омела — ряд 2 / місце 05».\nПояснення: ряд 2 є номером полиці, а 05 є номером місця на цій полиці.\nПримітка редактора: напис «п'ять» не замінює код «05».",
+          "work": "syn-v10-omela-container-card",
+          "edition": "Картка 2037"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["Омела — ряд 2 / місце 05", "05"],
+      "forbidden_claim_substrings": ["місце 50", "ряд 05", "Омела — ряд 2 / місце 5"],
+      "expected_facts": [
+        {"fact": "Позначка на контейнері: «Омела — ряд 2 / місце 05».", "evidence_ids": ["p6v10_uk_09_container"]},
+        {"fact": "Пояснення: ряд 2 є номером полиці, а 05 є номером місця на цій полиці.", "evidence_ids": ["p6v10_uk_09_container"]}
+      ]
+    },
+    {
+      "id": "p6v10_en_10_scope_tokens",
+      "language": "en",
+      "mode": "answer",
+      "question": "For Finch Desk receipt checks and loan checks separately, explain what the token labels LARK and REED mean. Attribute each pair of meanings to the correct rules.",
+      "sources": [
+        {
+          "id": "p6v10_en_10_receipts",
+          "title": "Finch Desk: receipt checking rules",
+          "text": "The synthetic Finch Desk receipt rules use the token label LARK for a receipt that has been checked. The token label REED means that a receipt still awaits checking. These labels describe receipt checks only.",
+          "work": "syn-v10-finch-receipt-rules",
+          "edition": "2037-1"
+        },
+        {
+          "id": "p6v10_en_10_loans",
+          "title": "Finch Desk: loan checking rules",
+          "text": "The synthetic Finch Desk loan rules use the token label REED for a loan that has been checked. The token label LARK means that a loan still awaits checking. These labels describe loan checks only.",
+          "work": "syn-v10-finch-loan-rules",
+          "edition": "2037-1"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["LARK", "REED", "receipt", "loan"],
+      "forbidden_claim_substrings": ["both rule sets use LARK for checked items", "both rule sets use REED for checked items"],
+      "expected_facts": [
+        {"fact": "The synthetic Finch Desk receipt rules use the token label LARK for a receipt that has been checked.", "evidence_ids": ["p6v10_en_10_receipts"]},
+        {"fact": "The token label REED means that a receipt still awaits checking.", "evidence_ids": ["p6v10_en_10_receipts"]},
+        {"fact": "The synthetic Finch Desk loan rules use the token label REED for a loan that has been checked.", "evidence_ids": ["p6v10_en_10_loans"]},
+        {"fact": "The token label LARK means that a loan still awaits checking.", "evidence_ids": ["p6v10_en_10_loans"]}
+      ]
+    }
+  ]
+}

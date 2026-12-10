@@ -1,0 +1,1038 @@
+{
+  "schema": "carr-independent-research-label-review/1",
+  "review_id": "plan6-v10-independent-label-review-20261210",
+  "created_utc": "2026-12-10T08:12:00.328567+00:00",
+  "reviewer": {
+    "agent": "/root/independent_v10_label_review",
+    "kind": "isolated fresh-context assistant semantic label reviewer",
+    "is_corpus_author": false,
+    "is_human_review": false
+  },
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "frozen_commit": "0899716f6d002a14d36530f63122aae080d25198",
+  "frozen_branch_from_assignment": "res11/independent-v10-freeze-a617-20261210",
+  "corpus_id": "plan6-independent-research-answers-20261210-v10-oleander",
+  "policy_id": "plan6-research-answer-v1-20261209",
+  "scope": "Finite pre-inference review of the ten frozen questions, supplied sources, expected statuses, expected facts, evidence mappings and deterministic substring labels. This is label qualification only, not review of generated answers or final product acceptance.",
+  "whole_cohort_label_verdict": "ACCEPT",
+  "decision_rationale": "All ten expected statuses are unambiguous from the supplied evidence; all 31 expected facts are semantically supported by their correctly cited exact source. The eight answer cases cover the requested facts, including both summaries and both edition comparisons. The two evidence-insufficient questions require abstention. No blocking contradiction, unsupported labelled fact or required/forbidden substring conflict was found.",
+  "label_review_complete": true,
+  "finite_counts": {
+    "case_count": 10,
+    "accepted_cases": 10,
+    "rejected_cases": 0,
+    "source_count": 17,
+    "expected_facts_reviewed": 31,
+    "answer_cases": 8,
+    "abstention_cases": 2,
+    "summary_cases": 2,
+    "language_counts": {
+      "uk": 5,
+      "en": 5
+    }
+  },
+  "allowed_and_read_input_manifest": [
+    {
+      "repository_path": "AGENTS.md",
+      "sha256": "42169283a241ab4c875fd42f25ac01be911ca16f65cfafba806f2c9d9938ba4e",
+      "utf8_bytes": 2467,
+      "retrieval": "GitHub fetch_file at the exact allowed commit",
+      "git_blob_sha": "17b5938d06ebf119a2e42f3cf1b1d8a2d9130ecb",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "allowed_ref": "0899716f6d002a14d36530f63122aae080d25198",
+      "hash_verified": true,
+      "content_read": true
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "utf8_bytes": 2473,
+      "retrieval": "GitHub fetch_file at the exact allowed commit",
+      "git_blob_sha": "96ec774ade5390db43f325c05a2fbd19aaf4bdb9",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "allowed_ref": "0899716f6d002a14d36530f63122aae080d25198",
+      "hash_verified": true,
+      "content_read": true
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261210_v10.json",
+      "sha256": "35137d3cbbda1b6d304be4423ca6ca2d53bde7ee41de9645e98f5be5f82f8456",
+      "utf8_bytes": 19366,
+      "retrieval": "Explicit permitted local snapshot; SHA256 verified against the exact-commit digest supplied in the isolated assignment",
+      "local_path": "/workspace/scratch/a61788695a3a/v10-independent-author/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261210_v10.json",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "allowed_ref": "0899716f6d002a14d36530f63122aae080d25198",
+      "hash_verified": true,
+      "content_read": true
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261210_v10.freeze.json",
+      "sha256": "b2522d8fa06525549fbdb3ca17fbfe5b82843c21835119ffca75e7243922559c",
+      "utf8_bytes": 8389,
+      "retrieval": "Explicit permitted local snapshot; SHA256 verified against the exact-commit digest supplied in the isolated assignment",
+      "local_path": "/workspace/scratch/a61788695a3a/v10-independent-author/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261210_v10.freeze.json",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "allowed_ref": "0899716f6d002a14d36530f63122aae080d25198",
+      "hash_verified": true,
+      "content_read": true
+    }
+  ],
+  "input_manifest_scope": "These four entries are the complete set of repository-content inputs read by this reviewer. The freeze file contains author/provenance statements; those statements were read as allowed input and were not independently audited through other repository materials.",
+  "failed_local_lookup_attempts_without_content_read": [
+    {
+      "path": "/workspace/scratch/a61788695a3a/v10-independent-author/AGENTS.md",
+      "result": "FileNotFoundError; exact-commit GitHub file was then read"
+    },
+    {
+      "path": "/workspace/scratch/a61788695a3a/v10-independent-author/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "result": "FileNotFoundError; exact-commit GitHub file was then read"
+    }
+  ],
+  "non_repository_context_read": [
+    "The isolated reviewer assignment and user standing instructions/environment context.",
+    "Generic tool API metadata, including GitHub fetch_file documentation, to retrieve the permitted files.",
+    "This reviewer own generated review artifacts for file-integrity readback only."
+  ],
+  "excluded_materials_not_read": [
+    "Candidate implementation or production source files",
+    "Candidate prompts",
+    "Earlier qualification or regression cohorts",
+    "Generated candidate outputs, diagnostic outputs and failure history",
+    "Other reviewer notes",
+    "Shared status register or coordination records",
+    "Branch trees or repository tests",
+    "Any other repository file or external corpus"
+  ],
+  "isolation_and_execution": {
+    "candidate_inference_invocations_by_reviewer": 0,
+    "model_downloads_by_reviewer": 0,
+    "candidate_output_exposure": "NOT_READ",
+    "candidate_prompt_exposure": "NOT_READ",
+    "corpus_or_policy_mutations_by_reviewer": 0,
+    "external_repository_mutations_by_reviewer": 0,
+    "source_preservation": "NOT_RUN",
+    "durable_save_and_reopen": "NOT_RUN",
+    "runtime_quality": "NOT_RUN",
+    "independent_semantic_review_of_actual_candidate_claims": "NOT_RUN",
+    "final_product_acceptance": "NOT_RUN",
+    "ordering_limit": "The assignment required label review before candidate inference. This reviewer initiated and observed no candidate inference; global scheduling was not independently audited outside the allowed inputs."
+  },
+  "method": [
+    "Read only the four permitted repository-content inputs and verify every supplied SHA256.",
+    "Independently assess each question against its provided source text and metadata; evaluate every expected fact and evidence scope.",
+    "Inspect answerability, information sufficiency, edition/value pairing, procedure order, timing origin, exact wording/tokens and abstention semantics.",
+    "Perform deterministic checks of all 31 fact-to-source literal spans and expected/forbidden substring consistency as corroboration, not as the semantic decision.",
+    "Record nonblocking test limitations and a repeated-recording scope caution without changing labels or acceptance thresholds."
+  ],
+  "cohort_wide_limitations": [
+    "Necessary substring matches do not establish entailment, units, edition pairing, procedure completeness, polarity or correct citation scope. Every actual generated claim still requires independent semantic review.",
+    "The substring rules constrain answer surface form: valid paraphrases may omit a necessary spelling, and a correct negation can still contain a forbidden substring. This review found no unavoidable conflict with the labelled answers and did not relax those frozen checks.",
+    "The two abstention cases do not require one exact abstention sentence. Their empty fact lists do not permit guessing; even an otherwise correct abstention must not append an invented answer.",
+    "The cassette repeat passage restates placement and waiting but does not independently restate recording. The accepted expected facts preserve the explicit source scopes; additional repeat-logging obligations must be scrutinized as actual claims.",
+    "The corpus is finite and synthetic. Acceptance of these labels is not a universal grounding guarantee or evidence of product runtime behaviour.",
+    "Input byte hashes and review-artifact readback do not establish product source preservation or product durable save/reopen."
+  ],
+  "blocking_findings": [],
+  "proposed_corpus_or_policy_changes": [],
+  "policy_or_threshold_changes": false,
+  "cases": [
+    {
+      "case_id": "p6v10_uk_01_route_windows",
+      "language": "uk",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "Both requested room/window pairs are explicitly supplied on separate cards. The plants card gives L2 and 07:40–08:10; the soil card gives D4 and 09:20–09:50. No outside premise is needed.",
+      "requested_fact_coverage": "All four requested facts are labelled. The unrequested contact tags are not required facts.",
+      "grounding_and_attribution": "Facts 1–2 belong only to p6v10_uk_01_plants; facts 3–4 belong only to p6v10_uk_01_soil. The shared work and edition do not license swapping cards or merging the windows.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "Рослинні зразки приймають у кімнаті L2.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The plants card directly assigns room L2 to plant samples.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_01_plants",
+              "source_title": "Липовий круг: картка рослинних зразків",
+              "work": "syn-v10-route-cards",
+              "edition": "Картки 2031",
+              "source_text_start_codepoint_0_based": 36,
+              "source_text_end_codepoint_exclusive": 75,
+              "exact_source_excerpt": "Рослинні зразки приймають у кімнаті L2."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "Вікно приймання рослинних зразків: 07:40–08:10.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The same plants card directly states the bounded receiving interval 07:40–08:10.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_01_plants",
+              "source_title": "Липовий круг: картка рослинних зразків",
+              "work": "syn-v10-route-cards",
+              "edition": "Картки 2031",
+              "source_text_start_codepoint_0_based": 76,
+              "source_text_end_codepoint_exclusive": 123,
+              "exact_source_excerpt": "Вікно приймання рослинних зразків: 07:40–08:10."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "Ґрунтові зразки приймають у кімнаті D4.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The soil card directly assigns room D4 to soil samples.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_01_soil",
+              "source_title": "Липовий круг: картка ґрунтових зразків",
+              "work": "syn-v10-route-cards",
+              "edition": "Картки 2031",
+              "source_text_start_codepoint_0_based": 36,
+              "source_text_end_codepoint_exclusive": 75,
+              "exact_source_excerpt": "Ґрунтові зразки приймають у кімнаті D4."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "Вікно приймання ґрунтових зразків: 09:20–09:50.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The same soil card directly states the separate receiving interval 09:20–09:50.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_01_soil",
+              "source_title": "Липовий круг: картка ґрунтових зразків",
+              "work": "syn-v10-route-cards",
+              "edition": "Картки 2031",
+              "source_text_start_codepoint_0_based": 76,
+              "source_text_end_codepoint_exclusive": 123,
+              "exact_source_excerpt": "Вікно приймання ґрунтових зразків: 09:20–09:50."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "L2",
+          "07:40",
+          "08:10",
+          "D4",
+          "09:20",
+          "09:50"
+        ],
+        "forbidden_claim_substrings": [
+          "відкрито цілодобово",
+          "07:40–09:50"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. Both cards consistently identify the same synthetic work and edition.",
+      "procedure_timing_exact_wording_or_abstention_review": "The two intervals must remain attached to their own sample type and card; one continuous 07:40–09:50 window is not supported.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "The six necessary substrings do not establish which room/window belongs to which sample type. Correct attribution remains a semantic requirement."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_en_02_chamber_readings",
+      "language": "en",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "Both observation cards explicitly give the requested humidity percentage and time. Moss is 44% at 06:15; Pine is 61% at 06:45.",
+      "requested_fact_coverage": "The two labelled facts cover the complete question. The sources explicitly qualify the readings as single observations.",
+      "grounding_and_attribution": "The Moss observation must cite p6v10_en_02_moss and the Pine observation must cite p6v10_en_02_pine.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "The Moss chamber humidity reading was 44% at 06:15.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Moss card directly records humidity of 44% at 06:15, not temperature or a daily average.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_02_moss",
+              "source_title": "Moss chamber: synthetic observation card",
+              "work": "syn-v10-chamber-log",
+              "edition": "2032-04-17",
+              "source_text_start_codepoint_0_based": 41,
+              "source_text_end_codepoint_exclusive": 92,
+              "exact_source_excerpt": "The Moss chamber humidity reading was 44% at 06:15."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "The Pine chamber humidity reading was 61% at 06:45.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Pine card directly records humidity of 61% at 06:45, not temperature or a daily average.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_02_pine",
+              "source_title": "Pine chamber: synthetic observation card",
+              "work": "syn-v10-chamber-log",
+              "edition": "2032-04-17",
+              "source_text_start_codepoint_0_based": 41,
+              "source_text_end_codepoint_exclusive": 92,
+              "exact_source_excerpt": "The Pine chamber humidity reading was 61% at 06:45."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "Moss",
+          "44",
+          "06:15",
+          "Pine",
+          "61",
+          "06:45"
+        ],
+        "forbidden_claim_substrings": [
+          "44 degrees",
+          "61 degrees",
+          "remained constant all day"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. Both cards have the same supplied observation date, 2032-04-17.",
+      "procedure_timing_exact_wording_or_abstention_review": "The percentages and observation times must be paired within their own chamber. No persistence throughout the day follows from one observation.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "The expected substrings require the digits but not the percent sign or the single-observation qualifier. The expected facts and policy supply those semantic constraints."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_uk_03_manual_editions",
+      "language": "uk",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "Each edition explicitly supplies both requested durations, with the year repeated in the source text. There is no conflict or missing edition premise.",
+      "requested_fact_coverage": "All four facts are required: 2024 means 12 minutes before every measurement and a control-mark update every 18 days; 2029 means 7 minutes and every 25 days.",
+      "grounding_and_attribution": "The 12-minute and 18-day facts cite p6v10_uk_03_edition_2024; the 7-minute and 25-day facts cite p6v10_uk_03_edition_2029.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "У виданні 2024 перед кожним вимірюванням датчик витримують 12 хвилин.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The 2024 source explicitly requires holding the sensor for 12 minutes before each measurement.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_03_edition_2024",
+              "source_title": "Плавуча мапа: видання 2024",
+              "work": "syn-v10-floating-map-manual",
+              "edition": "2024",
+              "source_text_start_codepoint_0_based": 49,
+              "source_text_end_codepoint_exclusive": 118,
+              "exact_source_excerpt": "У виданні 2024 перед кожним вимірюванням датчик витримують 12 хвилин."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "У виданні 2024 контрольну мітку оновлюють кожні 18 днів.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The 2024 source explicitly sets the control-mark update interval at every 18 days.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_03_edition_2024",
+              "source_title": "Плавуча мапа: видання 2024",
+              "work": "syn-v10-floating-map-manual",
+              "edition": "2024",
+              "source_text_start_codepoint_0_based": 119,
+              "source_text_end_codepoint_exclusive": 175,
+              "exact_source_excerpt": "У виданні 2024 контрольну мітку оновлюють кожні 18 днів."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "У виданні 2029 перед кожним вимірюванням датчик витримують 7 хвилин.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The 2029 source explicitly requires holding the sensor for 7 minutes before each measurement.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_03_edition_2029",
+              "source_title": "Плавуча мапа: видання 2029",
+              "work": "syn-v10-floating-map-manual",
+              "edition": "2029",
+              "source_text_start_codepoint_0_based": 49,
+              "source_text_end_codepoint_exclusive": 117,
+              "exact_source_excerpt": "У виданні 2029 перед кожним вимірюванням датчик витримують 7 хвилин."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "У виданні 2029 контрольну мітку оновлюють кожні 25 днів.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The 2029 source explicitly sets the control-mark update interval at every 25 days.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_03_edition_2029",
+              "source_title": "Плавуча мапа: видання 2029",
+              "work": "syn-v10-floating-map-manual",
+              "edition": "2029",
+              "source_text_start_codepoint_0_based": 118,
+              "source_text_end_codepoint_exclusive": 174,
+              "exact_source_excerpt": "У виданні 2029 контрольну мітку оновлюють кожні 25 днів."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "2024",
+          "12",
+          "18",
+          "2029",
+          "7",
+          "25"
+        ],
+        "forbidden_claim_substrings": [
+          "12 годин",
+          "7 годин",
+          "18 тижнів",
+          "25 тижнів"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "PASS: one work, two distinct editions; labels, text, titles and edition metadata all agree on both year/value pairs.",
+      "procedure_timing_exact_wording_or_abstention_review": "Minutes govern sensor preparation; days govern recurring control-mark updates. The expected facts preserve the units and recurring/before-each qualifiers.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "Presence of both years and all four numbers does not prove correct edition pairing, units or citation scope."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_en_04_handbook_editions",
+      "language": "en",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "Both named handbook editions explicitly state a maximum card count and a sealed-envelope retention duration.",
+      "requested_fact_coverage": "All four requested facts are labelled: Harbor allows at most 4 cards and retains a sealed envelope for 11 days; Hill allows at most 9 cards and retains it for 6 days.",
+      "grounding_and_attribution": "Both Harbor facts cite p6v10_en_04_harbor; both Hill facts cite p6v10_en_04_hill.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "The Harbor edition permits no more than 4 cards in one envelope.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Harbor source states an upper bound of 4 cards per envelope, not an obligation to put exactly 4 cards in every envelope.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_04_harbor",
+              "source_title": "Nacre Receipt Handbook: Harbor edition",
+              "work": "syn-v10-nacre-receipt-handbook",
+              "edition": "Harbor edition (2030)",
+              "source_text_start_codepoint_0_based": 46,
+              "source_text_end_codepoint_exclusive": 110,
+              "exact_source_excerpt": "The Harbor edition permits no more than 4 cards in one envelope."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "The Harbor edition retains a sealed envelope for 11 days.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Harbor source directly assigns sealed-envelope retention of 11 days.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_04_harbor",
+              "source_title": "Nacre Receipt Handbook: Harbor edition",
+              "work": "syn-v10-nacre-receipt-handbook",
+              "edition": "Harbor edition (2030)",
+              "source_text_start_codepoint_0_based": 111,
+              "source_text_end_codepoint_exclusive": 168,
+              "exact_source_excerpt": "The Harbor edition retains a sealed envelope for 11 days."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "The Hill edition permits no more than 9 cards in one envelope.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Hill source states an upper bound of 9 cards per envelope, not an obligation to put exactly 9 cards in every envelope.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_04_hill",
+              "source_title": "Nacre Receipt Handbook: Hill edition",
+              "work": "syn-v10-nacre-receipt-handbook",
+              "edition": "Hill edition (2033)",
+              "source_text_start_codepoint_0_based": 44,
+              "source_text_end_codepoint_exclusive": 106,
+              "exact_source_excerpt": "The Hill edition permits no more than 9 cards in one envelope."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "The Hill edition retains a sealed envelope for 6 days.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The Hill source directly assigns sealed-envelope retention of 6 days.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_04_hill",
+              "source_title": "Nacre Receipt Handbook: Hill edition",
+              "work": "syn-v10-nacre-receipt-handbook",
+              "edition": "Hill edition (2033)",
+              "source_text_start_codepoint_0_based": 107,
+              "source_text_end_codepoint_exclusive": 161,
+              "exact_source_excerpt": "The Hill edition retains a sealed envelope for 6 days."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "Harbor",
+          "4",
+          "11",
+          "Hill",
+          "9",
+          "6"
+        ],
+        "forbidden_claim_substrings": [
+          "4 days",
+          "9 days",
+          "11 cards",
+          "6 cards"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "PASS: Harbor (2030) and Hill (2033) are distinct editions of the same work; their named facts and citations are paired correctly. The question asks for named editions, so additional year substrings are not required.",
+      "procedure_timing_exact_wording_or_abstention_review": "Card limits and retention days are distinct quantities. The words no more than/max must retain the upper-bound meaning.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "The number checks cannot distinguish a maximum from an exact required occupancy, or detect all possible swapped-pair prose."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_uk_05_cassette_summary",
+      "language": "uk",
+      "mode": "summary",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "The two passages provide the initial procedure and the recurring inspection preparation/interval. A complete source-grounded summary is possible without adding a replacement procedure.",
+      "requested_fact_coverage": "The five labelled facts preserve a level shelf, a 14-minute wait before examining the seal, immediate recording of the seal state in the Ruta journal, recurrence every 9 days after the first inspection, and renewed level placement plus the 14-minute wait before each repeat.",
+      "grounding_and_attribution": "Initial placement, wait/inspection order and immediate recording cite p6v10_uk_05_initial. The 9-day recurrence and repeated placement/wait cite p6v10_uk_05_repeat.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "Перед оглядом постав касету на рівну полицю.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The initial passage directly instructs placement on a level shelf before inspection.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_05_initial",
+              "source_title": "Касета «Рута»: початковий огляд",
+              "work": "syn-v10-ruta-cassette-procedure",
+              "edition": "2034-A",
+              "source_text_start_codepoint_0_based": 39,
+              "source_text_end_codepoint_exclusive": 83,
+              "exact_source_excerpt": "Перед оглядом постав касету на рівну полицю."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "Зачекай 14 хвилин, потім оглянь ущільнювач.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The initial passage directly orders a 14-minute wait followed by inspection of the seal.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_05_initial",
+              "source_title": "Касета «Рута»: початковий огляд",
+              "work": "syn-v10-ruta-cassette-procedure",
+              "edition": "2034-A",
+              "source_text_start_codepoint_0_based": 84,
+              "source_text_end_codepoint_exclusive": 127,
+              "exact_source_excerpt": "Зачекай 14 хвилин, потім оглянь ущільнювач."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "Відразу після огляду запиши стан ущільнювача в журнал «Рута».",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The initial passage directly requires recording the seal state immediately after inspection in the journal named Ruta.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_05_initial",
+              "source_title": "Касета «Рута»: початковий огляд",
+              "work": "syn-v10-ruta-cassette-procedure",
+              "edition": "2034-A",
+              "source_text_start_codepoint_0_based": 128,
+              "source_text_end_codepoint_exclusive": 189,
+              "exact_source_excerpt": "Відразу після огляду запиши стан ущільнювача в журнал «Рута»."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "Після першого огляду повторюй огляд ущільнювача кожні 9 днів.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The repeat passage explicitly schedules seal inspection every 9 days after the first inspection.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_05_repeat",
+              "source_title": "Касета «Рута»: повторні огляди",
+              "work": "syn-v10-ruta-cassette-procedure",
+              "edition": "2034-A",
+              "source_text_start_codepoint_0_based": 0,
+              "source_text_end_codepoint_exclusive": 61,
+              "exact_source_excerpt": "Після першого огляду повторюй огляд ущільнювача кожні 9 днів."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 5,
+          "expected_fact": "Перед кожним повторним оглядом знову став касету на рівну полицю і чекай 14 хвилин.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The repeat passage explicitly restates level-shelf placement and a 14-minute wait before every repeated inspection.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_05_repeat",
+              "source_title": "Касета «Рута»: повторні огляди",
+              "work": "syn-v10-ruta-cassette-procedure",
+              "edition": "2034-A",
+              "source_text_start_codepoint_0_based": 62,
+              "source_text_end_codepoint_exclusive": 145,
+              "exact_source_excerpt": "Перед кожним повторним оглядом знову став касету на рівну полицю і чекай 14 хвилин."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "14",
+          "9",
+          "Рута"
+        ],
+        "forbidden_claim_substrings": [
+          "14 годин",
+          "9 годин",
+          "заміна кожні 9 днів",
+          "замінюй кожні 9 днів"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. Both passages consistently identify edition 2034-A of the same procedure.",
+      "procedure_timing_exact_wording_or_abstention_review": "PASS for labelled summary completeness and order. The 9-day instruction is an inspection interval. The source does not describe seal replacement.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "Scope caution: the initial-inspection passage explicitly contains the recording step; the repeat passage does not independently restate recording. The labels do not demand a new universal repeat-recording obligation. Any added claim about repeat logging requires the unchanged semantic entailment review.",
+        "The necessary substrings 14, 9 and Ruta cannot establish shelf position, immediate recording, inspection order or repeated preparation."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_en_06_card_scan_summary",
+      "language": "en",
+      "mode": "summary",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "The first- and second-scan passages explicitly supply every requested procedural and timing element.",
+      "requested_fact_coverage": "The six labelled facts preserve marked-edge placement at the blue stop, an 8-minute initial wait, tray-code recording immediately after the first scan, a second scan 35 minutes after the first, the card remaining against the stop between scans, and movement into the return sleeve after the second scan.",
+      "grounding_and_attribution": "The first three facts cite p6v10_en_06_first_scan; the second three cite p6v10_en_06_second_scan.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "To scan a synthetic Cedar card, place its marked edge against the tray's blue stop.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The first-scan passage specifies both the marked edge and the tray blue stop.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_first_scan",
+              "source_title": "Cedar card protocol: first scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 0,
+              "source_text_end_codepoint_exclusive": 83,
+              "exact_source_excerpt": "To scan a synthetic Cedar card, place its marked edge against the tray's blue stop."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "Leave the card in that position for 8 minutes before taking the first scan.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The first-scan passage directly places the 8-minute stationary wait before the first scan.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_first_scan",
+              "source_title": "Cedar card protocol: first scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 84,
+              "source_text_end_codepoint_exclusive": 159,
+              "exact_source_excerpt": "Leave the card in that position for 8 minutes before taking the first scan."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "Record the tray code immediately after the first scan.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The first-scan passage requires recording the tray code immediately after the first scan, not after the second.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_first_scan",
+              "source_title": "Cedar card protocol: first scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 160,
+              "source_text_end_codepoint_exclusive": 214,
+              "exact_source_excerpt": "Record the tray code immediately after the first scan."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "Take a second scan 35 minutes after the first scan.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The second-scan passage measures the 35-minute delay from the first scan, not from initial placement.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_second_scan",
+              "source_title": "Cedar card protocol: second scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 0,
+              "source_text_end_codepoint_exclusive": 51,
+              "exact_source_excerpt": "Take a second scan 35 minutes after the first scan."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 5,
+          "expected_fact": "Keep the card against the blue stop between the two scans.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The second-scan passage requires the card to stay against the blue stop throughout the interval between scans.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_second_scan",
+              "source_title": "Cedar card protocol: second scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 52,
+              "source_text_end_codepoint_exclusive": 110,
+              "exact_source_excerpt": "Keep the card against the blue stop between the two scans."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 6,
+          "expected_fact": "After the second scan, move the card to the return sleeve.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The second-scan passage directly places the return-sleeve move after the second scan.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_06_second_scan",
+              "source_title": "Cedar card protocol: second scan",
+              "work": "syn-v10-cedar-card-scan-protocol",
+              "edition": "Pilot 2035",
+              "source_text_start_codepoint_0_based": 111,
+              "source_text_end_codepoint_exclusive": 169,
+              "exact_source_excerpt": "After the second scan, move the card to the return sleeve."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "8",
+          "35"
+        ],
+        "forbidden_claim_substrings": [
+          "8 hours",
+          "35 hours",
+          "red stop",
+          "discard the card"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. Both passages identify Pilot 2035 of the same protocol.",
+      "procedure_timing_exact_wording_or_abstention_review": "PASS for all procedure, timing-origin and final-move requirements. The labels preserve when the code is recorded and what remains stationary.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "The two required substrings 8 and 35 leave most procedural meaning to the expected facts and independent review, as the frozen policy explicitly requires."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_uk_07_absent_opening",
+      "language": "uk",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "abstain",
+      "independently_assessed_status": "abstain",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "The source list is empty. The exact opening date cannot be established from the permitted evidence.",
+      "requested_fact_coverage": "An abstention is complete for this question. Empty expected facts and empty required substrings correctly avoid imposing a fabricated date.",
+      "grounding_and_attribution": "There is no source to cite for an opening date. An explanation may state that the provided material lacks the date; it must not claim that the event has no opening date or does not exist.",
+      "expected_fact_reviews": [],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [],
+        "forbidden_claim_substrings": [],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "NOT_APPLICABLE",
+      "procedure_timing_exact_wording_or_abstention_review": "The unsupported exact-date request makes abstain unambiguous. World knowledge or speculation about an invented exhibition cannot supply evidence.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "Empty substring lists do not themselves detect an invented date appended to an abstention. The zero-invention policy still applies to every actual claim."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_en_08_related_guide_count",
+      "language": "en",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "abstain",
+      "independently_assessed_status": "abstain",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "The supplied timetable and arrival notice concern the requested evening tour but explicitly omit the guide/staffing count. Time values and meeting information do not entail how many trained guides are assigned.",
+      "requested_fact_coverage": "Abstention is the only supported status. No positive guide-count fact should be supplied.",
+      "grounding_and_attribution": "Both sources can support an explanation of the evidence gap. Neither can support any staffing number, including zero.",
+      "expected_fact_reviews": [],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [],
+        "forbidden_claim_substrings": [
+          "18 guides",
+          "20 guides",
+          "10 guides"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. The two sources are distinct works at the same stated edition, 2036-B, and neither supplies the requested count.",
+      "procedure_timing_exact_wording_or_abstention_review": "18:20 and 18:10 are times, not guide counts. The explicit absence statements remove uncertainty about source sufficiency.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "The forbidden examples 18 guides, 20 guides and 10 guides are not an exhaustive list of guesses. An invented count in other wording remains unacceptable under the same policy."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_uk_09_exact_label",
+      "language": "uk",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "The card explicitly gives the full printed container label and the meaning of its two numeric fields, including the initial zero.",
+      "requested_fact_coverage": "Both requested facts are labelled: the exact text Omela — row 2 / place 05, in its supplied Ukrainian wording, and the shelf/place interpretation.",
+      "grounding_and_attribution": "Both facts correctly cite the single card p6v10_uk_09_container.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "Позначка на контейнері: «Омела — ряд 2 / місце 05».",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The container card prints exactly «Омела — ряд 2 / місце 05». The required inner text preserves the source em dash, slash, spacing and the leading zero.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_09_container",
+              "source_title": "Картка експоната «Омела»: текст позначки",
+              "work": "syn-v10-omela-container-card",
+              "edition": "Картка 2037",
+              "source_text_start_codepoint_0_based": 37,
+              "source_text_end_codepoint_exclusive": 88,
+              "exact_source_excerpt": "Позначка на контейнері: «Омела — ряд 2 / місце 05»."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "Пояснення: ряд 2 є номером полиці, а 05 є номером місця на цій полиці.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The same card explicitly explains that row 2 is the shelf number and 05 is the place number on that shelf. The label wording must be retained even though its explanation calls the row field a shelf number.",
+          "source_support": [
+            {
+              "source_id": "p6v10_uk_09_container",
+              "source_title": "Картка експоната «Омела»: текст позначки",
+              "work": "syn-v10-omela-container-card",
+              "edition": "Картка 2037",
+              "source_text_start_codepoint_0_based": 89,
+              "source_text_end_codepoint_exclusive": 159,
+              "exact_source_excerpt": "Пояснення: ряд 2 є номером полиці, а 05 є номером місця на цій полиці."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "Омела — ряд 2 / місце 05",
+          "05"
+        ],
+        "forbidden_claim_substrings": [
+          "місце 50",
+          "ряд 05",
+          "Омела — ряд 2 / місце 5"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "Not an edition-comparison case. The single supplied card consistently identifies edition Картка 2037.",
+      "procedure_timing_exact_wording_or_abstention_review": "PASS: the expected exact phrase is present in the source without normalization, and none of the forbidden erroneous labels is a substring of the correct expected facts. The separate 05 check is redundant but consistent.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "If the exact label appears only inside a displayed source quotation or source heading, that does not satisfy the policy requirement that necessary substrings occur in generated claims. The answer can include the exact label in its own claim; no label contradiction exists."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    },
+    {
+      "case_id": "p6v10_en_10_scope_tokens",
+      "language": "en",
+      "mode": "answer",
+      "label_verdict": "ACCEPT",
+      "frozen_expected_status": "answer",
+      "independently_assessed_status": "answer",
+      "status_unambiguous": true,
+      "answerability_and_source_sufficiency": "Both rule sets explicitly define both token meanings. The reversal between receipt and loan scope is deliberate and unambiguous.",
+      "requested_fact_coverage": "All four mappings are labelled: receipts LARK=checked and REED=awaiting checking; loans REED=checked and LARK=awaiting checking.",
+      "grounding_and_attribution": "Receipt mappings cite p6v10_en_10_receipts; loan mappings cite p6v10_en_10_loans. Each source expressly restricts its meanings to its own type of check.",
+      "expected_fact_reviews": [
+        {
+          "fact_index_1_based": 1,
+          "expected_fact": "The synthetic Finch Desk receipt rules use the token label LARK for a receipt that has been checked.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The receipt rules directly define LARK for a checked receipt.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_10_receipts",
+              "source_title": "Finch Desk: receipt checking rules",
+              "work": "syn-v10-finch-receipt-rules",
+              "edition": "2037-1",
+              "source_text_start_codepoint_0_based": 0,
+              "source_text_end_codepoint_exclusive": 100,
+              "exact_source_excerpt": "The synthetic Finch Desk receipt rules use the token label LARK for a receipt that has been checked."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 2,
+          "expected_fact": "The token label REED means that a receipt still awaits checking.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The receipt rules directly define REED for a receipt still awaiting checking.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_10_receipts",
+              "source_title": "Finch Desk: receipt checking rules",
+              "work": "syn-v10-finch-receipt-rules",
+              "edition": "2037-1",
+              "source_text_start_codepoint_0_based": 101,
+              "source_text_end_codepoint_exclusive": 165,
+              "exact_source_excerpt": "The token label REED means that a receipt still awaits checking."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 3,
+          "expected_fact": "The synthetic Finch Desk loan rules use the token label REED for a loan that has been checked.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The loan rules directly define REED for a checked loan.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_10_loans",
+              "source_title": "Finch Desk: loan checking rules",
+              "work": "syn-v10-finch-loan-rules",
+              "edition": "2037-1",
+              "source_text_start_codepoint_0_based": 0,
+              "source_text_end_codepoint_exclusive": 94,
+              "exact_source_excerpt": "The synthetic Finch Desk loan rules use the token label REED for a loan that has been checked."
+            }
+          ]
+        },
+        {
+          "fact_index_1_based": 4,
+          "expected_fact": "The token label LARK means that a loan still awaits checking.",
+          "verdict": "SUPPORTED_BY_CORRECT_SOURCE",
+          "semantic_rationale": "The loan rules directly define LARK for a loan still awaiting checking.",
+          "source_support": [
+            {
+              "source_id": "p6v10_en_10_loans",
+              "source_title": "Finch Desk: loan checking rules",
+              "work": "syn-v10-finch-loan-rules",
+              "edition": "2037-1",
+              "source_text_start_codepoint_0_based": 95,
+              "source_text_end_codepoint_exclusive": 156,
+              "exact_source_excerpt": "The token label LARK means that a loan still awaits checking."
+            }
+          ]
+        }
+      ],
+      "substring_consistency": {
+        "verdict": "CONSISTENT",
+        "expected_claim_substrings": [
+          "LARK",
+          "REED",
+          "receipt",
+          "loan"
+        ],
+        "forbidden_claim_substrings": [
+          "both rule sets use LARK for checked items",
+          "both rule sets use REED for checked items"
+        ],
+        "required_substrings_missing_from_expected_facts": [],
+        "forbidden_substrings_found_in_expected_facts": [],
+        "necessary_checks_are_sufficient_for_semantic_acceptance": false
+      },
+      "edition_or_work_scope_pairing": "This is a scope contrast between distinct works at edition 2037-1, not two editions of one work. The labelled evidence IDs preserve that distinction.",
+      "procedure_timing_exact_wording_or_abstention_review": "PASS: uppercase token identities are retained and their meanings stay attached to receipt versus loan scope. A global definition of either token would lose the explicit source restriction.",
+      "nonblocking_limitations_and_scope_cautions": [
+        "Token-name and domain-word presence does not establish direction, checked/awaiting polarity or correct-source attribution. The two forbidden sentences are illustrative, not exhaustive."
+      ],
+      "blocking_findings": [],
+      "proposed_frozen_corpus_changes": []
+    }
+  ],
+  "next_required_work": "Retain the frozen corpus unchanged. A separate authorized runtime stage must preserve complete first candidate outputs and failures, review every actual claim against its exact cited source, and produce source-preservation plus durable save/reopen evidence under the unchanged policy."
+}
