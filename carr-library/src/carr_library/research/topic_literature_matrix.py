@@ -14,6 +14,7 @@ import sqlite3
 from ..citations.anchors import Anchor, format_citation
 from .evidence_export import _block, _encoded
 from .saved_evidence import SavedEvidenceStore
+from .span_snapshot import EvidenceReference
 from .topic_tree import Topic, TopicTree, _VISIBLE, _id, _name, _position
 
 
@@ -36,6 +37,7 @@ class MatrixEvidence:
     anchors: tuple[Anchor, ...]
     note: str
     tags: tuple[str, ...]
+    references: tuple[EvidenceReference, ...] = ()
 
     @property
     def quotes(self):
@@ -261,7 +263,7 @@ def build_literature_matrix(app, workspace, topic, *, include_descendants=False,
                     if tag_filter is not None and tag_filter not in item_tags:
                         continue
                     item = MatrixEvidence(selected_topic.id, selected_topic.name,
-                        saved.evidence_id, saved.anchors, saved.note, item_tags)
+                        saved.evidence_id, saved.anchors, saved.note, item_tags, saved.references)
                     identity, meta = saved.anchor.identity, saved.anchor.metadata
                     key = (identity.edition_id, identity.revision)
                     source = (identity.asset_sha256, meta.title, meta.author or '',

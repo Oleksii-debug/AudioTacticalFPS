@@ -50,7 +50,7 @@ def fixture(monkeypatch):
     anchor = SimpleNamespace(identity=SimpleNamespace(edition_id='edition', revision='rev',
         asset_sha256='a'*64), metadata=SimpleNamespace(title='Study', author='Author',
         edition='First', volume=None), quote='Дослівна цитата')
-    saved = SimpleNamespace(evidence_id='e', anchor=anchor, anchors=(anchor,), note='note')
+    saved = SimpleNamespace(evidence_id='e', anchor=anchor, anchors=(anchor,), note='note', references=())
 
     class Store:
         def __init__(self, *_):
@@ -80,7 +80,8 @@ def fixture(monkeypatch):
     ('name', 'x'*200_000), ('name', 'x\x00y'), ('name', '   '),
     ('name', 9), ('position', -1), ('position', '1'),
     ('position', 2**31),
-])
+], ids=['long-name', 'nul-name', 'blank-name', 'integer-name',
+        'negative-position', 'text-position', 'overflow-position'])
 def test_topic_rejected_before_large_transfer(fixture, column, value):
     app, db, transferred = fixture
     db.execute(f'UPDATE research_topic SET {column}=? WHERE workspace=\'w\'', (value,))
@@ -97,7 +98,8 @@ def test_oversized_visible_child_identity(fixture):
     assert max(transferred, default=0) <= 2048
 
 
-@pytest.mark.parametrize('value', ['x'*200_000, 'x\x00y', '   ', 9, b'bytes'])
+@pytest.mark.parametrize('value', ['x'*200_000, 'x\x00y', '   ', 9, b'bytes'],
+                         ids=['long-name', 'nul-name', 'blank-name', 'integer-name', 'bytes-name'])
 def test_tag_rejected_before_large_transfer(fixture, value):
     app, db, transferred = fixture
     db.execute('UPDATE research_tag SET name=?', (value,))
