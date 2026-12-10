@@ -1,0 +1,115 @@
+{
+  "schema": "carr-research-wire7-service-freeze/1",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW_AND_REQUIRED_CI",
+  "commit": "9e1dc4f1ccc17e8c997dffa26653f10172baef50",
+  "tree": "f799a3191d33da2b2ef939e727b8e2212c79a790",
+  "parent": "e135aec288f2da611245e23caf6c9614f92a443a",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "blob": "47b32d12c510db018ccb198fd9081bea77952c1d",
+      "sha256": "a82f6d176c8c1d07d2d1bd2a76f6c3343d355533c5e9161467585e8e97189c6a",
+      "bytes": 32512
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "blob": "3b95a6a7d1aa82f87431dfbc150d70882674b09f",
+      "sha256": "c3194e3551b4d7ecb69abbb79edd60801d150c0e4a39baae460aa8e2adee12a2",
+      "bytes": 54667
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "blob": "1d26137a07d92b49ecb65c4612842ca24bf77fa3",
+      "sha256": "00be36dc715c2d23534bb84f86a97692416203bd34c19c87562484f94a1121fd",
+      "bytes": 16480
+    },
+    {
+      "path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "blob": "7c401411d2803d76ba2838cb35311ae485bff103",
+      "sha256": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e",
+      "bytes": 36091
+    }
+  ],
+  "prompt_sha256": {
+    "answer_en": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+    "answer_uk": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+    "summary_en": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae",
+    "summary_uk": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9"
+  },
+  "changes": [
+    "Wire schema /7 has one strict reasoning string limited to800 characters and a closed answer/abstain verdict; canonical order reasons before verdict.",
+    "Prompts require actual premises and rule/relation application before a single consistent verdict; missing requested values or links abstain, supported negatives remain answers.",
+    "Same-language findings preserve subject/action/object relationships, successful-result conditions, negation, qualifiers and complete requested procedures.",
+    "Entire audit and every finding/reference are validated before abstain drops claims; answer requires at least one complete cited finding.",
+    "Live synthetic qualification and native UI payloads use the new audit shape; historical wire4/5 fixture files remain unchanged."
+  ],
+  "preserved": {
+    "stored_schema": "carr-research-draft/1",
+    "strict_text_byte_exact": true,
+    "findings_validation_byte_exact": true,
+    "all_other_service_functions_byte_exact": true,
+    "max_sources": 32,
+    "max_quote_bytes": 24000,
+    "max_findings": 33,
+    "max_finding_chars": 1800,
+    "max_response_bytes": 24000,
+    "max_source_span_chars": 384,
+    "max_source_spans": 256,
+    "max_basis_spans": 64,
+    "provider_runtime_and_token_limits_unchanged": true,
+    "one_model_call": true
+  },
+  "verification": {
+    "postimage_readbacks": "PASS",
+    "exact_four_file_diff": "PASS",
+    "static_checks": {
+      "serviceChangedFunctions": [
+        "research_schema",
+        "_parse"
+      ],
+      "unchangedFunctions": [
+        "_abstention",
+        "research_prompt",
+        "_check",
+        "_text",
+        "research_spans",
+        "prepare_research",
+        "research_request",
+        "_revalidate",
+        "_parse_stored_draft",
+        "generate_research",
+        "render_research",
+        "save_research"
+      ],
+      "findingsBlockExact": true,
+      "oldTestFunctions": 63,
+      "newTestFunctions": 65,
+      "removedNames": [
+        "test_wire6_has_no_model_status_or_rewritten_question_and_host_derives_abstention",
+        "test_structural_coverage_does_not_claim_semantic_entailment",
+        "test_unresolved_link_does_not_bypass_full_response_validation"
+      ],
+      "addedNames": [
+        "test_wire7_has_no_rewritten_question_and_host_derives_abstention_from_closed_verdict",
+        "test_structural_verdict_does_not_claim_semantic_entailment",
+        "test_abstain_verdict_does_not_bypass_full_response_validation",
+        "test_answerability_verdict_is_closed_without_coercion_or_normalization",
+        "test_invalid_unicode_in_audit_or_later_finding_rejects_whole_response"
+      ],
+      "promptTestMissing": {
+        "answer": [],
+        "summary": []
+      },
+      "nativeExecution": "NOT_RUN"
+    },
+    "python_tests": "NOT_RUN_EXECUTOR_OFFLINE",
+    "windows_native_tests": "NOT_RUN",
+    "model_calls": 0,
+    "branch_publication": false
+  },
+  "limitations": [
+    "No semantic quality claim: the fixed original cohort regression and independent semantic review remain required.",
+    "Removing the forced240-character copied evidence field does not mathematically prevent invalid Unicode generation; strict rejection remains."
+  ],
+  "next_scope": "Authenticated source-label reuse from separately reviewed donor is a subsequent successor, not part of this frozen four-file donor."
+}

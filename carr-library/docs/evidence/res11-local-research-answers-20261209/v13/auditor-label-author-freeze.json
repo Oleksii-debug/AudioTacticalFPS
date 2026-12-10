@@ -1,0 +1,160 @@
+{
+  "schema": "carr-reasoned-wire-label-auditor-preparation/1",
+  "status": "SEALED_AUTHOR_PREPARATION_RECORD",
+  "donor": {
+    "commit": "8c45da30a4367afa5a4f5357b65fd8ded4bbf3c5",
+    "tree": "d1fcffd80ad9824b6132cef071d7e2216179c79c",
+    "parent": "3d20fff7ae52aea02331721379ac9e44b3042ac2",
+    "exact_scope": "2 modified paths; all other paths preserved"
+  },
+  "previous_seal": {
+    "donor": "3d20fff7ae52aea02331721379ac9e44b3042ac2",
+    "record_blob": "21067e700a582f1525c02bb29c41def23b594cdb",
+    "record_sha256": "b97dd44c2ab467da9380caeef3099e1c92b2bf8f8267cb96500435c309f00e44"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "7e70dc57b4f966ea48fd8775166b78e251ca1cc4",
+      "bytes": 44008,
+      "sha256": "761a3140291ac546f00e72d0667b7e61b6959b656f1b3d1f0d5c92bbab9ad734"
+    },
+    {
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+      "bytes": 60526,
+      "sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3"
+    }
+  ],
+  "service": {
+    "commit": "018aeec00c8515b8b9fbc17ff057c02ad9e88bca",
+    "tree": "fa32ad581d0d3e819fc493c3c3a44f5370c6cea4",
+    "blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e",
+    "bytes": 34123,
+    "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525"
+  },
+  "qualifier": {
+    "blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+    "bytes": 24652,
+    "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+    "receipt": "carr-research-fixture-metadata-binding/2",
+    "required_receipt_fields": {
+      "model_request_metadata_fields": [
+        "title",
+        "edition"
+      ],
+      "model_calls": 0
+    }
+  },
+  "changes": [
+    "Source metadata retains its preexisting exact frozen-catalog checks: expected_metadata derives the original catalog title/edition and reversible synthetic mapping from the frozen fixture; source_checks requires exact metadata receipt and anchor metadata equality. Recomputed mutable checksums and relabelled input therefore cannot establish new source authority.",
+    "Independent request_labels projects only the authenticated title and edition, preserving strings/null and exact Unicode. It rejects non-string scalar types, NUL, invalid UTF-8 and over24000-character labels; no printable-character or trimming rule was added to source metadata.",
+    "The selected-source bound now counts original UTF-8 quote bytes plus UTF-8 canonical title/edition label bytes for every selected anchor; total remains24000 and source maximum32.",
+    "expected_request now reconstructs sources as exact id/labels/spans. Full retained-wire equality and approval fingerprints therefore reject altered, omitted or extra metadata fields.",
+    "Schema7 reasoning/verdict parser and its complete finding validation are byte-identical to the previous seal. Stored draft, citations, response bounds, modelQwen3,1536-token budget, source spans and original failure handling stay unchanged.",
+    "Five focused new controls cover exact Unicode/null label allowlist, scalar/UTF-8 bounds, exact24000-versus24001 combined boundary, rehashed/rebound catalog relabelling, and retained-wire metadata tampering."
+  ],
+  "service_source_checks": {
+    "service_hash": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+    "qualifier_hash": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+    "prelabel_comparison": [
+      {
+        "name": "research_schema",
+        "same_as_prelabel": true
+      },
+      {
+        "name": "_parse",
+        "same_as_prelabel": true
+      },
+      {
+        "name": "research_prompt",
+        "same_as_prelabel": true
+      },
+      {
+        "name": "research_spans",
+        "same_as_prelabel": true
+      },
+      {
+        "name": "_text",
+        "same_as_prelabel": true
+      },
+      {
+        "name": "_abstention",
+        "same_as_prelabel": true
+      }
+    ],
+    "reuse_comparison": [
+      {
+        "name": "research_source_labels",
+        "same_as_reviewed3770": true
+      },
+      {
+        "name": "_research_source_bytes",
+        "same_as_reviewed3770": true
+      },
+      {
+        "name": "prepare_research",
+        "same_as_reviewed3770": true
+      },
+      {
+        "name": "research_request",
+        "same_as_reviewed3770": true
+      }
+    ]
+  },
+  "comparison": {
+    "unchanged_auditor_blocks": [
+      "require",
+      "raw",
+      "canonical",
+      "decode",
+      "read",
+      "text",
+      "InertInput",
+      "inert_span",
+      "frozen_functions",
+      "expected_metadata",
+      "checked_spans",
+      "request_fingerprint",
+      "protocol_checks",
+      "preflight_checks",
+      "inspect_case",
+      "audit",
+      "main"
+    ],
+    "changed_auditor_blocks": [
+      "source_checks",
+      "expected_request"
+    ],
+    "new_auditor_blocks": [
+      "request_labels"
+    ],
+    "old_test_count": 47,
+    "new_test_count": 52,
+    "unchanged_test_functions": 46,
+    "renamed_or_adapted_test_names": [
+      "test_typed_wire_has_1536_and_no_metadata_fields"
+    ],
+    "new_test_names": [
+      "test_typed_wire_has_1536_and_only_authenticated_label_fields",
+      "test_request_labels_preserve_exact_values_and_exclude_other_metadata",
+      "test_request_label_scalar_utf8_and_per_field_bounds_are_not_repaired",
+      "test_combined_original_quote_and_label_budget_24000_bytes_is_exact",
+      "test_relabelled_catalog_fails_even_with_recomputed_bindings_and_checksums",
+      "test_retained_request_cannot_relabel_or_extend_source_metadata"
+    ]
+  },
+  "validation": {
+    "exact_readbacks": "PASS",
+    "git_comparison": "EXACT_TWO_MODIFIED_PATHS",
+    "python_tests": "NOT_RUN_BY_AUTHOR;52 functions require fresh native source CI before model dispatch.",
+    "model_calls": 0,
+    "replay_calls": 0,
+    "retries": 0,
+    "product_imports": 0,
+    "branch_publication": false,
+    "originals_replaced": false,
+    "semantic_acceptance": "NOT_ASSESSED",
+    "independent_review": "Root owns independent review of this authored donor."
+  }
+}

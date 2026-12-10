@@ -3,7 +3,8 @@ from uuid import uuid4
 
 from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
 from ..research.local_answers import (generate_research, prepare_research,
-                                      render_research, research_request, save_research)
+                                      render_research, research_request,
+                                      research_source_labels, save_research)
 from .studio_dialog_language import dialog_translator
 from .research_actions import localize_dialog_buttons
 
@@ -23,7 +24,10 @@ _UK = {
     'Configure a local language-model profile in AI and API connections first.': 'Спочатку налаштуйте профіль локальної мовної моделі в підключеннях ШІ та API.',
     'Choose a valid local profile.': 'Виберіть чинний локальний профіль.',
     'Review the exact local research request': 'Перегляньте точний локальний дослідницький запит',
-    'Send these saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.': 'Надіслати ці збережені уривки й запитання до {endpoint} для моделі {model}? Дослідницькі нотатки не передаються.',
+    'Send these source titles, edition labels, saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.': 'Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до {endpoint} для моделі {model}? Дослідницькі нотатки не передаються.',
+    'Source title: {value}': 'Назва джерела: {value}',
+    'Edition: {value}': 'Видання: {value}',
+    'Not recorded': 'Не зазначено',
     'Exact excerpts approved for this local request': 'Точні уривки, дозволені для цього локального запиту',
     'Generate &locally': 'Створити локально (&L)',
     'Cancel': 'Скасувати',
@@ -130,10 +134,16 @@ class ResearchDialogs:
 
     def approve(self, frame, selected, profile):
         import wx
-        value = _tr(frame, 'Send these saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.',
+        value = _tr(frame, 'Send these source titles, edition labels, saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.',
                     endpoint=profile.endpoint, model=profile.model)
-        value += '\n\n' + selected.question + '\n\n' + '\n\n'.join(
-            row.key + ':\n' + row.anchor.quote for row in selected.sources)
+        value += '\n\n' + selected.question
+        for row in selected.sources:
+            labels = research_source_labels(row.anchor)
+            display = {name: (_tr(frame, 'Not recorded') if label is None else label)
+                       for name, label in labels.items()}
+            value += ('\n\n' + row.key + ':\n' +
+                _tr(frame, 'Source title: {value}', value=display['title']) + '\n' +
+                _tr(frame, 'Edition: {value}', value=display['edition']) + '\n' + row.anchor.quote)
         dialog = make_text_dialog(frame, title='Review the exact local research request',
             name='Exact excerpts approved for this local request', value=value,
             affirmative='Generate &locally')

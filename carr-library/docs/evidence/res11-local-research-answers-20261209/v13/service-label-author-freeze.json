@@ -1,0 +1,146 @@
+{
+  "schema": "carr-research-wire7-authenticated-label-composition/1",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW_AND_REQUIRED_CI",
+  "commit": "018aeec00c8515b8b9fbc17ff057c02ad9e88bca",
+  "tree": "fa32ad581d0d3e819fc493c3c3a44f5370c6cea4",
+  "parent": "9e1dc4f1ccc17e8c997dffa26653f10172baef50",
+  "prior_service_freeze": {
+    "commit": "9e1dc4f1ccc17e8c997dffa26653f10172baef50",
+    "capsule_git_blob": "80f64ef1f85b1401a7ce07e0b9f5828b9f9bba2f",
+    "sha256": "698243722fa0668653b2d35a166baaf74909d8717cac9b9e4bca0b97c1ab530d"
+  },
+  "reviewed_label_donor": {
+    "commit": "ee3c83dbea134f81682584512688187ebeee8bf3",
+    "service_git_blob": "8b5b665a332a5bc32914450c088d9b0ddade3dda",
+    "copied_exact_functions": [
+      "research_source_labels",
+      "_research_source_bytes",
+      "prepare_research",
+      "research_request"
+    ],
+    "copied_exact_files": [
+      "src/carr_library/ui/research_answers.py",
+      "scripts/qualify_local_research_answers.py"
+    ]
+  },
+  "files": [
+    {
+      "blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e",
+      "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+      "bytes": 34123,
+      "path": "carr-library/src/carr_library/research/local_answers.py"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "blob": "2c6e879c50c763a29173875b6906c2e9d98354b4",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+      "bytes": 15633
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "bytes": 24652
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "blob": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629",
+      "sha256": "8ad20875072b76181f4e419916f463e7ddc1282ba2accc451370ed7a80512d0f",
+      "bytes": 62973
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "blob": "b47ebe71f9238dabd1564d0e5d3673605cf4b1e3",
+      "sha256": "9b1d796c855eb4b161a803af49a46779d67490129f8ae305c020e9e7c60f1a8e",
+      "bytes": 18074
+    }
+  ],
+  "prompt_sha256_unchanged": {
+    "answer_en": "580942324b5ceaa4717fd2ec9077c9a46b07a0a56629950b26715e4df3f809dc",
+    "answer_uk": "a6b53a5b1e9a49da2b47b96d8318fe8392e091d5e22f4a493e9e8bd8a3d6377b",
+    "summary_en": "b564c3b980648cde7fe69480f2767ca4266070a7ee9ec3845feab03a9fa5a0ae",
+    "summary_uk": "cffec2b42a66f72126cbcdbc941534f1e5a6dd4be9df6f620384337bab6821d9"
+  },
+  "request_contract": {
+    "sources": "Each source carries exactly id, labels, spans. Labels contain only the stored authenticated title and edition, each exact string or null.",
+    "catalog_aliases": "The reviewed synthetic work title and reversible catalog edition label are sent exactly as stored, not decoded or rewritten into fixture fields.",
+    "input_budget": "At most32 sources; quote UTF8 bytes plus canonical title/edition-label UTF8 bytes total at most24,000. Enforced during preparation and request construction.",
+    "approval": "The typed request fingerprint includes these exact labels; label changes cannot reuse an older consent.",
+    "privacy": "Author, volume, paths, local identities, note text and full fixture metadata binding remain excluded.",
+    "qualifier_receipt": "carr-research-fixture-metadata-binding/2, model_request_metadata_fields=['title','edition'], model_calls=0"
+  },
+  "preserved": {
+    "wire_schema": "carr-research-draft/7",
+    "audit": "exact reasoning string maximum800 characters and verdict answer|abstain",
+    "prompts_schema_parser_strict_text_exact_to_parent": true,
+    "findings_validation_exact_to_parent": true,
+    "stored_schema": "carr-research-draft/1",
+    "source_span_identity_and_text_unchanged": true,
+    "provider_runtime_and_limits_unchanged": true,
+    "old_test_functions_retained": 65,
+    "native_fixture_from_parent_unchanged": true,
+    "frozen_historical_wire4_wire5_unchanged": true
+  },
+  "test_adaptations": {
+    "copied_label_tests": "Six reviewed #3770 test functions and helper copied byte-for-byte; all prior65 wire7 test functions retained.",
+    "maximum_schema": "Retains the256-span maximum schema/64KiB contract as a pure schema construction. Its artificial98,304-byte source quote table is explicitly rejected by request budget.",
+    "maximum_request": "Constructs exactly32 sources whose quotes+canonical labels total24,000B; confirms1536 tokens and schema budget; one extra quote byte is rejected.",
+    "qualifier": "Reviewed receipt/metadata-private-field controls composed into the current reasoning/verdict synthetic response fixture."
+  },
+  "verification": {
+    "exact_five_file_diff": "PASS",
+    "postimage_readbacks": "PASS",
+    "static_checks": {
+      "serviceFunctionsChanged": [
+        "prepare_research",
+        "research_request"
+      ],
+      "serviceFunctionsAdded": [
+        "research_source_labels",
+        "_research_source_bytes"
+      ],
+      "copiedFunctionsExact": [
+        {
+          "name": "research_source_labels",
+          "exact": true
+        },
+        {
+          "name": "_research_source_bytes",
+          "exact": true
+        },
+        {
+          "name": "prepare_research",
+          "exact": true
+        },
+        {
+          "name": "research_request",
+          "exact": true
+        }
+      ],
+      "promptsUnchanged": true,
+      "oldTestFunctions": 65,
+      "newTestFunctions": 71,
+      "oldTestNamesRemoved": [],
+      "existingTestBodiesChanged": [
+        "test_approved_actual_request_uses_its_immutable_mode_prefix",
+        "test_schema_order_and_worst_case_source_span_budget_remain_bounded",
+        "test_saved_abstention_retains_all_selected_references_across_restore"
+      ],
+      "copiedLabelTestTailExact": true,
+      "nativeFixtureUnchanged": true,
+      "nativeExecution": "NOT_RUN",
+      "existingTestBodiesChangedIgnoringInterFunctionWhitespace": [
+        "test_approved_actual_request_uses_its_immutable_mode_prefix",
+        "test_schema_order_and_worst_case_source_span_budget_remain_bounded"
+      ]
+    },
+    "python_tests": "NOT_RUN_EXECUTOR_OFFLINE",
+    "windows_native_tests": "NOT_RUN",
+    "model_calls": 0,
+    "publication": false
+  },
+  "limitations": [
+    "No semantic quality claim; required source/Windows native gates and original cohort quality regression remain pending.",
+    "This donor does not import historical workflow/campaign/fixture changes present elsewhere in the reviewed merge donor."
+  ]
+}

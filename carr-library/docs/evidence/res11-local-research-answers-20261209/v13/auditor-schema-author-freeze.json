@@ -1,0 +1,186 @@
+{
+  "schema": "carr-reasoned-wire-auditor-preparation/1",
+  "status": "SEALED_AUTHOR_PREPARATION_RECORD",
+  "independent_signoff": "Root will independently review these author-owned two files.",
+  "donor": {
+    "commit": "3d20fff7ae52aea02331721379ac9e44b3042ac2",
+    "tree": "0a10fb0e26e02d3e64662915b79aab3ecad968dd",
+    "parent": "e135aec288f2da611245e23caf6c9614f92a443a",
+    "base_tree": "9f8185362b64cc8ef012fc1fc9d9f3432c12aea9",
+    "exact_scope": "2 modified files; all other paths unchanged"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "old_blob": "fddeffc1b43d3dda1223227486b674e900fa7955",
+      "old_sha256": "9d3266b8ae8717c45d26cf20b9df0fc7494dd82e73bb70864d16a3de5ab8bac9",
+      "blob": "39cf9de6352c25aeb7e25b8f294163ae18cddbbf",
+      "bytes": 43337,
+      "sha256": "904fd1aa4e2489323e9f547699aa34078ecdc68875841132c1bfbcb346a4e4f5"
+    },
+    {
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "old_blob": "b03c67e50dc18bddcb941e351c9171fc8e5ce2df",
+      "old_sha256": "6b1711f504944bac8e0376868c9f32e821ce86579ed109ee118cfc2e28f5ae52",
+      "blob": "396a11da88bb7a8e8b87eb9ee51f29a9a5107188",
+      "bytes": 53762,
+      "sha256": "eefe9203a46a064477a14a556ce18fe605ffb759c0ba5bd9a49303b08b2a8a20"
+    }
+  ],
+  "service_freeze": {
+    "commit": "9e1dc4f1ccc17e8c997dffa26653f10172baef50",
+    "tree": "f799a3191d33da2b2ef939e727b8e2212c79a790",
+    "blob": "47b32d12c510db018ccb198fd9081bea77952c1d",
+    "bytes": 32512,
+    "sha256": "a82f6d176c8c1d07d2d1bd2a76f6c3343d355533c5e9161467585e8e97189c6a",
+    "pure_helpers_byte_identical": [
+      "_abstention",
+      "research_prompt",
+      "research_spans"
+    ],
+    "dependency": "Root composition must include this service donor before these source-pinned tests can execute."
+  },
+  "contract": {
+    "root_exact_keys": [
+      "audit",
+      "findings",
+      "schema"
+    ],
+    "wire": "carr-research-draft/7",
+    "audit_exact_keys": [
+      "reasoning",
+      "verdict"
+    ],
+    "reasoning": "Exact string, nonblank, printable Unicode/LF only, strict UTF-8, at most800 codepoints.",
+    "verdicts": [
+      "answer",
+      "abstain"
+    ],
+    "schema_generation_order": [
+      "reasoning",
+      "verdict"
+    ],
+    "json_member_order_acceptance_gate": false,
+    "retired_fragment_fields_rejected": true,
+    "wire6_rejected": true,
+    "all_findings_checked_before_abstention": true,
+    "abstention_saved_claims": 0,
+    "answer_requires_displayed_findings": true
+  },
+  "comparison": {
+    "auditor_blocks": 19,
+    "unchanged_auditor_blocks": [
+      "require",
+      "raw",
+      "canonical",
+      "decode",
+      "read",
+      "text",
+      "InertInput",
+      "inert_span",
+      "expected_metadata",
+      "source_checks",
+      "checked_spans",
+      "expected_request",
+      "request_fingerprint",
+      "preflight_checks",
+      "inspect_case",
+      "audit",
+      "main"
+    ],
+    "changed_auditor_blocks": [
+      "frozen_functions",
+      "protocol_checks"
+    ],
+    "old_test_count": 42,
+    "new_test_count": 47,
+    "unchanged_test_names": [
+      "test_exact_frozen_sources_without_product_import",
+      "test_pure_span_exact_384_boundary",
+      "test_span_sentence_boundary_unicode_and_crlf_are_not_normalized",
+      "test_span_256_bound_and_257_refusal",
+      "test_independent_coverage_rejects_bad_pure_span_result",
+      "test_metadata_same_titles_preserve_legacy_labels",
+      "test_metadata_shared_work_preserves_each_original_title_and_edition",
+      "test_metadata_receipt_or_anchor_tampering_refused",
+      "test_whole_source_formfeed_bom_and_primary_span_checksum",
+      "test_missing_source_segment_and_wrong_opaque_identity_refused",
+      "test_no_trim_or_partial_quote_even_with_recomputed_hash",
+      "test_typed_wire_has_1536_and_no_metadata_fields",
+      "test_inert_full_cohort_preflight_save_reopen_restore_and_bytes",
+      "test_preflight_tampered_late_input_or_absent_slot_is_refused",
+      "test_wire_budget_and_approval_tampering_are_mechanical_failures",
+      "test_first_truncation_retained_without_a_product_or_semantic_pass",
+      "test_protocol_invalid_draft_acceptance_refused",
+      "test_no_response_attempt_remains_incomplete",
+      "test_setup_failure_preserves_all_not_run_and_prohibits_any_call",
+      "test_orphan_render_cannot_be_classified_as_zero_call_not_run",
+      "test_frozen_hash_mismatch_fails_before_ast_execution",
+      "test_source_copy_corruption_refused",
+      "test_missing_save_reopen_receipt_is_not_a_pass",
+      "test_nontext_response_cannot_be_reclassified_as_a_valid_saved_draft",
+      "test_finding_order_is_preserved_and_citations_use_selected_source_order",
+      "test_focused_summary_uses_relevant_subset_without_truncating_original_input",
+      "test_ordinary_names_and_verbatim_finding_are_preserved_pages_are_refused",
+      "test_span64_bound_distinctness_and_cross_source_support",
+      "test_duplicate_finding_identity_ignores_span_order_but_preserves_distinct_prose",
+      "test_all32_sources_support33_findings_but_bounds_are_not_extended",
+      "test_32_source_and256_span_grammars_are_bounded_without_source_facts",
+      "test_original_utf8_response_bound_precedes_canonical_decode",
+      "test_resource_successor_alias_changes_only_the_model_and_approval_identity",
+      "test_retired_model_alias_cannot_be_relabelled_as_the_new_original_request"
+    ],
+    "changed_same_name_tests": [
+      "test_schema_has_one_bounded_whole_request_audit_and_only_authentic_spans",
+      "test_supported_negative_is_displayed_and_whole_audit_is_not",
+      "test_finding_text_1800_and_structural_text_scalars",
+      "test_exact_root_audit_finding_shapes_and_old_formats_are_refused",
+      "test_whole_audit_or_original_quotes_cannot_replace_displayed_findings"
+    ],
+    "renamed_tests": [
+      "test_whole_audit_800_total_and_each_subfield_bound",
+      "test_any_unresolved_returns_only_localized_abstention_after_all_findings_validated",
+      "test_empty_finding_list_is_only_allowed_when_request_has_unresolved_obligation"
+    ],
+    "new_names": [
+      "test_reasoning_800_codepoint_bound_preserves_unicode_and_newlines",
+      "test_abstain_verdict_returns_only_localized_abstention_after_all_findings_validated",
+      "test_empty_finding_list_is_only_allowed_with_abstain_verdict",
+      "test_reasoning_rejects_nonprintable_unicode_without_repair",
+      "test_reasoning_and_verdict_require_exact_string_types",
+      "test_closed_verdict_is_not_inferred_or_normalized_from_reasoning",
+      "test_saved_abstention_remains_localized_and_claimless",
+      "test_original_invalid_reasoning_rejection_is_retained_without_repair"
+    ]
+  },
+  "unchanged": {
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "max_output_tokens": 1536,
+    "max_response_bytes": 24000,
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "provider_sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+    "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+    "previous_auditor_sha256": "eb43cc3c8dd1aefdcba5f0054966f79bb6daadfa57a9476adc23f13fe43fe3b1",
+    "findings_validation_block": "BYTE_IDENTICAL",
+    "complete_source_span_request_response_saved_draft_backup_checks": "BYTE_IDENTICAL"
+  },
+  "validation": {
+    "exact_blob_readbacks": "PASS",
+    "exact_git_two_file_comparison": "PASS",
+    "preinterruption_draft_reconstruction": "Exact known SHA256006570e544fd4eec4c7f3a0a85244847231812cbbacc98eaa0c8f5b65d5bed2b restored before changing only the two final service pins.",
+    "python_test_functions": 47,
+    "python_tests": "NOT_RUN_IN_UNAVAILABLE_LOCAL_EXECUTOR; mandatory fresh source CI before models.",
+    "model_calls": 0,
+    "product_imports": 0,
+    "replays": 0,
+    "retries": 0,
+    "branch_publication": false,
+    "semantic_acceptance": "NOT_ASSESSED"
+  },
+  "first_originals": {
+    "archive": "e135aec288f2da611245e23caf6c9614f92a443a",
+    "unchanged": true,
+    "failures_not_relabelled": true
+  },
+  "later_integrations": "This seal is for source9e1dc only. Any later metadata-label or shared authenticity source change requires separately reviewed source pins."
+}

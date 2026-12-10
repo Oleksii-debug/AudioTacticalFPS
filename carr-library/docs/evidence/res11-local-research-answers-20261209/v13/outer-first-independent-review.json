@@ -1,0 +1,90 @@
+{
+  "schema": "carr-independent-reasoned-outer-harness-review/1",
+  "verdict": "PASS_SOURCE_REVIEW",
+  "scope": "Exact two-file donor490bc202 only; this is static source review, not native test execution or model/product acceptance.",
+  "reviewer_role": "Independent of the outer-harness author. This reviewer separately authored the two-file mechanical wire auditor; root owns its independent review.",
+  "donor": {
+    "commit": "490bc2029fdf2365f1116ef102e84fcbe87deaa6",
+    "tree": "46b5d1e77861a382baedd12808b3791798aa4b6f",
+    "parent": "03453000b312492737dcb63e71748480d449513e",
+    "exact_scope": "2 modified files; zero additions/removals"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "888478f3916b22c6ee383525ed19e6a9835c53dd",
+      "bytes": 48358,
+      "sha256": "e7caa1db78c1d76513b44fc9a4112c7fed682f4b118984ed2b258e07953a8b58"
+    },
+    {
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "9611f68cc8914d878d73aae8c1d406a090c3c763",
+      "bytes": 15656,
+      "sha256": "3381e022d6abc1be5ece85216741ed85402de1d6d8bf401bacf08532ef153971"
+    }
+  ],
+  "comparison": {
+    "old": 23,
+    "new": 23,
+    "unchanged": [
+      "require",
+      "unique",
+      "read_raw",
+      "decode",
+      "read_json",
+      "write_json",
+      "bound_file",
+      "current_source",
+      "inventory",
+      "ancestry",
+      "validate_integrity",
+      "validate_source_proof",
+      "prepare",
+      "finish_source",
+      "execute_one",
+      "audit_runtime",
+      "retained_research_request",
+      "audit_cohort",
+      "aggregate",
+      "main"
+    ],
+    "changed": [
+      "load_campaign",
+      "binding",
+      "artifact_name"
+    ]
+  },
+  "findings": [
+    "The full Git comparison contains exactly the declared two modified paths. Both complete UTF-8 source hashes were independently recomputed.",
+    "All20 unchanged helpers retain their exact bytes, including prepare, execute_one, audit_runtime, retained_research_request, audit_cohort and aggregate. No new evaluator dispatch, retry, subprocess or model operation was added.",
+    "load_campaign only adds mandatory first-Qwen3 intake/review pins, exact original failure counts and the reasoned-verdict protocol-scope equality. Existing corpus, policy, provider/model/runtime, finite schedule, exposed-only and preserved-history gates remain.",
+    "binding changes only carr-research-draft/6 to /7. artifact_name changes only the campaign namespace to res11-reasoned-cohort.",
+    "The top-level additions bind original source6306/run48457470428 attempt1 FAIL with70 requests/responses,64 automatic passes,61 independent accepts,8 meaning failures,1 protocol rejection,69 saved drafts and7 backups. outputs_replaced stays false.",
+    "Both newly required proof files were independently fetched at the exact parent03453000 and their UTF-8 SHA256 values match; the complete semantic summary's counts support the frozen history row.",
+    "All existing test controls remain. Eleven additional history/protocol mutations cover relabelled FAIL, replaced outputs, accepted/failure/protocol counts, missing intake/review, expanded reasoning bound, validation-order flag, strict-text flag and an extra verdict.",
+    "The campaign remains seven previously exposed10-case cohorts in this reviewed donor,70 maximum first dispatches,1536 output tokens,600-second product bound,30-second I/O,24000-byte parsed output,33 findings,CPU2 and existing3600/3630 cohort wrapper bounds."
+  ],
+  "proofs": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/root-intake.json",
+      "blob": "cca3be247ccf84fbab0eafadcc92d1c87081b250",
+      "bytes": 98325,
+      "sha256": "b616b4f14646a3bed166f23db9d8b55cfa93f052013b78d7b3e91646c6e76e58"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/semantic-review-summary.json",
+      "blob": "cb670642c9e625ac87d79baae41394914c491edc",
+      "bytes": 9337,
+      "sha256": "91453eba59b29b85aa605f86aaec6eb776acfa801c2ca9f421218d149369e9fb"
+    }
+  ],
+  "limitations": {
+    "python_tests": "NOT_RUN_BY_REVIEWER; fresh source CI is required before model dispatch.",
+    "final_workflow_and_manifest": "NOT_PART_OF_THIS_DONOR_REVIEW",
+    "later_nine_cohort_or_metadata_label_integrations": "NOT_COVERED; need separate final source review.",
+    "model_calls": 0,
+    "replay_calls": 0,
+    "originals_modified": false,
+    "semantic_acceptance": "NOT_ASSESSED"
+  }
+}
