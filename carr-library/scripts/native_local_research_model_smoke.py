@@ -379,7 +379,7 @@ if ($stage -eq 'install') {
         if ($matching.Count -ne 0) { throw 'The owned native executable is still alive' }
         $liveness.status = 'QUIESCENT'
         Write-First ('firewall-cleanup-liveness-' + $phase + '.json') $liveness
-        $profiles = @(Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)
+        $profiles = (Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)
         if ($profiles.Count -ne 3 -or @($profiles.Name | Sort-Object -Unique).Count -ne 3 -or
             @($profiles | Where-Object {$_.Name -notin @('Domain','Private','Public') -or $_.Enabled -notin @('True','False')}).Count -ne 0) {
             throw 'Cannot restore an unbound original firewall profile inventory'

@@ -517,7 +517,10 @@ def test_every_firewall_helper_stage_uses_the_same_bound_environment(tmp_path, m
 def test_module_bootstrap_retains_the_entire_original_hash_isolation_and_liveness_body():
     original = proof.FIREWALL_SCRIPT[len(proof.LEGACY_POWERSHELL_MODULES):]
     assert proof.FIREWALL_SCRIPT.startswith(proof.LEGACY_POWERSHELL_MODULES)
-    assert sha256(original.encode('utf-8')).hexdigest() == '8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3'
+    reader = ("        $profiles = (Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)\n")
+    assert original.count(reader) == 1
+    restored = original.replace(reader, reader.replace(' = (', ' = @(', 1), 1)
+    assert sha256(restored.encode('utf-8')).hexdigest() == '8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3'
     assert 'Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop' in proof.LEGACY_POWERSHELL_MODULES
     assert '$env:PSModulePath = $res11SystemModuleRoot' in proof.LEGACY_POWERSHELL_MODULES
     assert 'READ_ONLY_COMMAND_RESOLUTION' in proof.LEGACY_POWERSHELL_MODULES
@@ -602,3 +605,111 @@ def test_read_only_module_preflight_keeps_original_output_and_fails_before_weigh
     assert process['status'] == ('PASS' if outcome == 'complete' else 'FAIL')
     assert process['model_calls'] == process['firewall_operations'] == 0
     assert process['automatic_retry'] is False
+
+
+
+@pytest.mark.skipif(proof.os.name != 'nt', reason='Requires the existing Windows PowerShell 5.1 helper')
+def test_legacy_profile_reader_roundtrips_original_values_and_rejects_unbound_inventories(tmp_path):
+    # Exact first-run original: blob 81c4c9ecc59927bfc046a17b777c47012b468212.
+    original = (
+        b"[\r\n"
+        b"    {\r\n"
+        b"        \"Name\":  \"Domain\",\r\n"
+        b"        \"Enabled\":  \"True\"\r\n"
+        b"    },\r\n"
+        b"    {\r\n"
+        b"        \"Name\":  \"Private\",\r\n"
+        b"        \"Enabled\":  \"True\"\r\n"
+        b"    },\r\n"
+        b"    {\r\n"
+        b"        \"Name\":  \"Public\",\r\n"
+        b"        \"Enabled\":  \"True\"\r\n"
+        b"    }\r\n"
+        b"]\r\n"
+    )
+    assert len(original) == 219
+    assert sha256(original).hexdigest() == '34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177'
+    valid = json.loads(original)
+    mixed = [{'Name': 'Public', 'Enabled': 'False'},
+             {'Name': 'Domain', 'Enabled': 'True'},
+             {'Name': 'Private', 'Enabled': 'False'}]
+    payloads = {'original': original, 'mixed': json.dumps(mixed).encode('utf-8')}
+    invalid = {
+        'missing': valid[:2],
+        'duplicate': [valid[0], valid[0], valid[2]],
+        'unknown': [valid[0], {'Name': 'Workgroup', 'Enabled': 'True'}, valid[2]],
+        'invalid-enabled': [valid[0], {'Name': 'Private', 'Enabled': 'Unknown'}, valid[2]],
+        'nested': [valid],
+        'extra': valid + [{'Name': 'Domain', 'Enabled': 'True'}],
+        'empty': [],
+    }
+    payloads.update({name: json.dumps(rows).encode('utf-8') for name, rows in invalid.items()})
+    payloads['malformed'] = b'['
+    for name, raw in payloads.items():
+        directory = tmp_path / name
+        directory.mkdir()
+        (directory / 'firewall-profiles-before.json').write_bytes(raw)
+
+    # Execute the exact saved-inventory reader and unchanged guard only.
+    # No Get/Set/Remove-NetFirewall command is invoked by this regression.
+    start = proof.FIREWALL_SCRIPT.index('        $profiles = (Get-Content ')
+    end = proof.FIREWALL_SCRIPT.index('        $owned = ', start)
+    reader = proof.FIREWALL_SCRIPT[start:end]
+    old_assignment = reader.splitlines()[0].replace('$profiles = (', '$wrapped = @(', 1)
+    names = ','.join("'" + name + "'" for name in payloads)
+    script = proof.LEGACY_POWERSHELL_MODULES + r"""
+$res11RoundtripRoot = $env:CARR_TEST_PROFILE_DIRECTORY
+$directory = [IO.Path]::Combine($res11RoundtripRoot, 'original')
+""" + old_assignment + r"""
+$res11RoundtripRows = @()
+foreach ($res11Case in @(""" + names + r""")) {
+    $directory = [IO.Path]::Combine($res11RoundtripRoot, $res11Case)
+    $res11Row = [ordered]@{
+        case=$res11Case;status='REJECTED';count=0;names=@();enabled=@();error=$null
+    }
+    try {
+""" + reader + r"""
+        $res11Row.status = 'ACCEPTED'
+        $res11Row.count = $profiles.Count
+        $res11Row.names = @($profiles | ForEach-Object {[string]$_.Name})
+        $res11Row.enabled = @($profiles | ForEach-Object {[string]$_.Enabled})
+    } catch {
+        $res11Row.error = $_.Exception.Message
+    }
+    $res11RoundtripRows += [pscustomobject]$res11Row
+}
+$res11Roundtrip = [ordered]@{
+    old_outer_count=$wrapped.Count;old_inner_count=$wrapped[0].Count;
+    rows=$res11RoundtripRows
+}
+[IO.File]::WriteAllText(
+    [IO.Path]::Combine($res11RoundtripRoot, 'roundtrip.json'),
+    ($res11Roundtrip | ConvertTo-Json -Depth 8),
+    [Text.UTF8Encoding]::new($false))
+"""
+    executable, environment, _ = proof.legacy_powershell_environment(dict(proof.os.environ))
+    environment['CARR_TEST_PROFILE_DIRECTORY'] = str(tmp_path)
+    completed = proof.subprocess.run(
+        [str(executable), '-NoProfile', '-NonInteractive', '-Command', script],
+        env=environment, capture_output=True, timeout=45, check=False)
+    assert completed.returncode == 0, completed.stderr.decode('utf-8', errors='replace')
+    raw_report = (tmp_path / 'roundtrip.json').read_bytes()
+    assert len(raw_report) <= 16384
+    report = json.loads(raw_report)
+    assert report['old_outer_count'] == 1
+    assert report['old_inner_count'] == 3
+    assert [row['case'] for row in report['rows']] == list(payloads)
+    accepted = {'original': valid, 'mixed': mixed}
+    for row in report['rows']:
+        if row['case'] in accepted:
+            expected = accepted[row['case']]
+            assert row['status'] == 'ACCEPTED'
+            assert row['count'] == 3
+            assert row['names'] == [profile['Name'] for profile in expected]
+            assert row['enabled'] == [profile['Enabled'] for profile in expected]
+            assert row['error'] is None
+        else:
+            assert row['status'] == 'REJECTED'
+            assert row['error']
+            if row['case'] != 'malformed':
+                assert row['error'] == 'Cannot restore an unbound original firewall profile inventory'
