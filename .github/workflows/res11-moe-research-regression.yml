@@ -1,0 +1,490 @@
+name: RES-11 prospective MoE resource regressions and native entrypoint
+
+on:
+  push:
+    branches: ['res11/plan6-moe-research-regression-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-moe-research-regression.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-moe-research-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EVIDENCE_DIRECTORY: res11-moe-source
+      EXPECTED_SOURCE: ${{ github.sha }}
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v14/resource-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'PENDING_ROOT_MANIFEST_SHA256'
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Freeze all nine inputs and both exact source components before any inference
+        timeout-minutes: 10
+        env:
+          CARR_FREEZE_PROOF_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -B scripts/research_whole_request_regression.py preflight \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" --output res11-moe-source
+          unset CARR_FREEZE_PROOF_TOKEN
+      - name: Prepare the existing source dependencies without installing the application
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B - <<'PYINSTALL'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PYINSTALL
+          python -B -m pip check
+          python -B -m pip list --format=json > "$EVIDENCE_DIRECTORY/python-dependencies.json"
+          python -B - <<'PYIMPORT'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PYIMPORT
+      - name: Require all-source snapshot, ordinary recovery and existing research regressions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_provider_research_schema.py \
+            tests/e2e/test_provider_capabilities.py \
+            tests/research/test_local_answers.py \
+            tests/research/test_local_answer_qualification.py \
+            tests/research/test_research_answer_campaign.py \
+            tests/research/test_research_answer_regression.py \
+            tests/research/test_source_group_research_auditor.py \
+            tests/research/test_historical_wire4_parser.py \
+            tests/research/test_historical_wire5_parser.py \
+            tests/research/test_research_whole_request_regression.py \
+            tests/research/test_whole_request_research_audit.py \
+            tests/research/test_research_model_resource_preflight.py \
+            tests/reader/test_referenced_span_snapshot.py \
+            tests/reader/test_span_snapshot.py \
+            tests/reader/test_saved_span_compatibility.py \
+            tests/reader/test_saved_evidence.py \
+            tests/research/test_saved_evidence_read_bounds.py \
+            tests/citations/test_res11_span_preflight.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_backup_reading_state.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_insights_budget.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            tests/research/test_outline_export.py \
+            tests/research/test_review_matrix.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_res13_main_menu_caption_coverage.py \
+            tests/ui/test_research_actions.py \
+            tests/ui/test_desktop_handlers.py 2>&1 | tee res11-moe-source/source-tests.txt
+      - name: Preserve the unchanged complete source inventory
+        if: always()
+        run: |
+          python -B scripts/research_whole_request_regression.py source-finish \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" --output res11-moe-source
+      - name: Preserve the original source qualification receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-moe-source-${{ github.sha }}
+          path: carr-library/res11-moe-source/
+          if-no-files-found: error
+          retention-days: 14
+
+  actual-qwen:
+    needs: [source-contracts, native-entrypoint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        cohort: [regression-v1, regression-v2, regression-v3, regression-v4, regression-v5, regression-v6, regression-v7, regression-v8, regression-v9]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EVIDENCE_DIRECTORY: res11-moe-results
+      COHORT_ID: ${{ matrix.cohort }}
+      EXPECTED_SOURCE: ${{ github.sha }}
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v14/resource-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'PENDING_ROOT_MANIFEST_SHA256'
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Receive the exact common source proof
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res11-moe-source-${{ github.sha }}
+          path: ${{ runner.temp }}/res11-moe-source-proof
+      - name: Bind this independent ten-case job before model acquisition
+        run: |
+          set -euo pipefail
+          python -B scripts/research_whole_request_regression.py prepare \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" --cohort "$COHORT_ID" \
+            --source-proof "$RUNNER_TEMP/res11-moe-source-proof" --output res11-moe-results
+      - name: Prepare the existing source dependencies without installing the application
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B - <<'PYINSTALL'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PYINSTALL
+          python -B -m pip check
+          python -B -m pip list --format=json > "$EVIDENCE_DIRECTORY/python-dependencies.json"
+          python -B - <<'PYIMPORT'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PYIMPORT
+      - name: Require measured host fit and the frozen pointer, then acquire the single prospective resource
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-moe-runtime"
+          mkdir "$runtime_root"
+          timeout --signal=TERM --kill-after=5s 45s python -B scripts/research_model_resource_preflight.py \
+            --source-commit "$EXPECTED_SOURCE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --cohort "$COHORT_ID" --destination "$runtime_root" --output res11-moe-results \
+            --phase before-acquisition 2>&1 | tee res11-moe-results/resource-preflight.txt
+          (
+            cd "$runtime_root"
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \
+              --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+            test "$(stat -c %s runtime.zip)" = 13113111
+            echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 12216983552 \
+              --output Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf 'https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/a6bad56889e1d450f4d60417f2eb664a3388ed07/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf'
+            test "$(stat -c %s Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf)" = 12216983552
+            echo '292daa2b66aec59d075532d0bcf05010bf4a3b012a4216c28dc021b73d1e9ab4  Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf' | sha256sum -c -
+            unzip -q runtime.zip -d runtime
+          )
+          sha256sum "$runtime_root/runtime.zip" "$runtime_root/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf" > res11-moe-results/model-before.sha256
+      - name: Execute this fixed ten-case cohort once in its own loopback namespace
+        id: infer
+        timeout-minutes: 65
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-moe-runtime"
+          evidence_root="$PWD/res11-moe-results"
+          timeout --signal=TERM --kill-after=5s 45s python -B scripts/research_model_resource_preflight.py \
+            --source-commit "$EXPECTED_SOURCE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --cohort "$COHORT_ID" --destination "$runtime_root" --output "$evidence_root" \
+            --phase before-load 2>&1 | tee "$evidence_root/resource-preflight-before-load.txt"
+          cat > "$runtime_root/inside.sh" <<'SH'
+          set -euo pipefail
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          {
+            printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+            ip -br addr
+            ip route
+          } > "$EVIDENCE/network-namespace.txt"
+          mapfile -t servers < <(find "$STAGE/runtime" -type f -name llama-server -print)
+          test "${#servers[@]}" = 1
+          server="${servers[0]}"
+          chmod +x "$server"
+          sha256sum "$server" > "$EVIDENCE/server-executable.sha256"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" --version > "$EVIDENCE/llama-version.txt" 2>&1
+          printf '%s\n' '--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536' > "$EVIDENCE/server-parameters.txt"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" \
+            --host 127.0.0.1 --port 18089 --model "$STAGE/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf" \
+            --alias qwen3-30b-a3b-instruct-2507-iq3_xxs --ctx-size 4096 --threads 2 \
+            --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536 > "$EVIDENCE/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 90); do
+            kill -0 "$server_pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health > "$EVIDENCE/server-health.json"
+          cd "$PRODUCT/carr-library"
+          timeout --signal=TERM --kill-after=30s 3630s "$CLIENT_PYTHON" -B - numeric-loopback <<'PYCOHORT' 2>&1 | tee "$EVIDENCE/actual-model.txt"
+          import os
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from scripts.research_whole_request_regression import main
+          raise SystemExit(main(['execute', '--campaign', os.environ['CAMPAIGN_FILE'],
+              '--campaign-sha256', os.environ['CAMPAIGN_SHA256'],
+              '--source-commit', os.environ['EXPECTED_SOURCE'], '--cohort', os.environ['COHORT_ID'],
+              '--output', os.environ['EVIDENCE']]))
+          PYCOHORT
+          git diff --exit-code
+          SH
+          # Each matrix job owns one server/namespace. No concurrent requests share it.
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 STAGE="$2" PRODUCT="$3" CLIENT_PYTHON="$4" EVIDENCE="$5" HOST_NETNS="$6" EXPECTED_SOURCE="$7" COHORT_ID="$8" CAMPAIGN_FILE="$9" CAMPAIGN_SHA256="${10}" bash "$2/inside.sh"' bash "$(id -un)" "$runtime_root" "$GITHUB_WORKSPACE" "$(command -v python)" "$evidence_root" "$(readlink /proc/self/ns/net)" "$EXPECTED_SOURCE" "$COHORT_ID" "$CAMPAIGN_FILE" "$CAMPAIGN_SHA256" 2>&1 | tee res11-moe-results/namespace-run.txt
+      - name: Verify unchanged model inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f res11-moe-results/model-before.sha256; then
+            sha256sum -c res11-moe-results/model-before.sha256 > res11-moe-results/model-after.txt
+          fi
+      - name: Preserve this job's complete unchanged source inventory
+        if: always()
+        run: |
+          python -B scripts/research_whole_request_regression.py source-finish \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" --output res11-moe-results
+      - name: Audit the exact partial or complete first output without a model
+        if: always()
+        run: |
+          python -B scripts/research_whole_request_regression.py audit \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" --cohort "$COHORT_ID" \
+            --execution-outcome '${{ steps.infer.outcome }}' --output res11-moe-results
+      - name: Independently audit the retained first responses without product replay
+        if: always()
+        run: |
+          python -B - <<'PYINDEPENDENT'
+          import json, os, pathlib, subprocess, sys
+          spec = json.loads(pathlib.Path(os.environ['CAMPAIGN_FILE']).read_bytes())
+          cohort = next(c for c in spec['cohorts'] if c['id'] == os.environ['COHORT_ID'])
+          output = pathlib.Path('res11-moe-results/independent-mechanical.json')
+          subprocess.run([sys.executable, '-B', 'scripts/audit_whole_request_research_cohort.py',
+              '--cohort-directory', 'res11-moe-results/actual', '--cohort', cohort['id'],
+              '--role', 'REGRESSION', '--source-commit', os.environ['EXPECTED_SOURCE'],
+              '--service', 'src/carr_library/research/local_answers.py',
+              '--provider', 'src/carr_library/providers.py',
+              '--qualifier', 'scripts/qualify_local_research_answers.py',
+              '--fixture-sha256', cohort['sha256'], '--output', str(output)], check=True)
+          review = json.loads(output.read_bytes())
+          if review['mechanical_verdict'] != 'PASS':
+              raise SystemExit('Original retained evidence is incomplete or mechanically inconsistent.')
+          PYINDEPENDENT
+      - name: Preserve every original request response and source-bound draft
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-moe-cohort-${{ github.sha }}-${{ matrix.cohort }}
+          path: |
+            carr-library/res11-moe-results/*.txt
+            carr-library/res11-moe-results/*.json
+            carr-library/res11-moe-results/*.sha256
+            carr-library/res11-moe-results/*.log
+            carr-library/res11-moe-results/actual/*.json
+            carr-library/res11-moe-results/actual/**/*.json
+            carr-library/res11-moe-results/actual/**/*.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  aggregate-first-outputs:
+    if: always()
+    needs: [source-contracts, actual-qwen]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EVIDENCE_DIRECTORY: res11-moe-campaign
+      EXPECTED_SOURCE: ${{ github.sha }}
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v14/resource-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'PENDING_ROOT_MANIFEST_SHA256'
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Prepare existing source dependencies for the offline typed-wire audit
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIRECTORY"
+          python -B - <<'PYINSTALL'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PYINSTALL
+          python -B -m pip check
+          python -B -m pip list --format=json > "$EVIDENCE_DIRECTORY/python-dependencies.json"
+          python -B - <<'PYIMPORT'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PYIMPORT
+      - name: Receive the original common source proof if available
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res11-moe-source-${{ github.sha }}
+          path: ${{ runner.temp }}/res11-moe-source-proof
+      - name: Receive all distinct first cohort artifacts without merging directories
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: res11-moe-cohort-${{ github.sha }}-*
+          path: ${{ runner.temp }}/res11-moe-cohorts
+          merge-multiple: false
+      - name: Require all nine exact first receipts or preserve an explicit incomplete failure
+        if: always()
+        run: |
+          python -B scripts/research_whole_request_regression.py aggregate \
+            --campaign "$CAMPAIGN_FILE" --campaign-sha256 "$CAMPAIGN_SHA256" \
+            --source-commit "$EXPECTED_SOURCE" \
+            --source-proof "$RUNNER_TEMP/res11-moe-source-proof" \
+            --source-job-result '${{ needs.source-contracts.result }}' \
+            --matrix-job-result '${{ needs.actual-qwen.result }}' \
+            --artifacts "$RUNNER_TEMP/res11-moe-cohorts" --output res11-moe-campaign/result.json
+      - name: Preserve the no-model campaign verdict for independent claim review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-moe-campaign-${{ github.sha }}
+          path: carr-library/res11-moe-campaign/
+          if-no-files-found: error
+          retention-days: 14
+
+  native-entrypoint:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src;.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned native source runtime without installing the application
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-moe-native-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
+          $sha | Set-Content res11-moe-native-results/source-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res11-moe-native-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-moe-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-moe-native-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-moe-native-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify native registered bilingual consent, review, save, reopen and Stop
+        timeout-minutes: 5
+        run: |
+          foreach ($language in @('en','uk')) {
+            & $env:CARR_SOURCE_PYTHON -B tests/ui/native_local_research_smoke.py --require-windows --language $language --report "res11-moe-native-results/native-$language.json" 2>&1 | Tee-Object "res11-moe-native-results/native-$language.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/ui/test_res13_dynamic_menu_registration.py tests/research/test_research_model_resource_preflight.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve native source evidence with explicit synthetic transport scope
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-moe-native-entrypoint-${{ github.sha }}
+          path: carr-library/res11-moe-native-results/
+          if-no-files-found: error
+          retention-days: 14
