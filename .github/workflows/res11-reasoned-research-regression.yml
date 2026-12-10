@@ -2,7 +2,7 @@ name: RES-11 reasoned-verdict exposed regressions and native entrypoint
 
 on:
   push:
-    branches: ['res11/plan6-reasoned-research-regression-20261209']
+    branches: ['res11/plan6-reasoned-research-sourcefix-20261209']
     paths: ['carr-library/**', '.github/workflows/res11-reasoned-research-regression.yml']
 
 permissions:
@@ -23,8 +23,8 @@ jobs:
     env:
       EVIDENCE_DIRECTORY: res11-reasoned-source
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/regression-prerequisites.json
-      CAMPAIGN_SHA256: '9a747cac0f9fbf163345267a9a53ec5ae24d2990cbe07135e76fdd8110731a12'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -140,8 +140,8 @@ jobs:
       EVIDENCE_DIRECTORY: res11-reasoned-results
       COHORT_ID: ${{ matrix.cohort }}
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/regression-prerequisites.json
-      CAMPAIGN_SHA256: '9a747cac0f9fbf163345267a9a53ec5ae24d2990cbe07135e76fdd8110731a12'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -331,8 +331,8 @@ jobs:
     env:
       EVIDENCE_DIRECTORY: res11-reasoned-campaign
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/regression-prerequisites.json
-      CAMPAIGN_SHA256: '9a747cac0f9fbf163345267a9a53ec5ae24d2990cbe07135e76fdd8110731a12'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json
+      CAMPAIGN_SHA256: 'c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
