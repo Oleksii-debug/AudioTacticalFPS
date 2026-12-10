@@ -68,7 +68,7 @@ def test_reviewed_generation_cannot_be_substituted_after_rerun(
     assert jobs.read_json(target / 'transcription-export.json')['completion_sha256'] == new_sha
 
 
-@pytest.mark.parametrize('operation', ['export', 'subtitles'])
+@pytest.mark.parametrize('operation', ['export', 'subtitles', 'reading_copy'])
 def test_reviewed_output_recovers_interrupted_archival_without_relocking(
         prepared_environment, real_protocol_child, tmp_path, monkeypatch, operation):
     from uuid import uuid4
@@ -101,6 +101,10 @@ def test_reviewed_output_recovers_interrupted_archival_without_relocking(
         assert exported['completion_sha256'] == expected
         for row in exported['outputs']:
             assert hashlib.sha256((target / 'files' / row['path']).read_bytes()).hexdigest() == row['sha256']
+    elif operation == 'reading_copy':
+        selected = next(row for row in summary['outputs'] if row['format'] == 'txt')
+        project = service.reading_copy(identity, selected['path'], expected_completion_sha256=expected)
+        assert project.original_text == (Path(summary['results_root']) / selected['path']).read_text(encoding='utf-8-sig')
     else:
         selected = next(row for row in summary['outputs'] if row['format'] == 'json')
         project = from_verified(service, identity, selected['path'], expected_completion_sha256=expected)
@@ -109,6 +113,39 @@ def test_reviewed_output_recovers_interrupted_archival_without_relocking(
     assert receipt.read_bytes() == original_receipt
     assert not (job / '.archive-intent.json').exists()
     assert service.completed(identity)['completion_sha256'] == expected
+
+
+def test_reading_copy_excludes_rerun_at_the_verified_output_boundary(
+        prepared_environment, real_protocol_child, monkeypatch):
+    from carr_library import transcription_service
+
+    service, manifest, _, identity, summary = complete(prepared_environment)
+    chosen = next(row for row in summary['outputs'] if row['format'] == 'txt')
+    output = Path(summary['results_root']) / chosen['path']
+    original_text = output.read_text(encoding='utf-8-sig')
+    expected = summary['completion_sha256']
+    original_reader = transcription_service.verified_reader
+    observed = []
+
+    def competing_reader(path, *args, **kwargs):
+        if Path(path) == output and not observed:
+            observed.append(True)
+            # The real supervisor would otherwise archive the reviewed run
+            # and publish another receipt before the editor reads its bytes.
+            with pytest.raises(RuntimeError, match='Another render'):
+                service.run(identity, manifest, timeout=10)
+        return original_reader(path, *args, **kwargs)
+
+    monkeypatch.setattr(transcription_service, 'verified_reader', competing_reader)
+    project = service.reading_copy(identity, chosen['path'], expected_completion_sha256=expected)
+    assert observed == [True]
+    assert project.original_text == original_text
+    assert service.completed(identity)['completion_sha256'] == expected
+    # The guards belong only to the copy and release before returning.
+    newer = service.run(identity, manifest, timeout=10)
+    assert newer['completion_sha256'] != expected
+    with pytest.raises(ValueError, match='reviewed transcription changed'):
+        service.reading_copy(identity, chosen['path'], expected_completion_sha256=expected)
 
 
 def test_single_format_selection_and_missing_format_refusal(
