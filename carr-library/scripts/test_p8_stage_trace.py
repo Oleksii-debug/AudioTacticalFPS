@@ -1,7 +1,7 @@
 import json
 from types import SimpleNamespace
 import unittest
-from observe_p8_ordinary_stages import digest, trace_search
+from observe_p8_ordinary_stages import digest, trace_search, compare_first_pair
 
 
 class StageTrace(unittest.TestCase):
@@ -78,6 +78,37 @@ class StageTrace(unittest.TestCase):
 
     def test_original_failure_restores_every_wrapper(self):
         self.run_pipeline(fail=True)
+
+
+class FirstPairComparison(unittest.TestCase):
+    def test_all_stage_classifications(self):
+        from copy import deepcopy
+        anchor = dict(whole_cosine=.5, selected_eligible=True, score=1., query_sha256='q',
+                      window_sha256='s', input_ids_sha256='i', pair_tokens=4,
+                      no_logit_f32_hex='0', yes_logit_f32_hex='1')
+        first = dict(anchors=[anchor], lexical=False)
+        stages = dict(rank=[dict(query_sha256='q', windows=[dict(key=['w'], source_sha256='s')],
+                                 returned_keys=[['w']])],
+                      cosine=[[dict(key=['w'], score_hex=(.5).hex())]],
+                      pair_calls=[dict(pairs=[dict(query_sha256='q', source_sha256='s')],
+                                       results=[dict(input_ids_sha256='i', pair_tokens=4, score=1.,
+                                                     no_logit_f32_hex='0', yes_logit_f32_hex='1')])],
+                      lexical_calls=[dict(hits=[])], final=[{}])
+        for expected, change in (
+                ('NONE', lambda t: None),
+                ('QUERY_OR_WINDOW_IDENTITY', lambda t: t['rank'][0].update(query_sha256='x')),
+                ('PAIR_ELIGIBILITY', lambda t: t.update(pair_calls=[])),
+                ('PAIR_TEXT_IDENTITY', lambda t: t['pair_calls'][0]['pairs'][0].update(source_sha256='x')),
+                ('PAIR_TOKEN_IDENTITY', lambda t: t['pair_calls'][0]['results'][0].update(input_ids_sha256='x')),
+                ('NATIVE_PAIR_OUTPUT', lambda t: t['pair_calls'][0]['results'][0].update(score=-1.)),
+                ('RANK_ADMISSION', lambda t: t['rank'][0].update(returned_keys=[])),
+                ('LEXICAL_MATCH', lambda t: t['lexical_calls'][0].update(hits=[{}])),
+                ('FINAL_FUSION', lambda t: t.update(final=[])),
+                ('COSINE_ONLY', lambda t: t['cosine'][0][0].update(score_hex=(.51).hex()))):
+            with self.subTest(stage=expected):
+                live = deepcopy(stages)
+                change(live)
+                self.assertEqual(compare_first_pair(live, first, 0.)['first_difference'], expected)
 
 
 if __name__ == '__main__':
