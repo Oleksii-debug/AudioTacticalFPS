@@ -1,0 +1,167 @@
+# Diagnostic only: remove this branch selector before receiving product changes.
+name: RES-03 saved effect origin and setup guide checks
+on:
+  push:
+    branches: [res03/check-narrated-origin-2c8c-20261210]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RETAINED_TESTED_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and install dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res03-book-effect-presets-results
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git rev-parse HEAD > res03-book-effect-presets-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res03-book-effect-presets-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res03-book-effect-presets-results/test-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip install --only-binary=:all: reportlab==4.4.9
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sys
+          from pathlib import Path
+          expected = {
+              'src/carr_library/ui/book_batch_dialog.py': '5f6923e3f6b2bccb1d82bde265153353e7797e2ece073c57e9814cd1ed1d470b',
+              'tests/ui/test_book_batch_dialog.py': '2e8b0f1fcb66b7db9d1fc8a85ee1250fd9a0a17f24802bbc68452369630a82f8',
+              'docs/START_UK.txt': '1fc4931ea656da67e91aaef397bdcdf8e37dbc01d8c0fbba0ab3bedfc6714ec1',
+              'docs/START_V3_UK.txt': '1fdd90c2b40164df50f0fb2fbe44e741587b1f005a3f1e8136c2bcb1525481e1',
+              'tests/ui/test_res03_book_presets.py': 'da249b3a64fdede8901cd16b49f21f1f9a7be1222fa4f305d177e235becd46f4',
+              'tests/ui/test_res02_batch_dialog_authority.py': 'cc145812183261d1cd5fec987767ea5bdeac3fb4f59d32ce247229ac495d141d',
+              'tests/ui/test_remaining_dialog_locale.py': '0fe437e408cd284a63ce062bd8f07a06765f3283ff91582363aa09b8cae73605',
+          }
+          actual = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in expected}
+          if actual != expected:
+              raise SystemExit('The frozen source/test postimages differ from b30bccb01bda88e9bef2d918b3357ab521e01340.')
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('res03-book-effect-presets-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'source_files': actual,
+              'frozen_implementation': 'b30bccb01bda88e9bef2d918b3357ab521e01340',
+              'scope': 'Per-book typed effect capture, cancellation, managed reopen and existing batch FFmpeg contracts',
+              'application_installation': 'NOT_RUN', 'native_ui': 'NOT_RUN',
+              'nvda_speech': 'NOT_RUN', 'physical_audio': 'NOT_RUN', 'model_inference': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res03-book-effect-presets-results/dependencies.json
+      - name: Verify the existing pinned Windows FFmpeg runtime
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res03-book-effect-presets-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res03-book-effect-presets-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Record actual FFmpeg and FFprobe identities
+        run: |
+          set -euo pipefail
+          ffmpeg -version > res03-book-effect-presets-results/ffmpeg-version.txt
+          ffprobe -version > res03-book-effect-presets-results/ffprobe-version.txt
+          python - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          result = {}
+          for name in ('ffmpeg', 'ffprobe'):
+              path = Path(shutil.which(name)).resolve(strict=True)
+              with path.open('rb') as stream:
+                  result[name] = {'path': str(path), 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()}
+          Path('res03-book-effect-presets-results/decoder-identities.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require all six complete source modules without skips
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -rs \
+            tests/ui/test_book_batch_dialog.py \
+            tests/ui/test_res03_book_presets.py \
+            tests/ui/test_res02_batch_dialog_authority.py \
+            tests/ui/test_remaining_dialog_locale.py \
+            tests/audio/test_book_plans.py \
+            tests/audio/test_book_batch.py \
+            --junitxml=res03-book-effect-presets-results/source.xml \
+            2>&1 | tee res03-book-effect-presets-results/source.log
+          python - <<'PY'
+          from collections import Counter
+          import json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res03-book-effect-presets-results/source.xml').getroot()
+          cases = list(root.iter('testcase'))
+          expected = {
+              'tests.ui.test_book_batch_dialog': 31,
+              'tests.ui.test_res03_book_presets': 11,
+              'tests.ui.test_res02_batch_dialog_authority': 103,
+              'tests.ui.test_remaining_dialog_locale': 52,
+              'tests.audio.test_book_plans': 16,
+              'tests.audio.test_book_batch': 33,
+          }
+          actual = dict(Counter(case.get('classname') for case in cases))
+          if actual != expected or len(cases) != 246:
+              raise SystemExit('The six complete required suites were not executed.')
+          if len({(case.get('classname'), case.get('name')) for case in cases}) != len(cases):
+              raise SystemExit('Duplicate case identity cannot establish complete qualification.')
+          if any(case.find(kind) is not None for case in cases for kind in ('failure', 'error', 'skipped')):
+              raise SystemExit('Required source qualification contains a failure, error or skip.')
+          if any(int(suite.get(key, 0)) for suite in root.iter('testsuite') for key in ('failures', 'errors', 'skipped')):
+              raise SystemExit('JUnit suite totals are not clean.')
+          Path('res03-book-effect-presets-results/strict-result.json').write_text(json.dumps({
+              'status': 'PASS', 'cases': len(cases), 'modules': actual,
+              'native_ui': 'NOT_RUN', 'physical_audio': 'NOT_RUN', 'model_inference': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          print('246 distinct source cases passed; zero failures, errors or skips.')
+          PY
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res03-book-effect-presets-windows-${{ github.sha }}
+          path: carr-library/res03-book-effect-presets-results/
+          if-no-files-found: error
+          retention-days: 7
