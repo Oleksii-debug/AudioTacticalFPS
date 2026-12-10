@@ -5,12 +5,13 @@ Run only in an authorized isolated native job. No network acquisition, retry,
 extra inference, production activation, new calibration, or quality decision.
 """
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import importlib.metadata
 import json
 from pathlib import Path
 import platform
+import socket
 from tempfile import TemporaryDirectory
 from time import monotonic
 from unittest.mock import patch
@@ -31,6 +32,19 @@ def inventory(replay):
     return values
 
 
+@contextmanager
+def block_python_connection_paths():
+    """Block common Python connection entrypoints; not native egress isolation."""
+    def no_network(*args, **kwargs):
+        raise AssertionError('Network forbidden during P8 diagnostic execution.')
+    with ExitStack() as stack:
+        for name in ('connect', 'connect_ex'):
+            stack.enter_context(patch.object(socket.socket, name, no_network))
+        for name in ('create_connection', 'getaddrinfo'):
+            stack.enter_context(patch.object(socket, name, no_network))
+        yield
+
+
 def run(args, checkpoint):
     import replay_p8_selected_development as replay
     from carr_library import semantic, semantic_p8 as joint, semantic_p8_runtime
@@ -43,7 +57,7 @@ def run(args, checkpoint):
               'scope': 'DEVELOPMENT_ONLY_NOT_QUALITY', 'quality_acceptance': 'NOT_ASSESSED',
               'production_activation': False, 'automatic_retry': False,
               'extra_pair_calls': 0, 'extra_rank_calls': 0,
-              'python_socket_policy': 'BLOCKED_DURING_EXECUTION',
+              'python_socket_policy': 'COMMON_CONNECTION_PATHS_BLOCKED_DURING_EXECUTION',
               'native_egress': 'NOT_MEASURED', 'scopes': []}
     ranker = None
     before = None
@@ -53,9 +67,6 @@ def run(args, checkpoint):
         if value <= 0:
             raise TimeoutError('P8 diagnostic deadline exceeded.')
         return min(replay.SCOPE_SECONDS, value)
-
-    def no_network(*args, **kwargs):
-        raise AssertionError('Network forbidden during P8 diagnostic execution.')
 
     def verify(condition, message):
         if not condition:
@@ -99,8 +110,7 @@ def run(args, checkpoint):
                                 ('fastembed', 'onnxruntime', 'tokenizers', 'numpy')})
         checkpoint(report)
         with ExitStack() as stack:
-            for name in ('socket.connect', 'socket.connect_ex', 'create_connection', 'getaddrinfo'):
-                stack.enter_context(patch('socket.' + name, no_network))
+            stack.enter_context(block_python_connection_paths())
             tmp = Path(stack.enter_context(TemporaryDirectory(prefix='res11-p8-stage-trace-')))
             remaining()
             semantic.verify_model_bundle(args.model_dir)
