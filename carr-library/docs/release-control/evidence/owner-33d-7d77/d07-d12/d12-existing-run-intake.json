@@ -1,0 +1,43 @@
+{
+  "schema": "resonance-d12-existing-terminal-intake/1",
+  "scope": "Read-only intake of already executed owner runs; no new model call, source change or quality promotion.",
+  "p8": {
+    "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "run": 48492342637,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      148966055021,
+      148966055237,
+      148966946288
+    ],
+    "scope_limit": "Run and jobs metadata only; this intake does not independently establish384 pair parity, fresh quality or production default eligibility."
+  },
+  "ordinary_qwen4b": {
+    "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "run": 48492143013,
+    "status": "completed",
+    "conclusion": "failure",
+    "aggregate_job": 148976339111,
+    "original_primary_log_read": true,
+    "model_calls": 90,
+    "retained_response_envelopes": 90,
+    "case_records": 90,
+    "automatic_passes": 86,
+    "failed_cohorts": [
+      "regression-v5",
+      "regression-v7",
+      "regression-v8",
+      "regression-v9"
+    ],
+    "first_failed_attempt_replaced": false,
+    "artifact": {
+      "id": 16377126891,
+      "bytes": 22947,
+      "upload_sha256": "982b8d78498bd83011f0401cd3a411a22e31a7442575d511b1f3ee964d0ae004",
+      "independently_downloaded_in_this_intake": false
+    },
+    "scope_limit": "Automatic source/cohort results only. Independent claim-level adjudication is not supplied and original FAIL remains."
+  },
+  "remaining": "D12-B and wholePlan6 remain open. Consume actual owner qualification/integration; preserve all first outputs and frozen thresholds. Do not retry unchanged."
+}

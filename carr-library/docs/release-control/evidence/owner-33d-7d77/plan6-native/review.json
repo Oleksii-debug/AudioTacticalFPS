@@ -1,0 +1,121 @@
+{
+  "schema": "res11-22cc-independent-original-artifact-review/1",
+  "reviewer": "/root/release_inventory",
+  "verdict": "ACCEPT_EXACT_EXECUTED_NATIVE_COMPONENT_ONLY",
+  "source": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+  "run": 48494028950,
+  "job": 148972586374,
+  "artifact": {
+    "id": 16376640908,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48494028950/artifacts/16376640908",
+    "bytes": 63348,
+    "sha256": "29bb4f93aef008933422c10ac710374fdb6a8938482f0e175243835fca052638",
+    "matches_api_digest": true,
+    "matches_primary_upload_digest": true,
+    "unique_members": 52,
+    "crc": "ALL_PASS"
+  },
+  "primary_json_match": {
+    "native_route": true,
+    "execution": true
+  },
+  "source_identity": {
+    "execution_paths": 13,
+    "execution_git_exact": 13,
+    "dynamic_module_paths": 3,
+    "dynamic_git_exact": 3,
+    "source_before_after_exact": true,
+    "target": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e",
+    "target_exact": 3,
+    "target_different": [
+      "carr-library/packaging/research-model-setup/source-lock.json",
+      "carr-library/packaging/setup_local_research_model.py",
+      "carr-library/scripts/ci_check.py",
+      "carr-library/scripts/native_local_research_model_smoke.py",
+      "carr-library/src/carr_library/providers.py",
+      "carr-library/src/carr_library/research/local_answers.py",
+      "carr-library/src/carr_library/research/local_model_profile.py",
+      "carr-library/src/carr_library/ui/desktop_app.py",
+      "carr-library/src/carr_library/ui/research_answers.py",
+      "carr-library/tests/ui/native_local_research_smoke.py"
+    ],
+    "inventory": "source-inventory.json"
+  },
+  "native": {
+    "language": "uk",
+    "checks": 116,
+    "errors": 0,
+    "native_menu_cycles": 4,
+    "uia_msaa_states": 11,
+    "keyboard_events": 82,
+    "observed_button_activations": 11,
+    "scenario_seconds": 109.54699999999957,
+    "model_transport": "ORDINARY_DIRECTTRANSPORT_LOOPBACK",
+    "source_application": true
+  },
+  "actual_requests": {
+    "count": 2,
+    "loopback_only": true,
+    "profile": "local-research-qwen3",
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "maximum": 2,
+    "automatic_retry": false,
+    "original_request_hashes_verified": 2,
+    "original_response_hashes_verified": 1,
+    "first_response_duration_seconds": 97.32800000000043,
+    "second_post_sent_before_native_stop": true,
+    "stop_to_settled_seconds": 0.23500000000058208,
+    "stop_sent_request_ledger_state": "uncertain",
+    "stop_did_not_publish_note": true,
+    "no_reopen_request": true
+  },
+  "sqlite_independent_read": {
+    "library_integrity": "ok",
+    "operation_integrity": "ok",
+    "library_foreign_key_violations": 0,
+    "evidence_rows": 2,
+    "notes_equal_reopen_receipt": true,
+    "generated_note_equals_original_rendered_review": true,
+    "prior_independent_note_preserved": true,
+    "evidence_payload_checksums_verified": 2,
+    "exact_raw_anchors_verified": 2,
+    "original_source_bytes": 78,
+    "original_source_sha256": "d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe",
+    "v2_reference_equals_prior_v1_snapshot": true,
+    "operation_rows": 2,
+    "operation_states": [
+      "complete",
+      "uncertain"
+    ],
+    "operation_rows_equal_original_ledgers": true
+  },
+  "cleanup": {
+    "ordinary_controller": "CONFIRMED",
+    "thread_stopped": true,
+    "owned_family_quiescent": true,
+    "process_exit_code": 1,
+    "firewall_owned_cleanup": "PASS",
+    "firewall_before_after_equal": true,
+    "liveness_quiescent": true,
+    "not_a_measurement_of_blocked_network_attempts": true
+  },
+  "limits": {
+    "semantic_quality": "NOT_ASSESSED",
+    "fresh_quality_credit": false,
+    "application_installed": false,
+    "installer": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "new_model_calls_by_reviewer": 0,
+    "whole33d_native_qualification": false,
+    "whole_plan6_done": false,
+    "resource_files_independently_downloaded": false,
+    "claim": "Retained real native owner component; 10/13 source inputs differ from33d, so composition remains explicit."
+  },
+  "original_failure_preserved": {
+    "source": "8315b7cb207bbdf0d66c85565bfb9b844bc903d1",
+    "run": 48492692065,
+    "job": 148967236783,
+    "cause": "Checkout path too long before tests/model; later storage alias correction already owned and successful."
+  }
+}

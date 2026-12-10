@@ -1,0 +1,542 @@
+{
+  "schema": "resonance-dec10-control-snapshot/1",
+  "control_commit": "4df1e6a04382dbb8fbce26dd7b769e787f229b7d",
+  "release_blob": "a925cb52c17b49565c537953d554a6179d8c98a4",
+  "release_status": "IN_PROGRESS",
+  "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "observed_receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "total_ceu": 54,
+  "counts": {
+    "BLOCKED": 11,
+    "DONE": 34,
+    "IN_PROGRESS": 8,
+    "OPEN": 1
+  },
+  "plans": {
+    "1": {
+      "BLOCKED": 2,
+      "DONE": 2,
+      "IN_PROGRESS": 1,
+      "OPEN": 1
+    },
+    "2": {
+      "DONE": 4,
+      "IN_PROGRESS": 1,
+      "BLOCKED": 1
+    },
+    "3": {
+      "DONE": 4,
+      "BLOCKED": 2
+    },
+    "4": {
+      "DONE": 6,
+      "BLOCKED": 3
+    },
+    "5": {
+      "IN_PROGRESS": 4,
+      "BLOCKED": 2,
+      "DONE": 3
+    },
+    "6": {
+      "DONE": 8,
+      "IN_PROGRESS": 1
+    },
+    "7": {
+      "DONE": 6
+    },
+    "8": {
+      "DONE": 1,
+      "IN_PROGRESS": 1,
+      "BLOCKED": 1
+    }
+  },
+  "directions": [
+    {
+      "direction": "D01",
+      "plan": 1,
+      "name": "Клонування й вимова",
+      "owner": "RES-01",
+      "file_sha": "618367515e8c2297d9f2a2810e89317b635480f9",
+      "states": [
+        {
+          "id": "D01-A",
+          "status": "BLOCKED",
+          "candidate_sha": "0e7dcb255dfbc1ce60077f197780858107df28a4",
+          "updated_utc": "2026-12-10T07:19:11Z"
+        },
+        {
+          "id": "D01-B",
+          "status": "DONE",
+          "candidate_sha": "00f22632567b5357674c71e49dbacef133e5ea7c",
+          "updated_utc": "2026-12-09T20:14:20Z"
+        },
+        {
+          "id": "D01-C",
+          "status": "BLOCKED",
+          "candidate_sha": "00f22632567b5357674c71e49dbacef133e5ea7c",
+          "updated_utc": "2026-12-09T20:14:20Z"
+        }
+      ]
+    },
+    {
+      "direction": "D02",
+      "plan": 4,
+      "name": "Читалка",
+      "owner": "RES-02",
+      "file_sha": "5132610d0b77fd64d23b265b1a73354eb93eb398",
+      "states": [
+        {
+          "id": "D02-A",
+          "status": "DONE",
+          "candidate_sha": "f026d9b1bc85cd749faa871404b85d1eb072d45e",
+          "updated_utc": "2026-12-10T07:29:00Z"
+        },
+        {
+          "id": "D02-B",
+          "status": "DONE",
+          "candidate_sha": "b1cb2d396ff58a87b451a24f5c368eb16b7def09",
+          "updated_utc": "2026-12-10T02:19:17Z"
+        },
+        {
+          "id": "D02-C",
+          "status": "BLOCKED",
+          "candidate_sha": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+          "updated_utc": "2026-12-10T02:19:17Z"
+        }
+      ]
+    },
+    {
+      "direction": "D03",
+      "plan": 2,
+      "name": "Аудіокниги й постановки",
+      "owner": "RES-03",
+      "file_sha": "2b0dad0bc8e97d28967d2d9858aa7d1dd354cc43",
+      "states": [
+        {
+          "id": "D03-A",
+          "status": "DONE",
+          "candidate_sha": "9fbab2996f239c5fe9ba39405c207bbad13c915a",
+          "updated_utc": "2026-12-08T23:59:14Z"
+        },
+        {
+          "id": "D03-B",
+          "status": "DONE",
+          "candidate_sha": "9fbab2996f239c5fe9ba39405c207bbad13c915a",
+          "updated_utc": "2026-12-08T23:59:14Z"
+        },
+        {
+          "id": "D03-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "updated_utc": "2026-12-10T07:40:00Z"
+        }
+      ]
+    },
+    {
+      "direction": "D04",
+      "plan": 2,
+      "name": "Студія й запис",
+      "owner": "RES-04",
+      "file_sha": "4ffb8a9dc94fdcfd2d0a2bb4f95868565b045eeb",
+      "states": [
+        {
+          "id": "D04-A",
+          "status": "DONE",
+          "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+          "updated_utc": "2026-12-10T03:30:00Z"
+        },
+        {
+          "id": "D04-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+          "updated_utc": "2026-12-10T00:21:57Z"
+        },
+        {
+          "id": "D04-C",
+          "status": "BLOCKED",
+          "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+          "updated_utc": "2026-12-08T23:59:14Z"
+        }
+      ]
+    },
+    {
+      "direction": "D05",
+      "plan": 3,
+      "name": "Музика й ефекти",
+      "owner": "RES-05",
+      "file_sha": "39865fade186682ae689fcaf097d6f16292a18c1",
+      "states": [
+        {
+          "id": "D05-A",
+          "status": "DONE",
+          "candidate_sha": "337409aeed55d43794ae36921bf8eac040668819",
+          "updated_utc": "2026-12-09T10:17:00Z"
+        },
+        {
+          "id": "D05-B",
+          "status": "DONE",
+          "candidate_sha": "a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+          "updated_utc": "2026-12-10T00:00:30Z"
+        },
+        {
+          "id": "D05-C",
+          "status": "BLOCKED",
+          "candidate_sha": "b172dd1a1b0dff5c088f66411558a46601f50978",
+          "updated_utc": "2026-12-10T07:20:00Z"
+        }
+      ]
+    },
+    {
+      "direction": "D06",
+      "plan": 3,
+      "name": "Локальний аудіорежисер",
+      "owner": "RES-06",
+      "file_sha": "f92d4e29640c5b230fd8deeda3fc2fc763ad296a",
+      "states": [
+        {
+          "id": "D06-A",
+          "status": "DONE",
+          "candidate_sha": "9bdf85e2e88c8e39ae986235976edfbd127514e5",
+          "updated_utc": "2026-12-09T20:12:39Z"
+        },
+        {
+          "id": "D06-B",
+          "status": "DONE",
+          "candidate_sha": "3edbec8108ea483aa87a599934c1f22b3ff27917",
+          "updated_utc": "2026-12-08T23:59:14Z"
+        },
+        {
+          "id": "D06-C",
+          "status": "BLOCKED",
+          "candidate_sha": "1264894667d8590b0c03cf958480f31113623917",
+          "updated_utc": "2026-12-10T07:13:17Z"
+        }
+      ]
+    },
+    {
+      "direction": "D07",
+      "plan": 5,
+      "name": "Whisper і мовці",
+      "owner": "RES-07",
+      "file_sha": "3dd78221ae01449079da76819a8407ff4dc72a82",
+      "states": [
+        {
+          "id": "D07-A",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "9f8a2e6878a1cc07109014470577bbaf135859c1",
+          "updated_utc": "2026-12-10T06:15:54.342Z"
+        },
+        {
+          "id": "D07-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "e5f55c41cfe73a64f0d692f30452a94a3659b26c",
+          "updated_utc": "2026-12-10T07:29:30Z"
+        },
+        {
+          "id": "D07-C",
+          "status": "BLOCKED",
+          "candidate_sha": null,
+          "updated_utc": "2026-12-10T02:17:00Z"
+        }
+      ]
+    },
+    {
+      "direction": "D08",
+      "plan": 4,
+      "name": "Плеєр і конвертер",
+      "owner": "RES-08",
+      "file_sha": "c2556d40650e88d8caba9aecd6c19b661fc0bfc1",
+      "states": [
+        {
+          "id": "D08-A",
+          "status": "DONE",
+          "candidate_sha": "6ab637826daaa247ee77e81c775b656cb09a6f40",
+          "updated_utc": "2026-12-10T06:16:54Z"
+        },
+        {
+          "id": "D08-B",
+          "status": "DONE",
+          "candidate_sha": "10fdc98dc7242b8e5cd7027c5869db10e0a239ac",
+          "updated_utc": "2026-12-09T22:31:36Z"
+        },
+        {
+          "id": "D08-C",
+          "status": "BLOCKED",
+          "candidate_sha": "add5bb36d17c9b95f293625dbdc167f6dccc7f4c",
+          "updated_utc": "2026-12-10T07:19:34Z"
+        }
+      ]
+    },
+    {
+      "direction": "D09",
+      "plan": 5,
+      "name": "Локальний переклад",
+      "owner": "RES-09",
+      "file_sha": "4432b5d1dc5030280fb96ec9478616efc3135945",
+      "states": [
+        {
+          "id": "D09-A",
+          "status": "DONE",
+          "candidate_sha": "d290d057d003e06b48f910d5e10f73c542135cb7",
+          "updated_utc": "2026-12-10T07:15:54Z"
+        },
+        {
+          "id": "D09-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "118b17802539e0865c260f6bb6875a9a27b4605f",
+          "updated_utc": "2026-12-10T01:13:11Z"
+        },
+        {
+          "id": "D09-C",
+          "status": "BLOCKED",
+          "candidate_sha": null,
+          "updated_utc": "2026-12-09T22:43:50Z"
+        }
+      ]
+    },
+    {
+      "direction": "D10",
+      "plan": 5,
+      "name": "OCR і документи",
+      "owner": "RES-10",
+      "file_sha": "55c05c240c023a336a2a4f0bc8476f0483e19233",
+      "states": [
+        {
+          "id": "D10-A",
+          "status": "DONE",
+          "candidate_sha": "bac3b1243ad7fd1f44fcd85bec3fe9d60270709a",
+          "updated_utc": "2026-12-10T06:22:57.505Z"
+        },
+        {
+          "id": "D10-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "4fc2689a533cbba98ecb01f88496dcabc148af05",
+          "updated_utc": "2026-12-10T07:21:00Z"
+        },
+        {
+          "id": "D10-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "updated_utc": "2026-12-10T03:23:45Z"
+        }
+      ]
+    },
+    {
+      "direction": "D11",
+      "plan": 6,
+      "name": "Колекції й бібліотеки",
+      "owner": "RES-11",
+      "file_sha": "7e684040a969b2c8d8985f05bc185700c17ea06b",
+      "states": [
+        {
+          "id": "D11-A",
+          "status": "DONE",
+          "candidate_sha": "4faea0e05a3d7b19aeddf247fb4666e041a08b35",
+          "updated_utc": "2026-12-09T23:19:46Z"
+        },
+        {
+          "id": "D11-B",
+          "status": "DONE",
+          "candidate_sha": "8522aaa04e69f183f8f4c2814b513611e74783a9",
+          "updated_utc": "2026-12-09T10:18:31Z"
+        },
+        {
+          "id": "D11-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "updated_utc": "2026-12-09T13:40:54Z"
+        }
+      ]
+    },
+    {
+      "direction": "D12",
+      "plan": 6,
+      "name": "Пошук",
+      "owner": "RES-11",
+      "file_sha": "f75ffd8d0bdd1679ca51511673654c205f749078",
+      "states": [
+        {
+          "id": "D12-A",
+          "status": "DONE",
+          "candidate_sha": "ed8aafc226642fdc4df876137b6d0e7aca92e13e",
+          "updated_utc": "2026-12-09T23:19:46Z"
+        },
+        {
+          "id": "D12-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "b150ed467eb089052532aebd58e7695b360a7a9a",
+          "updated_utc": "2026-12-10T07:16:07Z"
+        },
+        {
+          "id": "D12-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "updated_utc": "2026-12-09T13:40:54Z"
+        }
+      ]
+    },
+    {
+      "direction": "D13",
+      "plan": 6,
+      "name": "Дослідження",
+      "owner": "RES-11",
+      "file_sha": "6d682a76279e5e3e3ff3c380dab8a1d9f086b968",
+      "states": [
+        {
+          "id": "D13-A",
+          "status": "DONE",
+          "candidate_sha": "ed8aafc226642fdc4df876137b6d0e7aca92e13e",
+          "updated_utc": "2026-12-09T22:15:46Z"
+        },
+        {
+          "id": "D13-B",
+          "status": "DONE",
+          "candidate_sha": "72069b9233de50ed5a5a11084264a2daa2cff2e7",
+          "updated_utc": "2026-12-09T14:48:47Z"
+        },
+        {
+          "id": "D13-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "updated_utc": "2026-12-09T18:14:08Z"
+        }
+      ]
+    },
+    {
+      "direction": "D14",
+      "plan": 7,
+      "name": "Опційні зовнішні API",
+      "owner": "RES-14",
+      "file_sha": "0f4e76ec99f30366448f6b68da6bb362d7045cb5",
+      "states": [
+        {
+          "id": "D14-A",
+          "status": "DONE",
+          "candidate_sha": "938ec042d0d0f8234f403d3fd032c3a6db1589ba",
+          "updated_utc": "2026-12-09T18:08:19Z"
+        },
+        {
+          "id": "D14-B",
+          "status": "DONE",
+          "candidate_sha": "1aa6c68d21f138577a2e6155e532d74982b1d77b",
+          "updated_utc": "2026-12-09T18:08:19Z"
+        },
+        {
+          "id": "D14-C",
+          "status": "DONE",
+          "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+          "updated_utc": "2026-12-09T18:08:19Z"
+        }
+      ]
+    },
+    {
+      "direction": "D15",
+      "plan": 7,
+      "name": "Збереження й відновлення",
+      "owner": "RES-12",
+      "file_sha": "187385ad722569d594120ab728317a37dbc8bd61",
+      "states": [
+        {
+          "id": "D15-A",
+          "status": "DONE",
+          "candidate_sha": "938ec042d0d0f8234f403d3fd032c3a6db1589ba",
+          "updated_utc": "2026-12-09T22:27:49Z"
+        },
+        {
+          "id": "D15-B",
+          "status": "DONE",
+          "candidate_sha": "dc78974d8bbe4addcb2feb1c12d32b0416c28730",
+          "updated_utc": "2026-12-10T07:19:04Z"
+        },
+        {
+          "id": "D15-C",
+          "status": "DONE",
+          "candidate_sha": "ebd3f3e30f5ab9e945de3d3c65f168d4c73b1c48",
+          "updated_utc": "2026-12-09T21:56:20Z"
+        }
+      ]
+    },
+    {
+      "direction": "D16",
+      "plan": 4,
+      "name": "Доступність",
+      "owner": "RES-13",
+      "file_sha": "c4cb793657e6d3fb04edebbc0c2196698fe18a94",
+      "states": [
+        {
+          "id": "D16-A",
+          "status": "DONE",
+          "candidate_sha": "4c343a11c6f58a41ec6dd8eda68230e550b5abba",
+          "updated_utc": "2026-12-10T04:21:00Z"
+        },
+        {
+          "id": "D16-B",
+          "status": "BLOCKED",
+          "candidate_sha": "3488937d48be1db6eeac80698266029938558190",
+          "updated_utc": "2026-12-10T07:22:57Z"
+        },
+        {
+          "id": "D16-C",
+          "status": "DONE",
+          "candidate_sha": "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+          "updated_utc": "2026-12-10T02:14:31Z"
+        }
+      ]
+    },
+    {
+      "direction": "D17",
+      "plan": 8,
+      "name": "Цілісність і поставка",
+      "owner": "RES-14",
+      "file_sha": "d58e8ec248f53ee89ce2f971dcf86ed943b65fe7",
+      "states": [
+        {
+          "id": "D17-A",
+          "status": "DONE",
+          "candidate_sha": "2985a76d2a7495c550cc59941cdc5fc7d5539cd6",
+          "updated_utc": "2026-12-10T01:05:37Z"
+        },
+        {
+          "id": "D17-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+          "updated_utc": "2026-12-10T07:21:00Z"
+        },
+        {
+          "id": "D17-C",
+          "status": "BLOCKED",
+          "candidate_sha": null,
+          "updated_utc": "2026-12-09T00:16:24Z"
+        }
+      ]
+    },
+    {
+      "direction": "D18",
+      "plan": 1,
+      "name": "Мовна підтримка",
+      "owner": "RES-13",
+      "file_sha": "23b13bca19c8d322910a0ad14d0bba896d916cfa",
+      "states": [
+        {
+          "id": "D18-A",
+          "status": "DONE",
+          "candidate_sha": "189e18d54f3ff866d8c44255634d864fb170b23a",
+          "updated_utc": "2026-12-10T04:21:00Z"
+        },
+        {
+          "id": "D18-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "b13d159c378f7ed0c20ab6d93eb969e15419ef10",
+          "updated_utc": "2026-12-10T07:22:57Z"
+        },
+        {
+          "id": "D18-C",
+          "status": "OPEN",
+          "candidate_sha": null,
+          "updated_utc": "2026-12-09T00:14:22Z"
+        }
+      ]
+    }
+  ],
+  "scope": "Read-only exact state snapshot; no status/candidate changes. CEU counts do not imply whole-plan completion."
+}
