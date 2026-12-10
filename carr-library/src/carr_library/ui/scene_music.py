@@ -45,6 +45,8 @@ def show_scene_music_description(studio):
     try:
         script, scene = _scene_at_cursor(studio, tr)
         controller = studio.controller
+        draft = controller.draft
+        edit_generation = getattr(studio, '_save_edit_generation', 0)
         identity = _draft_identity(controller)
         values = NativeDialogs().fields(studio.dialog, tr('Music description for this scene'),
             (('description', tr('Instrumental description (one line, at most 8,000 characters; empty clears)'),
@@ -57,7 +59,9 @@ def show_scene_music_description(studio):
         if values is None or studio.closed or getattr(studio, 'close_pending', False):
             return
         selected_source_offsets(studio.script, script)
-        if studio.busy or studio.controller is not controller or _draft_identity(controller) != identity:
+        if (studio.busy or studio.controller is not controller or controller.draft is not draft
+                or getattr(studio, '_save_edit_generation', 0) != edit_generation
+                or _draft_identity(controller) != identity):
             raise ValueError(tr('The Studio draft changed while editing music. Choose the scene again.'))
         revised = replace_music_description(script, scene.id, values['description'],
                                              voice=controller.voice, language=controller.language)

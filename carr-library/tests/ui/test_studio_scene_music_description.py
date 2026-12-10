@@ -66,7 +66,7 @@ def test_last_music_directive_is_edited_without_changing_inactive_earlier_cue():
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('action', [
     'confirm', 'clear', 'cancel', 'script-change', 'project-change', 'controller-change',
-    'defaults-change', 'closed', 'closing', 'busy',
+    'defaults-change', 'draft-change', 'edit-generation', 'closed', 'closing', 'busy',
 ])
 def test_named_description_edit_is_scoped_cancellable_and_saved(tmp_path, monkeypatch, language, action):
     source = script()
@@ -92,6 +92,10 @@ def test_named_description_edit_is_scoped_cancellable_and_saved(tmp_path, monkey
                 studio.controller.new('Replacement project.', input_kind='script')
             elif action == 'defaults-change':
                 controller.language = 'uk'
+            elif action == 'draft-change':
+                controller.draft = type(controller.draft).from_dict(controller.draft.to_dict())
+            elif action == 'edit-generation':
+                studio._save_edit_generation = 1
             elif action in ('closed', 'busy'):
                 setattr(studio, action, True)
             elif action == 'closing':

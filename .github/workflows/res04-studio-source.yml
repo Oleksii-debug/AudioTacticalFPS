@@ -357,7 +357,13 @@ jobs:
         run: |
           python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); assert file_sha256(p)==FFMPEG_WINDOWS_SHA256; print(p,file_sha256(p))" 2>&1 | Tee-Object studio-source-results/scene-music-description-ffmpeg.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_scene_music_description.py tests/ui/test_studio_scene_music_description.py tests/audio/test_music_directions.py tests/audio/test_production.py tests/audio/test_res05_generated_cue_scene.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_adapters.py tests/ui/test_audio_studio.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_audio_studio_entry_locale.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_music_profile_admission.py tests/assistant/test_res06_music_profile_files.py tests/assistant/test_production_bridge.py tests/packaging/test_native_effects_probe_origin.py 2>&1 | Tee-Object studio-source-results/strict-scene-music-description.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_scene_music_description.py tests/ui/test_studio_scene_music_description.py tests/audio/test_music_directions.py tests/audio/test_production.py tests/audio/test_res05_generated_cue_scene.py tests/ui/test_audio_studio.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_audio_studio_entry_locale.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_music_profile_files.py tests/assistant/test_production_bridge.py tests/packaging/test_native_effects_probe_origin.py 2>&1 | Tee-Object studio-source-results/strict-scene-music-description.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing allowlisted local HTTP music-profile admission
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res06_music_profile_admission.py 2>&1 | Tee-Object studio-source-results/strict-scene-music-loopback.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual scene description editor and project reopen in both interface languages
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -377,5 +383,81 @@ jobs:
         with:
           name: scene-music-description-${{ github.run_id }}-${{ github.run_attempt }}
           path: carr-library/studio-source-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  scene-music-posix:
+    name: Linux / complete POSIX checkpoint and FluidSynth adapter modules
+    if: ${{ (github.head_ref || github.ref_name) == 'resfinish/voices-generation-20261210' }}
+    runs-on: ubuntu-24.04
+    container:
+      image: python:3.11.18-slim-trixie
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Prepare the actual Linux-only legacy fixtures
+        working-directory: /
+        run: |
+          set -euo pipefail
+          apt-get update -q
+          apt-get install -y --no-install-recommends git ca-certificates ffmpeg libfluidsynth3=2.4.4+dfsg-1+deb13u3 timgm6mb-soundfont=1.3-5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record and require the exact source, dependencies and native fixtures
+        id: dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p studio-music-posix-results
+          description_tested=$(git rev-parse HEAD)
+          test "$description_tested" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > studio-music-posix-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > studio-music-posix-results/source-tree.txt
+          echo "PYTHONPATH=$PWD/src:$PWD" >> "$GITHUB_ENV"
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          python - <<'PYCODE'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test']])
+          PYCODE
+          python -m pip check
+          python -m pip list --format=json > studio-music-posix-results/dependencies.json
+          dpkg-query -W libfluidsynth3 timgm6mb-soundfont ffmpeg > studio-music-posix-results/native-packages.txt
+          sha256sum /usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4 /usr/share/sounds/sf2/TimGM6mb.sf2 "$(command -v ffmpeg)" > studio-music-posix-results/native-sha256.txt
+          echo 'c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854  /usr/share/sounds/sf2/TimGM6mb.sf2' | sha256sum -c -
+          python -c "import ctypes; lib=ctypes.CDLL('/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4'); lib.fluid_version_str.restype=ctypes.c_char_p; assert lib.fluid_version_str()==b'2.4.4'"
+          ffmpeg -version > studio-music-posix-results/ffmpeg-version.txt
+          cp /usr/share/doc/libfluidsynth3/copyright studio-music-posix-results/runtime-license.txt
+          cp /usr/share/doc/timgm6mb-soundfont/copyright studio-music-posix-results/soundfont-license.txt
+      - name: Require both complete modules with no skips or reduced selection
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_adapters.py 2>&1 | tee studio-music-posix-results/strict-posix-music.txt
+          git diff --exit-code HEAD -- src scripts tests packaging
+      - name: Retain Linux source and exact native-fixture receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scene-music-posix-${{ github.run_id }}-${{ github.run_attempt }}
+          path: carr-library/studio-music-posix-results/
           if-no-files-found: error
           retention-days: 7
