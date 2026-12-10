@@ -66,8 +66,8 @@ def runtimes(tmp_path, monkeypatch):
     raw = json.dumps(manifest, sort_keys=True).encode()
     (sealed / cpu.MANIFEST_NAME).write_bytes(raw)
     monkeypatch.setattr(cpu, 'MANIFEST_SHA256', sha256(raw).hexdigest())
-    # Keep the actual runtime ID embedded in the exact worker source. Only
-    # the fixture manifest pin changes; the process route is not rewritten.
+    # Only the fixture manifest pin changes. The parent selects a worker
+    # from the admitted runtime identity, even for matching folder names.
     _, baseline = omni._runtime_spec('CPU', root=toolkit)
     optimized = {name: pin for name, pin in baseline.items()
                  if not name.startswith(omni._CPU_NATIVE + '/')}
@@ -81,7 +81,7 @@ def runtimes(tmp_path, monkeypatch):
     }
 
 
-def _worker_route(command, env):
+def _worker_route(command):
     """Execute the exact profile branch and observer call, without native APIs."""
     source = command[command.index('-c') + 1]
     portable = source == omni._PORTABLE_CPU_WORKER
@@ -96,7 +96,7 @@ def _worker_route(command, env):
     else:
         start = next(index for index, node in enumerate(tree.body)
                      if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-                     and node.targets[0].id == 'sealed_cpu')
+                     and node.targets[0].id == 'optimized')
     end = next(index for index, node in enumerate(tree.body)
                if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
                and node.targets[0].id == 'raw')
@@ -108,15 +108,15 @@ def _worker_route(command, env):
         observed.append(native)
         return mask
 
-    namespace = {'os': SimpleNamespace(environ=env), 'Path': Path,
+    namespace = {'Path': Path,
         'device': command[-4], 'native': command[-5],
         'sys': SimpleNamespace(platform='win32', addaudithook=audit.append),
         'ctypes': SimpleNamespace(sizeof=lambda _: 8, c_void_p=object()),
         'offline': object(), '_avx2_guard': guard, 'kernel': object(),
         'process': object(), 'mask': 3}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), '<actual-worker-route>', 'exec'), namespace)
-    assert len(audit) == 1
-    return portable if portable else namespace['sealed_cpu'], observed
+    assert audit == [namespace['offline']]
+    return portable, namespace.get('optimized', False), observed
 
 
 @pytest.mark.parametrize('route', ['sealed', 'baseline', 'optimized', 'vulkan'])
@@ -133,10 +133,12 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     def retained(*args, **kwargs):
         nonlocal active, maximum
         assert active == 0, 'Complete runtime readers must never overlap.'
+        assert kwargs['runtime'] == runtime and kwargs['device'] == device
         active += 1
         maximum = max(maximum, active)
         try:
             with actual_runtime(*args, **kwargs) as result:
+                assert result[0] == root
                 yield result
         finally:
             active -= 1
@@ -150,15 +152,18 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
             return json.dumps({'python': [3, 11, 18], 'numpy': '1.26.4',
                 'features': dict.fromkeys(cpu.MINIMUM_CPU, True)}).encode()
         assert source == (omni._PORTABLE_CPU_WORKER if route == 'sealed' else omni._WORKER)
-        assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+        assert command[1:command.index('-c')] == (['-I', '-B', '-X', 'utf8']
+                                                  if route == 'sealed' else ['-I', '-B'])
         assert kwargs['env']['HF_HUB_OFFLINE'] == '1'
         assert current_cpu_allowance() == slots
-        sealed, observations = _worker_route(command, kwargs['env'])
+        sealed, optimized, observations = _worker_route(command)
         assert sealed is (route == 'sealed')
+        assert optimized is (route == 'optimized')
         assert observations == ([root / native] if route == 'optimized' else [])
         assert command[-5:-1] == [root / native, device, 'uk',
             '1' if route == 'sealed' else ('2' if route == 'vulkan' else str(slots))]
         script, expected = command[-8:-6]
+        assert script == root / omni._SCRIPT and command[-6] == root / omni._MODELS
         assert sha256(Path(script).read_bytes()).hexdigest() == expected
         assert command[0] == root / (cpu.PYTHON if route == 'sealed'
                                      else '.venv-host/Scripts/python.exe')
@@ -189,8 +194,13 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     assert maximum == 1 and active == 0 and output.is_file()
     identity = registry.cache_identity(voice)
     assert identity['manifest_sha256'] == receipt
-    assert identity['adapter'] == ('kx47-omnivoice-cpu-avx2-3'
-                                   if route == 'sealed' else 'kx47-omnivoice-6')
+    adapters = {'sealed': 'kx47-omnivoice-cpu-avx2-4',
+                'optimized': 'kx47-omnivoice-7-avx2-quality'}
+    assert identity['adapter'] == adapters.get(route, 'kx47-omnivoice-7')
+    if route == 'optimized':
+        assert (identity['synthesis_steps'], identity['segment_limit']) == (16, 200)
+    else:
+        assert 'synthesis_steps' not in identity and 'segment_limit' not in identity
     assert len(calls) == (3 if route == 'sealed' else 1)
     assert {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()} == runtime_before
     assert not list(tmp_path.glob('.omnivoice-*'))
