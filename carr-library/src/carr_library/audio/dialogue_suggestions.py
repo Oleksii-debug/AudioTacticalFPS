@@ -2,7 +2,8 @@
 
 This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels, paragraph-initial literary dialogue dashes, and a
-single explicitly attributed quotation per line are recognized. The original source is never edited or executed as a directive.
+single explicitly attributed quotation per line are recognized. The original
+source is never edited or executed as a directive.
 """
 from dataclasses import dataclass
 import re
@@ -67,7 +68,13 @@ def _attributed_quote(line):
     if not (_REPORT_BEFORE.fullmatch(before.strip()) or
             _REPORT_AFTER.fullmatch(after.strip())):
         return None
-    return spoken.strip(), before.strip(), after.strip()
+    spoken, before, after = spoken.strip(), before.strip(), after.strip()
+    # Ukrainian typography commonly puts the terminal period after the closing
+    # quote. Keep it with the spoken sentence, not as a punctuation-only event.
+    if after and all(char in '.!?…' for char in after):
+        spoken += after
+        after = ''
+    return spoken, before, after
 
 
 def _separated_role(value):
