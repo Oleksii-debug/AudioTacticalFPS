@@ -62,6 +62,20 @@ jobs:
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require complete new workflow regressions
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py tests/audio/test_book_plans.py tests/ui/test_book_batch_presets.py tests/ui/test_book_batch_dialog.py tests/audio/test_book_batch.py tests/ui/test_res02_batch_dialog_authority.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/assistant/test_res06_review_to_studio.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_typed_scene_handoff.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_translation_sources_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_import_center.py tests/ui/test_import_center_locale.py tests/ui/test_ocr_model_manager.py tests/ui/test_ocr_model_manager_locale.py tests/ui/test_ocr_options.py tests/ui/test_streamed_import.py tests/ui/test_large_source_import.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/test_audio_bookmark_controls.py tests/ui/test_res08_queue_activation.py tests/ui/test_managed_playback_queue.py tests/audio/test_audio_bookmarks.py tests/audio/test_managed_playback_queue.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Assemble the exact owner-local base through existing pinned builders
         timeout-minutes: 25
         run: |
@@ -144,6 +158,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            foreach ($bookLanguage in @('en', 'uk')) {
+              $bookReport = Join-Path $evidence ('installed-book-presets-' + $bookLanguage + '.json')
+              $bookLog = Join-Path $evidence ('installed-book-presets-' + $bookLanguage + '.txt')
+              & $installed -I -B -X utf8 scripts/windows_book_batch_preset_smoke.py --native --bundle $bundle --source-commit $env:GITHUB_SHA --ui-language $bookLanguage --report $bookReport 2>&1 | Tee-Object $bookLog
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $bookReceipt = Get-Content -LiteralPath $bookReport -Raw -Encoding UTF8 | ConvertFrom-Json
+              if ($bookReceipt.status -cne 'PASS' -or $bookReceipt.source_commit -cne $env:GITHUB_SHA -or $bookReceipt.ui_language -cne $bookLanguage -or $bookReceipt.per_book_preset_keyboard -cne 'PASS' -or $bookReceipt.prepare_and_reopen -cne 'PASS' -or $bookReceipt.native_key_events -le 0 -or @($bookReceipt.captured_plans).Count -ne 2) { throw 'Both exact installed per-book preset keyboard routes are required.' }
+            }
             # Test-only packages extend the disposable installed environment after
             # its production checks; they are absent from the shipped file inventory.
             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0

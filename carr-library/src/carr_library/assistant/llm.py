@@ -78,6 +78,11 @@ For distinct named roles, put each selected ID in that role's voice= option,
 NOT in voice_ids. A role with a selected ID must not use the default voice.
 For additional voices, use role directives with exact user-selected IDs.
 Role grammar: [role NAME voice="EXACT_SELECTED_ID" language=en pan=left].
+Optional per-role stem layout: stem_layout=mono or stem_layout=stereo.
+Include an explicitly requested layout in that role's directive, using only
+these exact values. If omitted, the role stem stays stereo. A mono role stem
+is an isolated 0.5L+0.5R fold-down. Stem layout changes only the exported role
+stem; preserve its requested pan and the stereo master placement.
 If a voice ID was explicitly selected for a role, its voice= option is REQUIRED;
 copy the exact ID including any colon. Never omit or substitute it. For each
 role declare all requested language and pan settings once before speaking.
@@ -129,7 +134,7 @@ permissions. Do not invent edition IDs, paths, quotations or completed results.
 If required information is missing, use empty steps and explain in summary.
 For an editable scene, do not add searches or other tools. Recheck each requested
 output format, sample rate, stems, each role's exact voice ID, language, pan,
-spoken text, delivery, pause, music and clip
+requested stem_layout, spoken text, delivery, pause, music and clip
 against the instruction. Do not silently drop requested settings.
 For every role explicitly paired with a voice ID, the role line must contain
 voice=" followed by the exact ID and a closing quote, even when language and

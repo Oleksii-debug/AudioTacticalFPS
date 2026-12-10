@@ -385,6 +385,84 @@ def test_exports_use_selected_scope_and_do_not_silently_export_only_first_page(d
         library.export((other.id,), format='text')
 
 
+@pytest.mark.parametrize('format', ['csl-json', 'ris', 'bibtex', 'csv', 'text', 'plain'])
+def test_selected_export_budget_rejects_before_decoding(db, library, monkeypatch, format):
+    rows = tuple(library.create(title=f'Reference {number}', notes='Ж' * 1000)
+                 for number in range(2))
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    sizes = [sum(len(str(value).encode('utf-8')) for value in row if value is not None)
+             for row in stored]
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', max(sizes))
+    before = db.total_changes
+    decoded = []
+    original = academic._row_reference
+
+    def decode(row):
+        decoded.append(row)
+        return original(row)
+
+    monkeypatch.setattr(academic, '_row_reference', decode)
+    with pytest.raises(ValueError, match='metadata exceeds'):
+        library.export(tuple(row.id for row in rows), format=format)
+    assert decoded == []
+    assert db.total_changes == before
+    assert db.in_transaction
+
+
+def test_selected_export_budget_is_exact_utf8_and_preserves_order_and_scope(db, library, monkeypatch):
+    active = library.create(title='Дослідження 📚', notes='Ж' * 200, authors=('Šimko, Ján',))
+    archived = library.create(title='Archived selection', archived=True, notes='Selected private note')
+    selected = (archived.id, active.id)
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    size = sum(len(str(value).encode('utf-8')) for row in stored for value in row if value is not None)
+    assert size > sum(len(str(value)) for row in stored for value in row if value is not None)
+    library.create(title='Unselected', notes='Ж' * 10000)
+    AcademicLibrary(db, 'second').create(title='Foreign', notes='Ж' * 10000)
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size)
+    exported = json.loads(library.export(selected, format='csl-json', include_notes=True))
+    assert [row['id'] for row in exported] == list(selected)
+    assert [row['note'] for row in exported] == [archived.notes, active.notes]
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size - 1)
+    with pytest.raises(ValueError, match='metadata exceeds'):
+        library.export(selected, format='csl-json')
+    assert library.get(active.id) == active
+    assert library.get(archived.id) == archived
+
+
+def test_selected_export_checks_the_whole_selection_with_bounded_sql_parameters(db, library, monkeypatch):
+    rows = tuple(library.create(title=f'Reference {number}') for number in range(600))
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    size = sum(len(str(value).encode('utf-8')) for row in stored for value in row if value is not None)
+    selected = tuple(row.id for row in reversed(rows))
+    previous_limit = db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 300)
+    try:
+        monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size)
+        assert [row['id'] for row in json.loads(library.export(selected, format='csl-json'))] == list(selected)
+        monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size - 1)
+        decoded = []
+        original = academic._row_reference
+
+        def decode(row):
+            decoded.append(row)
+            return original(row)
+
+        monkeypatch.setattr(academic, '_row_reference', decode)
+        with pytest.raises(ValueError, match='metadata exceeds'):
+            library.export(selected, format='csl-json')
+        assert decoded == []
+    finally:
+        db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, previous_limit)
+
+
+def test_selected_export_empty_and_duplicate_selection_semantics(library, monkeypatch):
+    row = library.create(title='Existing reference')
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', 0)
+    assert json.loads(library.export((), format='csl-json')) == []
+    assert json.loads(library.export([], format='csl-json')) == []
+    with pytest.raises(ValueError, match='Invalid reference export selection'):
+        library.export((row.id, row.id), format='csl-json')
+
+
 def test_csv_untrusted_text_is_formula_safe_and_reversible(library):
     row = library.create(title='=HYPERLINK("https://example.org")', authors=('=2+3',),
         notes='\t=2+3\nUnicode: Україна', tags=('+formula',))

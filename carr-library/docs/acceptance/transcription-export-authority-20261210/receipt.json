@@ -1,0 +1,73 @@
+{
+  "scope": "D07-A / D16-A / D18-A: ordinary verified transcription export authority only",
+  "status": "DONE_SOURCE",
+  "tested_base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "publication_base": "0a27535ed3462455407383178e911982316f3bf9",
+  "source_postimages": {
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "9e83c9161d802129448ffc5e85ba59cf4d7d7a27",
+    "carr-library/tests/ui/test_transcription_dialog.py": "2c48bda5147549286da3f731f8195b6dc6370a75"
+  },
+  "source_preimages": {
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+    "carr-library/tests/ui/test_transcription_dialog.py": "9cc1635a9d52e0ef748e3b482ab8e438f05974bd"
+  },
+  "problem": "New job during the final native name choice clears the selected job, but the original handler still publishes the earlier recording into a real export folder.",
+  "baseline": {
+    "test": "tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[name]",
+    "failed": 1,
+    "elapsed_seconds": 1.85,
+    "observed": "current_job is None and obsolete export folder exists"
+  },
+  "qualification": {
+    "runtime": "Linux CPython 3.12.16; pytest 9.0.2",
+    "commands": [
+      "PYTHONPATH=src:. python -m pytest tests/ui/test_transcription_dialog.py -q",
+      "PYTHONPATH=src:. python -m pytest tests/test_transcription_exports.py tests/ui/test_transcription_dialog_language.py -q"
+    ],
+    "full_modules": 3,
+    "distinct_cases": 128,
+    "failed": 0,
+    "skipped": 0,
+    "dialog_cases": 86,
+    "related_cases": 42,
+    "new_cases": 20,
+    "elapsed_seconds_by_command": [
+      4.89,
+      4.56
+    ],
+    "proof": "Actual retained files and normal exporter, with synthetic protocol child and controlled native choices. Four real exported formats, receipt hashes and unchanged originals verified in EN/UK."
+  },
+  "independent_source_review": "Root APPROVE on both exact source postimages before publication.",
+  "bounded_carry": {
+    "base_delta": "59d92dd7..0a27535e",
+    "commits": 15,
+    "paths": 7,
+    "direct_overlap": false,
+    "runtime_changes": "Dialogue suggestions, reader live speech and subtitle render TXT paragraph preservation. Raw retained transcript copying, UI helper admissions, shared session and export service unchanged; no inference/native rerun needed for this bounded scope."
+  },
+  "limits": {
+    "actual_asr_inference": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "manual_nvda_or_physical_input": "NOT_RUN",
+    "independent_language_quality": "NOT_RUN",
+    "whole_ceu_or_plan_promotion": false,
+    "integration": "Pending root fresh receiver merge/readback"
+  },
+  "original_junit_receipts": [
+    {
+      "path": "before.xml",
+      "bytes": 2482,
+      "sha256": "e2907ba7f374799733496fd7d5fa656e932ede4bc1fdc51c6865024fcbf71220"
+    },
+    {
+      "path": "dialog-after.xml",
+      "bytes": 13120,
+      "sha256": "e5aaf0fda1cf1509019d035f97b047ad34c8fe26b347a160472fc700a36ea80c"
+    },
+    {
+      "path": "related-after.xml",
+      "bytes": 9424,
+      "sha256": "f11484f7e75b21657c7b3ad875abaf7345536cd59c36b69c7aee12516f68a0fe"
+    }
+  ]
+}
