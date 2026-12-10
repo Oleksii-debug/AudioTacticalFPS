@@ -225,7 +225,8 @@ def inspect_zip(archive, expected_rows):
     require(len(expected) == len(expected_rows), 'duplicate_sealed_member')
     selected = {}
     for info in infos:
-        name = info.filename
+        name = info.orig_filename
+        require(name == info.filename, 'noncanonical_zip_path')
         require(type(name) is str and 0 < len(name) <= 300 and '\x00' not in name
                 and '\\' not in name and ':' not in name and not name.startswith('/'),
                 'unsafe_zip_path')

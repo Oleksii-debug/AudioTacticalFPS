@@ -344,6 +344,12 @@ def make_zip(extra=None):
             row.update(bytes=len(body), maximum_bytes=len(body), sha256=sha256(body).hexdigest())
             archive.writestr(row['path'], body)
         if extra is not None:
+            if isinstance(extra, str):
+                info = zipfile.ZipInfo()
+                # Preserve the exact wire spelling on every host; ZipInfo's
+                # constructor otherwise normalizes backslashes on Windows.
+                info.filename = info.orig_filename = extra
+                extra = info
             archive.writestr(extra, b'inert-extra')
     stream.seek(0)
     return stream, rows
@@ -365,11 +371,13 @@ def test_exact_selected_zip_members_are_streamed_and_metadata_stays_separate(tmp
     assert len([row for row in snapshots if row['status'] == 'VERIFIED']) == 3
 
 
-@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a\\b', 'a//b', 'a/./b', 'a/../b', 'C:drive'])
+@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a\\b', 'a//b', 'a/./b', 'a/../b', 'C:drive', 'a\x00b'])
 def test_unsafe_zip_paths_are_rejected_before_any_extraction(name):
     stream, rows = make_zip(name)
-    with zipfile.ZipFile(stream) as archive, pytest.raises(acquire.AcquisitionError):
-        acquire.inspect_zip(archive, rows)
+    with zipfile.ZipFile(stream) as archive:
+        assert archive.infolist()[-1].orig_filename == name
+        with pytest.raises(acquire.AcquisitionError):
+            acquire.inspect_zip(archive, rows)
 
 
 def test_zip_symlink_duplicate_missing_and_oversized_members_are_rejected():
