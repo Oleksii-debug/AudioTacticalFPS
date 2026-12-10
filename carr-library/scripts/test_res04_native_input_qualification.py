@@ -48,6 +48,30 @@ class NativeInputContractTests(unittest.TestCase):
         self.assertNotIn(private.decode().strip(), json.dumps(result))
         self.assertNotIn(private.decode().strip(), str(caught.exception))
 
+    def test_directshow_stage_messages_are_distinguished_without_payload(self):
+        from carr_library.audio.capture_process import _diagnostic_exit_receipt
+        cases = (
+            (b"Unable to BindToObject for", "moniker_bind"),
+            (b"Could not query pin id", "pin_query"),
+            (b"Could not set audio options", "pin_options"),
+            (b"Could not find output pin from audio capture device", "pin_missing"),
+            (b"Could not RenderStream to connect pins", "pin_connect"),
+            (b"Could not add device filter to graph", "device_filter_add"),
+            (b"Could not add capture filter to graph", "capture_filter_add"),
+            (b"Could not create capture graph", "capture_graph_create"),
+            (b"Could not enumerate system devices", "device_enum"),
+        )
+        private = b"private-test-opaque-device-7b98"
+        for message, marker in cases:
+            with self.subTest(marker=marker):
+                payload = b"[in#0 @ 0000000000000000] " + message + b" " + private + b"\nError opening input\n"
+                receipt = _diagnostic_exit_receipt(payload)
+                self.assertEqual(receipt["observed_markers"], [marker, "input_open"])
+                self.assertEqual(receipt["stderr_bytes"], len(payload))
+                self.assertEqual(receipt["stderr_sha256"], sha256(payload).hexdigest())
+                self.assertEqual(set(receipt), {"stderr_bytes", "stderr_sha256", "observed_markers"})
+                self.assertNotIn(private.decode(), json.dumps(receipt))
+
     def test_first_directshow_error_retains_cause_without_raw_output(self):
         from carr_library.audio.capture_process import AudioWorkerExit, _diagnostic_exit_receipt
         from carr_library.audio.recording import DirectShowStartError
