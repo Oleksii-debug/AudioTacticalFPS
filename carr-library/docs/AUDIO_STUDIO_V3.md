@@ -214,6 +214,19 @@ reuses verified chunks. A project lock prevents concurrent writers. Long PCM
 assembly is disk-backed and switches to RF64 above the RIFF size limit. There
 is no ten-minute total-output ceiling. Configurable disk budgets still apply.
 
+In **Tools > Tasks and resources**, **Whole audio production time limit in
+seconds** sets one allowance for a production attempt; zero disables it. A book
+attempt shares this allowance across every split part, retained-audio check and
+export. An ordered book batch shares it across all selected books. Waiting for
+resources and time spent paused or reporting progress also count. Individual
+engine calls do not renew the allowance. Expiry is checked cooperatively through
+the existing worker cancellation and owned-process cleanup paths.
+
+Completed exports and verified audio checkpoints survive expiry. Choose
+**Render / resume** or run the reviewed book selection again for a new allowance;
+existing accepted parts are verified and reused. An export already acknowledged
+at the final publication boundary remains complete if the deadline then passes.
+
 ## Command line
 
 ```powershell

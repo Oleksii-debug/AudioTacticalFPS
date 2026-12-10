@@ -1,5 +1,11 @@
 # Реєстр виконання «Резонансу»
 
+## 2026-12-10 — DONE: точний текст Excel у Linux source
+
+На точному source `be99bb4d326a3f46a705d2baf04ed613b8f0eccd` виправлено декодування XLSX ST_Xstring: CR, буквальні `_xHHHH_`, rich text і Unicode зберігають авторський текст. Справжній оригінальний XlsxWriter-контейнер має **3 FAIL / 1 PASS на baseline → 4 PASS після виправлення**. Два повні змінені модулі — **185 PASS, 0 FAIL/ERROR/SKIP** на Linux Python 3.12.16: 159 попередніх та 26 нових випадків. Звичайний isolated import, search, reader, reopen, backup/restore, незмінність оригіналу та окремі sealed v1/v2 ревізії перевірені.
+
+[Первинні stdout/XML, парне відтворення, точні hashes та зіставлення початкових планів 1/4/5/8](acceptance/resfinish-xlsx-source-text-20261210/README_UK.md). Windows Python 3.11 qualification нової зміни, native/NVDA, фізичні й незалежні модельні gates та остаточна поставка в цьому записі **NOT_RUN**. Це завершений source-компонент плану 5; цілий план 5 і фінальний продукт цим не оголошені завершеними.
+
 ## DONE — чотири виправлення, exact 43d63 Windows-приймання та спільне зведення
 
 [PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) злитий як **5da1b11e9ba3a4df44fb364b3de38dea73b914ce** з точними parents cf7ca211 + перевірений 43d63. Незалежний readback підтвердив усе merged дерево і збереження 15 наших та 27 інших вхідних файлів коду/тестів/workflow.
