@@ -247,3 +247,27 @@ def test_local_asset_rejects_linked_ancestor_before_descendant_lstat(tmp_path, m
             local_path(child)
     assert parent in inspected
     assert child not in inspected
+
+
+def test_local_asset_rejects_mapped_drive_before_filesystem_probe(tmp_path, monkeypatch):
+    """Simulated Win32 drive-type result; does not mount or access a share."""
+    from types import SimpleNamespace
+    import carr_library.audio.model_manifest as module
+
+    target = tmp_path / 'weights.bin'
+    queried = []
+
+    def drive_type(anchor):
+        queried.append(anchor)
+        return 4  # DRIVE_REMOTE, as used by the existing audio path guard.
+
+    def forbid_lstat(*args, **kwargs):
+        pytest.fail('A mapped network drive was probed before admission.')
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module, 'sys', SimpleNamespace(platform='win32'))
+        scoped.setattr(module, '_windows_drive_type', drive_type)
+        scoped.setattr(Path, 'lstat', forbid_lstat)
+        with pytest.raises(ModelManifestError, match='mapped network drive'):
+            local_path(target)
+    assert queried == [target.anchor]
