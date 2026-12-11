@@ -107,6 +107,9 @@ class TranslationSourcesDialog:
         self.busy = True
         settled = Event()
         self.enable()
+        # The frame's shared progress lives behind this modal. Keep its own
+        # readonly status truthful and readable until the worker settles.
+        self.say(self.t(label) + '…')
         def settle():
             if settled.is_set() or not self.alive:
                 return False

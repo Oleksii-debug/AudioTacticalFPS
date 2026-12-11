@@ -149,3 +149,45 @@ def test_ukrainian_source_page_status_and_selection_order_do_not_modify_source_d
     assert [row['title'] for row in view.selections] == ['Exact {title} & 1', 'Exact {title} & 0']
     assert all(row['kind'] == 'document' and row['last'] is None for row in view.selections)
     assert view.selected.items[0] == '1. Exact {title} & 1 — Увесь документ'
+
+@pytest.mark.parametrize('language,loading,capturing', [
+    ('en', 'Loading translation source choices…', 'Capturing exact ordered translation sources…'),
+    ('uk', 'Завантаження джерел перекладу…', 'Підготовка точних джерел перекладу в заданому порядку…'),
+])
+def test_pending_picker_worker_has_readable_localized_status(
+        source_picker, language, loading, capturing):
+    view, app, workspace, frame = source_picker(language)
+    app.add_text(workspace, 'Exact title', 'First.\fSecond.')
+    pending = []
+
+    def queue(label, operation, *, done, failed):
+        pending.append((operation, done, failed))
+        return True
+
+    frame.run_job = queue
+    view.load(None, [])
+    assert view.busy and view.status.value == loading
+    assert view.status.enabled and view.buttons['close'].enabled
+    assert not view.filter.enabled and not view.buttons['prepare'].enabled
+    operation, done, failed = pending.pop()
+    done(operation())
+    assert not view.busy and view.status.value != loading
+    assert view.filter.enabled and view.buttons['add'].enabled
+    view.add()
+
+    view.capture()
+    assert view.busy and view.status.value == capturing
+    assert view.status.enabled and view.buttons['close'].enabled
+    assert not view.selected.enabled and not view.buttons['prepare'].enabled
+    operation, done, failed = pending.pop()
+    failed(ValueError('Literal diagnostic {source}'))
+    assert not view.busy and view.status.value == 'Literal diagnostic {source}'
+    assert view.buttons['prepare'].enabled
+
+    # A closed dialog must never announce a delayed completion as success.
+    view.capture()
+    operation, done, failed = pending.pop()
+    view.close()
+    assert view.dialog.modal_result == view.wx.ID_CLOSE
+    done({'documents': []})
+    assert view.result is None and view.status.value == capturing
