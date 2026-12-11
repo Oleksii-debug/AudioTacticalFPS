@@ -767,3 +767,56 @@ def test_synthesis_rejects_input_mutation_inside_final_publication(
     assert mutations == [path]
     assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('operation', ['enroll', 'synthesize'])
+def test_final_publication_does_not_invoke_bound_progress_observer(
+        enrolled, tmp_path, monkeypatch, operation):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    registry, voice, toolkit = enrolled
+    active = False
+    ticks = []
+    probes = []
+
+    def clock():
+        assert not active, 'A progress observer ran inside final publication authority'
+        ticks.append(len(ticks) + 1)
+        return float(ticks[-1])
+
+    reporter = ProgressHub(clock=clock).start('Synthetic publication authority')
+    real_publish = omni.publish_noreplace
+
+    def publish(source, destination, **kwargs):
+        original = kwargs['cancelled']
+
+        def callback():
+            nonlocal active
+            active = True
+            try:
+                probes.append(1)
+                return original()
+            finally:
+                active = False
+
+        kwargs['cancelled'] = callback
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    monkeypatch.setattr(omni, '_run', lambda command, *, output, **kwargs:
+                        write_wave(output, seconds=1))
+    with reporter.bind():
+        if operation == 'enroll':
+            result = omni.prepare_profile(tmp_path / 'reference.wav',
+                'Synthetic exact transcript.', toolkit, tmp_path / 'observer-profile',
+                name='Observer fixture', languages=('ja', 'pl'), device='CPU', authorized=True)
+        else:
+            result = registry.synthesize('Cześć.', tmp_path / 'observer.wav',
+                                         voice=voice, language='pl')
+        assert result.is_file()
+        assert current_progress() is reporter
+        count = len(ticks)
+        assert count > 1, 'Ordinary verification must still report progress'
+        report_progress(phase='After final authority')
+        assert len(ticks) == count + 1
+    assert len(probes) == 2

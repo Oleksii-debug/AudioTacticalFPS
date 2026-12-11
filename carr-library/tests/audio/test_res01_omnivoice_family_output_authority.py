@@ -42,7 +42,7 @@ def test_separate_family_rechecks_input_bytes_at_output_publication(
 
 
 def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=None,
-                          input_mutation=None):
+                          input_mutation=None, check_progress=False):
     toolkit = tmp_path / 'toolkit'
     toolkit.mkdir()
     assets = {}
@@ -139,7 +139,29 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
         assert jobs.file_identity(path.stat()) == jobs.file_identity(before)
         mutations.append(path)
 
+    observer_active = False
+    observer_ticks = []
+    observer_probes = []
+
+    def observer_clock():
+        assert not observer_active, 'Progress observer ran inside final publication authority'
+        observer_ticks.append(len(observer_ticks) + 1)
+        return float(observer_ticks[-1])
+
     def publish(source, destination, **kwargs):
+        if check_progress:
+            original = kwargs['cancelled']
+
+            def callback():
+                nonlocal observer_active
+                observer_active = True
+                try:
+                    observer_probes.append(1)
+                    return original()
+                finally:
+                    observer_active = False
+
+            kwargs['cancelled'] = callback
         if boundary == 'publisher-entry':
             mutate(source)
         elif boundary == 'post-flush':
@@ -165,7 +187,19 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
                               cancelled=lambda: False, resource_lease=None)
 
     if boundary == 'unchanged':
-        assert render() == output
+        if check_progress:
+            from carr_library.progress import ProgressHub, current_progress, report_progress
+            reporter = ProgressHub(clock=observer_clock).start('Synthetic final authority')
+            with reporter.bind():
+                assert render() == output
+                assert current_progress() is reporter
+                count = len(observer_ticks)
+                assert count > 1
+                report_progress(phase='After final authority')
+                assert len(observer_ticks) == count + 1
+            assert observer_probes == [1, 1]
+        else:
+            assert render() == output
         with wave.open(str(output), 'rb') as stream:
             assert stream.getnframes() == 24000
             assert stream.readframes(1) == round(0x1211 * volume).to_bytes(2, 'little', signed=True)
@@ -291,3 +325,7 @@ def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
     if mutation == 'hardlink':
         assert external.read_bytes() == b'Public synthetic reference.'
         assert external.stat().st_nlink == 1
+
+
+def test_explicit_family_final_publication_does_not_reenter_progress(tmp_path, monkeypatch):
+    _exercise_publication(tmp_path, monkeypatch, .5, 'unchanged', check_progress=True)

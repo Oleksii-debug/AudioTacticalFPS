@@ -418,6 +418,16 @@ class ProgressReporter:
             _CURRENT.reset(token)
 
 
+@contextmanager
+def without_progress_observers():
+    """Defer observer calls only during a final authority/commit check."""
+    token = _CURRENT.set(None)
+    try:
+        yield
+    finally:
+        _CURRENT.reset(token)
+
+
 def current_progress():
     return _CURRENT.get()
 

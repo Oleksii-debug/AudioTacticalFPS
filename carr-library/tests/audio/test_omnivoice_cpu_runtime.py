@@ -271,7 +271,7 @@ def test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry(enro
         root / omni._MODELS, root / cpu.NATIVE, 'CPU', 'uk', '1']
     assert arguments['data'] == 'Локальний голос.'.encode('utf-8')
     assert arguments['timeout'] == 600
-    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-4'
+    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-5'
     assert len([item for item in calls if item[0][6] == cpu._CPU_PROBE]) == 2
 
 
