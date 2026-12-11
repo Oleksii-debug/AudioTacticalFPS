@@ -1,0 +1,228 @@
+{
+  "schema": "resonance-static-receiving-review/1",
+  "verdict": "ACCEPT",
+  "receiver": "d829601612e67d24133be7aa0d44f383414d32cb",
+  "receiver_tree": "dcb44394f4df017da85d2da08f844a64e4bb27fa",
+  "base": "1e353b5ac876f1984fca710a506f0a246c3457b1",
+  "confirmed_ancestor": true,
+  "commits_between": 35,
+  "changed_paths": 148,
+  "comparison_file": "pr2170-handoff-drift-input.json",
+  "comparison_sha256": "c15a810f49b1ee5c60d572b29c75820754f227ead3e5ac08178a364553e16d2f",
+  "unchanged_direct_dependency_and_caller_files": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "blob": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4"
+    },
+    {
+      "path": "carr-library/scripts/supplied_asr_v43_bridge.py",
+      "blob": "4e4e7913cb6c98b337eb15e8d34d5f06d0d8c659"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription.py",
+      "blob": "67ce21cfec52b6af835478e656b677b3413297a6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "3bb27b87a471e2d107dfbf29e48b0ce372929c3c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "10d28f37b043b046c941ad1c9f0abb625010856a"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "blob": "42360e4c60b1b5d3fbe01b632d7368ddbe56ef6f"
+    },
+    {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/__init__.py",
+      "blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "blob": "d77c55b9e7ea741351be68f3e31af62631a4c236"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_state.py",
+      "blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "blob": "821b046791e2d247acfce68d283be61119a7e380"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "blob": "5e9aa3e171aa78f0c7a48132f3aeeac59bff6eba"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/facade.py",
+      "blob": "5558d7e280505788ac100d1a406e92aa5126430b"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/models.py",
+      "blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/policy_backup.py",
+      "blob": "c77b32dce72afe867c852de15bbcd7a475c6947a"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "77b20b6007fc5ed263a515cb2ffb987f88409353"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "blob": "5f71327f637f25d6478d8bfbee47b87afebd812f"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_cli.py",
+      "blob": "406e960e51e7c71a890015dcf6248807c59e8d53"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_diarization.py",
+      "blob": "c7a5c5464777b06d83d5599e8d57098274c0bb5a"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "blob": "35453cca1df2aece925dc757cf977b818edf12b5"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_receipt.py",
+      "blob": "59d1099caefc936c21802d6a3fb5d23d741aba27"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "blob": "3660bf75ac484301672fc6ec3a76250a3b981750"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "blob": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "blob": "96fac7d402c1e1fec17eec42fd0f58323391858e"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_timing.py",
+      "blob": "7156dba437c80900ddac424157d3a8ff4cb9bdc1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "blob": "42030920d26b02485851317f0ca315a5de53f085"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/scope_bindings.py",
+      "blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+    },
+    {
+      "path": "carr-library/tests/conftest.py",
+      "blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e"
+    }
+  ],
+  "unchanged_test_modules": [
+    "tests/test_transcription_quality.py",
+    "tests/test_res07_minimum_edit_trace.py",
+    "tests/ui/test_transcription_dialog.py",
+    "tests/test_transcription_subtitles.py",
+    "tests/test_transcription_subtitle_safety.py",
+    "tests/test_res07_word_review_control.py",
+    "tests/test_res07_unicode_word_review.py",
+    "tests/test_transcription_service.py"
+  ],
+  "runtime_changes_outside_affected_call_paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "status": "modified",
+      "sha": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "status": "modified",
+      "sha": "07a748de1353f5835e5cc349b8b3459fade99cb8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "status": "modified",
+      "sha": "b78b601c450c46d2dbf6f9152d8dc7b6aa3a664f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "status": "modified",
+      "sha": "53fc899c9d8782b12f061ed867f31aea369ba1cc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "status": "modified",
+      "sha": "fec10c9afd2e34a3cad8baba05e4f2f028138533"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+      "status": "added",
+      "sha": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "status": "modified",
+      "sha": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e"
+    }
+  ],
+  "qualification_drift": "Accepted2184 and2199 only alter independent qualification scripts/tests; the source check runner has the separately accepted shared-spawn guard. None changes the reviewed transcription comparison, receipt or owned-child launch dependencies.",
+  "decision": "Retain the already executed192 unchanged-module plus52 corrected-service evidence; no new application dependency risk was found to justify a repeated244-case execution.",
+  "not_claimed": "This static receiving audit is not a new244-case run on the receiver, Windows/native acoustic acceptance, or installed canonical acceptance."
+}

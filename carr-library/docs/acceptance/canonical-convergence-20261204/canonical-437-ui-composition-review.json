@@ -1,0 +1,373 @@
+{
+  "status": "DONE_SOURCE_COMPOSITION_ACCEPTED",
+  "ours": "06cdde63fd927380132ab26803d5676a7076e86d",
+  "canonical": "437c77688bc846c06df78410fe44a3a201805bb1",
+  "owned_resolutions": {
+    "src/carr_library/ui/save_all.py": "5896d3ff8b2243eff268b4b4004533b1f097503e8a4c6349f99e4a1724e2c979",
+    "tests/ui/test_desktop_handlers.py": "6485fcbb6009dbeab643cf12ef8c344487a426aca6ba5703ee71de5d686aeca2"
+  },
+  "automatic_ui_review": [
+    {
+      "path": "src/carr_library/ui/audio_studio.py",
+      "sha256": "67ddf78dc1a78b82587fd71e98e60fe5d507db48f7b139d633fa7e7af702fd76",
+      "changed_function_ast_vs_ours": [
+        "AudioStudioDialog.__init__",
+        "AudioStudioDialog._changed",
+        "AudioStudioDialog._register_save_participant"
+      ],
+      "unchanged_existing_methods": 132
+    },
+    {
+      "path": "src/carr_library/ui/playback_queue.py",
+      "sha256": "f85ab561da55572b637233922dbd174ab9310eeed1fb5fce69f6fd204e3c7b59",
+      "changed_function_ast_vs_ours": [
+        "StudioQueue.register"
+      ],
+      "unchanged_existing_methods": 21
+    },
+    {
+      "path": "src/carr_library/ui/desktop_evidence_panel.py",
+      "sha256": "b46d77cd41f8638234b203183a299e3897397a964f1eaa53ebd043cd8b311dcd",
+      "changed_function_ast_vs_ours": [
+        "DesktopEvidencePanel.__init__",
+        "DesktopEvidencePanel._recovery_edited",
+        "DesktopEvidencePanel.recover_draft"
+      ],
+      "unchanged_existing_methods": 13
+    },
+    {
+      "path": "src/carr_library/ui/narration_editor.py",
+      "sha256": "0f5c3f4c7e55fb16cf9ce554eb5e1e01ceeda91154242cada92d3061817a056c",
+      "changed_function_ast_vs_ours": [
+        "open_narration_editor"
+      ],
+      "unchanged_existing_methods": 24
+    },
+    {
+      "path": "src/carr_library/ui/productivity.py",
+      "sha256": "eb2ce9ee016ac01c4c082301b8503a13b37654c29c2d4ee60d119198b3d99389",
+      "changed_function_ast_vs_ours": [
+        "install_save_coordinator"
+      ],
+      "unchanged_existing_methods": 19
+    }
+  ],
+  "storage": {
+    "path": "src/carr_library/storage/revisions.py",
+    "sha256": "ed23714010b64eb27cd1b8c9c69aa256e1ff46966f0a5697e7226abc744096b4",
+    "whole_file_matches_our_qualified_checkpoint": true,
+    "incoming_transaction_owner_methods_match_ast": [
+      "Storage.__init__",
+      "Storage.transaction",
+      "Storage.stage_revision"
+    ],
+    "cloud_backup_migration_cleanup_retained": true
+  },
+  "module_selection": "/workspace/scratch/2f628550db2f/canonical-437-saveall-module-selection.txt",
+  "native_acceptance": "Not inferred from source tests",
+  "qualified_merge_commit": "941d9c94ed56c93c86e5e29b40fac47c9ddbce0f",
+  "qualified_merge_tree": "c9465120fb05eff4208c94d5fa0bc16bc755026f",
+  "qualification": {
+    "summary": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/summary.json",
+    "summary_sha256": "f8cf8f8170e4d82d15277a2be6c3f914240d2622c4f846d91b4990bc8e72c802",
+    "attempt": "20261204T223155Z-2b1265cf",
+    "finished_utc": "2026-12-04T22:32:02.577722+00:00",
+    "completed_modules": 18,
+    "counts": {
+      "tests": 403,
+      "passed": 403,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source_input_sha256": "c4b29a36e2d0dbcace46d7bcdbb84da49be77968f2b25b7e6e48fc7387a48660",
+    "source_changes_during_run": {},
+    "case_identity_count": 403,
+    "unique_case_identity_count": 403,
+    "current_reviewed_bytes_match": true,
+    "all_selected_xml_and_log_hashes_verified": true,
+    "modules": [
+      {
+        "module": "tests/ui/test_audio_studio.py",
+        "sha256": "14498049202c143c9bcbca5ba6ce7dfd5658db28fa7e73dd9b3a7290b7c0930e",
+        "counts": {
+          "tests": 47,
+          "passed": 47,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_audio_studio_py-bab799bd1c.xml",
+        "junit_sha256": "409f48f255a7dcdebe69bfa35e9cdab50772ece52f3049037a58382eba039a13",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_audio_studio_py-bab799bd1c.log",
+        "log_sha256": "79bc0f903bbd1262fffbe756c25c4bb454b096f04b7d64a4c27fb4a1d488e447"
+      },
+      {
+        "module": "tests/ui/test_desktop_evidence_jobs.py",
+        "sha256": "9a801684edd465757bfd41d5d953954dd99a90aaecae78eee6cb125a2316adb3",
+        "counts": {
+          "tests": 20,
+          "passed": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_desktop_evidence_jobs_py-cbc2ea79c0.xml",
+        "junit_sha256": "faf16954a6dd6074cb51ed5b0b367bf79ce9fe3f3f0ca12352b0fcf7064aec37",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_desktop_evidence_jobs_py-cbc2ea79c0.log",
+        "log_sha256": "f837c26745145acda779aeeaa68c1b85176abc860435281247aecf9695009906"
+      },
+      {
+        "module": "tests/ui/test_desktop_handlers.py",
+        "sha256": "6485fcbb6009dbeab643cf12ef8c344487a426aca6ba5703ee71de5d686aeca2",
+        "counts": {
+          "tests": 73,
+          "passed": 73,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_desktop_handlers_py-8aa651bdde.xml",
+        "junit_sha256": "ef7d4c11c8d5ff16971f9b699537996a9f7d484f286ece9f4f97ee61ef5fe8f1",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_desktop_handlers_py-8aa651bdde.log",
+        "log_sha256": "5285e5aa0a6715fabe637872bb076267461cc4d09adbb4d0f063992f8415af03"
+      },
+      {
+        "module": "tests/ui/test_evidence_draft_recovery.py",
+        "sha256": "a1553c08891d2cf20b64358320e266e9d337389b851ad261e1f0fb34ad253b32",
+        "counts": {
+          "tests": 13,
+          "passed": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_evidence_draft_recovery_py-bd0bfcba96.xml",
+        "junit_sha256": "fe37133026a86f7bdc4749cc516418594c50904d04f9162b8fd2b218eadcfff1",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_evidence_draft_recovery_py-bd0bfcba96.log",
+        "log_sha256": "1d6c35dac33fc336b71c9d90682107c342bc2c89068fb9a1c848e14cd6328087"
+      },
+      {
+        "module": "tests/ui/test_managed_playback_queue.py",
+        "sha256": "f3ebcc811539603a0db09950f3d653255589196351b8b1989dfcd1d1e51a3d53",
+        "counts": {
+          "tests": 20,
+          "passed": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_managed_playback_queue_py-e7db4798de.xml",
+        "junit_sha256": "c0c5d1962e24a5e6985478369f4c3977c0efeec5fbb0bf6608b1094a55071be2",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_managed_playback_queue_py-e7db4798de.log",
+        "log_sha256": "339d33e6cac9076eb8c0c26847d61388d7558ef4d2a66b0410b4f030666e40a2"
+      },
+      {
+        "module": "tests/ui/test_narration_editor.py",
+        "sha256": "bfe410f61496cb1c8235ae15f6c2228213337a817dacf3cd5ed41f79cc440afc",
+        "counts": {
+          "tests": 22,
+          "passed": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_narration_editor_py-9b5de5ea4e.xml",
+        "junit_sha256": "811bbb0da3b6cf7383402a1c4998c8c3e51092dc7bfe393a2bc1861608abd705",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_narration_editor_py-9b5de5ea4e.log",
+        "log_sha256": "a8742df7993910037005f9a096359664548e10480e0c30bf2d14fb29fa1b16d2"
+      },
+      {
+        "module": "tests/ui/test_productivity.py",
+        "sha256": "4b21f45fda571892aef969c870e4e84a3600f629e28022f5801cc8b27573ffa7",
+        "counts": {
+          "tests": 35,
+          "passed": 35,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_productivity_py-eb192c2d77.xml",
+        "junit_sha256": "d394d854f7bea114ec7c9349be2b114a6a970fb33cdda0d23bd2a6981bb4facd",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_productivity_py-eb192c2d77.log",
+        "log_sha256": "ed24e0b40a5a76dc65af8aab8a5aace5b679b5dedc5ced61dba5b23d61784e94"
+      },
+      {
+        "module": "tests/ui/test_res12_cross_draft_reentry.py",
+        "sha256": "7733094acda844b93017f71aff584d88e4a2c9be5534cf9095216c1f168ea23f",
+        "counts": {
+          "tests": 10,
+          "passed": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_cross_draft_reentry_py-efc242d7c1.xml",
+        "junit_sha256": "61a3ad4df7bf43f08ecfeb61430c03f7d99b2b047e4d78098621f14455df0ee2",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_cross_draft_reentry_py-efc242d7c1.log",
+        "log_sha256": "a837324a2f5c0d804ee26513e45c3e17425242b25aba8e53fe57a7379e8a79a5"
+      },
+      {
+        "module": "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "sha256": "410a152e27e7211018617ed73a1c4b433d94a3095a9676d5f248a083f2a9cc48",
+        "counts": {
+          "tests": 8,
+          "passed": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_dirty_predicate_boundary_py-51921a0204.xml",
+        "junit_sha256": "8200ba52147ac5b936b2833d3e676447b0b8de5fcb5b362360cf19b6859da9f3",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_dirty_predicate_boundary_py-51921a0204.log",
+        "log_sha256": "58745d8011883213acd6d3ad00c73a2860f68e432f60fc956b8cb2a8bb6d8181"
+      },
+      {
+        "module": "tests/ui/test_res12_final_stop_dirty_recheck.py",
+        "sha256": "4c0c94da43eeffd3fe88112b901344fecfc6078a8458ca56e9637b0c48f867f1",
+        "counts": {
+          "tests": 5,
+          "passed": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_final_stop_dirty_recheck_py-84ceee04a4.xml",
+        "junit_sha256": "bcad526afc069ea4632e43da7d0e976bd920eb5249399cd990f1edee4b534d61",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_final_stop_dirty_recheck_py-84ceee04a4.log",
+        "log_sha256": "bd5201fad773316bbfda2cfee7833ff2d8db356db81550c537f47ba44de0ed2d"
+      },
+      {
+        "module": "tests/ui/test_res12_save_admission.py",
+        "sha256": "fe2fb902c89756132db600632acfe932b74b8ae89c6410b624dabe8f9a074fd4",
+        "counts": {
+          "tests": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_admission_py-acbea16209.xml",
+        "junit_sha256": "0217e56ebcfd696f2b792d9e700d6a1cf3eba0d96b27f0a482270be0a2707336",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_admission_py-acbea16209.log",
+        "log_sha256": "5a61e4ee64f45a5805babffca8a5919e844227a781cea12f4f08477742675d17"
+      },
+      {
+        "module": "tests/ui/test_res12_save_final_stop.py",
+        "sha256": "b88cdd93f65b11436ccc2a7bab5502be2c64c589d1a2b73e4f1df0f422f697ce",
+        "counts": {
+          "tests": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_final_stop_py-3ca47ae807.xml",
+        "junit_sha256": "59b96d2bcced21d60d0c7368991078c8c78f3c9e7ac90c1cf1d2d3d1e987cdb7",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_final_stop_py-3ca47ae807.log",
+        "log_sha256": "15be9e29acfb9af509f76be546e214ba2e874086568562b11118d8a499c56aad"
+      },
+      {
+        "module": "tests/ui/test_res12_save_generation.py",
+        "sha256": "0a538e73f0845f458fea213b77e95c5d46154beefa0921ff82c2390d89157f75",
+        "counts": {
+          "tests": 16,
+          "passed": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_generation_py-e93f9b582a.xml",
+        "junit_sha256": "35aa2ca619442821138ecf0d61b52182ddc3eb5c1a0b9cf953eadbf3d909289f",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_generation_py-e93f9b582a.log",
+        "log_sha256": "a69d2990726df276b5a4cfaeacac7f9093820d18ffed4eb92ce996c1b18f0c44"
+      },
+      {
+        "module": "tests/ui/test_res12_save_revision.py",
+        "sha256": "9d5058333e8c6845b36521dfb95980ab0486884687a2391a497c5f515836b410",
+        "counts": {
+          "tests": 45,
+          "passed": 45,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_revision_py-1a33c54675.xml",
+        "junit_sha256": "d15d8105e839ccfea48a9545178b872a463ea8a9d01d53d4ffc08796c6a63518",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res12_save_revision_py-1a33c54675.log",
+        "log_sha256": "79c799ff9b216585a07c0871f4bb0229b0de91d0d2969adac07b3bd738ebc317"
+      },
+      {
+        "module": "tests/ui/test_res13_job_control_lifetime.py",
+        "sha256": "c6a562bce646f53032ca65ebb2417acbdb82e4b5a3e514aecaf64da6be4c2226",
+        "counts": {
+          "tests": 20,
+          "passed": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res13_job_control_lifetime_py-257be02d48.xml",
+        "junit_sha256": "424ae4fd985d1ce3308d82756bd6ce26291991d704d910e567cc52e6c032391e",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_res13_job_control_lifetime_py-257be02d48.log",
+        "log_sha256": "88d00f8cc25efd895f76b07d9fb811f1782b4872206c18eea2a70638637b1c0a"
+      },
+      {
+        "module": "tests/ui/test_save_all.py",
+        "sha256": "dc4013cddb7283987132140bf0f5a4fa1422c791f5f770dd3da6ad9bf47e6c0a",
+        "counts": {
+          "tests": 33,
+          "passed": 33,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_py-35663313fc.xml",
+        "junit_sha256": "b50a1050ac1115f91c3da1ee1830cf78e7cb45b009fe380c9bb38fa5e6728b6b",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_py-35663313fc.log",
+        "log_sha256": "ae9c7c040f2b010bc48efc21129dd7b2809b0885d875160d3897366ec6ac7ef8"
+      },
+      {
+        "module": "tests/ui/test_save_all_current_drafts.py",
+        "sha256": "b3fb4a602a956f19d146ee33a5c5496cce7efe04f4d109f510ae511db9436e78",
+        "counts": {
+          "tests": 3,
+          "passed": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_current_drafts_py-fe5b4b74b9.xml",
+        "junit_sha256": "ab2eca4855ef72bfc6be6b472e8697c8e603db16c65ef26984ef2dd715c89506",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_current_drafts_py-fe5b4b74b9.log",
+        "log_sha256": "3dda496087ef21e2a2cf70552e7962179ac5dbb2ea30ff9b654d99231ed1382d"
+      },
+      {
+        "module": "tests/ui/test_save_all_receipt_delivery.py",
+        "sha256": "669b0b47aefd927305f932cf61b067d99b946ec6412105dc646e06bfd6e23f0c",
+        "counts": {
+          "tests": 12,
+          "passed": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "junit": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_receipt_delivery_py-9f11bfe3b6.xml",
+        "junit_sha256": "240518e1ef046b91a7e96f7acebbaa374dc3438f328b36631105f0421de51751",
+        "log": "/workspace/scratch/2f628550db2f/canonical-437-saveall-qualified/runs/20261204T223155Z-2b1265cf/tests_ui_test_save_all_receipt_delivery_py-9f11bfe3b6.log",
+        "log_sha256": "e9b29f42e72804aedf5a269d4507aafa7270b39400c6923bbb014d8a335fe788"
+      }
+    ]
+  },
+  "resolution_rationale": {
+    "save_all": "Incoming canonical observable immutable revisions extend our final Stop and save-generation guards. All unchanged coordinator methods retained. Revision snapshots before dirty callbacks plus forward/reverse/final observation prevent deferred closure when a different draft changes during the last callback. Legacy participants without revision retain the bounded dirty callback contract.",
+    "desktop_handlers": "Incoming preserves all 130 original assertion ASTs and adds 14; stable menu identity retained while menu count reflects the added Help menu.",
+    "storage": "Automatic merge is byte-identical to our qualified checkpoint, retaining backup/migration cleanup. Incoming Storage.__init__, transaction, and stage_revision transaction-owner methods already match our AST.",
+    "ui_adapters": "Five adapter diffs contain only the incoming revision/edit-generation additions; our playback/voice cancellation and localization code remains."
+  },
+  "limitations": [
+    "This report qualifies the 18 complete listed source-test modules on the composed merge. It does not replace the historical 1635-module report or claim that all repository modules were rerun.",
+    "Native Windows, real-device and manual accessibility acceptance are not inferred from source tests.",
+    "The git merge commit was created during the run without changing source bytes; the captured input digest was unchanged before and after."
+  ]
+}

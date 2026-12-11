@@ -1,0 +1,335 @@
+RUN: required suite: tests/ui/test_transcription_verified_export.py
+RUN: required suite: tests/ui/test_transcription_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-xvuk_727/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[completion] PASSED [ 11%]
+tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[output-metadata] PASSED [ 22%]
+tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[same-bytes-new-review] PASSED [ 33%]
+tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[service] PASSED [ 44%]
+tests/ui/test_transcription_verified_export.py::test_native_folder_error_only_updates_its_current_review[False] PASSED [ 55%]
+tests/ui/test_transcription_verified_export.py::test_native_folder_error_only_updates_its_current_review[True] PASSED [ 66%]
+tests/ui/test_transcription_verified_export.py::test_late_directory_sync_warning_cannot_overwrite_a_successor_review PASSED [ 77%]
+tests/ui/test_transcription_verified_export.py::test_current_failure_is_visible_and_a_new_explicit_export_can_retry PASSED [ 88%]
+tests/ui/test_transcription_verified_export.py::test_stop_after_publication_keeps_success_and_cleanup_notice PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xvuk_727/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/ui/test_transcription_verified_export.py::test_current_failure_is_visible_and_a_new_explicit_export_can_retry
+0.17s call     tests/ui/test_transcription_verified_export.py::test_stop_after_publication_keeps_success_and_cleanup_notice
+0.16s call     tests/ui/test_transcription_verified_export.py::test_late_directory_sync_warning_cannot_overwrite_a_successor_review
+0.15s setup    tests/ui/test_transcription_verified_export.py::test_stop_after_publication_keeps_success_and_cleanup_notice
+0.14s setup    tests/ui/test_transcription_verified_export.py::test_native_folder_error_only_updates_its_current_review[False]
+============================== 9 passed in 1.89s ===============================
+PASS: tests/ui/test_transcription_verified_export.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.29
+RUN: required suite: tests/ui/test_transcription_dialog_language.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-9ntxh565/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/ui/test_transcription_dialog_language.py::test_all_seventeen_setting_labels_are_localized_without_changing_wire_values PASSED [  4%]
+tests/ui/test_transcription_dialog_language.py::test_all_language_captions_keep_the_frozen_code_and_choice_index PASSED [  8%]
+tests/ui/test_transcription_dialog_language.py::test_fixed_templates_keep_exact_placeholders_and_english_fallback PASSED [ 12%]
+tests/ui/test_transcription_dialog_language.py::test_literal_main_and_session_presentations_have_ukrainian_entries PASSED [ 16%]
+tests/ui/test_transcription_dialog_language.py::test_dialog_mnemonics_are_unique_fixed_latin_keys_with_clean_accessible_names PASSED [ 20%]
+tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[Audio/video files|*.wav;*.mp3;*.m4a;*.mp4;*.flac;*.ogg;*.opus;*.aac;*.wma;*.webm;*.mkv;*.3gp;*.amr;*.m4b|All files (*.*)|*.*] PASSED [ 24%]
+tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[Runtime manifest (*.json)|*.json] PASSED [ 28%]
+tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[JSON files (*.json)|*.json] PASSED [ 32%]
+tests/ui/test_transcription_dialog_language.py::test_prepare_review_and_new_preserve_user_title_paths_ids_and_settings PASSED [ 36%]
+tests/ui/test_transcription_dialog_language.py::test_progress_and_output_templates_do_not_translate_worker_payloads PASSED [ 40%]
+tests/ui/test_transcription_dialog_language.py::test_runtime_file_picker_uses_localized_caption_without_opening_a_file PASSED [ 44%]
+tests/ui/test_transcription_dialog_language.py::test_session_stop_and_completion_error_preserve_lifecycle_in_ukrainian PASSED [ 48%]
+tests/ui/test_transcription_dialog_language.py::test_error_prefix_is_localized_without_rewriting_external_details_or_private_filename PASSED [ 52%]
+tests/ui/test_transcription_dialog_language.py::test_unselected_typed_choice_has_a_localized_setting_name PASSED [ 56%]
+tests/ui/test_transcription_dialog_language.py::test_oversized_verified_output_exposes_limit_without_disabling_export[en] PASSED [ 60%]
+tests/ui/test_transcription_dialog_language.py::test_oversized_verified_output_exposes_limit_without_disabling_export[uk] PASSED [ 64%]
+tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[The reviewed transcription changed. Verify the current outputs first.-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0435 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u0432\u0430\u043d\u043d\u044f \u0437\u043c\u0456\u043d\u0438\u043b\u043e\u0441\u044f. \u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u043f\u043e\u0442\u043e\u0447\u043d\u0456 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0438.] PASSED [ 68%]
+tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[Choose a verified text output of at most 8 MiB for the reading editor.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u0440\u043e\u0437\u043c\u0456\u0440\u043e\u043c \u0434\u043e 8 \u041c\u0456\u0411 \u0434\u043b\u044f \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430 \u0447\u0438\u0442\u0430\u043d\u043d\u044f.] PASSED [ 72%]
+tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[The selected transcript changed before opening the editor.-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442 \u0437\u043c\u0456\u043d\u0438\u0432\u0441\u044f \u043f\u0435\u0440\u0435\u0434 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0442\u044f\u043c \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430.] PASSED [ 76%]
+tests/ui/test_transcription_dialog_language.py::test_timed_output_admission_is_localized_and_preserves_verified_export[en] PASSED [ 80%]
+tests/ui/test_transcription_dialog_language.py::test_timed_output_admission_is_localized_and_preserves_verified_export[uk] PASSED [ 84%]
+tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[Verify and select one per-recording JSON transcript first.-\u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0442\u0430 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043e\u0434\u0438\u043d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 JSON \u0434\u043b\u044f \u043e\u043a\u0440\u0435\u043c\u043e\u0433\u043e \u0437\u0430\u043f\u0438\u0441\u0443.] PASSED [ 88%]
+tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[Choose a subtitle file of at most 16 MiB.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0444\u0430\u0439\u043b \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u0456\u0432 \u0440\u043e\u0437\u043c\u0456\u0440\u043e\u043c \u0434\u043e 16 \u041c\u0456\u0411.] PASSED [ 92%]
+tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[The subtitle file grew beyond 16 MiB.-\u0420\u043e\u0437\u043c\u0456\u0440 \u0444\u0430\u0439\u043b\u0430 \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u0456\u0432 \u043f\u0435\u0440\u0435\u0432\u0438\u0449\u0438\u0432 16 \u041c\u0456\u0411 \u043f\u0456\u0434 \u0447\u0430\u0441 \u0447\u0438\u0442\u0430\u043d\u043d\u044f.] PASSED [ 96%]
+tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[The verified transcript changed before the editor opened.-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u0438\u0439 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442 \u0437\u043c\u0456\u043d\u0438\u0432\u0441\u044f \u043f\u0435\u0440\u0435\u0434 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0442\u044f\u043c \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430.] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9ntxh565/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_transcription_dialog_language.py::test_literal_main_and_session_presentations_have_ukrainian_entries
+0.00s call     tests/ui/test_transcription_dialog_language.py::test_dialog_mnemonics_are_unique_fixed_latin_keys_with_clean_accessible_names
+0.00s call     tests/ui/test_transcription_dialog_language.py::test_all_language_captions_keep_the_frozen_code_and_choice_index
+0.00s setup    tests/ui/test_transcription_dialog_language.py::test_runtime_file_picker_uses_localized_caption_without_opening_a_file
+0.00s call     tests/ui/test_transcription_dialog_language.py::test_fixed_templates_keep_exact_placeholders_and_english_fallback
+============================== 25 passed in 0.20s ==============================
+PASS: tests/ui/test_transcription_dialog_language.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/ui/test_transcription_subtitle_editor.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-thhc1dyl/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 76 items
+
+tests/ui/test_transcription_subtitle_editor.py::test_loaded_formatting_is_clean_while_overwrite_keeps_original_byte_pin PASSED [  1%]
+tests/ui/test_transcription_subtitle_editor.py::test_save_completion_baseline_belongs_to_the_saved_snapshot PASSED [  2%]
+tests/ui/test_transcription_subtitle_editor.py::test_opened_project_is_independent_of_the_completion_result_object PASSED [  3%]
+tests/ui/test_transcription_subtitle_editor.py::test_invalid_unapplied_draft_can_be_kept_or_discarded_on_close[False] PASSED [  5%]
+tests/ui/test_transcription_subtitle_editor.py::test_invalid_unapplied_draft_can_be_kept_or_discarded_on_close[True] PASSED [  6%]
+tests/ui/test_transcription_subtitle_editor.py::test_undo_escapes_invalid_draft_without_destroying_valid_history PASSED [  7%]
+tests/ui/test_transcription_subtitle_editor.py::test_invalid_draft_does_not_block_explicit_open_and_picker_cancel_keeps_it PASSED [  9%]
+tests/ui/test_transcription_subtitle_editor.py::test_busy_close_requests_stop_and_waits_for_save_completion PASSED [ 10%]
+tests/ui/test_transcription_subtitle_editor.py::test_unchanged_fields_do_not_revise_or_copy_entire_project PASSED [ 11%]
+tests/ui/test_transcription_subtitle_editor.py::test_applied_equivalent_time_and_speaker_text_becomes_canonical PASSED [ 13%]
+tests/ui/test_transcription_subtitle_editor.py::test_large_cue_list_is_paged_and_selection_search_keep_global_identity PASSED [ 14%]
+tests/ui/test_transcription_subtitle_editor.py::test_split_combines_pending_draft_into_one_undoable_change PASSED [ 15%]
+tests/ui/test_transcription_subtitle_editor.py::test_failed_split_does_not_apply_pending_draft_or_change_history PASSED [ 17%]
+tests/ui/test_transcription_subtitle_editor.py::test_merge_combines_pending_draft_once_and_undo_restores_both_cues PASSED [ 18%]
+tests/ui/test_transcription_subtitle_editor.py::test_split_prompt_cancel_preserves_draft_and_native_unicode_prefix PASSED [ 19%]
+tests/ui/test_transcription_subtitle_editor.py::test_merge_last_cue_is_disabled_and_selected_draft_is_preserved PASSED [ 21%]
+tests/ui/test_transcription_subtitle_editor.py::test_selection_refreshes_merge_availability_in_both_directions PASSED [ 22%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_selection_and_find_cannot_apply_draft_while_busy PASSED [ 23%]
+tests/ui/test_transcription_subtitle_editor.py::test_f3_search_direction_selects_global_cue[False-1] PASSED [ 25%]
+tests/ui/test_transcription_subtitle_editor.py::test_f3_search_direction_selects_global_cue[True-2] PASSED [ 26%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-apply] PASSED [ 27%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-undo] PASSED [ 28%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-redo] PASSED [ 30%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-apply] PASSED [ 31%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-undo] PASSED [ 32%]
+tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-redo] PASSED [ 34%]
+tests/ui/test_transcription_subtitle_editor.py::test_all_format_export_reports_zero_duration_before_picker[en] PASSED [ 35%]
+tests/ui/test_transcription_subtitle_editor.py::test_all_format_export_reports_zero_duration_before_picker[uk] PASSED [ 36%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[show] PASSED [ 38%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[name] PASSED [ 39%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[construct] PASSED [ 40%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[show] PASSED [ 42%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[read] PASSED [ 43%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[destroy] PASSED [ 44%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[text-construct] PASSED [ 46%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[name] PASSED [ 47%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[revision] PASSED [ 48%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[same-bytes-new-object] PASSED [ 50%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[in-place-cue] PASSED [ 51%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[pending-fields] PASSED [ 52%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[controller] PASSED [ 53%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[session] PASSED [ 55%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[generation] PASSED [ 56%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[private-root] PASSED [ 57%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[library] PASSED [ 59%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[library-root] PASSED [ 60%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[window] PASSED [ 61%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[closed] PASSED [ 63%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[close-request] PASSED [ 64%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[stop] PASSED [ 65%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[construct] PASSED [ 67%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[show] PASSED [ 68%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[read] PASSED [ 69%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[destroy] PASSED [ 71%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[text-construct] PASSED [ 72%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[name] PASSED [ 73%]
+tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[en] PASSED [ 75%]
+tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[uk] PASSED [ 76%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[revision] PASSED [ 77%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[controller] PASSED [ 78%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[session] PASSED [ 80%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[private-root] PASSED [ 81%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_late_result_or_error_cannot_replace_successor_status[success] PASSED [ 82%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_late_result_or_error_cannot_replace_successor_status[failure] PASSED [ 84%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_current_failure_remains_visible_and_new_attempt_can_start PASSED [ 85%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[construct] PASSED [ 86%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[show] PASSED [ 88%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[read] PASSED [ 89%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[destroy] PASSED [ 90%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[text-construct] PASSED [ 92%]
+tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[name] PASSED [ 93%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[frame-busy] PASSED [ 94%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[stop] PASSED [ 96%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[pending-fields] PASSED [ 97%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_worker_error_preserves_later_unapplied_draft_status PASSED [ 98%]
+tests/ui/test_transcription_subtitle_editor.py::test_export_initial_apply_error_remains_visible_for_current_input PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-thhc1dyl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.11s call     tests/ui/test_transcription_subtitle_editor.py::test_large_cue_list_is_paged_and_selection_search_keep_global_identity
+0.05s call     tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[construct]
+0.04s call     tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[text-construct]
+0.04s call     tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[show]
+0.04s call     tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[uk]
+============================== 76 passed in 1.08s ==============================
+PASS: tests/ui/test_transcription_subtitle_editor.py: junit_passed=76, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.79
+RUN: required suite: tests/test_transcription_exports.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-za055t9_/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 86 items
+
+tests/ui/test_transcription_dialog.py::test_all_seventeen_native_settings_remain_typed_and_language_is_explicit PASSED [  1%]
+tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[beam_size-True] PASSED [  2%]
+tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[parallel_files-21] PASSED [  3%]
+tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[model-unsafe model] PASSED [  4%]
+tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[vad_filter-yes] PASSED [  5%]
+tests/ui/test_transcription_dialog.py::test_unselected_native_choice_never_borrows_a_previous_setting PASSED [  6%]
+tests/ui/test_transcription_dialog.py::test_whisper_language_labels_keep_exact_frozen_codes PASSED [  8%]
+tests/ui/test_transcription_dialog.py::test_modal_close_before_worker_entry_never_calls_service PASSED [  9%]
+tests/ui/test_transcription_dialog.py::test_modal_close_waits_for_entered_worker_to_acknowledge_stop[False] PASSED [ 10%]
+tests/ui/test_transcription_dialog.py::test_modal_close_waits_for_entered_worker_to_acknowledge_stop[True] PASSED [ 11%]
+tests/ui/test_transcription_dialog.py::test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback PASSED [ 12%]
+tests/ui/test_transcription_dialog.py::test_changed_library_cannot_start_an_operation PASSED [ 13%]
+tests/ui/test_transcription_dialog.py::test_already_running_shared_operation_is_never_replaced PASSED [ 15%]
+tests/ui/test_transcription_dialog.py::test_submission_failure_unlocks_controls_and_keeps_dialog_open PASSED [ 16%]
+tests/ui/test_transcription_dialog.py::test_late_callbacks_cannot_publish_into_newer_operation PASSED [ 17%]
+tests/ui/test_transcription_dialog.py::test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action PASSED [ 18%]
+tests/ui/test_transcription_dialog.py::test_new_job_reenables_settings_without_modifying_prepared_job PASSED [ 19%]
+tests/ui/test_transcription_dialog.py::test_pause_resume_and_stop_apply_only_to_the_current_running_job PASSED [ 20%]
+tests/ui/test_transcription_dialog.py::test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser PASSED [ 22%]
+tests/ui/test_transcription_dialog.py::test_stale_progress_after_completed_or_new_job_does_not_touch_status PASSED [ 23%]
+tests/ui/test_transcription_dialog.py::test_native_error_summary_does_not_include_oserror_source_filename PASSED [ 24%]
+tests/ui/test_transcription_dialog.py::test_installation_registers_one_shared_command_without_starting_work[before-keyboard] PASSED [ 25%]
+tests/ui/test_transcription_dialog.py::test_installation_registers_one_shared_command_without_starting_work[after-keyboard] PASSED [ 26%]
+tests/ui/test_transcription_dialog.py::test_reading_action_reuses_existing_editor_only_after_service_reverification[verified-copy] PASSED [ 27%]
+tests/ui/test_transcription_dialog.py::test_reading_action_reuses_existing_editor_only_after_service_reverification[changed-output] PASSED [ 29%]
+tests/ui/test_transcription_dialog.py::test_saved_runtime_profile_is_readmitted_before_prepare_and_start PASSED [ 30%]
+tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[disabled] PASSED [ 31%]
+tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[changed-pin] PASSED [ 32%]
+tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[changed-path] PASSED [ 33%]
+tests/ui/test_transcription_dialog.py::test_new_job_drops_machine_profile_selection_without_rebinding_outputs PASSED [ 34%]
+tests/ui/test_transcription_dialog.py::test_saved_runtime_picker_shows_only_enabled_transcription_profiles PASSED [ 36%]
+tests/ui/test_transcription_dialog.py::test_reviewed_media_batch_prepares_only_through_its_verified_route PASSED [ 37%]
+tests/ui/test_transcription_dialog.py::test_compare_expected_words_reports_character_omission_in_ukrainian_ui PASSED [ 38%]
+tests/ui/test_transcription_dialog.py::test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels PASSED [ 39%]
+tests/ui/test_transcription_dialog.py::test_pause_during_runtime_preparation_is_latched_until_admission[False] PASSED [ 40%]
+tests/ui/test_transcription_dialog.py::test_pause_during_runtime_preparation_is_latched_until_admission[True] PASSED [ 41%]
+tests/ui/test_transcription_dialog.py::test_optional_source_guard_refuses_worker_without_changing_default_session_settlement PASSED [ 43%]
+tests/ui/test_transcription_dialog.py::test_optional_source_guard_suppresses_late_success_and_error[success] PASSED [ 44%]
+tests/ui/test_transcription_dialog.py::test_optional_source_guard_suppresses_late_success_and_error[failure] PASSED [ 45%]
+tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[False-before-worker] PASSED [ 46%]
+tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[False-after-worker] PASSED [ 47%]
+tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[True-before-worker] PASSED [ 48%]
+tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[True-after-worker] PASSED [ 50%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error[success] PASSED [ 51%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error[failure] PASSED [ 52%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[False-before-worker] PASSED [ 53%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[False-after-worker] PASSED [ 54%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[True-before-worker] PASSED [ 55%]
+tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[True-after-worker] PASSED [ 56%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-0-True] PASSED [ 58%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[srt-8388608-True] PASSED [ 59%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[vtt-8388609-False] PASSED [ 60%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[json-1-True] PASSED [ 61%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-8388609-False] PASSED [ 62%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[wav-12-False] PASSED [ 63%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt--1-False] PASSED [ 65%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-True-False] PASSED [ 66%]
+tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-None-False] PASSED [ 67%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes0-16777216-True] PASSED [ 68%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes1-16777217-False] PASSED [ 69%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes2-12-False] PASSED [ 70%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes3-12-False] PASSED [ 72%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-None-12-False] PASSED [ 73%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes5-True-False] PASSED [ 74%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes6--1-False] PASSED [ 75%]
+tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[txt-indexes7-12-False] PASSED [ 76%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-create] PASSED [ 77%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-select] PASSED [ 79%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats] PASSED [ 80%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-read] PASSED [ 81%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-destroy] PASSED [ 82%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-create] PASSED [ 83%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder] PASSED [ 84%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-read] PASSED [ 86%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-destroy] PASSED [ 87%]
+tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[name] PASSED [ 88%]
+tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[receipt] PASSED [ 89%]
+tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[generation] PASSED [ 90%]
+tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[service] PASSED [ 91%]
+tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[stop] PASSED [ 93%]
+tests/ui/test_transcription_dialog.py::test_export_native_reentry_does_not_replace_the_original_request PASSED [ 94%]
+tests/ui/test_transcription_dialog.py::test_export_worker_refuses_a_lost_review_before_copying_saved_files PASSED [ 95%]
+tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[success] PASSED [ 96%]
+tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[error] PASSED [ 97%]
+tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[en] PASSED [ 98%]
+tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-za055t9_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.31s setup    tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[uk]
+0.29s call     tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[success]
+0.25s call     tests/ui/test_transcription_dialog.py::test_export_native_reentry_does_not_replace_the_original_request
+0.23s setup    tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[name]
+0.22s setup    tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[en]
+============================== 86 passed in 4.46s ==============================
+PASS: tests/ui/test_transcription_dialog.py: junit_passed=86, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.94
+RUN: required suite: tests/test_res07_reading_copy_cancel.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-ddp9r12u/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[initial] PASSED [  7%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[completion] PASSED [ 15%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[open] PASSED [ 23%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[read] PASSED [ 30%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[definition] PASSED [ 38%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[project] PASSED [ 46%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[txt] PASSED [ 53%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[srt] PASSED [ 61%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[vtt] PASSED [ 69%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[json] PASSED [ 76%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[same-size] PASSED [ 84%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[truncated] PASSED [ 92%]
+tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[invalid-utf8] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ddp9r12u/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[truncated]
+0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[vtt]
+0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[json]
+0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[same-size]
+0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[invalid-utf8]
+============================== 13 passed in 0.11s ==============================
+PASS: tests/test_res07_reading_copy_cancel.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.49
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04047fd86ac5/lane0712-env/bin/python
+cachedir: /tmp/carr-ci-o9zlq7hj/pytest-cache
+rootdir: /workspace/scratch/38fb8a8a81dc/material-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files PASSED [  5%]
+tests/test_transcription_exports.py::test_reviewed_generation_cannot_be_substituted_after_rerun PASSED [ 11%]
+tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[export] PASSED [ 17%]
+tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[subtitles] PASSED [ 23%]
+tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[reading_copy] PASSED [ 29%]
+tests/test_transcription_exports.py::test_reading_copy_excludes_rerun_at_the_verified_output_boundary PASSED [ 35%]
+tests/test_transcription_exports.py::test_single_format_selection_and_missing_format_refusal PASSED [ 41%]
+tests/test_transcription_exports.py::test_existing_destination_is_refused_before_verifying_or_reading_transcripts PASSED [ 47%]
+tests/test_transcription_exports.py::test_changed_transcript_cannot_export_as_accepted PASSED [ 52%]
+tests/test_transcription_exports.py::test_copy_cancel_removes_only_owned_stage PASSED [ 58%]
+tests/test_transcription_exports.py::test_cancel_during_final_directory_flush_is_before_commit PASSED [ 64%]
+tests/test_transcription_exports.py::test_post_move_sync_failure_is_explicit_and_retains_published_directory PASSED [ 70%]
+tests/test_transcription_exports.py::test_stop_after_commit_does_not_relabel_completed_export PASSED [ 76%]
+tests/test_transcription_exports.py::test_private_library_destination_is_refused PASSED [ 82%]
+tests/test_transcription_exports.py::test_resource_cleanup_failure_does_not_hide_committed_export PASSED [ 88%]
+tests/test_transcription_exports.py::test_parent_substitution_during_final_flush_cannot_redirect_publication PASSED [ 94%]
+tests/test_transcription_exports.py::test_stage_substitution_during_final_flush_never_publishes_foreign_content PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o9zlq7hj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.60s call     tests/test_transcription_exports.py::test_reviewed_generation_cannot_be_substituted_after_rerun
+0.41s call     tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[export]
+0.37s call     tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files
+0.36s call     tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[subtitles]
+0.34s call     tests/test_transcription_exports.py::test_stop_after_commit_does_not_relabel_completed_export
+============================== 17 passed in 4.71s ==============================
+PASS: tests/test_transcription_exports.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.07
+Required suites complete: 6; passed=6; failed=0

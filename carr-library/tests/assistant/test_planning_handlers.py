@@ -247,7 +247,7 @@ def test_changed_goal_during_native_confirmation_never_reaches_worker(native_han
         e.on_confirmation = lambda: e.controls['instruction'].ChangeValue('Changed while the question was open')
         e.press('model')
         assert not e.executor.pending and not e.calls
-        assert 'changed before' in e.controls['review'].GetValue()
+        assert e.controls['review'].GetValue() == 'The goal or selected scope changed before the proposal was sent.'
     native_handlers.show(scenario)
 
 
@@ -612,17 +612,38 @@ def test_selected_request_capture_and_manual_preview_keep_distinct_provenance(
 
 
 def test_selection_changed_during_confirmation_cannot_use_old_approval(native_handlers):
+    from carr_library.assistant import llm
     e = native_handlers
     def settings(dialog):
         _draft_fields(dialog)[1].ChangeValue('uk')
         return e.wx.ID_OK
     def scenario(e):
         e.settings_scenario = settings
+        before = e.controls['draft_settings_summary'].GetValue()
         e.on_confirmation = lambda: e.press('draft_settings')
         e.press('model')
-        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
-        assert 'changed before' in e.controls['review'].GetValue()
+        # A proposal modal now owns its inputs: a nested settings event is
+        # refused before it can change the selection covered by consent.
+        assert e.settings_windows == []
+        assert e.controls['draft_settings_summary'].GetValue() == before
+        assert not e.calls and len(e.executor.pending) == 1 and not e.controls['run'].enabled
+        e.finish()
+        assert len(e.calls) == 1
+        sent = json.loads(e.calls[0][1].text[len(llm.SYSTEM):])
+        assert 'audio_selection' not in sent
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        e.press('draft_settings')
+        assert len(e.settings_windows) == 1
         assert '"uk"' in e.controls['draft_settings_summary'].GetValue()
+        assert not e.controls['run'].enabled and not e.executor.pending
+        # Once the actual settings edit is admitted, the old approval cannot
+        # authorize another request. Declining fresh consent is inert.
+        e.on_confirmation = lambda: None
+        e.approve = False
+        e.press('model')
+        assert len(e.calls) == 1 and not e.executor.pending and not e.controls['run'].enabled
         assert AssistantService(e.app).jobs() == ()
     e.show(scenario)
 
@@ -850,6 +871,7 @@ def test_exact_narration_request_and_manual_preview_keep_request_time_authority(
 
 
 def test_same_length_narration_edit_during_confirmation_invalidates_approval(native_handlers):
+    from carr_library.assistant import llm
     e = native_handlers
     previous, changed = 'First selected passage.', 'Other selected passage.'
     assert len(previous) == len(changed)
@@ -864,15 +886,34 @@ def test_same_length_narration_edit_during_confirmation_invalidates_approval(nat
         content.ChangeValue(changed)
         return e.wx.ID_OK
     def scenario(e):
+        e.model_document = _audio_document()
         e.settings_scenario = choose
         e.press('draft_settings')
         old_summary = e.controls['draft_settings_summary'].GetValue()
         e.settings_scenario = replace
         e.on_confirmation = lambda: e.press('draft_settings')
         e.press('model')
+        assert len(e.settings_windows) == 1  # The nested edit was refused.
         assert e.controls['draft_settings_summary'].GetValue() == old_summary
-        assert 'changed before' in e.controls['review'].GetValue()
-        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
+        assert not e.calls and len(e.executor.pending) == 1 and not e.controls['run'].enabled
+        e.finish()
+        assert len(e.calls) == 1
+        sent = json.loads(e.calls[0][1].text[len(llm.SYSTEM):])
+        assert sent['audio_selection'] == {'narration_text': previous}
+        draft = json.loads(e.controls['instruction'].GetValue())
+        assert draft['steps'][0]['arguments']['text'] == previous
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        e.press('draft_settings')
+        assert len(e.settings_windows) == 2
+        assert e.controls['draft_settings_summary'].GetValue() == old_summary
+        assert not e.controls['run'].enabled and not e.executor.pending
+        assert json.loads(e.controls['instruction'].GetValue()) == draft
+        e.on_confirmation = lambda: None
+        e.approve = False
+        e.press('model')
+        assert len(e.calls) == 1 and not e.executor.pending and not e.controls['run'].enabled
         assert AssistantService(e.app).jobs() == ()
     e.show(scenario)
 

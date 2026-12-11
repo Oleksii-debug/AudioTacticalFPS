@@ -1,0 +1,143 @@
+{
+  "scope": "RES-12 exact catalog COMMIT reconciliation and bounded cross-draft Save All verification",
+  "base_commit": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+  "source_and_test_blobs": {
+    "src/carr_library/ingest/pipeline.py": "6f90c42a919a567d27ffc04718cacf06f64a1c86",
+    "src/carr_library/ingest/streamed_ingest.py": "2a26811240e03643c2c78829e703fb7316604ce3",
+    "src/carr_library/ingest/file_pdf_ingest.py": "516f73d133c3f260da9374cb32a0bfa858c4e715",
+    "src/carr_library/ui/save_all.py": "8c60716028efd60b3decba333a9f4a9817635785",
+    "tests/ingest/test_res12_sqlite_commit_death.py": "174897d7c9cc6c881fb97a6f1373baadc6c78fc1",
+    "tests/ingest/test_res12_catalog_commit_receipt.py": "fadc42617a4f57cb1c52eeaf7a92f7ba2e085e07",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py": "aab5fbcbb9f59d0c9e229140ed33a713b47db512",
+    "tests/ui/test_res12_cross_draft_reentry.py": "bcee38d5e972fb3b02918fcdf73aebf90b8d5aa7",
+    "tests/ui/native_save_all_smoke.py": "a37342bd84273e2a1657bb91aaeda015547cc985"
+  },
+  "status": {
+    "source_implementation": "DONE",
+    "linux_source_regression": "PASS",
+    "independent_source_review": "PASS",
+    "windows_native": "PENDING_CI",
+    "nvda_speech": "NOT_RUN",
+    "final_application_build_install": "NOT_RUN"
+  },
+  "baselines": {
+    "catalog_commit_initial_18": {
+      "base": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+      "passed": 6,
+      "failed": 12
+    },
+    "production_catalog_publisher": {
+      "base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+      "passed": 16,
+      "failed": 16,
+      "control": "All before-COMMIT cases passed; all after-COMMIT cases failed."
+    },
+    "save_all_cross_draft": {
+      "blob": "6dc766fcee512623f8fdc8d60fe5625686737e1c",
+      "passed": 2,
+      "failed": 8
+    }
+  },
+  "candidate": {
+    "full_ingest_sqlite_owners_and_save_all": {
+      "tests": 1851,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "catalog_target_including_persistent_fault_controls": {
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "production_catalog_publisher": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "schemas": [
+        5,
+        6
+      ],
+      "routes": [
+        "ordinary TXT",
+        "streamed TXT",
+        "RuntimeBound native PDF",
+        "file-backed PDF"
+      ]
+    },
+    "required_offline_runner": {
+      "modules": 2,
+      "passed_modules": 2,
+      "failed_modules": 0,
+      "note": "45 initial catalog cases and 10 Save All cases; six persistent controls were subsequently added and passed separately."
+    },
+    "counting": "The 51 catalog tests and 108 Save All tests are included in the 1851. The 32 production-wrapper tests were added and run separately. Do not sum overlapping suites."
+  },
+  "earlier_frozen_backup_acceptance": {
+    "source_commit": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+    "distinct_tests": 378,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "note": "Separate source snapshot, not inherited as proof of this new candidate."
+  },
+  "independent_review": {
+    "catalog": "No blocker: preserves primary exception, rejects unsettled/corrupt publication, respects supersession, reuses validators, no republishing; actual _CatalogPublisher schemas 5/6 verified.",
+    "save_all": "No blocker for the reproduced cross-draft edit and old-generation close; bounded linear verification, no extra writes and no weakened existing tests.",
+    "native_probe": "Adds actual Windows text event and retained-note follow-up Save All to existing controls/store probe; native execution requires the linked workflow."
+  },
+  "limits": [
+    "The boolean dirty-predicate API cannot prove an atomic edit snapshot against arbitrary hidden mutation inside the final callback; bounded forward/reverse observation fixes the reproduced cases.",
+    "A verified completed import still rethrows its original publication acknowledgement exception for diagnostics.",
+    "Persistent verification failures do not produce a success receipt; reopening remains required.",
+    "Source, native controls, model inference, NVDA speech, physical power failure and installed-product qualification remain separate."
+  ],
+  "evidence_hashes": {
+    "res12-final-combined.log": {
+      "bytes": 2112,
+      "sha256": "c9b4103809a71fe990ec5d8f2ee29dafe4c99d4c6039ae812a659d56b083104d"
+    },
+    "res12-final-combined.xml": {
+      "bytes": 301221,
+      "sha256": "5a00c4255e27ee2c804b269231514b7fdf026764034fc07787aa6175ca725ce3"
+    },
+    "catalog-commit-baseline.log": {
+      "bytes": 31447,
+      "sha256": "38241bbdb6549ca12fcbd56e8756403bd4179f371589ef6308ce903b7b1087e0"
+    },
+    "catalog-commit-baseline.xml": {
+      "bytes": 33344,
+      "sha256": "83b7e272370d0e8cd1b6f98c8e7166297ec8b4e2874b6902a6f17cfbb26552de"
+    },
+    "catalog-commit-persistent.xml": {
+      "bytes": 8895,
+      "sha256": "da2e74e6962b161c3eddd8d0e49438f28f705ad33c76e0c7e480d559015e5bee"
+    },
+    "save-all-baseline.log": {
+      "bytes": 16169,
+      "sha256": "2bc2fed533a3b2ee90e1daab1307d25ae0f6dcc8457d1c09fadb0b93351b0d36"
+    },
+    "save-all-baseline.xml": {
+      "bytes": 17813,
+      "sha256": "4a47b1bdb4319f577d0b0a3b81e24b9128acba059bcfdd0a092142fb6890c346"
+    },
+    "res12-review-catalog-publisher-baseline.log": {
+      "bytes": 7362,
+      "sha256": "9021b1ebf7e6558eca2dc8322e115b16b9beca56de21ef76d4c6eb0e7d6bb40b"
+    },
+    "res12-review-catalog-publisher-candidate.log": {
+      "bytes": 100,
+      "sha256": "2c97fec519133cce2e71f99d4bb98b4116c8b25fea1edf194f166646f8501f05"
+    },
+    "res12-required-runner.log": {
+      "bytes": 10601,
+      "sha256": "77bbd88d29efc53993c2c62a608cc6aba74d8edbc84f5f00c2bb1547cf80ec01"
+    }
+  },
+  "ci": {
+    "workflow": ".github/workflows/res12-recovery-source.yml",
+    "binding": "Exact pull request head and Git source/test tree; Linux and Windows; no application installation; English and Ukrainian native controls."
+  }
+}

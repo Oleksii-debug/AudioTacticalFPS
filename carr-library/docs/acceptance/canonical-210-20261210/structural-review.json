@@ -1,0 +1,16 @@
+[
+  {
+    "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+    "canonical_blob": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+    "receiver_blob": "30bb23650a7a1b2ed04dddc97a27198586005acb",
+    "status": "PASS_ADDED_BOTH_COMPATIBILITY",
+    "reason": "Canonical AST is unchanged after removing the single additive current-registration check before final PCM publication. The check was independently traced to the receiver's current enabled engine/manifest registry authority. Remaining textual change is a comment."
+  },
+  {
+    "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+    "canonical_blob": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+    "receiver_blob": "dafd5317705048d6cce13531222074a0841a3d67",
+    "status": "PASS_ADDED_BOTH_COMPATIBILITY",
+    "reason": "All 38 canonical dictionary entries and the library_text function AST are identical. Receiver adds translations and a separate state-label helper."
+  }
+]

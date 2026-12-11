@@ -1,0 +1,78 @@
+RUN: required suite: tests/audio/test_media_verification_coherence.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5ad5a795848/resonance-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/a5ad5a795848/resonance-media/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-input] PASSED [  3%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-output] PASSED [  7%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-receipt] PASSED [ 11%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-input] PASSED [ 15%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-output] PASSED [ 19%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-receipt] PASSED [ 23%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[input] PASSED [ 26%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[output] PASSED [ 30%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[receipt] PASSED [ 34%]
+tests/audio/test_media_verification_coherence.py::test_restored_mtime_cannot_hide_same_size_media_changes[input] PASSED [ 38%]
+tests/audio/test_media_verification_coherence.py::test_restored_mtime_cannot_hide_same_size_media_changes[output] PASSED [ 42%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-input] PASSED [ 46%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output] PASSED [ 50%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt] PASSED [ 53%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-input] PASSED [ 57%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-output] PASSED [ 61%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-receipt] PASSED [ 65%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[added-item] PASSED [ 69%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[added-file] PASSED [ 73%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[removed-receipt] PASSED [ 76%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[replaced-results] PASSED [ 80%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[0-prepared] PASSED [ 84%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[2-running] PASSED [ 88%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[3-complete] PASSED [ 92%]
+tests/audio/test_media_verification_coherence.py::test_explicit_input_verification_optout_still_checks_results PASSED [ 96%]
+tests/audio/test_media_verification_coherence.py::test_final_cancel_preserves_completed_checkpoint PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6fd0iikq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[replaced-results]
+0.03s call     tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[3-complete]
+0.03s call     tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[2-running]
+0.02s call     tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output]
+0.02s setup    tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-input]
+============================== 26 passed in 0.65s ==============================
+PASS: tests/audio/test_media_verification_coherence.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.02
+RUN: required suite: tests/test_res08_read_cancellation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5ad5a795848/resonance-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/a5ad5a795848/resonance-media/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/test_res08_read_cancellation.py::test_jobs_precancel PASSED        [  6%]
+tests/test_res08_read_cancellation.py::test_jobs_late_cancel[missing] PASSED [ 13%]
+tests/test_res08_read_cancellation.py::test_jobs_late_cancel[empty] PASSED [ 20%]
+tests/test_res08_read_cancellation.py::test_jobs_late_cancel[ignored] PASSED [ 26%]
+tests/test_res08_read_cancellation.py::test_jobs_late_cancel[one] PASSED [ 33%]
+tests/test_res08_read_cancellation.py::test_jobs_stale_after_read PASSED [ 40%]
+tests/test_res08_read_cancellation.py::test_jobs_order_and_empty PASSED  [ 46%]
+tests/test_res08_read_cancellation.py::test_verify_precancel PASSED      [ 53%]
+tests/test_res08_read_cancellation.py::test_verify_late_cancel[enter] PASSED [ 60%]
+tests/test_res08_read_cancellation.py::test_verify_late_cancel[inventory] PASSED [ 66%]
+tests/test_res08_read_cancellation.py::test_verify_late_cancel[exit] PASSED [ 73%]
+tests/test_res08_read_cancellation.py::test_verify_stale_after_inventory PASSED [ 80%]
+tests/test_res08_read_cancellation.py::test_verify_success_and_bad_checkpoint PASSED [ 86%]
+tests/test_res08_read_cancellation.py::test_jobs_stale_missing_root PASSED [ 93%]
+tests/test_res08_read_cancellation.py::test_verify_stale_on_lock PASSED  [100%]
+
+------------- generated xml file: /tmp/carr-ci-x1gpt4i_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/test_res08_read_cancellation.py::test_jobs_late_cancel[ignored]
+0.00s setup    tests/test_res08_read_cancellation.py::test_jobs_precancel
+0.00s setup    tests/test_res08_read_cancellation.py::test_verify_precancel
+0.00s setup    tests/test_res08_read_cancellation.py::test_jobs_late_cancel[empty]
+0.00s setup    tests/test_res08_read_cancellation.py::test_verify_stale_after_inventory
+============================== 15 passed in 0.17s ==============================
+PASS: tests/test_res08_read_cancellation.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+Required suites complete: 2; passed=2; failed=0

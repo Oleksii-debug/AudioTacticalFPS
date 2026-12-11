@@ -185,6 +185,8 @@ def request_voice_inventory(frame, controller, *, completed, failed):
     def done(inventory):
         if getattr(frame, "_closing", False) or frame.library is not library:
             raise ValueError("The library folder changed while local voices were enumerated. Refresh again.")
+        if frame.cancel_event.is_set():
+            raise InterruptedError("Installed voice inventory cancelled.")
         controller.set_inventory(inventory)
         completed(inventory)
 
@@ -218,6 +220,12 @@ def _native_dialog_type():
             self._alive = True
             self.pending = False
             layout = wx.BoxSizer(wx.VERTICAL)
+            # These fields grow after selection, evidence import or refresh.
+            # Standard Windows EDIT exposes only a bounded accessibility value;
+            # select RichEdit at construction so later full reports stay readable.
+            evidence_style = wx.TE_READONLY | wx.TE_MULTILINE
+            if wx.Platform == '__WXMSW__':
+                evidence_style |= wx.TE_RICH2
             self.summary = labelled(self, layout, tr("Selection, upstream report and local evidence"), wx.TextCtrl,
                 value=controller.summary(tr), style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 85))
             self.tabs = wx.Notebook(self)
@@ -249,7 +257,7 @@ def _native_dialog_type():
             left, right = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.VERTICAL)
             self.languages = labelled(catalog_page, left, tr("Languages in canonical order"), wx.ListBox, 1)
             self.details = labelled(catalog_page, right, tr("Selected language and all capability evidence"),
-                                    wx.TextCtrl, 1, style=wx.TE_READONLY | wx.TE_MULTILINE)
+                                    wx.TextCtrl, 1, style=evidence_style)
             columns.Add(left, 1, wx.EXPAND)
             columns.Add(right, 2, wx.EXPAND)
             catalog_layout.Add(columns, 1, wx.EXPAND)
@@ -258,7 +266,7 @@ def _native_dialog_type():
             self.tabs.AddPage(inventory_page, tr("Installed voice inventory"))
             inventory_layout = wx.BoxSizer(wx.VERTICAL)
             self.inventory = labelled(inventory_page, inventory_layout, tr("Separately enumerated local voices and adapter notices"),
-                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=wx.TE_READONLY | wx.TE_MULTILINE)
+                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=evidence_style)
             inventory_page.SetSizer(inventory_layout)
             layout.Add(self.tabs, 1, wx.EXPAND | wx.ALL, 6)
             self.status = labelled(self, layout, tr("View status"), wx.TextCtrl, style=wx.TE_READONLY)
@@ -346,7 +354,7 @@ def _native_dialog_type():
                     self.refresh_button.Enable()
                     self.evidence_button.Enable()
                     self.cancel_button.Disable()
-                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + str(error))
+                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + self.tr(str(error)))
 
             try:
                 request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
@@ -385,6 +393,10 @@ def _native_dialog_type():
                 self.cancel_button.Disable()
                 if error is not None or frame.library is not library:
                     self.status.ChangeValue(self.tr("Local evidence was not updated. ") + str(error or self.tr("The library changed.")))
+                    return
+                if frame.cancel_event.is_set():
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ")
+                                            + self.tr("The evidence load was cancelled."))
                     return
                 try:
                     self.controller.set_evidence(observations)

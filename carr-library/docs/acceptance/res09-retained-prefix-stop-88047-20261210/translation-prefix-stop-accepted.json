@@ -1,0 +1,48 @@
+{
+  "schema": "resonance.res09.late-retained-prefix-stop/1",
+  "receiver": "264c18c89c7be88f94d9ab90be003c3cafa30a8f",
+  "existing_receiver_blob": "4233b391091bedbc4b17020f0a7394d1c0b9f8cd",
+  "tested_source": "Exact receiver translation.py and additional resume-preparation tests over the source-reviewed receiver composition. Initial session regression and previous correction kept separate.",
+  "before": {
+    "passed": 2,
+    "failed": 2,
+    "skipped": 0
+  },
+  "after": {
+    "passed": 132,
+    "failed": 0,
+    "skipped": 0
+  },
+  "strict_modules": {
+    "tests/assistant/test_res09_completed_prefix_stop.py": 4,
+    "tests/assistant/test_res09_chunk_separators.py": 26,
+    "tests/assistant/test_res09_section_receipts.py": 28,
+    "tests/assistant/test_translation_checkpoint_validation.py": 15,
+    "tests/assistant/test_translation.py": 57,
+    "tests/assistant/test_res09_resume_preparation_stop.py": 2
+  },
+  "scope": "Only the missing final Stop observation after accounting for the last retained receipt. Existing provider ledger/call authority, timestamp handling, and output budgets unchanged. No external calls or model quality claims.",
+  "test_behavior": "Actual jobs, temporary files, ledger, real Event set by output_increment after final retained receipt for flat and structured input. Newly settled status paused; no new provider requests, no pending intent, retained output unchanged.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "blob": "89cde2d6ba99aca3f4765a385b3eb05a97f795ac",
+      "sha256": "d0b5f678219c12507ae923aae5d7d001b5e35bc53d81ebdec81b65c458262470"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_completed_prefix_stop.py",
+      "blob": "63d52b672f70937928932361f879bd1062c61adf",
+      "sha256": "dfdb8f6e2dd0be45e9d39ad1a2d2649b14e863e3393c0ca991e81749e3ed1d01"
+    }
+  ],
+  "logs": [
+    {
+      "name": "translation-prefix-stop-live-before.txt",
+      "sha256": "3eb0efb3f540c6774e89d4256ce684d0446f2281b97f6f176d213e6290984e21"
+    },
+    {
+      "name": "translation-prefix-stop-live-final.txt",
+      "sha256": "238f57d7680e701a3ea37bb800834c3d4aec3e6b9c72bed286cf0f509804bb66"
+    }
+  ]
+}

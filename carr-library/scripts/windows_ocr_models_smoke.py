@@ -33,6 +33,9 @@ PACKAGE_FILES = (
     'carr_library/extract/TESSDATA_FAST_LICENSE',
     'carr_library/extract/TESSDATA_BEST_LICENSE',
     'carr_library/ui/ocr_model_manager.py',
+    'carr_library/ui/ocr_model_manager_labels.py',
+    'carr_library/ui/ocr_selector_labels.py',
+    'carr_library/ui/studio_dialog_language.py',
     'carr_library/__main__.py',
 )
 

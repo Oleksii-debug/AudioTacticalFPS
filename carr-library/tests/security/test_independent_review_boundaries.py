@@ -5,11 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 import os
 import threading
-import time
 
 import pytest
 
-from carr_library.security import installation
+from carr_library.security import installation, refresh
 from carr_library.security._files import TrustError
 from carr_library.security.entitlements import EntitlementStore
 from carr_library.security.refresh import RefreshWorker
@@ -71,8 +70,12 @@ def test_verified_package_proof_cannot_be_copied_to_different_release_bytes(repo
 
 @pytest.mark.parametrize('stop', ['close', 'deadline'])
 def test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance(
-        tmp_path, signer, policy, clock, stop):
+        tmp_path, signer, policy, clock, stop, monkeypatch):
     entered, release = threading.Event(), threading.Event()
+    if stop == 'deadline':
+        # Keep the deadline clock fixed until the actual acceptance barrier is reached.
+        monotonic = [0.0]
+        monkeypatch.setattr(refresh, 'time', SimpleNamespace(monotonic=lambda: monotonic[0]))
 
     class BarrierAnchor(MemoryAnchor):
         block = False
@@ -101,7 +104,7 @@ def test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance(
         if stop == 'close':
             worker.close(0)
         else:
-            time.sleep(.07)
+            monotonic[0] += .07
     finally:
         release.set()
         if worker._thread is not None:

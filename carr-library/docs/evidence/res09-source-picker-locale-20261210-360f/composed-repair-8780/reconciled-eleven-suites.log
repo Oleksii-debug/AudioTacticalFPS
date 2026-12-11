@@ -1,0 +1,445 @@
+RUN: required suite: tests/ui/test_res09_dialog_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-9_5vxib7/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done] PASSED [  2%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-failed] PASSED [  4%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-done] PASSED [  6%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-failed] PASSED [  8%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[done] PASSED [ 10%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[failed] PASSED [ 13%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[cancel] PASSED [ 15%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[close] PASSED [ 17%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[decline] PASSED [ 19%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[settled] PASSED [ 21%]
+tests/ui/test_res09_dialog_admission.py::test_submission_exception_releases_busy_and_reports PASSED [ 23%]
+tests/ui/test_res09_dialog_admission.py::test_normal_operation_and_completion PASSED [ 26%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[None] PASSED [ 28%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[previous-job] PASSED [ 30%]
+tests/ui/test_res09_dialog_admission.py::test_successful_saved_job_revokes_preview_and_stale_price PASSED [ 32%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[before] PASSED [ 34%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[during] PASSED [ 36%]
+tests/ui/test_res09_dialog_admission.py::test_busy_job_selection_is_ignored PASSED [ 39%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[None] PASSED [ 41%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[previous-job] PASSED [ 43%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[False] PASSED [ 45%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[True] PASSED [ 47%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_with_language_inventory_selects_valid_indices PASSED [ 50%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[identity] PASSED [ 52%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[root] PASSED [ 54%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[closed] PASSED [ 56%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[identity] PASSED [ 58%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[root] PASSED [ 60%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[closed] PASSED [ 63%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-identity] PASSED [ 65%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-root] PASSED [ 67%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-closed] PASSED [ 69%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-identity] PASSED [ 71%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-root] PASSED [ 73%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-closed] PASSED [ 76%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[identity] PASSED [ 78%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[root] PASSED [ 80%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[closed] PASSED [ 82%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-identity] PASSED [ 84%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-root] PASSED [ 86%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-closed] PASSED [ 89%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-identity] PASSED [ 91%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-root] PASSED [ 93%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-closed] PASSED [ 95%]
+tests/ui/test_res09_dialog_admission.py::test_current_scope_can_read_charge_and_export PASSED [ 97%]
+tests/ui/test_res09_dialog_admission.py::test_changed_job_during_export_modal_is_not_admitted PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9_5vxib7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.11s call     tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done]
+0.05s call     tests/ui/test_res09_dialog_admission.py::test_submission_exception_releases_busy_and_reports
+0.03s call     tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[closed]
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[cancel]
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[failed]
+============================== 46 passed in 1.05s ==============================
+PASS: tests/ui/test_res09_dialog_admission.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.38
+RUN: required suite: tests/ui/test_res15_translation_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-_ln0z53a/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  2%]
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [  5%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [  8%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 11%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 13%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 16%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 19%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 22%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 25%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 27%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 30%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 33%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 36%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 38%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 41%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [ 44%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[constructor] PASSED [ 47%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[modal] PASSED [ 50%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[path] PASSED [ 52%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[destroy] PASSED [ 55%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_reselecting_same_saved_job_revokes_chooser PASSED [ 58%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[pause] PASSED [ 61%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[library] PASSED [ 63%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[working] PASSED [ 66%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_after_native_path[closing] PASSED [ 69%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[new] PASSED [ 72%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[closing] PASSED [ 75%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_revoked_before_real_marker_publication PASSED [ 77%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_old_terminal_cannot_replace_new_job_status[done] PASSED [ 80%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_old_terminal_cannot_replace_new_job_status[failed] PASSED [ 83%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_native_reentry_queues_one_copy PASSED [ 86%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[cancel] PASSED [ 88%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[exception] PASSED [ 91%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[reject] PASSED [ 94%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[False] PASSED [ 97%]
+tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_ln0z53a/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.23s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_releases_abandoned_request_for_explicit_retry[exception]
+0.09s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[closing]
+0.08s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_rechecks_authority_before_queued_worker[new]
+0.08s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[True]
+0.08s setup    tests/ui/test_res15_translation_lifecycle.py::test_translation_export_preserves_real_original_and_provenance[False]
+============================== 36 passed in 2.39s ==============================
+PASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.60
+RUN: required suite: tests/ui/test_translation_advanced.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-7lu2_ywh/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [  7%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 14%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 21%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 28%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 35%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 42%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 50%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 57%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 64%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [ 71%]
+tests/ui/test_translation_advanced.py::test_exact_local_terminology_cannot_change_during_modal_approval[terms] PASSED [ 78%]
+tests/ui/test_translation_advanced.py::test_exact_local_terminology_cannot_change_during_modal_approval[clear] PASSED [ 85%]
+tests/ui/test_translation_advanced.py::test_exact_local_terminology_cannot_change_during_modal_approval[source] PASSED [ 92%]
+tests/ui/test_translation_advanced.py::test_native_terminology_editor_has_distinct_access_keys_and_spoken_names PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7lu2_ywh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same]
+0.01s call     tests/ui/test_translation_advanced.py::test_exact_local_terminology_cannot_change_during_modal_approval[terms]
+============================== 14 passed in 0.28s ==============================
+PASS: tests/ui/test_translation_advanced.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-21pbhw2g/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-en] PASSED [  4%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-uk] PASSED [  8%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[remote-en] PASSED [ 12%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[remote-uk] PASSED [ 16%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[missing] PASSED [ 20%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[endpoint] PASSED [ 24%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[model] PASSED [ 28%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[name] PASSED [ 32%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[credential] PASSED [ 36%]
+tests/ui/test_translation_locale.py::test_explicit_new_choice_replaces_handoff_and_survives_reordered_refresh PASSED [ 40%]
+tests/ui/test_translation_locale.py::test_new_translation_refuses_changed_current_account_then_allows_explicit_choice[removed] PASSED [ 44%]
+tests/ui/test_translation_locale.py::test_new_translation_refuses_changed_current_account_then_allows_explicit_choice[modified] PASSED [ 48%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [ 52%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 56%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 60%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 64%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 68%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 72%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 76%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438] PASSED [ 80%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume] PASSED [ 84%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438] PASSED [ 88%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[True-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume] PASSED [ 92%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[True-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438] PASSED [ 96%]
+tests/ui/test_translation_locale.py::test_ordinary_local_profile_never_enables_context PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-21pbhw2g/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.01s call     tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438]
+0.01s call     tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume]
+0.01s call     tests/ui/test_translation_locale.py::test_new_translation_refuses_changed_current_account_then_allows_explicit_choice[removed]
+0.01s call     tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-en]
+============================== 25 passed in 0.31s ==============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54
+RUN: required suite: tests/ui/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-nyzkmbp7/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nyzkmbp7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.63s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+0.11s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+0.09s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+0.08s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+0.05s call     tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices
+============================== 9 passed in 1.30s ===============================
+PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.54
+RUN: required suite: tests/ui/test_translation_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-crzpo_r3/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  6%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 12%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 18%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 25%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 31%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 37%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 43%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 50%]
+tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 56%]
+tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 62%]
+tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 68%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 75%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 81%]
+tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 87%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 93%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-crzpo_r3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False]
+0.01s call     tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True]
+============================== 16 passed in 0.23s ==============================
+PASS: tests/ui/test_translation_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48
+RUN: required suite: tests/ui/test_res09_source_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-7r022uiv/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/ui/test_res09_source_admission.py::test_terminal_callback_settles_once[done-done] PASSED [  4%]
+tests/ui/test_res09_source_admission.py::test_terminal_callback_settles_once[done-failed] PASSED [  9%]
+tests/ui/test_res09_source_admission.py::test_terminal_callback_settles_once[failed-done] PASSED [ 14%]
+tests/ui/test_res09_source_admission.py::test_terminal_callback_settles_once[failed-failed] PASSED [ 19%]
+tests/ui/test_res09_source_admission.py::test_old_callback_does_not_release_next_selection[done] PASSED [ 23%]
+tests/ui/test_res09_source_admission.py::test_old_callback_does_not_release_next_selection[failed] PASSED [ 28%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[closed] PASSED [ 33%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[cancel] PASSED [ 38%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[shared-cancel] PASSED [ 42%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[changed-library] PASSED [ 47%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[settled] PASSED [ 52%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[declined] PASSED [ 57%]
+tests/ui/test_res09_source_admission.py::test_deferred_worker_revalidates_authority[exception] PASSED [ 61%]
+tests/ui/test_res09_source_admission.py::test_worker_rechecks_before_return[cancel] PASSED [ 66%]
+tests/ui/test_res09_source_admission.py::test_worker_rechecks_before_return[shared-cancel] PASSED [ 71%]
+tests/ui/test_res09_source_admission.py::test_worker_rechecks_before_return[changed-library] PASSED [ 76%]
+tests/ui/test_res09_source_admission.py::test_worker_rechecks_before_return[closed] PASSED [ 80%]
+tests/ui/test_res09_source_admission.py::test_previous_to_first_page_rejects_changed_filter PASSED [ 85%]
+tests/ui/test_res09_source_admission.py::test_normal_worker_and_callback PASSED [ 90%]
+tests/ui/test_res09_source_admission.py::test_fresh_search_can_change_filter PASSED [ 95%]
+tests/ui/test_res09_source_admission.py::test_previous_to_first_page_with_same_filter PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7r022uiv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/ui/test_res09_source_admission.py::test_normal_worker_and_callback
+0.00s setup    tests/ui/test_res09_source_admission.py::test_previous_to_first_page_with_same_filter
+0.00s setup    tests/ui/test_res09_source_admission.py::test_terminal_callback_settles_once[failed-failed]
+0.00s setup    tests/ui/test_res09_source_admission.py::test_worker_rechecks_before_return[changed-library]
+0.00s setup    tests/ui/test_res09_source_admission.py::test_old_callback_does_not_release_next_selection[failed]
+============================== 21 passed in 0.18s ==============================
+PASS: tests/ui/test_res09_source_admission.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/ui/test_api_connections.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-xaumz1v5/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation PASSED [ 14%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context PASSED [ 28%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact PASSED [ 42%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request PASSED [ 57%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling PASSED [ 71%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites PASSED [ 85%]
+tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xaumz1v5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation
+0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites
+0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling
+0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context
+0.00s call     tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch
+==================== 7 passed, 50 subtests passed in 0.19s =====================
+PASS: tests/ui/test_api_connections.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+RUN: required suite: tests/ui/test_api_connections_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-1roe3o81/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 55 items
+
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en] PASSED [  1%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-uk] PASSED [  3%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-6-http://127.0.0.1:18090-hy-mt3-7b-q8_0-llama-cpu-1-extra_choices1-extra_answers1-en] PASSED [  5%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-6-http://127.0.0.1:18090-hy-mt3-7b-q8_0-llama-cpu-1-extra_choices1-extra_answers1-uk] PASSED [  7%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-en] PASSED [  9%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-uk] PASSED [ 10%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-en] PASSED [ 12%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-uk] PASSED [ 14%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[adapter-choices0-answers0] PASSED [ 16%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[name-choices1-answers1] PASSED [ 18%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[endpoint-choices2-answers2] PASSED [ 20%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[False] PASSED [ 21%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True] PASSED [ 23%]
+tests/ui/test_api_connections_locale.py::test_unknown_diagnostic_remains_literal PASSED [ 25%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[local] PASSED [ 27%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[remote] PASSED [ 29%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[en] PASSED [ 30%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[uk] PASSED [ 32%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_cannot_reenter_the_exiting_connections_modal[en] PASSED [ 34%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_cannot_reenter_the_exiting_connections_modal[uk] PASSED [ 36%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[False-en] PASSED [ 38%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[False-uk] PASSED [ 40%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[True-en] PASSED [ 41%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[True-uk] PASSED [ 43%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[endpoint-en] PASSED [ 45%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[endpoint-uk] PASSED [ 47%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[model-en] PASSED [ 49%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[model-uk] PASSED [ 50%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[name-en] PASSED [ 52%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[name-uk] PASSED [ 54%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[removed-en] PASSED [ 56%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[removed-uk] PASSED [ 58%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[library-en] PASSED [ 60%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[library-uk] PASSED [ 61%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[same-root-library-en] PASSED [ 63%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[same-root-library-uk] PASSED [ 65%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[closing-en] PASSED [ 67%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[closing-uk] PASSED [ 69%]
+tests/ui/test_api_connections_locale.py::test_caption_templates_preserve_all_dynamic_fields PASSED [ 70%]
+tests/ui/test_api_connections_locale.py::test_profile_list_has_its_own_preceding_visible_label[en-Saved provider accounts-Default: LOCAL ONLY. Profiles do not enable automatic external requests.-Close] PASSED [ 72%]
+tests/ui/test_api_connections_locale.py::test_profile_list_has_its_own_preceding_visible_label[uk-\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u0434\u043e \u043f\u043e\u0441\u0442\u0430\u0447\u0430\u043b\u044c\u043d\u0438\u043a\u0456\u0432-\u0422\u0438\u043f\u043e\u0432\u043e \u2014 \u043b\u0438\u0448\u0435 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0430 \u0440\u043e\u0431\u043e\u0442\u0430. \u041f\u0440\u043e\u0444\u0456\u043b\u0456 \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u044e\u0442\u044c \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u043d\u0456 \u0437\u043e\u0432\u043d\u0456\u0448\u043d\u0456 \u0437\u0430\u043f\u0438\u0442\u0438.-\u0417\u0430\u043a\u0440\u0438\u0442\u0438] PASSED [ 74%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-False-en] PASSED [ 76%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-False-uk] PASSED [ 78%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-True-en] PASSED [ 80%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-True-uk] PASSED [ 81%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-False-en] PASSED [ 83%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-False-uk] PASSED [ 85%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-True-en] PASSED [ 87%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-True-uk] PASSED [ 89%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[False-en] PASSED [ 90%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[False-uk] PASSED [ 92%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[True-en] PASSED [ 94%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[True-uk] PASSED [ 96%]
+tests/ui/test_api_connections_locale.py::test_import_rejection_is_localized_and_keeps_settings[en] PASSED [ 98%]
+tests/ui/test_api_connections_locale.py::test_import_rejection_is_localized_and_keeps_settings[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1roe3o81/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en]
+0.03s call     tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[local]
+0.02s call     tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True]
+0.01s call     tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[name-en]
+0.01s call     tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[en]
+============================== 55 passed in 0.49s ==============================
+PASS: tests/ui/test_api_connections_locale.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.76
+RUN: required suite: tests/ui/test_translation_source_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-o3ibwax0/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_translation_source_locale.py::test_ordinary_picker_uses_selected_interface_language[en-Choose translation documents and chapters-Translation document selection-Literal title filter; blank shows all available books-choices0-Capture exact sources-Choose books and add them in the intended order.] PASSED [ 20%]
+tests/ui/test_translation_source_locale.py::test_ordinary_picker_uses_selected_interface_language[uk-\u0412\u0438\u0431\u0456\u0440 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0456\u0432 \u0456 \u0440\u043e\u0437\u0434\u0456\u043b\u0456\u0432 \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443-\u0412\u0438\u0431\u0456\u0440 \u0434\u0436\u0435\u0440\u0435\u043b \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443-\u0414\u043e\u0441\u043b\u0456\u0432\u043d\u0438\u0439 \u0444\u0456\u043b\u044c\u0442\u0440 \u043d\u0430\u0437\u0432; \u043f\u043e\u0440\u043e\u0436\u043d\u0454 \u043f\u043e\u043b\u0435 \u043f\u043e\u043a\u0430\u0437\u0443\u0454 \u0432\u0441\u0456 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0456 \u043a\u043d\u0438\u0433\u0438-choices1-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u043e\u0447\u043d\u0456 \u0434\u0436\u0435\u0440\u0435\u043b\u0430-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043a\u043d\u0438\u0433\u0438 \u0439 \u0434\u043e\u0434\u0430\u0439\u0442\u0435 \u0457\u0445 \u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u043e\u043c\u0443 \u043f\u043e\u0440\u044f\u0434\u043a\u0443.] PASSED [ 40%]
+tests/ui/test_translation_source_locale.py::test_ukrainian_picker_preserves_literal_titles_and_exact_source_capture PASSED [ 60%]
+tests/ui/test_translation_source_locale.py::test_ukrainian_picker_localizes_recoverable_errors_but_keeps_unknown_details PASSED [ 80%]
+tests/ui/test_translation_source_locale.py::test_ukrainian_source_page_status_and_selection_order_do_not_modify_source_data PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o3ibwax0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/ui/test_translation_source_locale.py::test_ukrainian_picker_preserves_literal_titles_and_exact_source_capture
+0.01s call     tests/ui/test_translation_source_locale.py::test_ordinary_picker_uses_selected_interface_language[en-Choose translation documents and chapters-Translation document selection-Literal title filter; blank shows all available books-choices0-Capture exact sources-Choose books and add them in the intended order.]
+0.01s call     tests/ui/test_translation_source_locale.py::test_ukrainian_picker_localizes_recoverable_errors_but_keeps_unknown_details
+0.01s call     tests/ui/test_translation_source_locale.py::test_ukrainian_source_page_status_and_selection_order_do_not_modify_source_data
+0.01s call     tests/ui/test_translation_source_locale.py::test_ordinary_picker_uses_selected_interface_language[uk-\u0412\u0438\u0431\u0456\u0440 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0456\u0432 \u0456 \u0440\u043e\u0437\u0434\u0456\u043b\u0456\u0432 \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443-\u0412\u0438\u0431\u0456\u0440 \u0434\u0436\u0435\u0440\u0435\u043b \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443-\u0414\u043e\u0441\u043b\u0456\u0432\u043d\u0438\u0439 \u0444\u0456\u043b\u044c\u0442\u0440 \u043d\u0430\u0437\u0432; \u043f\u043e\u0440\u043e\u0436\u043d\u0454 \u043f\u043e\u043b\u0435 \u043f\u043e\u043a\u0430\u0437\u0443\u0454 \u0432\u0441\u0456 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0456 \u043a\u043d\u0438\u0433\u0438-choices1-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u043e\u0447\u043d\u0456 \u0434\u0436\u0435\u0440\u0435\u043b\u0430-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043a\u043d\u0438\u0433\u0438 \u0439 \u0434\u043e\u0434\u0430\u0439\u0442\u0435 \u0457\u0445 \u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u043e\u043c\u0443 \u043f\u043e\u0440\u044f\u0434\u043a\u0443.]
+============================== 5 passed in 0.27s ===============================
+PASS: tests/ui/test_translation_source_locale.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48
+RUN: required suite: tests/ui/test_translation_sources_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-n1ykfpw0/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_translation_sources_locale.py::test_real_picker_builds_localized_controls_and_accessible_names[en] PASSED [ 12%]
+tests/ui/test_translation_sources_locale.py::test_real_picker_builds_localized_controls_and_accessible_names[uk] PASSED [ 25%]
+tests/ui/test_translation_sources_locale.py::test_localized_selection_keeps_exact_source_title_kind_range_and_capture[en] PASSED [ 37%]
+tests/ui/test_translation_sources_locale.py::test_localized_selection_keeps_exact_source_title_kind_range_and_capture[uk] PASSED [ 50%]
+tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[en] PASSED [ 62%]
+tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[uk] PASSED [ 75%]
+tests/ui/test_translation_sources_locale.py::test_owned_feedback_is_localized_and_external_error_payload_stays_literal[en] PASSED [ 87%]
+tests/ui/test_translation_sources_locale.py::test_owned_feedback_is_localized_and_external_error_payload_stays_literal[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-n1ykfpw0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/ui/test_translation_sources_locale.py::test_localized_selection_keeps_exact_source_title_kind_range_and_capture[en]
+0.06s call     tests/ui/test_translation_sources_locale.py::test_localized_selection_keeps_exact_source_title_kind_range_and_capture[uk]
+0.02s call     tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[en]
+0.02s call     tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[uk]
+0.01s call     tests/ui/test_translation_sources_locale.py::test_real_picker_builds_localized_controls_and_accessible_names[en]
+============================== 8 passed in 0.39s ===============================
+PASS: tests/ui/test_translation_sources_locale.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+Required suites complete: 11; passed=11; failed=0

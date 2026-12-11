@@ -28,7 +28,7 @@ def native_double():
             'VSCROLL', 'TAB_TRAVERSAL', 'YES_NO', 'NO_DEFAULT', 'ICON_WARNING', 'FD_OPEN',
             'FD_FILE_MUST_EXIST', 'OK', 'CANCEL')):
         setattr(wx, name, 1 << index)
-    for name in ('EVT_BUTTON', 'EVT_TEXT', 'EVT_CHECKBOX', 'EVT_LISTBOX', 'EVT_CLOSE', 'EVT_WINDOW_DESTROY'):
+    for name in ('EVT_BUTTON', 'EVT_TEXT', 'EVT_CHECKBOX', 'EVT_CHOICE', 'EVT_LISTBOX', 'EVT_CLOSE', 'EVT_WINDOW_DESTROY'):
         setattr(wx, name, name)
     wx.NOT_FOUND = -1
     wx.created, wx.events, wx.focus = [], [], None

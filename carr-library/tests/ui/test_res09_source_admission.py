@@ -8,6 +8,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from carr_library.ui.studio_dialog_language import dialog_translator
+
 
 @pytest.fixture
 def picker():
@@ -18,6 +20,7 @@ def picker():
     namespace = {'Event': Event}
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), namespace)
     view = namespace['TranslationSourcesDialog']()
+    view.t = dialog_translator(None, {})
     view.library = Mock()
     view.scope = ('workspace', None)
     view.workspace = 'workspace'

@@ -256,8 +256,9 @@ class BookBatchService:
     def run(self, identity, outputs, *, approval, cancelled=lambda: False,
             cancel_action=lambda: 'pause', guard=lambda: None, progress=None,
             content_cancelled=None):
-        from ..operations import ResourceCancelled
-        from .book_audio import _retain_book_error_receipts
+        from .book_audio import _book_clock, _production_budget_queries, _retain_book_error_receipts
+        started = _book_clock()
+        from ..operations import ResourceBroker, ResourceCancelled
         from .jobs import checked_directory, project_lock
         from .media_conversion import _cancellation_queries
         cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
@@ -265,6 +266,12 @@ class BookBatchService:
             return self.books._closed.is_set() or bool(content_cancelled())
         stopping = lambda: self.books._stopping(cancelled)
         try:
+            self._check(cancelled, guard)
+            broker = ResourceBroker.for_app(self.books.library.root, cancelled=stopping)
+            # A book's renderer keeps its own narrower bound, while this outer
+            # query prevents another book or export renewing the batch budget.
+            cancelled, content_cancelled = _production_budget_queries(
+                broker, started, cancelled, content_cancelled)
             self._check(cancelled, guard)
             batch = self.load(identity)
             self._check(cancelled, guard)

@@ -1,0 +1,43 @@
+{
+  "schema": "res07-current-product-reviewed-export/1",
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "tested_sha": "cf054a2792114ad47ad8228e565e987acdc79943",
+  "product_parent": "95595d6a83f7e6742ca9289ea3964f264bed2eb0",
+  "run": 48705593910,
+  "source_tree": "a38ff771cc1dcbbebffc2d813948a17a57299ec5",
+  "test_tree": "787ea7509097c1ba644c979bb763997275fc9b9e",
+  "inventory_files": 3053,
+  "inventory_before_after_equal_both_os": true,
+  "cross_os_inventories_equal": true,
+  "cross_os_node_sets_equal": true,
+  "unique_cases_per_os": 226,
+  "failed": 0,
+  "skipped": 0,
+  "modules": {
+    "tests/ui/test_transcription_verified_export.py": 9,
+    "tests/ui/test_transcription_dialog_language.py": 25,
+    "tests/ui/test_transcription_dialog.py": 86,
+    "tests/ui/test_transcription_subtitle_editor.py": 76,
+    "tests/test_res07_reading_copy_cancel.py": 13,
+    "tests/test_transcription_exports.py": 17
+  },
+  "artifacts": [
+    {
+      "os": "Ubuntu24.04",
+      "job": 149715825196,
+      "id": 16483439848,
+      "bytes": 325691,
+      "sha256": "4ae664e09439df499cd2e286fbedf0258e0f477ff922d13eb13fbbb630ab0a61"
+    },
+    {
+      "os": "Windows2022",
+      "job": 149715824828,
+      "id": 16483308390,
+      "bytes": 326003,
+      "sha256": "feb49ca2c0d4f13d20ff7e26c6b6bdcd6c48243c70e81ba347893510204a63de"
+    }
+  ],
+  "independent_review": "Both original ZIP archives downloaded, exact byte length/SHA256 matched API, all entries CRC checked. Before/after inventories each identical and equal across OS, exact commit and tree IDs, all 226 distinct PASSED node IDs independently parsed and identical, all six complete suite summaries strict zero failure/skip/exit. Source-only test, no actual supplied model, native UI/NVDA, final installation, whole CEU or plan acceptance.",
+  "scope": "Retain reading-copy generation locks, complementary current export cancellation/error/retry/post-publication behavior on current actual product with retained-reprepare and final byte sealing. No product code changes. Historical donor results remain separate.",
+  "integration": "NOT_MERGED; retire temporary qualifier; do not cancel current product-wide run 48705063163."
+}

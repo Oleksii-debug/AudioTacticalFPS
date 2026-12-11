@@ -1,0 +1,111 @@
+{
+  "scope": "Qwen/HYMT persisted translation schema convergence",
+  "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "received_qwen_source": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+  "historical_policy": {
+    "qwen/5": "legacy segmentation",
+    "qwen/6": "identifier-preserving segmentation",
+    "libretranslate-local HYMT/4": "generic historical partition",
+    "libretranslate-local HYMT/6": "exact Hy model, 512 UTF-8 bytes"
+  },
+  "new_qwen_schema": "carr-translation-job/7",
+  "relabels_historical_jobs": false,
+  "execution": {
+    "os": "Linux",
+    "python": "CPython 3.11.18",
+    "pytest": "9.0.2",
+    "pypdf": "7.1.1",
+    "pypdfium2": "5.13.0"
+  },
+  "results": {
+    "original_13_convergence_cases": {
+      "passed": 4,
+      "failed": 9,
+      "skipped": 0
+    },
+    "fixed_13_convergence_cases": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "six_adjacent_modules": {
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0
+    },
+    "received_qwen_control_module": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unique_passing_cases_in_adjacent_and_received_controls": 178
+  },
+  "meaning": "Actual numeric-loopback HTTP, SQLite ledger, native file publication, reopening, export and full create/verify/restore/rebackup. Synthetic model replies; not model quality or native Windows execution.",
+  "retained_guards": [
+    "exact provider/model fingerprints",
+    "original request hashes and operation IDs",
+    "no replay of accepted request",
+    "byte-identical restored job documents",
+    "no reconstructed profile or ledger authority",
+    "historical database lineage validation",
+    "current per-validation request memo"
+  ],
+  "pending": [
+    "independent final integration review",
+    "Windows execution",
+    "native model quality execution"
+  ],
+  "canonical_commits": [
+    "ae5b3b21ccb5c6d0208379c77bf6769b8897fa87",
+    "052a37bf2ef47a4ae4c412224ff0be232c73cf21"
+  ],
+  "composed_integration": {
+    "canonical_parent": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "received_parent": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+    "state": "uncommitted shared integration snapshot; final merged commit reviewed separately",
+    "groups": {
+      "strict_numeric_loopback": {
+        "suites": {
+          "tests/loopback/test_translation_qwen_adapter.py": 40,
+          "tests/loopback/test_translation_local_adapter.py": 60,
+          "tests/loopback/test_translation_schema_convergence.py": 13
+        },
+        "passed": 113,
+        "failed": 0,
+        "skipped": 0,
+        "evidence": "translation-strict-loopback.log"
+      },
+      "memo_literals_and_export": {
+        "passed": 549,
+        "failed": 0,
+        "skipped": 0,
+        "evidence": "translation-integration-pure.xml"
+      },
+      "mixed_backup_structure_receipts": {
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "evidence": "translation-integration-backup.xml"
+      },
+      "loopback_policy": {
+        "passed": 3,
+        "subtests_passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "evidence": "translation-loopback-policy.xml"
+      }
+    },
+    "unique_translation_cases_across_disjoint_modules": 704,
+    "workflow_validation": "both YAML documents parse; all Qwen workflow shell scripts pass bash -n",
+    "source_sha256": {
+      "carr-library/src/carr_library/assistant/translation.py": "25b3e223782efd32222fad84f38e21e5654d11bbd5df20c1fe00d853f22fc1ad",
+      "carr-library/src/carr_library/assistant/translation_state.py": "a4368033aeb3ae316aa90457a4bbb9d0fd7c61d5f38ed0e5bd287c195e5979b8",
+      "carr-library/src/carr_library/assistant/translation_qwen.py": "121a3626258773f21db6e233f4a812baf78ace4184d2d8ea826b0668bf796c2e",
+      "carr-library/src/carr_library/assistant/translation_structure.py": "5f8c5d6c37bd429d0e5dddee28b062425770a53ad2a7426d11e6e51ba4589966",
+      "carr-library/src/carr_library/assistant/translation_literals.py": "f715594ca7eea99063fc10fb7894a565a1b68201e96c5a018635d10154f0da98",
+      "carr-library/scripts/ci_check.py": "e47b0008baaf9d5caf48f803d48b52db791fadad778641713499278f79e46252",
+      "carr-library/tests/loopback/test_res12_qwen_versioned_backup.py": "8d52649a9e0ad08ee2e07190385f181cd64d2031fa85dc140bc374488c2e31c8",
+      "carr-library/tests/loopback/test_translation_schema_convergence.py": "1c108ed96d1f290cba2d2b0d42f38085e48bb33161076c8d575549e079e844f8"
+    }
+  }
+}
