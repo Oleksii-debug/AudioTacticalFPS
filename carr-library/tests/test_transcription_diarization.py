@@ -564,6 +564,74 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
     assert_clean(env)
 
 
+
+
+@pytest.mark.parametrize('restore_mtime', [False, True])
+def test_encoded_capture_observer_cannot_substitute_decoder_input(
+        environment, tmp_path, monkeypatch, restore_mtime):
+    """Actual product decoder dispatch and owned synthetic child, not neural inference."""
+    from types import SimpleNamespace
+    env = environment
+    original = b'encoded synthetic M4A fixture'
+    changed = original.replace(b'M4A', b'BAD')
+    assert changed != original and len(changed) == len(original)
+    env['media'].write_bytes(original)
+    env['project']['source']['input_sha256'] = sha256(original).hexdigest()
+    before = deepcopy(env['project'])
+    decoder, probe = tmp_path / 'ffmpeg', tmp_path / 'ffprobe'
+    script = tmp_path / 'decode.py'
+    script.write_text(
+        "import sys,wave\n"
+        "from pathlib import Path\n"
+        "source = Path(sys.argv[sys.argv.index('-i') + 1]).read_bytes()\n"
+        "assert source == b'encoded synthetic BAD fixture'\n"
+        "with wave.open(sys.argv[-1], 'wb') as out:\n"
+        "    out.setnchannels(1)\n"
+        "    out.setsampwidth(2)\n"
+        "    out.setframerate(16000)\n"
+        "    out.writeframes(b'\\x01\\0' * 80000)\n", encoding='utf-8')
+    @contextmanager
+    def processors(**kwargs):
+        yield decoder, probe, ('1' * 64, '2' * 64)
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media',
+        lambda *args, **kwargs: ('mov', True, (SimpleNamespace(index=4),)))
+    native_runner = native.capture_process.run_process
+    decoded = []
+    def routed(args, **kwargs):
+        if args[0] == str(decoder):
+            result = env['process_runner'](
+                [sys.executable, '-B', str(script), *args[1:]], **python_child_options(kwargs))
+            decoded.append(True)
+            return result
+        return native_runner(args, **kwargs)
+    monkeypatch.setattr(native.capture_process, 'run_process', routed)
+    attempted = []
+    capture = []
+    def progress(phase):
+        if phase == 'decoding':
+            path, = (env['root'] / 'runtime').glob('diarization-*/recording.wav')
+            observed = path.stat()
+            assert path.read_bytes() == original
+            capture.append((path, observed))
+            attempted.append(True)
+            # A Windows read lease may refuse this write immediately.
+            path.write_bytes(changed)
+        elif phase == 'detecting_speakers':
+            assert decoded == [True]
+            path, observed = capture[0]
+            assert path.read_bytes() == changed
+            path.write_bytes(original)
+            if restore_mtime:
+                os.utime(path, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+        env['run'](progress=progress)
+    assert attempted == [True]
+    assert env['project'] == before
+    assert env['media'].read_bytes() == original
+    assert_clean(env)
+
 def test_shared_or_linked_runtime_files_are_refused_before_execution(environment):
     env = environment
     model = env['model']
