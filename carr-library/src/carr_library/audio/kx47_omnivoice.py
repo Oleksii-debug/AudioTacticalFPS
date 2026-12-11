@@ -829,6 +829,16 @@ class OmniVoiceEngine:
             def publication_cancelled():
                 _cancelled(cancelled)
                 self._current_registration(manifest)
+                # The last external callback can change the runtime or private
+                # reference after registry admission. Revalidate exact pinned
+                # bytes without calling that external observer again.
+                with _runtime(cfg['toolkit_root'], lambda: False,
+                              interpreter_sha=cfg['interpreter_sha256'],
+                              device=device, runtime=cfg['runtime']) as (_, _, _, codes):
+                    _languages(languages, codes)
+                manifest.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=_REF_BYTES + 16000)
+                self._current_registration(manifest)
                 if _replacement_identity(regular_file(ready)) != output_identity:
                     raise ModelManifestError('Publication stage changed before admission.')
                 with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
