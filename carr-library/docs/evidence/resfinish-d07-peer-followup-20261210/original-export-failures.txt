@@ -1,0 +1,51 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_new_job_during_parent_choice_revokes_the_previous_export _________
+
+export_view = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-11/test_new_job_during_parent_cho0'), monkeypatch=<_pytest.m...on export_view.<locals>.fire at 0x7f0e0934a660>, hooks={}, name=<function export_view.<locals>.name at 0x7f0e0918d1c0>)
+
+    def test_new_job_during_parent_choice_revokes_the_previous_export(export_view):
+        h = export_view
+        h.hooks['parent-show'] = h.view.new
+        h.view.export()
+>       assert not h.view.frame.calls
+E       AssertionError: assert not [('Exporting verified transcription outputs', {'progress_total': None, 'progress_unit': 'files'})]
+E        +  where [('Exporting verified transcription outputs', {'progress_total': None, 'progress_unit': 'files'})] = <tests.ui.test_transcription_dialog.Frame object at 0x7f0e092c8d70>.calls
+E        +    where <tests.ui.test_transcription_dialog.Frame object at 0x7f0e092c8d70> = <carr_library.ui.transcription_dialog.TranscriptionDialog object at 0x7f0e092c8f50>.frame
+E        +      where <carr_library.ui.transcription_dialog.TranscriptionDialog object at 0x7f0e092c8f50> = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-11/test_new_job_during_parent_cho0'), monkeypatch=<_pytest.m...on export_view.<locals>.fire at 0x7f0e0934a660>, hooks={}, name=<function export_view.<locals>.name at 0x7f0e0918d1c0>).view
+
+tests/ui/test_transcription_verified_export.py:85: AssertionError
+_____________ test_export_worker_cannot_use_an_expired_job_review ______________
+
+export_view = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-11/test_export_worker_cannot_use_0'), monkeypatch=<_pytest.m...on export_view.<locals>.fire at 0x7f0e0951e160>, hooks={}, name=<function export_view.<locals>.name at 0x7f0e0951e2a0>)
+
+    def test_export_worker_cannot_use_an_expired_job_review(export_view):
+        h = export_view
+        h.view.export()
+        h.view.current_job = 'b' * 32
+        h.view.report('Successor job is being reviewed.')
+        h.finish()
+>       h.publish.assert_not_called()
+
+tests/ui/test_transcription_verified_export.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139698261016400'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(<tests.ui.test_transcription_dialog.Service object at 0x7f0e09390260>, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', PosixPath('/tmp/pytest-of-agent/pytest-11/test_export_worker_cannot_use_0/Збережений транскрипт'), formats=('txt', 'srt'), expected_completion_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', cancelled=<bound method TranscriptionSession.stopped of <carr_library.ui.transcription_dialog.TranscriptionSession object at 0x7f0e09393cb0>>)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_transcription_verified_export.py::test_new_job_during_parent_choice_revokes_the_previous_export
+FAILED tests/ui/test_transcription_verified_export.py::test_export_worker_cannot_use_an_expired_job_review
+2 failed in 0.21s

@@ -1,0 +1,90 @@
+{
+  "schema": "resfinish-ci-continuation/1",
+  "linux": {
+    "run_id": 48502119850,
+    "job_id": 148998718986,
+    "source_sha": "3ced2eea22e46d30c2b09bbfb257c69080057e8a",
+    "job_conclusion": "success",
+    "runtime": "Ubuntu24.04 / Python3.11.18",
+    "complete_modules": 6,
+    "passed": 226,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": "Full primary job log read; all six strict module summaries and source-before/after verification passed.",
+    "artifact_id": 16383445467,
+    "artifact_reported_bytes": 316012,
+    "artifact_reported_sha256": "ed0be20a639d764fedf1034178132024b2fc9f080d837e8ed7915851468e030c",
+    "artifact_independently_downloaded_in_this_receipt": false
+  },
+  "windows_previous": {
+    "run_id": 48502119850,
+    "job_id": 148998719456,
+    "source_sha": "3ced2eea22e46d30c2b09bbfb257c69080057e8a",
+    "job_conclusion": "failure",
+    "tests": "NOT_RUN",
+    "reason": "Requested CPython3.11.18 x64 unavailable for Windows2022; setup failed before admission.",
+    "log": "windows-setup-failure-48502119850.log",
+    "log_bytes": 24398,
+    "log_sha256": "a36ea3d8663fb9a84795d090fea4d18aa0135c2fcb16caed669862b9defb82e0"
+  },
+  "windows_successor": {
+    "status": "PREPARED_NOT_RUN",
+    "runtime": "Windows2022 / Python3.11.9 x64",
+    "matrix": [
+      "windows-2022"
+    ],
+    "same_six_full_modules": true,
+    "linux_rerun": false,
+    "reason": "Consume the already successful Linux scope with exact material-input equality; execute only the missing Windows qualification."
+  },
+  "remote_local_identity": {
+    "remote_linux_commit": "3ced2eea22e46d30c2b09bbfb257c69080057e8a",
+    "exact_local_equivalent": "b77502bdbdd0416c9b67e056181960f6a36b4051",
+    "whole_tree": "03215a03ce05579e3d1c1babab47ed94c2ac0c0b",
+    "verified_by": "Parent root: exact tree identity after connector publication."
+  },
+  "material_input_carry": {
+    "carr-library/src": {
+      "linux_3ced_tree_or_blob": "6781185d86b5e367041de5ae4d8fa3650072e27b",
+      "windows_successor_tree_or_blob": "6781185d86b5e367041de5ae4d8fa3650072e27b",
+      "identical": true
+    },
+    "carr-library/tests": {
+      "linux_3ced_tree_or_blob": "1e9a4bfe8ec8740c5db641b4a127a0b3a7d2a4cd",
+      "windows_successor_tree_or_blob": "1e9a4bfe8ec8740c5db641b4a127a0b3a7d2a4cd",
+      "identical": true
+    },
+    "carr-library/scripts": {
+      "linux_3ced_tree_or_blob": "9d6a4ee18cc780bfe4866065f43efffd9d6880f6",
+      "windows_successor_tree_or_blob": "9d6a4ee18cc780bfe4866065f43efffd9d6880f6",
+      "identical": true
+    },
+    "carr-library/bootstrap": {
+      "linux_3ced_tree_or_blob": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "windows_successor_tree_or_blob": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "identical": true
+    },
+    "carr-library/pyproject.toml": {
+      "linux_3ced_tree_or_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "windows_successor_tree_or_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "identical": true
+    },
+    "carr-library/packaging/windows-cp311.lock": {
+      "linux_3ced_tree_or_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "windows_successor_tree_or_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "identical": true
+    },
+    "carr-library/packaging/windows-sync-test-cp311.lock": {
+      "linux_3ced_tree_or_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "windows_successor_tree_or_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "identical": true
+    }
+  },
+  "workflow_sha256": "b120fe52dc63f30b139ac1eb9c2b88de133fd6d1733a18b30bc30190ab25c8aa",
+  "scope_limits": [
+    "Different explicitly recorded3.11patch versions across OS",
+    "No new product runtime changes",
+    "No model inference, native UI or physical input qualification",
+    "No whole CEU or plan promotion"
+  ]
+}

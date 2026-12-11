@@ -8,6 +8,20 @@ from carr_library import transcription_service as module
 from carr_library.reader import narration
 
 
+JOB_ID = 'a' * 32
+
+
+def reading_service(tmp_path, *, completed, definition):
+    # Reading copies now own the same namespace/job/worker guards as exports.
+    # Keep these real; only the completion and metadata boundaries are faked.
+    root = tmp_path / 'library'
+    root.mkdir()
+    service = module.TranscriptionService(root)
+    (service.root / JOB_ID / 'logs').mkdir(parents=True)
+    service.completed, service.definition = completed, definition
+    return service
+
+
 @pytest.mark.parametrize('point', ['initial', 'completion', 'open', 'read', 'definition', 'project'])
 def test_reading_copy_cancellation(tmp_path, monkeypatch, point):
     path = tmp_path / 'Запис.txt'
@@ -48,9 +62,9 @@ def test_reading_copy_cancellation(tmp_path, monkeypatch, point):
 
     monkeypatch.setattr(module, 'verified_reader', reader)
     monkeypatch.setattr(narration, 'new_project', new_project)
-    service = SimpleNamespace(completed=completed, definition=definition)
+    service = reading_service(tmp_path, completed=completed, definition=definition)
     with pytest.raises(InterruptedError):
-        module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+        service.reading_copy(JOB_ID, path.name, cancelled=cancelled)
     ordered = ['completion', 'open', 'read', 'definition', 'project']
     assert state['events'] == ([] if point == 'initial' else ordered[:ordered.index(point)+1])
     assert path.read_bytes() == raw
@@ -79,8 +93,8 @@ def test_reading_copy_preserves_verified_bytes_and_forwards_cancel(tmp_path, mon
         return text, kwargs
 
     monkeypatch.setattr(narration, 'new_project', new_project)
-    service = SimpleNamespace(completed=completed, definition=definition)
-    text, options = module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+    service = reading_service(tmp_path, completed=completed, definition=definition)
+    text, options = service.reading_copy(JOB_ID, path.name, cancelled=cancelled)
     assert captured['cancelled'] is cancelled
     assert text == raw.decode('utf-8-sig')
     assert options == {'title': 'Тест — reading copy', 'original_path': str(path)}
@@ -99,6 +113,6 @@ def test_reading_copy_rejects_bad_bytes(tmp_path, monkeypatch, change):
     def unexpected(*args, **kwargs):
         pytest.fail('A bad transcript must not reach the reading project.')
     monkeypatch.setattr(narration, 'new_project', unexpected)
-    service = SimpleNamespace(completed=completed, definition=unexpected)
+    service = reading_service(tmp_path, completed=completed, definition=unexpected)
     with pytest.raises((ValueError, UnicodeDecodeError)):
-        module.TranscriptionService.reading_copy(service, 'job', path.name)
+        service.reading_copy(JOB_ID, path.name)
