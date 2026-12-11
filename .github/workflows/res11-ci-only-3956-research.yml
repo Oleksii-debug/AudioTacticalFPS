@@ -1,4 +1,4 @@
-name: RES-11 exact 3956 native-only retake after import preflight
+name: RES-11 exact 3956 new restored research authority regression
 on:
   push:
     branches: ['res11/ci-only-3956-research-17853fa-20261211']
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022]
+        os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -22,7 +22,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: '17853fa55d94972606626d9b1c80fac4b2921511'
+      EXPECTED_SOURCE: '22d7320284d993ad506d70b490e5a94ed1f05662'
       PYTHONPATH: src
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -42,7 +42,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '17853fa55d94972606626d9b1c80fac4b2921511'
+          ref: '22d7320284d993ad506d70b490e5a94ed1f05662'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -72,33 +72,19 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-3956-receipts/dependencies.json
-      # Exact unchanged-source portable and observer gates already passed in 48752641954.
-      # This isolated retake only executes the failed native launch and both locales.
-      - name: Actual Windows keyboard and native providers in both locales, synthetic no-network transport
-        if: runner.os == 'Windows'
-        env:
-          PYTHONPATH: 'src;.'
+      # Previous portable/native receipts retained. Only the newly added restore authority case is executed.
+      - name: Exact new restored research authority case
         run: |
-          set -uo pipefail
-          python -B -c "from pathlib import Path; import bootstrap.vendor.cairn_extractors.hasher as h; assert Path(h.__file__).resolve().is_relative_to(Path('bootstrap').resolve())"
-          result=0
-          for language in en uk; do
-            python -B tests/ui/native_local_research_smoke.py --require-windows --language "$language" --report "res11-3956-receipts/native-$language.json" 2>&1 | tee "res11-3956-receipts/native-$language.txt" || result=1
-          done
-          test "$result" = 0
+          set -euo pipefail
+          python -B -m pytest -q tests/research/test_local_answers.py::test_restored_research_note_does_not_restore_model_authority --junitxml=res11-3956-receipts/authority.xml 2>&1 | tee res11-3956-receipts/authority.txt
           python - <<'PY'
-          import hashlib, json
           from pathlib import Path
-          root = Path('res11-3956-receipts')
-          for language in ('en', 'uk'):
-              report = json.loads((root / ('native-' + language + '.json')).read_text(encoding='utf-8'))
-              assert report['language'] == language and report['status'] == report['windows_native'] == 'PASS'
-              assert report['model_transport'] == 'SYNTHETIC_NO_NETWORK' and report['actual_model'] == 'NOT_RUN_BY_THIS_PROBE'
-              assert report['physical_keyboard'] == report['nvda'] == 'NOT_RUN'
-              assert not report['errors'] and report['checks']
-              for module, digest in report['source_sha256'].items():
-                  path = Path('src') / (module.replace('.', '/') + '.py')
-                  assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          import xml.etree.ElementTree as ET
+          root = ET.parse(Path('res11-3956-receipts/authority.xml')).getroot()
+          cases = root.findall('.//testcase')
+          assert len(cases) == 1
+          assert cases[0].get('name') == 'test_restored_research_note_does_not_restore_model_authority'
+          assert not any(cases[0].find(tag) is not None for tag in ('failure', 'error', 'skipped'))
           PY
       - name: Verify unchanged source
         if: always() && steps.dependencies.outcome == 'success'
@@ -116,7 +102,8 @@ jobs:
               'actual_model': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
               'physical_keyboard': 'NOT_RUN', 'quality_acceptance': 'NOT_RUN',
               'prior_exact_portable_observer_run': '48752641954',
-              'retake_scope': 'Windows native launch and both locales only; original source unchanged',
+              'prior_native_run': '48753615172',
+              'retake_scope': 'New synthetic restore-authority regression only; no repeated unchanged scopes',
           }, indent=2) + '\n', encoding='utf-8')
           PY
       - if: always()
