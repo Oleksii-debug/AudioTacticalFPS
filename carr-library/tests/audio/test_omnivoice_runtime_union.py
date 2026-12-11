@@ -197,9 +197,9 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     assert maximum == 1 and active == 0 and output.is_file()
     identity = registry.cache_identity(voice)
     assert identity['manifest_sha256'] == receipt
-    adapters = {'sealed': 'kx47-omnivoice-cpu-avx2-4',
-                'optimized': 'kx47-omnivoice-7-avx2-quality'}
-    assert identity['adapter'] == adapters.get(route, 'kx47-omnivoice-7')
+    adapters = {'sealed': 'kx47-omnivoice-cpu-avx2-5',
+                'optimized': 'kx47-omnivoice-8-avx2-quality'}
+    assert identity['adapter'] == adapters.get(route, 'kx47-omnivoice-8')
     if route == 'optimized':
         assert (identity['synthesis_steps'], identity['segment_limit']) == (16, 200)
     else:
