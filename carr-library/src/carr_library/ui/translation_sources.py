@@ -33,17 +33,17 @@ class TranslationSourcesDialog:
             control.SetName(accessible_caption(caption))
             layout.Add(control, proportion, wx.EXPAND | wx.ALL, 4)
             return control
-        self.filter = field('Literal title filter; blank shows all available books', value='')
-        self.books = field('Available retained editions; 50 per page', wx.ListBox, proportion=1,
+        self.filter = field('Literal title &filter; blank shows all available books', value='')
+        self.books = field('Availa&ble retained editions; 50 per page', wx.ListBox, proportion=1,
                            choices=[], style=wx.LB_SINGLE)
-        self.kind = field('Selection type', wx.Choice, choices=[t('Whole document'),
+        self.kind = field('Selection &type', wx.Choice, choices=[t('Whole document'),
             t('Inclusive source-location range'), t('One actual EPUB chapter')])
         self.kind.SetSelection(0)
-        self.first = field('First reading-order source location or EPUB chapter ordinal', value='1')
-        self.last = field('Last reading-order source location; required for a range', value='')
-        self.selected = field('Ordered translation selections; at most 32', wx.ListBox,
+        self.first = field('F&irst reading-order source location or EPUB chapter ordinal', value='1')
+        self.last = field('&Last reading-order source location; required for a range', value='')
+        self.selected = field('&Ordered translation selections; at most 32', wx.ListBox,
                               proportion=1, choices=[], style=wx.LB_SINGLE)
-        self.markdown = wx.CheckBox(self.dialog, label=t('Preserve tested Markdown ATX headings and literal fenced code'))
+        self.markdown = wx.CheckBox(self.dialog, label=t('Preserve tested &Markdown ATX headings and literal fenced code'))
         self.markdown.SetName(t('Markdown structure profile'))
         layout.Add(self.markdown, 0, wx.ALL, 4)
         self.status = field('Selection status', value=t('Choose books and add them in the intended order.'),
@@ -51,15 +51,15 @@ class TranslationSourcesDialog:
         self.buttons = {}
         bar = wx.WrapSizer(wx.HORIZONTAL)
         for key, label, action in (
-            ('search', 'Search titles', lambda event: self.load(None, [])),
-            ('previous', 'Previous books', self.previous),
-            ('next', 'Next books', self.next),
-            ('add', 'Add selected document or range', self.add),
-            ('remove', 'Remove selected range', self.remove),
-            ('up', 'Move selection up', lambda event: self.move(-1)),
-            ('down', 'Move selection down', lambda event: self.move(1)),
-            ('prepare', 'Capture exact sources', self.capture),
-            ('close', 'Cancel selection', self.close)):
+            ('search', '&Search titles', lambda event: self.load(None, [])),
+            ('previous', '&Previous books', self.previous),
+            ('next', '&Next books', self.next),
+            ('add', '&Add selected document or range', self.add),
+            ('remove', '&Remove selected range', self.remove),
+            ('up', 'Move selection &up', lambda event: self.move(-1)),
+            ('down', 'Move selection &down', lambda event: self.move(1)),
+            ('prepare', '&Capture exact sources', self.capture),
+            ('close', 'Cancel s&election', self.close)):
             caption = t(label)
             button = wx.Button(self.dialog, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=caption)
             button.SetName(accessible_caption(caption))
@@ -183,10 +183,11 @@ class TranslationSourcesDialog:
             self.load(self.rows[-1].edition_id, self.history + [self.after], paging=True)
 
     def refresh_selected(self, index=None):
-        kinds = {'document': 'Whole document', 'range': 'Inclusive source-location range',
-                 'chapter': 'One actual EPUB chapter'}
-        self.selected.SetItems([f"{i + 1}. {row['title']} — {self.t(kinds[row['kind']])} — "
-            + str(row['first']) + '..' + (self.t('end') if row['last'] is None else str(row['last']))
+        descriptions = {'document': 'Whole document',
+                        'range': 'Source locations {first}–{last}',
+                        'chapter': 'EPUB chapter {first}'}
+        self.selected.SetItems([f"{i + 1}. {row['title']} — " + self.t(
+            descriptions[row['kind']], first=row['first'], last=row['last'])
             for i, row in enumerate(self.selections)])
         if index is not None and 0 <= index < len(self.selections):
             self.selected.SetSelection(index)

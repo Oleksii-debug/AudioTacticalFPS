@@ -89,7 +89,8 @@ def test_ordinary_picker_uses_selected_interface_language(
     assert view.dialog.name == name
     assert view.filter.name == filter_name
     assert view.kind.items == choices
-    assert view.buttons['prepare'].label == capture
+    assert view.buttons['prepare'].label == ('&Capture exact sources' if language == 'en'
+                                             else 'Підготувати точні джерела (&C)')
     assert view.buttons['prepare'].name == capture
     assert view.status.value == initial
     assert view.dialog.escape_id == view.wx.ID_CLOSE
@@ -111,7 +112,7 @@ def test_ukrainian_picker_preserves_literal_titles_and_exact_source_capture(sour
     assert saved[0]['title'] == title and saved[0]['kind'] == 'range'
     assert (saved[0]['first'], saved[0]['last']) == (2, 3)
     assert title in view.selected.items[0]
-    assert 'Діапазон позицій джерела включно' in view.selected.items[0]
+    assert view.selected.items[0] == f'1. {title} — Позиції джерела 2–3'
     view.capture()
     assert view.selections == saved
     assert view.result['documents'][0]['title'] == title
@@ -147,4 +148,4 @@ def test_ukrainian_source_page_status_and_selection_order_do_not_modify_source_d
     assert [row['edition'] for row in view.selections] == ['edition-1', 'edition-0']
     assert [row['title'] for row in view.selections] == ['Exact {title} & 1', 'Exact {title} & 0']
     assert all(row['kind'] == 'document' and row['last'] is None for row in view.selections)
-    assert 'Увесь документ' in view.selected.items[0] and view.selected.items[0].endswith('1..кінець')
+    assert view.selected.items[0] == '1. Exact {title} & 1 — Увесь документ'
