@@ -1,4 +1,4 @@
-name: RES-11 exact 3956 research reception (source only)
+name: RES-11 exact 3956 native-only retake after import preflight
 on:
   push:
     branches: ['res11/ci-only-3956-research-17853fa-20261211']
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -72,30 +72,15 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-3956-receipts/dependencies.json
-      - name: Full changed portable suites and existing material UI dependencies
-        run: |
-          set -euo pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/e2e/test_provider_capabilities.py \
-            tests/e2e/test_provider_research_schema.py \
-            tests/research/test_local_answers.py \
-            tests/research/test_local_model_profile.py \
-            tests/ui/test_api_connections_locale.py \
-            tests/ui/test_engine_settings.py \
-            tests/ui/test_local_research_model_route.py \
-            tests/ui/test_research_menu_keyboard_contract.py \
-            tests/ui/test_academic_tools.py \
-            tests/ui/test_res13_composed_menu_contract.py \
-            2>&1 | tee res11-3956-receipts/source.txt
-      - name: Complete observer contracts including required Windows helper
-        if: runner.os == 'Windows'
-        run: |
-          set -euo pipefail
-          python scripts/ci_check.py tests/research/test_native_local_research_model_smoke.py 2>&1 | tee res11-3956-receipts/observer.txt
+      # Exact unchanged-source portable and observer gates already passed in 48752641954.
+      # This isolated retake only executes the failed native launch and both locales.
       - name: Actual Windows keyboard and native providers in both locales, synthetic no-network transport
         if: runner.os == 'Windows'
+        env:
+          PYTHONPATH: 'src;.'
         run: |
           set -uo pipefail
+          python -B -c "from pathlib import Path; import bootstrap.vendor.cairn_extractors.hasher as h; assert Path(h.__file__).resolve().is_relative_to(Path('bootstrap').resolve())"
           result=0
           for language in en uk; do
             python -B tests/ui/native_local_research_smoke.py --require-windows --language "$language" --report "res11-3956-receipts/native-$language.json" 2>&1 | tee "res11-3956-receipts/native-$language.txt" || result=1
@@ -130,7 +115,8 @@ jobs:
               'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
               'actual_model': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
               'physical_keyboard': 'NOT_RUN', 'quality_acceptance': 'NOT_RUN',
-              'observer_full_suite_platform': 'Windows only (existing required PowerShell helper)',
+              'prior_exact_portable_observer_run': '48752641954',
+              'retake_scope': 'Windows native launch and both locales only; original source unchanged',
           }, indent=2) + '\n', encoding='utf-8')
           PY
       - if: always()
