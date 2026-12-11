@@ -101,35 +101,42 @@ def check_api_profile_locales(parent, wx, *, controlled_failure=False):
                         if outer is None:
                             return
                         if phase[0] == 0:
-                            assert not (root / 'api-connections.json').exists()
+                            assert not (root / 'api-connections.json').exists(), 'Unexpected initial profiles'
                             profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
                             status = wx.FindWindowByName(label('Connection status'), outer)
-                            assert isinstance(profiles, wx.ListBox) and isinstance(status, wx.TextCtrl)
-                            assert outer.GetEscapeId() == wx.ID_CLOSE
+                            assert isinstance(profiles, wx.ListBox) and isinstance(status, wx.TextCtrl), (
+                                'Missing native profile list or status field')
+                            assert outer.GetEscapeId() == wx.ID_CLOSE, 'Wrong native Escape target'
                             area = outer.GetScreenRect()
                             for caption in ('&Add profile', '&Edit profile', '&Remove profile and key',
                                             'E&xport profiles', 'Run a re&viewed task', 'Cl&ose'):
                                 control = wx.FindWindowByName(accessible_caption(label(caption)), outer)
-                                assert isinstance(control, wx.Button) and control.IsShownOnScreen()
+                                assert isinstance(control, wx.Button) and control.IsShownOnScreen(), (
+                                    'Missing or invisible native button: ' + caption)
                                 bounds = control.GetScreenRect()
                                 assert (area.GetLeft() <= bounds.GetLeft() <= bounds.GetRight() <= area.GetRight()
-                                        and area.GetTop() <= bounds.GetTop() <= bounds.GetBottom() <= area.GetBottom())
+                                        and area.GetTop() <= bounds.GetTop() <= bounds.GetBottom() <= area.GetBottom()), (
+                                    'Native button outside dialog bounds: ' + caption)
                             profiles.SetFocus()
                             phase[0] = .5
                         elif phase[0] == .5:
                             profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
-                            assert wx.Window.FindFocus() == profiles
+                            assert wx.Window.FindFocus() == profiles, 'Native profile list did not retain focus'
                             phase[0] = 1
                             click(outer, '&Add profile')
                         elif phase[0] == 1:
                             chooser = next((w for w in dialogs if isinstance(w, wx.SingleChoiceDialog)), None)
                             if chooser is None:
                                 return
-                            assert chooser.GetTitle() == label('Provider adapter')
+                            assert chooser.GetTitle() == label('Provider adapter'), 'Wrong native chooser title'
                             choices = next(w for w in children(chooser) if isinstance(w, wx.ListBox))
-                            assert len(choices.GetItems()) == 7
+                            # The current product retains the seven original adapters and
+                            # three additional reviewed speech, cloning and OCR adapters.
+                            assert len(choices.GetItems()) == 10, (
+                                'Expected all ten provider choices: ' + repr(choices.GetItems()))
                             assert ('Qwen' if provider_index == 5 else 'Hy-MT3' if provider_index == 6
-                                    else 'LibreTranslate') in choices.GetString(provider_index)
+                                    else 'LibreTranslate') in choices.GetString(provider_index), (
+                                'Wrong adapter at preserved index: ' + str(provider_index))
                             if controlled_failure:
                                 raise AssertionError('Controlled native chooser failure')
                             chooser.SetSelection(provider_index)
