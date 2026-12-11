@@ -1,4 +1,4 @@
-name: RES-13 language evidence busy status qualification (temporary)
+name: RES-13 language evidence native busy status qualification (temporary)
 
 on:
   push:
@@ -13,13 +13,13 @@ concurrency:
 
 jobs:
   completion:
-    name: ${{ matrix.os }} / strict source
+    name: ${{ matrix.os }} / native status
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [windows-2022]
     defaults:
       run:
         shell: bash
@@ -72,33 +72,23 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-cp311.lock
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           python -m pip check
-      - name: Install declared Linux source test dependencies
-        if: runner.os == 'Linux'
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          from pathlib import Path
-          import subprocess, sys, tomllib
-          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'],
-              'pytest==9.0.2', 'cryptography==50.0.2', 'numpy==2.3.5'])
-          PY
-          python -m pip check
-      - name: Require complete language evidence and cancellation contracts
-        id: source_tests
+      - name: Qualify changed actual native bilingual status controls
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          python -m pip list --format=json > language-status-results/dependencies.json
-          python -m pytest -q -rs tests/language_qualification --junitxml=language-status-results/source.xml 2>&1 | tee language-status-results/source.txt
+          for language in en uk; do
+            python -I -B scripts/windows_language_evidence_text_smoke.py --busy-only --language "$language" --source-commit "$EXPECTED_SOURCE_SHA" --report "language-status-results/native-$language.json"
+          done
           python - <<'PY'
-          import xml.etree.ElementTree as ET
-          cases = list(ET.parse('language-status-results/source.xml').iter('testcase'))
-          assert cases and not any(c.find(t) is not None for c in cases for t in ('skipped','failure','error'))
-          for prefix in ('test_pending_evidence_phase_survives_filter_and_cancel[','test_pending_inventory_phase_survives_filter['):
-              names = [c.get('name') for c in cases if c.get('name','').startswith(prefix)]
-              assert len(names) == len(set(names)) == 2, names
-          print('Strict language evidence source cases:', len(cases))
+          import json
+          from pathlib import Path
+          for language in ('en', 'uk'):
+              report = json.loads(Path(f'language-status-results/native-{language}.json').read_text(encoding='utf-8'))
+              assert report['status'] == 'PASS' and report['language'] == language
+              assert len(report['busy_stages']) == 8 and all(x['status'] == 'PASS' for x in report['busy_stages'])
+              assert report['qualified_languages'] == 0 and report['nvda'] == 'NOT_RUN'
+              assert report['physical_keyboard'] == 'NOT_RUN' and report['application_install'] == 'NOT_RUN'
+              print('Native busy status:', language, len(report['busy_stages']), 'PASS')
           PY
       - name: Verify the tested source files remained unchanged
         if: always()
@@ -120,7 +110,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-language-evidence-status-${{ matrix.os }}-${{ github.sha }}
+          name: res13-language-evidence-native-status-${{ matrix.os }}-${{ github.sha }}
           path: carr-library/language-status-results/
           if-no-files-found: error
           retention-days: 14
