@@ -350,9 +350,12 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                         watch=(native_stage,), cwd=native_stage,
                         env=_environment(runtime, native_stage, budget.threads))
                     check_cancelled(running_cancelled)
+                    # Bind the actual child output before any synchronous progress
+                    # observer can change it. Retain its identity through settlement.
+                    readers.enter_context(verified_reader(output))
+                    raw = subtitles._read(output, running_cancelled)
                     if progress is not None:
                         progress('validating_speakers')
-                    raw = subtitles._read(output, running_cancelled)
                     observation = _observation(raw, snapshot, recording_id, cancelled=running_cancelled)
                     if digest_file(pcm, cancelled=running_cancelled, max_bytes=disk) != pcm_hash:
                         raise ValueError('The decoded recording changed during speaker detection.')
