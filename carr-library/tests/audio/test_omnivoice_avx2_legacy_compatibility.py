@@ -95,8 +95,8 @@ def test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family(
     assert reopened.snapshot().profile(profile.id) == profile
     registry = configured_voice_registry(library)
     identity = registry.cache_identity('local-' + profile.id + ':voice')
-    assert identity['adapter'] == 'kx47-omnivoice-cpu-avx2-4'
-    for revision in range(1, 4):
+    assert identity['adapter'] == 'kx47-omnivoice-cpu-avx2-5'
+    for revision in range(1, 5):
         prior = {**identity, 'adapter': f'kx47-omnivoice-cpu-avx2-{revision}'}
         assert omni.digest(identity) != omni.digest(prior)
     assert identity['local_profile_id'] == profile.id
@@ -170,8 +170,8 @@ def test_original_default_and_vulkan_profiles_keep_their_own_runtime(
         assert codes == {'en', 'uk'}
     engine = omni.OmniVoiceEngine(store, profile)
     identity = engine.cache_identity(engine.voice_id)
-    assert identity['adapter'] == 'kx47-omnivoice-7'
-    for revision in range(1, 7):
+    assert identity['adapter'] == 'kx47-omnivoice-8'
+    for revision in range(1, 8):
         prior = {**identity, 'adapter': f'kx47-omnivoice-{revision}'}
         assert omni.digest(identity) != omni.digest(prior)
     calls = []
@@ -223,8 +223,8 @@ def test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice(
     registry = configured_voice_registry(library)
     assert registry.cache_identity(old_voice) == before
     new_identity = registry.cache_identity('local-' + new_profile.id + ':voice')
-    assert new_identity['adapter'] == 'omnivoice-avx2-fma-4'
-    for revision in range(1, 4):
+    assert new_identity['adapter'] == 'omnivoice-avx2-fma-5'
+    for revision in range(1, 5):
         prior = {**new_identity, 'adapter': f'omnivoice-avx2-fma-{revision}'}
         assert omni.digest(new_identity) != omni.digest(prior)
     assert new_identity['runtime_family'] == contract.FAMILY

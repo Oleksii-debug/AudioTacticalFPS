@@ -266,8 +266,8 @@ def test_registered_avx2_policy_preserves_deadline_and_separates_old_cache(inven
     registry = configured_voice_registry(private)
     voice = 'local-' + profile.id + ':voice'
     identity = registry.cache_identity(voice)
-    assert identity['adapter'] == 'kx47-omnivoice-7-avx2-quality'
-    for revision in (5, 6):
+    assert identity['adapter'] == 'kx47-omnivoice-8-avx2-quality'
+    for revision in (5, 6, 7):
         prior = {**identity, 'adapter': f'kx47-omnivoice-{revision}-avx2-quality'}
         assert omni.digest(identity) != omni.digest(prior)
     assert (identity['synthesis_steps'], identity['segment_limit']) == (16, 200)

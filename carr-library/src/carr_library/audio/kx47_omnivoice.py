@@ -16,6 +16,7 @@ from .model_manifest import LocalModelManifest, ModelManifestError, digest_file,
 from .models import digest, text
 from . import omnivoice_cpu_runtime as _cpu
 from ..native_file_metadata import stream_change_time
+from ..progress import without_progress_observers
 
 
 ENGINE = 'kx47-omnivoice'
@@ -640,8 +641,9 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             # after flushing. Recheck the bounded private files after each
             # invocation: in-place mutations need not change directory stat.
             _cancelled(cancelled)
-            prepared.verify(require_complete=True, require_unlinked=True,
-                            max_asset_bytes=_REF_BYTES + 16000)
+            with without_progress_observers():
+                prepared.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=_REF_BYTES + 16000)
             return False
 
         publish_noreplace(stage, destination, cancelled=publication_cancelled,
@@ -710,19 +712,19 @@ class OmniVoiceEngine:
                 _languages(languages, frozenset(codes))
             self._current_registration(manifest)
             return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-4',
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-5',
                     'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
         identity = {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                     'local_profile_id': self.profile_id,
-                    'adapter': 'kx47-omnivoice-cpu-avx2-4' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-7'}
+                    'adapter': 'kx47-omnivoice-cpu-avx2-5' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-8'}
         if cfg['runtime'] != _cpu.RUNTIME_ID:
             native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
             if native == _AVX2_NATIVE:
                 limit, steps = _synthesis_policy(native)
-                identity.update(adapter='kx47-omnivoice-7-avx2-quality',
+                identity.update(adapter='kx47-omnivoice-8-avx2-quality',
                                 synthesis_steps=steps, segment_limit=limit)
         self._current_registration(manifest)
         return identity
@@ -794,6 +796,9 @@ class OmniVoiceEngine:
                     raw_stat = regular_file(ready)
                     output_reader = output_guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
                     output_change_time = stream_change_time(output_reader)
+                    raw_path = ready
+                    raw_identity = _replacement_identity(raw_stat)
+                    raw_change_time = output_change_time
                     info = _wave_info(ready, cancelled=cancelled)
                     if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                         raise ModelManifestError('Unexpected OmniVoice output geometry.')
@@ -828,14 +833,36 @@ class OmniVoiceEngine:
             # Bind exact bytes as well as native ChangeTime across callbacks.
             def publication_cancelled():
                 _cancelled(cancelled)
-                self._current_registration(manifest)
-                if _replacement_identity(regular_file(ready)) != output_identity:
-                    raise ModelManifestError('Publication stage changed before admission.')
-                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                    if stream_change_time(stream) != output_change_time:
-                        raise ModelManifestError('OmniVoice output changed after validation.')
-                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
-                        raise ModelManifestError('OmniVoice output changed after validation.')
+                with without_progress_observers():
+                    self._current_registration(manifest)
+                    # Hold the original and gain PCM while re-admitting the
+                    # pinned runtime and private profile. Release before the
+                    # publisher opens its writable flush handle on Windows.
+                    outputs = [(raw_path, raw_identity, raw_change_time)]
+                    if ready != raw_path:
+                        outputs.append((ready, output_identity, output_change_time))
+                    with ExitStack() as publication_guard:
+                        streams = []
+                        for path, identity, change_time in outputs:
+                            if _replacement_identity(regular_file(path)) != identity:
+                                raise ModelManifestError('Publication stage changed before admission.')
+                            stream = publication_guard.enter_context(
+                                verified_reader(path, expected_identity=identity[:5]))
+                            if stream_change_time(stream) != change_time:
+                                raise ModelManifestError('OmniVoice output changed after validation.')
+                            streams.append((stream, change_time))
+                        with _runtime(cfg['toolkit_root'], lambda: False,
+                                      interpreter_sha=cfg['interpreter_sha256'],
+                                      device=device, runtime=cfg['runtime']) as (_, _, _, codes):
+                            _languages(languages, codes)
+                        manifest.verify(require_complete=True, require_unlinked=True,
+                                        max_asset_bytes=_REF_BYTES + 16000)
+                        self._current_registration(manifest)
+                        if any(stream_change_time(stream) != change_time
+                               for stream, change_time in streams):
+                            raise ModelManifestError('OmniVoice output changed after validation.')
+                        if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                            raise ModelManifestError('OmniVoice output changed after validation.')
                 return False
 
             publication_cancelled()

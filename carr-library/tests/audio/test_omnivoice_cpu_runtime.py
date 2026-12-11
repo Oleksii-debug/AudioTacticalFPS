@@ -271,7 +271,7 @@ def test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry(enro
         root / omni._MODELS, root / cpu.NATIVE, 'CPU', 'uk', '1']
     assert arguments['data'] == 'Локальний голос.'.encode('utf-8')
     assert arguments['timeout'] == 600
-    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-4'
+    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-5'
     assert len([item for item in calls if item[0][6] == cpu._CPU_PROBE]) == 2
 
 
@@ -330,8 +330,8 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
         maximum = max(maximum, active)
         try:
             if worker_finished:
-                # The final real registry admission must retain both the original
-                # PCM and its adjusted result while it rechecks every runtime file.
+                # Registry admission and every final publisher admission must
+                # retain both original PCM and its adjusted result.
                 assert {path.name for path in output_readers} == {'speech.wav', 'gain.wav'}
                 assert all(not stream.closed for stream in output_readers.values())
                 final_admissions.append('complete runtime rechecked with outputs held')
@@ -368,7 +368,9 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
     registry.synthesize('The same registered CPU voice.', output,
                         voice='local-' + profile.id + ':voice', language='en', volume=0.5)
     assert output.is_file() and maximum == 1 and active == 0 and not output_readers
-    assert final_admissions == ['complete runtime rechecked with outputs held']
+    # Registry re-admission, explicit publisher preflight, and both actual
+    # publisher callbacks (before and after its writable flush).
+    assert final_admissions == ['complete runtime rechecked with outputs held'] * 4
     assert len([call for call in calls if call[0][6] == omni._PORTABLE_CPU_WORKER]) == 1
     with wave.open(str(output), 'rb') as stream:
         assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (24000, 24000, 1)

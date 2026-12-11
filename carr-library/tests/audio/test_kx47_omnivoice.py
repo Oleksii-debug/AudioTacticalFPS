@@ -716,3 +716,107 @@ def test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides(
     assert len(mutations) == 1
     assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('target', ['loader', 'reference', 'transcript'])
+def test_synthesis_rejects_input_mutation_inside_final_publication(
+        enrolled, tmp_path, monkeypatch, probe, target):
+    """The actual publisher must not admit PCM after a late input mutation."""
+    import os
+
+    registry, voice, toolkit = enrolled
+    engine = registry.engines[voice.split(':', 1)[0]]
+    path = {'loader': toolkit / omni._SCRIPT,
+            'reference': tmp_path / 'profile' / omni._WAV,
+            'transcript': tmp_path / 'profile' / omni._TRANSCRIPT}[target]
+    real_publish = omni.publish_noreplace
+    mutations = []
+
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+
+    def publish(source, destination, **kwargs):
+        original_callback = kwargs['cancelled']
+        calls = 0
+
+        def callback():
+            nonlocal calls
+            calls += 1
+            if calls == probe:
+                before = path.stat()
+                original = path.read_bytes()
+                with path.open('r+b') as stream:
+                    stream.seek(-1, os.SEEK_END)
+                    stream.write(bytes([original[-1] ^ 1]))
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                assert path.stat().st_size == before.st_size
+                assert path.stat().st_mtime_ns == before.st_mtime_ns
+                assert path.read_bytes() != original
+                mutations.append(path)
+            return original_callback()
+
+        kwargs['cancelled'] = callback
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    output = tmp_path / 'rejected-input.wav'
+    with pytest.raises(ModelManifestError):
+        engine.synthesize('Cześć.', output, voice=voice, language='pl')
+    assert mutations == [path]
+    assert not output.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('operation', ['enroll', 'synthesize'])
+def test_final_publication_does_not_invoke_bound_progress_observer(
+        enrolled, tmp_path, monkeypatch, operation):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    registry, voice, toolkit = enrolled
+    active = False
+    ticks = []
+    probes = []
+
+    def clock():
+        assert not active, 'A progress observer ran inside final publication authority'
+        ticks.append(len(ticks) + 1)
+        return float(ticks[-1])
+
+    reporter = ProgressHub(clock=clock).start('Synthetic publication authority')
+    real_publish = omni.publish_noreplace
+
+    def publish(source, destination, **kwargs):
+        original = kwargs['cancelled']
+
+        def callback():
+            nonlocal active
+            active = True
+            try:
+                probes.append(1)
+                return original()
+            finally:
+                active = False
+
+        kwargs['cancelled'] = callback
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    monkeypatch.setattr(omni, '_run', lambda command, *, output, **kwargs:
+                        write_wave(output, seconds=1))
+    with reporter.bind():
+        if operation == 'enroll':
+            result = omni.prepare_profile(tmp_path / 'reference.wav',
+                'Synthetic exact transcript.', toolkit, tmp_path / 'observer-profile',
+                name='Observer fixture', languages=('ja', 'pl'), device='CPU', authorized=True)
+        else:
+            result = registry.synthesize('Cześć.', tmp_path / 'observer.wav',
+                                         voice=voice, language='pl')
+        assert result.is_file()
+        assert current_progress() is reporter
+        count = len(ticks)
+        assert count > 1, 'Ordinary verification must still report progress'
+        report_progress(phase='After final authority')
+        assert len(ticks) == count + 1
+    assert len(probes) == 2
