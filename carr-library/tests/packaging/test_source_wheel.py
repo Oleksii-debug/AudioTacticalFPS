@@ -222,13 +222,13 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         ['git', 'ls-files', '-z', '--', '.'], cwd=ROOT, timeout=30,
     ).decode('utf-8').split('\0')[:-1]
     assert 0 < len(tracked) < 10000
-    # Raw historical job logs remain in Git, but MANIFEST.in does not admit
-    # them to an sdist. Do not duplicate those unbounded execution transcripts
-    # in this bounded build fixture. The real manifest is checked below with
-    # synthetic .log canaries in both history directories.
+    # Historical job logs, encoded artifacts and receipt JSON remain in Git,
+    # but the existing MANIFEST.in does not admit them to an sdist. Bound the
+    # copied build inputs without duplicating those excluded history payloads.
+    # The real manifest is still exercised with direct and nested canaries.
     history_roots = ('docs/acceptance/', 'docs/evidence/')
-    history_logs = {name for name in tracked
-                    if name.startswith(history_roots) and name.endswith('.log')}
+    history_excluded = {name for name in tracked if name.startswith(history_roots)
+                        and name.endswith(('.log', '-job.txt', '.base64.txt', '.json'))}
     with TemporaryDirectory(prefix='carr-sdist-', dir=tmp_path) as directory:
         project = Path(directory) / 'source'
         project.mkdir()
@@ -239,7 +239,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             source_path = ROOT / relative
             info = source_path.lstat()
             assert stat.S_ISREG(info.st_mode), name
-            if name in history_logs:
+            if name in history_excluded:
                 continue
             total += info.st_size
             # Bound copied build inputs independently of the delivered sdist,
@@ -271,6 +271,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         required.update(name for name in tracked
                         if name.startswith('scripts/') and name.endswith('.py'))
         assert required <= set(tracked)
+        assert required.isdisjoint(history_excluded)
 
         # Synthetic untracked payloads exercise the real manifest exclusion;
         # they contain no user data and are removed with this temporary tree.
@@ -290,6 +291,14 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'docs/evidence/synthetic-artifact.base64.txt',
             'docs/acceptance/synthetic-inventory.json',
             'docs/evidence/synthetic-inventory.json',
+            'docs/acceptance/nested/synthetic-job.log',
+            'docs/acceptance/nested/synthetic-job.txt',
+            'docs/acceptance/nested/synthetic-artifact.base64.txt',
+            'docs/acceptance/nested/synthetic-inventory.json',
+            'docs/evidence/nested/synthetic-job.log',
+            'docs/evidence/nested/synthetic-job.txt',
+            'docs/evidence/nested/synthetic-artifact.base64.txt',
+            'docs/evidence/nested/synthetic-inventory.json',
         }
         retained_documents = {
             'docs/synthetic-job.txt',
@@ -324,6 +333,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             names = {member.name.partition('/')[2] for member in members if member.isfile()}
             assert required <= names, sorted(required - names)
             assert not excluded.intersection(names)
+            assert not history_excluded.intersection(names)
             assert not any(name.startswith(history_roots) and name.endswith('.log')
                            for name in names)
             assert not any(name.startswith(history_roots)
