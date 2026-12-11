@@ -492,6 +492,51 @@ def test_save_creates_ordinary_note_and_reopen_uses_no_model(research):
     assert restored.evidence(research.workspace, research.topic) == reopened.evidence(research.workspace, research.topic)
     assert len(research.calls) == 1
 
+
+def test_restored_research_note_does_not_restore_model_authority(research):
+    from carr_library.library_backup import create_backup, restore_backup
+    request = research_request(research.selected)
+    approval = JobApproval(uuid4().hex, research.profile.fingerprint,
+        (request.fingerprint(research.profile),), allow_loopback=True)
+    operation = uuid4().hex
+    draft = generate_research(research.app, research.selected, research.gateway,
+        research.profile, approval=approval, operation_id=operation,
+        profile_store=research.store)
+    saved = save_research(research.app, draft)
+    original = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+    assert research.store.profiles() == (research.profile,)
+    assert research.gateway.ledger.path.is_file()
+
+    backup = research.app.root.parent / 'research-authority-backup'
+    manifest = create_backup(research.app, backup)
+    restored_root = research.app.root.parent / 'research-authority-restored'
+    restore_backup(backup, restored_root, manifest)
+    restored = LibraryApp(restored_root)
+    assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence == original
+    restored_store = ProfileStore(restored.root / 'api-connections.json')
+    restored_ledger_path = restored.root / 'api-operations.sqlite'
+    assert not restored_store.path.exists()
+    assert not restored_ledger_path.exists()
+    assert restored_store.profiles() == ()
+
+    # The original evidence and request identity survive; the authority does not.
+    selected = prepare_research(restored, research.workspace, research.topic,
+        research.selected.question, mode=research.selected.mode, language=research.selected.language)
+    assert research_request(selected).fingerprint(research.profile) == request.fingerprint(research.profile)
+    with pytest.raises(PermissionError, match='this library'):
+        generate_research(restored, selected, research.gateway, research.profile,
+            approval=approval, operation_id=operation, profile_store=research.store)
+
+    # A newly initialized empty ledger cannot revive the old saved approval.
+    fresh_gateway = ProviderGateway(BudgetLedger(restored_ledger_path),
+        transport=research.gateway.transport)
+    with pytest.raises(PermissionError, match='authority changed'):
+        generate_research(restored, selected, fresh_gateway, research.profile,
+            approval=approval, operation_id=operation, profile_store=restored_store)
+    assert len(research.calls) == 1
+    assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence == original
+
+
 def test_removed_or_archived_source_topic_cannot_save_after_preview(research):
     draft = generate(research)
     with research.app.topic_transaction(research.workspace) as tree:
