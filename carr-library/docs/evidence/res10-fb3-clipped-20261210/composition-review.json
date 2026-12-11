@@ -1,0 +1,148 @@
+{
+  "status": "SCOPED_COMPOSITION_AND_TARGETED_COMPATIBILITY_PASS",
+  "base_sha": "28566a50e693da09ad904914237901c017399ab5",
+  "head_sha": "80b268a4336274335f5e22afb2ff5d3199f79c51",
+  "synthetic_merge_sha": "59a2faa40cb4bdef9596c80fb114f4f57f8190de",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "receiver_blob": "6d987357c489373aa798311111de6ef2205777b6",
+      "merge_blob": "a8d100decf78e4da023bbc5bfa7bc990643cde37",
+      "changed_existing_functions": [
+        "_fiction_blocks"
+      ],
+      "added_functions": [],
+      "removed_functions": [],
+      "receiver_functions_preserved_except_reviewed_scope": true,
+      "reviewed_fb3_functions_identical": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_document_formats_xml.py",
+      "receiver_blob": "6863276e3fef25beb473f1d712d366ecd4f3c145",
+      "merge_blob": "15f35a87f8d3fe86577ff1300c8a9ec31691a59d",
+      "changed_existing_functions": [],
+      "added_functions": [
+        "test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text",
+        "test_fb3_false_clipped_boolean_retains_exact_literal_source"
+      ],
+      "removed_functions": [],
+      "receiver_functions_preserved_except_reviewed_scope": true,
+      "reviewed_fb3_functions_identical": true
+    }
+  ],
+  "meaning": "Synthetic merge retains current receiver XLSX paths and every receiver test. FB3/common helpers and limits are unchanged; dispatcher XLSX-only provenance delta was checked with all164 complete-module cases and five exact original-versus-composed FB3 results. This is scoped local source compatibility, not native or whole-candidate acceptance.",
+  "new_tests_run": 164,
+  "next_action": "Consume the existing one source run; do not overwrite receiver XLSX changes or rerun unchanged FB3 scope.",
+  "reviewed_head_to_merge_delta": {
+    "changed_functions": [
+      "_shared_text",
+      "_xlsx",
+      "extract_xml_document"
+    ],
+    "added_functions": [
+      "_xstring"
+    ],
+    "dispatcher_delta": "Only provenance.version changes to 2 for XLSX, else original1; body dispatch and shared bounds remain identical."
+  },
+  "unchanged_fb3_and_shared_helpers_ast_sha256": {
+    "_Budget": {
+      "tested_head": "3f5c5a9d6637d334f36598bc79d7bf36fde20fbfebc175fc994fa233f03e8456",
+      "synthetic_merge": "3f5c5a9d6637d334f36598bc79d7bf36fde20fbfebc175fc994fa233f03e8456"
+    },
+    "_xml": {
+      "tested_head": "54504ae9e32726fbb5657b7fc7029fe4efabc44d9911324250b850fd0e40d8fa",
+      "synthetic_merge": "54504ae9e32726fbb5657b7fc7029fe4efabc44d9911324250b850fd0e40d8fa"
+    },
+    "_member": {
+      "tested_head": "3b015e2c1cedc5714d7011f16dfb37b749e5f55e038ad247f17cdc443aaa3d14",
+      "synthetic_merge": "3b015e2c1cedc5714d7011f16dfb37b749e5f55e038ad247f17cdc443aaa3d14"
+    },
+    "_opc": {
+      "tested_head": "772f8c1929379d2cd7e56ae1125ae94291cc2848b165e01318ec7f110ff99be9",
+      "synthetic_merge": "772f8c1929379d2cd7e56ae1125ae94291cc2848b165e01318ec7f110ff99be9"
+    },
+    "_fiction_inline": {
+      "tested_head": "6fbbb0adbe80cd3044151b1f3b8a956c57d7efa32b68b3fd7c49eb21a4ec332f",
+      "synthetic_merge": "6fbbb0adbe80cd3044151b1f3b8a956c57d7efa32b68b3fd7c49eb21a4ec332f"
+    },
+    "_fiction_blocks": {
+      "tested_head": "a8eea7ff0777314f591409d653753a5f79f2a9f39167362a0cd20700c4bf482a",
+      "synthetic_merge": "a8eea7ff0777314f591409d653753a5f79f2a9f39167362a0cd20700c4bf482a"
+    },
+    "_fb2": {
+      "tested_head": "c46cfc441fcb9991e2da2b1a1091e8fee76ea2af9e5396c6eb4df768b6a070fd",
+      "synthetic_merge": "c46cfc441fcb9991e2da2b1a1091e8fee76ea2af9e5396c6eb4df768b6a070fd"
+    },
+    "_fb3": {
+      "tested_head": "d39d27f1d496aef007ef390948e8eb553061d454dc7e0991dd167be6b757ef4a",
+      "synthetic_merge": "d39d27f1d496aef007ef390948e8eb553061d454dc7e0991dd167be6b757ef4a"
+    }
+  },
+  "dispatcher_ast_sha256": {
+    "tested_head": "5b35a99eb930f790e00099a3219286560c7391b180cd9b433da30c8e50eb69d6",
+    "synthetic_merge": "1b9f371e1d5977d43630260c771fa0f1f542d4450631a048bd69b5fdcbf25db0",
+    "equivalence_for_fb3": "Confirmed by full-module and public-entrypoint original-vs-composed checks, not byte identity."
+  },
+  "unchanged_shared_constants": [
+    "FB2",
+    "FB3",
+    "SUPPORTED_SUFFIXES",
+    "MAX_XML_BYTES",
+    "MAX_XML_TOTAL",
+    "MAX_NODES",
+    "MAX_DEPTH",
+    "MAX_RECORDS"
+  ],
+  "unchanged_regression_ast_sha256": {
+    "test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text": {
+      "tested_head": "517862dde93401926770d5507ae9f301568fd0864db3205195019dccf25dd74e",
+      "synthetic_merge": "517862dde93401926770d5507ae9f301568fd0864db3205195019dccf25dd74e"
+    },
+    "test_fb3_false_clipped_boolean_retains_exact_literal_source": {
+      "tested_head": "9e4b3fa460e14e8aa9b907b9c16f306469e151656a2e9e67ad43b6e85884089b",
+      "synthetic_merge": "9e4b3fa460e14e8aa9b907b9c16f306469e151656a2e9e67ad43b6e85884089b"
+    }
+  },
+  "targeted_compatibility": {
+    "complete_composed_xml_module": {
+      "passed": 164,
+      "failed": 0,
+      "skipped": 0,
+      "log": "composition-source.log",
+      "framework": "existing scripts/ci_check.py"
+    },
+    "public_fb3_original_vs_composed": [
+      {
+        "clipped": null,
+        "result_identical_to_tested_head": true,
+        "version": "1",
+        "source_sha256": "c7ceef7897e9dbe661d69c6c75c62094d6442e76cabe8f61a06b31df0135bddf"
+      },
+      {
+        "clipped": "false",
+        "result_identical_to_tested_head": true,
+        "version": "1",
+        "source_sha256": "9f3e578ec5fb804474d02990dde2cf22353f4a3c64c704b1df0fd9c84a058a31"
+      },
+      {
+        "clipped": "0",
+        "result_identical_to_tested_head": true,
+        "version": "1",
+        "source_sha256": "05c4c2dd1e8e291908f39b92792a27383de854f54cba4cabade22341fb06303f"
+      },
+      {
+        "clipped": " false ",
+        "result_identical_to_tested_head": true,
+        "version": "1",
+        "source_sha256": "1c749440d16a7d90a20ddc7b86028d2f67848a779479bb666e69509c7935d453"
+      },
+      {
+        "clipped": "&#x9;0&#xA;",
+        "result_identical_to_tested_head": true,
+        "version": "1",
+        "source_sha256": "a46f12fe691d16af411fd6a82edf9fee8fb9e78c9d683b71c73b92e9f862f469"
+      }
+    ],
+    "fixture": "Fresh synthetic FB3 ZIP/XML only; original source bytes preserved."
+  }
+}

@@ -163,3 +163,36 @@ def test_stale_source_row_cannot_open_another_evidence(sample, fake_wx, language
     dlg.on_source()
     dlg.finish('open_evidence')
     assert dlg.command.evidence is other_row
+
+
+@pytest.mark.parametrize('language,summary,primary,secondary', [
+    ('uk', 'Версій джерел: 2; збережених матеріалів: 1.',
+     'Основне джерело 1 із 3', 'Пов’язане джерело 2 із 3'),
+    ('en', '2 source versions; 1 saved evidence item.',
+     'Primary source 1 of 3', 'Referenced source 2 of 3'),
+])
+def test_same_saved_note_has_distinct_spoken_source_groups(sample, fake_wx, language,
+                                                            summary, primary, secondary):
+    from carr_library.ui.literature_matrix import make_matrix_dialog
+    from carr_library.research.topic_literature_matrix import MatrixSourceSpan
+    source, row = sample
+    row.locations = ('Page 1', 'Page 2')
+    row.source_spans = (MatrixSourceSpan(1, 3, (object(),), ()),
+                        MatrixSourceSpan(2, 3, (object(),), ()))
+    linked = SimpleNamespace(**{**vars(row), 'quotes': ('Linked text',),
+        'citations': ('Archive',), 'locations': ('Page 8',),
+        'source_spans': (MatrixSourceSpan(3, 3, (object(),), ()),)})
+    other = SimpleNamespace(**{**vars(source), 'revision_id': 'rev-2', 'evidence': (linked,)})
+    matrix = SimpleNamespace(topic_id='root', topic_name='Topic', sections=(),
+                             themes=row.tags, sources=(source, other))
+    dlg = make_matrix_dialog(SimpleNamespace(ui_language=language), matrix)
+    assert dlg.summary.value == summary
+    detail = dlg.details.value
+    assert detail.index(primary) < detail.index(row.quotes[0]) < detail.index(secondary) < detail.index(row.quotes[1])
+    assert detail.count(row.note) == 1
+    dlg.sources.SetSelection(1)
+    dlg.on_source()
+    assert secondary.replace('2', '3') in dlg.details.value
+    assert 'Linked text' in dlg.details.value and row.quotes[0] not in dlg.details.value
+    dlg.finish('open_evidence')
+    assert dlg.command.evidence.evidence_id == row.evidence_id

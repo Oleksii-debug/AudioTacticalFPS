@@ -1,0 +1,188 @@
+{
+  "schema": "res06-book-whole-attempt-source-acceptance/1",
+  "date": "2026-12-10",
+  "status": "DONE_SOURCE",
+  "scope": "One saved production_seconds allowance per BookAudioService.run and BookBatchService.run, covering preflight, every part/book, retained verification and independent export; retain accepted outputs and resume.",
+  "baseline_source_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "product_commit": "2ddcd7e94aca50a24377712016aecf735d515529",
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux",
+    "ffmpeg_first_version_line": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffmpeg_sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983"
+  },
+  "baseline_reproduction": {
+    "cases": 2,
+    "failed": 2,
+    "evidence": "before-real-deadline.xml",
+    "book_allowance_seconds": 6,
+    "book_elapsed_seconds": 9.971119082999849,
+    "book_completed_parts": 4,
+    "batch_returned_state": "complete",
+    "note": "The original two actual-clock cases ran before the runtime patch; both completed unwanted later work after the saved allowance."
+  },
+  "first_after": {
+    "cases": 19,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": "first-after-19.xml",
+    "counted_again": false
+  },
+  "strict_initial": {
+    "status": "FAIL",
+    "full_modules": 10,
+    "passed_modules": 9,
+    "failed_modules": 1,
+    "failed_cases": 2,
+    "evidence": "strict-initial-10-modules.log",
+    "cause": "The synthetic batch fixture intercepted every checked_directory used by the newly earlier policy broker, classifying those reads as output allocation. Its fake broker now exposes the same typed default ResourceLimits as other boundary fixtures; original assertions remain unchanged."
+  },
+  "accepted_current_source_results": {
+    "complete_modules": 10,
+    "unique_passed_cases": 250,
+    "failed": 0,
+    "skipped": 0,
+    "modules": {
+      "tests/audio/test_res03_book_dispatch_stop.py": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.56,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_resource_cancel.py": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.71,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_batch_stop.py": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 10.85,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_render_stop.py": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.64,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_book_admission.py": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.69,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res06_book_deadline.py": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 30.65,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_retained_stop.py": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.77,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_book_error_receipts.py": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 51.99,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_book_batch.py": {
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 75.59,
+        "evidence": "strict-initial-10-modules.log"
+      },
+      "tests/audio/test_res03_batch_run.py": {
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.13,
+        "evidence": "strict-batch-fixture-corrected.log"
+      }
+    },
+    "note": "Nine complete module PASS results plus the corrected full 59-case batch module; this does not relabel the first aggregate run SUCCESS or count reruns as new cases. Runtime code was unchanged between these results."
+  },
+  "measured_current": {
+    "status": "PASS",
+    "cases": [
+      {
+        "route": "book",
+        "budget_seconds": 6,
+        "elapsed_seconds": 6.100467500999912,
+        "accepted_parts": 1,
+        "synthetic_speech_calls": 1
+      },
+      {
+        "route": "batch",
+        "budget_seconds": 6,
+        "elapsed_seconds": 6.100476169000103,
+        "accepted_parts": 1,
+        "synthetic_speech_calls": 1
+      }
+    ],
+    "evidence": [
+      "actual-measured-final.log",
+      "actual-measured-final.xml"
+    ],
+    "method": "Unmodified real monotonic clock, actual FFmpeg, durable managed render/export, resource leases and synthetic PCM. A bounded slow progress callback consumes the same 6-second attempt; accepted first output remains byte-identical and resume skips its synthesis.",
+    "counted_again": false
+  },
+  "independent_review": {
+    "reviewer": "remaining_plans_completion",
+    "status": "PASS_CODE_REVIEW",
+    "scope": "Both runtime diffs and complete run tails; closure binding, zero-budget legacy path, pure final query, token-bound acknowledgement and batch partial receipts.",
+    "reviewer_reran_tests": false
+  },
+  "tested_file_sha256": {
+    "carr-library/docs/AUDIO_STUDIO_V3.md": "ef7a18472f69fbf353d906674a967d70b8c7d3fa9268a373f3680cbe4d819688",
+    "carr-library/src/carr_library/audio/book_audio.py": "33bef531eb3a6ba651825eb195bdfa117129800353e016960b4ea1a892cd7b53",
+    "carr-library/src/carr_library/audio/book_batch.py": "5771526bce3c812308e02c5b68438902099911d3ab3814d104dd8cfa35d878c5",
+    "carr-library/tests/audio/test_res03_batch_run.py": "fecf239a4b01c90b2532ebc3c0a433ed29c4f91dbf1eff57fca7b520c805be01",
+    "carr-library/tests/audio/test_res03_batch_stop.py": "c5480cd474cdb47475c07656da1f219b10479af128fd6b17fe5235516b8829d9",
+    "carr-library/tests/audio/test_res03_book_dispatch_stop.py": "e80bc54b3e3896faba8252cb4460b43bd27eb0552224d411f9d60742fcb88f3b",
+    "carr-library/tests/audio/test_res03_render_stop.py": "47c4ba77dc6e6770ebe303bbe537031d16b3f11cc7a66af27237fb68b8623d3a",
+    "carr-library/tests/audio/test_res03_resource_cancel.py": "29143702a69883f8e5a29abfb9355223e0bd6ce75c5cee4fb9b58a04d765a7e1",
+    "carr-library/tests/audio/test_res06_book_deadline.py": "a502f1cf42c0e765b3b86f4eb65d10035b0ae0fe43c4ea62d35aa0c75deb98d7"
+  },
+  "evidence_sha256": {
+    "before-real-deadline.xml": "96ed2739726d3548274b81804a27dd9b3d8daa809cd6d193bbb1f99ec15b93a2",
+    "first-after-19.xml": "cd9b5374ae6677393250c09fff5882ef2a9b948dbe385cb438ed18332768d1a1",
+    "strict-initial-10-modules.log": "d4d14499c668b01d08f22c4dc0ae6f8f6ab5ff375a6782541249fd9a3a573b3a",
+    "strict-batch-fixture-corrected.log": "938325285486fb3c9660fb8fd2d1c2ef1c983e7090a2fdf1cc849255ed96d95a",
+    "actual-measured-final.log": "0e73d3eca531781cf618c9d3d488fcf698f2abf54fd0ad1e1b247af2e981f9d3",
+    "actual-measured-final.xml": "835d8d1ac041fe3cae1eab7833d0cc9caeeba3dca0d0b6d796cd4e615bfa659a",
+    "environment-filelock-collection-failure.log": "c9d5322cb964f5f693ad07ae7743ff4ea51582dabb6278a38de1584f7a9f22d5",
+    "environment-disk-interrupted.log": "0d7351d4cc014cb9abf6ef53caa9f80b09ba179f9d19df350d6548ee8aaff2d6"
+  },
+  "limits": {
+    "Windows_current_source": "NOT_RUN",
+    "current_installed_product": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "physical_GPU": "NOT_RUN",
+    "real_neural_inference": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "whole_original_plan_3": "NOT_CLAIMED",
+    "whole_product": "NOT_CLAIMED"
+  },
+  "related_existing_work": {
+    "whole_renderer_budget": "PR #3818, already integrated before this change",
+    "native_EN_UK_policy": "PR #3829, existing diagnostic PASS; not rerun here",
+    "real_Piper_deadline": "PR #3836, existing active fixture repair; not duplicated or accepted here"
+  }
+}

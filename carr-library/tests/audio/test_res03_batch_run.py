@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from carr_library.audio import book_batch, jobs
+from carr_library import operations
 from carr_library.operations import ResourceCancelled
 
 
@@ -57,6 +58,8 @@ def scenario(tmp_path, monkeypatch):
     def validate(batch, plans):
         return observe('validate', plans)
     monkeypatch.setattr(book_batch, 'validate_plans', validate)
+    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(
+        for_app=lambda *a, **k: SimpleNamespace(limits=operations.ResourceLimits())))
     monkeypatch.setattr(jobs, 'checked_directory', lambda p, **kw: observe('directory', p))
     @contextmanager
     def lock(p):

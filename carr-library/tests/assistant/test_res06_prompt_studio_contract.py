@@ -125,3 +125,17 @@ def test_reported_model_must_match(model):
     raw = json.dumps({'model': model, 'choices': [{'message': {'content': '{}'}}]})
     with pytest.raises(ValueError, match='different model'):
         llm._proposal_text(raw, expected_model='fixture')
+
+
+def test_director_prompt_preserves_neural_music_and_isolated_role_stem_contracts():
+    """Both independently accepted prompt obligations must survive receiver composition."""
+    system = llm.SYSTEM
+    assert "stem_layout=mono or stem_layout=stereo" in system
+    assert "Stem layout changes only the exported role" in system
+    assert "stereo master placement" in system
+    assert "explicitly selected reviewed ACE-Step or MusicGen" in system
+    assert "exact engine and model_manifest reference" in system
+    assert 'requested instrumental description as a quoted description="..."' in system
+    assert "at most 8,000 characters on one script line" in system
+    assert "Never invent or substitute a music profile" in system
+    assert system.index("stem_layout=mono or stem_layout=stereo") < system.index("For an explicitly selected reviewed ACE-Step")

@@ -1,0 +1,87 @@
+"""Fixed EN/UK reporting-context, separated-name and numeric metadata regressions."""
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
+
+from carr_library.audio.dialogue_suggestions import suggest, approved_script
+from carr_library.ui.audio_studio import StudioController
+
+
+CASES = (
+    ('en_separated_names', 'Mina Blake: We can leave.\nThe wind stopped.\nDaniel West: At last!', [(1, 'Mina Blake', 'We can leave.', '', ''), (3, 'Daniel West', 'At last!', '', '')]),
+    ('uk_separated_names', 'Ірина Савчук: Де він?\nПідлога скрипнула.\nПавло Романюк: Поряд.', [(1, 'Ірина Савчук', 'Де він?', '', ''), (3, 'Павло Романюк', 'Поряд.', '', '')]),
+    ('en_three_names', 'Mary Ann Rose: Wait.\nA pause.\nJohn Paul King: Yes!', [(1, 'Mary Ann Rose', 'Wait.', '', ''), (3, 'John Paul King', 'Yes!', '', '')]),
+    ('uk_three_names', 'Марія Іванівна Шевчук: Чуєш?\nСтало тихо.\nІван Петрович Гнатюк: Так!', [(1, 'Марія Іванівна Шевчук', 'Чуєш?', '', ''), (3, 'Іван Петрович Гнатюк', 'Так!', '', '')]),
+    ('en_structural_prefix', 'Chapter One: The river.\nOrdinary text.\nTitle Page: The map.', []),
+    ('uk_structural_prefix', 'Розділ Перший: Опис.\nЗвичайний текст.\nНазва Книги: Місто.', []),
+    ('en_numeric_metadata', 'The volume was closed.\nISBN: 0-306-40615-2\nOther details.\nYEAR: 2025', []),
+    ('uk_numeric_metadata', 'Опис видання.\nРІК: 2024.\nТекст опису.\nISBN: 978-0-306-40615-7', []),
+    ('en_metadata_chain', 'AUTHOR: Dana Reed\nISBN: 9780306406157\nPUBLISHER: River Press', []),
+    ('en_numeric_role_control', 'YEAR: It is time.\nISBN: I disagree!', [(1, 'YEAR', 'It is time.', '', ''), (2, 'ISBN', 'I disagree!', '', '')]),
+    ('en_prefix', 'After the storm, Nina Cole asked, “Are we safe?”', [(1, 'Dialogue', 'Are we safe?', 'After the storm, Nina Cole asked,', '')]),
+    ('uk_prefix', 'Після короткої паузи Ірина запитала: «Де ми?»', [(1, 'Dialogue', 'Де ми?', 'Після короткої паузи Ірина запитала:', '')]),
+    ('en_short_prefix', 'Then he whispered, “Follow me.”', [(1, 'Dialogue', 'Follow me.', 'Then he whispered,', '')]),
+    ('uk_short_prefix', 'Згодом він мовив: «Починай».', [(1, 'Dialogue', 'Починай.', 'Згодом він мовив:', '')]),
+    ('en_after_continuation', '“Go now,” he said, and the light went out.', [(1, 'Dialogue', 'Go now,', '', 'he said, and the light went out.')]),
+    ('uk_after_continuation', '«Ходімо», — відповіла вона й підвелася.', [(1, 'Dialogue', 'Ходімо', '', ', — відповіла вона й підвелася.')]),
+    ('en_dash_continuation', '— Wait! — exclaimed Nina Cole, and the crowd stopped.', [(1, 'Dialogue', 'Wait!', '', '— exclaimed Nina Cole, and the crowd stopped.')]),
+    ('uk_dash_continuation', '— Ні, — відповів він і зачинив вікно.', [(1, 'Dialogue', 'Ні', '', ', — відповів він і зачинив вікно.')]),
+    ('en_negative_before', 'After a pause she never said, “Go.”', []),
+    ('uk_negative_before', 'Після паузи вона не сказала: «Йди».', []),
+    ('en_indirect_title', '“The River,” she said, was a good title.', []),
+    ('uk_indirect_title', '«Річка», — сказала вона, була назвою книги.', []),
+    ('en_no_boundary', 'The article discussed what Nina Cole said, “Winter”.', []),
+    ('uk_no_boundary', 'Він записав те, що Ірина сказала: «Зима».', []),
+    ('en_nested', 'After a pause, Nina Cole said, “The «title» is wrong.”', []),
+    ('uk_multiple', 'Після паузи Ірина сказала: «Так». Потім «Ні».', []),
+)
+
+
+@pytest.mark.parametrize('name,source,gold', CASES, ids=[case[0] for case in CASES])
+def test_narrative_context(name, source, gold):
+    p = suggest(source)
+    assert p.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert [(t.line, t.suggested_role, t.spoken, t.narration_before, t.narration_after)
+            for t in p.turns] == gold
+    for t in p.turns:
+        assert source[t.start:t.end] == t.raw
+
+
+SOURCE = ('ISBN: 0-306-40615-2\r\nMina Blake: We can leave.\r\nThe wind stopped.\r\n'
+          'Daniel West: At last!\r\nПісля короткої паузи Ірина запитала: «Де ми?»\r\n'
+          '— Ні, — відповів він і зачинив вікно.')
+PREFIX = ('Narrator: ISBN: 0-306-40615-2\r\nMina: We can leave.\r\nNarrator: The wind stopped.\r\n'
+          'Daniel: At last!\r\nNarrator: Після короткої паузи Ірина запитала:\r\nIryna: Де ми?\r\n')
+
+
+def test_review_approval_and_rejection_preserve_order_and_literal_source():
+    proposal = suggest(SOURCE)
+    assert tuple(t.line for t in proposal.turns) == (2, 4, 5, 6)
+    assert approved_script(SOURCE, proposal, ('Mina', 'Daniel', 'Iryna', '')) == (
+        PREFIX + 'Narrator: — Ні, — відповів він і зачинив вікно.')
+    assert approved_script(SOURCE, proposal, ('Mina', 'Daniel', 'Iryna', 'Ivan')) == (
+        PREFIX + 'Ivan: Ні\nNarrator: , — відповів він і зачинив вікно.')
+
+
+def test_controller_save_restore_and_undo_preserve_original():
+    with TemporaryDirectory() as root:
+        root = Path(root)
+        private = root / 'private'
+        private.mkdir()
+        c = StudioController(private_root=private)
+        c.new(SOURCE)
+        c.approve_dialogue_suggestions(c.dialogue_suggestions(), ('Mina', 'Daniel', 'Iryna', 'Ivan'))
+        assert c.draft.source_text == SOURCE
+        plan = c.plan()
+        target = root / 'studio.json'
+        c.save(target)
+        restored = StudioController(private_root=private)
+        restored.open(target)
+        assert restored.draft.source_text == SOURCE
+        assert restored.plan() == plan
+        assert restored.undo_preparation()
+        assert restored.script == SOURCE
+        assert restored.redo_preparation()
+        assert restored.plan() == plan

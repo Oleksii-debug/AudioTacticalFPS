@@ -185,8 +185,10 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.edition_scope.MoveAfterInTabOrder(previous)
         self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
         self.query.MoveAfterInTabOrder(self.clear_edition)
-        self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
-        self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
+        # Alt+A belongs to the top-level Academic menu. The query builder
+        # remains in Tab order and has the existing Ctrl+Alt+Q menu shortcut.
+        self.advanced_builder = wx.Button(self, label=caption('Build advanced query'))
+        self.advanced_builder.SetName(search_accessible_name(caption('Build advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
@@ -201,8 +203,10 @@ class DesktopSearchPanel(PagedSearchPanel):
                 (self.field_labels['Selected result details'], self.details),
                 (self.field_labels['Search status'], self.status)):
             static_label.MoveBeforeInTabOrder(control)
-        save = wx.Button(self, label=caption('Save selected quotation to &topic'))
-        save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
+        # Alt+T belongs to the top-level Tools menu, not a child button.
+        # Saving remains available through the same named, focusable action.
+        save = wx.Button(self, label=caption('Save selected quotation to topic'))
+        save.SetName(search_accessible_name(caption('Save selected quotation to topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)
         self.GetSizer().Add(save, 0, wx.ALL, 4)
         review = wx.Button(self,label=caption('Record independent review of selected PDF page'))
@@ -954,7 +958,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 self.book.GetPage(0).refresh_collections()
             except Exception as exc:
-                self.report(f'Search collections unavailable: {exc}')
+                self.report(self._library_text('Search collections unavailable: {error}', error=exc))
 
     def report(self, text):
         self.status.SetValue(text)

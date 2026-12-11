@@ -462,3 +462,48 @@ def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch)
     view.session.busy = True
     view.sapi4()
     assert show.call_count == 1
+
+
+def test_tools_transcription_mnemonic_is_not_claimed_by_translator_setup(monkeypatch):
+    """The two ordinary installers must not compete for the same Tools access key."""
+    import re
+    from carr_library.ui import keyboard_settings, transcription_dialog
+    from carr_library.ui.menu_localization import localized_action_caption
+
+    menu = SimpleNamespace(items=[])
+
+    def append(identifier, caption):
+        item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)
+        menu.items.append(item)
+        return item
+
+    menu.Append = append
+    frame = SimpleNamespace(ui_language='en', menu_bar=SimpleNamespace(
+        GetMenuCount=lambda: 1, GetMenuLabel=lambda index: '&Tools',
+        GetMenu=lambda index: menu), Bind=Mock())
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))
+    registered = Mock()
+    monkeypatch.setattr(keyboard_settings, 'register_menu_command', registered)
+    setup = Mock()
+    monkeypatch.setattr(ui, 'show_local_translator_setup', setup)
+
+    ui.install_engine_settings_actions(frame)
+    transcription_dialog.install_transcription_actions(frame)
+    rows = {call.args[1].command_id: call.args[2] for call in registered.call_args_list}
+    assert len(rows) == len(menu.items) == 9
+    assert rows['engines.local_translator_setup'].caption == 'Set up local translator...'
+    assert rows['engines.local_translator_start'].caption == 'Start local trans&lator...'
+    assert rows['transcription.local'].caption == 'Local speech &transcription...'
+    for translate in (lambda caption: caption, localized_action_caption):
+        labels = {command: translate(item.caption) for command, item in rows.items()}
+        assert [command for command, caption in labels.items()
+                if re.search(r'(?<!&)&[Tt](?!&)', caption)] == ['transcription.local']
+    assert localized_action_caption(rows['engines.local_translator_setup'].caption) == (
+        'Налаштувати локальний перекладач...')
+    bound = [call.args[1] for call in frame.Bind.call_args_list
+             if call.args[2] is rows['engines.local_translator_setup']]
+    assert len(bound) == 1
+    setup.assert_not_called()
+    event = object()
+    bound[0](event)
+    setup.assert_called_once_with(frame, event)

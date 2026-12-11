@@ -2,7 +2,7 @@ name: RES-07 source qualification
 
 on:
   pull_request:
-    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']
+    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'carr-library']
     paths:
       - 'carr-library/scripts/qualification/res07/**'
       - 'carr-library/scripts/supplied_asr_v43_bridge.py'
@@ -65,9 +65,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Install test tooling only
+      - name: Install test tooling and declared native-lock dependency
         run: |
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          PYTHONPATH=src python -c "from importlib.metadata import version; from carr_library.operations._locks import NativeLock; assert version('filelock') == '3.29.0'"
       - name: Test live process and metadata boundaries from exact source
         run: |
           git rev-parse HEAD
@@ -85,7 +86,7 @@ jobs:
           python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
       - name: Test speaker repeatability contracts
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
@@ -206,7 +207,7 @@ jobs:
       - name: Exercise accessible presentation lifecycle (synthetic service)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py tests/ui/test_res07_transcription_progress_delivery.py
       - name: Install declared companion build tooling
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         id: companion_dependencies

@@ -1,0 +1,501 @@
+{
+  "schema": "resonance-release-state-cloud-audit/1",
+  "observed_at_utc": "2026-12-05 00:27:27 UTC",
+  "scope": "Read-only GitHub API, exact controller inverse, and original retained-log arithmetic during local executor outage.",
+  "canonical": {
+    "sha": "a53e92b6363b3c52f410c32a85c2c7cab91d81e8",
+    "tree": "e2dca9eb41d9ae140d2101aea93a34b2a07836d9"
+  },
+  "controller": {
+    "schema": "resonance-asr-controller-union-independent/1",
+    "a53": "a53e92b6363b3c52f410c32a85c2c7cab91d81e8",
+    "base": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+    "ours": "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+    "a53_inverse_equal91": true,
+    "ours_inverse_equal91": true,
+    "union_inverse_equal91": true,
+    "expected": {
+      "A": 6688,
+      "B": 118,
+      "total": 6806,
+      "python_files": 482
+    },
+    "new_cases": {
+      "transcription_service": 1,
+      "transcription_dialog": 2,
+      "named_openvoice": 20
+    },
+    "selector_occurrences": {
+      "service": 1,
+      "ui": 1,
+      "quality": 0,
+      "named": 1
+    },
+    "controller_baseline_blob": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+    "a53_controller_blob": "d61425ee1da49196cf46bd2025c3e88ccba4db53",
+    "ours_controller_blob": "cdd50bb77bef9c8c429a82d0174738951144a9f6",
+    "runtime_tests": "NOT_RUN by this reviewer; read-only exact-text comparison",
+    "bulk_execution": "NOT_RUN"
+  },
+  "asr_retained_log_review": {
+    "scope": "Independent read-only parsing and UTF-8 SHA256 of retained GitHub source/installed logs; no new execution",
+    "checked_at_utc": "2026-12-05 00:27:27 UTC",
+    "qualified_local_source": "49d8aa1a0fc980f6ffe1ed8268ac8470818bfca8",
+    "qualified_remote_anchor": "2aa89f875f8a1e16ba72969bc2b65d47c7331bdb",
+    "qualified_tree": "d93d1273a6946a9290ee76fcd2ec224374e46aed",
+    "accepted_receiver": "a53e92b6363b3c52f410c32a85c2c7cab91d81e8",
+    "modes": {
+      "source": {
+        "blob": "feb3a550b1663c8db7376de687950cf15e8caeb0",
+        "utf8_bytes": 165933,
+        "sha256": "66c79649e04ab8463585edc3853f78555e3434350509b4b366688c238447e141",
+        "retained_hash_matches": true,
+        "unique_parent_nodes": 369,
+        "all_parent_nodes_unique": true,
+        "whole_modules": 11,
+        "all_module_counts_match_unique_primary_lines": true,
+        "all_module_adverse_zero": true,
+        "installed_source_checks_482": 0,
+        "modules": {
+          "tests/test_transcription_quality.py": 25,
+          "tests/ui/test_transcription_dialog.py": 33,
+          "tests/test_transcription_subtitles.py": 37,
+          "tests/test_res07_minimum_edit_trace.py": 29,
+          "tests/test_transcription_subtitle_safety.py": 26,
+          "tests/test_res07_word_review_control.py": 15,
+          "tests/test_res07_unicode_word_review.py": 27,
+          "scripts/qualification/res07/test_public_asr_quality_matrix.py": 68,
+          "scripts/qualification/res07/test_product_diarization_probe.py": 30,
+          "tests/test_transcription_service.py": 52,
+          "tests/packaging/test_installed_bulk_qualification.py": 27
+        },
+        "raw_url": "https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/a53e92b6363b3c52f410c32a85c2c7cab91d81e8/carr-library/docs/acceptance/res07-canonical-transcript-completion-20261205/qualification/source.log"
+      },
+      "installed": {
+        "blob": "4c918b736979545cc42bd57e909e8477335e97b5",
+        "utf8_bytes": 149052,
+        "sha256": "84d4e508b8199ba2445d811506918678b6bc67142b21f6b44d165ee10f6dc9f1",
+        "retained_hash_matches": true,
+        "unique_parent_nodes": 271,
+        "all_parent_nodes_unique": true,
+        "whole_modules": 9,
+        "all_module_counts_match_unique_primary_lines": true,
+        "all_module_adverse_zero": true,
+        "installed_source_checks_482": 9,
+        "modules": {
+          "tests/test_transcription_quality.py": 25,
+          "tests/ui/test_transcription_dialog.py": 33,
+          "tests/test_transcription_subtitles.py": 37,
+          "tests/test_transcription_subtitle_safety.py": 26,
+          "tests/test_res07_minimum_edit_trace.py": 29,
+          "tests/test_res07_word_review_control.py": 15,
+          "tests/test_res07_unicode_word_review.py": 27,
+          "tests/packaging/test_installed_bulk_qualification.py": 27,
+          "tests/test_transcription_service.py": 52
+        },
+        "raw_url": "https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/a53e92b6363b3c52f410c32a85c2c7cab91d81e8/carr-library/docs/acceptance/res07-canonical-transcript-completion-20261205/qualification/installed.log"
+      }
+    },
+    "installed_exact_source_subset": true
+  },
+  "late_pull_requests": [
+    {
+      "number": 2194,
+      "title": "RES-06: reject a stale player.inspect receipt after the last Stop probe",
+      "state": "closed",
+      "merged": true,
+      "head": "cdf7569c2712be6679ffae9e0276c91309fbe322",
+      "merge": "d725d01f5a3bb2548a0dc6c40fc2fac10411d720",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2194"
+    },
+    {
+      "number": 2195,
+      "title": "DONE — preserve exact installed and terminal native acceptance checkpoints",
+      "state": "closed",
+      "merged": true,
+      "head": "672678645def85bee6c2649807d15816ada58aa9",
+      "merge": "316cd6a57f5293561963843b152dc3b8248b7f65",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2195"
+    },
+    {
+      "number": 2196,
+      "title": "[RES-09] Preserve dialog binding on derivative rejection and empty Qwen inventory",
+      "state": "closed",
+      "merged": true,
+      "head": "baf33b0a0d66a3d2a7af66f5cae5fc6b94185176",
+      "merge": "58263b1daa26162b12ae932829475b647c55010c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2196"
+    },
+    {
+      "number": 2197,
+      "title": "[RES-03] Honor late Stop after dialogue playback review and lock settlement",
+      "state": "closed",
+      "merged": true,
+      "head": "1afaf8e06cc13915e4edb8addaf3a822b0b3525b",
+      "merge": "d722e10efda3b7a3c659e9ba4d389927897bd7ff",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2197"
+    },
+    {
+      "number": 2198,
+      "title": "RES-14: reject malformed and expired OAuth admission before network",
+      "state": "closed",
+      "merged": true,
+      "head": "efa44a03e57b3e55926db94c6bfd80828df7dcfa",
+      "merge": "016b36f80149c2f756538dbb7f9a535512d5008a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2198"
+    },
+    {
+      "number": 2199,
+      "title": "[RES-07] Reject incomplete and mistyped native/product DER parity evidence",
+      "state": "closed",
+      "merged": true,
+      "head": "7fa951066b05f00c0ed5c14589b7775b6708f585",
+      "merge": "d829601612e67d24133be7aa0d44f383414d32cb",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2199"
+    },
+    {
+      "number": 2200,
+      "title": "RES-14: enforce strict native credential regression on provider changes",
+      "state": "closed",
+      "merged": false,
+      "head": "e9687c58fc5aa9dd75efefc3fedf5d2594c475cf",
+      "merge": "c1b4363ea4088211c3b7774fb134c7b8a7a1a0ed",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2200"
+    },
+    {
+      "number": 2141,
+      "title": "Compose the complete Resonance product and qualify Windows delivery",
+      "state": "open",
+      "merged": false,
+      "head": "2adac96b248a8069cb4827fdd2613ec084357b9d",
+      "merge": "d0bc0326f225d846064f2d06716001dc07eb9744",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2141"
+    }
+  ],
+  "existing_receiving_owners": [
+    {
+      "number": 2203,
+      "title": "Finish canonical product convergence and remaining runtime boundaries",
+      "state": "open",
+      "draft": true,
+      "head": "5283965573ad6b4afc967fdbb3a78fe91d622d9a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2203"
+    },
+    {
+      "number": 2207,
+      "title": "RES-14: receive strict vault gate and qualify changes to its direct inputs",
+      "state": "open",
+      "draft": false,
+      "head": "cff1cd727bac3fa3a470ab1de1cf1fcca35348d1",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2207"
+    }
+  ],
+  "remaining_2141_product_delta": {
+    "equal": 511,
+    "rows": [
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "receiver_blob": "5875c39a0ba0e9b9dcd6727d6d8d53826943e9d1",
+        "donor_blob": "2c9135b1a198bc44084f8c5248ebcd1be5ed2820",
+        "receiver_size": 19629,
+        "donor_size": 25900
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+        "receiver_blob": "a1bf9f58aac20a8efc72d3886c062c8eb5dd3512",
+        "donor_blob": "0dd23093dd1354c9e6b1a42e0cfb6e08c91b8104",
+        "receiver_size": 4761,
+        "donor_size": 12766
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "receiver_blob": "6c860bb97645aa5127fcfe9305403ee613de21b6",
+        "donor_blob": "873ee9dae07903e121f4198a7dfe139c602d57d5",
+        "receiver_size": 31357,
+        "donor_size": 31199
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "receiver_blob": "4b98da80eb43d703bd3babc38ff8fe3aea28ccd9",
+        "donor_blob": "221439f27eff8f0f334ed467331630ea1153df31",
+        "receiver_size": 66783,
+        "donor_size": 67651
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+        "receiver_blob": "d6324ad6c65dc4a5b2c78ceb6d7d724be461a080",
+        "donor_blob": "5df9d6c39272ab0acf5a480b5964dafa9e248b54",
+        "receiver_size": 34835,
+        "donor_size": 40038
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "receiver_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+        "donor_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+        "receiver_size": 18614,
+        "donor_size": 18805
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+        "receiver_blob": null,
+        "donor_blob": "65840fe0b8e0a386c92ffc4f54f968a407504344",
+        "receiver_size": null,
+        "donor_size": 22636
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+        "receiver_blob": null,
+        "donor_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+        "receiver_size": null,
+        "donor_size": 26401
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+        "receiver_blob": null,
+        "donor_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+        "receiver_size": null,
+        "donor_size": 19457
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+        "receiver_blob": null,
+        "donor_blob": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7",
+        "receiver_size": null,
+        "donor_size": 13440
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+        "receiver_blob": null,
+        "donor_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+        "receiver_size": null,
+        "donor_size": 14771
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "receiver_blob": "a5704ddccfae95b6bfda44504f56a02a9ef15643",
+        "donor_blob": "5e0f83df305a41cf21a40ed939502cff2652c296",
+        "receiver_size": 113279,
+        "donor_size": 114460
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+        "receiver_blob": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+        "donor_blob": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+        "receiver_size": 39336,
+        "donor_size": 39619
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "receiver_blob": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee",
+        "donor_blob": "db31a91791933bb8138d31f2f08c6e3d0c768dd3",
+        "receiver_size": 78235,
+        "donor_size": 78242
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/language_routing.py",
+        "receiver_blob": "fda06cc6e77076cba7334365ee2bd899d4ab14df",
+        "donor_blob": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+        "receiver_size": 5138,
+        "donor_size": 5869
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/live_speech.py",
+        "receiver_blob": "75fad7939ce8194c68a9c937e091e2ec1ae4176e",
+        "donor_blob": "29b7109756224f97695c629f1003661107c8ce04",
+        "receiver_size": 37105,
+        "donor_size": 37096
+      },
+      {
+        "path": "carr-library/src/carr_library/runtime_settings.py",
+        "receiver_blob": "77b20b6007fc5ed263a515cb2ffb987f88409353",
+        "donor_blob": "bd895941033b26dcaee3226a491ec205d6fae2e2",
+        "receiver_size": 24790,
+        "donor_size": 24697
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_quality.py",
+        "receiver_blob": "1cf3f38f55613059d552006f4154a297e91399db",
+        "donor_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+        "receiver_size": 9531,
+        "donor_size": 7072
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_service.py",
+        "receiver_blob": "8174058c19c903339e42a1ef30ecc5fac434e879",
+        "donor_blob": "3660bf75ac484301672fc6ec3a76250a3b981750",
+        "receiver_size": 32574,
+        "donor_size": 32109
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_setup.py",
+        "receiver_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+        "donor_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+        "receiver_size": 20720,
+        "donor_size": 20720
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connections.py",
+        "receiver_blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+        "donor_blob": "b9a640a43930cd631eeaa3d60b3650d01472dd88",
+        "receiver_size": 21578,
+        "donor_size": 21677
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "receiver_blob": "fa4e46e2c8d89eb7ebbc793a15fd2c32eb791fe4",
+        "donor_blob": "19a9c5d9f204918f6e637eefec051ba71a43af49",
+        "receiver_size": 54538,
+        "donor_size": 66458
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "receiver_blob": "8a577fe8343f20c92f304dee02be6ba7f0b8aa45",
+        "donor_blob": "a450dcb84e41658e666fb1332db31c5e97398489",
+        "receiver_size": 154089,
+        "donor_size": 154342
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "receiver_blob": "d4180811ceca19c4ba254c9659bcd1f00796f3b9",
+        "donor_blob": "a7a53a12dc29088643ae87dfda19d323f97304f9",
+        "receiver_size": 93108,
+        "donor_size": 99658
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "receiver_blob": "25252e335a38e77da77e8b9b8a54853ce0a58b6a",
+        "donor_blob": "c6cdb53704628796b6b311fe7831bb1cb85d93ab",
+        "receiver_size": 26123,
+        "donor_size": 26124
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+        "receiver_blob": "fbf7cdfe8d74d42ca67a14daf0b51c43a21832ce",
+        "donor_blob": "9845a587fee5d21bf612e68356c3fd70355d5cd3",
+        "receiver_size": 3967,
+        "donor_size": 11099
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+        "receiver_blob": null,
+        "donor_blob": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+        "receiver_size": null,
+        "donor_size": 5580
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/literal_static_text.py",
+        "receiver_blob": "2c6ed221e7aa93eadd92f309ee907d42362d7939",
+        "donor_blob": "f3f07f2719cf3bce49a0ef029e86437bc03cb27c",
+        "receiver_size": 6516,
+        "donor_size": 6504
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py",
+        "receiver_blob": null,
+        "donor_blob": "8cd318377cefc4033789f8bdcf47d98e93c5db7d",
+        "receiver_size": null,
+        "donor_size": 6047
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+        "receiver_blob": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+        "donor_blob": "c1556ea38d91305e868bbb5d833e29386566fd59",
+        "receiver_size": 5339,
+        "donor_size": 5262
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "receiver_blob": "710a1852d4138ab244fd2ce93e153a6970948753",
+        "donor_blob": "f35a6ad795f33c7b214ff5a0eaea0e8f488d45b7",
+        "receiver_size": 64460,
+        "donor_size": 64703
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "receiver_blob": "76b9ad8543db2bbbac82c03621488633feb2ad56",
+        "donor_blob": "39d0b4ef5b3139523373a289536638131f45fafc",
+        "receiver_size": 47610,
+        "donor_size": 46332
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+        "receiver_blob": "527a73dc89c84d42c21837d877ce98e737868d71",
+        "donor_blob": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+        "receiver_size": 24082,
+        "donor_size": 23146
+      }
+    ],
+    "absent": [],
+    "compared_receiver": "a53 plus7f two exact application blobs (proposed034 source)"
+  },
+  "native": [
+    {
+      "run_id": 47446912347,
+      "head_sha": "298fb737a7db456c369206512faabd2d91eb13a8",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47446912347"
+    },
+    {
+      "run_id": 47448624967,
+      "head_sha": "2adac96b248a8069cb4827fdd2613ec084357b9d",
+      "status": "pending",
+      "conclusion": null,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448624967"
+    },
+    {
+      "run_id": 47443975540,
+      "head_sha": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47443975540"
+    }
+  ],
+  "named_voice_source_review_during_outage": {
+    "verdict": "APPROVE_SOURCE",
+    "scope": "Runtime boundary and regressions read before outage; immutable remote donor/receiver Git binding verified after outage.",
+    "source_commit_local": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+    "remote_combined_source": "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+    "donor": "2adac96b248a8069cb4827fdd2613ec084357b9d",
+    "bindings": [
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "receiver_blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+        "donor_blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+        "exact_git_blob_equal": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+        "receiver_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+        "donor_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+        "exact_content_equal": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+        "receiver_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+        "donor_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+        "exact_content_equal": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+        "receiver_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+        "donor_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+        "exact_content_equal": true
+      }
+    ],
+    "findings": [],
+    "execution_evidence": "Author recorded246 strict sourcePASS; independent raw-log/hash/baseline qualification closeout incomplete because executor offline. No new test execution or installed/native claim.",
+    "retained_boundaries": [
+      "Stop precedence",
+      "retained reader native ChangeTime",
+      "prepublication admission and post-fsync freshness checks",
+      "no-replace publication and foreign destination preservation",
+      "cache5 to6",
+      "exact +20 A cases; all selector/budget bytes retained"
+    ]
+  },
+  "followup_after_executor_recovery": "NamedVoice mechanical raw-log/baseline closeout subsequently completed; see res01-named-final-boundary-reception/independent-peer-review.json. This original outage-time source-only checkpoint is not relabelled.",
+  "new_execution": "NONE",
+  "new_remote_mutations": "NONE",
+  "whole_product_final": "NOT_CLAIMED"
+}

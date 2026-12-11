@@ -1,0 +1,600 @@
+diff --git a/carr-library/src/carr_library/application.py b/carr-library/src/carr_library/application.py
+index 7f601b8114b187ed6efba7822c2a66eeae627070..4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0 100644
+--- a/carr-library/src/carr_library/application.py
++++ b/carr-library/src/carr_library/application.py
+@@ -802,7 +802,7 @@ class LibraryApp:
+                                 raise ValueError('Completed import is missing its sealed source revision.')
+                             if (current[3] == job) != (result['state'] == 'complete'):
+                                 raise ValueError('Completed import active revision changed.')
+-                            if not publisher.published_here:
++                            if not publisher.published_here and not result.get('publication_recovered'):
+                                 if cancelled():
+                                     raise InterruptedError('Import cancelled before catalog registration.')
+                                 # A replay may add membership with exact current
+diff --git a/carr-library/src/carr_library/audio/jobs.py b/carr-library/src/carr_library/audio/jobs.py
+index d542630569f30541e30fa628e3f3435fb19f746f..6b89124903b4faa326fe66470243efdd3a9172d7 100644
+--- a/carr-library/src/carr_library/audio/jobs.py
++++ b/carr-library/src/carr_library/audio/jobs.py
+@@ -424,8 +424,8 @@ def _admit_json_stage(stage, owner, encoded):
+ 
+ 
+ @contextmanager
+-def _close_stage_resource(resource, *, label, close=None):
+-    """Close exactly once, preserving an earlier operation error on I/O failure."""
++def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,)):
++    """Close exactly once, preserving an earlier operation error on declared cleanup failure."""
+     primary = None
+     try:
+         yield resource
+@@ -438,10 +438,12 @@ def _close_stage_resource(resource, *, label, close=None):
+                 resource.close()
+             else:
+                 close(resource)
+-        except OSError as cleanup:
++        except close_errors as cleanup:
+             if primary is None:
+                 raise
+-            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
++            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
++                      else type(cleanup).__name__)
++            primary.add_note(f'{label} close also failed ({detail}).')
+ 
+ 
+ def atomic_json(path, value, *, guard=None, limit=None):
+diff --git a/carr-library/src/carr_library/ingest/file_pdf_ingest.py b/carr-library/src/carr_library/ingest/file_pdf_ingest.py
+index fc2c284bde5855b164aa0df2596a2c2f140a84f4..53fc899c9d8782b12f061ed867f31aea369ba1cc 100644
+--- a/carr-library/src/carr_library/ingest/file_pdf_ingest.py
++++ b/carr-library/src/carr_library/ingest/file_pdf_ingest.py
+@@ -1,5 +1,5 @@
+ """File-backed PDF planning/checkpoints using the existing journal and publisher."""
+-from contextlib import contextmanager
++from contextlib import closing, contextmanager
+ from hashlib import sha256
+ import importlib.metadata
+ import json
+@@ -11,6 +11,7 @@ from ..extract.runtime_identity import runtime_identity
+ from ..storage.revisions import Page
+ from .file_pdf import inspect_pdf, open_pdf
+ from .pipeline import IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .source_profiles import PdfProfile, profile_from_value
+ from .streamed_text import check_cancelled
+ from .worker import RuntimeBoundIngest
+@@ -91,20 +92,22 @@ class FilePdfIngest(RuntimeBoundIngest):
+ 
+     def _records(self, row, *, eligible=False):
+         total, count = 0, 0
+-        for count, saved in enumerate(self._rows(row['id']), 1):
+-            check_cancelled(self._cancelled)
+-            value = self._record(saved, row, count)
+-            total += len(saved['payload'].encode('utf-8'))
+-            if total > self.profile.maximum_checkpoint_bytes:
+-                raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
+-            if eligible and not self._eligible(value):
+-                raise IngestError('unverified file-backed PDF checkpoint')
+-            yield value
++        with closing(self._rows(row['id'])) as rows:
++            for count, saved in enumerate(rows, 1):
++                check_cancelled(self._cancelled)
++                value = self._record(saved, row, count)
++                total += len(saved['payload'].encode('utf-8'))
++                if total > self.profile.maximum_checkpoint_bytes:
++                    raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
++                if eligible and not self._eligible(value):
++                    raise IngestError('unverified file-backed PDF checkpoint')
++                yield value
+ 
+     def _pages(self, row):
+         count = 0
+-        for count, value in enumerate(self._records(row), 1):
+-            yield Page(value['raw_text'], value['physical_index'])
++        with closing(self._records(row)) as records:
++            for count, value in enumerate(records, 1):
++                yield Page(value['raw_text'], value['physical_index'])
+         if count != row['count']:
+             raise IngestError('file-backed PDF checkpoint count mismatch')
+ 
+@@ -117,15 +120,18 @@ class FilePdfIngest(RuntimeBoundIngest):
+             raise IngestError('published file-backed PDF identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('file-backed PDF publication is incomplete')
+-        actual = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+-                         'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
+-        count = 0
+-        for count, value in enumerate(self._records(row, eligible=True), 1):
+-            saved = next(actual, None)
+-            if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
+-                raise IngestError('published file-backed PDF differs from its checkpoints')
+-        if count != row['count'] or next(actual, None) is not None:
+-            raise IngestError('published file-backed PDF count mismatch')
++        # Explicitly settle both readers even when their exception traceback
++        # survives closing the journal and catalog connections.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual, \
++                closing(self._records(row, eligible=True)) as records:
++            count = 0
++            for count, value in enumerate(records, 1):
++                saved = next(actual, None)
++                if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
++                    raise IngestError('published file-backed PDF differs from its checkpoints')
++            if count != row['count'] or next(actual, None) is not None:
++                raise IngestError('published file-backed PDF count mismatch')
+         self.storage.check()
+         return True
+ 
+@@ -136,6 +142,16 @@ class FilePdfIngest(RuntimeBoundIngest):
+             return None
+         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
+ 
++    def _settle_publication_error(self, row, primary):
++        # Cancellation cannot undo the catalog COMMIT. Reuse all source,
++        # checkpoint and review checks while settling that committed outcome.
++        cancelled = self._cancelled
++        self._cancelled = lambda: False
++        try:
++            return settle_publication_error(self, row, primary, lambda: self._published(row))
++        finally:
++            self._cancelled = cancelled
++
+     def _render_review(self, physical):
+         from ..citations.pdf_review_attestation import render_document_fingerprint
+         if self._opened is not None:
+@@ -161,6 +177,8 @@ class FilePdfIngest(RuntimeBoundIngest):
+             raise IngestError('invalid file-backed PDF step limit')
+         row = self._job(workspace, job)
+         self._cancelled = cancelled
++        completion_write = False
++        publishing = False
+         try:
+             path = self._path(root, relative)
+             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
+@@ -206,6 +224,7 @@ class FilePdfIngest(RuntimeBoundIngest):
+             # Both parsers and both original readers settle and validate before
+             # publication. No cancellation check after the catalog commits.
+             if recovered:
++                completion_write = True
+                 with self.transaction():
+                     self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
+                 return self.inspect(workspace, job)
+@@ -214,16 +233,26 @@ class FilePdfIngest(RuntimeBoundIngest):
+                 with self.transaction():
+                     self._set(job, 'conflict', 'active_revision_changed')
+                 return self.inspect(workspace, job)
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+                                           self._pages(row))
++            publishing = False
++            completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+-        except InterruptedError:
+-            with self.transaction():
+-                self._set(job, 'cancelled')
++        except InterruptedError as primary:
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+-        except Exception:
+-            with self.transaction():
+-                self._set(job, 'failed', 'file_pdf_validation_failed')
++        except Exception as primary:
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
++                                 preserve_terminal=completion_write)
+             raise
+diff --git a/carr-library/src/carr_library/ingest/pipeline.py b/carr-library/src/carr_library/ingest/pipeline.py
+index 95e4eec9b7ec68bc4651d5901091af99a2531b2d..fec10c9afd2e34a3cad8baba05e4f2f028138533 100644
+--- a/carr-library/src/carr_library/ingest/pipeline.py
++++ b/carr-library/src/carr_library/ingest/pipeline.py
+@@ -17,6 +17,7 @@ from carr_library.catalog.intake import snapshot, IntakeError
+ from carr_library.extract.page_ocr import Config, config_dict, extract_page
+ from carr_library.storage.revisions import Page
+ from bootstrap.vendor.cairn_extractors.hasher import hash_file
++from .publication_settlement import settle_publication_error
+ 
+ 
+ class IngestError(ValueError):
+@@ -59,13 +60,64 @@ class Ingest:
+ 
+     @contextmanager
+     def transaction(self):
+-        self.db.execute('BEGIN IMMEDIATE')
++        if getattr(self, '_journal_transaction_failed', False):
++            raise RuntimeError('import journal transaction invalidated; reopen journal')
++        # A failed nested acquisition must never roll back its caller's work.
++        if self.db.in_transaction:
++            raise sqlite3.OperationalError('cannot start a transaction within a transaction')
+         try:
++            self.db.execute('BEGIN IMMEDIATE')
+             yield
++            if not self.db.in_transaction:
++                raise RuntimeError('import journal transaction ended unexpectedly')
+             self.db.commit()
+-        except BaseException:
+-            self.db.rollback()
+-            raise
++        except BaseException as primary:
++            from ..audio.jobs import _close_stage_resource
++            # Reuse the storage rollback/close owner contract. A failed
++            # rollback that actually finished leaves the handle usable;
++            # a still-active or unknown transaction cannot be published.
++            with _close_stage_resource(self.db, label='SQLite invalidated import journal',
++                    close=lambda db: db.close() if getattr(self, '_journal_transaction_failed', False) else None,
++                    close_errors=(OSError, sqlite3.Error)):
++                try:
++                    with _close_stage_resource(self.db, label='SQLite import journal rollback',
++                            close=lambda db: db.rollback() if db.in_transaction else None,
++                            close_errors=(OSError, sqlite3.Error)):
++                        raise
++                finally:
++                    try:
++                        active = self.db.in_transaction
++                    except (OSError, sqlite3.Error) as cleanup:
++                        active = True
++                        primary.add_note(f'SQLite import journal state unavailable ({type(cleanup).__name__}).')
++                    if active:
++                        self._journal_transaction_failed = True
++                        primary.add_note('SQLite import journal still active or unknown after rollback; '
++                                         'transaction invalidated, reopen journal.')
++
++    def _record_failure(self, job, state, error, primary, *, preserve_terminal=False):
++        """Do not let a secondary status write hide the original operation error."""
++        if getattr(self, '_journal_transaction_failed', False):
++            raise primary
++        # Only callers that already verified publication and attempted its
++        # terminal status may retain a committed completion receipt. A failed
++        # source/checkpoint validation must still fail closed.
++        retained = False
++        try:
++            with self.transaction():
++                if preserve_terminal:
++                    receipt = self.db.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
++                    retained = receipt is not None and receipt[0] in ('complete', 'superseded')
++                if not retained:
++                    self._set(job, state, error)
++        except (OSError, sqlite3.Error, RuntimeError) as cleanup:
++            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
++                      else type(cleanup).__name__)
++            primary.add_note(f'Import journal failure status write also failed ({detail}); reopen and inspect journal.')
++            raise primary from None
++        if retained:
++            primary.add_note('Import journal retains a durable publication receipt; inspect journal before retry.')
++            raise primary from None
+ 
+     def _active(self, workspace, edition):
+         row = self.storage.db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',
+@@ -189,6 +241,15 @@ class Ingest:
+         self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+         return True
+ 
++    def _recover_current_checkpoints(self, row, records):
++        # The publication error ended the earlier journal transaction. Re-read
++        # durable checkpoints under the recovery transaction instead of using
++        # only the earlier in-memory view of the independently checked source.
++        current = self._validated(row)
++        if current != records:
++            raise IngestError('Import checkpoints changed during publication.')
++        return self._recover(row, current)
++
+     def retry(self, workspace, job):
+         """Explicitly discard only the last unverified page, not prior checkpoints."""
+         with self.transaction():
+@@ -221,6 +282,8 @@ class Ingest:
+             if hash_file(staged) != asset.digest:
+                 raise IngestError('staging digest mismatch')
+             for _ in range(max_steps):
++                completion_write = False
++                publishing = False
+                 try:
+                     with self.transaction():
+                         row = self._job(workspace, job)
+@@ -231,6 +294,7 @@ class Ingest:
+                                 if record != expected or record['printed_label_verified'] is not False:
+                                     raise IngestError('TXT checkpoint differs from exact original bytes')
+                         if self._recover(row, records):
++                            completion_write = True
+                             break
+                         if row['state'] != 'pending':
+                             break
+@@ -248,9 +312,12 @@ class Ingest:
+                             if self._active(workspace, row['edition']) != row['expected_active']:
+                                 self._set(job, 'conflict', 'active_revision_changed')
+                                 break
++                            publishing = True
+                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
+                             self.storage.check()
++                            publishing = False
++                            completion_write = True
+                             self._set(job, 'complete')
+                             break
+                         i = len(records) + 1
+@@ -266,11 +333,16 @@ class Ingest:
+                         if not self._eligible(p):
+                             self._set(job, 'quarantined', 'extraction_review_required')
+                             break
+-                except Exception:
++                except Exception as primary:
++                    if publishing:
++                        recovered = settle_publication_error(
++                            self, row, primary, lambda: self._recover_current_checkpoints(row, records))
++                        if recovered is not None:
++                            return recovered
+                     # Do not publish an exception string containing source paths.
+-                    # If the journal itself is full, fail visibly and leave its last
+-                    # durable checkpoint intact; the caller may retry after repair.
+-                    with self.transaction():
+-                        self._set(job, 'failed', 'step_failed')
++                    # If the journal is unusable, retain the original failure and
++                    # its last durable checkpoint rather than masking it.
++                    self._record_failure(job, 'failed', 'step_failed', primary,
++                                         preserve_terminal=completion_write)
+                     raise
+         return self.inspect(workspace, job)
+diff --git a/carr-library/src/carr_library/ingest/publication_settlement.py b/carr-library/src/carr_library/ingest/publication_settlement.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2
+--- /dev/null
++++ b/carr-library/src/carr_library/ingest/publication_settlement.py
+@@ -0,0 +1,42 @@
++"""Settle a failed publication acknowledgement from the existing databases."""
++import sqlite3
++
++
++def settle_publication_error(ingest, row, primary, verify):
++    """Return a verified committed result, or leave an unpublished error alone.
++
++    Call only for an exception from this run's publish_revision operation,
++    after the caller's journal transaction has rolled back. The normal recovery
++    validator remains responsible for exact identity, sealed pages, checkpoints
++    and catalog integrity. This does not retry publication or trust job.state.
++    """
++    try:
++        # A still-active catalog transaction is not durable publication. In
++        # particular, a failed rollback must never become an accepted import.
++        if ingest.storage.db.in_transaction:
++            raise RuntimeError('Catalog transaction is still active; reopen storage.')
++        if ingest.storage.db.execute('SELECT 1 FROM revision WHERE id=?',
++                                     (row['id'],)).fetchone() is None:
++            return None
++        with ingest.transaction():
++            current = ingest._job(row['workspace'], row['id'])
++            identity = ('id', 'workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
++            if any(current[key] != row[key] for key in identity):
++                raise ValueError('Import journal identity changed during publication.')
++            if not verify():
++                raise ValueError('Published import disappeared during recovery.')
++            state = ('complete' if ingest._active(row['workspace'], row['edition']) == row['id']
++                     else 'superseded')
++            ingest._set(row['id'], state)
++        result = ingest.inspect(row['workspace'], row['id'])
++        if result['state'] != state or result['completed'] != result['total']:
++            raise ValueError('Publication recovery receipt changed.')
++    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, TypeError) as secondary:
++        # Recovery itself can fail before or after its journal COMMIT. Preserve
++        # the original publication error and any durable receipt; the caller
++        # must not overwrite an uncertain terminal write as failed/cancelled.
++        primary.add_note('Import publication recovery could not be completed '
++                         f'({type(secondary).__name__}); reopen and inspect the saved source and journal.')
++        raise primary from None
++    return dict(result, publication_recovered=True, recovered_publication=True,
++                message='Import completed; the saved source and progress were verified.')
+diff --git a/carr-library/src/carr_library/ingest/streamed_ingest.py b/carr-library/src/carr_library/ingest/streamed_ingest.py
+index 07d1083c3399c4eaa0288e2f09e00985595e8ea7..9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e 100644
+--- a/carr-library/src/carr_library/ingest/streamed_ingest.py
++++ b/carr-library/src/carr_library/ingest/streamed_ingest.py
+@@ -4,6 +4,7 @@ import json
+ from pathlib import Path
+ 
+ from .pipeline import Ingest, IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .streamed_text import (
+     MAX_FRAGMENTS, Fragment, TextProfile, check_cancelled, fragments,
+     inspect_text, profile_from_value,
+@@ -87,10 +88,11 @@ class StreamedTextIngest(Ingest):
+ 
+     def _pages(self, row, plan, cancelled):
+         count = 0
+-        for count, saved in enumerate(self._rows(row['id'], row['count']), 1):
+-            check_cancelled(cancelled)
+-            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
+-            yield Page(value['raw_text'])
++        with closing(self._rows(row['id'], row['count'])) as rows:
++            for count, saved in enumerate(rows, 1):
++                check_cancelled(cancelled)
++                value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
++                yield Page(value['raw_text'])
+         if count != row['count'] or self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?',
+                                                    (row['id'],)).fetchone()[0] != count:
+             raise IngestError('streamed checkpoint count mismatch')
+@@ -104,17 +106,18 @@ class StreamedTextIngest(Ingest):
+             raise IngestError('published streamed identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('incomplete published streamed revision')
+-        published = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+-                            'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
+-        for ordinal, page in enumerate(self._pages(row, plan, cancelled), 1):
+-            saved = next(published, None)
+-            if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
+-                raise IngestError('published streamed page mismatch')
+-        if next(published, None) is not None:
+-            raise IngestError('published streamed count mismatch')
++        # A retained failure traceback must not retain an unfinished SQLite
++        # reader and keep the catalog or journal locked after their close.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as published, \
++                closing(self._pages(row, plan, cancelled)) as pages:
++            for ordinal, page in enumerate(pages, 1):
++                saved = next(published, None)
++                if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
++                    raise IngestError('published streamed page mismatch')
++            if next(published, None) is not None:
++                raise IngestError('published streamed count mismatch')
+         self.storage.check()
+-        with self.transaction():
+-            self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+         return True
+ 
+     def run(self, workspace, job, root, relative, config=None, *,
+@@ -125,12 +128,17 @@ class StreamedTextIngest(Ingest):
+         if type(max_steps) is not int or not 1 <= max_steps <= maximum:
+             raise IngestError('invalid streamed step limit')
+         row = self._job(workspace, job)
++        completion_write = False
++        publishing = False
+         try:
+             path, plan = self._source(root, relative, cancelled=cancelled)
+             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
+                     row['asset'], row['count'], row['config']):
+                 raise IngestError('streamed source or configuration changed')
+             if self._published(row, plan, cancelled):
++                completion_write = True
++                with self.transaction():
++                    self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
+                 return self.inspect(workspace, job)
+             if row['state'] != 'pending':
+                 return self.inspect(workspace, job)
+@@ -170,18 +178,30 @@ class StreamedTextIngest(Ingest):
+             # The final source checksum and native identity have been checked.
+             # A cancelled page generator rolls back the whole existing catalog
+             # transaction. Once it commits, report its durable completion.
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+                                           self._pages(row, plan, cancelled))
++            publishing = False
++            completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+-        except InterruptedError:
+-            with self.transaction():
+-                self._set(job, 'cancelled')
++        except InterruptedError as primary:
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+-        except Exception:
++        except Exception as primary:
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
+             # A post-commit journal failure can still be reconciled from the
+             # exact stored source on the next run; no partial revision is made.
+-            with self.transaction():
+-                self._set(job, 'failed', 'streamed_validation_failed')
++            self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
++                                 preserve_terminal=completion_write)
+             raise
+diff --git a/carr-library/src/carr_library/storage/revisions.py b/carr-library/src/carr_library/storage/revisions.py
+index b11d33d2da0aecad41db80652624561836a65162..9823b1f6c3934dc8da08d392281d525c7eee194c 100644
+--- a/carr-library/src/carr_library/storage/revisions.py
++++ b/carr-library/src/carr_library/storage/revisions.py
+@@ -235,17 +235,47 @@ class Storage:
+ 
+     @contextmanager
+     def transaction(self):
++        if getattr(self, '_revision_transaction_failed', False):
++            raise RuntimeError('storage transaction invalidated; reopen storage')
+         self._require_pragmas()
+-        self.db.execute('BEGIN IMMEDIATE')
++        # A failed nested acquisition must not roll back its caller's work.
++        if self.db.in_transaction:
++            raise sqlite3.OperationalError('cannot start a transaction within a transaction')
+         try:
++            self.db.execute('BEGIN IMMEDIATE')
+             yield
++            if getattr(self, '_revision_transaction_failed', False):
++                raise RuntimeError('storage transaction invalidated; reopen storage')
+             if not self.db.in_transaction:
+                 raise RuntimeError('publication transaction ended unexpectedly')
+             self.db.commit()
+-        except BaseException:
+-            if self.db.in_transaction:
+-                self.db.rollback()
+-            raise
++        except BaseException as primary:
++            from ..audio.jobs import _close_stage_resource
++            # Retain the existing outer rollback attempt when a savepoint
++            # has already invalidated and attempted to close the handle.
++            if getattr(self, '_revision_transaction_failed', False):
++                with _close_stage_resource(self.db, label='SQLite transaction rollback',
++                        close=lambda db: db.rollback() if db.in_transaction else None,
++                        close_errors=(OSError, sqlite3.Error)):
++                    raise
++            with _close_stage_resource(self.db, label='SQLite invalidated storage',
++                    close=lambda db: db.close() if getattr(self, '_revision_transaction_failed', False) else None,
++                    close_errors=(OSError, sqlite3.Error)):
++                try:
++                    with _close_stage_resource(self.db, label='SQLite transaction rollback',
++                            close=lambda db: db.rollback() if db.in_transaction else None,
++                            close_errors=(OSError, sqlite3.Error)):
++                        raise
++                finally:
++                    try:
++                        active = self.db.in_transaction
++                    except (OSError, sqlite3.Error) as cleanup:
++                        active = True
++                        primary.add_note(f'SQLite transaction state unavailable ({type(cleanup).__name__}).')
++                    if active:
++                        self._revision_transaction_failed = True
++                        primary.add_note('SQLite transaction still active or unknown after rollback; '
++                                         'storage transaction invalidated, reopen storage.')
+ 
+     def close(self):
+         self.db.close()
+@@ -261,6 +291,8 @@ class Storage:
+ 
+     def stage_revision(self, workspace, edition, revision, asset, config, pages):
+         """Stage in the caller's transaction; never commit the outer unit."""
++        if getattr(self, '_revision_transaction_failed', False):
++            raise RuntimeError('storage transaction invalidated; reopen storage')
+         if not self.db.in_transaction:
+             raise ValueError('caller transaction required')
+         self._require_pragmas()
+@@ -293,12 +325,28 @@ class Storage:
+             self.db.execute('DELETE FROM indexed WHERE id IN (SELECT id FROM active_page WHERE workspace=? AND edition=?)',(workspace,edition))
+             self.db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
+             self.db.execute('INSERT INTO indexed SELECT id,raw FROM page WHERE revision=?',(revision,))
+-        except BaseException:
+-            if self.db.in_transaction:
+-                self.db.execute('ROLLBACK TO stage_revision')
+-                self.db.execute('RELEASE stage_revision')
++            self.db.execute('RELEASE stage_revision')
++        except BaseException as primary:
++            try:
++                if self.db.in_transaction:
++                    self.db.execute('ROLLBACK TO stage_revision')
++                    self.db.execute('RELEASE stage_revision')
++            except (OSError, sqlite3.Error) as cleanup:
++                # An uncertain savepoint cannot leave the outer transaction
++                # eligible for commit, even if its caller catches this error.
++                self._revision_transaction_failed = True
++                detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
++                          else type(cleanup).__name__)
++                primary.add_note(f'SQLite revision savepoint cleanup failed ({detail}); '
++                                 'storage transaction invalidated, reopen storage.')
++                from ..audio.jobs import _close_stage_resource
++                with _close_stage_resource(self.db, label='SQLite invalidated storage',
++                        close_errors=(OSError, sqlite3.Error)):
++                    with _close_stage_resource(self.db, label='SQLite outer rollback',
++                            close=lambda db: db.rollback() if db.in_transaction else None,
++                            close_errors=(OSError, sqlite3.Error)):
++                        raise primary
+             raise
+-        self.db.execute('RELEASE stage_revision')
+ 
+     def get_page(self, workspace, revision, ordinal):
+         # Only sealed, workspace-scoped pages can serve as historical evidence.

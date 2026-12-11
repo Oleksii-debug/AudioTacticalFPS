@@ -1,0 +1,137 @@
+{
+  "state": "DEPENDENCY_REPAIR_APPLIED",
+  "source_commit": "730934e44f4761453443677a36336aaf78c03c84",
+  "source_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+  "created_utc": "2026-12-04T23:55:40.331623+00:00",
+  "cause": "Fresh65 qualification environment preflight omitted NumPy; six declared test modules skipped through pytest.importorskip. No product failure established by these skips.",
+  "actual_before": {
+    "numpy_spec": "None",
+    "carr_library_spec": "None",
+    "bootstrap_spec": "None"
+  },
+  "declared_version": "numpy==2.3.5",
+  "declaration_sources": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c",
+      "matching_lines": [
+        "language-identification = [\"langid==1.1.6\", \"numpy==2.3.5\"]",
+        "ocr-language-detection = [\"py3langid==0.4.0\", \"numpy==2.3.5\"]",
+        "  \"numpy==2.3.5\","
+      ]
+    },
+    {
+      "path": ".github/workflows/res01-openvoice-pcm-source.yml",
+      "sha256": "670f55a9eb2c82d5e12b7f16f1dcfb7f5f2c6833c9f0e1f51c2176e100bd0240",
+      "matching_lines": [
+        "          python -m pip install pytest==9.0.2 numpy==2.3.5"
+      ]
+    }
+  ],
+  "dependency_source": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages",
+  "read_only_links": [
+    {
+      "path": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/read-only-dependency-view/numpy",
+      "target": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy"
+    },
+    {
+      "path": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/read-only-dependency-view/numpy.libs",
+      "target": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy.libs"
+    },
+    {
+      "path": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/read-only-dependency-view/numpy-2.3.5.dist-info",
+      "target": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy-2.3.5.dist-info"
+    }
+  ],
+  "numpy_record_sha256": "6b617ed2ee8397bdd738aa4e7d9985308d9481f21e372c0cfb657679a3288a9c",
+  "actual_after": {
+    "numpy_version": "2.3.5",
+    "numpy_origin": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy/__init__.py",
+    "numpy_metadata": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/read-only-dependency-view/numpy-2.3.5.dist-info",
+    "python": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/bin/python",
+    "prefix": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment",
+    "sys_path": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python312.zip",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/lib-dynload",
+      "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/lib/python3.12/site-packages",
+      "/workspace/scratch/65d05310cdc5/test-env/lib/python3.12/site-packages",
+      "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/read-only-dependency-view"
+    ]
+  },
+  "original_outcome": {
+    "passed": 4036,
+    "failed": 0,
+    "skipped": 410,
+    "failed_suites": [
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_openvoice_direct_semantics.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 5,
+        "pytest_exit": 1,
+        "elapsed_seconds": 3.31
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_openvoice_npz_dispatch.py",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 264,
+        "pytest_exit": 1,
+        "elapsed_seconds": 0.71
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_openvoice_pcm_output.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 72,
+        "pytest_exit": 1,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_res01_named_manifest_authority.py",
+        "passed": 0,
+        "failed": 0,
+        "skipped": 64,
+        "pytest_exit": 1,
+        "elapsed_seconds": 0.44
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_openvoice_admission_boundaries.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 4,
+        "pytest_exit": 1,
+        "elapsed_seconds": 0.4
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/audio/test_res01_omnivoice_reference_abi.py",
+        "passed": 0,
+        "failed": 0,
+        "skipped": 1,
+        "pytest_exit": 5,
+        "elapsed_seconds": 0.25
+      }
+    ],
+    "elapsed_seconds": 178.57960454000022,
+    "raw_log_sha256": "d890ba85814fc3721d65c890eb4200d83f62f1ff0c45cb999cd9e9aec48d6f30"
+  },
+  "retake_scope": [
+    "tests/audio/test_openvoice_direct_semantics.py",
+    "tests/audio/test_openvoice_npz_dispatch.py",
+    "tests/audio/test_openvoice_pcm_output.py",
+    "tests/audio/test_res01_named_manifest_authority.py",
+    "tests/audio/test_openvoice_admission_boundaries.py",
+    "tests/audio/test_res01_omnivoice_reference_abi.py"
+  ],
+  "guards_and_budgets_unchanged": true,
+  "source_unchanged": true,
+  "downloads": false,
+  "shared_environment_modified": false
+}

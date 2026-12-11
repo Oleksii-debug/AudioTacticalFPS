@@ -35,6 +35,16 @@ HOSTS = frozenset(("github.com", "release-assets.githubusercontent.com", "object
 PROOFS = ("core-bundle-manifest.json", "local-bundle-manifest.json",
           "native-runtime-manifest.json", "windows-qualification.json",
           "core-installation-binding.json")
+# Keep the exact application, builders, locks, licenses and first-use guides.
+# Past qualification archives and test fixtures are development inputs, not
+# inputs to the owner installer. Excluding them before checkout also prevents
+# a partial clone from downloading their blobs during ordinary installation.
+OWNER_SOURCE_PATTERNS = (
+    "/*", "!/*/", "/carr-library/",
+    "!/carr-library/docs/acceptance/",
+    "!/carr-library/docs/evidence/",
+    "!/carr-library/tests/",
+)
 
 
 def _sha(raw):
@@ -272,6 +282,17 @@ class _OptionalAudioSetupError(RuntimeError):
         super().__init__(str(error))
         self.launcher = launcher
         self.audio_setup = audio_setup
+        self.receipt = receipt
+        self.log = error.log
+
+
+class _OptionalModelSetupError(RuntimeError):
+    """The installed core was reverified after Piper or MiniLM failed."""
+
+    def __init__(self, error, *, component, launcher, receipt):
+        super().__init__(str(error))
+        self.component = component
+        self.launcher = launcher
         self.receipt = receipt
         self.log = error.log
 
@@ -560,16 +581,19 @@ def _audio_installation_witnesses(bundle):
     return result
 
 
-def _verified_audio_recovery(output, recipe, core):
+def _verified_core_recovery(output, recipe, core, *, with_audio, audio_failed=False):
     """Verify live installed bytes before offering an existing launcher."""
-    bundle = _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
+    bundle = _installed_owner_bundle(output, recipe, core,
+                                     with_audio=with_audio, audio_failed=audio_failed)
     completed = _audio_installation_witnesses(bundle)
     raw = _read(bundle / "bundle-manifest.json", MAX_MANIFEST, recipe["local_manifest_sha256"])
     manifest = _json(raw)
     files = manifest.get("files")
     launcher = "ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd"
     redirector = "runtime/Lib/venv/scripts/nt/python.exe"
-    required = {"install_windows.py", launcher, "SetupLocalAudio.cmd", redirector}
+    required = {"install_windows.py", launcher, redirector}
+    if audio_failed:
+        required.add("SetupLocalAudio.cmd")
     if type(files) is not dict or not required.issubset(files):
         raise ValueError("The installed launch and audio setup commands must be sealed.")
     # CPython's Windows venv copies this sealed launcher. Never run a doubtful
@@ -586,10 +610,39 @@ def _verified_audio_recovery(output, recipe, core):
     verifier.verify(bundle, manifest_bytes=raw)
     if _audio_installation_witnesses(bundle) != completed:
         raise ValueError("The completed installation changed during audio setup.")
-    for name in (launcher, "SetupLocalAudio.cmd"):
+    launchers = (launcher, "SetupLocalAudio.cmd") if audio_failed else (launcher,)
+    for name in launchers:
         _read(bundle / name, MAX_WHEEL, files[name])
-    _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
-    return bundle / launcher, bundle / "SetupLocalAudio.cmd"
+    _installed_owner_bundle(output, recipe, core,
+                            with_audio=with_audio, audio_failed=audio_failed)
+    return bundle / launcher
+
+
+def _verified_audio_recovery(output, recipe, core):
+    launcher = _verified_core_recovery(output, recipe, core, with_audio=True, audio_failed=True)
+    return launcher, launcher.parent / "SetupLocalAudio.cmd"
+
+
+def _run_optional_model(owner, arguments, work, environment, name, *,
+                        output, recipe, core, with_audio, cwd=None, timeout=600):
+    """Keep a verified core usable when a later, separate model step fails."""
+    components = {"local-ukrainian-voice": "Piper", "voice-registration": "Piper",
+                  "local-semantic-model": "MiniLM", "offline-semantic-inference": "MiniLM"}
+    if name not in components:
+        raise ValueError("Only the separate Piper and MiniLM steps permit model recovery guidance.")
+    try:
+        return _run(owner, arguments, work, environment, name, cwd=cwd, timeout=timeout)
+    except _OwnedChildFailure as error:
+        # _run raises this only after the complete owned process family stopped.
+        # Recheck the core and its original successful helper receipt. Do not
+        # publish an overall completion receipt or a model-enabled launcher.
+        try:
+            launcher = _verified_core_recovery(output, recipe, core, with_audio=with_audio)
+            _read(error.log, MAX_LOG, error.log_sha256)
+        except Exception:
+            raise error
+        raise _OptionalModelSetupError(error, component=components[name], launcher=launcher,
+                                       receipt=output / "local-install-receipt.json") from error
 
 
 def _install_owner_bundle(owner, output, recipe, core, work, environment, *, with_audio):
@@ -646,7 +699,8 @@ def prepare(package, work, output, *, language="uk", with_audio=True):
     with _application(package / recipe["application_wheel"]) as owner:
         _run(owner, [*git_args, "init", "--template=" + str(hooks), source], work, environment, "git-init")
         _run(owner, [*git_args, "-C", source, "remote", "add", "origin", REPOSITORY], work, environment, "git-origin")
-        _run(owner, [*git_args, "-C", source, "sparse-checkout", "set", "carr-library"], work, environment, "git-sparse")
+        _run(owner, [*git_args, "-C", source, "sparse-checkout", "set", "--no-cone", "--",
+                     *OWNER_SOURCE_PATTERNS], work, environment, "git-sparse")
         _run(owner, [*git_args, "-C", source, "fetch", "--depth=1", "--filter=blob:none", "origin",
                      recipe["source_commit"]], work, environment, "git-fetch", timeout=600)
         _run(owner, [*git_args, "-C", source, "checkout", "--detach", recipe["source_commit"]],
@@ -727,15 +781,17 @@ print(json.dumps(dict(status='PASS',ffmpeg=str(binary),archive_sha256=proof['arc
                 raise ValueError("The installed local FFmpeg verification did not complete.")
             say("8/9. Готуємо три українські голоси Piper.", "8/9. Preparing three Ukrainian Piper voices.")
             _parents(output.parent)
-            _run(owner, [installed, "-I", "-B", "-X", "utf8", project / "scripts/prepare_piper_studio_runtime.py",
-                         "--destination", voice_output], work, environment, "local-ukrainian-voice", cwd=bundle, timeout=600)
+            _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", project / "scripts/prepare_piper_studio_runtime.py",
+                         "--destination", voice_output], work, environment, "local-ukrainian-voice",
+                         output=output, recipe=recipe, core=core, with_audio=with_audio, cwd=bundle, timeout=600)
             registration_source = work / "voice-registration.py"
             with registration_source.open("xb") as stream:
                 stream.write(captured["setup_owner.py"])
             register_voice = "import json,runpy,sys; helper=runpy.run_path(sys.argv[1]); crt=helper['_prepare_voice_crt'](sys.argv[4],sys.argv[2]); result=helper['_voice_for_owner'](crt['manifest'],sys.argv[3]); result['local_crt']=crt; print(json.dumps(result,ensure_ascii=True))"
-            voice_raw = _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", register_voice,
+            voice_raw = _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", register_voice,
                                     registration_source, voice_output / "manifest.json", work, bundle],
-                             work, environment, "voice-registration", cwd=bundle)
+                             work, environment, "voice-registration", output=output, recipe=recipe,
+                             core=core, with_audio=with_audio, cwd=bundle)
             voice = _json(voice_raw)
             if voice["status"] in {"PRESERVED_DISABLED", "EXISTING_PROFILE_NEEDS_REVIEW"}:
                 say("Попередній профіль голосу збережено. Перегляньте його в налаштуваннях рушіїв програми.",
@@ -772,10 +828,11 @@ print(json.dumps(dict(status='PREPARED',revision=helper.REVISION,files=len(proof
         model_environment = dict(environment, HF_HUB_OFFLINE="0", HF_HUB_DISABLE_IMPLICIT_TOKEN="1",
                                  HF_HOME=str(work / "model-hub"), HF_HUB_DOWNLOAD_TIMEOUT="15")
         model_directory, model_manifest = model_output / "minilm", model_output / "model-manifest.json"
-        _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", acquire_model,
+        _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", acquire_model,
                      project / "packaging/model_bundle.py", model_directory, model_manifest,
                      work / "model-hub/cache", project / "packaging/MODEL_LICENSE.txt"],
-             work, model_environment, "local-semantic-model", cwd=bundle, timeout=600)
+             work, model_environment, "local-semantic-model", output=output, recipe=recipe,
+             core=core, with_audio=with_audio, cwd=bundle, timeout=600)
         verify_model = '''import json,pathlib,sys
 from carr_library.native_runtime import activate_bundled_runtime
 native=activate_bundled_runtime()
@@ -794,9 +851,10 @@ with pathlib.Path(sys.argv[3]).open('xb') as stream:
 print(json.dumps(result))
 '''
         semantic_receipt = work / "semantic-ready.json"
-        _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", verify_model,
+        _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", verify_model,
                      model_directory, model_manifest, semantic_receipt],
-             work, environment, "offline-semantic-inference", cwd=bundle, timeout=180)
+             work, environment, "offline-semantic-inference", output=output, recipe=recipe,
+             core=core, with_audio=with_audio, cwd=bundle, timeout=180)
         semantic = _json(_read(semantic_receipt, 64000))
         semantic.update(directory=str(model_directory), manifest=str(model_manifest),
                         manifest_sha256=_sha(_read(model_manifest, 64000)))
@@ -1082,6 +1140,17 @@ def main(argv=None):
         print("Журнал встановлення / Setup log: " + str(error.log), file=sys.stderr)
         print("Звіт встановлення / Installation receipt: " + str(error.receipt), file=sys.stderr)
         print("Повна підготовка не завершена / Full setup is incomplete.", file=sys.stderr)
+        print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
+        return 1
+    except _OptionalModelSetupError as error:
+        print("Основну програму Resonance встановлено / Core Resonance application is installed.", file=sys.stderr)
+        print("Запуск основної програми / Open core application: " + str(error.launcher), file=sys.stderr)
+        print("Підготовка компонента не завершилася / Component setup failed: " + error.component, file=sys.stderr)
+        print(str(error), file=sys.stderr)
+        print("Журнал встановлення / Setup log: " + str(error.log), file=sys.stderr)
+        print("Звіт встановлення / Installation receipt: " + str(error.receipt), file=sys.stderr)
+        print("Повна підготовка не завершена / Full setup is incomplete.", file=sys.stderr)
+        print("Цей запуск не підключає MiniLM; готовність додаткових голосів не підтверджена / This launcher does not connect MiniLM; optional voice readiness is not confirmed.", file=sys.stderr)
         print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
         return 1
     except Exception as error:

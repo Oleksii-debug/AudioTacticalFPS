@@ -7,9 +7,10 @@ digests. A stale or approximate selection must be reviewed again.
 from bisect import bisect_right
 from dataclasses import dataclass, asdict, replace
 import hashlib
+import json
 import unicodedata
 
-from .models import Role, ProductionPlan
+from .models import Role, ProductionPlan, speech_language
 from .production import plan_narration
 from ..reader.narration_text import NarrationDraft, text_digest
 
@@ -24,6 +25,29 @@ class SpanVoice:
     source_start: int
     source_end: int
     voice: str
+    # None retains the v1 project-language inheritance contract.
+    language: str | None = None
+    rate: int = 0
+    pitch: int = 0
+    volume: float = 1.0
+
+    def __post_init__(self):
+        Role('Span voice', voice=self.voice, rate=self.rate, pitch=self.pitch, volume=self.volume)
+        # Equivalent controls must retain one request/plan/cache identity after
+        # save/reopen or an explicit reset (JSON 1 and 1.0 are the same volume).
+        object.__setattr__(self, 'volume', float(self.volume))
+
+    @property
+    def speech_key(self):
+        return self.voice, self.language, self.rate, self.pitch, self.volume
+
+    def effective_key(self, language):
+        return (self.voice, self.language if self.language is not None else language,
+                self.rate, self.pitch, self.volume)
+
+    @property
+    def has_speech_settings(self):
+        return (self.rate, self.pitch, self.volume) != (0, 0, 1.0)
 
 
 @dataclass(frozen=True)
@@ -34,10 +58,21 @@ class SpanVoices:
     selections: tuple[SpanVoice, ...]
 
     def to_dict(self):
-        return {'kind': 'narration-span-voices', 'version': 1,
+        # Preserve v1 voice-only and v2 language records byte for byte. Native
+        # speech settings need v3; every row then retains language and controls.
+        version = (3 if any(item.has_speech_settings for item in self.selections)
+                   else 2 if any(item.language is not None for item in self.selections) else 1)
+        selections = [asdict(item) for item in self.selections]
+        for item in selections:
+            if version < 3:
+                for key in ('rate', 'pitch', 'volume'):
+                    del item[key]
+            if version == 1:
+                del item['language']
+        return {'kind': 'narration-span-voices', 'version': version,
                 'source_id': self.source_id, 'source_sha256': self.source_sha256,
                 'reading_sha256': self.reading_sha256,
-                'selections': [asdict(item) for item in self.selections]}
+                'selections': selections}
 
     @classmethod
     def from_dict(cls, value, draft):
@@ -45,14 +80,18 @@ class SpanVoices:
                 'reading_sha256', 'selections'}
         if (type(value) is not dict or set(value) != keys
                 or value['kind'] != 'narration-span-voices'
-                or type(value['version']) is not int or value['version'] != 1
+                or type(value['version']) is not int or value['version'] not in (1, 2, 3)
                 or type(value['selections']) is not list
                 or len(value['selections']) > MAX_OVERRIDES):
             raise ValueError('Invalid selected-span voice record.')
         selections = []
+        fields = {'start', 'end', 'source_start', 'source_end', 'voice'}
+        if value['version'] >= 2:
+            fields.add('language')
+        if value['version'] == 3:
+            fields |= {'rate', 'pitch', 'volume'}
         for item in value['selections']:
-            if type(item) is not dict or set(item) != {
-                    'start', 'end', 'source_start', 'source_end', 'voice'}:
+            if type(item) is not dict or set(item) != fields:
                 raise ValueError('Invalid selected-span voice record.')
             selections.append(SpanVoice(**item))
         record = cls(value['source_id'], value['source_sha256'],
@@ -99,15 +138,20 @@ class SpanVoices:
             if (type(item.voice) is not str or item.voice != item.voice.strip()
                     or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in item.voice)):
                 raise ValueError('Choose a valid local voice.')
-            Role('Span voice', voice=item.voice)
+            if item.language is not None:
+                speech_language(item.language)
+            Role('Span voice', voice=item.voice, language=item.language or 'en',
+                 rate=item.rate, pitch=item.pitch, volume=item.volume)
             text_digest(item.voice)
             cursor = item.end
-        if len({item.voice for item in self.selections}) > MAX_VOICES:
-            raise ValueError('Too many distinct selected-span voices.')
+        if len({item.speech_key for item in self.selections}) > MAX_VOICES:
+            raise ValueError('Too many distinct selected-span voice settings.')
         return self
 
-    def assign(self, draft, start, end, voice):
+    def assign(self, draft, start, end, voice, *, language=None, rate=None, pitch=None, volume=None):
         self.validate(draft)
+        if voice is None and language is not None:
+            raise ValueError('Choose a language only with a selected-span voice.')
         if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(draft.text):
             raise ValueError('Choose a nonempty selected-span range.')
         first, last, exact = draft.source_range(start, end)
@@ -115,9 +159,15 @@ class SpanVoices:
             raise ValueError('Select text with exact original-source offsets.')
         # Only the identical range may be replaced; partial overlap requires
         # explicit removal/review, not an implicit change of adjacent voices.
+        previous = next((item for item in self.selections
+                         if (item.start, item.end) == (start, end)), None)
         items = tuple(item for item in self.selections if (item.start, item.end) != (start, end))
         if voice is not None:
-            items += (SpanVoice(start, end, first, last, voice),)
+            item = (replace(previous, voice=voice, language=language) if previous is not None
+                    else SpanVoice(start, end, first, last, voice, language))
+            settings = {key: value for key, value in
+                        (('rate', rate), ('pitch', pitch), ('volume', volume)) if value is not None}
+            items += (replace(item, **settings),)
         revised = replace(self, selections=tuple(sorted(items, key=lambda item: item.start)))
         return revised.validate(draft)
 
@@ -137,11 +187,19 @@ def plan_with_span_voices(draft, record, *, title='Narration',
     if not record.selections:
         return plan
     narrator = plan.roles[0]
-    roles = {voice: narrator}
+    roles = {(voice, language, narrator.rate, narrator.pitch, narrator.volume): narrator}
     for item in record.selections:
-        if item.voice not in roles:
-            name = 'Span voice ' + hashlib.sha256(item.voice.encode('utf-8')).hexdigest()
-            roles[item.voice] = replace(narrator, name=name, voice=item.voice)
+        key = item.effective_key(language)
+        selected_language = key[1]
+        if key not in roles:
+            identity = item.voice if selected_language == language else item.voice + '\0' + selected_language
+            if item.has_speech_settings:
+                identity = 'span-speech-v3\0' + json.dumps(
+                    [item.voice, selected_language, item.rate, item.pitch, float(item.volume)],
+                    ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+            name = 'Span voice ' + hashlib.sha256(identity.encode('utf-8')).hexdigest()
+            roles[key] = replace(narrator, name=name, voice=item.voice, language=selected_language,
+                                 rate=item.rate, pitch=item.pitch, volume=item.volume)
     selections = record.selections
     ends = tuple(item.end for item in selections)
     scenes = []
@@ -160,7 +218,7 @@ def plan_with_span_voices(draft, record, *, title='Narration',
                 first, last = max(start, item.start), min(end, item.end)
                 if cursor < first:
                     pieces.append((cursor, first, narrator.name))
-                pieces.append((first, last, roles[item.voice].name))
+                pieces.append((first, last, roles[item.effective_key(language)].name))
                 cursor = last
                 index += 1
             if cursor < end:

@@ -1,0 +1,100 @@
+{
+  "schema": "res06-book-deadline-windows-fixture-correction/1",
+  "status": "DONE_LOCAL_SOURCE_FIXTURE_QUALIFICATION_WINDOWS_SUCCESSOR_PENDING",
+  "original_windows_failure": {
+    "source": "ae98c6eaf3777fc76cb1d5753341603661d2c3cb",
+    "run": 48501234008,
+    "job": 148995774342,
+    "conclusion": "FAIL",
+    "module_passed": 5,
+    "module_failed": 4,
+    "module_skipped": 0,
+    "module_pytest_seconds": 77.59,
+    "module_runner_seconds": 78.0,
+    "raw_log": "../res14-final-owner-ae98-20261210/application-failed-job.log",
+    "raw_log_bytes": 349155,
+    "raw_log_sha256": "a545ae67c899499ca8c41936932cedceb242e0cd7575b3e7ed5b4e160886dfb9"
+  },
+  "observed_cause": {
+    "real_elapsed_cases": "Both original six-second guards expired after one synthetic synthesis but before the first durable export and the intended later-part progress callback. The first attempt returned zero acknowledged exports.",
+    "synthetic_outer_clock_cases": "Only book_audio._book_clock was fixed at100; production._production_clock remained real. Its independent five-second guard cancelled before the exporter could advance the synthetic outer clock to105.",
+    "production_guard_regression": false,
+    "original_failure_reclassified_as_pass": false
+  },
+  "correction": {
+    "local_commit": "af4fc5c330e0b7af1425f0fa172fbfc316942a2c",
+    "public_application_source": "37a2ed055d923dcc251c693a769d47620723074f",
+    "public_tree": "a750c96200332316b3a4573829ce5c03a484d680",
+    "file": "carr-library/tests/audio/test_res06_book_deadline.py",
+    "file_git_blob": "e793b115e02c4bf2d5b50df37ff6a20eeb1b39a5",
+    "changed_files": 1,
+    "real_attempt_budget_seconds": 60,
+    "real_observer_wait_until_elapsed_seconds": 60.1,
+    "unchanged_elapsed_cleanup_slack_seconds": 14,
+    "separate_explicit_resume_budget_seconds": 120,
+    "synthetic_outer_start": 100,
+    "synthetic_outer_expiry": 160,
+    "synthetic_case_actual_inner_budget_seconds": 60,
+    "additional_assertion": "The intended later-part observer must be reached before the finite attempt deadline.",
+    "production_source_changed": false,
+    "workflow_changed": false,
+    "runner_or_network_guard_changed": false,
+    "test_definitions_or_parameters_removed": false
+  },
+  "preserved_assertions": [
+    "Same attempt real clock and actual FFmpeg render/export",
+    "Exactly one initial acknowledged export and one synthetic speech call",
+    "Paused batch after the whole allowance expires",
+    "No retained resource leases",
+    "Actual final completion and master WAV present",
+    "Explicit resume reuses the first completion without synthesis",
+    "Original retained files remain byte-identical after resume",
+    "Manual Stop and disabled budget",
+    "Pure final content query does not invoke an arbitrary observer",
+    "Preflight consumes the original budget before saved-plan reading",
+    "Final acknowledged export remains complete after late expiry"
+  ],
+  "local_validation": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "command": "python -B scripts/ci_check.py --jobs 1 tests/audio/test_res06_book_deadline.py",
+    "complete_modules": 1,
+    "unique_test_cases": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "runner_exit": 0,
+    "pytest_seconds": 139.47,
+    "runner_seconds": 139.8,
+    "book_case_call_seconds_including_resume": 64.98,
+    "batch_case_call_seconds_including_resume": 64.36,
+    "attempt_elapsed_assertion": "60 <= elapsed_seconds <74 for each route; exact per-attempt prints are pytest-captured on success.",
+    "prior_two_case_subset": "2PASS,0FAIL/SKIP; included in the nine complete cases and not added again.",
+    "new_model_calls": 0,
+    "new_native_windows_execution": false
+  },
+  "independent_review": {
+    "reviewer_lane": "plan8_delivery_completion",
+    "status": "PASS_SOURCE_REVIEW",
+    "notes": "One test file only; all original test and parameter identities retained, real clocks/FFmpeg/export and all receipt/hash/resume/cleanup assertions preserved. Historical per-part reset would still fail the single-acknowledgement assertion after expiry."
+  },
+  "logs": {
+    "complete-nine-case.log": {
+      "bytes": 2696,
+      "sha256": "1141e429530be99e5d0135b15e656c82f61275080cd6a23473a16f518d8704af"
+    },
+    "acknowledged-export-subset.log": {
+      "bytes": 1815,
+      "sha256": "4715cf85113ef8020d0643f96919d9eda06b0f1009b6646feebae3106818df9e"
+    }
+  },
+  "limits": {
+    "actual_windows_successor": "PENDING_SEPARATE_RUN",
+    "full_application_acceptance": "NOT_CLAIMED",
+    "owner_bootstrap_delivery": "NOT_CLAIMED",
+    "historical_six_second_linux_evidence": "PRESERVED_ON_ITS_ORIGINAL_SOURCE",
+    "production_policy": "UNCHANGED"
+  }
+}

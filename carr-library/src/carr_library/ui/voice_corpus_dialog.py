@@ -110,6 +110,7 @@ _UK = {
     "At least two independent recording sessions with reviewed clips are required.": "Потрібні принаймні дві незалежні сесії запису з перевіреними фрагментами.",
     "Choose a new destination for the VoiceWorkshop output.": "Виберіть нове місце для результатів VoiceWorkshop.",
     "Choose two different voice recordings for comparison.": "Виберіть два різні голосові записи для порівняння.",
+    "The verified VoiceWorkshop comparison changed before publication.": "Перевірений звіт порівняння VoiceWorkshop змінився перед збереженням. Повторіть порівняння.",
     "Voice corpus verification cancelled.": "Перевірку голосового корпусу скасовано.",
     "Voice corpus export cancelled.": "Експорт голосового корпусу скасовано.",
     "VoiceWorkshop measurement cancelled.": "Вимірювання VoiceWorkshop скасовано.",

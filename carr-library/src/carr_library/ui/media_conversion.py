@@ -130,6 +130,7 @@ _MEDIA_UK = {
     "A local file could not be accessed: {details}": "Не вдалося отримати доступ до локального файла: {details}",
     "check the selected files and available space.": "перевірте вибрані файли й доступне місце.",
     "The local media operation could not complete.": "Не вдалося завершити локальну медіаоперацію.",
+    "The media item exceeded its selected time allowance.": "Перевищено вибраний ліміт часу на обробку медіафайла.",
     "Choose files explicitly from a folder with more than 4096 entries.": "Явно виберіть файли з папки, що містить понад 4096 елементів.",
     "Choose at most 1000 explicit media files per job.": "Явно виберіть не більше 1000 медіафайлів на завдання.",
     "The selected media folder changed; choose it again.": "Вибрана папка медіа змінилася; виберіть її повторно.",

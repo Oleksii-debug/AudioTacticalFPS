@@ -198,13 +198,25 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
                                    ('language', 'Language code', 'Код мови'), ('edition', 'Edition', 'Видання')):
         p.filters[key].SetName.assert_called_once_with(ukrainian if language == 'uk' else english)
     assert [call.kwargs['label'] for call in wx.Button.call_args_list[4:]] == (
-        ['Зняти обмеження за вибраним виданням', 'Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
+        ['Зняти обмеження за вибраним виданням', 'Створити розширений запит', 'Зберегти вибрану цитату в темі',
          'Записати незалежну перевірку вибраної сторінки PDF', 'Відкрити файл оригінального джерела (&O)',
          'Попередня сторінка пошуку', 'Наступна сторінка пошуку'] if language == 'uk' else
-        ['Clear selected edition', 'Build &advanced query', 'Save selected quotation to &topic',
+        ['Clear selected edition', 'Build advanced query', 'Save selected quotation to topic',
          'Record independent review of selected PDF page', 'Open &original source file',
          'Previous search page', 'Next search page'])
     p.advanced_builder.SetName.assert_called_once_with('Створити розширений запит' if language == 'uk' else 'Build advanced query')
+    # The visible child must not consume the top-level Tools Alt+T mnemonic.
+    save_label = ('Зберегти вибрану цитату в темі' if language == 'uk'
+                  else 'Save selected quotation to topic')
+    save_buttons = [widget for widget in focusable
+                    if widget._control_kind == 'Button' and widget.GetLabel() == save_label]
+    assert len(save_buttons) == 1
+    save_button = save_buttons[0]
+    save_button.SetName.assert_called_once_with(save_label)
+    save_button.Bind.assert_called_once_with(wx.EVT_BUTTON, p.save_selected)
+    assert focusable.index(p.status) < focusable.index(save_button)
+    assert not any('&t' in widget.GetLabel().casefold()
+                   for widget in focusable if widget._control_kind == 'Button')
 
 
 def test_selection_loss_clears_details(panel):

@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-independent-source-review/1",
+  "status": "APPROVE_SCOPED_LINUX_SOURCE_AND_MEDIA_REGRESSION",
+  "reviewer": "/root/finish_d13_d18",
+  "recorded_utc": "2026-12-10",
+  "source_commit": "528e0909529044d2bd1a17558da019b0856ffe41",
+  "source_tree": "3e63ff862a558a9eef12f9e6e0612043f7e1424b",
+  "evidence_commit": "b68f35abfad7bb619bae93a661e4f3fcd3a21e79",
+  "source_postimages_rehashed": [
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "git_blob": "810afac8bc87c66afd4c84b8eeaa878f67934632",
+      "sha256": "ab0cae916fa0ce7b825fc047c39020df91f0044e53d67a5420e3593fec626813"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_conversion.py",
+      "git_blob": "aa508d72c2aac1d72e8aa3d0a9a63f94233597d2",
+      "sha256": "c78af8aaec661abcc2e538db48d4878dc3389fb6a2cb2fe9bc011aed9d101a23"
+    }
+  ],
+  "code_review": [
+    "The bounded exception-settlement patch catches secondary checkpoint-save Exception, adds its type to the primary exception notes and uses the outer bare raise to preserve the original exception object and traceback.",
+    "When the terminal save succeeds, the existing cancelled-run InterruptedError wrapping and original cause are preserved. When it fails, a real InterruptedError Stop remains the primary result rather than becoming the secondary EIO.",
+    "No complete/failed/cancelled status is fabricated after a failed state write. Existing durable job.json remains authoritative for saved status, while Resume independently verifies durable result receipts and contents.",
+    "Conversion, publication, receipt verification, stage cleanup finally blocks, resource context managers and Resume algorithms are unchanged. Existing pending-family cleanup semantics are not replaced with unconditional resource release.",
+    "The four regressions keep actual FFmpeg conversion and real retained files. Only the worker deadline and checkpoint write errors are controlled injections; physical disk exhaustion was not performed."
+  ],
+  "report_verification": {
+    "method": "Re-read all five original XML files, independently verified their byte lengths and SHA256 against acceptance.json, parsed every testcase/failure/error/skipped node, and verified both exact source postimages by Git blob and SHA256.",
+    "baseline": {
+      "file": "baseline-four-fail.xml",
+      "tests": 4,
+      "failures": 4,
+      "finding": "All four original failures are the precise secondary-EIO masking defect: three lost primary exception identities and one lost InterruptedError Stop."
+    },
+    "focused": {"file": "focused-four-pass.xml", "tests": 4, "failures": 0, "errors": 0, "skips": 0},
+    "preserved_collection_error": {"file": "combined-collection-error.xml", "errors": 1},
+    "final_audio": {"file": "audio-full-138-pass.xml", "tests": 138, "failures": 0, "errors": 0, "skips": 0},
+    "final_storage_ui": {"file": "storage-ui-198-pass.xml", "tests": 198, "failures": 0, "errors": 0, "skips": 0},
+    "unique_final_passes": 336,
+    "counting": "138 audio + 23 storage + 175 UI. The focused four are already part of the full audio module and are not added again."
+  },
+  "regression_assertions_reviewed": [
+    "Original exception identity is preserved for worker, accepted-output and final-completion failures; Stop retains InterruptedError.",
+    "Secondary settlement failure is visible in an exception note and does not replace the primary error.",
+    "The durable status remains running with the exact last successfully saved counter, including a published receipt ahead of its counter.",
+    "The exercised settled worker paths leave no work stage and no resource lease.",
+    "After both original external files are removed, Resume validates retained inputs and receipts, preserves the first output bytes/inode, and converts only the pending second item.",
+    "If both results were already published before the final state save failed, Resume performs no re-encoding and completes from verified receipts."
+  ],
+  "review_execution": {
+    "read_only_source_and_report_assertions": "PASS",
+    "new_product_test_runs": 0,
+    "new_ffmpeg_invocations": 0,
+    "new_native_or_model_runs": 0
+  },
+  "limits": [
+    "Approval is limited to this exact source and its recorded local Linux regression scope.",
+    "No Windows installed/native, physical audio, manual NVDA, model quality, whole-plan closure or final product acceptance is inferred.",
+    "No claim that an unavailable filesystem can persist a terminal state; the patch reports the truthful primary failure and leaves recovery to the existing verified Resume path.",
+    "Later receiving commits need an ordinary scoped preimage/postimage review; this approval does not automatically cover later changed runtime bytes."
+  ]
+}

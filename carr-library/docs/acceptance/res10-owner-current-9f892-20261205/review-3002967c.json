@@ -1,0 +1,90 @@
+{
+  "accepted_commit": "80d66d8034a9acc95fd06056c8b3e67091757a6e",
+  "accepted_paths": 50,
+  "accepted_tree": "eabd07316dc9b54c4d22dab0885a6dd416120282",
+  "base": "12293574091fe14989a9d3983ca8b82b1b924b8a",
+  "changed_existing_test_inventory": [
+    {
+      "added": [
+        {
+          "cases": 8,
+          "test": "test_catalog_does_not_remove_embedded_language_id_separators"
+        },
+        {
+          "cases": 3,
+          "test": "test_catalog_preserves_standard_line_endings"
+        },
+        {
+          "cases": 5,
+          "test": "test_catalog_rejects_non_tsv_record_separators"
+        },
+        {
+          "cases": 3,
+          "test": "test_catalog_respects_profile_language_limit"
+        }
+      ],
+      "added_count": 19,
+      "after_blob": "1710280439ecad93db40338ad7e6e4cf503999c7",
+      "all_existing_test_function_AST_preserved": true,
+      "before_blob": "2af03684ccd984c27cb5d0e30aadcbff8d830678",
+      "bulk_occurrences": 0,
+      "module": "test_omnivoice_worker_admission.py",
+      "worker": null
+    },
+    {
+      "added": [
+        {
+          "cases": 1,
+          "test": "test_reverse_search_wraps_and_accepts_empty_project"
+        },
+        {
+          "cases": 2,
+          "test": "test_search_without_selection_starts_at_the_correct_end"
+        }
+      ],
+      "added_count": 3,
+      "after_blob": "1a8b854b7e6a85cfcdecfa1194baf2ee84fd40b0",
+      "all_existing_test_function_AST_preserved": true,
+      "before_blob": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
+      "bulk_occurrences": 1,
+      "module": "test_transcription_subtitles.py",
+      "worker": "A"
+    },
+    {
+      "added": [
+        {
+          "cases": 2,
+          "test": "test_f3_search_direction_selects_global_cue"
+        },
+        {
+          "cases": 1,
+          "test": "test_queued_selection_and_find_cannot_apply_draft_while_busy"
+        },
+        {
+          "cases": 1,
+          "test": "test_selection_refreshes_merge_availability_in_both_directions"
+        }
+      ],
+      "added_count": 4,
+      "after_blob": "54828818cbb6756408ee51cc850ae74da96691ad",
+      "all_existing_test_function_AST_preserved": true,
+      "before_blob": "13d802bda78e89d462024a3bc2142e1681d2bbbc",
+      "bulk_occurrences": 1,
+      "module": "test_transcription_subtitle_editor.py",
+      "worker": "A"
+    }
+  ],
+  "fresh": "3002967c03faea44fd5e4cc11159196b5dde8fba",
+  "fresh_commits": 11,
+  "fresh_inherited_bulk_delta_A": 7,
+  "fresh_paths": 25,
+  "manual_bulk_delta_A": 7,
+  "native_execution": "NOT_RUN_BY_REVIEWER",
+  "path_overlap": [],
+  "recommendation": "Preserve the exact accepted blobs except explicitly reconcile the two bulk expected-count constants with the inherited fresh-base delta; preserve selector hashes and caps.",
+  "required_expected_cases_on_fresh": {
+    "A": 7108,
+    "B": 121
+  },
+  "required_expected_total_on_fresh": 7229
+}

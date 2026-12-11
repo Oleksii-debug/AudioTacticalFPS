@@ -6,8 +6,9 @@ authority for every quotation, historical locator and metadata snapshot.
 """
 import re
 
-from .anchored_export import export_saved
-from .evidence_export import _block, _encoded
+from ..citations.anchors import format_citation
+from .anchored_export import SavedEvidence, _sources, export_saved
+from .evidence_export import _block, _encoded, _reference_fields, _source_label
 from .saved_evidence import SavedEvidenceStore
 from .topic_tree import Topic, TopicTree, _id, _name, _position
 
@@ -268,17 +269,29 @@ def export_topic_outline(app, workspace, topic, *, format='markdown', include_de
             for index, item in enumerate(section.evidence, 1):
                 yield f'**Evidence {index}**\n\n' if format == 'markdown' else f'Evidence {index}\n\n'
                 yield field('Evidence ID', item.evidence_id)
-                identity = item.anchors[0].identity
-                yield field('Edition ID', identity.edition_id)
-                yield field('Revision ID', identity.revision)
-                yield field('Asset SHA-256', identity.asset_sha256)
-                for position, anchor in enumerate(item.anchors, 1):
-                    yield f'Source slice {position} of {len(item.anchors)}\n\n'
-                    yield field('Exact quotation', anchor.quote)
-                    yield field('Citation', item.citations[position - 1])
-                    yield field('Location', item.locations[position - 1])
-                    yield field('Raw text SHA-256', anchor.raw_sha256)
-                    yield field('Offsets (half-open Unicode)', f'{anchor.start}:{anchor.end}')
+                # The matrix was freshly authenticated in one read snapshot.
+                # Its primary source remains unchanged; references are separate
+                # complete spans with their original record membership.
+                saved = SavedEvidence(item.topic_id, item.evidence_id, item.anchors[0],
+                                      item.note, item.anchors, references=item.references)
+                groups = _sources(saved)
+                for source_index, (anchors, memberships) in enumerate(groups, 1):
+                    if len(groups) > 1:
+                        label = _source_label(source_index, len(groups))
+                        yield f'**{label}**\n\n' if format == 'markdown' else label + '\n\n'
+                    identity = anchors[0].identity
+                    yield field('Edition ID', identity.edition_id)
+                    yield field('Revision ID', identity.revision)
+                    yield field('Asset SHA-256', identity.asset_sha256)
+                    for label, value in _reference_fields(memberships):
+                        yield field(label, value)
+                    for position, anchor in enumerate(anchors, 1):
+                        yield f'Source slice {position} of {len(anchors)}\n\n'
+                        yield field('Exact quotation', anchor.quote)
+                        yield field('Citation', format_citation(anchor))
+                        yield field('Location', anchor.locator.display())
+                        yield field('Raw text SHA-256', anchor.raw_sha256)
+                        yield field('Offsets (half-open Unicode)', f'{anchor.start}:{anchor.end}')
                 yield field('Research note', item.note)
                 yield field('Researcher tags', item.tags)
         if not matrix.sources:

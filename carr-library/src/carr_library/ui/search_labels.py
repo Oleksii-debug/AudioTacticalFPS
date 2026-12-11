@@ -95,6 +95,7 @@ _UK = {
     'Edition search was not selected: {error}': 'Не вдалося вибрати видання для пошуку: {error}',
     'Language code': 'Код мови',
     'Save selected quotation to &topic': 'Зберегти вибрану цитату в темі (&T)',
+    'Save selected quotation to topic': 'Зберегти вибрану цитату в темі',
     'Record independent review of selected PDF page': 'Записати незалежну перевірку вибраної сторінки PDF',
     'Open &original source file': 'Відкрити файл оригінального джерела (&O)',
     'Previous search page': 'Попередня сторінка пошуку',
