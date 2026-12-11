@@ -46,8 +46,12 @@ def context(tmp_path, monkeypatch):
            'profile': {'provider': 'libretranslate-local', 'endpoint': 'http://127.0.0.1:5000', 'model': 'fixture'},
            'receipts': [{'text': translated, 'index': 0}],
            'structure': {'documents': [{}]}}
-    service = tr.TranslationService.__new__(tr.TranslationService)
-    service.root = root
+    # Keep the actual ledger-owner and receipt admission checks in this folder
+    # suite. Only saved-job loading and rendering are controlled boundaries.
+    service = tr.TranslationService(root)
+    job.update(id='a' * 32, library_root=str(service.root),
+               ledger_identity=service._ledger_identity(), allocations=[0], pending=None)
+    job['receipts'][0].update(operation_id=job['id'] + '_0', detected_source=None)
     service.jobs = SimpleNamespace(lock=lambda identity: nullcontext(), load=lambda identity: deepcopy(job))
     monkeypatch.setattr(tr, 'NarrationDraft', Draft)
     monkeypatch.setattr(tr, 'job_parts', lambda job: ((job['source_text'],), (True,)))
@@ -65,7 +69,22 @@ def context(tmp_path, monkeypatch):
 
 
 def run(c, **kwargs):
-    return c.service.export('a' * 32, c.target, **kwargs)
+    # Each test prepares one completed synthetic legacy receipt in a real
+    # ledger. Recompute its binding after the long-text/direction variants edit
+    # the controlled job; no transport or model is invoked.
+    profile = tr.ProviderProfile('folder-fixture', 'Folder publication fixture',
+        'libretranslate-local', 'http://127.0.0.1:5000', 'fixture', ('translation',), local=True)
+    request_hash = sha256(tr.canonical({key: c.job[key] for key in (
+        'source_text', 'source_language', 'target_language')}).encode()).hexdigest()
+    receipt = c.job['receipts'][0]
+    receipt.update(request_hash=request_hash,
+                   response_sha256=sha256(receipt['text'].encode()).hexdigest())
+    approval = tr.JobApproval(c.job['id'], profile.fingerprint, (request_hash,),
+                              budget_micros=0, max_calls=1, allow_loopback=True)
+    ledger = c.service.gateway.ledger
+    ledger.reserve(receipt['operation_id'], approval, request_hash, 0)
+    ledger.finish(receipt['operation_id'], output_sha256=receipt['response_sha256'])
+    return c.service.export(c.job['id'], c.target, **kwargs)
 
 
 @pytest.mark.parametrize('point', ['draft', 'structured', 'report'])
@@ -174,6 +193,7 @@ def test_complete_exact_bytes_and_marker(context, direction, repeat):
     assert marker['quotation_authority'] is False
     assert marker['source_is_immutable'] is True
     assert marker['schema'] == 'carr-translation-export/4'
+    assert marker['decoded_receipt_evidence'] == ['legacy-wire-only']
     assert (context.target / 'original.txt').read_bytes() == source.encode() == context.original.read_bytes()
     assert (context.target / 'translated.txt').read_bytes() == translated.encode()
     assert not list(context.target.glob('.research-export-*'))
