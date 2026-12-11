@@ -12,7 +12,8 @@ from zlib import error as ZlibError
 from .cleanup import AudioCleanupPending
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
-                   publish_noreplace, regular_file, verified_reader)
+                   publish_noreplace, regular_file, sha256_file, verified_reader)
+from ..native_file_metadata import stream_change_time
 from .model_manifest import _digest_snapshot, digest_file, local_path
 
 
@@ -380,7 +381,8 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             result_stat = regular_file(result)
             result_identity = file_identity(result_stat)
             publication_identity = _replacement_identity(result_stat)
-            with verified_reader(result, expected_identity=result_identity):
+            with verified_reader(result, expected_identity=result_identity) as result_reader:
+                result_change_time = stream_change_time(result_reader)
                 if action == 'enroll':
                     _check_profile(result, generated=True)
                 else:
@@ -400,7 +402,18 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             # The first publication cancellation probe may run after the
             # reviewed reader closes. Keep the original stage and parent
             # identities, rather than admitting whichever bytes exist then.
-            publish_noreplace(result, output, cancelled=cancelled,
+            def publication_cancelled():
+                _stopped(cancelled)
+                # Windows ordinary stat uses creation time. A same-size edit
+                # with restored mtime can otherwise retain the original receipt.
+                if _replacement_identity(regular_file(result)) != publication_identity:
+                    raise ValueError('Publication stage changed before admission.')
+                if sha256_file(result, expected_identity=result_identity,
+                               expected_change_time=result_change_time) != identity:
+                    raise ValueError('The staged KX-47 result digest changed before publication.')
+                return False
+
+            publish_noreplace(result, output, cancelled=publication_cancelled,
                               expected_stage_identity=publication_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
         except RenderCancelled as exc:
