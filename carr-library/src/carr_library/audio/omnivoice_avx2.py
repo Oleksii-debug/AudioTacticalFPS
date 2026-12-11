@@ -361,6 +361,11 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                    OPENBLAS_NUM_THREADS='2', MKL_NUM_THREADS='2')
         with runtime(cfg['toolkit_root'], stopped, interpreter_sha=cfg['interpreter_sha256'],
                      manifest_sha=cfg['toolkit_manifest_sha256']) as (root, python, _, _):
+            # Keep the admitted manifest snapshot; publication must verify its
+            # bytes before parsing anything from a potentially changed file.
+            toolkit_manifest = _toolkit(LocalModelManifest.load(
+                root / contract.TOOLKIT_MANIFEST, engine=ENGINE,
+                expected_sha256=cfg['toolkit_manifest_sha256']))
             with ExitStack() as held:
                 for path, expected, maximum in [
                         *[(stage / name, files[name], MAX_REFERENCE_BYTES) for name in (WAV, TRANSCRIPT)],
@@ -410,6 +415,16 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
         # Preserve the admitted PCM after readers close for the writable flush.
         def publication_cancelled():
             stopped()
+            engine._current_registration(manifest)
+            # No caller callback may run between the final input checks
+            # and PCM admission. The native context has already closed;
+            # registration identity alone does not pin the files on disk.
+            toolkit_manifest.verify(require_complete=True, require_unlinked=True,
+                                    max_asset_bytes=sum(row['bytes'] for row in contract.ASSETS.values()))
+            if digest_file(python) != cfg['interpreter_sha256']:
+                raise ModelManifestError('The registered application Python executable changed.')
+            manifest.verify(require_complete=True, require_unlinked=True,
+                            max_asset_bytes=MAX_REFERENCE_BYTES + 16000)
             engine._current_registration(manifest)
             if _replacement_identity(regular_file(ready)) != output_identity:
                 raise ModelManifestError('Publication stage changed before admission.')

@@ -730,6 +730,9 @@ def app_child(args, report):
                 mnemonic = [item.GetId() for item in items if item.IsEnabled()
                             and re.search(r'(?<!&)&[Tt](?!&)', item.GetItemLabel().split('\t', 1)[0])]
                 state['transcription_unique_mnemonic'] = mnemonic == [record['target_command']]
+                record['enabled_t_mnemonics'] = mnemonic
+                require(state['transcription_unique_mnemonic'],
+                        'The enabled Tools T mnemonic must uniquely identify transcription.')
                 state['transcription_submenu'] = native.GetSubMenu(handle, targets_at[0])
                 require(state['transcription_submenu'], 'Tools has no actual native submenu.')
                 state['transcription_native_expected'] = expected_native

@@ -89,6 +89,8 @@ jobs:
           if (-not (Test-Path -LiteralPath $env:RES08_SOURCE_FFMPEG -PathType Leaf)) { throw 'Verified source FFmpeg is unavailable.' }
           $env:CARR_FFMPEG = $env:RES08_SOURCE_FFMPEG
           $env:PATH = "$(Split-Path $env:CARR_FFMPEG);$env:PATH"
+          python -B scripts/ci_check.py tests/ui/test_engine_settings.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py tests/audio/test_book_plans.py tests/ui/test_book_batch_presets.py tests/ui/test_book_batch_dialog.py tests/audio/test_book_batch.py tests/ui/test_res02_batch_dialog_authority.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py tests/assistant/test_res06_review_to_studio.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_typed_scene_handoff.py
