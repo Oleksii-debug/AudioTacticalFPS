@@ -362,6 +362,7 @@ def main():
         source_timers, source_views = [], []
         native_source_selector = translation_sources.choose_translation_sources
         active, reported_phase = [True], [None]
+        native_remote_mode_reviewed = [False]
 
         def child(dialog, name):
             found = wx.FindWindowByName(name, dialog)
@@ -442,10 +443,47 @@ def main():
                     assert len(source_views) == 1 and source_views[0].result is not None
                     assert source_views[0].result['documents'][0]['context']['source_anchor']['edition'] == book['edition']
                     assert not child(dialog, 'Selected text; originals remain unchanged').IsEditable()
+                    if not args.local:
+                        # The current product defaults to LOCAL_ONLY, including
+                        # synthetic remote accounts. Exercise refusal first;
+                        # choosing a mode must not itself grant any request.
+                        button(dialog, 'Fetch languages')
+                        assert not requests and not approvals, 'Default policy allowed remote discovery.'
+                        assert 'Review the task network mode' in child(
+                            dialog, 'Preview, language inventory and charge status').GetValue()
+                        mode_errors = []
+                        def choose_mode():
+                            owned = [w for w in wx.GetTopLevelWindows()
+                                     if isinstance(w, wx.Dialog) and w.GetParent() is dialog
+                                     and w.IsModal()]
+                            try:
+                                assert len(owned) == 1 and isinstance(owned[0], wx.SingleChoiceDialog)
+                                chooser = owned[0]
+                                assert chooser.GetTitle() == 'Task network mode'
+                                assert chooser.GetSelection() == 0, 'Expected LOCAL_ONLY default.'
+                                chooser.SetSelection(1)
+                                assert chooser.GetSelection() == 1
+                                chooser.EndModal(wx.ID_OK)
+                                native_remote_mode_reviewed[0] = True
+                            except BaseException as exc:
+                                mode_errors.append(repr(exc))
+                                for modal in owned:
+                                    if modal.IsModal():
+                                        modal.EndModal(wx.ID_CANCEL)
+                        mode_timer = wx.CallLater(50, choose_mode)
+                        try:
+                            button(dialog, 'Task network mode')
+                        finally:
+                            mode_timer.Stop()
+                        assert native_remote_mode_reviewed[0] and not mode_errors, mode_errors
+                        assert 'APPROVED_REMOTE' in child(
+                            dialog, 'Preview, language inventory and charge status').GetValue()
+                        assert not requests and not approvals, 'Mode selection must not authorize dispatch.'
                     button(dialog, 'Fetch languages')
                     phase[0] = 1
                 elif phase[0] == 1 and not frame.working:
-                    assert [row[0] for row in requests] == ['languages']
+                    assert [row[0] for row in requests] == ['languages'], (
+                        'Expected one approved discovery; got routes: ' + repr([row[0] for row in requests]))
                     source = child(dialog, 'Source language')
                     source.SetSelection(next(i for i, label in enumerate(source.GetItems()) if label.startswith('en —')))
                     target = child(dialog, 'Target language')
@@ -498,6 +536,8 @@ def main():
                     button(dialog, 'Close')
             except BaseException as exc:
                 failures.append(type(exc).__name__ + ': ' + str(exc))
+                import traceback
+                traceback.print_exc()
                 print('FAIL: native translation phase ' + str(phase[0]) + ': ' + failures[-1], flush=True)
                 active[0] = False
                 timer.Stop()
@@ -543,7 +583,8 @@ def main():
             frame.Destroy()
         if failures or phase[0] != 5:
             raise RuntimeError('Native translation probe failed: ' + '; '.join(failures or ['incomplete flow']))
-    final.update(native_connection_profiles=native_profile_ui,
+    final.update(native_remote_task_mode=('PASS' if native_remote_mode_reviewed[0] else 'NOT_APPLICABLE'),
+                 native_connection_profiles=native_profile_ui,
                  adapter='libretranslate-local' if args.local else 'google-translation-v2',
                  local_runtime_inference='NOT_RUN', local_model_identity='NOT_ATTESTED',
                  transport='Injected synthetic responses; actual loopback transport has a separate strict suite')
