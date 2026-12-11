@@ -47,7 +47,9 @@ def local_path(path: Path | str, *, must_exist: bool = True) -> Path:
             filename_component(name)
     except ValueError as exc:
         raise ModelManifestError(str(exc)) from exc
-    for part in (path, *path.parents):
+    # Inspect ancestors before their descendants: lstat of a child already
+    # traverses any symlink/reparse point in its parent path.
+    for part in (*reversed(path.parents), path):
         try:
             info = part.lstat()
         except FileNotFoundError:
