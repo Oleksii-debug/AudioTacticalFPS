@@ -155,20 +155,22 @@ def test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks
             observed.append('equality')
             raise AssertionError('Untrusted text equality reached the memo.')
 
-    original_parts = state.job_parts
+    from carr_library.assistant import translation_structure
+
+    original_parts = translation_structure.parts_mask_and_boundaries
     original_request = state.translation_request
 
-    def substituted(value):
-        parts, mask = original_parts(value)
+    def substituted(*args, **kwargs):
+        parts, mask, boundaries = original_parts(*args, **kwargs)
         first = next(index for index, remote in enumerate(mask) if remote)
         return tuple(UntrustedText(part) if index == first else part
-                     for index, part in enumerate(parts)), mask
+                     for index, part in enumerate(parts)), mask, boundaries
 
     def admitted(*args, **kwargs):
         observed.append('typed-admission')
         return original_request(*args, **kwargs)
 
-    monkeypatch.setattr(state, 'job_parts', substituted)
+    monkeypatch.setattr(translation_structure, 'parts_mask_and_boundaries', substituted)
     monkeypatch.setattr(state, 'translation_request', admitted)
     with pytest.raises(ValueError, match='selected Qwen text'):
         state.validate_translation_job(checkpoint)
