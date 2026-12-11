@@ -217,3 +217,33 @@ def test_complete_inventory_can_be_cancelled_before_hashing_assets(tmp_path):
     with pytest.raises(InterruptedError, match='verification cancelled'):
         model.verify(require_complete=True, cancelled=cancelled)
     assert calls == 4
+
+
+@pytest.mark.parametrize('kind', ['symlink', 'reparse'])
+def test_local_asset_rejects_linked_ancestor_before_descendant_lstat(tmp_path, monkeypatch, kind):
+    """Contract probe: never reach a child through a rejected ancestor."""
+    import stat
+    from types import SimpleNamespace
+
+    parent = tmp_path / 'linked-model-root'
+    child = parent / 'weights.bin'
+    original = Path.lstat
+    inspected = []
+
+    def inspect(path, *args, **kwargs):
+        inspected.append(path)
+        if path == child:
+            pytest.fail('A descendant was inspected through an unreviewed ancestor.')
+        if path == parent:
+            return SimpleNamespace(
+                st_mode=stat.S_IFLNK if kind == 'symlink' else stat.S_IFDIR,
+                st_file_attributes=0 if kind == 'symlink' else 0x400,
+            )
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(Path, 'lstat', inspect)
+        with pytest.raises(ModelManifestError, match='Linked paths|Reparse points'):
+            local_path(child)
+    assert parent in inspected
+    assert child not in inspected
