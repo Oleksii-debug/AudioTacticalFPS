@@ -130,6 +130,28 @@ class FirstPairComparison(unittest.TestCase):
                 self.assertFalse(compared['live_lexical'])
 
 
+class OriginalReportBinding(unittest.TestCase):
+    def test_exact_archived_identity_is_pinned(self):
+        import run_p8_stage_trace as driver
+        self.assertEqual(driver.ORIGINAL_REPORT_BYTES, 518183)
+        self.assertEqual(driver.ORIGINAL_REPORT_SHA256,
+                         'c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c')
+
+    def test_receipt_identity_rejects_semantically_equivalent_or_changed_bytes(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        import run_p8_stage_trace as driver
+        original = b'{"status":"FAIL"}\n'
+        with patch.object(driver, 'ORIGINAL_REPORT_BYTES', len(original)), \
+                patch.object(driver, 'ORIGINAL_REPORT_SHA256', sha256(original).hexdigest()):
+            self.assertIs(driver.verify_original_report(original), original)
+            for changed in (original[:-1], original.replace(b'FAIL', b'PASS'),
+                            original.replace(b'"status"', b'"Status"'), bytearray(original)):
+                with self.subTest(changed=changed):
+                    with self.assertRaisesRegex(ValueError, 'byte identity differs'):
+                        driver.verify_original_report(changed)
+
+
 class ConnectionGuard(unittest.TestCase):
     def test_real_socket_targets_are_blocked_and_restored(self):
         targets = [(socket.socket, 'connect'), (socket.socket, 'connect_ex'),

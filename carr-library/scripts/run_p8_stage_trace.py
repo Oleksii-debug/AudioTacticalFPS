@@ -19,6 +19,16 @@ from unittest.mock import patch
 from observe_p8_ordinary_stages import trace_search, compare_first_pair
 
 ORIGINAL_SOURCE = '2e855b2d8e508af237b3d2542f870d8b8510292a'
+ORIGINAL_REPORT_BYTES = 518183
+ORIGINAL_REPORT_SHA256 = 'c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c'
+
+
+def verify_original_report(raw):
+    """Require the actual first ordinary FAIL bytes, not a reconstructed report."""
+    if (type(raw) is not bytes or len(raw) != ORIGINAL_REPORT_BYTES
+            or sha256(raw).hexdigest() != ORIGINAL_REPORT_SHA256):
+        raise ValueError('Original ordinary FAIL receipt byte identity differs.')
+    return raw
 
 
 def inventory(replay):
@@ -78,7 +88,7 @@ def run(args, checkpoint):
         replay.preflight(args.expected_source)
         before = inventory(replay)
         replay.historical.require_committed(before, args.expected_source)
-        raw = replay.read(args.original_report, 4 * 1024 * 1024)
+        raw = verify_original_report(replay.read(args.original_report, 4 * 1024 * 1024))
         original = json.loads(raw, object_pairs_hook=replay.evaluation.unique_object)
         bound = replay.bind_completed_replay(original, replay.ROOT, ORIGINAL_SOURCE)
         verify(bound['status'] == 'FAIL_PREDICTION_PARITY_ONLY',
