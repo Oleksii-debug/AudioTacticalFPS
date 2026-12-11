@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res14-installed-bulk-execution-145468efba9debc03e186b1e4c2a9d2b2ae6e24d
+  group: res14-installed-bulk-execution-5ae4e92047aec602a98bca59f9b256c8846c78e5
   cancel-in-progress: false
 jobs:
   installed-development:
@@ -36,13 +36,13 @@ jobs:
       - name: Check out the exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: '145468efba9debc03e186b1e4c2a9d2b2ae6e24d'
+          ref: '5ae4e92047aec602a98bca59f9b256c8846c78e5'
           persist-credentials: false
 
       - name: Require immutable development application checkout
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $actual -cne '145468efba9debc03e186b1e4c2a9d2b2ae6e24d') { throw 'Unexpected application checkout' }
+          if ($LASTEXITCODE -ne 0 -or $actual -cne '5ae4e92047aec602a98bca59f9b256c8846c78e5') { throw 'Unexpected application checkout' }
           if (git status --porcelain --untracked-files=no) { throw 'Checkout has tracked mutations' }
           New-Item -ItemType Directory -Force 'ci-results' | Out-Null
           $actual | Set-Content 'ci-results/tested-commit.txt'
@@ -224,7 +224,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: res14-installed-bulk-development-145468ef-${{ github.run_attempt }}
+          name: res14-installed-bulk-development-5ae4e920-${{ github.run_attempt }}
           path: |
             carr-library/ci-results/tested-commit.txt
             carr-library/ci-results/native-setup-cmd.json
