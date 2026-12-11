@@ -716,3 +716,54 @@ def test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides(
     assert len(mutations) == 1
     assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('target', ['loader', 'reference', 'transcript'])
+def test_synthesis_rejects_input_mutation_inside_final_publication(
+        enrolled, tmp_path, monkeypatch, probe, target):
+    """The actual publisher must not admit PCM after a late input mutation."""
+    import os
+
+    registry, voice, toolkit = enrolled
+    engine = registry.engines[voice.split(':', 1)[0]]
+    path = {'loader': toolkit / omni._SCRIPT,
+            'reference': tmp_path / 'profile' / omni._WAV,
+            'transcript': tmp_path / 'profile' / omni._TRANSCRIPT}[target]
+    real_publish = omni.publish_noreplace
+    mutations = []
+
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+
+    def publish(source, destination, **kwargs):
+        original_callback = kwargs['cancelled']
+        calls = 0
+
+        def callback():
+            nonlocal calls
+            calls += 1
+            if calls == probe:
+                before = path.stat()
+                original = path.read_bytes()
+                with path.open('r+b') as stream:
+                    stream.seek(-1, os.SEEK_END)
+                    stream.write(bytes([original[-1] ^ 1]))
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                assert path.stat().st_size == before.st_size
+                assert path.stat().st_mtime_ns == before.st_mtime_ns
+                assert path.read_bytes() != original
+                mutations.append(path)
+            return original_callback()
+
+        kwargs['cancelled'] = callback
+        return real_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    output = tmp_path / 'rejected-input.wav'
+    with pytest.raises(ModelManifestError):
+        engine.synthesize('Cześć.', output, voice=voice, language='pl')
+    assert mutations == [path]
+    assert not output.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
