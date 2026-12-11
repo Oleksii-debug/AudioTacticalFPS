@@ -101,35 +101,44 @@ def check_api_profile_locales(parent, wx, *, controlled_failure=False):
                         if outer is None:
                             return
                         if phase[0] == 0:
-                            assert not (root / 'api-connections.json').exists()
+                            assert not (root / 'api-connections.json').exists(), 'Unexpected initial profiles'
                             profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
                             status = wx.FindWindowByName(label('Connection status'), outer)
-                            assert isinstance(profiles, wx.ListBox) and isinstance(status, wx.TextCtrl)
-                            assert outer.GetEscapeId() == wx.ID_CLOSE
+                            assert isinstance(profiles, wx.ListBox) and isinstance(status, wx.TextCtrl), (
+                                'Missing native profile list or status field')
+                            assert outer.GetEscapeId() == wx.ID_CLOSE, 'Wrong native Escape target'
                             area = outer.GetScreenRect()
                             for caption in ('&Add profile', '&Edit profile', '&Remove profile and key',
                                             'E&xport profiles', 'Run a re&viewed task', 'Cl&ose'):
                                 control = wx.FindWindowByName(accessible_caption(label(caption)), outer)
-                                assert isinstance(control, wx.Button) and control.IsShownOnScreen()
+                                assert isinstance(control, wx.Button) and control.IsShownOnScreen(), (
+                                    'Missing or invisible native button: ' + caption)
                                 bounds = control.GetScreenRect()
                                 assert (area.GetLeft() <= bounds.GetLeft() <= bounds.GetRight() <= area.GetRight()
-                                        and area.GetTop() <= bounds.GetTop() <= bounds.GetBottom() <= area.GetBottom())
+                                        and area.GetTop() <= bounds.GetTop() <= bounds.GetBottom() <= area.GetBottom()), (
+                                    'Native button outside dialog bounds: ' + caption)
                             profiles.SetFocus()
                             phase[0] = .5
                         elif phase[0] == .5:
                             profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
-                            assert wx.Window.FindFocus() == profiles
+                            assert wx.Window.FindFocus() == profiles, 'Native profile list did not retain focus'
                             phase[0] = 1
                             click(outer, '&Add profile')
                         elif phase[0] == 1:
                             chooser = next((w for w in dialogs if isinstance(w, wx.SingleChoiceDialog)), None)
                             if chooser is None:
                                 return
-                            assert chooser.GetTitle() == label('Provider adapter')
+                            assert chooser.GetTitle() == label('Provider adapter'), 'Wrong native chooser title'
                             choices = next(w for w in children(chooser) if isinstance(w, wx.ListBox))
-                            assert len(choices.GetItems()) == 7
+                            # Retain all ten existing adapters and append the reviewed
+                            # local research adapter without shifting translation indices.
+                            assert len(choices.GetItems()) == 11, (
+                                'Expected all eleven provider choices: ' + repr(choices.GetItems()))
+                            assert choices.GetString(10) == label('Local research (Qwen3)'), (
+                                'Wrong localized research adapter at index 10')
                             assert ('Qwen' if provider_index == 5 else 'Hy-MT3' if provider_index == 6
-                                    else 'LibreTranslate') in choices.GetString(provider_index)
+                                    else 'LibreTranslate') in choices.GetString(provider_index), (
+                                'Wrong adapter at preserved index: ' + str(provider_index))
                             if controlled_failure:
                                 raise AssertionError('Controlled native chooser failure')
                             chooser.SetSelection(provider_index)
@@ -362,6 +371,7 @@ def main():
         source_timers, source_views = [], []
         native_source_selector = translation_sources.choose_translation_sources
         active, reported_phase = [True], [None]
+        native_remote_mode_reviewed = [False]
 
         def child(dialog, name):
             found = wx.FindWindowByName(name, dialog)
@@ -442,10 +452,47 @@ def main():
                     assert len(source_views) == 1 and source_views[0].result is not None
                     assert source_views[0].result['documents'][0]['context']['source_anchor']['edition'] == book['edition']
                     assert not child(dialog, 'Selected text; originals remain unchanged').IsEditable()
+                    if not args.local:
+                        # The current product defaults to LOCAL_ONLY, including
+                        # synthetic remote accounts. Exercise refusal first;
+                        # choosing a mode must not itself grant any request.
+                        button(dialog, 'Fetch languages')
+                        assert not requests and not approvals, 'Default policy allowed remote discovery.'
+                        assert 'Review the task network mode' in child(
+                            dialog, 'Preview, language inventory and charge status').GetValue()
+                        mode_errors = []
+                        def choose_mode():
+                            owned = [w for w in wx.GetTopLevelWindows()
+                                     if isinstance(w, wx.Dialog) and w.GetParent() is dialog
+                                     and w.IsModal()]
+                            try:
+                                assert len(owned) == 1 and isinstance(owned[0], wx.SingleChoiceDialog)
+                                chooser = owned[0]
+                                assert chooser.GetTitle() == 'Task network mode'
+                                assert chooser.GetSelection() == 0, 'Expected LOCAL_ONLY default.'
+                                chooser.SetSelection(1)
+                                assert chooser.GetSelection() == 1
+                                chooser.EndModal(wx.ID_OK)
+                                native_remote_mode_reviewed[0] = True
+                            except BaseException as exc:
+                                mode_errors.append(repr(exc))
+                                for modal in owned:
+                                    if modal.IsModal():
+                                        modal.EndModal(wx.ID_CANCEL)
+                        mode_timer = wx.CallLater(50, choose_mode)
+                        try:
+                            button(dialog, 'Task network mode')
+                        finally:
+                            mode_timer.Stop()
+                        assert native_remote_mode_reviewed[0] and not mode_errors, mode_errors
+                        assert 'APPROVED_REMOTE' in child(
+                            dialog, 'Preview, language inventory and charge status').GetValue()
+                        assert not requests and not approvals, 'Mode selection must not authorize dispatch.'
                     button(dialog, 'Fetch languages')
                     phase[0] = 1
                 elif phase[0] == 1 and not frame.working:
-                    assert [row[0] for row in requests] == ['languages']
+                    assert [row[0] for row in requests] == ['languages'], (
+                        'Expected one approved discovery; got routes: ' + repr([row[0] for row in requests]))
                     source = child(dialog, 'Source language')
                     source.SetSelection(next(i for i, label in enumerate(source.GetItems()) if label.startswith('en —')))
                     target = child(dialog, 'Target language')
@@ -498,6 +545,8 @@ def main():
                     button(dialog, 'Close')
             except BaseException as exc:
                 failures.append(type(exc).__name__ + ': ' + str(exc))
+                import traceback
+                traceback.print_exc()
                 print('FAIL: native translation phase ' + str(phase[0]) + ': ' + failures[-1], flush=True)
                 active[0] = False
                 timer.Stop()
@@ -543,7 +592,8 @@ def main():
             frame.Destroy()
         if failures or phase[0] != 5:
             raise RuntimeError('Native translation probe failed: ' + '; '.join(failures or ['incomplete flow']))
-    final.update(native_connection_profiles=native_profile_ui,
+    final.update(native_remote_task_mode=('PASS' if native_remote_mode_reviewed[0] else 'NOT_APPLICABLE'),
+                 native_connection_profiles=native_profile_ui,
                  adapter='libretranslate-local' if args.local else 'google-translation-v2',
                  local_runtime_inference='NOT_RUN', local_model_identity='NOT_ATTESTED',
                  transport='Injected synthetic responses; actual loopback transport has a separate strict suite')
