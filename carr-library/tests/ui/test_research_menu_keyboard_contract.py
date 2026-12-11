@@ -135,3 +135,32 @@ def test_native_menu_observers_are_armed_before_reentrant_key_dispatch(target_po
     assert 'Alt+A opened the actual Academic menu' in accepted
     assert 'native menu highlight identifies the exact research command' in accepted
     assert 'ordinary native research command handled' in accepted
+
+
+def test_owned_research_job_titles_use_bilingual_progress_captions():
+    from carr_library.ui.progress_labels import caption, progress_text
+    tree = parsed('src/carr_library/ui/research_answers.py')
+    titles = [node.args[0].value for node in ast.walk(tree)
+              if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+              and node.func.attr == 'run_job' and node.args
+              and isinstance(node.args[0], ast.Constant)
+              and isinstance(node.args[0].value, str)]
+    expected = {
+        'Preparing local research evidence': 'Підготовка доказів для локального дослідження',
+        'Generating local research draft': 'Створення локальної дослідницької чернетки',
+        'Saving generated research note': 'Збереження згенерованої дослідницької нотатки',
+    }
+    assert len(titles) == len(expected) and set(titles) == set(expected)
+    for key, uk in expected.items():
+        assert caption('en', key) == key
+        assert caption('uk', key) == uk
+        for state, uk_state in [('running', 'Робота триває'), ('complete', 'Завершено'),
+                                ('failed', 'Помилка'), ('cancelled', 'Скасовано')]:
+            raw = 'External {diagnostic} / Ω'
+            receipt = NS(title=key, state=state, percent=None, completed=0, total=None,
+                         unit='steps', phase='', message=raw, total_changed_reason='',
+                         eta_seconds=None, text=key + ': ' + state + ': ' + raw)
+            assert progress_text(receipt, 'en') == receipt.text
+            assert progress_text(receipt, 'uk').startswith(uk + '; ' + uk_state + ';')
+            assert raw in progress_text(receipt, 'uk')
+            assert receipt.title == key and receipt.state == state
