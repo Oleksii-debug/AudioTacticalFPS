@@ -20,7 +20,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # Windows filesystem-heavy suites have exceeded the outer 25-minute job
+    # envelope; keep every strict per-suite watchdog and selector unchanged.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 40 || 25 }}
     defaults:
       run:
         shell: bash
