@@ -252,16 +252,6 @@ def test_epoch_migration_preserves_historical_receipts_and_reuses_only_current(
     root, runtime, native, device = runtimes[route]
     reference = tmp_path / 'reference.wav'
     _wave(reference)
-    manifest_path = omni.prepare_profile(reference, 'Public synthetic reference.', root,
-        tmp_path / 'voice', name='Synthetic cache epoch', languages=('en', 'uk'),
-        device=device, authorized=True, runtime_sha=runtime)
-    library = tmp_path / 'library'
-    library.mkdir()
-    profile = EngineProfileStore(library).register(manifest_path)
-    registry = configured_voice_registry(library)
-    voice = 'local-' + profile.id + ':voice'
-    identity = registry.cache_identity(voice)
-    assert identity['adapter'] == current
     peer_calls = []
 
     def owned_run(command, **kwargs):
@@ -281,7 +271,19 @@ def test_epoch_migration_preserves_historical_receipts_and_reuses_only_current(
             stream.writeframes(struct.pack('<hh', amplitude, -amplitude) * 12000)
         return b''
 
+    # Install the synthetic owned-process peer before enrollment: the sealed
+    # runtime performs its admitted CPU capability probe during prepare_profile.
     monkeypatch.setattr(omni, '_run', owned_run)
+    manifest_path = omni.prepare_profile(reference, 'Public synthetic reference.', root,
+        tmp_path / 'voice', name='Synthetic cache epoch', languages=('en', 'uk'),
+        device=device, authorized=True, runtime_sha=runtime)
+    library = tmp_path / 'library'
+    library.mkdir()
+    profile = EngineProfileStore(library).register(manifest_path)
+    registry = configured_voice_registry(library)
+    voice = 'local-' + profile.id + ':voice'
+    identity = registry.cache_identity(voice)
+    assert identity['adapter'] == current
     actual_identity = registry.cache_identity
 
     def previous_identity(selected, *, cancelled=lambda: False):
