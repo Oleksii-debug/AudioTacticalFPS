@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.audio import kx47_omnivoice as omni
-from carr_library.audio.model_manifest import ModelManifestError
+from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError
 
 
 def _wav(path, frames=72000, rate=24000, channels=1):
@@ -31,18 +31,26 @@ def voice(tmp_path, monkeypatch):
         hashes[name] = sha256(raw).hexdigest()
     monkeypatch.setattr(omni, '_ASSETS', hashes)
     monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
-    recording = tmp_path / 'референс.wav'
+    private_root = tmp_path / 'приватний-профіль'
+    private_root.mkdir()
+    recording = private_root / omni._WAV
     _wav(recording)
-    transcript = tmp_path / 'transcript.txt'
+    transcript = private_root / omni._TRANSCRIPT
     transcript.write_text('Синтетичний текст.', encoding='utf-8')
-    manifest = SimpleNamespace(
-        settings={'toolkit_root': str(root), 'device': 'CPU',
-                  'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest(),
-                  'runtime': omni.digest(omni._ASSETS)},
-        files={'sample.wav': sha256(recording.read_bytes()).hexdigest(),
-               'sample.txt': sha256(transcript.read_bytes()).hexdigest()},
-        asset=lambda name: {'sample.wav': recording, 'sample.txt': transcript}[name],
-        manifest_sha256='a' * 64)
+    settings = {'toolkit_root': str(root), 'device': 'CPU',
+                'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest(),
+                'runtime': omni.digest(omni._ASSETS), 'owner_authorized': True,
+                'profile_format': 2, 'languages': ['pl', 'ja']}
+    files = {omni._WAV: sha256(recording.read_bytes()).hexdigest(),
+             omni._TRANSCRIPT: sha256(transcript.read_bytes()).hexdigest()}
+    manifest_path = private_root / 'manifest.json'
+    omni.atomic_json(manifest_path, dict(
+        schema_version=1, engine=omni.ENGINE, model_id='Synthetic',
+        revision=omni.digest({'files': files, 'settings': settings}),
+        files=files, settings=settings,
+        license='Reviewed synthetic fixture; personal noncommercial use',
+        license_accepted=True, trusted_weights=True, personal_noncommercial=True))
+    manifest = LocalModelManifest.load(manifest_path, engine=omni.ENGINE)
     profile = SimpleNamespace(id='fixture', name='Synthetic', enabled=True,
                               engine=omni.ENGINE, manifest_sha256=manifest.manifest_sha256)
     store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda profile_id: profile))

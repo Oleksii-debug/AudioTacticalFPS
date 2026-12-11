@@ -794,6 +794,9 @@ class OmniVoiceEngine:
                     raw_stat = regular_file(ready)
                     output_reader = output_guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
                     output_change_time = stream_change_time(output_reader)
+                    raw_path = ready
+                    raw_identity = _replacement_identity(raw_stat)
+                    raw_change_time = output_change_time
                     info = _wave_info(ready, cancelled=cancelled)
                     if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                         raise ModelManifestError('Unexpected OmniVoice output geometry.')
@@ -829,20 +832,31 @@ class OmniVoiceEngine:
             def publication_cancelled():
                 _cancelled(cancelled)
                 self._current_registration(manifest)
-                # The last external callback can change the runtime or private
-                # reference after registry admission. Revalidate exact pinned
-                # bytes without calling that external observer again.
-                with _runtime(cfg['toolkit_root'], lambda: False,
-                              interpreter_sha=cfg['interpreter_sha256'],
-                              device=device, runtime=cfg['runtime']) as (_, _, _, codes):
-                    _languages(languages, codes)
-                manifest.verify(require_complete=True, require_unlinked=True,
-                                max_asset_bytes=_REF_BYTES + 16000)
-                self._current_registration(manifest)
-                if _replacement_identity(regular_file(ready)) != output_identity:
-                    raise ModelManifestError('Publication stage changed before admission.')
-                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                    if stream_change_time(stream) != output_change_time:
+                # Hold the original and gain PCM while re-admitting the
+                # pinned runtime and private profile. Release before the
+                # publisher opens its writable flush handle on Windows.
+                outputs = [(raw_path, raw_identity, raw_change_time)]
+                if ready != raw_path:
+                    outputs.append((ready, output_identity, output_change_time))
+                with ExitStack() as publication_guard:
+                    streams = []
+                    for path, identity, change_time in outputs:
+                        if _replacement_identity(regular_file(path)) != identity:
+                            raise ModelManifestError('Publication stage changed before admission.')
+                        stream = publication_guard.enter_context(
+                            verified_reader(path, expected_identity=identity[:5]))
+                        if stream_change_time(stream) != change_time:
+                            raise ModelManifestError('OmniVoice output changed after validation.')
+                        streams.append((stream, change_time))
+                    with _runtime(cfg['toolkit_root'], lambda: False,
+                                  interpreter_sha=cfg['interpreter_sha256'],
+                                  device=device, runtime=cfg['runtime']) as (_, _, _, codes):
+                        _languages(languages, codes)
+                    manifest.verify(require_complete=True, require_unlinked=True,
+                                    max_asset_bytes=_REF_BYTES + 16000)
+                    self._current_registration(manifest)
+                    if any(stream_change_time(stream) != change_time
+                           for stream, change_time in streams):
                         raise ModelManifestError('OmniVoice output changed after validation.')
                     if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
                         raise ModelManifestError('OmniVoice output changed after validation.')
