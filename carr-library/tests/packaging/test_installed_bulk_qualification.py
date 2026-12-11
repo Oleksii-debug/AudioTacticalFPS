@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -42,13 +43,15 @@ def subreport(node, *, context='synthetic subtest'):
 
 
 def make_result(directory, worker, rows):
+    # This finite receipt fixture has one installed Python file. It is not a
+    # measurement of the product wheel or a substitute for Windows collection.
     directory.mkdir()
     M.write_json(directory / 'collection.json', rows)
     M.write_json(directory / 'execution.json', execution(rows))
     M.write_json(directory / 'result.json', {'status': 'PASS', 'worker': worker, 'cases': len(rows),
-                 'installed_python_files': M.EXPECTED_PYTHON_FILES, 'native_dll_paths': 'PASS'})
+                 'installed_python_files': 1, 'native_dll_paths': 'PASS'})
     for name in ('installed-before.json', 'installed-after.json'):
-        M.write_json(directory / name, {'python_files': M.EXPECTED_PYTHON_FILES, 'same': True})
+        M.write_json(directory / name, {'python_files': 1, 'same': True})
     root = ET.Element('testsuites')
     suite = ET.SubElement(root, 'testsuite', tests=str(len(rows)), errors='0', failures='0', skipped='0')
     for row in rows:
@@ -57,23 +60,94 @@ def make_result(directory, worker, rows):
 
 
 class SelectionAndResults(unittest.TestCase):
+    def test_installed_python_pin_matches_declared_package_files(self):
+        config = tomllib.loads((M.ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+        setuptools = config['tool']['setuptools']
+        files = set()
+        for package in setuptools['packages']:
+            root, *parts = package.split('.')
+            directory = M.ROOT.joinpath(setuptools['package-dir'][root], *parts)
+            self.assertTrue(directory.is_dir(), package)
+            # Source-only probes are not declared installed packages.
+            files.update(directory.glob('*.py'))
+        self.assertTrue(files)
+        if M.EXPECTED_PYTHON_FILES is None:
+            # Until the exact Windows collection is bound, the controller
+            # must refuse, never treat historical counts as current evidence.
+            self.assertEqual(M.EXPECTED_CASES, {'A': None, 'B': None})
+            self.assertIsNone(M.EXPECTED_TOTAL)
+        else:
+            self.assertEqual(M.EXPECTED_PYTHON_FILES, len(files))
+
+    def test_unbound_inventory_refuses_controller_and_worker_before_any_launch(self):
+        inventories = (
+            (None, {'A': 1, 'B': 1}, 2),
+            (1, {'A': None, 'B': 1}, 2),
+            (1, {'A': True, 'B': 1}, 2),
+            (1, {'A': 1, 'B': 1}, None),
+            (1, {'A': 1, 'B': 1}, 3),
+        )
+        with (mock.patch.object(M, 'worker') as worker,
+              mock.patch.object(M, 'tooling') as tooling):
+            for files, cases, total in inventories:
+                with (self.subTest(files=files, cases=cases, total=total),
+                      mock.patch.multiple(M, EXPECTED_PYTHON_FILES=files,
+                                          EXPECTED_CASES=cases, EXPECTED_TOTAL=total)):
+                    for arguments in ([], ['--worker', 'uncreated-worker/plan.json']):
+                        with self.assertRaisesRegex(RuntimeError, 'inventory is not bound'):
+                            M.main(arguments)
+            worker.assert_not_called()
+            tooling.assert_not_called()
+
     def test_partition_keeps_every_occurrence_and_both_real_duplicates(self):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
-        self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
-        self.assertEqual(len(original), 240)
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+        final = [*original, *M.FINAL_ADDITIONAL_SUITES]
+        self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], final)
+        self.assertEqual(len(original), 242)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-4]) + '\n').encode()).hexdigest(),
                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-3]) + '\n').encode()).hexdigest(),
                          '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8')
-        self.assertEqual(original[-2], 'tests/audio/test_res03_book_error_receipts.py')
-        self.assertEqual(original[-1], 'tests/audio/test_res01_named_openvoice_output_authority.py')
-        self.assertEqual(len(plans['A']), 234)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+                         '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df')
+        composition = [*original[:-3], *original[-2:]]
+        self.assertEqual(hashlib.sha256(('\n'.join(composition) + '\n').encode()).hexdigest(),
+                         '3832182cbea4cadbf6d5cfa0ef699b52edc4f0a95834ace2b7f42cc54997314a')
+        self.assertEqual(original[-4], 'tests/audio/test_res03_book_error_receipts.py')
+        self.assertEqual(original[-3], 'tests/audio/test_res01_named_openvoice_output_authority.py')
+        self.assertEqual(original[-2:], ['tests/audio/test_media_verification_coherence.py',
+                                       'tests/assistant/test_resume_control_ownership.py'])
+        self.assertEqual(hashlib.sha256(('\n'.join(original) + '\n').encode()).hexdigest(),
+                         'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d')
+        self.assertEqual(M.FINAL_ADDITIONAL_SUITES,
+                         ('tests/storage/test_incremental_media_cancellation.py',))
+        self.assertEqual(len(final), 243)
+        self.assertEqual(final[:242], original)
+        self.assertEqual(hashlib.sha256(('\n'.join(final) + '\n').encode()).hexdigest(),
+                         'b6779ab1d2173454132dbf67f5176cdf043369d8a3c5d9aef21ea93a9d49d506')
+        self.assertEqual(len(plans['A']), 237)
         self.assertEqual(len(plans['B']), 6)
         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
         repeated = {key: count for key, count in Counter(original).items() if count > 1}
         self.assertEqual(len(repeated), 2)
         self.assertEqual({key: Counter(value for _, value in plans['A'])[key] for key in repeated}, repeated)
+
+    def test_all_canonical_union_selectors_resolve_to_retained_source_modules(self):
+        plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
+        for _, selector in plans['A'] + plans['B']:
+            with self.subTest(selector=selector):
+                self.assertTrue((M.ROOT / selector.split('::', 1)[0]).is_file())
+
+    def test_final_extension_cannot_replace_duplicate_or_expand_the_retained_prefix(self):
+        arguments = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]
+        required = M.FINAL_ADDITIONAL_SUITES
+        for extension in ((), (*required, *required),
+                          ('tests/audio/test_media_conversion.py',),
+                          (*required, 'tests/example.py')):
+            with self.subTest(extension=extension), mock.patch.object(M, 'FINAL_ADDITIONAL_SUITES', extension):
+                with self.assertRaises(RuntimeError):
+                    M.partition(arguments)
 
     def test_missing_reordered_extra_or_filter_argument_is_refused_before_launch(self):
         original = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]
@@ -82,7 +156,7 @@ class SelectionAndResults(unittest.TestCase):
         for args in variants:
             with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
                 M.partition(args)
-        # Both full receipt and named-output modules are mandatory and cannot
+        # All full receipt, named-output and composition modules are mandatory; none can
         # move an old occurrence or hide a missing selector behind the same count.
         contents = M.CONTENTS_SUITES
         for selected in (contents[:-1], [*contents, contents[-1]],
@@ -97,7 +171,7 @@ class SelectionAndResults(unittest.TestCase):
         deadline, remaining = M.remaining_deadline(4_000_000, wall_now=1_000, monotonic_now=50)
         self.assertEqual(remaining, 3000)
         self.assertEqual(deadline, 2990)
-        for stamp in (1_060_000, 1_059_999, 4_600_001):
+        for stamp in (1_060_000, 1_059_999, 4_600_001, 5_500_001):
             with self.subTest(stamp=stamp), self.assertRaises(RuntimeError):
                 M.remaining_deadline(stamp, wall_now=1_000, monotonic_now=50)
 
@@ -146,6 +220,7 @@ class SelectionAndResults(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 M.checked_junit(path, rows)
 
+    @mock.patch.object(M, 'EXPECTED_PYTHON_FILES', 1)
     def test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

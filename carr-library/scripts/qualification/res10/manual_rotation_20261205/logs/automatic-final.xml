@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="2.942" timestamp="2026-12-05T20:56:02.102757+00:00" hostname="b362299f40f0"><testcase classname="tests.extract.test_manual_ocr_rotation_native" name="test_actual_rotated_automatic_language_regions_use_the_transformed_frame" time="2.094" /><testcase classname="tests.conversion.test_manual_rotation_conversion" name="test_rotated_raster_automatic_region_receipt_keeps_parent_frame" time="0.733"><failure message="assert []">tmp_path = PosixPath('/workspace/scratch/9f892dd08f7e/verification/manual-rotation/automatic-final/test_rotated_raster_automatic_0')
+
+    def test_rotated_raster_automatic_region_receipt_keeps_parent_frame(tmp_path):
+        path = tmp_path / 'long-sideways.png'
+        original = source(path, kind='long', source_clockwise=270)
+        output = tmp_path / 'reading'
+        output.mkdir()
+        config = Config(languages='eng+ukr', dpi=150, timeout=120, model_policy=POLICY,
+                        rotation_clockwise=90, automatic_languages=True)
+        result = ConversionService(output, input_roots=(path,), image_ocr=True,
+            budget=ConversionBudget(timeout=120), ocr_config=config).extract(path, 'reading.txt')
+        evidence(tmp_path / 'conversion-evidence.json', fixture='synthetic raster language receipt', report=result.report)
+        locator = result.report['segments'][0]['logical_locator']
+        review = locator['automatic_language_review']
+        candidates = [row for row in review['language_detection']['regions'] if row['status'] == 'ocr_candidate']
+&gt;       assert candidates
+E       assert []
+
+tests/conversion/test_manual_rotation_conversion.py:68: AssertionError</failure></testcase></testsuite></testsuites>

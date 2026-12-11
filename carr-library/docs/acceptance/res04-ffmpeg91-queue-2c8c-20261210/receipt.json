@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "reviewed_date_utc": "2026-12-10",
+  "primary_failure": {
+    "run": 48507861330,
+    "job": 149018235067,
+    "source": "d1e905f94ee8f103491e32f65e9fbcd78f09e6fc",
+    "source_tree": "c4388952624f51751691b5ad53d83c9db2478ba8",
+    "status": "FAIL",
+    "artifact": {
+      "name": "original-16387923867.zip",
+      "bytes": 1972018,
+      "sha256": "24e0092ae95128a540c49df3ef962b72d3303b1bc79aadb03e4b73e0e1000f4e",
+      "id": 16387923867,
+      "members": 37,
+      "crc": "PASS"
+    },
+    "job_log": {
+      "name": "job-149018235067.log",
+      "bytes": 149213,
+      "sha256": "4749da9394659f1e8797266df11f62b4e739625cabd392ae269ab3132dc83e2e",
+      "normalization": "Decoded primary job text with LF line endings."
+    },
+    "source_contracts": {
+      "status": "PASS",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "actual_windows_capture": "NOT_RUN"
+    },
+    "outcomes": {
+      "source_commit": "d1e905f94ee8f103491e32f65e9fbcd78f09e6fc",
+      "identity": "success",
+      "dependencies": "success",
+      "ffmpeg": "success",
+      "contracts": "success",
+      "wdk": "success",
+      "prepare": "success",
+      "native": "failure",
+      "cleanup": "success",
+      "physical_microphone": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "dry_monitoring": "NOT_RUN",
+      "manual_nvda": "NOT_RUN"
+    },
+    "criteria": {
+      "capture": "NOT_RUN",
+      "controls": "NOT_RUN",
+      "cancel": "NOT_RUN",
+      "reopen": "NOT_RUN",
+      "edit": "NOT_RUN",
+      "mix_export": "NOT_RUN",
+      "playback": "NOT_RUN",
+      "cleanup": "NOT_RUN",
+      "source": "NOT_RUN"
+    },
+    "observed_discovery": "One production DirectShow input matched two stable observations each of COM moniker, WaveInID 0 and owned MMDevice endpoint.",
+    "format_query_results": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "capture_result": "First segment process failed while waiting for first positive progress. No captured WAV or receipt retained. Only the generated input stimulus is present.",
+    "unsigned_exit": 4294967274,
+    "signed_exit": -22,
+    "recording_stderr": "NOT_RETAINED. native/directshow-listing.stderr belongs only to discovery.",
+    "cleanup": {
+      "capture_worker": {
+        "status": "PASS",
+        "failures": [],
+        "retired": true
+      },
+      "player": "closed",
+      "leases": [],
+      "fixture": "PASS",
+      "loopback_registry": "PASS",
+      "services": {
+        "exclusive_owned_adapter": true,
+        "before": [
+          {
+            "name": "Audiosrv",
+            "status": "Running"
+          },
+          {
+            "name": "AudioEndpointBuilder",
+            "status": "Running"
+          }
+        ],
+        "after": [
+          {
+            "name": "AudioEndpointBuilder",
+            "status": "Running",
+            "restored": true
+          },
+          {
+            "name": "Audiosrv",
+            "status": "Running",
+            "restored": true
+          }
+        ],
+        "errors": [],
+        "status": "PASS"
+      }
+    },
+    "second_failed_step": "Final verifier rejected the failed primary attempt. The owned fixture cleanup step itself passed.",
+    "pinned_runtime": {
+      "version": "9.1",
+      "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+      "binary_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+    }
+  },
+  "upstream_basis": {
+    "input_output_groups": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/ffmpeg_opt.c#L1383-L1386",
+    "validate_before_open": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/ffmpeg_opt.c#L1402-L1411",
+    "thread_queue_size_output_only": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/ffmpeg_opt.c#L1805-L1807",
+    "reject_incompatible_group": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/cmdutils.c#L464-L471",
+    "muxer_queue_use": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/ffmpeg_mux_init.c#L3708",
+    "input_rtbufsize": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/libavformat/options_table.h#L62",
+    "negative_errno": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/libavutil/error.h#L41",
+    "return_status": "https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/fftools/ffmpeg.c#L1061-L1071"
+  },
+  "finding": "The exact pinned 9.1 source rejects the production input-group placement of the output-only thread_queue_size with AVERROR(EINVAL) before opening the input. This deterministic conflict matches the signed exit. Capture stderr is unavailable and no device activation result is inferred.",
+  "candidate": {
+    "base": "ce5d430849eb337637eb7cd61a17958bdcfa5415",
+    "changes": [
+      {
+        "path": "carr-library/src/carr_library/audio/recording.py",
+        "preimage": "f23ff1af5ef91b59e613db525e5700f997f93fdb",
+        "postimage": "9a1e293441226b69d51e87fc39aa3c302fd6508c",
+        "sha256": "54d68079f365d13c361d2ac3947620e33eaa4201ff7861ebca474c3b1dfc86ba"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res04_dshow_inventory_authority.py",
+        "preimage": "fcae948374275bd74560d904be8d1be321b0b424",
+        "postimage": "f3633a303458a2b696df25d4bccae18bcbe927b6",
+        "sha256": "5df50ee716fd8ccc357b4fafee56a5e4887ced434c5a0ae12d1f438f47aabd5a"
+      }
+    ],
+    "base_tree": "1bacebd3af9e9b34c765806476a32adcf5c46d32",
+    "base_source_tree": "f88c73db3a70eb297d73e09463bc96e15b5f0775",
+    "base_tests_tree": "06ba0172195647e10b22350afcdc873c7146f9b3",
+    "isolated_copy": "/tmp/d04-queue-fix-GfHiqg/carr-library",
+    "base_tracked_files_verified": 3204,
+    "patch": {
+      "name": "fix.patch",
+      "bytes": 3203,
+      "sha256": "50f56bcc75028ca36466104edeb447963e4ea3884e58b734d238cf98e6d83a8e"
+    },
+    "change": "Keep the 16M input buffer and explicit moniker. Place the 128-packet queue in the output group for plain, controlled and monitored takes.",
+    "callers": [
+      "recording.py _capture: capture.wav staged path",
+      "recording.py _capture_segments: segment files, with and without monitoring"
+    ],
+    "other_occurrences": [
+      "tests/audio/test_recording.py",
+      "tests/audio/test_recording_controls.py",
+      "scripts/windows_recording_smoke.py"
+    ],
+    "local_executable": "/usr/bin/ffmpeg 7.1.6-0+deb13u1",
+    "before": {
+      "command": "set -o pipefail\nPYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/2c8cf5e5d6e1/resonance-venv/bin/python -m pytest -q tests/audio/test_res04_dshow_inventory_authority.py -k output_queue --tb=short --junitxml=/workspace/scratch/2c8cf5e5d6e1/d04-48507861330-xPRql4/before.xml 2>&1 | tee /workspace/scratch/2c8cf5e5d6e1/d04-48507861330-xPRql4/before.log",
+      "junit": {
+        "name": "before.xml",
+        "bytes": 1479,
+        "sha256": "8b54aa32fa3a29e6e3c20821c13ff77d714eb34bd76168e05ae96f4daa3140e5",
+        "cases": 2,
+        "distinct": 2,
+        "modules": {
+          "tests.audio.test_res04_dshow_inventory_authority": 2
+        },
+        "failure": 2,
+        "error": 0,
+        "skipped": 0,
+        "seconds": 0.17
+      },
+      "log": {
+        "name": "before.log",
+        "bytes": 1290,
+        "sha256": "5b597e3a6678002ec3fa9fd898af7ddf23af953957c41eb4c6a7cdfedf3a1409"
+      }
+    },
+    "after": {
+      "command": "set -o pipefail\nPYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/2c8cf5e5d6e1/resonance-venv/bin/python -m pytest -q tests/audio/test_res04_dshow_inventory_authority.py tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_native_input.py --tb=short --junitxml=/workspace/scratch/2c8cf5e5d6e1/d04-48507861330-xPRql4/after.xml 2>&1 | tee /workspace/scratch/2c8cf5e5d6e1/d04-48507861330-xPRql4/after.log",
+      "junit": {
+        "name": "after.xml",
+        "bytes": 20575,
+        "sha256": "750f7be6320a833a1f3a8d59def3ea7dfd23e2ad878b56457f715411934117d1",
+        "cases": 132,
+        "distinct": 132,
+        "modules": {
+          "tests.audio.test_res04_dshow_inventory_authority": 33,
+          "tests.audio.test_recording": 41,
+          "tests.audio.test_recording_controls": 36,
+          "tests.audio.test_recording_native_input": 22
+        },
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "seconds": 25.078
+      },
+      "log": {
+        "name": "after.log",
+        "bytes": 181,
+        "sha256": "b998bd0d5fac0698e596ab072535017c9618a45ebeb5d62183b2373209f87911"
+      }
+    }
+  },
+  "scope": "Local source and actual synthetic PCM regressions only. No fresh Windows, DirectShow device, NVDA, model or manual run. The nine D04-B criteria remain open."
+}

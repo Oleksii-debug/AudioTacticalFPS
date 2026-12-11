@@ -1,0 +1,270 @@
+RUN: required suite: tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /dev/shm/d18-preflight-required-8780/carr-ci-0326vnki/pytest-cache
+rootdir: /tmp/d10-review-guard-8780
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433] FAILED [ 12%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0490-\u0413] FAILED [ 25%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u02bc-\u2019] FAILED [ 37%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2019-'] FAILED [ 50%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2013-\u2014] FAILED [ 62%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2014--] FAILED [ 75%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[page ending-page end] FAILED [ 87%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[two  spaces-two spaces] FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433] ____
+
+expected = 'ґ', visible = 'г'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554287a390>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+____ test_review_refuses_changed_or_truncated_displayed_page[\u0490-\u0413] ____
+
+expected = 'Ґ', visible = 'Г'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554260e2a0>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+____ test_review_refuses_changed_or_truncated_displayed_page[\u02bc-\u2019] ____
+
+expected = 'ʼ', visible = '’'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55422b5850>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+______ test_review_refuses_changed_or_truncated_displayed_page[\u2019-'] _______
+
+expected = '’', visible = "'"
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554260e780>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+____ test_review_refuses_changed_or_truncated_displayed_page[\u2013-\u2014] ____
+
+expected = '–', visible = '—'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f5542703c20>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+______ test_review_refuses_changed_or_truncated_displayed_page[\u2014--] _______
+
+expected = '—', visible = '-'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55427028a0>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+_ test_review_refuses_changed_or_truncated_displayed_page[page ending-page end] _
+
+expected = 'page ending', visible = 'page end'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f5542700cb0>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+_ test_review_refuses_changed_or_truncated_displayed_page[two  spaces-two spaces] _
+
+expected = 'two  spaces', visible = 'two spaces'
+
+    @pytest.mark.parametrize('expected, visible', [
+        ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+        ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+        ('two  spaces', 'two spaces'),
+    ])
+    def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+        wx = fake_wx()
+        preview = 'Page 1\n\n' + expected
+        current = SimpleNamespace(page=SimpleNamespace(
+            preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+        dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+        reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+        dialog.reviewer.SetValue('Synthetic reviewer')
+        dialog.confirmed.SetValue(True)
+        dialog._update()
+        assert dialog.record.enabled
+        # Simulate a control returning text different from the unchanged page.
+        reader.SetValue('Page 1\n\n' + visible)
+        dialog._accept()
+>       assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+E       AssertionError: assert ('Synthetic reviewer' is None)
+E        +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55426fe870>.decision
+
+tests/ui/test_source_review.py:474: AssertionError
+- generated xml file: /dev/shm/d18-preflight-required-8780/carr-ci-0326vnki/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s teardown tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[two  spaces-two spaces]
+0.00s call     tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433]
+0.00s call     tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2014--]
+0.00s call     tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0490-\u0413]
+0.00s setup    tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433]
+=========================== short test summary info ============================
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554287a390>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0490-\u0413] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554260e2a0>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u02bc-\u2019] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55422b5850>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2019-'] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f554260e780>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2013-\u2014] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f5542703c20>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2014--] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55427028a0>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[page ending-page end] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f5542700cb0>.decision
+FAILED tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[two  spaces-two spaces] - AssertionError: assert ('Synthetic reviewer' is None)
+ +  where 'Synthetic reviewer' = <carr_library.ui.source_review.ReviewDialog object at 0x7f55426fe870>.decision
+============================== 8 failed in 0.47s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page: junit_passed=0, failed=8, skipped=0, pytest_exit=1, elapsed_seconds=0.92
+Required suites complete: 1; passed=0; failed=1

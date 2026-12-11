@@ -403,8 +403,11 @@ def test_held_native_change_time_with_blind_stat(
     else:
         report, _ = audit.verify_tree(root, expected)
         assert report['status'] == 'SELECTED_TREE_MATCH'
-    assert observations and len(observations) == 2
-    assert observations[0] == observations[1]
+    # A rejected first read stops immediately. Successful standalone audits
+    # re-open every member for a second content-verification round.
+    assert len(observations) == (2 if mutate_after_digest else 4)
+    for before_read, after_read in zip(observations[::2], observations[1::2]):
+        assert before_read == after_read
     assert changed == mutate_after_digest
     assert audit.identity(target.stat()) == baseline
     assert target.read_bytes() == (

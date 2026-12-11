@@ -95,6 +95,9 @@ Output formats: wav, flac, mp3, opus, m4a, m4b, aiff, ogg, aac, wma.
 Optional MusicGen: [music engine=musicgen model_manifest=musicgen/manifest.json]
 Optional SoundFont: [music engine=fluidsynth model_manifest=fluidsynth/manifest.json]
 Optional ACE-Step: [music engine=ace-step model_manifest=ace-step/manifest.json]
+For either neural engine, add description="Quiet strings answering a distant piano."
+to the music directive. Descriptions are saved with the scene and its render recipe.
+Procedural and FluidSynth cues use the supported composition choices instead.
 The manifest and its reviewed assets must be installed under project/models.
 This is a guided local script parser. It does not interpret arbitrary prose
 as editing instructions and never executes shell commands or document code.
@@ -227,7 +230,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                         fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
                                   'intensity', 'fade_in', 'fade_out')
                         p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine',
-                                                 'model_manifest', *fields))
+                                                 'model_manifest', 'description', *fields))
                         direction = {key: p.pop(key) for key in fields if key in p}
                         if direction:
                             for key in ('intensity', 'fade_in', 'fade_out'):
@@ -336,7 +339,8 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     finish(len(script_lines))
     if version == 3:
         settings['master_effects'] = tuple(master_effects)
-    versioned = bool(markers) or any(scene.music and scene.music.direction for scene in scenes)
+    versioned = bool(markers) or any(scene.music and (scene.music.direction or scene.music.description)
+                                    for scene in scenes)
     if versioned:
         settings.update(markers=tuple(markers), audio_schema_version=version)
     return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes),
@@ -430,6 +434,39 @@ def replace_role_voice(script, role_name, selected_voice, selected_language, *,
     """Set one role's voice and locale without rewriting the dialogue or effects."""
     return _replace_role_settings(script, role_name,
         {'voice': selected_voice, 'language': selected_language}, voice=voice, language=language)
+
+
+def replace_music_description(script, scene_id, description, *, voice='sapi5:default', language='en'):
+    """Edit one scene's active music directive without changing spoken text."""
+    ranges = []
+    plan = parse_script(script, voice=voice, language=language, _ranges=ranges)
+    selected = next(((scene, bounds) for scene, bounds in zip(plan.scenes, ranges)
+                     if scene.id == scene_id), None)
+    if selected is None or selected[0].music is None:
+        raise ValueError('Choose a scene with a configured music cue.')
+    scene, (start, end) = selected
+    cue = replace(scene.music, description=description)
+    if cue == scene.music:
+        return script
+    if description and description.splitlines() != [description]:
+        raise ValueError('A music description must fit on one script line.')
+    active = None
+    lines = script.splitlines(keepends=True)
+    for index in range(start, end):
+        line = lines[index].strip()
+        if line.startswith('[') and line.endswith(']'):
+            tokens = shlex.split(line[1:-1], posix=True)
+            if tokens and tokens[0] == 'music':
+                active = index + 1, tokens
+    if active is None:
+        raise ValueError('Choose a scene with a configured music cue.')
+    lineno, tokens = active
+    settings = [token for token in tokens[1:] if not token.startswith('description=')]
+    if description:
+        settings.append('description=' + description)
+    revised = _edit_line_directive(script, lineno, lineno, '[' + shlex.join(['music', *settings]) + ']')
+    parse_script(revised, voice=voice, language=language)
+    return revised
 
 
 def replace_role_stem_layout(script, role_name, layout, *, voice='sapi5:default', language='en'):
@@ -1650,6 +1687,8 @@ def _lease_content_query(lease, content_cancelled):
     def stopped():
         return (bool(content_cancelled()) or lease._released
                 or lease._pid != os.getpid() or lease._stopped
+                or (lease._thermal_monitor is not None
+                    and lease._thermal_monitor.fault() is not None)
                 or (lease._timeout is not None
                     and time.monotonic() - lease._started >= lease._timeout))
 
@@ -2110,6 +2149,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     cue = scene.music
                     cue_value = cue.to_dict()
                     direction_options = {'direction': cue.direction} if cue.direction is not None else {}
+                    description_options = {'description': cue.description} if cue.description else {}
                     settings = {'kind': 'music', 'cue': cue_value, 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
@@ -2135,6 +2175,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                     and record.get('engine') == cue.engine and record.get('mood') == cue.mood
                                     and record.get('tempo') == cue.tempo and record.get('seed') == cue.seed
                                     and record.get('direction') == cue_value.get('direction')
+                                    and record.get('description', '') == cue.description
                                     and all(generated.with_suffix(suffix).is_file() for suffix in companions))
                             except (ValueError, OSError, KeyError, TypeError):
                                 valid = False
@@ -2154,7 +2195,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
                                 max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
-                                **direction_options)
+                                **direction_options, **description_options)
                         publish_new(generated, path, cancelled=cancelled)
                         for suffix in companions:
                             publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)

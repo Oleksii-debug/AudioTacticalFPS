@@ -27,6 +27,7 @@ def native_doubles(monkeypatch):
                  'RIGHT', 'TOP', 'BOTTOM'):
         setattr(wx, name, 1)
     wx.created = []
+    wx.focus = None
 
     class Control:
         def __init__(self, parent, label='', value='', title='', id=-1, **options):
@@ -39,7 +40,10 @@ def native_doubles(monkeypatch):
         def Bind(self, event, handler): self.bindings[event] = handler
         def Enable(self, value): self.enabled = value
         def ChangeValue(self, value): self.value = value
-        def SetFocus(self): self.focuses += 1
+        def SetFocus(self):
+            self.focuses += 1
+            wx.focus = self
+        def HasFocus(self): return wx.focus is self
         def SetMinSize(self, size): pass
         def SetSizer(self, layout): pass
         def SetEscapeId(self, identity): self.escape = identity
@@ -52,7 +56,8 @@ def native_doubles(monkeypatch):
         setattr(wx, name, Control)
     wx.BoxSizer = wx.GridSizer = lambda *a, **k: SimpleNamespace(Add=lambda *a, **k: None)
     old_focus = Control(None)
-    wx.Window = SimpleNamespace(FindFocus=lambda: old_focus)
+    wx.focus = old_focus
+    wx.Window = SimpleNamespace(FindFocus=lambda: wx.focus)
     wx.CallAfter = lambda f, *a: f(*a)
     monkeypatch.setitem(sys.modules, 'wx', wx)
     return wx, old_focus

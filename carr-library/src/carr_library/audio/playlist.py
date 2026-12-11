@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import tempfile
 from time import monotonic
+from uuid import uuid4
 
 from .ffmpeg import wav_info
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
@@ -25,6 +26,7 @@ NAME = 'playback-queue.json'
 SCHEMA = 'carr-managed-playback-queue/1'
 MAX_ITEMS, MAX_FILE_BYTES, MAX_TOTAL_BYTES = 256, 4 * 1024**3, 32 * 1024**3
 MAX_STATE_BYTES, MAX_SECONDS = 2 * 1024**2, 120
+MAX_BOOKMARKS = 1024
 HEX = re.compile('[0-9a-f]{64}')
 
 
@@ -130,6 +132,15 @@ class QueueItem:
 
 
 @dataclass(frozen=True)
+class QueueBookmark:
+    id: str
+    label: str
+    index: int
+    frame: int
+    asset: str
+
+
+@dataclass(frozen=True)
 class QueueState:
     project_id: str
     items: tuple = ()
@@ -137,12 +148,16 @@ class QueueState:
     frame: int | None = None
     accuracy: str = 'not_started'
     controls: PlaybackControls = PlaybackControls()
+    bookmarks: tuple = ()
 
     def payload(self):
-        return {'schema': SCHEMA, 'project_id': self.project_id,
+        value = {'schema': SCHEMA, 'project_id': self.project_id,
                 'items': [asdict(item) for item in self.items],
                 'cursor': {'index': self.index, 'frame': self.frame, 'accuracy': self.accuracy},
                 'controls': asdict(self.controls)}
+        if self.bookmarks:
+            value['bookmarks'] = [asdict(item) for item in self.bookmarks]
+        return value
 
 
 @dataclass(frozen=True)
@@ -164,7 +179,8 @@ class QueueChangeCommittedError(OSError):
 
 
 def parse_queue(value, project_id):
-    if (type(value) is not dict or set(value) != {'schema', 'project_id', 'items', 'cursor', 'controls'}
+    required = {'schema', 'project_id', 'items', 'cursor', 'controls'}
+    if (type(value) is not dict or set(value) not in (required, required | {'bookmarks'})
             or value['schema'] != SCHEMA or value['project_id'] != project_id
             or not isinstance(project_id, str) or not re.fullmatch('[0-9a-f]{32}', project_id)):
         raise ValueError('The playback queue is invalid or belongs to another project.')
@@ -206,7 +222,25 @@ def parse_queue(value, project_id):
             or frame is not None and accuracy in ('not_started', 'external_player')
             or index is None and (frame is not None or accuracy != 'not_started')):
         raise ValueError('The saved cursor must retain its actual position evidence.')
-    return QueueState(project_id, tuple(items), index, frame, accuracy, PlaybackControls(**controls))
+    rows = value.get('bookmarks', [])
+    if type(rows) is not list or len(rows) > MAX_BOOKMARKS:
+        raise ValueError('A saved queue supports at most 1024 audio bookmarks.')
+    bookmarks, ids = [], set()
+    for row in rows:
+        if (type(row) is not dict or set(row) != set(QueueBookmark.__dataclass_fields__)
+                or type(row['id']) is not str or not re.fullmatch('[0-9a-f]{32}', row['id'])
+                or row['id'] in ids
+                or type(row['label']) is not str or not 1 <= len(row['label'].strip()) <= 256
+                or len(row['label']) > 256
+                or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in row['label'])
+                or type(row['index']) is not int or not 0 <= row['index'] < len(items)
+                or row['asset'] != items[row['index']].asset
+                or type(row['frame']) is not int or not 0 <= row['frame'] <= items[row['index']].frames):
+            raise ValueError('Invalid audio bookmark name, recording or timecode.')
+        ids.add(row['id'])
+        bookmarks.append(QueueBookmark(**row))
+    return QueueState(project_id, tuple(items), index, frame, accuracy, PlaybackControls(**controls),
+                      tuple(bookmarks))
 
 
 def verify_items(audio, state, *, cancelled=lambda: False):
@@ -382,7 +416,8 @@ class PlaylistStore:
                     raise ValueError('Queue reset must be explicit.')
                 state = replace(review.state, items=() if clear else review.state.items,
                                 index=index, frame=frame, accuracy=accuracy,
-                                controls=review.state.controls if controls is None else controls)
+                                controls=review.state.controls if controls is None else controls,
+                                bookmarks=() if clear else review.state.bookmarks)
                 published = self._write(review, state, cancelled)
         except QueueChangeCommittedError:
             raise
@@ -391,6 +426,40 @@ class PlaylistStore:
                 raise QueueChangeCommittedError(published) from error
             raise
         return published
+
+    def _save_bookmarks(self, review, bookmarks, cancelled):
+        published = None
+        try:
+            with self.managed.writer(self.project_id), project_lock(self.audio):
+                self._validate_review(review)
+                published = self._write(review, replace(review.state, bookmarks=bookmarks), cancelled)
+        except QueueChangeCommittedError:
+            raise
+        except Exception as error:
+            if published is not None:
+                raise QueueChangeCommittedError(published) from error
+            raise
+        return published
+
+    def add_bookmark(self, review, *, label, index, frame, cancelled=lambda: False):
+        check_cancelled(cancelled)
+        self._validate_review(review)
+        if type(index) is not int or not 0 <= index < len(review.state.items):
+            raise ValueError('Choose a recording in the saved playback queue.')
+        bookmark = QueueBookmark(uuid4().hex, label, index, frame, review.state.items[index].asset)
+        return self._save_bookmarks(review, review.state.bookmarks + (bookmark,), cancelled)
+
+    def bookmark_position(self, review, bookmark):
+        self._validate_review(review)
+        if type(bookmark) is not QueueBookmark or bookmark not in review.state.bookmarks:
+            raise ValueError('The audio bookmark changed. Open the bookmark list again.')
+        return bookmark.index, bookmark.frame
+
+    def delete_bookmark(self, review, bookmark, *, cancelled=lambda: False):
+        check_cancelled(cancelled)
+        self.bookmark_position(review, bookmark)
+        return self._save_bookmarks(review, tuple(item for item in review.state.bookmarks
+                                                if item != bookmark), cancelled)
 
     def append(self, paths, *, review=None, labels=None, expected_sha256s=None,
                cancelled=lambda: False):
@@ -467,7 +536,7 @@ class PlaylistStore:
                             label = source.name[:240] if labels is None else labels[source_index]
                             item = QueueItem(asset, label, fingerprint, size, info.frames, info.rate, info.channels)
                             parse_queue(replace(current.state, items=(item,), index=None, frame=None,
-                                                accuracy='not_started').payload(), self.project_id)
+                                                accuracy='not_started', bookmarks=()).payload(), self.project_id)
                             destination = self.audio / 'assets' / asset
                             def before_asset_commit():
                                 check()
@@ -492,7 +561,7 @@ class PlaylistStore:
                     # then preserve the resulting native pins through the final
                     # metadata callback. Ordinary cursor saves do not rehash PCM.
                     added = replace(state, items=state.items[len(current.state.items):],
-                                    index=None, frame=None, accuracy='not_started')
+                                    index=None, frame=None, accuracy='not_started', bookmarks=())
                     pins = current.pins + verify_items(self.audio, added, cancelled=check)
                     published = self._write(current, state, check, expected_pins=pins)
         except QueueChangeCommittedError:

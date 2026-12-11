@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-portable-gate-correction/1",
+  "verdict": "ACCEPT_CORRECTED_HANDOFF_SOURCE",
+  "original_candidate": "4a9b5751d67abca18ea03b2f24712e6b0611ff07",
+  "original_tree": "910214206b8de042d094e9b431b9851148d719c6",
+  "corrected_content_tree": "c6f7d01d33cc39bf1a8bcfb95e9f1c36fdef2cde",
+  "correction": "Removed only the new Windows-only skip decorator; complete function body and every assertion are AST-identical.",
+  "corrected_test_blob": "6355fbaac968873bf30997c321958a99ac39e4ab",
+  "gate_reason": "Whole service module is mandatory in handoff and canonical CARR portable/Linux ci_check commands, which reject any skipped case.",
+  "original_evidence": {
+    "receipt_sha256": "fd19e0c4d7815f41879a3a0d33a15664dfb1f77e2973d53c80fffebb8fec7441",
+    "passed": 243,
+    "skipped": 1,
+    "preserved": true
+  },
+  "corrected_service": {
+    "cases": 52,
+    "pass": 52,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 3.717,
+    "deep_unicode_case": [
+      {
+        "classname": "tests.test_transcription_service",
+        "name": "test_owned_worker_completes_and_reopens_a_deep_unicode_job",
+        "time": "0.216"
+      }
+    ]
+  },
+  "accepted_eight_module_composition": {
+    "unchanged_seven_modules_pass": 192,
+    "corrected_whole_service_pass": 52,
+    "distinct_cases": 244,
+    "adverse_accepted_cases": 0,
+    "one_all_green_eight_module_run_claimed": false
+  },
+  "current_canonical_plan": {
+    "base": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+    "tree": "c40ba4a5e34f2c548d55e236759dd7f4377bac51",
+    "status": "PROPOSED_NOT_APPLIED",
+    "all_seven_preimages_match_previous388_map": true,
+    "preserve_canonical_dialog_runtime_setup": true,
+    "selected_changed_modules": {
+      "tests/test_transcription_quality.py": [],
+      "tests/test_transcription_service.py": [
+        {
+          "index": 50,
+          "worker": "A"
+        }
+      ],
+      "tests/ui/test_transcription_dialog.py": [
+        {
+          "index": 67,
+          "worker": "A"
+        }
+      ]
+    },
+    "expected_python_files_unchanged": 482,
+    "expected_cases_before": {
+      "A": 6665,
+      "B": 118,
+      "total": 6783
+    },
+    "expected_cases_after": {
+      "A": 6668,
+      "B": 118,
+      "total": 6786
+    },
+    "selector_occurrences_unchanged": 240,
+    "selector_hashes_unchanged": {
+      "ORIGINAL_SELECTION_SHA256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4",
+      "BOOK_SELECTION_SHA256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+      "EXPANDED_SELECTION_SHA256": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df"
+    },
+    "controller_preimage": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+    "controller_proposed_blob": "3d5a4e84c49d1b9883895804a819f5db88bd77e4",
+    "pin_preimage": "e9d63a6ea0fe307bad7808f3dea3cc058371b0dd",
+    "pin_proposed_blob": "8f6ad5d72d16d0f424d82f86787aaa6999b0a7a1",
+    "ci_check_pin_retained": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "controller_test_pin_retained": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+    "owner_workflow_unchanged": "17bd0ba5645c90110cc7c08195f39f83ac42307d",
+    "other_gate_count_updates_required": false
+  },
+  "focused_gate_recommendation": "Append tests/test_transcription_quality.py once to existing RES07 optimal word-edit trace pytest command for permanent direct coverage of its six new CER cases. No bulk selector expansion is necessary.",
+  "limitations": [
+    "Windows192/overlapping3/sourceUI9 remain author-reported hashes, not independently retrieved native execution.",
+    "No existing owner pin, producer, author branch or remote ref was changed.",
+    "Canonical count changes are a narrowly prepared proposal for exact91b; apply only against verified current preimages."
+  ],
+  "artifacts": [
+    {
+      "path": "pr2170-independent-review.json",
+      "bytes": 8494,
+      "sha256": "fd19e0c4d7815f41879a3a0d33a15664dfb1f77e2973d53c80fffebb8fec7441"
+    },
+    {
+      "path": "pr2170-review-linux.xml",
+      "bytes": 112870,
+      "sha256": "e589c7db7f233ac41cd0061add0fd9c9699473572d70ebc2cf1bdd02a94ab7ec"
+    },
+    {
+      "path": "pr2170-review-linux.log",
+      "bytes": 351,
+      "sha256": "67b4426c645c4d2755a9eaded168e7a747e4309ceac4e3cc8e98a13dacba0ec4"
+    },
+    {
+      "path": "pr2170-portable-service.patch",
+      "bytes": 751,
+      "sha256": "fd9ad505ea43f5f9bb05745a442ca5a48a7a10d6c042da388c0248db2741cc90"
+    },
+    {
+      "path": "pr2170-service-portable.xml",
+      "bytes": 7701,
+      "sha256": "26de7f9b56af66a69c941e7b730c02a7ce8ae6dbaa2e9652b9ba4e160a6d02fc"
+    },
+    {
+      "path": "pr2170-service-portable.log",
+      "bytes": 99,
+      "sha256": "6dc2cbec295216654c8751b431a4b9226d6bf746065035be5ee6edbcdf50b98e"
+    },
+    {
+      "path": "pr2170-canonical91-count-proposal.patch",
+      "bytes": 1389,
+      "sha256": "18073f9fcf560ff68a35bf523f6606c31de2e815558f40ffe597931f6fe3bbe4"
+    }
+  ]
+}

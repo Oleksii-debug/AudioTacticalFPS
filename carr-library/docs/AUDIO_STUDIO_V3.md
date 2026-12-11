@@ -53,6 +53,33 @@ to follow the project language. Remove assignments before editing their reading
 copy or switching to structured script mode. Selections must use exact original
 offsets and cannot cross a source-page boundary or overlap another assignment.
 
+### Speech settings for a selected word or passage
+
+Select the exact word or passage in **Script**, then choose **Speech settings
+for selected text...**. The dialog uses its saved voice and language, or the
+project voice when no assignment exists. Review the selected text and the
+voice's capabilities. Set **Speech rate** and **Speech pitch** from -10 to 10,
+and **Speech volume** from 0 to 100 percent, then **Apply speech settings**.
+Rate and pitch are the installed engine's native control values; they are not
+playback speed or a universal semitone scale. An unavailable control stays
+visible but disabled, with its reason in the dialog's readable explanation.
+
+**Reset speech settings** restores rate and pitch to zero and volume to 100
+percent. Apply that reset explicitly; Cancel keeps the saved settings. Reset
+preserves the assigned voice and language. To adjust an existing assignment,
+select the same complete range. A partial overlap requires removing/reviewing
+the old range first. The assignment manager also reads the saved rate, pitch
+and volume. Ctrl+S, reopen, recovery and audio snapshots retain the settings.
+
+Render uses these controls only for the selected text and reuses unchanged
+completed speech. Changing to a voice that cannot honor saved nondefault
+controls is refused with an explanation; reset those controls or choose a
+supported voice. If a saved voice is no longer installed, its dialog still
+allows an explicit Reset before choosing a replacement voice. Its fields remain
+disabled, and no unavailable voice is synthesized. The original source and the
+project's default voice and language stay unchanged. These controls do not add emotion, timbre or other
+capabilities that an installed engine does not advertise.
+
 **Suggest Ukrainian stress** in Preparation uses the existing KX-47 dictionary.
 In a structured script, select the spoken words after a role's colon. In a
 literal narration, select a passage or review the whole reading copy. The same
@@ -87,6 +114,24 @@ The MIDI file carries the selected note score, key, meter and General MIDI
 program. Procedural audio provides a tone preview. The fade lengths apply
 to the generated WAV. Local model prompts and FluidSynth use the existing
 engine profiles.
+
+For a selected local ACE-Step or MusicGen cue, place the script cursor anywhere
+in its scene and choose **Scene music description at script cursor** in
+Production. Describe the instruments, atmosphere or musical response in one
+line of up to 8,000 characters. Clear the field to remove that description.
+The named dialog supports ordinary keyboard editing and Cancel. Review the
+plan, save the project, then **Render / resume** to generate the changed cue.
+Editing a description preserves the scene's selected profile, numeric settings
+and spoken lines. Unchanged speech and other music cues retain their verified
+cache; the previous completed render remains available.
+
+The same choice is available in a structured directive, for example
+`[music engine=ace-step model_manifest=profiles/YOUR_SAVED_PROFILE.json description="Quiet strings answering a distant piano."]`.
+Use the exact reference from **Local engine profiles**. The saved plan, music
+checkpoint and production recipe retain the description. Procedural and
+FluidSynth cues accept their typed composition settings and reject a free-text
+description; they do not silently ignore it. The selected model's response to
+the description still needs listening review.
 
 Select Structured production script, then define roles before their first spoken line. No arbitrary code, shell command
 or FFmpeg filter expression is accepted in a script. Unknown directions fail

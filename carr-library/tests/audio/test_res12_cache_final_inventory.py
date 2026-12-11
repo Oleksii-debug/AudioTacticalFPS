@@ -5,7 +5,7 @@ import pytest
 
 from carr_library.audio import ffmpeg, jobs
 
-from test_res12_quarantine_inventory import KEY, make_cache
+from tests.audio.test_res12_quarantine_inventory import KEY, make_cache
 
 
 @pytest.mark.parametrize('change', ['wav', 'receipt', 'new_companion', 'removed_receipt', 'stop'])

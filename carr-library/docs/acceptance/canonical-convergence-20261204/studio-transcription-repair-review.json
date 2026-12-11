@@ -1,0 +1,492 @@
+{
+  "status": "DONE",
+  "root": "/workspace/scratch/2f628550db2f/integration",
+  "production_change": "Only the explicit first-party bridge SHA in transcription_setup.HELPERS is synchronized with byte-identical accepted cloud parent code. Source/prepared source/preparer pins and all validators remain intact.",
+  "lineage": {
+    "canonical_parent": {
+      "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "bridge_sha256": "5cd0c149d85a7cfc321725480becd7b6dad5f96139c8e452b7acbdbfda17e5fc",
+      "bridge_bytes": 29915,
+      "setup_helpers": {
+        "prepare_supplied_asr.py": "ab8f6cc55e78d88dc16a66ce749d543e2d7c12b6bd096cb040c6f140cddce344",
+        "supplied_asr_v43_bridge.py": "5cd0c149d85a7cfc321725480becd7b6dad5f96139c8e452b7acbdbfda17e5fc"
+      }
+    },
+    "cloud_parent": {
+      "commit": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+      "bridge_sha256": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac",
+      "bridge_bytes": 31633,
+      "setup_helpers": null
+    }
+  },
+  "bridge_delta": [
+    "16 MiB byte allowance and depth 32 JSON preflight",
+    "Periodic cancellation checkpoints through JSON scanning and caller boundaries",
+    "RecursionError normalized to a validation ValueError",
+    "Duration and segment timestamp ceiling of 30 days"
+  ],
+  "current_source_sha256": {
+    "carr-library/src/carr_library/transcription_setup.py": "4306a5ee16bb96e131b38fea23aea138a362405c94dda7e04842236c2eda8f2b",
+    "carr-library/tests/test_res06_studio_defaults.py": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e",
+    "carr-library/tests/test_res06_studio_result_callback.py": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c",
+    "carr-library/scripts/supplied_asr_v43_bridge.py": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac"
+  },
+  "test_changes": {
+    "tests/test_res06_studio_defaults.py": "Real parse_script/StudioController replace obsolete fake Plan/subclass. Use edit_script and output_settings. Original malformed/wrong defaults and immutable prior plan assertions retained; exact legacy reconstruction accepted; two typed explicit-role mismatch regressions added.",
+    "tests/test_res06_studio_result_callback.py": "Use actual dialog_translator and _UK closure in AST callback harness. Four modal reentrancy cases now assert ShowModal+Destroy were actually reached before rejecting dispatch."
+  },
+  "test_evidence": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs",
+  "expected_full_modules": [
+    "tests/test_transcription_setup.py",
+    "tests/test_supplied_asr_v43_bridge.py",
+    "tests/test_supplied_asr_v43_json_bounds.py",
+    "tests/test_supplied_asr_preparer.py",
+    "tests/test_res06_studio_defaults.py",
+    "tests/test_res06_studio_result_callback.py",
+    "tests/test_res06_legacy_studio_reconstruction.py"
+  ],
+  "test_summary": {
+    "schema": 1,
+    "attempt": "20261204T221528Z-9ee5d6ce",
+    "finished_utc": "2026-12-04T22:15:31.183491+00:00",
+    "selected_modules": 7,
+    "completed_modules": 7,
+    "counts": {
+      "tests": 120,
+      "passed": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "source_changes_during_run": {},
+    "input_sha256_before": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+    "input_sha256_after": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+    "incomplete": false,
+    "nonpassing_modules": [],
+    "results": [
+      {
+        "module": "tests/test_res06_legacy_studio_reconstruction.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "1f3b45c0c192ac1183108c9440a2b73e018b2c4d474041c58596cbe0a8471df3",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_res06_legacy_studio_reconstruction.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8-fx8le4u4"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:28.186980+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8-fx8le4u4",
+        "pid": 9,
+        "returncode": 0,
+        "seconds": 0.626,
+        "finished_utc": "2026-12-04T22:15:28.814446+00:00",
+        "module_sha256_after": "1f3b45c0c192ac1183108c9440a2b73e018b2c4d474041c58596cbe0a8471df3",
+        "log_sha256": "a8499459c3449501a9554eac8ee286716ab4446a1e6c5d74db262b845e5ce3d8",
+        "counts": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "5b0c024572301dfa9429f462b6f0170aa021777e967f9fe17eebe6aa98f43ae4",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_res06_studio_defaults.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_res06_studio_defaults.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_res06_studio_defaults_py-ccd9a78bb1-debpro4a"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:28.186903+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_res06_studio_defaults_py-ccd9a78bb1-debpro4a",
+        "pid": 8,
+        "returncode": 0,
+        "seconds": 0.578,
+        "finished_utc": "2026-12-04T22:15:28.766228+00:00",
+        "module_sha256_after": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e",
+        "log_sha256": "a8499459c3449501a9554eac8ee286716ab4446a1e6c5d74db262b845e5ce3d8",
+        "counts": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "a8e8b72bade1614c208e743a60281b9b105637a11c49c60c8b1390e9268b34de",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_res06_studio_result_callback.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_res06_studio_result_callback.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_res06_studio_result_callback_py-24460e9f2a-chbdxo9r"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:28.771564+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_res06_studio_result_callback_py-24460e9f2a-chbdxo9r",
+        "pid": 10,
+        "returncode": 0,
+        "seconds": 0.623,
+        "finished_utc": "2026-12-04T22:15:29.398548+00:00",
+        "module_sha256_after": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c",
+        "log_sha256": "ff73c3b52ec6f9e718effa95c0d20b197d8448ce77ac3ccff7acce737a494962",
+        "counts": {
+          "tests": 15,
+          "passed": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "2c014c70d5fd7af0a461f0565c2a535a5d56f7da176b959e0171b7b77e4ac261",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_supplied_asr_preparer.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "01146e5564e345486cb1fc990eb5c924bad4de1a72d1e815d05c2145855bdcd4",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_supplied_asr_preparer.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_preparer_py-cb10b9c2ff-k0gvr_6v"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:28.817869+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_preparer_py-cb10b9c2ff-k0gvr_6v",
+        "pid": 11,
+        "returncode": 0,
+        "seconds": 0.316,
+        "finished_utc": "2026-12-04T22:15:29.136617+00:00",
+        "module_sha256_after": "01146e5564e345486cb1fc990eb5c924bad4de1a72d1e815d05c2145855bdcd4",
+        "log_sha256": "8892092fccedc0ad60091ecae9105dee1bf3e62c1eb94e44925582911f109f64",
+        "counts": {
+          "tests": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "1affe96f209eb67791c9b793b0f099f532436ff6583fe64e02baf7f73a353bb9",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_supplied_asr_v43_bridge.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "9474e7e43c76215644d9edfe877988e55a0fdc474876616d8c2f310c094bd880",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_supplied_asr_v43_bridge.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_v43_bridge_py-21bca6e345-fc_y9n0e"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:29.139955+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_v43_bridge_py-21bca6e345-fc_y9n0e",
+        "pid": 12,
+        "returncode": 0,
+        "seconds": 0.416,
+        "finished_utc": "2026-12-04T22:15:29.556214+00:00",
+        "module_sha256_after": "9474e7e43c76215644d9edfe877988e55a0fdc474876616d8c2f310c094bd880",
+        "log_sha256": "b19ed42b548cee3fa248b5adf1fe73dc5c0220d4217feb08de06d6b28850a71d",
+        "counts": {
+          "tests": 7,
+          "passed": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        "skips": [
+          {
+            "class": "tests.test_supplied_asr_v43_bridge",
+            "name": "test_worker_progress_replaces_the_snapshot_after_a_reader_releases_it",
+            "reason": "Windows open-destination replacement semantics"
+          }
+        ],
+        "failures": [],
+        "junit_sha256": "d32ae215213e9561cf8b0af5b70a4b951db32d48a1b0fb4e80dfb58e5d4ae676",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_supplied_asr_v43_json_bounds.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "ec336cb40faaa760bc81036d194c49c90a07ec5f481c0e68fdd07f1d865072dd",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_supplied_asr_v43_json_bounds.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b-ohjnwk1o"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:29.405983+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b-ohjnwk1o",
+        "pid": 13,
+        "returncode": 0,
+        "seconds": 0.315,
+        "finished_utc": "2026-12-04T22:15:29.721831+00:00",
+        "module_sha256_after": "ec336cb40faaa760bc81036d194c49c90a07ec5f481c0e68fdd07f1d865072dd",
+        "log_sha256": "8efc32be4600f610c83709c309a90e8a1695e6e506345e6ff1c7d78e3792dccc",
+        "counts": {
+          "tests": 23,
+          "passed": 23,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "8c287428913af6c937c3b1a3801739294b0602f810a760dda55d1dd8fa415270",
+        "temporary_retained": false
+      },
+      {
+        "module": "tests/test_transcription_setup.py",
+        "input_sha256": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+        "module_sha256": "c7e978955bd590df717a9c272e3ec27fa1c312dd5a960176f36c8b9d1a823f76",
+        "python_sha256": "b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68",
+        "pytest_arguments": [],
+        "command": [
+          "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "--tb=short",
+          "-p",
+          "no:cacheprovider",
+          "tests/test_transcription_setup.py",
+          "--junitxml=/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.xml",
+          "--basetemp=/tmp/resonance-studio-transcription-repairs/tests_test_transcription_setup_py-26779a8f57-pw5x61ew"
+        ],
+        "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+        "started_utc": "2026-12-04T22:15:29.559566+00:00",
+        "log": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.log",
+        "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.xml",
+        "status": "passed",
+        "temporary_directory": "/tmp/resonance-studio-transcription-repairs/tests_test_transcription_setup_py-26779a8f57-pw5x61ew",
+        "pid": 14,
+        "returncode": 0,
+        "seconds": 1.524,
+        "finished_utc": "2026-12-04T22:15:31.084150+00:00",
+        "module_sha256_after": "c7e978955bd590df717a9c272e3ec27fa1c312dd5a960176f36c8b9d1a823f76",
+        "log_sha256": "8426988acd080f590f1fc1eb1d7db825ac33e04c96044753f4f810e19a35842e",
+        "counts": {
+          "tests": 39,
+          "passed": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": [],
+        "failures": [],
+        "junit_sha256": "9bd050d2d98deed45278130cc1b29d11df3571f38a31c1f3f377e5b344b31800",
+        "temporary_retained": false
+      }
+    ]
+  },
+  "test_results": [
+    {
+      "module": "tests/test_res06_legacy_studio_reconstruction.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.json",
+      "counts": {
+        "tests": 11,
+        "passed": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.xml",
+      "junit_sha256": "5b0c024572301dfa9429f462b6f0170aa021777e967f9fe17eebe6aa98f43ae4",
+      "source_sha256": "1f3b45c0c192ac1183108c9440a2b73e018b2c4d474041c58596cbe0a8471df3",
+      "skips": []
+    },
+    {
+      "module": "tests/test_res06_studio_defaults.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_res06_studio_defaults_py-ccd9a78bb1.json",
+      "counts": {
+        "tests": 11,
+        "passed": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.xml",
+      "junit_sha256": "a8e8b72bade1614c208e743a60281b9b105637a11c49c60c8b1390e9268b34de",
+      "source_sha256": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e",
+      "skips": []
+    },
+    {
+      "module": "tests/test_res06_studio_result_callback.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_res06_studio_result_callback_py-24460e9f2a.json",
+      "counts": {
+        "tests": 15,
+        "passed": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.xml",
+      "junit_sha256": "2c014c70d5fd7af0a461f0565c2a535a5d56f7da176b959e0171b7b77e4ac261",
+      "source_sha256": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c",
+      "skips": []
+    },
+    {
+      "module": "tests/test_supplied_asr_preparer.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_supplied_asr_preparer_py-cb10b9c2ff.json",
+      "counts": {
+        "tests": 14,
+        "passed": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.xml",
+      "junit_sha256": "1affe96f209eb67791c9b793b0f099f532436ff6583fe64e02baf7f73a353bb9",
+      "source_sha256": "01146e5564e345486cb1fc990eb5c924bad4de1a72d1e815d05c2145855bdcd4",
+      "skips": []
+    },
+    {
+      "module": "tests/test_supplied_asr_v43_bridge.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_supplied_asr_v43_bridge_py-21bca6e345.json",
+      "counts": {
+        "tests": 7,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.xml",
+      "junit_sha256": "d32ae215213e9561cf8b0af5b70a4b951db32d48a1b0fb4e80dfb58e5d4ae676",
+      "source_sha256": "9474e7e43c76215644d9edfe877988e55a0fdc474876616d8c2f310c094bd880",
+      "skips": [
+        {
+          "class": "tests.test_supplied_asr_v43_bridge",
+          "name": "test_worker_progress_replaces_the_snapshot_after_a_reader_releases_it",
+          "reason": "Windows open-destination replacement semantics"
+        }
+      ]
+    },
+    {
+      "module": "tests/test_supplied_asr_v43_json_bounds.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.json",
+      "counts": {
+        "tests": 23,
+        "passed": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.xml",
+      "junit_sha256": "8c287428913af6c937c3b1a3801739294b0602f810a760dda55d1dd8fa415270",
+      "source_sha256": "ec336cb40faaa760bc81036d194c49c90a07ec5f481c0e68fdd07f1d865072dd",
+      "skips": []
+    },
+    {
+      "module": "tests/test_transcription_setup.py",
+      "result_receipt": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/results/tests_test_transcription_setup_py-26779a8f57.json",
+      "counts": {
+        "tests": 39,
+        "passed": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.xml",
+      "junit_sha256": "9bd050d2d98deed45278130cc1b29d11df3571f38a31c1f3f377e5b344b31800",
+      "source_sha256": "c7e978955bd590df717a9c272e3ec27fa1c312dd5a960176f36c8b9d1a823f76",
+      "skips": []
+    }
+  ],
+  "patch": "/workspace/scratch/2f628550db2f/studio-transcription-repair.patch",
+  "patch_sha256": "5cbe1f2d5d6979eeafcfe61b37e3ff543417ebc0192576ce2f2f25ff50e1b98d",
+  "bridge_parent_delta": "/workspace/scratch/2f628550db2f/transcription-bridge-parent-delta.patch"
+}

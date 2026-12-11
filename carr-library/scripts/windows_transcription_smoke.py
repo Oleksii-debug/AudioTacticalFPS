@@ -107,9 +107,12 @@ def run_native(*, source=False):
                   identity == self.value['id'] and verify_inputs is False and not cancelled())
             return self.value
 
-        def run(self, identity, manifest, *, cancelled, progress):
+        def run(self, identity, manifest, *, cancelled, progress, controls_ready):
             if identity != self.value['id'] or Path(manifest).name != 'synthetic-runtime.json':
                 raise AssertionError('The fixture run received a different request.')
+            if not callable(controls_ready):
+                raise AssertionError('The fixture run requires the production control-admission callback.')
+            controls_ready()
 
             def wait_for(event):
                 while not event.wait(.01):

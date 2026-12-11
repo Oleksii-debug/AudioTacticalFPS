@@ -1,0 +1,49 @@
+{
+  "scope": "Independent catalog acknowledgement recovery review and corrupt-checkpoint regression",
+  "status": "DONE_SOURCE",
+  "reviewed_commit": "a3885bc81b6e2929939dfbbbfd6b4a365a0ec7d3",
+  "reviewed_published_commit": "7ac6be5afe8b38d429eda949385a1291c2801a1f",
+  "finding": "A missing checkpoint field or non-object provenance can raise KeyError or TypeError during ordinary publication recovery, replacing the original post-COMMIT OSError.",
+  "correction": "Treat malformed recovery data as unverified, record the failed receipt, retain the exact primary exception and the durable catalog. No completion receipt is authorized.",
+  "baseline": "2 FAIL / 4 PASS; the two ordinary-route cases reproduce the regression; streamed and file-PDF cases already reject safely.",
+  "final": "140 PASS / 0 FAIL / 0 SKIP across the seven original complete modules, including six added real-SQLite cases.",
+  "runtime": "Linux CPython 3.11.18 / pytest 9.0.2 / pypdf 7.1.1 / pypdfium2 5.13.0",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "a3f72e76f13e2d3fb87cd81fe468319da494401d",
+    "carr-library/tests/ingest/test_res12_catalog_commit_receipt.py": "98af9b67a760ea229da5ed6ee18fb8be9ee2bdfa"
+  },
+  "modules": [
+    "tests/ingest/test_res12_catalog_commit_receipt.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/ingest/test_pipeline.py",
+    "tests/ingest/test_streamed_ingest.py",
+    "tests/storage/test_res12_outer_transaction_owners.py"
+  ],
+  "evidence": [
+    {
+      "path": "baseline.xml",
+      "bytes": 14245,
+      "sha256": "508655c34815761dbfd4565dd5ba05130e7e61a3598a922365ac0c500f184550",
+      "tests": 6,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final.xml",
+      "bytes": 21853,
+      "sha256": "f9ecc76a1486ef90ba8328abcddb2ec9748562b07b8fd17c1aea716956ff81f0",
+      "tests": 140,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "not_run": [
+    "Windows for this additional scope",
+    "Physical power loss",
+    "Final application build/install"
+  ]
+}

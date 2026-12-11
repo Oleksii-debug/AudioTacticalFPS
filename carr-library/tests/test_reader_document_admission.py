@@ -49,6 +49,7 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
     replacement.write_bytes(b'changed!')
     original_open, original_fdopen = reader.open_snapshot_descriptor, os.fdopen
     admitted = set()
+    streams = []
     attempted = []
     denied = []
 
@@ -109,6 +110,7 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
         stream = original_fdopen(descriptor, *args, **kwargs)
         if descriptor in admitted:
             admitted.remove(descriptor)
+            streams.append(stream)
             if boundary == 'during_read':
                 return Reader(stream)
         return stream
@@ -120,6 +122,7 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
     except (ValueError, OSError):
         actual = None
     assert attempted == [operation], 'The intended mutation boundary was not reached.'
+    assert len(streams) == 1 and streams[0].closed
     if os.name == 'nt':
         assert denied, 'Windows snapshot handle permitted a concurrent write or replacement.'
     if denied:

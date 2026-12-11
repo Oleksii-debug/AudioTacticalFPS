@@ -261,8 +261,7 @@ def capture_selected_book(view, item):
 
 
 def selected_preset(view):
-    index = view.effect_preset.GetSelection()
-    return None if index == 0 else view.effect_presets[index - 1]
+    return view.selected_effect_preset()
 
 
 @pytest.mark.parametrize('preset_view', ['en', 'uk'], indirect=True)
@@ -270,21 +269,23 @@ def test_preset_controls_start_dry_and_review_is_passive_and_localized(preset_vi
     view = preset_view
     uk = view.frame.ui_language == 'uk'
     assert view.effect_preset.GetName() == (
-        'Набір ефектів для наступного перегляду' if uk else 'Effect preset for the next review')
-    assert view.effect_preset.items[0] == ('Без ефектів' if uk else 'No effects')
+        'Пресет ефектів для наступного перегляду' if uk else 'Effect preset for the next review')
+    assert view.effect_preset.items[0] == ('Без пресета ефектів' if uk else 'No effect preset')
     assert selected_preset(view) is None
     assert view.settings()['role'].effects == ()
-    assert view.buttons['preset_load'].GetLabel() == (
-        'Завантажити збережений набір ефектів...' if uk else 'Load saved effect preset...')
-    assert view.preset_preview.GetName() == (
-        'Налаштування вибраного набору ефектів' if uk else 'Selected effect preset settings')
+    assert view.buttons['load_preset'].GetLabel() == (
+        'Завантажити збережений пресет ефектів…' if uk else 'Load saved effect preset...')
+    assert view.effect_preset_preview.GetName() == (
+        'Перегляд вибраного пресета ефектів' if uk else 'Selected effect preset preview')
     view.preset_changed()
-    assert view.preset_preview.GetValue() == ('Без ефектів' if uk else 'No effects')
+    assert view.effect_preset_preview.GetValue() == (
+        'Пресет ефектів: Без пресета ефектів\nБез звукових ефектів.' if uk
+        else 'Effect preset: No effect preset\nNo audio effects.')
     view.effect_preset.SetSelection(1)
     view.preset_changed()
-    assert view.effect_presets[0].name in view.preset_preview.GetValue()
-    assert 'frequency 80' in view.preset_preview.GetValue()
-    assert ('Ефект 1:' if uk else 'Effect 1:') in view.preset_preview.GetValue()
+    assert view.effect_presets[0].name in view.effect_preset_preview.GetValue()
+    assert 'frequency 80' in view.effect_preset_preview.GetValue()
+    assert '1. highpass' in view.effect_preset_preview.GetValue()
     assert not view.frame.submissions and not view.state.rows
 
 
@@ -316,7 +317,7 @@ def test_builtin_chain_is_captured_per_book_and_survives_managed_reopen(preset_v
     reviewed = view.groups.review(batch, outputs, plans=plans)
     report = review_text(batch, plans, reviewed)
     for index, effect in enumerate(selected.effects, 1):
-        assert f'Effect {index}: {effect.kind}' in report
+        assert f'{index}. {effect.kind}' in report
     view.groups.prepare(batch, outputs, plans=plans, approval=reviewed.fingerprint)
     view.state.load(batch.id)
     restored = view.state.rows[0]['plan']
@@ -326,6 +327,34 @@ def test_builtin_chain_is_captured_per_book_and_survives_managed_reopen(preset_v
     assert all(row['output'] is None for row in view.state.rows)
     assert view.state.reviewed is None
     assert restored.project(1).original_script == first.source['text']
+
+
+@pytest.mark.parametrize('preset_view', ['en', 'uk'], indirect=True)
+@pytest.mark.parametrize('collision', [0, 1], ids=['dry', 'builtin'])
+def test_saved_preset_with_identical_name_is_distinct_in_choice_and_preview(preset_view, tmp_path, collision):
+    from carr_library.audio.effect_editing import EffectPreset
+    from carr_library.audio.models import Effect
+
+    view = preset_view
+    original = view.effect_preset.items[collision]
+    saved = EffectPreset(original, (Effect('gain', (('gain_db', -7),)),))
+    source = tmp_path / 'private-folder-name.json'
+    source.write_text(saved.to_text(), encoding='utf-8')
+    view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
+    view.dispatch('load_preset')
+    expected = ('З файлу: ' if view.frame.ui_language == 'uk' else 'From file: ') + original
+    assert view.effect_preset.GetStringSelection() == expected
+    assert view.effect_preset_preview.GetValue().splitlines()[0] == view._text('Effect preset: %s') % expected
+    assert str(source) not in view.effect_preset_preview.GetValue()
+    assert selected_preset(view) == saved
+    assert view.settings()['role'].effects == saved.effects
+    assert view.settings()['preset_name'] == original
+
+    view.effect_preset.SetSelection(collision)
+    view.preset_changed()
+    assert view.effect_preset.GetStringSelection() == original
+    assert view.effect_preset_preview.GetValue().splitlines()[0] == view._text('Effect preset: %s') % original
+    assert view.settings()['role'].effects != saved.effects
 
 
 def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(preset_view, library, tmp_path):
@@ -339,10 +368,10 @@ def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(p
     source = tmp_path / 'Мій-presеt.json'
     source.write_text(selected.to_text(), encoding='utf-8')
     view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
-    view.dispatch('preset_load')
+    view.dispatch('load_preset')
     assert selected_preset(view) == selected
-    assert 'Effect 1: gain — bypassed: gain db -4' in view.preset_preview.GetValue()
-    assert 'Effect 2: highpass — enabled: frequency 95' in view.preset_preview.GetValue()
+    assert '1. gain — bypassed: gain db -4' in view.effect_preset_preview.GetValue()
+    assert '2. highpass — enabled: frequency 95' in view.effect_preset_preview.GetValue()
     plan = capture_selected_book(view, library[2])
     view.books.save(plan)
     source.unlink()
@@ -355,7 +384,7 @@ def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(p
 
     other = EffectPreset('Replacement', (Effect('gain', (('gain_db', -8),)),))
     source.write_text(other.to_text(), encoding='utf-8')
-    view.dispatch('preset_load')
+    view.dispatch('load_preset')
     assert selected_preset(view) == other
     assert len(view.effect_presets) == len(view.builtin_effect_presets) + 1
     assert plan.role.effects == selected.effects
@@ -365,7 +394,7 @@ def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(p
 
 
 @pytest.mark.parametrize('failure', ['cancel', 'invalid', 'oversized', 'foreign_scope'])
-def test_unaccepted_preset_load_preserves_previous_choice_and_reviews(preset_view, library, tmp_path, failure):
+def test_unaccepted_preset_load_preserves_reviews_and_requires_explicit_choice_after_invalid_file(preset_view, library, tmp_path, failure):
     from carr_library.audio.effect_editing import MAX_PRESET_BYTES
 
     view = preset_view
@@ -393,8 +422,19 @@ def test_unaccepted_preset_load_preserves_previous_choice_and_reviews(preset_vie
             return prompt
 
         view.wx.FileDialog = changed_owner
-    view.dispatch('preset_load')
-    assert selected_preset(view) == old
+    view.dispatch('load_preset')
+    if failure in ('invalid', 'oversized'):
+        assert view.effect_preset.GetSelection() == -1
+        with pytest.raises(ValueError, match='Choose an effect preset'):
+            view.settings()
+        assert old in view.effect_presets
+        assert 'Choose a preset again' in view.effect_preset_preview.GetValue()
+        # Explicit reselection restores the old valid settings, not the bad file.
+        view.effect_preset.SetSelection(2)
+        view.preset_changed()
+        assert selected_preset(view) == old
+    else:
+        assert selected_preset(view) == old
     assert view.state.rows[0]['plan'].to_dict() == before
     assert len(view.effect_presets) == len(view.builtin_effect_presets)
     if failure in ('cancel', 'foreign_scope'):
@@ -413,7 +453,7 @@ def test_late_loaded_preset_never_changes_abandoned_owner(preset_view, tmp_path,
     view.frame.run_job = lambda label, operation, done, failed: (pending.append((operation, done)), True)[1]
     view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
     view.effect_preset.SetFocus()
-    view.dispatch('preset_load')
+    view.dispatch('load_preset')
     assert view.busy and not view.effect_preset.IsEnabled()
     assert view.report_box.HasFocus()
     operation, done = pending.pop()
@@ -433,7 +473,7 @@ def test_late_loaded_preset_never_changes_abandoned_owner(preset_view, tmp_path,
 def test_invalid_preset_selection_cannot_capture_another_chain(preset_view, choice):
     view = preset_view
     view.effect_preset.SetSelection(choice)
-    with pytest.raises(ValueError, match='effect preset before capture'):
+    with pytest.raises(ValueError, match='Choose an effect preset'):
         view.settings()
 
 
@@ -448,9 +488,9 @@ def test_loaded_preset_retains_full_parameter_precision_and_empty_defaults(prese
     source = tmp_path / 'precise.json'
     source.write_text(preset.to_text(), encoding='utf-8')
     view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
-    view.dispatch('preset_load')
+    view.dispatch('load_preset')
     assert selected_preset(view) == preset
-    assert 'Effect 2: highpass — enabled: original defaults' in view.preset_preview.GetValue()
+    assert '2. highpass — enabled: original defaults' in view.effect_preset_preview.GetValue()
     plan = capture_selected_book(view, library[2])
     source.unlink()
     assert plan.role.effects == effects
