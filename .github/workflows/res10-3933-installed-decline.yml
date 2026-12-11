@@ -1,0 +1,170 @@
+name: RES-10 isolated installed retrieval decline (development only)
+# Diagnostic ref only. Never merge. No final package, signing, transfer,
+# model resource acquisition or inference. Original source stays immutable.
+on:
+  push:
+    branches: ['res10/ci-only-3933-installed-decline-20261211']
+    paths: ['.github/workflows/res10-3933-installed-decline.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res10-3933-installed-decline-c53e2e667b977bd77dc7c62e07c25c152bba0764
+  cancel-in-progress: false
+jobs:
+  installed-decline:
+    runs-on: windows-2022
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: 'c53e2e667b977bd77dc7c62e07c25c152bba0764'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXPECTED_SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact development source and prepare reviewed build tools
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = (git --no-replace-objects rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:EXPECTED_SOURCE_SHA) { throw 'Incorrect source checkout' }
+          $work = Join-Path $env:RUNNER_TEMP 'res10-3933-decline-development'
+          if (Test-Path -LiteralPath $work) { throw 'Expected a fresh isolated work directory.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Path 'res10-3933-results' | Out-Null
+          $actual | Set-Content -Encoding utf8 'res10-3933-results/source.txt'
+          git --no-replace-objects rev-parse 'HEAD^{tree}' | Set-Content -Encoding utf8 'res10-3933-results/tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble the exact owner-local base through existing pinned builders
+        timeout-minutes: 25
+        run: |
+          python -B packaging/res10_private_package.py assemble --owner-base --work $env:RES10_PACKAGE_WORK --source-commit $env:EXPECTED_SOURCE_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install through the shipped local setup with the installed runtime offline
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $core = Join-Path $work 'bundle'
+          $localOutput = Join-Path $work 'owner-local-bundle'
+          $local = Join-Path $localOutput 'bundle'
+          $evidence = Join-Path $work 'public-evidence'
+          $bootstrap = Join-Path $core 'runtime/python.exe'
+          $ruleNames = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline installation requires enabled firewall profiles.' }
+            # The shipped setup obtains verified prerequisites with its original
+            # base interpreter. Every interpreter in the new installation is
+            # blocked before the files are created or its installer is started.
+            foreach ($relative in @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe', 'ocr/tesseract.exe')) {
+              $program = Join-Path $local $relative
+              $ruleName = 'res8780-owner-install-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $ruleNames += $ruleName
+              $active = @(Get-NetFirewallRule -Name $ruleName -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed runtime outbound block is not active.' }
+            }
+            & $bootstrap -I -B -X utf8 (Join-Path $core 'tools/install-setup/setup_local_install.py') --output $localOutput --download 2>&1 | Tee-Object (Join-Path $evidence 'owner-local-setup.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (!(Test-Path -LiteralPath (Join-Path $local '.venv/Scripts/python.exe') -PathType Leaf)) { throw 'The shipped setup did not install the application.' }
+            Copy-Item -LiteralPath (Join-Path $localOutput 'local-install-receipt.json') -Destination (Join-Path $evidence 'offline-install.json')
+            $localReceipt = Get-Content -LiteralPath (Join-Path $evidence 'offline-install.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($localReceipt.status -cne 'PASS' -or $localReceipt.installation -cne 'PASS' -or $localReceipt.source_commit -cne $env:EXPECTED_SOURCE_SHA -or $localReceipt.bundle -ine $local -or $localReceipt.process_cleanup -cne 'CONFIRMED') { throw 'The local installation receipt does not confirm this exact installed application.' }
+            $installSteps = @($localReceipt.steps | Where-Object { $_.name -ceq 'offline-install' })
+            if ($installSteps.Count -ne 1 -or $installSteps[0].exit_code -ne 0 -or $installSteps[0].status -cne 'PASS') { throw 'The single shipped offline installation did not complete successfully.' }
+            Copy-Item -LiteralPath (Join-Path $core 'bundle-manifest.json') -Destination (Join-Path $evidence 'core-bundle-manifest.json')
+            Copy-Item -LiteralPath (Join-Path $local 'bundle-manifest.json') -Destination (Join-Path $evidence 'bundle-manifest.json')
+            New-Item -ItemType Directory -Force (Join-Path $evidence 'native-runtime') | Out-Null
+            Copy-Item -LiteralPath (Join-Path $local 'native-runtime/native-manifest.json') -Destination (Join-Path $evidence 'native-runtime/native-manifest.json')
+          } finally {
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+          }
+
+      - name: Require installed native retrieval consent decline (no resource acquisition)
+        timeout-minutes: 30
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle/bundle'
+          $evidence = Join-Path $work 'public-evidence'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $ocr = Join-Path $bundle 'ocr'
+          $env:CARR_OCR_DIR = $ocr
+          $env:CARR_CI_OCR_DIR = $ocr
+          $env:TESSDATA_PREFIX = Join-Path $ocr 'tessdata'
+          $env:PATH = "$ocr;$env:PATH"
+          $ruleNames = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled Windows firewall profiles.' }
+            foreach ($program in @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $ocr 'tesseract.exe'))) {
+              $ruleName = 'res10-package-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $ruleNames += $ruleName
+              $active = @(Get-NetFirewallRule -Name $ruleName -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed executable outbound block is not active.' }
+            }
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object 'res10-3933-results/installed-pip-check.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle --retrieval-resource-helper 2>&1 | Tee-Object 'res10-3933-results/installed-decline.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $jsonLine = @(Get-Content -LiteralPath 'res10-3933-results/installed-decline.txt' -Encoding UTF8 | Where-Object { $_ -match '^\{"status":' })
+            if ($jsonLine.Count -ne 1) { throw 'Expected one exact terminal launcher receipt.' }
+            $report = $jsonLine[0] | ConvertFrom-Json
+            $expected = 'SetupRetrievalResource.cmd: declined; installation and both external selections unchanged'
+            if ($report.status -cne 'PASS' -or $report.retrieval_resource_helper -cne 'DECLINE_CHECKED' -or $report.model_inference -cne 'NOT_RUN' -or $report.nvda -cne 'NOT_RUN' -or @($report.cases | Where-Object { $_ -ceq $expected }).Count -ne 1 -or $report.checks -ne @($report.cases).Count) { throw 'Incomplete actual installed decline receipt.' }
+            $jsonLine[0] | Set-Content -Encoding utf8 'res10-3933-results/installed-decline.json'
+            Copy-Item -LiteralPath (Join-Path $evidence 'offline-install.json') -Destination 'res10-3933-results/offline-install.json'
+            Copy-Item -LiteralPath (Join-Path $evidence 'bundle-manifest.json') -Destination 'res10-3933-results/bundle-manifest.json'
+            Copy-Item -LiteralPath (Join-Path $evidence 'core-bundle-manifest.json') -Destination 'res10-3933-results/core-bundle-manifest.json'
+          } finally {
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+          }
+
+      - name: Preserve tracked source identity
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = (git --no-replace-objects rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:EXPECTED_SOURCE_SHA) { throw 'Source identity changed.' }
+          git --no-replace-objects diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain only textual development evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-3933-installed-decline-${{ env.EXPECTED_SOURCE_SHA }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res10-3933-results/*.txt
+            carr-library/res10-3933-results/*.json
+          if-no-files-found: error
+          retention-days: 7
