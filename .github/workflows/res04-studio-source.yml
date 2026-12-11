@@ -5,6 +5,7 @@ on:
     branches:
       - 'resonance/res04-product-*'
       - 'res03/role-stem-channels-20261210-a617'
+      - 'res05/role-stems-current-13a4f6-20261211'
       - 'resfinish/voices-generation-20261210'
   pull_request:
     branches:
@@ -35,7 +36,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
-      RES03_ROLE_STEMS_ONLY: ${{ (github.head_ref || github.ref_name) == 'res03/role-stem-channels-20261210-a617' }}
+      RES03_ROLE_STEMS_ONLY: ${{ (github.head_ref || github.ref_name) == 'res03/role-stem-channels-20261210-a617' || (github.head_ref || github.ref_name) == 'res05/role-stems-current-13a4f6-20261211' }}
       EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
