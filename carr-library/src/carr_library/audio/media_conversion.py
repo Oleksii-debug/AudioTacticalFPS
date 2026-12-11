@@ -552,10 +552,18 @@ class MediaConversionService:
             except (Exception, KeyboardInterrupt, SystemExit) as error:
                 cancelled_run = requested[0] is not None or isinstance(error, (InterruptedError, AudioCancelled, RenderCancelled))
                 status = ('paused' if requested[0] == 'pause' else 'cancelled') if cancelled_run else 'failed'
-                self._save(job, definition, status, count, run_id,
-                           'Stopped; completed results retained' if cancelled_run else 'Failed; completed results retained')
-                if cancelled_run:
-                    raise InterruptedError('Media job stopped; Resume reuses verified completed items.') from error
+                try:
+                    self._save(job, definition, status, count, run_id,
+                               'Stopped; completed results retained' if cancelled_run else 'Failed; completed results retained')
+                except Exception as settlement_error:
+                    # Preserve the worker/publication failure when a full disk
+                    # also prevents recording its terminal state. Resume checks
+                    # durable receipts, including a result published before its
+                    # job counter, rather than trusting this failed save.
+                    error.add_note('Could not settle media checkpoint: ' + type(settlement_error).__name__)
+                else:
+                    if cancelled_run:
+                        raise InterruptedError('Media job stopped; Resume reuses verified completed items.') from error
                 raise
 
     def verify(self, job_id, *, cancelled=lambda: False, content_cancelled=None):

@@ -25,10 +25,12 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-# Exact original Windows collection; source/installed execution remains required.
-EXPECTED_PYTHON_FILES = 489
-EXPECTED_CASES = {'A': 7332, 'B': 173}
-EXPECTED_TOTAL = 7505
+# The selector union is reviewable before an actual Windows collection binds
+# this exact source and its first-party wheel. Unbound totals cannot execute
+# or acknowledge installed qualification; collection itself is not a PASS.
+EXPECTED_PYTHON_FILES = 539
+EXPECTED_CASES = {'A': 8242, 'B': 245}
+EXPECTED_TOTAL = 8487
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -320,7 +322,7 @@ def remaining_deadline(deadline_ms, *, wall_now=None, monotonic_now=None):
     monotonic_now = time.monotonic() if monotonic_now is None else monotonic_now
     require(type(deadline_ms) is int, 'The step deadline must be integer UTC milliseconds.')
     remaining = deadline_ms / 1000 - wall_now
-    require(math.isfinite(remaining) and CLEANUP_RESERVE_SECONDS < remaining <= 4500,
+    require(math.isfinite(remaining) and CLEANUP_RESERVE_SECONDS < remaining <= 3600,
             'The original step deadline has no execution and cleanup time remaining.')
     return monotonic_now + remaining - CLEANUP_RESERVE_SECONDS, remaining
 
@@ -888,8 +890,7 @@ def main(argv=None):
         raise primary
     try:
         counts = merge_results(evidence, final_report)
-        require(sum(counts.values()) == EXPECTED_TOTAL,
-                f'The complete installed total must be {EXPECTED_TOTAL}.')
+        require(sum(counts.values()) == EXPECTED_TOTAL, f'The exact total must be {EXPECTED_TOTAL}.')
         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,

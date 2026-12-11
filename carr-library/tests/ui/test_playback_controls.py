@@ -626,7 +626,7 @@ def test_invalid_new_position_retires_older_queued_playback(workspace, action):
 
 
 if os.name == 'nt':
-    def test_real_short_temp_alias_keeps_prepared_player_controls_current(tmp_path, monkeypatch):
+    def test_real_short_temp_alias_keeps_prepared_player_controls_current(tmp_path, monkeypatch, request):
         import ctypes
         from ctypes import wintypes
         import tempfile
@@ -634,24 +634,50 @@ if os.name == 'nt':
 
         binary = resolve_ffmpeg()
         assert binary is not None, 'Playback acceptance requires the reviewed local FFmpeg runtime.'
-        parent = tmp_path / 'Prepared Playback Alias Parent'
-        parent.mkdir()
-        canonical_parent = parent.resolve(strict=True)
         kernel = ctypes.WinDLL('kernel32.dll', use_last_error=True, winmode=0x800)
         short_path = kernel.GetShortPathNameW
         short_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
         short_path.restype = wintypes.DWORD
-        capacity = short_path(str(canonical_parent), None, 0)
-        assert 1 < capacity <= 32768, f'GetShortPathNameW size failed: {ctypes.get_last_error()}'
-        buffer = ctypes.create_unicode_buffer(capacity)
-        written = short_path(str(canonical_parent), buffer, capacity)
-        assert 0 < written < capacity and len(buffer.value) == written
-        short_parent = Path(buffer.value)
-        # This Windows qualification requires a real alias. An unchanged long
-        # path cannot silently stand in for the RUNNER~1 failure prerequisite.
+
+        # Installed bulk workspaces may be on a volume that does not generate
+        # 8.3 names. Prefer the normal fixture, then try existing user scratch
+        # roots; a real short-name ancestor is sufficient. Never change volume
+        # settings, mock the Win32 API, or accept an unchanged path.
+        roots = [tmp_path, Path(tempfile.gettempdir())]
+        local_appdata = os.environ.get('LOCALAPPDATA')
+        if local_appdata:
+            roots.append(Path(local_appdata) / 'Temp')
+        seen = set()
+        for root in roots:
+            if not root.is_dir():
+                continue
+            root = root.resolve(strict=True)
+            if root in seen:
+                continue
+            seen.add(root)
+            owner = tempfile.TemporaryDirectory(prefix='Prepared Playback Alias Parent ', dir=root)
+            try:
+                parent = Path(owner.name)
+                canonical_parent = parent.resolve(strict=True)
+                capacity = short_path(str(canonical_parent), None, 0)
+                assert 1 < capacity <= 32768, f'GetShortPathNameW size failed: {ctypes.get_last_error()}'
+                buffer = ctypes.create_unicode_buffer(capacity)
+                written = short_path(str(canonical_parent), buffer, capacity)
+                assert 0 < written < capacity and len(buffer.value) == written
+                short_parent = Path(buffer.value)
+                if short_parent == canonical_parent:
+                    owner.cleanup()
+                    continue
+                assert short_parent.samefile(canonical_parent)
+                assert short_parent.resolve(strict=True) == canonical_parent
+            except BaseException:
+                owner.cleanup()
+                raise
+            request.addfinalizer(owner.cleanup)
+            break
+        else:
+            raise AssertionError('Playback acceptance requires a distinct real Windows short path in an owned temporary directory.')
         assert short_parent != canonical_parent
-        assert short_parent.samefile(canonical_parent)
-        assert short_parent.resolve(strict=True) == canonical_parent
         monkeypatch.setattr(tempfile, 'tempdir', str(short_parent))
 
         class SourceDevice(Device):

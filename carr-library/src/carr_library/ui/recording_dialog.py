@@ -4,7 +4,8 @@ import threading
 import time
 
 from ..audio.capture_types import AudioCancelled, AudioCleanupPending
-from ..audio.recording import RecordingOptions, RecordingService, RecordingState, unverified_recording_files
+from ..audio.recording import (DirectShowStartError, RecordingOptions, RecordingService,
+                               RecordingState, unverified_recording_files)
 from ..audio.player import WavePlayer
 from ..audio.windows_recording import MicrophoneOpenError
 from .operation_progress import operation_progress_for
@@ -62,7 +63,8 @@ def show_recording(frame, *, on_selected=None):
     saved = field(tr('Saved recordings'), wx.Choice, choices=[])
     details = field(tr('Recording result and retained input path'), wx.TextCtrl,
                     value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
-    status = field(tr('Recording status'), wx.TextCtrl, value=tr('No microphone selected.'), style=wx.TE_READONLY)
+    status = field(tr('Recording status'), wx.TextCtrl, value=tr('No microphone selected.'),
+                   style=wx.TE_READONLY | wx.TE_MULTILINE)
     gauge = wx.Gauge(body, range=100)
     gauge.SetName(tr('Recording operation progress'))
     progress_label = wx.StaticText(body, label=tr('Ready'))
@@ -294,12 +296,17 @@ def show_recording(frame, *, on_selected=None):
                     notice = tr('Recording operation failed')
                     diagnostic = tr(str(exc))
                     if isinstance(exc, MicrophoneOpenError):
-                        notice = tr('Windows could not open the selected microphone. '
-                                    'Check microphone access for desktop apps in Windows settings. '
+                        notice = tr('Windows could not open the selected microphone. Check that your microphone is connected.\n'
+                                    'Check microphone access for desktop apps in Windows settings.\n'
                                     'Choose Refresh microphones, then select the device again.')
                         # Only the owned guidance goes to progress speech. Keep
                         # the original Windows code and text in the dialog.
                         diagnostic = notice + ' ' + str(exc)
+                    elif isinstance(exc, DirectShowStartError):
+                        notice = tr('FFmpeg stopped before recording started.\n'
+                                    'Check that the microphone is connected and that desktop apps can use it.\n'
+                                    'Choose Refresh microphones, then select the device again.')
+                        diagnostic = notice + '\n' + str(exc)
                     if token is not None:
                         observe('fail', notice, token=token)
                     status.SetValue(diagnostic)

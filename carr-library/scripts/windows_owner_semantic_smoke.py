@@ -8,6 +8,7 @@ data created here are synthetic and live in a fresh RUNNER_TEMP directory.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import importlib
 import importlib.metadata
@@ -66,6 +67,35 @@ def _admit_installed(bundle, commit, checkout):
     return package, {'manifest_sha256': manifest_sha256}
 
 
+def _verify_import_records(package, hashes):
+    """Require the selected wheel to own every imported application file."""
+    owners = []
+    for distribution in importlib.metadata.distributions():
+        members = tuple(distribution.files or ())
+        if any(str(member).replace('\\', '/') == 'carr_library/__init__.py'
+               and Path(distribution.locate_file(member)).resolve() == package / '__init__.py'
+               for member in members):
+            owners.append((distribution, members))
+    require(len(owners) == 1, 'Exactly one wheel RECORD must own the installed application.')
+    distribution, members = owners[0]
+    records = {}
+    for member in members:
+        relative = str(member).replace('\\', '/')
+        if relative.split('/', 1)[0] in ('carr_library', 'bootstrap'):
+            require(relative not in records, 'Duplicate installed application RECORD row: ' + relative)
+            records[relative] = member
+    for name, digest in hashes.items():
+        actual = Path(sys.modules[name].__file__).resolve(strict=True)
+        member = records.get(actual.relative_to(package.parent).as_posix())
+        require(member is not None and Path(distribution.locate_file(member)).resolve(strict=True) == actual,
+                'The wheel RECORD does not own the imported application module: ' + name)
+        raw = actual.read_bytes()
+        encoded = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b'=').decode('ascii')
+        require(sha(raw) == digest and type(member.size) is int and member.size == len(raw)
+                and member.hash is not None and member.hash.mode == 'sha256' and member.hash.value == encoded,
+                'Installed module differs from its wheel RECORD or selected source: ' + name)
+
+
 def _installed_modules(package, checkout, *, required=()):
     """Bind every imported application module, including namespace packages."""
     hashes = {}
@@ -90,6 +120,7 @@ def _installed_modules(package, checkout, *, required=()):
                 'Installed module differs from the selected application: ' + name)
         hashes[name] = digest
     require(set(required).issubset(hashes), 'A required installed application module was not executed.')
+    _verify_import_records(package, hashes)
     return hashes
 
 

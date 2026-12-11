@@ -1,0 +1,295 @@
+"""Bind ordinary verified-output export to the review that opened its dialogs.
+
+Native controls are represented at their event boundaries. Retained-file
+publication below also uses the real service with a synthetic protocol child;
+this module does not claim wx/NVDA or Whisper quality acceptance.
+"""
+from copy import deepcopy
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+from carr_library import transcription_exports
+from tests.test_transcription_service import prepared_environment, real_protocol_child
+from carr_library.ui import research_actions
+from tests.ui.test_transcription_dialog import view_fixture
+
+
+@pytest.fixture
+def export_view(tmp_path, monkeypatch):
+    view, finish = view_fixture(tmp_path / 'library')
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [
+        {'path': 'Україна.txt', 'format': 'txt', 'bytes': 12},
+        {'path': 'Україна.srt', 'format': 'srt', 'bytes': 24}]}
+    view.outputs.SetSelection(0)
+    hooks, events = {}, []
+    destination = tmp_path / 'Збережений транскрипт'
+    actual_export = transcription_exports.export_results
+    publish = Mock(return_value={'path': str(destination), 'files': 2})
+    monkeypatch.setattr(transcription_exports, 'export_results', publish)
+
+    def fire(phase):
+        events.append(phase)
+        hook = hooks.pop(phase, None)
+        if hook is not None:
+            hook()
+
+    class Formats:
+        def __init__(self, *args, **kwargs):
+            fire('formats-construct')
+        def SetSelections(self, values):
+            self.values = values
+            fire('formats-defaults')
+        def ShowModal(self):
+            fire('formats-show')
+            return 1
+        def GetSelections(self):
+            fire('formats-read')
+            return self.values
+        def Destroy(self):
+            fire('formats-destroy')
+
+    class Parent:
+        def __init__(self, *args, **kwargs):
+            fire('parent-construct')
+        def ShowModal(self):
+            fire('parent-show')
+            return 1
+        def GetPath(self):
+            fire('parent-read')
+            return str(tmp_path)
+        def Destroy(self):
+            fire('parent-destroy')
+
+    def name(*args, **kwargs):
+        fire('name')
+        return destination.name
+
+    def dialogs():
+        fire('name-construct')
+        return SimpleNamespace(text=name)
+
+    view.wx.MultiChoiceDialog, view.wx.DirDialog = Formats, Parent
+    view.wx.ID_OK, view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 1, 2, 4
+    monkeypatch.setattr(research_actions, 'NativeDialogs', dialogs)
+    return SimpleNamespace(**locals())
+
+
+def test_new_job_during_parent_choice_revokes_the_previous_export(export_view):
+    h = export_view
+    h.hooks['parent-show'] = h.view.new
+    h.view.export()
+    assert not h.view.frame.calls
+    assert h.view.current_job is None and h.view.summary is None
+    assert not h.destination.exists()
+    h.publish.assert_not_called()
+
+
+def test_export_worker_cannot_use_an_expired_job_review(export_view):
+    h = export_view
+    h.view.export()
+    h.view.current_job = 'b' * 32
+    h.view.report('Successor job is being reviewed.')
+    h.finish()
+    h.publish.assert_not_called()
+    assert h.view.status.GetValue() == 'Successor job is being reviewed.'
+    assert not h.view.session.busy
+
+
+PHASES = ('formats-construct', 'formats-defaults', 'formats-show', 'formats-read',
+          'formats-destroy', 'parent-construct', 'parent-show', 'parent-read',
+          'parent-destroy', 'name-construct', 'name')
+
+
+@pytest.mark.parametrize('phase', PHASES)
+def test_new_job_at_each_native_boundary_stops_the_old_export(export_view, phase):
+    h = export_view
+    h.hooks[phase] = h.view.new
+    h.view.export()
+    assert not h.view.frame.calls
+    assert not h.destination.exists()
+    assert getattr(h.view, '_export_request', None) is None
+    assert h.events.count('formats-destroy') == 1
+    if 'parent-construct' in h.events:
+        assert h.events.count('parent-destroy') == 1
+    if phase.startswith('formats'):
+        assert 'parent-construct' not in h.events
+    if phase != 'name':
+        assert 'name' not in h.events
+    h.publish.assert_not_called()
+
+
+def change_review(h, change):
+    h.view.report('Successor review stays visible.')
+    if change == 'completion':
+        h.view.summary['completion_sha256'] = 'd' * 64
+    elif change == 'output-metadata':
+        h.view.summary['outputs'][0]['bytes'] += 1
+    elif change == 'same-bytes-new-review':
+        h.view.summary = deepcopy(h.view.summary)
+    elif change == 'service':
+        h.view.service = SimpleNamespace(library_root=h.view.root)
+    elif change == 'service-root':
+        h.view.service.library_root = h.tmp_path / 'other-library'
+    elif change == 'library':
+        h.view.frame.library = SimpleNamespace(root=h.view.root)
+    elif change == 'window':
+        h.view.dialog = object()
+    elif change == 'generation':
+        h.view.session.generation += 1
+    elif change == 'close':
+        h.view.session.request_close()
+    elif change == 'stop':
+        h.view.session.cancel.set()
+    else:
+        raise AssertionError(change)
+
+
+@pytest.mark.parametrize('change', ['completion', 'output-metadata', 'same-bytes-new-review',
+    'service', 'service-root', 'library', 'window', 'generation', 'close', 'stop'])
+def test_changed_review_during_name_entry_cannot_submit(export_view, change):
+    h = export_view
+    h.hooks['name'] = lambda: change_review(h, change)
+    h.view.export()
+    assert not h.view.frame.calls
+    assert h.view.status.GetValue() == 'Successor review stays visible.'
+    assert getattr(h.view, '_export_request', None) is None
+    h.publish.assert_not_called()
+
+
+@pytest.mark.parametrize('phase', PHASES)
+def test_nested_export_command_opens_one_prompt_sequence(export_view, phase):
+    h = export_view
+    h.hooks[phase] = h.view.export
+    h.view.export()
+    assert len(h.view.frame.calls) == 1
+    assert h.events == list(PHASES)
+    h.finish()
+    h.publish.assert_called_once()
+    assert not h.view.session.busy and getattr(h.view, '_export_request', None) is None
+
+
+@pytest.mark.parametrize('change', ['completion', 'output-metadata', 'same-bytes-new-review',
+    'service', 'service-root'])
+def test_copy_checkpoints_stop_when_the_review_is_replaced(export_view, change):
+    h = export_view
+    def copy(*args, cancelled, **kwargs):
+        assert not cancelled()
+        change_review(h, change)
+        assert cancelled()
+        raise InterruptedError('The old export stopped before publication.')
+    h.publish.side_effect = copy
+    h.view.export()
+    h.finish()
+    assert h.view.status.GetValue() == 'Successor review stays visible.'
+    assert not h.view.session.busy and not h.destination.exists()
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure', 'directory-sync-pending'])
+def test_late_result_or_error_cannot_overwrite_a_successor_review(export_view, outcome):
+    h = export_view
+    def copy(*args, **kwargs):
+        change_review(h, 'same-bytes-new-review')
+        if outcome == 'failure':
+            raise OSError('Original export failed.')
+        if outcome == 'directory-sync-pending':
+            raise transcription_exports.PublishedExportError(h.destination)
+        return {'path': str(h.destination), 'files': 2}
+    h.publish.side_effect = copy
+    h.view.export()
+    h.finish()
+    assert h.view.status.GetValue() == 'Successor review stays visible.'
+    assert not h.view.session.busy
+
+
+@pytest.mark.parametrize('stale', [False, True])
+def test_native_error_is_reported_only_for_its_current_review(export_view, stale):
+    h = export_view
+    def fail():
+        if stale:
+            change_review(h, 'same-bytes-new-review')
+        raise OSError('Native folder selection failed.')
+    h.hooks['parent-show'] = fail
+    h.view.export()
+    assert not h.view.frame.calls
+    assert h.events.count('parent-destroy') == 1
+    assert getattr(h.view, '_export_request', None) is None
+    status = h.view.status.GetValue()
+    if stale:
+        assert status == 'Successor review stays visible.'
+    else:
+        assert 'A local file could not be accessed:' in status
+
+
+def test_current_worker_failure_is_visible_and_retry_can_start(export_view):
+    h = export_view
+    h.publish.side_effect = ValueError('The reviewed transcription changed. Verify the current outputs first.')
+    h.view.export()
+    h.finish()
+    assert 'Verify the current outputs first.' in h.view.status.GetValue()
+    assert not h.view.session.busy and getattr(h.view, '_export_request', None) is None
+    h.publish.side_effect = None
+    h.view.session.cancel.set()
+    h.view.export()
+    h.finish()
+    assert h.publish.call_count == 2
+    assert 'Exported 2 verified files' in h.view.status.GetValue()
+
+
+def test_stop_after_publication_keeps_the_success_notice(export_view):
+    h = export_view
+    def copy(*args, **kwargs):
+        h.view.session.cancel.set()
+        return {'path': str(h.destination), 'files': 2, 'cleanup_warning': 'Owned cleanup needs review.'}
+    h.publish.side_effect = copy
+    h.view.export()
+    h.finish()
+    assert 'Exported 2 verified files' in h.view.status.GetValue()
+    assert h.view.status.GetValue().endswith('Owned cleanup needs review.')
+
+
+@pytest.mark.parametrize('change', ['modal', 'worker', 'unchanged'])
+def test_actual_retained_export_publishes_only_the_current_review(
+        export_view, prepared_environment, real_protocol_child, change):
+    import hashlib
+    import json
+
+    h = export_view
+    service, manifest, source, settings = prepared_environment(
+        settings={'output_srt': True, 'output_vtt': True, 'output_json': True})
+    identity = service.prepare([source], manifest, settings)
+    summary = service.run(identity, manifest, timeout=10)
+    originals = {row['path']: (Path(summary['results_root']) / row['path']).read_bytes()
+                 for row in summary['outputs']}
+    h.view.service, h.view.root = service, service.library_root
+    h.view.frame.library.root = h.view.session.root = service.library_root
+    h.view.current_job, h.view.summary = identity, summary
+    h.monkeypatch.setattr(transcription_exports, 'export_results', h.actual_export)
+    if change == 'modal':
+        h.hooks['name'] = h.view.new
+    h.view.export()
+    if change == 'worker':
+        change_review(h, 'same-bytes-new-review')
+    if h.view.frame.pending is not None:
+        h.finish()
+    if change == 'unchanged':
+        receipt = json.loads((h.destination / 'transcription-export.json').read_text(encoding='utf-8'))
+        assert receipt['job_id'] == identity
+        assert receipt['completion_sha256'] == summary['completion_sha256']
+        assert {row['format'] for row in receipt['outputs']} == {'txt', 'srt', 'vtt', 'json'}
+        assert len(receipt['outputs']) == len(summary['outputs'])
+        for row in receipt['outputs']:
+            copied = (h.destination / 'files' / row['path']).read_bytes()
+            assert copied == originals[row['path']]
+            assert hashlib.sha256(copied).hexdigest() == row['sha256']
+        assert 'Exported ' in h.view.status.GetValue()
+    else:
+        assert not h.destination.exists()
+    assert not list(h.tmp_path.glob('.transcription-export-*'))
+    assert service.completed(identity)['completion_sha256'] == summary['completion_sha256']
+    for path, content in originals.items():
+        assert (Path(summary['results_root']) / path).read_bytes() == content

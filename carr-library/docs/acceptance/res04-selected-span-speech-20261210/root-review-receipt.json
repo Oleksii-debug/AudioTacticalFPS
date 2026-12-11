@@ -1,0 +1,76 @@
+{
+  "kind": "selected-span-speech-root-review-receipt",
+  "version": 1,
+  "written_utc": "2026-12-10T08:50:37.629114+00:00",
+  "previous_public_source_commit": "ae7b4be62eaba9263c1e407a8123d6184ab45cbd",
+  "previous_public_source_run": 48506165906,
+  "previous_verdict_at_review": "PENDING; no primary result yet, not counted as PASS",
+  "new_local_product_commit": "0a8fa90342e5615713a12a6e6d9d8bad83970557",
+  "new_local_source_tree": "11c31a0a921d149110bfd84dd114b3025ff6b234",
+  "parent_cases": 446,
+  "subtests_separate": 40,
+  "errors": 0,
+  "failed": 0,
+  "skipped": 0,
+  "modules": [
+    "tests/audio/test_span_voices.py",
+    "tests/audio/test_span_voice_languages.py",
+    "tests/audio/test_span_speech.py",
+    "tests/ui/test_audio_studio.py",
+    "tests/assistant/test_res06_studio_document_contract.py",
+    "tests/ui/test_res13_studio_action_locale.py"
+  ],
+  "postimages": {
+    "carr-library/docs/AUDIO_STUDIO_V3.md": {
+      "sha256": "0de8b94090c459f8d0235a8f76d0ee97b8dead0d2d31c7bd372e36b8e9337a02",
+      "git_blob": "174b39f9eb08cf8145e43912d744b5c7b32c2b4b"
+    },
+    "carr-library/src/carr_library/audio/span_voices.py": {
+      "sha256": "24a5002f591ea57a24914cf3ce3050430b6616397cdb776716f0ddb9ebb793c6",
+      "git_blob": "d9b58abfe17aeac573b3026cc81375a041c2e70b"
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "sha256": "0c8a87ab48da370db85ad51cd2fd796a5b3ba9847452b8b7c848f2c28748aa64",
+      "git_blob": "c1004cbfbb63b769023a62e495d0d0078298f464"
+    },
+    "carr-library/src/carr_library/ui/span_speech.py": {
+      "sha256": "0f478cb45a0965a17fb6ff86344de25b001b57511fc77b5152e480cab68da53d",
+      "git_blob": "ce060f0dd085ead12cac7c9b366b7291fbd43213"
+    },
+    "carr-library/src/carr_library/ui/studio_labels.py": {
+      "sha256": "0c51beff2f6afe7b0f84a4ccdf364c3e0d073bee768c5ea74fcdc249d459fb09",
+      "git_blob": "218b63ec8ef7efed97b4272a96bc0dbb88bb063b"
+    },
+    "carr-library/tests/audio/test_span_speech.py": {
+      "sha256": "605eb45abdb31b3b1a1aad1f5b7584308d68af301b46ba273054b66e417e186a",
+      "git_blob": "73e312fb0765f2b145187cd8adae6f7fad24b705"
+    }
+  },
+  "primary_artifacts": {
+    "root-review-tests.log": "653675af423274a96c7e093007456f3cfd81b0a94ce315cf11ad40a4d1f9e170",
+    "root-review-tests.xml": "fd11f2ce1d3da7f2af4882e257dc8a2aec98b84d38b7dc7806fa10cc643ade98"
+  },
+  "pre_fix_observed": {
+    "unchanged_apply_created_override": true,
+    "dirty": true,
+    "result_invalidated": true,
+    "changes": 1,
+    "moved_selection_after_chooser": [
+      6,
+      12
+    ],
+    "stale_assigned_range": [
+      0,
+      5
+    ],
+    "chooser_calls": 2,
+    "errors": 0
+  },
+  "remediation": [
+    "Default settings on an unassigned exact selection now leave the inherited voice, draft editing, dirty state, previous render and saved bytes unchanged. Reset of an actual saved assignment still preserves its voice and language.",
+    "The ordinary voice chooser now revalidates exact selected_source_offsets after both the voice and language modal. A moved selection aborts before old-range assignment and preserves prior controls, saved bytes and render."
+  ],
+  "native_windows_gui": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "human_listening": "NOT_RUN"
+}
