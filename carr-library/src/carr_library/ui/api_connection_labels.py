@@ -2,6 +2,7 @@
 from .provider_ocr_labels import UK as OCR_UK
 
 UK = {
+    "Local research (Qwen3)": "Локальні дослідження (Qwen3)",
     **OCR_UK,
     'Reviewed provider plans (&J)': 'Погоджені плани запитів (&J)',
     '&History and costs': 'Історія та витрати (&H)',
@@ -25,10 +26,6 @@ UK = {
     'The provider result was saved to {output}, but its private history could not be completed. Operation {operation}. Do not repeat the paid request.':
         'Результат провайдера збережено в {output}, але його приватну історію не вдалося завершити. Запит {operation}. Не повторюйте платний запит.',
     'Verified raw recovery copy: {path}': 'Перевірена копія початкової відповіді для відновлення: {path}',
-    "The selected library changed. Reopen translation before reviewing a request.":
-        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
-    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
-        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":
