@@ -772,21 +772,35 @@ def create_recording_project(library_root, identity, *, title, cancelled=lambda:
 class RecordingActions:
     def __init__(self, frame):
         self.frame = frame
+        self._opening = False
 
     def open(self, event=None):
+        # The saved-take chooser and title prompt both run nested native event
+        # loops. A second menu event must not acquire another project authority.
+        if self._opening:
+            return
         tr = dialog_translator(self.frame, RECORDING_UK)
+        self._opening = True
         try:
             return self._open(event)
         except Exception as exc:
             self.frame.report(tr('Recording could not open: ') + str(exc))
+        finally:
+            self._opening = False
 
     def _open(self, event=None):
         import wx
         frame, library = self.frame, self.frame.library
         tr = dialog_translator(frame, RECORDING_UK)
+        def current():
+            return frame.library is library and not getattr(frame, '_closing', False)
+
+        def idle():
+            return (current() and not getattr(frame, 'working', False)
+                    and not getattr(frame, 'busy', False))
+
         selected = show_recording(frame)
-        if (selected is None or getattr(frame, '_closing', False)
-                or frame.library is not library):
+        if selected is None or not idle():
             return
         # A legacy receipt may have a longer title than the current Studio.
         # Confirm the new project title without altering the original receipt.
@@ -794,14 +808,17 @@ class RecordingActions:
                                     tr('Use the verified microphone recording'),
                                     value=selected['title'][:256])
         try:
-            if prompt.ShowModal() != wx.ID_OK or frame.library is not library:
+            if not idle() or prompt.ShowModal() != wx.ID_OK or not idle():
                 return
             title = prompt.GetValue()
+            if not idle():
+                return
         finally:
             prompt.Destroy()
-
-        def current():
-            return frame.library is library and not getattr(frame, '_closing', False)
+        # Destruction can dispatch a native event before run_job is admitted.
+        # Never dispatch a stale recording into a closing or busy desktop.
+        if not idle():
+            return
 
         def cancelled():
             return frame.cancel_event.is_set() or not current()
