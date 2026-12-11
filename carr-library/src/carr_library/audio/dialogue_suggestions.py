@@ -181,6 +181,36 @@ def _lines(source):
     return source.splitlines(keepends=True)
 
 
+# Explicit numbered document divisions are not character names, even when
+# adjacent or capitalized. Keep arbitrary multiword role names reviewable.
+_NUMBERED_DIVISIONS = frozenset((
+    'chapter', 'section', 'part', 'act', 'scene',
+    'розділ', 'глава', 'частина', 'акт', 'сцена'))
+_DIVISION_NUMBERS = frozenset((
+    'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+    'seventeen', 'eighteen', 'nineteen', 'twenty',
+    'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh',
+    'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth',
+    'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth',
+    'nineteenth', 'twentieth',
+    'один', 'одна', 'два', 'дві', 'три', 'чотири', 'п’ять', "п'ять",
+    'шість', 'сім', 'вісім', 'дев’ять', "дев'ять", 'десять',
+    'перший', 'перша', 'другий', 'друга', 'третій', 'третя',
+    'четвертий', 'четверта', 'п’ятий', "п'ятий", 'п’ята', "п'ята",
+    'шостий', 'шоста', 'сьомий', 'сьома', 'восьмий', 'восьма',
+    'дев’ятий', "дев'ятий", 'дев’ята', "дев'ята", 'десятий', 'десята'))
+_ROMAN_DIVISION = re.compile(
+    r'(?=[IVXLCDM]+$)M{0,4}(?:CM|CD|D?C{0,3})'
+    r'(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})')
+
+
+def _numbered_division(words):
+    return (len(words) == 2 and words[0].casefold() in _NUMBERED_DIVISIONS
+            and (words[1].casefold() in _DIVISION_NUMBERS
+                 or _ROMAN_DIVISION.fullmatch(words[1]) is not None))
+
+
 def _named(line):
     if ':' not in line:
         return None
@@ -188,6 +218,7 @@ def _named(line):
     words = label.split()
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
+            or _numbered_division(words)
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
