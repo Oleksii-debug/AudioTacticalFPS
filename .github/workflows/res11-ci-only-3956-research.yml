@@ -1,4 +1,4 @@
-name: RES-13 exact 3956 research progress localization regression
+name: RES-11 exact 3956 research job receipt regression
 on:
   push:
     branches: ['res11/ci-only-3956-research-17853fa-20261211']
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res11-ci-only-3956-research-progress-locale
+  group: res11-ci-only-3956-research-job-receipts
   cancel-in-progress: false
 jobs:
   source:
@@ -22,7 +22,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: 'a64951a49a2bdd73c3d5a98d57434d6bca71ce0b'
+      EXPECTED_SOURCE: 'f2b66abc28e748eac3c6065a1ec657f46f827a5e'
       PYTHONPATH: src
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -42,7 +42,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'a64951a49a2bdd73c3d5a98d57434d6bca71ce0b'
+          ref: 'f2b66abc28e748eac3c6065a1ec657f46f827a5e'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -51,11 +51,11 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          mkdir res13-3956-progress-receipts
+          mkdir res11-3956-research-job-receipts
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          git rev-parse HEAD > res13-3956-progress-receipts/source-commit.txt
-          git rev-parse 'HEAD^{tree}' > res13-3956-progress-receipts/source-tree.txt
-          printf '%s\n' "$GITHUB_SHA" > res13-3956-progress-receipts/diagnostic-commit.txt
+          git rev-parse HEAD > res11-3956-research-job-receipts/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > res11-3956-research-job-receipts/source-tree.txt
+          printf '%s\n' "$GITHUB_SHA" > res11-3956-research-job-receipts/diagnostic-commit.txt
           python - <<'PY'
           import importlib.metadata as m
           from pathlib import Path
@@ -71,9 +71,9 @@ jobs:
           assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())
           PY
           python -m pip check
-          python -m pip list --format=json > res13-3956-progress-receipts/dependencies.json
-      # Only newly changed source presentation. Never merge this diagnostic branch.
-      - name: Strict new research title regression and shared progress captions
+          python -m pip list --format=json > res11-3956-research-job-receipts/dependencies.json
+      # Only materially changed research job receipts. Never merge this diagnostic branch.
+      - name: Strict complete changed research source module
         run: |
           set -euo pipefail
           python -B - <<'PY'
@@ -81,10 +81,9 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
           suites = [
-              ("tests/ui/test_research_menu_keyboard_contract.py::test_owned_research_job_titles_use_bilingual_progress_captions", 1),
-              ("tests/ui/test_progress_labels.py", 38),
+              ("tests/research/test_local_answers.py", 185),
           ]
-          out = Path('res13-3956-progress-receipts')
+          out = Path('res11-3956-research-job-receipts')
           receipts = []
           for i, (selector, expected) in enumerate(suites):
               xml = out / f'{i:02d}.xml'
@@ -110,19 +109,19 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          Path('res13-3956-progress-receipts/boundaries.json').write_text(json.dumps({
+          Path('res11-3956-research-job-receipts/boundaries.json').write_text(json.dumps({
               'source': os.environ['EXPECTED_SOURCE'],
               'diagnostic': os.environ['GITHUB_SHA'],
               'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
               'actual_model': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
               'physical_keyboard': 'NOT_RUN', 'quality_acceptance': 'NOT_RUN',
-              'scope': 'Only changed source locale captions and one new regression',
+              'scope': 'Full research module including six new job receipt cases; synthetic transport only',
           }, indent=2) + '\n', encoding='utf-8')
           PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-3956-progress-${{ matrix.os }}-${{ github.run_id }}
-          path: carr-library/res13-3956-progress-receipts/
+          name: res11-3956-research-job-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/res11-3956-research-job-receipts/
           if-no-files-found: error
           retention-days: 7
