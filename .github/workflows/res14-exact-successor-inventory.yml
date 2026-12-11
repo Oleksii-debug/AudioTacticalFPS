@@ -1,0 +1,126 @@
+name: RES-14 exact successor Windows collection
+
+on:
+  push:
+    branches: ['res14/installed-inventory-88a19966-20261211']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-installed-inventory-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    if: github.ref == 'refs/heads/res14/installed-inventory-88a19966-20261211'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: python
+        working-directory: carr-library
+    env:
+      EXACT_SOURCE_SHA: '88a1996663185dc8fbf52a031acf3fcb51812f68'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXACT_SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install retained dependency pins and record exact source
+        run: |
+          import json, os, pathlib, subprocess, sys, tomllib
+          results = pathlib.Path('canonical-carry-results')
+          results.mkdir()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['EXACT_SOURCE_SHA']
+          (results / 'source-commit.txt').write_text(commit + '\n', encoding='utf-8')
+          (results / 'source-tree.txt').write_text(subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True), encoding='utf-8')
+          if sys.platform == 'win32':
+              for lock in ('windows-semantic-cp311.lock', 'windows-sync-test-cp311.lock'):
+                  subprocess.run([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+                                  '--require-hashes', '-r', 'packaging/' + lock], check=True)
+          else:
+              subprocess.run([sys.executable, '-m', 'pip', 'install',
+                              'setuptools==84.2.1', 'wheel==0.48.0'], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+                          '--require-hashes', '-r', 'packaging/trusted-client.lock'], check=True)
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          dependencies = [*project['dependencies'], *project['optional-dependencies']['test']]
+          if sys.platform != 'win32':
+              dependencies += project['optional-dependencies']['ocr-language-detection']
+          subprocess.run([sys.executable, '-m', 'pip', 'install', *dependencies], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+          (results / 'dependencies.json').write_text(subprocess.check_output(
+              [sys.executable, '-m', 'pip', 'list', '--format=json'], text=True), encoding='utf-8')
+      - name: Build only the first-party Windows source wheel
+        run: |
+          import os, pathlib, subprocess, sys
+          wheelhouse = pathlib.Path(os.environ['RUNNER_TEMP']) / 'canonical-carry-first-party-wheel'
+          wheelhouse.mkdir()
+          subprocess.run([sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
+                          '--wheel-dir', str(wheelhouse), '.'], check=True)
+          wheels = list(wheelhouse.glob('*.whl'))
+          assert len(wheels) == 1, wheels
+          pathlib.Path('canonical-carry-results/wheel-path.txt').write_text(str(wheels[0]) + '\n', encoding='utf-8')
+      - name: Collect every Windows bulk selector without running its tests
+        run: |
+          import json, os, pathlib, subprocess, sys
+          assert sys.platform == 'win32'
+          results = pathlib.Path('canonical-carry-results')
+          wheel = pathlib.Path((results / 'wheel-path.txt').read_text(encoding='utf-8').strip())
+          receipts = {}
+          for cohort in ('A', 'B'):
+              output = results / ('collection-' + cohort + '.json')
+              completed = subprocess.run([sys.executable, '-B', 'scripts/collect_resfinish_canonical_inventory.py',
+                  '--source-commit', os.environ['EXACT_SOURCE_SHA'], '--wheel', str(wheel), '--cohort', cohort,
+                  '--output', str(output)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              (results / ('collection-' + cohort + '.log')).write_text(completed.stdout, encoding='utf-8')
+              print(completed.stdout, flush=True)
+              assert completed.returncode == 0, (cohort, completed.returncode)
+              receipt = json.loads(output.read_text(encoding='utf-8'))
+              assert receipt['status'] == 'COLLECTED_ONLY' and receipt['platform'] == 'win32'
+              assert receipt['source_commit'] == os.environ['EXACT_SOURCE_SHA']
+              assert receipt['pytest_exit'] == 0 and receipt['collected_cases'] > 0
+              assert not receipt['collection_adverse'] and not receipt['deselected'] and receipt['executed_reports'] == 0
+              receipts[cohort] = receipt
+          assert receipts['A']['wheel'] == receipts['B']['wheel']
+          assert set(receipts['A']['nodeids']).isdisjoint(receipts['B']['nodeids'])
+          assert sum(len(row['selector_occurrences']) for row in receipts.values()) == 243
+          result = {'status': 'COLLECTED_ONLY', 'source_commit': os.environ['EXACT_SOURCE_SHA'],
+                    'source_tree': receipts['A']['source_tree'],
+                    'cases': {name: row['collected_cases'] for name, row in receipts.items()},
+                    'total': sum(row['collected_cases'] for row in receipts.values()),
+                    'first_party_python_files': receipts['A']['wheel']['python_files'],
+                    'source_wheel': receipts['A']['wheel'],
+                    'test_execution': 'NOT_RUN', 'installed_qualification': 'NOT_CLAIMED'}
+          (results / 'windows-inventory.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({key: value for key, value in result.items() if key != 'source_wheel'}), flush=True)
+      - name: Verify the selected source stayed unchanged
+        if: ${{ !cancelled() }}
+        run: |
+          import subprocess
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], check=True)
+          subprocess.run(['python', '-m', 'pip', 'check'], check=True)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-inventory-88a19966-${{ github.sha }}
+          path: carr-library/canonical-carry-results/
+          if-no-files-found: error
+          retention-days: 7
