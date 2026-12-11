@@ -228,3 +228,112 @@ def test_two_runtime_argument_aliases_cannot_select_different_inventories(runtim
         with omni._runtime(root, lambda: False, runtime=sealed,
                            runtime_sha=runtimes['optimized'][1], device='CPU'):
             pytest.fail('Conflicting runtime pins must not select either inventory.')
+
+
+@pytest.mark.parametrize('route,previous,current', [
+    ('sealed', 'kx47-omnivoice-cpu-avx2-4', 'kx47-omnivoice-cpu-avx2-5'),
+    ('baseline', 'kx47-omnivoice-7', 'kx47-omnivoice-8'),
+    ('optimized', 'kx47-omnivoice-7-avx2-quality', 'kx47-omnivoice-8-avx2-quality'),
+    ('vulkan', 'kx47-omnivoice-7', 'kx47-omnivoice-8'),
+])
+def test_epoch_migration_preserves_historical_receipts_and_reuses_only_current(
+        runtimes, tmp_path, monkeypatch, route, previous, current):
+    """Actual registry, Studio production, chunk cache and FFmpeg; synthetic model peer.
+
+    Seed an earlier epoch by changing only the cache identity reported to the
+    production planner. No native model runs, and the previous code is not
+    asserted to be safe. The current registered engine must execute again.
+    """
+    import os
+    import shutil
+    import struct
+    from carr_library.audio.production import parse_script, render_project
+
+    root, runtime, native, device = runtimes[route]
+    reference = tmp_path / 'reference.wav'
+    _wave(reference)
+    manifest_path = omni.prepare_profile(reference, 'Public synthetic reference.', root,
+        tmp_path / 'voice', name='Synthetic cache epoch', languages=('en', 'uk'),
+        device=device, authorized=True, runtime_sha=runtime)
+    library = tmp_path / 'library'
+    library.mkdir()
+    profile = EngineProfileStore(library).register(manifest_path)
+    registry = configured_voice_registry(library)
+    voice = 'local-' + profile.id + ':voice'
+    identity = registry.cache_identity(voice)
+    assert identity['adapter'] == current
+    peer_calls = []
+
+    def owned_run(command, **kwargs):
+        source = command[command.index('-c') + 1]
+        if source == cpu._CPU_PROBE:
+            assert route == 'sealed'
+            return json.dumps({'python': [3, 11, 18], 'numpy': '1.26.4',
+                'features': dict.fromkeys(cpu.MINIMUM_CPU, True)}).encode()
+        assert source == (omni._PORTABLE_CPU_WORKER if route == 'sealed' else omni._WORKER)
+        assert command[-5:-2] == [root / native, device, 'uk']
+        assert kwargs['data'] == 'Синтетичний текст.'.encode('utf-8')
+        peer_calls.append(kwargs['data'])
+        # Different nonzero PCM for the new epoch exposes stale raw-chunk reuse.
+        amplitude = 1000 if len(peer_calls) == 1 else 6000
+        with wave.open(str(kwargs['output']), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(struct.pack('<hh', amplitude, -amplitude) * 12000)
+        return b''
+
+    monkeypatch.setattr(omni, '_run', owned_run)
+    actual_identity = registry.cache_identity
+
+    def previous_identity(selected, *, cancelled=lambda: False):
+        result = actual_identity(selected, cancelled=cancelled)
+        assert result['adapter'] == current
+        return {**result, 'adapter': previous}
+
+    ffmpeg = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    assert ffmpeg, 'Required source-test FFmpeg unavailable'
+    project = tmp_path / 'project'
+    plan = parse_script(f'[output format=wav sample_rate=24000 stems=false]\n'
+                        f'[role Narrator voice="{voice}" language=uk]\n'
+                        'Narrator: Синтетичний текст.')
+    owner = ResourceBroker(tmp_path / 'resources', limits=ResourceLimits(cpu_slots=2))
+
+    def render():
+        result = render_project(plan, project, engine=registry, ffmpeg=Path(ffmpeg), broker=owner)
+        assert result['status'] == 'complete'
+        assert owner.snapshot()['leases'] == []
+        return result
+
+    def snapshot(folder):
+        return {p.relative_to(folder): sha256(p.read_bytes()).hexdigest()
+                for p in folder.rglob('*') if p.is_file()}
+
+    with monkeypatch.context() as old:
+        old.setattr(registry, 'cache_identity', previous_identity)
+        first = render()
+    assert len(peer_calls) == 1
+    old_folder = Path(first['output']).parent
+    old_snapshot = snapshot(old_folder)
+    assert 'complete.json' in {p.as_posix() for p in old_snapshot}
+    old_cache = snapshot(project / 'cache')
+    assert old_cache
+
+    second = render()
+    assert len(peer_calls) == 2, 'The pre-fix raw speech must not be replayed'
+    assert second['run_key'] != first['run_key']
+    assert Path(second['output']).parent != old_folder
+    assert snapshot(old_folder) == old_snapshot
+    assert all((project / 'cache' / p).is_file()
+               and sha256((project / 'cache' / p).read_bytes()).hexdigest() == value
+               for p, value in old_cache.items())
+
+    current_snapshot = snapshot(Path(second['output']).parent)
+    cache_snapshot = snapshot(project / 'cache')
+    # Fresh registry / process-facing identity, not an in-memory memoized result.
+    registry = configured_voice_registry(library)
+    assert registry.cache_identity(voice) == identity
+    replay = render()
+    assert replay['run_key'] == second['run_key']
+    assert len(peer_calls) == 2
+    assert snapshot(Path(second['output']).parent) == current_snapshot
+    assert snapshot(old_folder) == old_snapshot
+    assert snapshot(project / 'cache') == cache_snapshot

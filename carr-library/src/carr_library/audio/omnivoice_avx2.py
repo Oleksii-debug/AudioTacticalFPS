@@ -199,6 +199,8 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             # exact runtime and bounded private bytes after each observation,
             # without re-entering the caller during this final authority check.
             _cancelled(cancelled)
+            # Progress observers may execute synchronously; do not invoke
+            # them between the final hashes and publication.
             with without_progress_observers():
                 toolkit_manifest.verify(require_complete=True, require_unlinked=True,
                                         max_asset_bytes=sum(row['bytes'] for row in contract.ASSETS.values()))
@@ -417,6 +419,8 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
         # Preserve the admitted PCM after readers close for the writable flush.
         def publication_cancelled():
             stopped()
+            # Progress observers may execute synchronously; do not invoke
+            # them between the final hashes and publication.
             with without_progress_observers():
                 engine._current_registration(manifest)
                 # No caller callback may run between the final input checks

@@ -418,18 +418,22 @@ class ProgressReporter:
             _CURRENT.reset(token)
 
 
+def current_progress():
+    return _CURRENT.get()
+
+
 @contextmanager
 def without_progress_observers():
-    """Defer observer calls only during a final authority/commit check."""
+    """Keep synchronous progress callbacks out of a final authority check.
+
+    Normal progress remains bound before and after the critical section,
+    including on exceptions. This does not disable caller cancellation.
+    """
     token = _CURRENT.set(None)
     try:
         yield
     finally:
         _CURRENT.reset(token)
-
-
-def current_progress():
-    return _CURRENT.get()
 
 
 def report_progress(*, phase=None, message=None, completed=_UNSET, total=_UNSET,
