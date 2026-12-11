@@ -775,7 +775,7 @@ def test_model_failure_never_advertises_changed_or_unconfirmed_core(
 
     invoke_optional_model(h, monkeypatch, change=alter)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: local-semantic-model failed: The selected optional model download failed.")
     assert "Core Resonance application is installed" not in text
     assert "Open core application:" not in text
 
@@ -784,7 +784,7 @@ def test_model_failure_with_unconfirmed_process_cleanup_has_no_launch_guidance(
         failed_audio_installation, monkeypatch, capsys):
     invoke_optional_model(failed_audio_installation, monkeypatch, cleanup_error=True)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: The optional model process family remains unconfirmed.")
     assert "Core Resonance application is installed" not in text
     assert "Open core application:" not in text
 
@@ -802,7 +802,7 @@ def test_model_recovery_refuses_a_changed_retained_failure_log(
     monkeypatch.setattr(setup, "_verified_core_recovery", verify)
     invoke_optional_model(h, monkeypatch)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: local-semantic-model failed: The selected optional model download failed.")
     assert "Open core application:" not in text
 
 
