@@ -235,3 +235,35 @@ def test_private_profile_rejects_runtime_mutated_by_publication_callback(context
     assert not context.destination.exists()
     assert context.embedding.read_bytes() == original
     assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+def test_named_profile_final_authority_excludes_bound_progress_observer(context, route):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    outside, inside = [], []
+
+    def clock():
+        if context.state.pending is not None and context.state.pending.exists():
+            inside.append(context.state.probes)
+            # The real manifest verifier has already hashed manifest.json
+            # when it reports the asset phase. A synchronous observer must
+            # not be able to change that manifest before directory rename.
+            manifest = context.state.pending / 'manifest.json'
+            manifest.write_bytes(manifest.read_bytes() + b' ')
+        else:
+            outside.append(True)
+        return float(len(outside) + len(inside))
+
+    reporter = ProgressHub(clock=clock).start('OpenVoice reference')
+    with reporter.bind():
+        path = context.run(route)
+        assert current_progress() is reporter
+        report_progress(phase='After publication')
+    assert not inside
+    assert len(outside) >= 3
+    assert path.is_file()
+    assert context.state.probes == 2
+    from carr_library.audio.model_manifest import LocalModelManifest
+    LocalModelManifest.load(path, engine=named.ENGINE).verify(
+        require_complete=True, require_unlinked=True, max_asset_bytes=named.MAX_PROFILE_BYTES)
