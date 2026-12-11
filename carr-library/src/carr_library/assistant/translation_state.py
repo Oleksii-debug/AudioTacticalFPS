@@ -377,7 +377,11 @@ def validate_translation_job(value, *, identity=None):
     if structured:
         from .translation_structure import validate_structure
         validate_structure(value['structure'], value['source_text'])
-    parts, mask = job_parts(value)
+    # Reuse the exact same partition for receipt and seam validation, rather
+    # than splitting every section a second time on each durable save.
+    from .translation_structure import parts_mask_and_boundaries
+    parts, mask, boundaries = parts_mask_and_boundaries(
+        value['source_text'], value.get('structure'), splitter=job_splitter(value))
     if value['source_sha256'] != text_hash(value['source_text']):
         raise ValueError('The immutable translation source failed its hash check.')
     _hash(value['language_catalog_sha256'])
@@ -436,7 +440,6 @@ def validate_translation_job(value, *, identity=None):
     if type(receipts) is not list or len(receipts) > len(parts):
         raise ValueError('Invalid translation receipt inventory.')
     output_size = 0
-    boundaries = job_section_boundaries(value)
     receipt_keys = {'index', 'source_sha256', 'text', 'translation_sha256',
                     'detected_source', 'operation_id', 'request_hash', 'response_sha256'}
     if advanced:
