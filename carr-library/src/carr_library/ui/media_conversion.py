@@ -494,7 +494,7 @@ class MediaConversionDialog:
         self.stream.SetItems([])
         self.controls()
 
-    def _choose_local_input(self, factory, read, apply, *, editing):
+    def _choose_local_input(self, factory, read, apply, *, editing, still_current=lambda: True):
         # Native picker entry and destruction can dispatch queued callbacks.
         # A late result must not alter a new draft or an admitted worker's
         # processor, even while the owning library and dialog are unchanged.
@@ -510,7 +510,7 @@ class MediaConversionDialog:
                     and self.current_job == job and self.definition is definition
                     and self.setup is setup and self.sources is sources
                     and self.service.ffmpeg == runtime
-                    and (not editing or job is None))
+                    and (not editing or job is None) and still_current())
 
         if (getattr(self, '_input_modal', False) or getattr(self, '_export_modal', False)
                 or not current()):
@@ -692,13 +692,25 @@ class MediaConversionDialog:
         self.session.submit(self._t('Reading saved media preset'), self.service.presets, loaded, kind='preset')
 
     def save_preset(self, event=None):
-        if self.session.busy or self.current_job is not None:
+        if (self.session.busy or self.current_job is not None
+                or getattr(self, '_input_modal', False) or getattr(self, '_export_modal', False)
+                or not self.session.current() or self.session.close_requested
+                or getattr(self.frame, 'working', False)):
             return
-        picker = self.wx.TextEntryDialog(self.dialog, self._t('Choose a new unique preset name'), self._t('Save media preset'))
         try:
-            if picker.ShowModal() != self.wx.ID_OK:
-                return
-            name, preset = picker.GetValue(), preset_from_controls(self.fields)
+            self.session.guard()
+            preset = preset_from_controls(self.fields)
+        except Exception as error:
+            self.report(self._t(_error_text(error, self._t)))
+            return
+
+        def same_preset():
+            try:
+                return preset_from_controls(self.fields) == preset
+            except (ValueError, TypeError):
+                return False
+
+        def apply(name):
             text(name, 'Preset name', 80)
             def saved(values):
                 self._presets(values)
@@ -707,10 +719,12 @@ class MediaConversionDialog:
                 self.service.save_preset(name, preset)
                 return self.service.presets()
             self.session.submit(self._t('Saving typed media preset'), work, saved, kind='preset')
-        except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
-        finally:
-            picker.Destroy()
+
+        # Bind the name to the exact settings reviewed before opening the
+        # modal, and dispatch only once the native picker has retired.
+        self._choose_local_input(lambda: self.wx.TextEntryDialog(self.dialog,
+            self._t('Choose a new unique preset name'), self._t('Save media preset')),
+            lambda picker: picker.GetValue(), apply, editing=True, still_current=same_preset)
 
     def _presets(self, values):
         selected = self.preset_list.GetStringSelection()
