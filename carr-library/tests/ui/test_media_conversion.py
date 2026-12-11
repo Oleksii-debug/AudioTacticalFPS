@@ -1292,3 +1292,85 @@ def test_res08_input_picker_blocks_reentry_and_releases_after_cancel(tmp_path, a
     assert trace == ['show', 'destroy', 'show', 'destroy']
     assert not view.sources and view.service.ffmpeg is None
     assert not view.frame.calls and not view.session.busy
+
+
+def preset_picker_fixture(tmp_path, hook=lambda view: None, phase='destroy', accepted=True):
+    view, finish = view_fixture(tmp_path)
+    trace = []
+    name = 'Мій {preset} Ω'
+    class Picker:
+        def ShowModal(self):
+            trace.append('show')
+            if phase == 'show':
+                hook(view)
+            return 1 if accepted else 0
+        def GetValue(self):
+            trace.append('read')
+            return name
+        def Destroy(self):
+            trace.append('destroy')
+            if phase == 'destroy':
+                hook(view)
+    view.wx.ID_OK = 1
+    view.wx.TextEntryDialog = lambda *a, **k: Picker()
+    return view, finish, trace, name
+
+
+@pytest.mark.parametrize('phase', ['show', 'destroy'])
+@pytest.mark.parametrize('change', ['new_draft', 'different_preset', 'invalid_preset'])
+def test_res08_preset_picker_rejects_stale_review(tmp_path, phase, change):
+    def replace(view):
+        if change == 'new_draft':
+            view.new()
+            view.add_paths((tmp_path / 'replacement.wav',))
+        elif change == 'different_preset':
+            view.fields['title'].SetValue('different title')
+        else:
+            view.fields['format'].SetSelection(-1)
+        view.report('replacement status')
+    view, finish, trace, name = preset_picker_fixture(tmp_path, replace, phase)
+    view.save_preset()
+    assert trace[-1] == 'destroy'
+    assert not view.service.named and not view.frame.calls and not view.session.busy
+    assert view.status.value == 'replacement status'
+
+
+def test_res08_preset_picker_saves_review_only_after_retirement(tmp_path):
+    def before_save(view):
+        assert not view.frame.calls and not view.session.busy
+        assert not view.service.named
+    view, finish, trace, name = preset_picker_fixture(tmp_path, before_save)
+    view.fields['title'].SetValue('Український заголовок Ω')
+    reviewed = ui.preset_from_controls(view.fields)
+    view.save_preset()
+    assert trace == ['show', 'read', 'destroy']
+    assert len(view.frame.calls) == 1 and view.session.busy
+    finish()
+    assert view.service.named == {name: reviewed.to_dict()}
+    assert name in view.status.value
+
+
+def test_res08_preset_picker_blocks_reentry_and_releases_after_cancel(tmp_path):
+    def reenter(view):
+        view.save_preset()
+        view.choose_runtime()
+        view.export()
+    view, finish, trace, name = preset_picker_fixture(tmp_path, reenter, 'show', False)
+    view.save_preset()
+    view.save_preset()
+    assert trace == ['show', 'destroy', 'show', 'destroy']
+    assert not view.service.named and not view.frame.calls and not view.session.busy
+
+
+def test_res08_preset_picker_cannot_save_after_worker_admission(tmp_path):
+    def start(view):
+        view.inspect()
+        assert view.session.busy
+    view, finish, trace, name = preset_picker_fixture(tmp_path, start)
+    view.add_paths((tmp_path / 'input.wav',))
+    view.save_preset()
+    assert trace == ['show', 'read', 'destroy']
+    assert len(view.frame.calls) == 1 and view.session.busy
+    finish()
+    assert not view.service.named
+    assert view.service.calls == [('inspect', (str(tmp_path / 'input.wav'),))]
