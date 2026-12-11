@@ -1,439 +1,89 @@
-name: RES-02 source-only Windows reading qualification
-
-# This diagnostic branch gate never builds or installs the application.
+name: RES-02 diagnostic Linux Piper fixture source qualification
+# Diagnostic ref only. Never merge this workflow into the product.
 on:
   push:
     branches:
-      - 'resonance/res02-source-*'
-      - 'resonance/canonical-reading-conversion-20261204'
-  pull_request:
-    branches:
-      - resonance/res15-topic-projection-36f7022
-      - carr-library
+      - 'resonance/res02-source-res05-piper-fixture-80e0c55-20261211'
     paths:
-      - carr-library/src/**
-      - carr-library/tests/**
-      - carr-library/scripts/windows_*reading*.py
-      - carr-library/scripts/windows_reader_appearance_smoke.py
-      - carr-library/scripts/windows_speech_preparation_smoke.py
-      - .github/workflows/res02-source-reading.yml
-  workflow_dispatch:
-
+      - '.github/workflows/res02-source-reading.yml'
 permissions:
   contents: read
-
-concurrency:
-  group: res02-source-reading-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event.pull_request.head.sha || github.sha) }}
-  cancel-in-progress: false
-
 jobs:
-  source-cohort:
-    name: RES-02 source (${{ matrix.cohort }})
-    strategy:
-      fail-fast: false
-      matrix:
-        cohort: [media-integrity, book-integrity, reader, paced, native]
-    runs-on: windows-2022
-    timeout-minutes: 30
+  source-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     defaults:
       run:
-        shell: pwsh
+        shell: bash
         working-directory: carr-library
     env:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONNOUSERSITE: '1'
-      RES02_QUALIFIED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
-      ORT_DISABLE_TELEMETRY: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
+      TESTED_SHA: 'c34c0a2ac990b4f7c862b472564844ee11d373eb'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: 'c34c0a2ac990b4f7c862b472564844ee11d373eb'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
           architecture: x64
-
-      - name: Acquire pinned dependencies and attest exact source imports
-        id: dependencies
+      - name: Admit exact source and fixture
         run: |
-          New-Item -ItemType Directory -Force res02-source-results | Out-Null
-          git rev-parse HEAD | Tee-Object res02-source-results/tested-commit.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip list --format=json | Out-File -Encoding utf8 res02-source-results/dependencies.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          @'
-          import hashlib
-          import importlib
-          import importlib.metadata as metadata
-          import json
-          import os
-          from pathlib import Path
-          import platform
-          import re
-          import struct
-          import subprocess
-          import sys
-          root = Path.cwd().resolve()
-          source = root / 'src'
-          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          assert commit == os.environ['RES02_QUALIFIED_SHA'], (commit, os.environ['RES02_QUALIFIED_SHA'])
+          set -euo pipefail
+          mkdir -p res02-piper-linux-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(git rev-parse HEAD:carr-library/tests/test_piper_runtime_admission.py)" = "6c419e3d27e73394517541b6d7b4713123013645"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/engines.py)" = "09adb7923084e4b453f36985c8bc6315fb02497c"
+          git rev-parse HEAD:carr-library | tee res02-piper-linux-results/tree.txt
+          git rev-parse HEAD | tee res02-piper-linux-results/commit.txt
+          python - <<'PY'
+          import sys, platform, struct
           assert sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8
-          try:
-              metadata.distribution('universal-research-library')
-          except metadata.PackageNotFoundError:
-              pass
-          else:
-              raise SystemExit('Source qualification cannot use an installed application.')
-          lock = root / 'packaging/windows-cp311.lock'
-          pins = re.findall(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)==([^\s\\]+)', lock.read_text(), re.M)
-          assert pins, 'The pinned dependency inventory must not be empty.'
-          versions = {name: metadata.version(name) for name, _ in pins}
-          assert all(versions[name] == version for name, version in pins), versions
-          assert metadata.version('pytest') == '9.0.2'
-          assert metadata.version('reportlab') == '4.4.9'
-          modules = {}
-          for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
-                       'carr_library.audio.playback',
-                       'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
-                       'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
-                       'carr_library.reader.media_overlay', 'carr_library.reader.reading_state',
-                       'carr_library.reader.ebook', 'carr_library.reader.ebook_contents',
-                       'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
-                       'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
-                       'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
-                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
-                       'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
-                       'carr_library.reader._capture_original', 'carr_library.reader.book_source',
-                       'carr_library.reader.reading_desk', 'carr_library.conversion.service',
-                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
-                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker'):
-              path = Path(importlib.import_module(name).__file__).resolve(strict=True)
-              expected = source.joinpath(*name.split('.'))
-              expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
-              assert path == expected.resolve(strict=True), (name, path, expected)
-              modules[name] = {'path': path.relative_to(root).as_posix(),
-                               'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
-          result = {'schema': 'res02-source-identity/1', 'commit': commit,
-                    'product_tree': subprocess.check_output(
-                        ['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip(),
-                    'python': sys.version, 'platform': platform.platform(), 'modules': modules,
-                    'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
-                    'locked_versions': versions, 'pytest': metadata.version('pytest'),
-                    'reportlab': metadata.version('reportlab'),
-                    'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
-                    'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
-                    'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
-          Path('res02-source-results/source-identity.json').write_text(
-              json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-          print(json.dumps(result, ensure_ascii=False, indent=2))
-          '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Prepare the existing hash-pinned FFmpeg test runtime
-        id: runtime
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 8
+          print(sys.version, platform.platform())
+          PY
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip check
+          python -m pip list --format=json > res02-piper-linux-results/dependencies.json
+          PYTHONPATH=src python - <<'PY'
+          from pathlib import Path
+          import importlib.metadata as md
+          import hashlib, json
+          from carr_library.audio import engines
+          assert not list(md.distributions(name='universal-research-library'))
+          assert Path(engines.__file__).resolve() == Path('src/carr_library/audio/engines.py').resolve()
+          files = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src').rglob('*')) if p.is_file()}
+          Path('res02-piper-linux-results/source-before.json').write_text(json.dumps(files, sort_keys=True))
+          PY
+      - name: Execute all 30 cases with original strict admission
         run: |
-          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
-          New-Item -ItemType Directory -Force $audioRoot | Out-Null
-          $pinJson = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $pinJson | Out-File -Encoding utf8 res02-source-results/ffmpeg-pin.json
-          $pin = $pinJson | ConvertFrom-Json
-          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
-          Invoke-WebRequest -Uri $pin.url -OutFile $archive
-          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
-          $audioBin = Join-Path $audioRoot 'audio-runtime'
-          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object res02-source-results/ffmpeg-preparation.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $binary = Join-Path $audioBin 'ffmpeg.exe'
-          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          & $binary -version 2>&1 | Tee-Object res02-source-results/ffmpeg-version.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $filters = & $binary -hide_banner -filters 2>&1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $filters | Out-File -Encoding utf8 res02-source-results/ffmpeg-filters.txt
-          if (($filters -join "`n") -match '(?m)^\s*\S+\s+flite\s') {
-            'flite=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          } else {
-            'flite=false' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-            'NOT_RUN: optional Flite speech E2E; pinned runtime has no flite filter. Actual SAPI has a separate required probe.' | Tee-Object res02-source-results/flite-e2e.txt
-          }
-
-      - name: Require all finite media container contracts
-        id: media_integrity_contracts
-        if: ${{ matrix.cohort == 'media-integrity' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 12
-        run: |
-          $suites = @(
-            'tests/audio/test_res08_declared_extent.py',
-            'tests/audio/test_res08_matroska_extent.py',
-            'tests/audio/test_res08_avi_extent.py',
-            'tests/audio/test_media_conversion.py',
-            'tests/audio/test_res08_mov_extent.py',
-            'tests/audio/test_res08_asf_extent.py'
-          )
-          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/media-integrity.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require bounded book capture and completed text publication
-        id: book_integrity_contracts
-        if: ${{ matrix.cohort == 'book-integrity' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 12
-        run: |
-          $suites = @(
-            'tests/reader/test_res02_capture_original.py',
-            'tests/citations/test_text_attestation.py',
-            'tests/citations/test_res10_attestation_cancellation.py',
-            'tests/reader/test_book_source.py',
-            'tests/reader/test_reading_desk.py',
-            'tests/reader/test_res02_desk_admission.py',
-            'tests/reader/test_res02_ordered_selection_snapshot.py',
-            'tests/conversion/test_publication_text_identity.py',
-            'tests/conversion/test_conversion.py',
-            'tests/conversion/test_reading_handoff.py'
-          )
-          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/book-integrity.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require reader transactions, exact navigation and cursor authority without skips
-        id: reader_contracts
-        if: ${{ matrix.cohort == 'reader' && !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 10
-        run: |
-          $suites = @(
-            'tests/reader/test_res02_speech_commit_guard.py',
-            'tests/reader/test_res02_checkpoint_source_commit.py',
-            'tests/reader/test_res02_publication_commit_guard.py',
-            'tests/reader/test_res02_live_transport.py',
-            'tests/reader/test_res02_navigation_admission.py',
-            'tests/reader/test_res02_unicode_units.py',
-            'tests/reader/test_res02_live_source_boundaries.py',
-            'tests/reader/test_res02_native_newlines.py',
-            'tests/reader/test_live_speech.py',
-            'tests/reader/test_utterance_boundaries.py',
-            'tests/ui/test_live_reading.py',
-            'tests/ui/test_reader_command_dispatch.py',
-            'tests/ui/test_res02_discovery_handoff.py',
-            'tests/ui/test_res02_completion_worker.py',
-            'tests/ui/test_res02_voice_status.py',
-            'tests/reader/test_res02_reader_lifecycle.py',
-            'tests/reader/test_res02_overlay_cancellation.py',
-            'tests/reader/test_res02_state_cancel_timestamp.py',
-            'tests/reader/test_res02_epub_admission.py',
-            'tests/reader/test_res02_epub_contents_admission.py',
-            'tests/reader/test_res02_dictionary_admission.py',
-            'tests/audio/test_res02_voice_inventory.py',
-            'tests/audio/test_res02_engine_unavailable_status.py',
-            'tests/audio/test_res02_registry_atomic_inventory.py',
-            'tests/audio/test_sapi4_contract.py',
-            'tests/packaging/test_sapi4_native_abi.py',
-            'tests/ui/test_sapi4_setup.py',
-            'tests/ui/test_engine_settings.py',
-            'tests/ui/test_res13_engine_locale.py',
-            'tests/ui/test_res13_engine_projection.py',
-            'tests/audio/test_engine_profiles.py',
-            'tests/audio/test_model_manifest.py',
-            'tests/ui/test_transcription_dialog.py',
-            'tests/audio/test_sapi_native_worker_admission.py',
-            'tests/reader/test_res02_language_ranking.py',
-            'tests/reader/test_res02_long_language_route.py',
-            'tests/reader/test_res02_langid_startup.py',
-            'tests/audio/test_engines.py',
-            'tests/audio/test_pcm_windows_source.py',
-            'tests/audio/test_pcm_read_cancellation.py',
-            'tests/storage/test_live_reading_backup.py',
-            'tests/e2e/test_epub_reading_desk.py',
-            'tests/ui/test_res02_bookmark_modal.py',
-            'tests/reader/test_historical_reader_integration.py',
-            'tests/reader/test_res02_ordered_selection_snapshot.py',
-            'tests/reader/test_book_source.py',
-            'tests/reader/test_res02_fragment_admission.py',
-            'tests/audio/test_res12_chunk_admission.py',
-            'tests/audio/test_chunk_cache_budget.py',
-            'tests/audio/test_res12_publication_json.py',
-            'tests/audio/test_res12_uncertain_receipt.py'
-          )
-          python -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/reader-contracts.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require paced reading and speech preparation without skips
-        id: paced_contracts
-        if: ${{ matrix.cohort == 'paced' && !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 8
-        run: |
-          $suites = @(
-            'tests/reader/test_res02_pacing_matrix.py',
-            'tests/ui/test_res02_paced_authority.py',
-            'tests/reader/test_pacing.py',
-            'tests/ui/test_paced_reading.py',
-            'tests/ui/test_paced_reader_hooks.py',
-            'tests/reader/test_appearance.py',
-            'tests/ui/test_reader_appearance.py',
-            'tests/reader/test_speech_normalization.py',
-            'tests/reader/test_res02_preview_boundaries.py',
-            'tests/reader/test_res02_inline_code_spans.py',
-            'tests/reader/test_scoped_pronunciation.py',
-            'tests/reader/test_pronunciation_worker_contract.py',
-            'tests/reader/test_pronunciation_preview_admission.py',
-            'tests/reader/test_ukrainian_stress_integrity.py',
-            'tests/reader/test_res02_stress_preview_binding.py',
-            'tests/reader/test_res02_spelling_protocol.py',
-            'tests/reader/test_res02_unicode_structure.py',
-            'tests/reader/test_res02_native_voice_evidence.py',
-            'tests/audio/test_res02_piper_stress_protocol.py',
-            'tests/audio/test_res02_piper_combining_stress.py',
-            'tests/audio/test_res02_piper_whole_word_stress.py',
-            'tests/test_piper_runtime_admission.py',
-            'tests/ui/test_speech_preparation.py',
-            'tests/ui/test_speech_preparation_hooks.py'
-          )
-          python -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/paced-contracts.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require actual pinned playback processing without skips
-        id: playback_contracts
-        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 4
-        run: |
-          python -B scripts/ci_check.py --jobs 2 tests/reader/test_live_playback_controls.py tests/ui/test_reader_playback_controls.py 2>&1 | Tee-Object res02-source-results/playback-contracts.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require source import and real Flite speech resume when the pinned filter exists
-        id: flite_e2e
-        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.runtime.outcome == 'success' && steps.runtime.outputs.flite == 'true' }}
-        timeout-minutes: 4
-        run: |
-          python -B scripts/ci_check.py --jobs 1 tests/e2e/test_reader_local_speech_resume.py 2>&1 | Tee-Object res02-source-results/flite-e2e.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Actual native live-reader controls and installed SAPI PCM from source
-        id: live_reader
-        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 3
-        run: |
-          python -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object res02-source-results/native-live-reading.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Actual native reader appearance controls from source
-        id: appearance
-        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 3
-        env:
-          CARR_UI_SOURCE_OVERRIDE: '1'
-        run: |
-          python -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object res02-source-results/native-reader-appearance.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Actual native speech-preparation controls from source
-        id: preparation
-        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 3
-        env:
-          CARR_UI_SOURCE_OVERRIDE: '1'
-        run: |
-          python -B scripts/windows_speech_preparation_smoke.py --native --output res02-source-results/native-speech-preparation.json 2>&1 | Tee-Object res02-source-results/native-speech-preparation.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Preserve exact step outcomes and acceptance limits
+          set -euo pipefail
+          python -B scripts/res15_check_junit.py --pytest -ra -q -o pythonpath=src tests/test_piper_runtime_admission.py --junitxml=res02-piper-linux-results/piper.xml | tee res02-piper-linux-results/pytest.txt
+          python -B scripts/res15_check_junit.py res02-piper-linux-results/piper.xml
+          python -B - <<'PY'
+          from pathlib import Path
+          import hashlib, json, runpy
+          verify = runpy.run_path('scripts/res15_check_junit.py')['require_pass']
+          assert verify(Path('res02-piper-linux-results/piper.xml')) == 30
+          before = json.loads(Path('res02-piper-linux-results/source-before.json').read_text())
+          after = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src').rglob('*')) if p.is_file()}
+          assert before == after
+          print('PASS: 30 strict Linux CPython 3.11 cases, unchanged source; no product install or build.')
+          PY
+          git diff --exit-code HEAD -- src tests/test_piper_runtime_admission.py scripts/res15_check_junit.py
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        env:
-          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
-          FFMPEG_OUTCOME: ${{ steps.runtime.outcome }}
-          COHORT: ${{ matrix.cohort }}
-          MEDIA_INTEGRITY_OUTCOME: ${{ steps.media_integrity_contracts.outcome }}
-          BOOK_INTEGRITY_OUTCOME: ${{ steps.book_integrity_contracts.outcome }}
-          FLITE_AVAILABLE: ${{ steps.runtime.outputs.flite }}
-          READER_OUTCOME: ${{ steps.reader_contracts.outcome }}
-          PACED_OUTCOME: ${{ steps.paced_contracts.outcome }}
-          PLAYBACK_OUTCOME: ${{ steps.playback_contracts.outcome }}
-          FLITE_OUTCOME: ${{ steps.flite_e2e.outcome }}
-          NATIVE_READER_OUTCOME: ${{ steps.live_reader.outcome }}
-          NATIVE_APPEARANCE_OUTCOME: ${{ steps.appearance.outcome }}
-          NATIVE_PREPARATION_OUTCOME: ${{ steps.preparation.outcome }}
-        run: |
-          New-Item -ItemType Directory -Force res02-source-results | Out-Null
-          $outcomes = [ordered]@{
-            commit = $env:RES02_QUALIFIED_SHA
-            dependencies = $env:DEPENDENCIES_OUTCOME
-            pinned_ffmpeg = $env:FFMPEG_OUTCOME
-            cohort = $env:COHORT
-            source_media_integrity = $env:MEDIA_INTEGRITY_OUTCOME
-            source_book_reader_conversion_integrity = $env:BOOK_INTEGRITY_OUTCOME
-            source_reader_contracts = $env:READER_OUTCOME
-            source_paced_contracts = $env:PACED_OUTCOME
-            source_playback_contracts = $env:PLAYBACK_OUTCOME
-            optional_real_flite_e2e = $env:FLITE_OUTCOME
-            native_reader_and_sapi = $env:NATIVE_READER_OUTCOME
-            native_appearance = $env:NATIVE_APPEARANCE_OUTCOME
-            native_preparation = $env:NATIVE_PREPARATION_OUTCOME
-            application_installation = 'NOT_RUN'
-            release_build = 'NOT_RUN'
-            physical_playback = 'NOT_RUN'
-            physical_keyboard = 'NOT_RUN'
-            nvda = 'NOT_RUN'
-            neural_inference = 'NOT_RUN'
-          }
-          $outcomes | ConvertTo-Json | Tee-Object res02-source-results/outcomes.json
-          # Materialize inputs and hashes before opening the output. A streaming
-          # pipeline can otherwise discover its own locked output on Windows.
-          $hashInputs = @(Get-ChildItem -LiteralPath res02-source-results -File |
-            Where-Object { $_.Name -ne 'artifact-hashes.json' } | Sort-Object Name)
-          $hashes = @($hashInputs | ForEach-Object {
-            [ordered]@{ name = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
-          })
-          $hashes | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/artifact-hashes.json
-          # Deliberate off-cohort skips are not test skips and cannot satisfy this check.
-          $required = @('dependencies', 'pinned_ffmpeg')
-          switch ($env:COHORT) {
-            'media-integrity' { $required += 'source_media_integrity' }
-            'book-integrity' { $required += 'source_book_reader_conversion_integrity' }
-            'reader' { $required += 'source_reader_contracts' }
-            'paced' { $required += 'source_paced_contracts' }
-            'native' {
-              $required += @('source_playback_contracts', 'native_reader_and_sapi', 'native_appearance', 'native_preparation')
-              if ($env:FLITE_AVAILABLE -eq 'true') { $required += 'optional_real_flite_e2e' }
-              elseif ($env:FLITE_AVAILABLE -ne 'false') { throw 'Flite availability was not established.' }
-            }
-            default { throw 'Unexpected qualification cohort.' }
-          }
-          foreach ($key in $required) {
-            if ($outcomes[$key] -ne 'success') { throw "Required cohort outcome $key was $($outcomes[$key])." }
-          }
-
-      - name: Upload source and native evidence without PCM or runtime payloads
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}-${{ matrix.cohort }}
-          path: carr-library/res02-source-results/
-          if-no-files-found: warn
-          retention-days: 7
-
-  windows-source-reading:
-    name: Windows source reader, actual SAPI and native controls
-    runs-on: ubuntu-latest
-    needs: source-cohort
-    if: ${{ always() }}
-    steps:
-      - name: Require all five independent source and native cohorts
-        env:
-          COHORTS_RESULT: ${{ needs.source-cohort.result }}
-        run: test "$COHORTS_RESULT" = success
+          name: res02-piper-linux-exact-source
+          path: carr-library/res02-piper-linux-results/
+          if-no-files-found: error
