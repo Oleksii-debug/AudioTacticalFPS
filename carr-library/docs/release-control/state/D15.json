@@ -2321,6 +2321,153 @@
       "compatibility": "Only two transcription paths changed since previous product; all 13 UI postimages and prior D03/D11/Plan7 bounded UI receipts unchanged. Retain all original execution identities and failures. Both accepted routes and Plan7 remain elected on ab1f6ea; no blanket promotion to current head. Original artifact bytes not downloaded this cycle.",
       "updated_utc": "2026-12-11T14:21:00Z",
       "new_done_ceu_ids": []
+    },
+    "latest_res15_20261211_terminal_rttm_and_voice_composition": {
+      "id": "res15-20261211-terminal-rttm-and-voice-composition",
+      "status": "DONE_FOR_BOUNDED_PARENT_AND_RES07_SOURCE_SCOPE",
+      "candidate_sha": "80b4ef2002fe29caefbfffd8707015ed6c0a8711",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": "Independent terminal primary-log intake. #2204 exact 80b4ef2 remains open/mergeable, compare to prior head identical; #3307 merged. Windows parent 48800720704/job150037686996 SUCCESS, 12 source +12 installed suites, 379+379 PASS and 26+26 subtests, no FAIL/SKIP, exact installed inventory 539 Python files. Actual native EN/UK library lifecycle PASS (create/name/description, cancel/focus, archive/duplicate identity/restore, retained quotation and research note, folder handoff); NVDA, physical keyboard and native folder picker explicitly NOT_RUN. Linux parent prior exact 379+379 accepted. RES07 run48800732106 all five jobs SUCCESS, exact checkout/product tree5845f30b9dc72881e190e3b18e9e82ec3cc45fd3. Production source 1457 Linux PASS, 1440 Windows PASS +17 explicitly skipped platform-specific fixtures, no failure. Process boundary suites Windows 784 PASS, Linux 962 PASS across selected executions; one skip each and 4 deselections each on shared scope, plus Linux actual synthetic corpus/video subsets 43+32 explicitly deselected. Execution counts, not unique tests or actual supplied ASR/model inference. Existing native-installed 185 checks already accepted in prior receipt. #3957 predecessor a6419465 exact 2344 OmniVoice +1621 OpenVoice PASS per OS; original 9/24/16 AVX2 and audio matrices retained. Owner composed #3958 into #3957 ce4daffc: 1621 OpenVoice PASS per OS, 2354 OmniVoice PASS and 1 FAIL per OS. Exact common failing test test_epoch_migration_preserves_historical_receipts_and_reuses_only_current sealed case: prepare_profile calls _cpu.check_cpu before monkeypatch(omni._run), attempts to execute non-executable synthetic sealed python.exe (Linux PermissionError 13, Windows WinError216). Not evidence of production runtime failure. Current owner successor566e215d moves existing owned-process substitute before actual profile enrollment, exact one-path diff +12/-10, all migration/cache preservation assertions retained. Read back blob c9bf0b2f811aebb893af863a3f22fe9f347d870c. Existing runs48811686072/48811686078 in progress; no duplicate correction or CI. #3956 22d732 and #3933 726aa1b6 still draft, no changed independent actual research quality/parity evidence. No new CEU or whole common-candidate promotion. Plan7 and both historical E2Es remain elected; no final package.",
+      "parent": {
+        "run": 48800720704,
+        "windows_job": 150037686996,
+        "source_passed": 379,
+        "installed_passed": 379,
+        "subtests_each": 26,
+        "declared_python_files": 539,
+        "actual_native_lifecycle": [
+          "en",
+          "uk"
+        ],
+        "native_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "native_folder_picker": "NOT_RUN",
+        "artifact_id": 16530038934,
+        "artifact_digest": "sha256:15105adf30214cd284ec39fe8be5ac60537599d8e4fea5c63a3d3344250f9e9f",
+        "artifact_redownloaded": false
+      },
+      "res07": {
+        "run": 48800732106,
+        "product_tree": "5845f30b9dc72881e190e3b18e9e82ec3cc45fd3",
+        "production_linux": {
+          "job": 150037723848,
+          "counts": [
+            432,
+            348,
+            133,
+            197,
+            282,
+            65
+          ],
+          "passed": 1457,
+          "skipped": 0
+        },
+        "production_windows": {
+          "job": 150037724049,
+          "counts": [
+            427,
+            338,
+            133,
+            195,
+            282,
+            65
+          ],
+          "passed": 1440,
+          "skipped": 17,
+          "skip_scope": "native alias collisions, POSIX FIFO/open rename/hard-link fixtures"
+        },
+        "process_linux": {
+          "job": 150037723546,
+          "counts": [
+            20,
+            357,
+            187,
+            19,
+            132,
+            32,
+            37,
+            15,
+            9,
+            150,
+            1,
+            3
+          ],
+          "passed": 962
+        },
+        "process_windows": {
+          "job": 150037724205,
+          "counts": [
+            20,
+            357,
+            187,
+            19,
+            132,
+            32,
+            37
+          ],
+          "passed": 784
+        },
+        "actual_supplied_asr": "NOT_RUN"
+      },
+      "voice_composition": {
+        "pr": 3957,
+        "composed_pr": 3958,
+        "predecessor_sha": "a6419465e892f87e0131c152f235681ecd4cd77a",
+        "predecessor_runs": [
+          48801004999,
+          48801005000
+        ],
+        "predecessor_omnivoice_passed_each_os": 2344,
+        "openvoice_passed_each_os": 1621,
+        "composed_failed_sha": "ce4daffc9ab3b4377081507aa8eabfcd2698ae41",
+        "composed_runs": [
+          48802135541,
+          48802136304
+        ],
+        "composed_omnivoice_passed_each_os": 2354,
+        "composed_omnivoice_failed_each_os": 1,
+        "corrected_sha": "566e215d16673fc8842a0c16fc2f89f5fd92bf34",
+        "corrected_blob": "c9bf0b2f811aebb893af863a3f22fe9f347d870c",
+        "corrected_status": "IN_PROGRESS",
+        "pending_runs": [
+          48811686072,
+          48811686078
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48800720704/job/150037686996",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48800732106/job/150037723848",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48800732106/job/150037724049",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48800732106/job/150037723546",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48800732106/job/150037724205",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48801004999",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48801005000",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48802135541/job/150042690057",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48802135541/job/150042690389",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48802136304",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ce4daffc9ab3b4377081507aa8eabfcd2698ae41...566e215d16673fc8842a0c16fc2f89f5fd92bf34",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48811686072",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48811686078",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3957",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3958",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933"
+      ],
+      "pending_pr": [
+        2204,
+        3957,
+        3956,
+        3933
+      ],
+      "pending_run": [
+        48811686072,
+        48811686078
+      ],
+      "blocker": "D17-B whole gate incomplete: independent V3-08 actual research answer quality and D12-B retrieval parity, combined #3957 source qualification, remaining compatible candidate/rights/physical/acoustic gates. D07 actual supplied inference not qualified. D17-C exact signed package not accepted.",
+      "next_action": "Consume existing exact 566e215d source runs, preserve historical failed ce4daffc evidence. If terminal strict PASS and exact current product compatibility, receive single #3957 (includes #3958; do not merge #3958 separately). Do not repeat completed parent and RES07 scopes; no new final package. Continue #3956/#3933 independent mandatory quality and delivery evidence.",
+      "compatibility": "Exact #2204 head unchanged from prior 80b4ef2 receipt; all prior shared UI and earlier bounded routes remain preserved. Parent/RES07 terminal tests are on 80b4ef2, not on voice successor. Earlier 8487 full installed receipt remains on pre-RTTM exact revision; no full repeat claimed. Original artifact bytes not downloaded this cycle.",
+      "updated_utc": "2026-12-11T15:14:46Z",
+      "new_done_ceu_ids": []
     }
   },
   "three_plan_execution": {
@@ -2432,7 +2579,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-11T14:21:00Z",
+  "updated_utc": "2026-12-11T15:14:46Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
