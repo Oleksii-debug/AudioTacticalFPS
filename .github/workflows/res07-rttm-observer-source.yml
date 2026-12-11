@@ -1,0 +1,111 @@
+name: RES-07 exact native RTTM observer boundary
+on:
+  push:
+    branches: [resonance/res07-rttm-observer-20261211]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      TESTED_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve checkout bytes
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p rttm-observer-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(git rev-parse HEAD^)" = "8fb694eb24356cea2228fe58bf34874bae991d27"
+          git rev-parse HEAD > rttm-observer-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > rttm-observer-results/source-tree.txt
+          python - <<'PY'
+          import os, subprocess, sys, tomllib
+          from pathlib import Path
+          from importlib.metadata import distribution, PackageNotFoundError
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          try:
+              distribution('universal-research-library')
+          except PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+      - name: Reproduce exactly two new cases on the original production module
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, xml.etree.ElementTree as ET
+          path = Path('src/carr_library/transcription_diarization.py')
+          candidate = path.read_bytes()
+          original = subprocess.check_output(['git', 'show', '8fb694eb24356cea2228fe58bf34874bae991d27:carr-library/src/carr_library/transcription_diarization.py'])
+          assert original != candidate
+          try:
+              path.write_bytes(original)
+              result = subprocess.run([sys.executable, '-B', '-m', 'pytest', '-q',
+                  'tests/test_transcription_diarization.py::test_native_rttm_observer_cannot_replace_child_output',
+                  '--junitxml=rttm-observer-results/original.xml'])
+          finally:
+              path.write_bytes(candidate)
+          assert result.returncode == 1
+          cases = ET.parse('rttm-observer-results/original.xml').findall('.//testcase')
+          assert len(cases) == 2 and all(c.find('error') is None and c.find('skipped') is None
+              and c.find('failure') is not None and 'DID NOT RAISE' in
+              (c.find('failure').get('message', '') + (c.find('failure').text or '')) for c in cases)
+          print('ORIGINAL_OBSERVER_REGRESSION_REPRODUCED=2')
+          PY
+          git diff --exit-code -- src tests
+      - name: Require complete corrected diarization and subtitle source suites
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -rs tests/test_transcription_diarization.py tests/test_transcription_subtitles.py --junitxml=rttm-observer-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('rttm-observer-results/candidate.xml').findall('.//testcase')
+          assert cases and all(c.find('error') is None and c.find('failure') is None and c.find('skipped') is None for c in cases)
+          assert sum('test_native_rttm_observer_cannot_replace_child_output' in c.get('name', '') for c in cases) == 2
+          print('CORRECTED_SOURCE_CASES=', len(cases))
+          PY
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git diff --exit-code -- src tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rttm-observer-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/rttm-observer-results/
+          if-no-files-found: error

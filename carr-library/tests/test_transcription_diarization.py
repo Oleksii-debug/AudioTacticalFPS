@@ -302,6 +302,38 @@ def test_postprocess_stale_or_cancelled_result_is_not_accepted(environment, chan
     assert_clean(env)
 
 
+
+@pytest.mark.parametrize('restore', [False, True])
+def test_native_rttm_observer_cannot_replace_child_output(environment, restore):
+    env = environment
+    original_project = deepcopy(env['project'])
+    attempted = []
+
+    def progress(phase):
+        if phase != 'validating_speakers':
+            return
+        assert len(env['calls']) == 1
+        args, _ = env['calls'][0]
+        output = Path(args[args.index('--output') + 1])
+        original = output.read_bytes()
+        observed = output.stat()
+        changed = original.replace(b'speaker_1', b'speaker_8')
+        assert changed != original and len(changed) == len(original)
+        attempted.append(True)
+        # Windows can refuse the write at the retained read lease. On POSIX,
+        # valid same-size RTTM replacement (even restored bytes/mtime) must fail.
+        output.write_bytes(changed)
+        if restore:
+            output.write_bytes(original)
+            os.utime(output, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+
+    with pytest.raises((ValueError, RuntimeError, OSError)):
+        env['run'](progress=progress)
+    assert attempted == [True] and len(env['calls']) == 1
+    assert env['project'] == original_project
+    assert_clean(env)
+
+
 def test_actual_native_child_cancellation_settles_before_temp_and_resource_release(environment, monkeypatch):
     env = environment
     pin = env['seal']('sleep')
