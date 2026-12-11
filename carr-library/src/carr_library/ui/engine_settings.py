@@ -419,7 +419,7 @@ def install_engine_settings_actions(frame):
             ('engines.local_audio_setup', 'Set up local audio', 'Set up local &audio...', show_local_audio_setup),
             ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
             ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
-            ('engines.local_translator_setup', 'Set up local translator', 'Set up local &translator...', show_local_translator_setup),
+            ('engines.local_translator_setup', 'Set up local translator', 'Set up local translator...', show_local_translator_setup),
             ('engines.local_translator_start', 'Start local translator', 'Start local trans&lator...', show_local_translator_start),
             ('engines.cpu_voice_setup', 'Set up CPU voice cloning', 'Set up CPU &voice cloning...', show_cpu_voice_setup)):
         item = menu.Append(wx.ID_ANY, label)
