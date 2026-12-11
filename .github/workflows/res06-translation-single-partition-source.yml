@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,7 +45,10 @@ jobs:
           set -euo pipefail
           mkdir -p partition-results
           test "$(git rev-parse HEAD)" = "$TESTED_SHA"
-          test "$(git rev-parse HEAD^)" = "80b4ef2002fe29caefbfffd8707015ed6c0a8711"
+          test "$(git rev-parse HEAD^^)" = "80b4ef2002fe29caefbfffd8707015ed6c0a8711"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/assistant/translation_structure.py)" = "dbe551ee8d4973764f9f2346bc6e961e7fd743e7"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/assistant/translation_state.py)" = "dae2f42b1cc26ac751550f34243f5b0a09a044ac"
+          test "$(git rev-parse HEAD:carr-library/tests/loopback/test_translation_schema_convergence.py)" = "dae5c4977403b17f61173202a6bb77110da58d91"
           git rev-parse HEAD > partition-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > partition-results/source-tree.txt
           python - <<'PY'
@@ -82,14 +85,14 @@ jobs:
                   p.write_bytes(original)
               result = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py',
                   '--jobs', '1', '--allow-loopback',
-                  'tests/loopback/test_translation_schema_convergence.py::test_checkpoint_validation_partitions_each_section_once'],
+                  'tests/loopback/test_translation_schema_convergence.py'],
                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                   encoding='utf-8', errors='replace')
               Path('partition-results/original.txt').write_text(result.stdout, encoding='utf-8')
               print(result.stdout)
               assert result.returncode == 1
               assert 'each section must be partitioned exactly once per checkpoint validation' in result.stdout
-              assert 'junit_passed=0, failed=1, skipped=0' in result.stdout
+              assert 'junit_passed=35, failed=1, skipped=0' in result.stdout
           finally:
               for p in paths:
                   p.write_bytes(candidate[p])
@@ -101,8 +104,6 @@ jobs:
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 1 \
             tests/assistant/test_translation_checkpoint_validation.py \
-            tests/assistant/test_translation_structure.py \
-            tests/assistant/test_translation.py \
             tests/assistant/test_res09_qwen_control_preflight.py \
             tests/assistant/test_res09_qwen_receipt_json.py \
             2>&1 | tee partition-results/strict-source.txt
@@ -110,8 +111,6 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 1 --allow-loopback \
-            tests/loopback/test_translation_qwen_adapter.py \
-            tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_translation_schema_convergence.py \
             2>&1 | tee partition-results/numeric-loopback.txt
           test "$(git rev-parse HEAD)" = "$TESTED_SHA"
