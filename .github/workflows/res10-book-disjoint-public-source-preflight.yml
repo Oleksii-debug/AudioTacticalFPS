@@ -1,7 +1,7 @@
-name: RES-10 public source admission preflight (no inference or training)
+name: RES-10 Holoskevych fixed glyph-source quarantine (no inference)
 on:
   push:
-    branches: [res10/book-disjoint-public-source-preflight-20261210]
+    branches: [res10/holoskevych-glyph-source-preflight-20261211]
 permissions:
   contents: read
 jobs:
@@ -18,109 +18,153 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Record exact source and public-source parser dependencies
+      - name: Record source and install existing bounded parser dependencies
         run: |
           set -euo pipefail
-          mkdir receipts
+          mkdir -p receipts/lookup public-source-preflight
           git rev-parse HEAD > receipts/source.txt
           git rev-parse HEAD^{tree} > receipts/tree.txt
           git rev-parse HEAD:carr-library/scripts/qualification/res10/real_scan_acquisition.py > receipts/donor-blob.txt
+          test "$(cat receipts/donor-blob.txt)" = b5b9eec0ad6a07e9875706fdb0ec5115a34246f6
           python -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0
           python -m pip list --format=json > receipts/python.json
-      - name: Acquire only fixed public-domain scan candidates and pinned proofread references
+      - name: Obtain only two fixed new public scan prospects
         run: |
           set -euo pipefail
           python - <<'PY'
-          import sys, json, shutil, hashlib
-          from collections import Counter
+          import hashlib, json, shutil, sys
           from pathlib import Path
+          from urllib.parse import urlencode, urlsplit
           from PIL import Image
           sys.path.insert(0, "carr-library/scripts/qualification/res10")
           import real_scan_acquisition as donor
 
-          # Entire volumes are mutually exclusive. Do not treat either group
-          # as an unseen test of the external historical weights: their
-          # upstream document identities are unavailable.
-          sources = (
-              ("development_candidate", "Ґі де Мопасан. Горля (1908).pdf", 13, 107098),
-              ("development_candidate", "Ґі де Мопасан. Горля (1908).pdf", 102, 459203),
-              ("reserved_candidate", "Едґар Аллен По. Вибрані твори. 1928.djvu", 31, 243713),
-              ("reserved_candidate", "Едґар Аллен По. Вибрані твори. 1928.djvu", 56, 243818),
-          )
+          # Before any OCR: selected for documented uppercase Ґ in two
+          # independently proofread source revisions, not recognition scores.
+          # The entire book stays in quarantine. No train/test assignment.
+          book = "Голоскевич Г. Український правописний словничок (1922).djvu"
+          fixed = ((44, 824390), (45, 824538))
+          prior_volumes = {
+              "69ccfcdd30952484126934be0804701fe63e4fea",
+              "bf619b4cca69ea84c5c058394e1c95566eaf039a",
+          }
+          assert book not in {title for _, title, _ in donor.SOURCES}
+          root = Path("public-source-preflight")
+          meta = Path("receipts/lookup")
           original_validate = donor.validate_rights
           def require_public_domain(info):
               label = original_validate(info)
               if label not in {"Public domain", "PDM", "CC0", "CC0 1.0"}:
                   raise ValueError("scan is not declared public domain/CC0")
+              if info["sha1"] in prior_volumes:
+                  raise ValueError("overlap with prior frozen volumes")
+              if (urlsplit(info["descriptionurl"]).hostname != "commons.wikimedia.org"
+                      or info.get("mime") != "image/vnd.djvu"
+                      or "/commons/" not in urlsplit(info["url"]).path):
+                  raise ValueError("unexpected Commons book identity")
               return label
           donor.validate_rights = require_public_domain
-
-          # Exercise the stricter admission rule before any retrieval.
-          base = dict(sha1="a", descriptionurl="https://commons.wikimedia.org",
-                      thumburl="https://upload.wikimedia.org")
-          for label in ("CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", ""):
-              try:
-                  require_public_domain(dict(base, extmetadata={"LicenseShortName": {"value": label}}))
-              except ValueError:
-                  pass
-              else:
-                  raise AssertionError("non-PD raster accepted")
-          assert require_public_domain(dict(base, extmetadata={"LicenseShortName": {"value": "Public domain"}})) == "Public domain"
-
-          root = Path("public-source-preflight")
-          root.mkdir(exist_ok=False)
-          rows = []
-          # No OCR output exists at selection time; no threshold is replaced.
           glyphs = "Ґґ’ʼ—–'ЇїЄєІі"
-          for idx, (split, book, page, revision) in enumerate(sources):
-              folder = root / str(idx)
+          rows = []
+          for page, revision in fixed:
+              folder = root / str(page)
               folder.mkdir()
-              row = dict(split=split, book=book, physical_page=page, expected_revision=revision)
+              row = dict(book=book, physical_page=page, expected_revision=revision)
+              title = donor.PREFIX["uk"] + book + "/" + str(page)
+              def retained_api(host, **params):
+                  action = params.get("action")
+                  if host == "uk.wikisource.org" and action == "query":
+                      assert params.get("titles") == title
+                      label = "page"
+                  elif host == "uk.wikisource.org" and action == "parse":
+                      assert params.get("oldid") == revision
+                      label = "rendered"
+                  elif host == "commons.wikimedia.org" and action == "query":
+                      assert params.get("titles") == "File:" + book
+                      assert params.get("iiurlparam") == f"page{page}-1800px"
+                      # Exact 960px request, not the previously observed 500px
+                      # default preview. Refuse rather than upscale it.
+                      params.update(iiurlwidth=960, iiurlparam=f"page{page}-960px",
+                          iiprop="url|sha1|timestamp|extmetadata|size|mime")
+                      label = "file"
+                  else:
+                      raise ValueError("unexpected source lookup")
+                  url = "https://" + host + "/w/api.php?" + urlencode(
+                      {"format":"json", "formatversion":2, **params})
+                  raw = donor.fetch(url)
+                  (meta / f"{page}-{label}.json").write_bytes(raw)
+                  donor.write_json(meta / f"{page}-{label}.identity.json",
+                      dict(url=url, bytes=len(raw), sha256=donor.digest(raw)))
+                  value = json.loads(raw)
+                  if "error" in value:
+                      raise ValueError("source API refused " + label)
+                  if label == "page":
+                      source = donor.only_page(value)
+                      if (source.get("title") != title or
+                          source["revisions"][0]["revid"] != revision or
+                          source.get("proofread", {}).get("quality") != 4):
+                          raise ValueError("pinned independently proofread page changed")
+                  if label == "file":
+                      source = donor.only_page(value)
+                      if source.get("title") != "File:" + book:
+                          raise ValueError("book title changed")
+                      require_public_domain(source["imageinfo"][0])
+                  return value
+              donor.api = retained_api
               try:
                   truth, scan, info = donor.acquire(folder, "uk", book, page)
-                  if info["revision"] != revision:
-                      raise ValueError("proofread revision changed; no substitution")
+                  assert info["revision"] == revision
                   assert info["scan_sha256"] == hashlib.sha256(scan.read_bytes()).hexdigest()
                   assert info["reference_sha256"] == hashlib.sha256(truth.encode("utf-8")).hexdigest()
                   with Image.open(scan) as im:
-                      row["raster_size"] = [im.width, im.height]
+                      size = [im.width, im.height]
+                  row["observed_raster_size"] = size
+                  if size[0] < 900 or size != [info["scan_info"].get("thumbwidth"),
+                                               info["scan_info"].get("thumbheight")]:
+                      raise ValueError("bounded exact page raster is under-resolution or metadata-mismatched")
+                  counts = {f"U+{ord(ch):04X}": truth.count(ch) for ch in glyphs}
+                  if not counts["U+0490"]:
+                      raise ValueError("rendered reference lacks the targeted uppercase glyph")
                   row.update(info)
-                  row.update(status="QUARANTINED_SOURCE_CANDIDATE", reference_codepoints=len(truth),
-                             glyph_counts={f"U+{ord(ch):04X}": truth.count(ch) for ch in glyphs},
-                             human_layout_review="NOT_RUN", training_admission=False,
-                             release_acceptance=False)
+                  row.update(status="QUARANTINED_SOURCE_CANDIDATE",
+                             glyph_counts=counts, reference_codepoints=len(truth),
+                             human_diplomatic_review="NOT_RUN",
+                             training_admission=False, release_acceptance=False)
               except Exception as exc:
-                  # A rejected source must not enter the corpus artifact.
                   shutil.rmtree(folder)
                   row.update(status="REFUSED", error=f"{type(exc).__name__}: {exc}")
               rows.append(row)
-              print(idx, split, page, row["status"], row.get("error", ""), flush=True)
+              print(page, revision, row["status"], row.get("error", ""), flush=True)
           good = [r for r in rows if r["status"] == "QUARANTINED_SOURCE_CANDIDATE"]
-          books = {}
-          for row in good:
-              books.setdefault(row["split"], set()).add(row["source_file_sha1"])
-          if books.get("development_candidate", set()) & books.get("reserved_candidate", set()):
-              raise AssertionError("volume identity crosses partition")
           if len({r["scan_sha256"] for r in good}) != len(good):
               raise AssertionError("duplicate raster")
-          report = dict(scope="SOURCE_PREFLIGHT_ONLY", planned=len(sources), quarantined=len(good),
-                        source_split="by whole book", reference_license="CC BY-SA 4.0; Wikisource contributors",
-                        model_inference="NOT_RUN", training="NOT_RUN", quality="NOT_RUN",
-                        original_thresholds="UNCHANGED", rows=rows)
-          donor.write_json(root / "report.json", report)
-          print("quarantined", len(good), "of", len(sources))
-          sys.exit(0 if len(good) == len(sources) else 1)
+          if len({r["source_file_sha1"] for r in good}) > 1:
+              raise AssertionError("book identity changed across pages")
+          donor.write_json(root / "report.json", dict(
+              scope="NEW_SOURCE_PREFLIGHT_ONLY", planned=len(fixed), quarantined=len(good),
+              rows=rows, prior_frozen_volumes=sorted(prior_volumes),
+              reference_license="CC BY-SA 4.0; Wikisource contributors",
+              source_split="UNASSIGNED; whole book quarantined",
+              original_thresholds="UNCHANGED", human_review="NOT_RUN",
+              adaptation_rights="NOT_ESTABLISHED", external_model_independence="NOT_ESTABLISHED",
+              model_inference="NOT_RUN", training="NOT_RUN", quality="NOT_RUN",
+              new_ceu=0))
+          sys.exit(0 if len(good) == len(fixed) else 1)
           PY
       - name: Bind exact evidence bytes
         if: always()
         run: |
+          set -euo pipefail
+          if [ -d receipts/lookup ]; then
+            (cd receipts/lookup && find . -type f -print0 | sort -z | xargs -0 -r sha256sum) > receipts/lookup.sha256
+          fi
           if [ -d public-source-preflight ]; then
-            (cd public-source-preflight && find . -type f -print0 | sort -z | xargs -0 sha256sum) > receipts/evidence.sha256
+            (cd public-source-preflight && find . -type f -print0 | sort -z | xargs -0 -r sha256sum) > receipts/evidence.sha256
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res10-public-source-preflight-${{ github.sha }}
+          name: res10-holoskevych-glyph-source-${{ github.sha }}
           path: |
             receipts/
             public-source-preflight/
