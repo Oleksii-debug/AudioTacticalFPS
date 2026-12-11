@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res14-installed-bulk-execution-13a4f661479c1d00797457443e29b51b797f145e
+  group: res14-installed-bulk-execution-52290f66a4d2caf858bb9153fb93f61f66edf5de
   cancel-in-progress: false
 jobs:
   installed-development:
@@ -36,14 +36,16 @@ jobs:
       - name: Check out the exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: '13a4f661479c1d00797457443e29b51b797f145e'
+          ref: '52290f66a4d2caf858bb9153fb93f61f66edf5de'
           persist-credentials: false
 
       - name: Require immutable development application checkout
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $actual -cne '13a4f661479c1d00797457443e29b51b797f145e') { throw 'Unexpected application checkout' }
+          if ($LASTEXITCODE -ne 0 -or $actual -cne '52290f66a4d2caf858bb9153fb93f61f66edf5de') { throw 'Unexpected application checkout' }
           if (git status --porcelain --untracked-files=no) { throw 'Checkout has tracked mutations' }
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          $actual | Set-Content 'ci-results/tested-commit.txt'
           Write-Host "DEVELOPMENT_ONLY exact application $actual; final setup, signing, release and publication NOT_RUN"
 
       - name: Set up native x64 CPython
@@ -222,9 +224,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: res14-installed-bulk-development-13a4f661-${{ github.run_attempt }}
+          name: res14-installed-bulk-development-52290f66-${{ github.run_attempt }}
           path: |
             carr-library/ci-results/tested-commit.txt
+            carr-library/ci-results/native-setup-cmd.json
+            carr-library/ci-results/native-setup-cmd.txt
+            carr-library/ci-results/native-setup-cmd-*.log
             carr-library/ci-results/native-runtime.json
             carr-library/ci-results/full-lock-source-inventory.json
             carr-library/ci-results/full-bundle*.json
