@@ -225,7 +225,7 @@ def app_child(args, report):
                    listed='0 saved local jobs. Select a job and review its frozen settings.',
                    picker='Pic&k saved runtime...',
                    error='No enabled transcription runtime is registered. Use Engine settings to review an installed manifest.'),
-        'uk': dict(menu='Інструменти (&T)', item='Локальне розпізнавання мовлення... (&T)',
+        'uk': dict(menu='Інструменти (&T)', item='Локальна транскрипція мовлення... (&T)',
                    dialog='Робоче вікно локального розпізнавання мовлення',
                    status='Стан розпізнавання та фактичний перебіг обробки',
                    listed='Збережених локальних завдань: 0. Виберіть завдання та перегляньте зафіксовані налаштування.',
@@ -721,6 +721,9 @@ def app_child(args, report):
                 expected_native = tuple((None, '', False) if item.IsSeparator()
                                         else (item.GetId(), item.GetItemLabel(), item.IsEnabled())
                                         for item in all_items)
+                # Preserve the actual canonical menu caption, independently of dialog labels.
+                record['wx_pre_menu_commands'] = [dict(id=item.GetId(), label=item.GetItemLabel(),
+                                                       enabled=item.IsEnabled()) for item in items]
                 targets = [item for item in items if item.GetItemLabel().split('\t', 1)[0] == transcription['item']]
                 require(native_menu_matches(menu, commands) and len(targets) == 1 and targets[0].IsEnabled(),
                         'Expected one enabled transcription command in the actual native Tools menu.')
