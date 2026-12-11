@@ -81,7 +81,7 @@ def handlers(values):
     window = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'show_recording')
     names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'refresh',
              'start', 'close', 'stop_recording', 'cancel_recording', 'refresh_outputs',
-             'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'use'}
+             'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'stop_playback', 'use'}
     definitions = [node for node in window.body if isinstance(node, ast.FunctionDef) and node.name in names]
     assert {node.name for node in definitions} == names
     result = ', '.join(repr(name) + ': ' + name for name in sorted(names)) + ", 'detach': detach"
@@ -114,7 +114,7 @@ def view():
     buttons = {name: Control() for name in ('runtime', 'refresh', 'refresh_outputs', 'start', 'pause', 'resume', 'stop', 'cancel', 'preview', 'use', 'stop_preview', 'close')}
     library = SimpleNamespace(root=Path('/synthetic-library'))
     frame = SimpleNamespace(library=library, _closing=False, report=Mock())
-    values = dict(library=library, timers=set(), content_request=None, gauge=Control(), progress_label=Control(), busy=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
+    values = dict(library=library, timers=set(), content_request=None, gauge=Control(), progress_label=Control(), busy=False, verifying_playback=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
         cleanup_owner=None, cleanup_future=None, cleanup_retry=None, hold_guard=threading.RLock(), frame=frame,
         outputs=(), recording_state='idle', monitor_enabled=Control(False), monitor_output=Control(selection=-1),
         paused=threading.Event(),
@@ -246,6 +246,63 @@ def test_cancel_after_saved_recording_verification_prevents_queued_use_or_playba
     assert view.progress.events == ['cancelled']
     assert view.values['buttons']['refresh'].enabled
     assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('worker_completed', [False, True])
+def test_playback_stop_remains_available_during_saved_take_verification(view, worker_completed):
+    view.handlers.show_records((view.result,), view.result['id'])
+    queued = []
+    if worker_completed:
+        view.values['wx'].CallAfter = queued.append
+    view.progress.media_action = Mock()
+    view.progress.tick = Mock()
+    view.handlers.preview()
+    assert view.values['buttons']['stop_preview'].enabled
+    assert not view.values['buttons']['start'].enabled
+    assert not view.values['saved'].enabled
+    if worker_completed:
+        view.executor.finish()
+        assert len(queued) == 1
+    view.handlers.stop_playback()
+    view.values['player'].stop.assert_called_once()
+    assert not view.values['cancelled'].is_set() and not view.values['stopped'].is_set()
+    if worker_completed:
+        queued.pop(0)()
+    else:
+        view.executor.finish()
+    view.progress.media_action.assert_not_called()
+    view.values['player'].play.assert_not_called()
+    assert view.progress.events == ['cancelled']
+    assert view.values['buttons']['refresh'].enabled
+    assert view.values['buttons']['stop_preview'].enabled
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+def test_playback_stop_during_recording_cannot_cancel_its_microphone_generation(view):
+    view.progress.tick = Mock()
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    assert not view.values['buttons']['stop_preview'].enabled
+    stopped_before = view.values['player'].stop.call_count
+    view.handlers.stop_playback()
+    assert view.values['player'].stop.call_count == stopped_before
+    assert not view.values['cancelled'].is_set() and not view.values['stopped'].is_set()
+    view.executor.finish()
+    assert len(view.captures) == 1
+    assert view.values['status'].value.startswith('Saved and verified.')
+
+
+def test_playback_stop_during_record_selection_cannot_discard_the_selected_result(view):
+    view.progress.tick = Mock()
+    view.handlers.show_records((view.result,), view.result['id'])
+    view.handlers.use()
+    assert not view.values['buttons']['stop_preview'].enabled
+    view.handlers.stop_playback()
+    view.values['player'].stop.assert_not_called()
+    view.executor.finish()
+    view.values['on_selected'].assert_called_once_with(view.result)
+    view.values['dialog'].EndModal.assert_called_once_with(1)
 
 
 @pytest.mark.parametrize('action', ['preview', 'use'])
