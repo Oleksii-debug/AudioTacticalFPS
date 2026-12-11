@@ -1,0 +1,124 @@
+name: RES-06 D09 exact checkpoint partition
+on:
+  push:
+    branches: [resonance/res06-translation-single-partition-20261211]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      TESTED_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve checkout bytes
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p partition-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(git rev-parse HEAD^)" = "80b4ef2002fe29caefbfffd8707015ed6c0a8711"
+          git rev-parse HEAD > partition-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > partition-results/source-tree.txt
+          python - <<'PY'
+          import os, subprocess, sys, tomllib
+          from pathlib import Path
+          from importlib.metadata import distribution, PackageNotFoundError
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          try:
+              distribution('universal-research-library')
+          except PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+      - name: Reproduce redundant section partition on unchanged original
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys
+          paths = [Path('src/carr_library/assistant/translation_structure.py'),
+                   Path('src/carr_library/assistant/translation_state.py')]
+          candidate = {p: p.read_bytes() for p in paths}
+          try:
+              for p in paths:
+                  original = subprocess.check_output(['git', 'show',
+                      '80b4ef2002fe29caefbfffd8707015ed6c0a8711:carr-library/' + p.as_posix()])
+                  assert original != candidate[p]
+                  p.write_bytes(original)
+              result = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py',
+                  '--jobs', '1', '--allow-loopback',
+                  'tests/loopback/test_translation_schema_convergence.py::test_checkpoint_validation_partitions_each_section_once'],
+                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                  encoding='utf-8', errors='replace')
+              Path('partition-results/original.txt').write_text(result.stdout, encoding='utf-8')
+              print(result.stdout)
+              assert result.returncode == 1
+              assert 'each section must be partitioned exactly once per checkpoint validation' in result.stdout
+              assert 'junit_passed=0, failed=1, skipped=0' in result.stdout
+          finally:
+              for p in paths:
+                  p.write_bytes(candidate[p])
+          print('ORIGINAL_REDUNDANT_PARTITION_REPRODUCED=1')
+          PY
+          git diff --exit-code -- src tests
+      - name: Exact corrected strict source suites
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 \
+            tests/assistant/test_translation_checkpoint_validation.py \
+            tests/assistant/test_translation_structure.py \
+            tests/assistant/test_translation.py \
+            tests/assistant/test_res09_qwen_control_preflight.py \
+            tests/assistant/test_res09_qwen_receipt_json.py \
+            2>&1 | tee partition-results/strict-source.txt
+      - name: Exact corrected numeric-loopback source suites
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 --allow-loopback \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_schema_convergence.py \
+            2>&1 | tee partition-results/numeric-loopback.txt
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git diff --exit-code -- src tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: partition-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/partition-results/
+          if-no-files-found: error

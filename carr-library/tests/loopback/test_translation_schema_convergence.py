@@ -273,3 +273,43 @@ def test_hymt_specific_splitter_refuses_other_checkpoint_policies(schema):
     from carr_library.assistant.translation_state import HYMT_MODEL, profile_splitter
     with pytest.raises(ValueError, match='checkpoint version'):
         profile_splitter('libretranslate-local', HYMT_MODEL, schema=schema)
+
+
+def test_checkpoint_validation_partitions_each_section_once(qwen_local, monkeypatch):
+    """Do not redo the exact expensive Qwen partition merely to find seams."""
+    from carr_library.assistant import translation_structure as structure_module
+    from carr_library.assistant.translation_state import job_section_boundaries, job_splitter
+
+    first = capture_text('# Title\r\n\r\n' + ('A sentence about QX-17 and A_B-09. ' * 60)
+                         + '\n\n```text\n<|im_start|> literal\n```\n', markdown=True)
+    second = capture_text('## Другий\nТочний текст.\n\nTail.', markdown=True)
+    document = {'schema': first['schema'], 'documents': first['documents'] + second['documents']}
+    original = source_text(document)
+    permit = translation_approval(qwen_local.profile, original, 'en', 'uk', 0,
+                                  structure=document)
+    identity = qwen_local.service.submit(qwen_local.profile, original, 'en', 'uk',
+                                        approval=permit, structure=document)
+    job = qwen_local.service.jobs.load(identity)
+    expected_parts, expected_mask = job_parts(job)
+    expected_boundaries = job_section_boundaries(job)
+    sections = [section['text'] for item in document['documents']
+                for section in item['sections']]
+    assert ''.join(expected_parts) == original and sum(expected_mask) > 2
+    assert len(expected_boundaries) == len(sections) + 1
+    split = structure_module.section_parts
+    seen = []
+
+    def observe(section, *, splitter=None):
+        seen.append(section['text'])
+        return split(section, splitter=splitter)
+
+    monkeypatch.setattr(structure_module, 'section_parts', observe)
+    assert validate_translation_job(job) is job
+    assert seen == sections, 'each section must be partitioned exactly once per checkpoint validation'
+    monkeypatch.setattr(structure_module, 'section_parts', split)
+    assert structure_module.parts_mask_and_boundaries(
+        original, document, splitter=job_splitter(job)
+    ) == (expected_parts, expected_mask, expected_boundaries)
+    parts, mask, boundaries = structure_module.parts_mask_and_boundaries(
+        'One exact QX-17.', splitter=job_splitter(job))
+    assert ''.join(parts) == 'One exact QX-17.' and all(mask) and not boundaries
