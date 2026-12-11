@@ -1,0 +1,143 @@
+name: RES-02 received translation source keyboard qualification (temporary)
+
+on:
+  push:
+    branches: ['res02/receive-3888-translation-source-keys-20261211']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-translation-source-keys-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  completion:
+    name: ${{ matrix.os }} / source and applicable native controls
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source before installing test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p translation-source-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > translation-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > translation-source-results/product-tree.txt
+          python - <<'PY'
+          from hashlib import sha256
+          import json, os
+          from pathlib import Path
+          import subprocess
+          names = subprocess.check_output(['git', 'ls-files', '-z', 'src', 'tests', 'scripts', 'packaging', 'pyproject.toml']).decode().split('\0')
+          snapshot = {name: sha256(Path(name).read_bytes()).hexdigest() for name in names if name}
+          Path('translation-source-results/input-sha256.json').write_text(json.dumps(snapshot, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          source = str(Path('src').resolve()) + os.pathsep + str(Path('.').resolve())
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + source + '\n')
+          PY
+      - name: Install pinned Windows native and test dependencies
+        id: windows_dependencies
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Install declared Linux source test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'],
+              'pytest==9.0.2', 'cryptography==50.0.2', 'numpy==2.3.5'])
+          PY
+          python -m pip check
+      - name: Require complete translation picker and lifecycle contracts
+        id: source_tests
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python -m pip list --format=json > translation-source-results/dependencies.json
+          python -m pytest -q -rs tests/ui/test_translation_locale.py tests/ui/test_translation_source_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py tests/ui/test_res15_translation_lifecycle.py --junitxml=translation-source-results/source.xml 2>&1 | tee translation-source-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('translation-source-results/source.xml').iter('testcase'))
+          assert cases and not any(c.find(t) is not None for c in cases for t in ('skipped','failure','error'))
+          names = [c.get('name') for c in cases if c.get('name','').startswith('test_document_picker_localizes_review_and_captures_only_the_selected_range[')]
+          assert len(names) == len(set(names)) == 2, names
+          print('Strict source cases:', len(cases))
+          PY
+      - name: Actual English translation selection and native controls
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_translation_sources_locale_smoke.py --language en --report translation-source-results/translation-en.json 2>&1 | Tee-Object translation-source-results/translation-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,os; r=json.load(open('translation-source-results/translation-en.json',encoding='utf-8')); assert r['status']=='PASS' and r['language']=='en' and r['source_commit']==os.environ['EXPECTED_SOURCE_SHA'] and len(r['cases'])==2 and [len(s['targets']) for s in r['provider_stages']]==[17,1] and r['application_install']=='NOT_RUN' and r['model_inference']=='NOT_RUN'; print('Strict native cases:',len(r['cases']))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual Ukrainian translation selection and native controls
+        if: always() && runner.os == 'Windows' && steps.windows_dependencies.outcome == 'success' && steps.source_tests.outcome == 'success'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_translation_sources_locale_smoke.py --language uk --report translation-source-results/translation-uk.json 2>&1 | Tee-Object translation-source-results/translation-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,os; r=json.load(open('translation-source-results/translation-uk.json',encoding='utf-8')); assert r['status']=='PASS' and r['language']=='uk' and r['source_commit']==os.environ['EXPECTED_SOURCE_SHA'] and len(r['cases'])==2 and [len(s['targets']) for s in r['provider_stages']]==[17,1] and r['application_install']=='NOT_RUN' and r['model_inference']=='NOT_RUN'; print('Strict native cases:',len(r['cases']))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the tested source files remained unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          snapshot = json.loads(Path('translation-source-results/input-sha256.json').read_text(encoding='utf-8'))
+          changed = [name for name, digest in snapshot.items() if not Path(name).is_file() or sha256(Path(name).read_bytes()).hexdigest() != digest]
+          if changed:
+              raise SystemExit('Qualification inputs changed: ' + repr(changed))
+          print('Unchanged qualification inputs:', len(snapshot))
+          PY
+          git diff --exit-code -- src tests scripts packaging pyproject.toml
+      - name: Preserve source and actual native results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-translation-source-keys-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/translation-source-results/
+          if-no-files-found: error
+          retention-days: 14
