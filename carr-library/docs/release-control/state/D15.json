@@ -2937,6 +2937,81 @@
       ],
       "updated_utc": "2026-12-11T20:14:39Z",
       "new_done_ceu_ids": []
+    },
+    "latest_res15_20261211_owner_setup_and_terminal_source_reconciliation": {
+      "id": "res15-20261211-owner-setup-and-terminal-source-reconciliation",
+      "status": "DONE_FOR_BOUNDED_RECEPTION_ONLY",
+      "candidate_sha": "24dccb75c58ed1b5a3f03674301077a8cfac2ffc",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": "Exact #3966 MERGED into #2204, donor localization/interrupt scope only. Prior 8972411→24dccb7: 4 ahead, 0 behind, exactly four owner setup source/test/probe paths. PR terminal head bb0f2034→24dccb7: identical tree (zero changed paths). Independently consumed primary logs of 48869207449: 24 source+installed suites, 758 PASS +52 subtests per OS, no failure/skip; 539 installed Python files exact, Windows EN/UK native lifecycle 31 checks each PASS, NVDA/physical keyboard/native folder picker NOT_RUN. 48869214081: 111 suites, 4691 PASS +11 subtests per OS, zero fail/skip; resolves missing full Windows source convergence in cancelled predecessor 48866818619, whose FAIL/cancel receipt remains historical. #3956 f2b66abc actual research generation/committed-save progress adapter correction: run48868173495 primary JUnit counts 185/185, nonpass0, exit0 each OS; no actual model/native/installed acceptance. Provider run48869213996 Windows FAILED, job150280839772: test_translation_qwen_adapter.py native access violation during first real checkpoint/reopen test, main thread pathlib.stat→assistant.models.local_path→state_write_guard→translation_state._publish→resume; JUnit missing, 7/8 suites complete in affected step. Other exact SHA Qwen workflow48869214188 Windows job150280839443 and Linux150280839924 each 68 PASS, no skips; first test 58.63s Windows, 19.18s Linux. Retain the failure; no proven root cause, no threshold change or unconditional rerun. Earlier source watchdog evidence points to possible timing; do not infer causation. No independent archive re-download, new CI or final build. No new CEU or plan promotion.",
+      "compatibility": "Exact source qualification at observed product head, not election. #3966 scope is four paths packaging/SetupResonance.cmd.in, packaging/setup_owner.py, scripts/windows_owner_setup_failure_smoke.py, tests/packaging/test_owner_bootstrap.py under carr-library. Preserve elected candidate and Plan 7; candidate-wide and installed owner setup acceptance separate.",
+      "runs": [
+        {
+          "run": 48869207449,
+          "jobs": [
+            150280813627,
+            150280814385
+          ],
+          "passed_each": 758,
+          "subtests_each": 52,
+          "native_windows_each_locale": 31
+        },
+        {
+          "run": 48869214081,
+          "jobs": [
+            150280970001,
+            150280970723
+          ],
+          "passed_each": 4691,
+          "subtests_each": 11
+        },
+        {
+          "run": 48868173495,
+          "jobs": [
+            150277088803,
+            150277089281
+          ],
+          "passed_each": 185,
+          "nonpass_each": 0,
+          "tested_sha": "f2b66abc28e748eac3c6065a1ec657f46f827a5e"
+        },
+        {
+          "run": 48869213996,
+          "job": 150280839772,
+          "status": "FAIL_NATIVE_ACCESS_VIOLATION_MISSING_JUNIT"
+        },
+        {
+          "run": 48869214188,
+          "jobs": [
+            150280839443,
+            150280839924
+          ],
+          "qwen_passed_each": 68
+        }
+      ],
+      "pending_pr": [
+        2204,
+        3956,
+        3933,
+        3942
+      ],
+      "pending_run": [],
+      "blocker": "Independent actual research answer/retrieval quality, authorized resource preparation, P8 diagnostic/ordinary parity, physical/acoustic/NVDA and rights, exact final package authorization remain open; current Windows provider intermittent crash not resolved. No formal 203/12 mapping established.",
+      "next_action": "Coordinate recurrent Windows Qwen crash with RES-09/14; distinguish suite watchdog/host timing from actual runtime bug using exact existing logs and owner lane; preserve failed run and exact successful 68 cases. Consume #3956 terminal 185 source receipt, no rerun; keep draft until V3-08 quality and changed native/installed proof. Proceed with existing authorized #3933 resource preparation and #3942 actual trace; retain elected candidate, Plan 7 and final-build restrictions.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3966",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8972411b6a3dc89073ef354519d8b6700b6fe5da...24dccb75c58ed1b5a3f03674301077a8cfac2ffc",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/bb0f2034b7aea77c8747891a5de77a46ada4b34e...24dccb75c58ed1b5a3f03674301077a8cfac2ffc",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48869207449",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48869214081",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48868173495",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48869213996",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48869214188",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48866818619",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956#issuecomment-7633613654"
+      ],
+      "updated_utc": "2026-12-11T21:12:58Z",
+      "new_done_ceu_ids": []
     }
   },
   "three_plan_execution": {
@@ -3048,7 +3123,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-11T20:14:39Z",
+  "updated_utc": "2026-12-11T21:12:58Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
