@@ -1,4 +1,5 @@
 """Actual file publication, controlled native peer; not model inference."""
+from contextlib import contextmanager
 from hashlib import sha256
 import os
 from types import SimpleNamespace
@@ -10,6 +11,64 @@ from carr_library import native_file_metadata
 from carr_library.audio import jobs, omnivoice_avx2 as avx
 from carr_library.audio.kx47_omnivoice import OmniVoiceEngine, ENGINE
 from carr_library.audio.model_manifest import ModelManifestError
+from carr_library.progress import (ProgressHub, current_progress, report_progress,
+                                   without_progress_observers)
+
+
+class _PublicationProgressProbe:
+    """Bind the real reporter; arm its clock only at an actual publisher check."""
+
+    def __init__(self, callback_number, mutate):
+        self.callback_number = callback_number
+        self.mutate = mutate
+        self.callback_calls = self.armed_calls = self.clock_calls = 0
+        self.armed = False
+        self.reporter = ProgressHub(clock=self.clock).start('Synthetic publication probe')
+
+    def clock(self):
+        self.clock_calls += 1
+        if self.armed:
+            self.armed_calls += 1
+            if self.armed_calls == 2:
+                self.mutate()
+        return float(self.clock_calls)
+
+    def wrap(self, callback):
+        def checked():
+            self.callback_calls += 1
+            self.armed = self.callback_calls == self.callback_number
+            try:
+                return callback()
+            finally:
+                self.armed = False
+        return checked
+
+    @contextmanager
+    def bound(self):
+        with self.reporter.bind():
+            before = self.clock_calls
+            yield
+            # Ordinary work must still report progress, and the same reporter
+            # must be restored after the final authority section.
+            assert self.clock_calls > before
+            assert current_progress() is self.reporter
+            before = self.clock_calls
+            report_progress(phase='After publication')
+            assert self.clock_calls == before + 1
+        assert self.callback_calls == 2
+        assert self.armed_calls == 0
+
+
+def test_progress_observer_scope_restores_after_failure():
+    reporter = ProgressHub().start('Synthetic scope')
+    with reporter.bind():
+        with pytest.raises(RuntimeError, match='synthetic failure'):
+            with without_progress_observers():
+                assert current_progress() is None
+                assert report_progress(phase='Must not report') is None
+                raise RuntimeError('synthetic failure')
+        assert current_progress() is reporter
+        assert report_progress(phase='Restored').phase == 'Restored'
 
 
 def write_pcm(path):
@@ -41,8 +100,15 @@ def test_separate_family_rechecks_input_bytes_at_output_publication(
     _exercise_publication(tmp_path, monkeypatch, 1, boundary, input_mutation=asset_name)
 
 
+@pytest.mark.parametrize('boundary', ['publisher-entry', 'post-flush'])
+def test_separate_family_no_progress_observer_during_output_publication(
+        tmp_path, monkeypatch, boundary):
+    _exercise_publication(tmp_path, monkeypatch, 1, boundary,
+                          input_mutation='dll', observer=True)
+
+
 def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=None,
-                          input_mutation=None):
+                          input_mutation=None, observer=False):
     toolkit = tmp_path / 'toolkit'
     toolkit.mkdir()
     assets = {}
@@ -139,8 +205,14 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
         assert jobs.file_identity(path.stat()) == jobs.file_identity(before)
         mutations.append(path)
 
+    progress_probe = (_PublicationProgressProbe(
+        1 if boundary == 'publisher-entry' else 2,
+        lambda: mutate(input_paths[input_mutation])) if observer else None)
+
     def publish(source, destination, **kwargs):
-        if boundary == 'publisher-entry':
+        if progress_probe is not None:
+            kwargs['cancelled'] = progress_probe.wrap(kwargs['cancelled'])
+        elif boundary == 'publisher-entry':
             mutate(source)
         elif boundary == 'post-flush':
             original_callback = kwargs['cancelled']
@@ -164,7 +236,16 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
                               voice=engine.voice_id, language='en', volume=volume,
                               cancelled=lambda: False, resource_lease=None)
 
-    if boundary == 'unchanged':
+    if progress_probe is not None:
+        with progress_probe.bound():
+            assert render() == output
+        with wave.open(str(output), 'rb') as stream:
+            assert stream.getnframes() == 24000
+            assert stream.readframes(1) == b'\x11\x12'
+        assert not mutations
+        assert sha256(input_paths[input_mutation].read_bytes()).hexdigest() == assets[
+            'native/libomnivoice.dll']['sha256']
+    elif boundary == 'unchanged':
         assert render() == output
         with wave.open(str(output), 'rb') as stream:
             assert stream.getnframes() == 24000
@@ -192,6 +273,17 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
 ])
 def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
         tmp_path, monkeypatch, probe, mutation):
+    _exercise_profile_publication(tmp_path, monkeypatch, probe, mutation)
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('mutation', ['manifest.json', 'dll'])
+def test_separate_family_no_progress_observer_during_profile_publication(
+        tmp_path, monkeypatch, probe, mutation):
+    _exercise_profile_publication(tmp_path, monkeypatch, probe, mutation, observer=True)
+
+
+def _exercise_profile_publication(tmp_path, monkeypatch, probe, mutation, observer=False):
     # Synthetic small assets exercise the actual toolkit/profile manifest,
     # hashing, cancellation and atomic publication paths. No DLL is loaded.
     toolkit = tmp_path / 'toolkit'
@@ -225,17 +317,7 @@ def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
     stage = None
     calls = 0
 
-    def stop():
-        nonlocal calls
-        if stage is None:
-            return False
-        calls += 1
-        if calls != probe:
-            return False
-        if mutation == 'stop':
-            return True
-        if mutation == 'none':
-            return False
+    def mutate():
         if mutation == 'extra':
             (stage / 'unreviewed.txt').write_bytes(b'extra')
         elif mutation == 'hardlink':
@@ -259,11 +341,27 @@ def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
                 byte = stream.read(1)
                 stream.seek(0)
                 stream.write(bytes([byte[0] ^ 1]))
+
+    def stop():
+        nonlocal calls
+        if stage is None:
+            return False
+        calls += 1
+        if calls != probe or observer:
+            return False
+        if mutation == 'stop':
+            return True
+        if mutation != 'none':
+            mutate()
         return False
+
+    progress_probe = _PublicationProgressProbe(probe, mutate) if observer else None
 
     def publish(source_dir, destination, **kwargs):
         nonlocal stage
         stage = source_dir
+        if progress_probe is not None:
+            kwargs['cancelled'] = progress_probe.wrap(kwargs['cancelled'])
         return original_publish(source_dir, destination, **kwargs)
 
     monkeypatch.setattr(avx, 'publish_noreplace', publish)
@@ -273,7 +371,17 @@ def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
             name='Fixture profile', languages=('en', 'uk'), authorized=True,
             cancelled=stop, return_manifest_sha=True)
 
-    if mutation == 'none':
+    if progress_probe is not None:
+        with progress_probe.bound():
+            path, checksum = prepare()
+        assert path == target / 'manifest.json'
+        assert sha256(path.read_bytes()).hexdigest() == checksum
+        assert (target / avx.WAV).read_bytes() == reference_bytes
+        assert (target / avx.TRANSCRIPT).read_text() == 'Public synthetic reference.'
+        assert sha256((toolkit / 'native/libomnivoice.dll').read_bytes()).hexdigest() == assets[
+            'native/libomnivoice.dll']['sha256']
+        assert calls == 2
+    elif mutation == 'none':
         path, checksum = prepare()
         assert path == target / 'manifest.json'
         assert sha256(path.read_bytes()).hexdigest() == checksum
