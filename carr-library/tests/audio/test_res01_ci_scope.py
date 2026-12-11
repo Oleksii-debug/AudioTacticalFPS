@@ -196,3 +196,53 @@ def test_voice_registration_dialog_matrix_is_selected():
     _, paths, tests = workflow_paths("openvoice-pcm")
     required = PRODUCT + "tests/ui/test_res13_kx47_registration_locale.py"
     assert required in paths & tests
+
+
+def test_product_avx2_publication_and_contract_are_required():
+    _, paths, tests = workflow_paths("omnivoice-receiver")
+    required = {PRODUCT + "tests/audio/" + module + ".py" for module in (
+        "test_res01_omnivoice_family_output_authority", "test_omnivoice_avx2_contract",
+    )}
+    assert required <= paths & tests
+    assert {PRODUCT + "src/carr_library/audio/" + module + ".py" for module in (
+        "omnivoice_avx2", "omnivoice_avx2_contract", "omnivoice_avx2_worker",
+        "omnivoice_avx2_languages",
+    )} <= paths
+
+
+@pytest.mark.parametrize("fault", [None, "missing", "duplicate", "wrong-module", "skipped",
+                                  "failure", "error", "empty"])
+def test_product_avx2_publication_receipt_gate(tmp_path, fault):
+    import subprocess
+    import sys
+    import textwrap
+    import xml.etree.ElementTree as ET
+
+    source = (ROOT / ".github/workflows/res01-omnivoice-receiver-source.yml").read_text(
+        encoding="utf-8")
+    step = source.split("      - name: Require exact received AVX2 publication matrices\n", 1)[1]
+    guard = textwrap.dedent(step.split("          python - <<'PY'\n", 1)[1].split("          PY\n", 1)[0])
+    root = ET.Element("testsuite")
+    for function, count in (("test_separate_family_output_content_authority", 9),
+                            ("test_separate_family_rechecks_registration_at_publication", 24),
+                            ("test_separate_family_rechecks_input_bytes_at_output_publication", 16)):
+        for i in range(count):
+            ET.SubElement(root, "testcase",
+                          classname="tests.audio.test_res01_omnivoice_family_output_authority",
+                          name=f"{function}[{i}]")
+    if fault == "missing":
+        root.remove(root[-1])
+    elif fault == "duplicate":
+        root[-1].set("name", root[-2].get("name"))
+    elif fault == "wrong-module":
+        root[-1].set("classname", "tests.audio.test_other")
+    elif fault in ("skipped", "failure", "error"):
+        ET.SubElement(root[-1], fault)
+    elif fault == "empty":
+        root.clear()
+    directory = tmp_path / "res01-source-results"
+    directory.mkdir()
+    ET.ElementTree(root).write(directory / "source.xml")
+    result = subprocess.run([sys.executable, "-c", guard], cwd=tmp_path,
+                            capture_output=True, text=True, timeout=30)
+    assert (result.returncode == 0) == (fault is None), result.stdout + result.stderr
