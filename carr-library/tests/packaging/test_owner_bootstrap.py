@@ -72,6 +72,37 @@ def test_default_is_read_only_without_loading_inputs_or_downloading(tmp_path, mo
     assert not list(tmp_path.iterdir())
 
 
+@pytest.mark.parametrize("language,options", [("uk", []), ("en", ["--ui-language", "en"])])
+@pytest.mark.parametrize("failure", ["interrupted", "failed"])
+def test_setup_failure_uses_selected_language_and_retains_details(tmp_path, monkeypatch, capsys, language, options, failure):
+    detail = "Cannot prepare selected file: C:\\Резонанс Ω\\model.bin"
+    calls = []
+
+    def prepare(package, work, output, **settings):
+        calls.append((package, work, output, settings))
+        if failure == "interrupted":
+            raise KeyboardInterrupt
+        raise OSError(detail)
+
+    monkeypatch.setattr(setup, "prepare", prepare)
+    arguments = ["--package", str(tmp_path / "package"), "--work", str(tmp_path / "work"),
+                 "--output", str(tmp_path / "application"), "--download", *options]
+    assert setup.main(arguments) == (130 if failure == "interrupted" else 1)
+    assert calls == [(tmp_path / "package", tmp_path / "work", tmp_path / "application",
+                      dict(language=language, with_audio=True))]
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    if failure == "interrupted":
+        expected = ("Встановлення перервано. Вихідні файли та підготовлену папку програми збережено."
+                    if language == "uk" else
+                    "Installation interrupted. Existing inputs and any prepared application folder were retained.")
+    else:
+        expected = ("Встановлення не завершено: " if language == "uk" else
+                    "Installation did not complete: ") + detail
+    assert captured.err == expected + "\n"
+    assert not list(tmp_path.iterdir())
+
+
 def test_complete_source_only_package_and_generated_launcher_are_bound(package):
     root, recipe, copied = package
     before = {p.name: p.read_bytes() for p in root.iterdir()}
@@ -650,7 +681,7 @@ def test_audio_failure_never_advertises_changed_or_unconfirmed_installation(fail
 
     invoke_failed_audio(h, monkeypatch, change=alter)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert "Встановлення не завершено" in text
     assert "Core Resonance application is installed" not in text
     assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
 
@@ -660,7 +691,7 @@ def test_owned_failure_without_audio_recovery_authority_keeps_generic_failure(fa
     h = failed_audio_installation
     invoke_failed_audio(h, monkeypatch, cleanup_error=reason == "cleanup", with_audio=reason != "audio-not-requested")
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert "Встановлення не завершено" in text
     assert "Core Resonance application is installed" not in text
     assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
 
@@ -744,7 +775,7 @@ def test_model_failure_never_advertises_changed_or_unconfirmed_core(
 
     invoke_optional_model(h, monkeypatch, change=alter)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: local-semantic-model failed: The selected optional model download failed.")
     assert "Core Resonance application is installed" not in text
     assert "Open core application:" not in text
 
@@ -753,7 +784,7 @@ def test_model_failure_with_unconfirmed_process_cleanup_has_no_launch_guidance(
         failed_audio_installation, monkeypatch, capsys):
     invoke_optional_model(failed_audio_installation, monkeypatch, cleanup_error=True)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: The optional model process family remains unconfirmed.")
     assert "Core Resonance application is installed" not in text
     assert "Open core application:" not in text
 
@@ -771,7 +802,7 @@ def test_model_recovery_refuses_a_changed_retained_failure_log(
     monkeypatch.setattr(setup, "_verified_core_recovery", verify)
     invoke_optional_model(h, monkeypatch)
     text = capsys.readouterr().err
-    assert "Installation did not complete" in text
+    assert text.startswith("Встановлення не завершено: local-semantic-model failed: The selected optional model download failed.")
     assert "Open core application:" not in text
 
 
