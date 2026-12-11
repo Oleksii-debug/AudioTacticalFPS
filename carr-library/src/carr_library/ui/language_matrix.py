@@ -313,7 +313,8 @@ def _native_dialog_type():
                     self.details.SetInsertionPoint(0)
                 else:
                     self.details.ChangeValue(self.tr("No selected entries match these filters. No language or voice substitution is made."))
-                self.status.ChangeValue(self.tr("{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.", shown=len(self.rows), total=len(self.controller.catalog.entries)))
+                if not self.pending:
+                    self.status.ChangeValue(self.tr("{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.", shown=len(self.rows), total=len(self.controller.catalog.entries)))
                 # Deliberately do not call SetFocus here: typing, region
                 # selection and repeated filter updates keep their input focus.
             except Exception as error:
@@ -383,6 +384,7 @@ def _native_dialog_type():
             self.evidence_button.Disable()
             self.refresh_button.Disable()
             self.cancel_button.Enable()
+            self.status.ChangeValue(self.tr("Reading local language execution evidence"))
 
             def ready(observations=None, error=None):
                 if not self._alive:
@@ -392,7 +394,8 @@ def _native_dialog_type():
                 self.refresh_button.Enable()
                 self.cancel_button.Disable()
                 if error is not None or frame.library is not library:
-                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + str(error or self.tr("The library changed.")))
+                    detail = self.tr(str(error)) if error is not None else self.tr("The library changed.")
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + detail)
                     return
                 if frame.cancel_event.is_set():
                     self.status.ChangeValue(self.tr("Local evidence was not updated. ")

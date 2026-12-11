@@ -106,6 +106,7 @@ MATRIX_UK = {
     "Finish or cancel the current operation before loading evidence.": "Завершіть або скасуйте поточну операцію перед завантаженням доказів.",
     "Choose a local language execution report": "Виберіть локальний звіт виконання для мов",
     "JSON execution report (*.json)|*.json": "Звіт виконання JSON (*.json)|*.json",
+    "Reading local language execution evidence": "Читання локальних доказів виконання для мов",
     "Local evidence was not updated. ": "Локальні докази не оновлено. ",
     "Installed voice inventory cancelled.": "Оновлення переліку встановлених голосів скасовано.",
     "The evidence load was cancelled.": "Завантаження доказів виконання скасовано.",

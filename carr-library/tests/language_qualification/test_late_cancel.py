@@ -159,3 +159,74 @@ def test_original_worker_error_is_preserved_after_cancel(tmp_path, monkeypatch, 
     assert 'Original input failure' in dialog.status.value
     assert dialog.controller.matrix is before
     assert not dialog.pending and dialog.evidence_button.enabled and not dialog.cancel_button.enabled
+
+
+@pytest.mark.parametrize('language, phase, cancelled, terminal', [
+    ('en', 'Reading local language execution evidence',
+     'Cancellation requested for the current local operation.',
+     'Local evidence was not updated. The evidence load was cancelled.'),
+    ('uk', 'Читання локальних доказів виконання для мов',
+     'Запитано скасування поточної локальної операції.',
+     'Локальні докази не оновлено. Завантаження доказів виконання скасовано.'),
+])
+def test_pending_evidence_phase_survives_filter_and_cancel(tmp_path, monkeypatch, language,
+                                                            phase, cancelled, terminal):
+    native, dialog, host, job, observations = evidence_fixture(
+        tmp_path, monkeypatch, language, previous=True)
+    before = dialog.controller.evidence
+    assert dialog.status.value == phase
+    # Exercise the actual filter method with the same controller. Filtering
+    # remains available but must not overwrite the pending operation status.
+    dialog.regions = dialog.capabilities = dialog.status_filter = SimpleNamespace(
+        GetSelection=lambda: 0)
+    dialog.search = SimpleNamespace(GetValue=lambda: 'Українська')
+    selections = []
+    dialog.languages = SimpleNamespace(Set=lambda rows: selections.append(rows),
+                                       SetSelection=lambda index: None)
+    dialog.details = SimpleNamespace(ChangeValue=lambda text: None,
+                                     SetInsertionPoint=lambda index: None)
+    native.filter(dialog)
+    assert len(dialog.rows) == 1 and len(selections) == 1
+    assert dialog.status.value == phase and dialog.cancel_button.enabled
+    native.cancel(dialog)
+    native.filter(dialog)
+    assert dialog.status.value == cancelled
+    # A worker may observe Stop before or after it returns. Known errors are
+    # localized; an unknown raw diagnostic is covered by the existing test.
+    job[2](InterruptedError('The evidence load was cancelled.'))
+    assert dialog.status.value == terminal
+    assert not dialog.pending and not dialog.cancel_button.enabled
+    assert dialog.controller.evidence is before and not dialog.status.focused
+
+
+@pytest.mark.parametrize('language, phase', [
+    ('en', 'Enumerating configured local adapters. The canonical language selection is unchanged.'),
+    ('uk', 'Перелік налаштованих локальних адаптерів. Канонічний вибір мов не змінено.'),
+])
+def test_pending_inventory_phase_survives_filter(tmp_path, monkeypatch, language, phase):
+    host, jobs = frame(tmp_path)
+    controller = module.LanguageMatrixController()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(Dialog=object))
+    native = module._native_dialog_type()
+    dialog = SimpleNamespace(_alive=True, pending=False, GetParent=lambda: host, controller=controller,
+        tr=dialog_translator(SimpleNamespace(ui_language=language), MATRIX_UK),
+        evidence_button=Control(), refresh_button=Control(), cancel_button=Control(),
+        summary=Control(), inventory=Control(), status=Control())
+    dialog.regions = dialog.capabilities = dialog.status_filter = SimpleNamespace(
+        GetSelection=lambda: 0)
+    dialog.search = SimpleNamespace(GetValue=lambda: 'Українська')
+    dialog.languages = SimpleNamespace(Set=lambda rows: None, SetSelection=lambda index: None)
+    dialog.details = SimpleNamespace(ChangeValue=lambda text: None, SetInsertionPoint=lambda index: None)
+    dialog.inventory.SetInsertionPoint = lambda index: None
+    dialog.filter = lambda: native.filter(dialog)
+    native.refresh(dialog)
+    assert len(jobs) == 1 and dialog.pending and dialog.status.value == phase
+    dialog.filter()
+    assert len(dialog.rows) == 1 and dialog.status.value == phase
+    result = inventory('fixture metadata, not language qualification')
+    jobs[0][1](result)
+    assert controller.inventory is result and not dialog.pending
+    assert not dialog.cancel_button.enabled and dialog.refresh_button.enabled
+    assert dialog.status.value.startswith('Local inventory updated:' if language == 'en'
+                                          else 'Локальний реєстр оновлено:')
+    assert controller.matrix.summary()['qualified_entries'] == 0
