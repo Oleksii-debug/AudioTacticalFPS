@@ -1,8 +1,9 @@
 """Accessible local research drafts through the ordinary academic workspace."""
+from dataclasses import dataclass
 from uuid import uuid4
 
 from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
-from ..research.local_answers import (generate_research, prepare_research,
+from ..research.local_answers import (ResearchDraft, generate_research, prepare_research,
                                       render_research, research_request,
                                       research_source_labels, save_research)
 from .studio_dialog_language import dialog_translator
@@ -168,6 +169,21 @@ class ResearchDialogs:
             dialog.Destroy()
 
 
+@dataclass(frozen=True)
+class _DraftStageResult:
+    # The answer/abstain verdict is not a worker progress state. This receipt
+    # intentionally has no status: late Stop can still suppress draft review.
+    draft: ResearchDraft
+
+
+@dataclass(frozen=True)
+class _SavedStageResult:
+    # Only constructed after save_research returns its committed note identity.
+    # A late Stop must not report a successfully published note as cancelled.
+    identity: str
+    status = 'saved'
+
+
 class ResearchActions:
     def __init__(self, frame, dialogs=None, *, gateway_factory=None):
         from .academic_tools import AcademicActions
@@ -254,12 +270,14 @@ class ResearchActions:
             gateway = self.gateway_factory(scope.library.root / 'api-operations.sqlite')
         def generate():
             self.scope_actions._require_current(scope)
-            return generate_research(scope.library, selected, gateway, profile, approval=approval,
-                operation_id=operation, profile_store=store, cancelled=lambda: self._cancelled(action))
-        def done(draft):
+            return _DraftStageResult(generate_research(scope.library, selected, gateway, profile,
+                approval=approval, operation_id=operation, profile_store=store,
+                cancelled=lambda: self._cancelled(action)))
+        def done(result):
             if not self._continue(action, scope):
                 return
             try:
+                draft = result.draft
                 accepted = self.dialogs.review(self.frame, draft)
                 if not self._continue(action, scope):
                     return
@@ -270,8 +288,9 @@ class ResearchActions:
                 self.scope_actions._require_current(scope)
                 def save():
                     self.scope_actions._require_current(scope)
-                    return save_research(scope.library, draft, cancelled=lambda: self._cancelled(action))
-                def saved(identity):
+                    return _SavedStageResult(save_research(
+                        scope.library, draft, cancelled=lambda: self._cancelled(action)))
+                def saved(result):
                     # A returned save receipt means publication already committed;
                     # late Stop must not hide that result or cause another save.
                     if self._action is action and self.scope_actions._current(scope):

@@ -785,7 +785,7 @@ def test_ordinary_research_action_prepares_approves_generates_and_saves(research
     selected = frame.complete(0)
     dialogs.approve.assert_called_once_with(frame, selected, research.profile)
     assert research.calls == []
-    draft = frame.complete(1)
+    draft = frame.complete(1).draft
     dialogs.review.assert_called_once_with(frame, draft)
     assert len(research.app.evidence(research.workspace, research.topic)) == 1
     frame.complete(2)
@@ -918,12 +918,60 @@ def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
     frame.complete(0)
     frame.complete(1)
     _, operation, done = frame.jobs[2]
-    identity = operation()
+    receipt = operation()
     frame.cancel_event.set()
-    done(identity)
-    assert any((row.evidence_id == identity for row in research.app.evidence(research.workspace, research.topic)))
+    done(receipt)
+    assert any((row.evidence_id == receipt.identity for row in research.app.evidence(research.workspace, research.topic)))
     assert frame.messages[-1].startswith('Research draft saved as a new note.')
     assert len(frame.jobs) == 3 and len(research.calls) == 1
+
+@pytest.mark.parametrize('verdict', ['answer', 'abstain'])
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_research_generation_progress_is_independent_of_factual_verdict(research, verdict, late_stop):
+    from carr_library.progress import ProgressHub, finish_result
+    if verdict == 'abstain':
+        research.document = response(findings=[], reasoning='The required relation is absent.', verdict=verdict)
+    frame, dialogs, action = actions(research, save=False)
+    action.open()
+    frame.complete(0)
+    title, operation, done = frame.jobs[1]
+    reporter = ProgressHub().start(title)
+    receipt = operation()
+    if late_stop:
+        frame.cancel_event.set()
+    event = finish_result(reporter, receipt, cancelled=frame.cancel_event.is_set())
+    assert event.state == ('cancelled' if late_stop else 'complete')
+    assert event.verified is (not late_stop)
+    assert receipt.draft.status == verdict
+    done(receipt)
+    if late_stop:
+        dialogs.review.assert_not_called()
+    else:
+        dialogs.review.assert_called_once_with(frame, receipt.draft)
+    assert len(frame.jobs) == 2 and len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_research_committed_save_progress_is_not_cancelled(research, late_stop):
+    from carr_library.progress import ProgressHub, finish_result
+    frame, dialogs, action = actions(research)
+    action.open()
+    frame.complete(0)
+    frame.complete(1)
+    title, operation, done = frame.jobs[2]
+    reporter = ProgressHub().start(title)
+    receipt = operation()
+    if late_stop:
+        frame.cancel_event.set()
+    event = finish_result(reporter, receipt, cancelled=frame.cancel_event.is_set())
+    assert event.state == 'complete' and event.verified
+    done(receipt)
+    assert any(row.evidence_id == receipt.identity
+               for row in research.app.evidence(research.workspace, research.topic))
+    assert len(frame.jobs) == 3 and len(research.calls) == 1
+    assert frame.messages[-1].startswith('Research draft saved as a new note.')
+
 
 @pytest.mark.parametrize('verdict', ['answer', 'abstain'])
 @pytest.mark.parametrize('field,maximum', [('reasoning', 800), ('text', 1800)])
