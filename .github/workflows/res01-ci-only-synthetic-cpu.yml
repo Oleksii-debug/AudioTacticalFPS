@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$RES01_PRODUCTION_CANDIDATE_SHA" HEAD
           test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse "$RES01_PRODUCTION_CANDIDATE_SHA:carr-library/src")"
-          test "$(git diff --name-only "$RES01_PRODUCTION_CANDIDATE_SHA" HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py')"
+          test "$(git diff --name-only "$RES01_PRODUCTION_CANDIDATE_SHA" HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py' 'carr-library/tests/audio/test_res01_omnivoice_acceptance_probe.py')"
           git rev-parse HEAD
           git rev-parse "$RES01_PRODUCTION_CANDIDATE_SHA"
           git rev-parse HEAD:carr-library/src
