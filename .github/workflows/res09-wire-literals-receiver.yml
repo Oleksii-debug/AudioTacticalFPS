@@ -1,7 +1,7 @@
 name: RES-09 local wire and literal receiver source qualification
 on:
   pull_request:
-    branches: [carr-library, resonance/cloud-handoff]
+    branches: [carr-library, resonance/cloud-handoff, resonance/product-completion-current-20261204]
     paths:
       - '.github/workflows/res09-wire-literals-receiver.yml'
       - 'carr-library/src/carr_library/assistant/translation.py'
@@ -141,7 +141,9 @@ jobs:
       - name: Verify the canonical saved policies through actual synthetic loopback
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 --allow-loopback \
+          # The two durable loopback suites compete for Windows filesystem I/O.
+          # Keep the existing per-test diagnostics, process deadline and strict receipts.
+          python scripts/ci_check.py --jobs "${{ runner.os == 'Windows' && '1' || '2' }}" --allow-loopback \
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_translation_qwen_adapter.py \
             tests/assistant/test_res09_runtime_probe_wire.py \
