@@ -1,0 +1,142 @@
+name: RES-11 exact 3956 research reception (source only)
+on:
+  push:
+    branches: ['res11/ci-only-3956-research-17853fa-20261211']
+    paths: ['.github/workflows/res11-ci-only-3956-research.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res11-ci-only-3956-17853fa
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: '17853fa55d94972606626d9b1c80fac4b2921511'
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '17853fa55d94972606626d9b1c80fac4b2921511'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact candidate, declared source test dependencies, no application install
+        id: dependencies
+        run: |
+          set -euo pipefail
+          mkdir res11-3956-receipts
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res11-3956-receipts/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > res11-3956-receipts/source-tree.txt
+          printf '%s\n' "$GITHUB_SHA" > res11-3956-receipts/diagnostic-commit.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          groups = ['test', 'sync', 'trusted-client', 'ocr-language-detection']
+          if sys.platform == 'win32':
+              groups.append('desktop')
+          requirements = project['dependencies'] + [dep for group in groups for dep in project['optional-dependencies'][group]]
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          assert not list(m.distributions(name=project['name'])), 'Application must remain uninstalled'
+          import carr_library
+          assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-3956-receipts/dependencies.json
+      - name: Full changed portable suites and existing material UI dependencies
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_provider_capabilities.py \
+            tests/e2e/test_provider_research_schema.py \
+            tests/research/test_local_answers.py \
+            tests/research/test_local_model_profile.py \
+            tests/ui/test_api_connections_locale.py \
+            tests/ui/test_engine_settings.py \
+            tests/ui/test_local_research_model_route.py \
+            tests/ui/test_research_menu_keyboard_contract.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_res13_composed_menu_contract.py \
+            2>&1 | tee res11-3956-receipts/source.txt
+      - name: Complete observer contracts including required Windows helper
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/research/test_native_local_research_model_smoke.py 2>&1 | tee res11-3956-receipts/observer.txt
+      - name: Actual Windows keyboard and native providers in both locales, synthetic no-network transport
+        if: runner.os == 'Windows'
+        run: |
+          set -uo pipefail
+          result=0
+          for language in en uk; do
+            python -B tests/ui/native_local_research_smoke.py --require-windows --language "$language" --report "res11-3956-receipts/native-$language.json" 2>&1 | tee "res11-3956-receipts/native-$language.txt" || result=1
+          done
+          test "$result" = 0
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('res11-3956-receipts')
+          for language in ('en', 'uk'):
+              report = json.loads((root / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+              assert report['language'] == language and report['status'] == report['windows_native'] == 'PASS'
+              assert report['model_transport'] == 'SYNTHETIC_NO_NETWORK' and report['actual_model'] == 'NOT_RUN_BY_THIS_PROBE'
+              assert report['physical_keyboard'] == report['nvda'] == 'NOT_RUN'
+              assert not report['errors'] and report['checks']
+              for module, digest in report['source_sha256'].items():
+                  path = Path('src') / (module.replace('.', '/') + '.py')
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          PY
+      - name: Verify unchanged source
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git diff --exit-code HEAD --
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          Path('res11-3956-receipts/boundaries.json').write_text(json.dumps({
+              'source': os.environ['EXPECTED_SOURCE'],
+              'diagnostic': os.environ['GITHUB_SHA'],
+              'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
+              'actual_model': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
+              'physical_keyboard': 'NOT_RUN', 'quality_acceptance': 'NOT_RUN',
+              'observer_full_suite_platform': 'Windows only (existing required PowerShell helper)',
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-3956-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/res11-3956-receipts/
+          if-no-files-found: error
+          retention-days: 7
