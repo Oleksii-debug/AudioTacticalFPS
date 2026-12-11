@@ -915,3 +915,117 @@ def test_recording_translation_catalog_and_format_fields():
         assert fields(key) == fields(translation)
     key = 'Windows executable (*.exe)|*.exe|All files|*'
     assert RECORDING_UK[key].split('|')[1::2] == key.split('|')[1::2]
+
+
+@pytest.fixture
+def recording_action(monkeypatch):
+    import sys
+    from carr_library.ui import recording_dialog
+
+    library = SimpleNamespace(root=Path('/synthetic-library'))
+    frame = SimpleNamespace(library=library, _closing=False, busy=False,
+                            working=False, ui_language='en',
+                            cancel_event=threading.Event(), report=Mock(), run_job=Mock())
+    selected = {'id': 'retained', 'title': 'Original take'}
+    picker = Mock(return_value=selected)
+    prompt = Mock()
+    prompt.ShowModal.return_value = 1
+    prompt.GetValue.return_value = 'Editable copy'
+    constructor = Mock(return_value=prompt)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1, TextEntryDialog=constructor))
+    monkeypatch.setattr(recording_dialog, 'show_recording', picker)
+    create = Mock(return_value='controller')
+    monkeypatch.setattr(recording_dialog, 'create_recording_project', create)
+    actions = recording_dialog.RecordingActions(frame)
+    return SimpleNamespace(actions=actions, frame=frame, library=library,
+                           selected=selected, picker=picker, prompt=prompt,
+                           constructor=constructor, create=create)
+
+
+@pytest.mark.parametrize('point', ['selection', 'construct', 'show', 'read', 'destroy'])
+def test_recording_project_modal_reentry_is_not_second_authority(recording_action, point):
+    v = recording_action
+    reentered = False
+
+    def reenter(result):
+        def event(*args, **kwargs):
+            nonlocal reentered
+            if not reentered:
+                reentered = True
+                v.actions.open()
+            return result
+        return event
+
+    control, result = {
+        'selection': (v.picker, v.selected),
+        'construct': (v.constructor, v.prompt),
+        'show': (v.prompt.ShowModal, 1),
+        'read': (v.prompt.GetValue, 'Editable copy'),
+        'destroy': (v.prompt.Destroy, None),
+    }[point]
+    control.side_effect = reenter(result)
+    v.actions.open()
+    assert reentered
+    v.picker.assert_called_once_with(v.frame)
+    v.constructor.assert_called_once()
+    v.prompt.Destroy.assert_called_once()
+    v.frame.run_job.assert_called_once()
+    assert v.frame.run_job.call_args.args[1]() == 'controller'
+    assert v.create.call_args.args == (v.library.root, 'retained')
+    assert v.create.call_args.kwargs['title'] == 'Editable copy'
+
+
+@pytest.mark.parametrize('point', ['selection', 'construct', 'show', 'read', 'destroy'])
+@pytest.mark.parametrize('invalidation', ['library', 'closing', 'working', 'busy'])
+def test_recording_project_modal_rejects_retired_desktop(recording_action, point, invalidation):
+    v = recording_action
+
+    def invalidate(result):
+        def event(*args, **kwargs):
+            if invalidation == 'library':
+                v.frame.library = SimpleNamespace(root=Path('/different-library'))
+            else:
+                setattr(v.frame, '_closing' if invalidation == 'closing' else invalidation, True)
+            return result
+        return event
+
+    control, result = {
+        'selection': (v.picker, v.selected),
+        'construct': (v.constructor, v.prompt),
+        'show': (v.prompt.ShowModal, 1),
+        'read': (v.prompt.GetValue, 'Editable copy'),
+        'destroy': (v.prompt.Destroy, None),
+    }[point]
+    control.side_effect = invalidate(result)
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.create.assert_not_called()
+    if point == 'selection':
+        v.constructor.assert_not_called()
+    else:
+        v.prompt.Destroy.assert_called_once()
+
+
+def test_recording_project_modal_cancel_releases_owner_for_next_selection(recording_action):
+    v = recording_action
+    v.prompt.ShowModal.return_value = 0
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.prompt.Destroy.assert_called_once()
+    v.prompt.ShowModal.return_value = 1
+    v.actions.open()
+    v.frame.run_job.assert_called_once()
+    assert v.picker.call_count == 2 and v.prompt.Destroy.call_count == 2
+
+
+def test_recording_project_modal_error_releases_owner_for_next_selection(recording_action):
+    v = recording_action
+    v.prompt.ShowModal.side_effect = RuntimeError('Native modal failed')
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.frame.report.assert_called_once()
+    v.prompt.Destroy.assert_called_once()
+    v.prompt.ShowModal.side_effect = None
+    v.actions.open()
+    v.frame.run_job.assert_called_once()
+    assert v.picker.call_count == 2 and v.prompt.Destroy.call_count == 2
