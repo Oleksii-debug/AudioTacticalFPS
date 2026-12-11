@@ -1197,3 +1197,98 @@ def test_export_focus_callback_reentry_cannot_open_another_pair_of_pickers(tmp_p
     finish()
     view.service.export.assert_called_once()
     assert view.buttons['export'].HasFocus()
+
+
+def input_picker_fixture(tmp_path, action, callback=lambda: None, phase='destroy', accepted=True):
+    view, finish = view_fixture(tmp_path)
+    trace = []
+    selected = str(tmp_path / ('ffmpeg.exe' if action == 'choose_runtime' else 'Україна Ω.wav'))
+    if action == 'add_folder':
+        selected = str(tmp_path)
+        (tmp_path / 'Україна Ω.wav').write_bytes(b'local synthetic input')
+    class Picker:
+        def ShowModal(self):
+            trace.append('show')
+            if phase == 'show':
+                callback(view)
+            return 1 if accepted else 0
+        def GetPath(self):
+            trace.append('read')
+            return selected
+        def GetPaths(self):
+            return [self.GetPath()]
+        def Destroy(self):
+            trace.append('destroy')
+            if phase == 'destroy':
+                callback(view)
+    view.wx.ID_OK = 1
+    view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST, view.wx.FD_MULTIPLE = 1, 2, 4
+    view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 1, 2
+    view.wx.FileDialog = view.wx.DirDialog = lambda *a, **k: Picker()
+    return view, finish, trace, selected
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+@pytest.mark.parametrize('phase', ['show', 'destroy'])
+def test_res08_input_picker_does_not_mutate_replaced_draft(tmp_path, action, phase):
+    def replace(view):
+        view.new()
+        view.add_paths((tmp_path / 'replacement.wav',))
+        view.report('replacement status')
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, replace, phase)
+    getattr(view, action)()
+    assert trace[-1] == 'destroy'
+    assert view.sources == (str(tmp_path / 'replacement.wav'),)
+    assert view.service.ffmpeg is None
+    assert view.status.value == 'replacement status'
+    assert not view.frame.calls and not view.session.busy
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+def test_res08_input_picker_retires_before_accepting_current_selection(tmp_path, action):
+    def before_accept(view):
+        assert not view.sources
+        assert view.service.ffmpeg is None
+        assert not view.frame.calls and not view.session.busy
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, before_accept)
+    getattr(view, action)()
+    assert trace == ['show', 'read', 'destroy']
+    if action == 'add_folder':
+        assert view.session.busy and len(view.frame.calls) == 1
+        finish()
+        assert view.sources == (str(tmp_path / 'Україна Ω.wav'),)
+    elif action == 'add_files':
+        assert view.sources == (selected,)
+    else:
+        assert view.service.ffmpeg == selected
+        assert view.runtime.value == selected
+
+
+def test_res08_runtime_picker_cannot_replace_processor_after_worker_admission(tmp_path):
+    def start(view):
+        view.start()
+        assert view.session.busy
+    view, finish, trace, selected = input_picker_fixture(tmp_path, 'choose_runtime', start)
+    prepare_view(view, finish, tmp_path / 'existing.wav')
+    view.service.ffmpeg = 'reviewed-ffmpeg.exe'
+    view.runtime.ChangeValue('reviewed-ffmpeg.exe')
+    view.choose_runtime()
+    assert trace == ['show', 'read', 'destroy']
+    assert view.service.ffmpeg == view.runtime.value == 'reviewed-ffmpeg.exe'
+    assert view.session.busy
+    finish()
+    assert view.summary['completed'] == 1
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+def test_res08_input_picker_blocks_reentry_and_releases_after_cancel(tmp_path, action):
+    def reenter(view):
+        view.add_files()
+        view.add_folder()
+        view.choose_runtime()
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, reenter, 'show', False)
+    getattr(view, action)()
+    getattr(view, action)()
+    assert trace == ['show', 'destroy', 'show', 'destroy']
+    assert not view.sources and view.service.ffmpeg is None
+    assert not view.frame.calls and not view.session.busy
