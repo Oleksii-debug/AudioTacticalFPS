@@ -1,4 +1,4 @@
-name: RES-14 exact successor Windows collection
+name: Resonance bound inventory controller source qualification
 
 on:
   push:
@@ -9,20 +9,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: res14-installed-inventory-${{ github.sha }}
+  group: res14-inventory-controller-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   source:
     if: github.ref == 'refs/heads/res14/installed-inventory-88a19966-20261211'
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     defaults:
       run:
         shell: python
         working-directory: carr-library
     env:
-      EXACT_SOURCE_SHA: '88a1996663185dc8fbf52a031acf3fcb51812f68'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -36,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.EXACT_SOURCE_SHA }}
+          ref: 'bf9171c71f16fb29c11eabc6fd3070739b6ebe32'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -48,7 +51,7 @@ jobs:
           results = pathlib.Path('canonical-carry-results')
           results.mkdir()
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          assert commit == os.environ['EXACT_SOURCE_SHA']
+          assert commit == 'bf9171c71f16fb29c11eabc6fd3070739b6ebe32'
           (results / 'source-commit.txt').write_text(commit + '\n', encoding='utf-8')
           (results / 'source-tree.txt').write_text(subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True), encoding='utf-8')
           if sys.platform == 'win32':
@@ -68,49 +71,38 @@ jobs:
           subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
           (results / 'dependencies.json').write_text(subprocess.check_output(
               [sys.executable, '-m', 'pip', 'list', '--format=json'], text=True), encoding='utf-8')
-      - name: Build only the first-party Windows source wheel
+      - name: Require the complete bound installed-bulk controller module
         run: |
-          import os, pathlib, subprocess, sys
-          wheelhouse = pathlib.Path(os.environ['RUNNER_TEMP']) / 'canonical-carry-first-party-wheel'
-          wheelhouse.mkdir()
-          subprocess.run([sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
-                          '--wheel-dir', str(wheelhouse), '.'], check=True)
-          wheels = list(wheelhouse.glob('*.whl'))
-          assert len(wheels) == 1, wheels
-          pathlib.Path('canonical-carry-results/wheel-path.txt').write_text(str(wheels[0]) + '\n', encoding='utf-8')
-      - name: Collect every Windows bulk selector without running its tests
-        run: |
-          import json, os, pathlib, subprocess, sys
-          assert sys.platform == 'win32'
-          results = pathlib.Path('canonical-carry-results')
-          wheel = pathlib.Path((results / 'wheel-path.txt').read_text(encoding='utf-8').strip())
-          receipts = {}
-          for cohort in ('A', 'B'):
-              output = results / ('collection-' + cohort + '.json')
-              completed = subprocess.run([sys.executable, '-B', 'scripts/collect_resfinish_canonical_inventory.py',
-                  '--source-commit', os.environ['EXACT_SOURCE_SHA'], '--wheel', str(wheel), '--cohort', cohort,
-                  '--output', str(output)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-              (results / ('collection-' + cohort + '.log')).write_text(completed.stdout, encoding='utf-8')
-              print(completed.stdout, flush=True)
-              assert completed.returncode == 0, (cohort, completed.returncode)
-              receipt = json.loads(output.read_text(encoding='utf-8'))
-              assert receipt['status'] == 'COLLECTED_ONLY' and receipt['platform'] == 'win32'
-              assert receipt['source_commit'] == os.environ['EXACT_SOURCE_SHA']
-              assert receipt['pytest_exit'] == 0 and receipt['collected_cases'] > 0
-              assert not receipt['collection_adverse'] and not receipt['deselected'] and receipt['executed_reports'] == 0
-              receipts[cohort] = receipt
-          assert receipts['A']['wheel'] == receipts['B']['wheel']
-          assert set(receipts['A']['nodeids']).isdisjoint(receipts['B']['nodeids'])
-          assert sum(len(row['selector_occurrences']) for row in receipts.values()) == 243
-          result = {'status': 'COLLECTED_ONLY', 'source_commit': os.environ['EXACT_SOURCE_SHA'],
-                    'source_tree': receipts['A']['source_tree'],
-                    'cases': {name: row['collected_cases'] for name, row in receipts.items()},
-                    'total': sum(row['collected_cases'] for row in receipts.values()),
-                    'first_party_python_files': receipts['A']['wheel']['python_files'],
-                    'source_wheel': receipts['A']['wheel'],
-                    'test_execution': 'NOT_RUN', 'installed_qualification': 'NOT_CLAIMED'}
-          (results / 'windows-inventory.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-          print(json.dumps({key: value for key, value in result.items() if key != 'source_wheel'}), flush=True)
+          import hashlib, importlib.util, json, pathlib, subprocess, sys
+          import xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd().resolve()
+          results = root / 'canonical-carry-results'
+          selected = ['tests/packaging/test_installed_bulk_qualification.py']
+          assert len(set(selected)) == len(selected)
+          hashes = {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in selected}
+          manifest = {'source_modules': selected, 'source_module_sha256': hashes,
+                      'host_native_document_tools': 'NOT_IN_THIS_SOURCE_COHORT',
+                      'windows_native_document_execution': 'NOT_CLAIMED',
+                      'full_installer': 'NOT_RUN', 'model_inference': 'NOT_RUN'}
+          (results / 'source-cohort.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+          junit = results / 'source.xml'
+          command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
+                     *selected, '--junitxml=' + str(junit)]
+          completed = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          (results / 'source.log').write_text(completed.stdout, encoding='utf-8')
+          print(completed.stdout, flush=True)
+          assert completed.returncode == 0, completed.returncode
+          subprocess.run([sys.executable, '-B', 'scripts/res15_check_junit.py', str(junit)], check=True)
+          cases = list(ET.parse(junit).getroot().iter('testcase'))
+          for selected_path in selected:
+              module = selected_path[:-3].replace('/', '.')
+              assert any(case.get('classname', '') == module or case.get('classname', '').startswith(module + '.')
+                         for case in cases), selected_path
+          assert all(hashlib.sha256((root / path).read_bytes()).hexdigest() == value
+                     for path, value in hashes.items())
+          (results / 'source-result.json').write_text(json.dumps(
+              {'status': 'PASS', 'source_modules': len(selected), 'parent_cases': len(cases),
+               'failed': 0, 'skipped': 0, 'installed_qualification': 'NOT_CLAIMED'}, indent=2) + '\n', encoding='utf-8')
       - name: Verify the selected source stayed unchanged
         if: ${{ !cancelled() }}
         run: |
@@ -120,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-inventory-88a19966-${{ github.sha }}
+          name: canonical-carry-${{ matrix.os }}-${{ github.sha }}
           path: carr-library/canonical-carry-results/
           if-no-files-found: error
           retention-days: 7
