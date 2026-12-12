@@ -1256,3 +1256,92 @@ def test_recording_start_after_idle_close_cannot_open_microphone(view):
     assert view.captures == [] and view.executor.pending == []
     assert view.progress.holds == view.parent.holds == []
     view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+
+
+@pytest.mark.parametrize('stage', ['initial', 'deferred'])
+@pytest.mark.parametrize('invalidation', ['stop', 'cancel', 'close', 'library', 'detach', 'busy', 'working', 'selection'])
+def test_recording_quiet_read_refuses_retired_authority(view, stage, invalidation):
+    discovered(view)
+    view.parent.ready = True
+    if stage == 'deferred':
+        view.handlers.start()
+        callback = view.deferred.pop(0)
+    else:
+        callback = view.handlers.start
+    hits = []
+
+    class ReenteredReady:
+        def __bool__(self):
+            hits.append(invalidation)
+            if invalidation == 'stop':
+                view.handlers.stop_recording()
+            elif invalidation == 'cancel':
+                view.handlers.cancel_recording()
+            elif invalidation == 'close':
+                view.handlers.close()
+            elif invalidation == 'library':
+                view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+            elif invalidation == 'detach':
+                view.handlers.detach()
+            elif invalidation == 'selection':
+                view.handlers.display_record(object())
+            else:
+                setattr(view.values['frame'], invalidation, True)
+            return True
+
+    view.progress.ready = ReenteredReady()
+    callback()
+    assert hits == [invalidation]
+    assert view.executor.pending == [] and view.captures == []
+    assert len(view.progress.holds) == len(view.parent.holds) == 1
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    if invalidation in ('close', 'library'):
+        view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+    elif invalidation == 'detach':
+        view.values['dialog'].EndModal.assert_not_called()
+    else:
+        assert view.values['buttons']['refresh'].enabled
+
+
+@pytest.mark.parametrize('stage', ['initial', 'deferred'])
+def test_recording_quiet_read_failure_releases_holds_and_allows_retry(view, stage):
+    discovered(view)
+    view.parent.ready = True
+    if stage == 'deferred':
+        view.handlers.start()
+        callback = view.deferred.pop(0)
+    else:
+        callback = view.handlers.start
+
+    class FailedReady:
+        def __bool__(self):
+            raise RuntimeError('Native quiet readiness failed')
+
+    view.progress.ready = FailedReady()
+    callback()
+    assert view.executor.pending == [] and view.captures == []
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert view.values['buttons']['refresh'].enabled
+    assert 'Native quiet readiness failed' in view.values['status'].value
+    view.progress.ready = True
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    if stage == 'deferred':
+        # A stale timer may be delivered twice; it cannot touch the new hold.
+        callback()
+    assert not view.progress.holds[1].closed and not view.parent.holds[1].closed
+    view.executor.finish()
+    assert len(view.captures) == 1
+    assert all(hold.closed for hold in (*view.progress.holds, *view.parent.holds))
+
+
+def test_recording_deferred_quiet_dispatch_failure_settles_without_capture(view):
+    discovered(view)
+    view.handlers.start()
+    view.progress.ready = view.parent.ready = True
+    view.executor.submit = Mock(side_effect=RuntimeError('Recording executor unavailable'))
+    view.deferred.pop(0)()
+    assert view.captures == [] and view.executor.pending == []
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert view.values['buttons']['refresh'].enabled
+    assert 'Recording executor unavailable' in view.values['status'].value

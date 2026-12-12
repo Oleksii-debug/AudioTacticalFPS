@@ -538,50 +538,83 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Waiting for playback and progress audio to confirm silence before opening the microphone.'))
             deadline = time.monotonic() + 3
 
-            def prepare():
-                nonlocal busy, recording_state
-                if not current():
-                    busy = False
+            waiting = True
+
+            def wait_current():
+                return (current() and not closing and busy and current_generation == generation
+                        and not cancelled.is_set() and not stopped.is_set()
+                        and not getattr(frame, 'working', False) and not getattr(frame, 'busy', False))
+
+            def settle_wait(message):
+                nonlocal waiting, busy, recording_state
+                if not waiting:
+                    return
+                waiting = False
+                # Keep admission exclusive until this attempt's quiet holds are
+                # released. A repeated timer must not release a newer attempt.
+                release_holds()
+                busy = False
+                recording_state = 'idle'
+                if not current() or closing:
                     cancelled.set()
-                    release_holds()
                     if alive:
                         dialog.EndModal(wx.ID_CANCEL)
                     return
-                if cancelled.is_set() or stopped.is_set() or current_generation != generation:
-                    busy = False
-                    release_holds()
-                    controls()
-                    status.SetValue(tr('Stopped before opening the microphone. No recording was created.'))
-                    if closing:
-                        dialog.EndModal(wx.ID_CANCEL)
+                controls()
+                status.SetValue(message)
+
+            def prepare():
+                nonlocal waiting, recording_state
+                if not waiting:
                     return
-                if not all(hold.ready for hold in holds):
-                    if time.monotonic() >= deadline:
-                        busy = False
-                        release_holds()
-                        controls()
-                        status.SetValue(tr('Progress playback has not confirmed silence; no microphone was opened.'))
+                stopped_message = tr('Stopped before opening the microphone. No recording was created.')
+                try:
+                    if not wait_current():
+                        settle_wait(stopped_message)
+                        return
+                    # Quiescence reads native playback state and may re-enter
+                    # the event loop. Recheck authority before dispatch or retry.
+                    ready = bool(holds) and all(hold.ready for hold in tuple(holds))
+                    if not wait_current():
+                        settle_wait(stopped_message)
+                        return
+                    if not ready:
+                        if time.monotonic() >= deadline:
+                            settle_wait(tr('Progress playback has not confirmed silence; no microphone was opened.'))
+                        else:
+                            later(25, prepare)
+                        return
+
+                    def operation(report):
+                        # Confirm output silence without disposing the dialog's
+                        # reusable Windows player. Saved takes use it for preview;
+                        # permanent close belongs to the modal cleanup below.
+                        player.stop()
+                        return service.capture(device_id, title=requested_title, options=options,
+                            cancelled=operation_cancelled, stop_requested=stopped.is_set,
+                            progress=report, pause_requested=paused.is_set,
+                            state_changed=lambda value: capture_notice(value, current_generation),
+                            monitor_output=selected_monitor)
+
+                    def complete(value):
+                        show_records((*records, value), value['id'])
+                        status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
+                    recording_state = 'opening'
+                    run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
+                        prepared=True, measured=True)
+                    if active_future is None:
+                        settle_wait(stopped_message)
                     else:
-                        later(25, prepare)
-                    return
-
-                def operation(report):
-                    # Confirm output silence without disposing the dialog's
-                    # reusable Windows player. Saved takes use it for preview;
-                    # permanent close belongs to the modal cleanup below.
-                    player.stop()
-                    return service.capture(device_id, title=requested_title, options=options,
-                        cancelled=operation_cancelled, stop_requested=stopped.is_set,
-                        progress=report, pause_requested=paused.is_set,
-                        state_changed=lambda value: capture_notice(value, current_generation),
-                        monitor_output=selected_monitor)
-
-                def complete(value):
-                    show_records((*records, value), value['id'])
-                    status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
-                recording_state = 'opening'
-                run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
-                    prepared=True, measured=True)
+                        waiting = False
+                except Exception as exc:
+                    # Deferred timer callbacks no longer have Start's enclosing
+                    # exception boundary. Settle only a not-yet-dispatched take.
+                    if active_future is None:
+                        settle_wait(tr(str(exc)))
+                    else:
+                        waiting = False
+                        cancelled.set()
+                        release_when_stopped()
             prepare()
         except Exception as exc:
             busy = False
