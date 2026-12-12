@@ -5539,7 +5539,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-12T20:15:31Z",
+  "updated_utc": "2026-12-12T20:22:05Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -7537,5 +7537,21 @@
       "updated_utc": "2026-12-12T06:19:17Z",
       "new_done_ceu_ids": []
     }
+  },
+  "res12_recovery_trigger_scope_20261212": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "bcc9ccc5bffb03a1b79b306f22ff7893175c5d56",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4013",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49014963041"
+    ],
+    "verified_scope": "Exact existing product #2204 855d298 parent and #4011 terminal recovery gate retained. Direct source-tree comparison with elected ab1f6ea: six backup/operations-related named paths changed (assistant/backup_receipt.py, audio/jobs.py, audio/voice_profile_backup.py, operations/broker.py, facade.py, policy_backup.py); library_backup.py, pending_backup.py, audio/backup.py and ui/save_all.py unchanged by blob. Permanent workflow previously omitted 24 directly relevant source paths and 19 of 67 explicitly selected test/smoke files from pull_request trigger; a change confined to those paths could miss the gate. #4013 adds only 43 exact path filters, one file, zero deletions; readback 7f024fafbc228fb116000b674279b512ba359343, original content intact after removing the added lines. No runtime, job, test assertion, threshold, permissions, base filter or final package changes. Both prior product recovery jobs succeeded; new workflow-only CI queued, not accepted yet. D15-A/B/C historical DONE and elected Plan7 retained; no common-candidate election or new CEU.",
+    "pending_pr": 4013,
+    "pending_run": 49021800361,
+    "blocker": "Exact new workflow gate queued. D17-B also retains independent quality, resource/rights, physical/manual, common candidate and signing authority blockers.",
+    "next_action": "Consume 49021800361 on exact head; confirm both jobs and applicable selector counts, verify current product workflow preimage and overlap, then integrate #4013 only with successful evidence and permitted expected-head merge. No unchanged runtime CI redispatch or final build.",
+    "updated_utc": "2026-12-12T20:22:05Z",
+    "new_done_ceu_ids": []
   }
 }
