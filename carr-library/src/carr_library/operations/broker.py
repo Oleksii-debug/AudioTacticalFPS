@@ -71,6 +71,17 @@ def _read(path):
         raise ResourceStateError('Resource policy or lease is invalid; admission stopped.') from exc
 
 
+def _admit_disk_directories(disks, identities):
+    """Reject a changed selected directory, including replacement on the same volume."""
+    for (path, _), identity in zip(disks, identities):
+        try:
+            info = regular(local_path(path, exists=True), directory=True)
+        except (OSError, ValueError) as exc:
+            raise ResourceStateError('The selected disk directory changed during admission.') from exc
+        if (info.st_dev, info.st_ino) != identity:
+            raise ResourceStateError('The selected disk directory changed during admission.')
+
+
 def _slot_generation(slot):
     if type(slot) is not int or not 0 <= slot < _MAX_SLOTS:
         raise ResourceStateError('Invalid native reservation slot.')
@@ -347,7 +358,8 @@ class ResourceBroker:
         _check_stop(cancelled)
         identities, slots, generations = set(), {}, {}
         legacy_entries = 0
-        with os.scandir(self.leases_root) as entries:
+        with _close_stage_resource(os.scandir(self.leases_root),
+                                   label='Resource lease inventory') as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
                 if index >= _MAX_RECORDS + 2 * _MAX_SLOTS:
@@ -554,12 +566,13 @@ class ResourceBroker:
         run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
         if cancelled():
             raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
-        disks, volumes = [], []
+        disks, volumes, disk_identities = [], [], []
         for incoming, amount in request.disks:
             path = local_path(incoming, exists=True)
-            regular(path, directory=True)
+            info = regular(path, directory=True)
             disks.append((path, amount))
-            volumes.append(str(path.stat().st_dev))
+            volumes.append(str(info.st_dev))
+            disk_identities.append((info.st_dev, info.st_ino))
         if disks:
             offset = int(request.disk_path is not None)
             request = replace(request, disk_path=disks[0][0] if offset else None,
@@ -583,6 +596,7 @@ class ResourceBroker:
                     _check_stop(cancelled)
                     if any(item['operation_id'] == operation_id for item in active):
                         raise ResourceConflict('This operation already holds a resource reservation.')
+                    _admit_disk_directories(disks, disk_identities)
                     reason = self._reason(request, volumes, active, limits)
                     # Do not introduce the V2 namespace while old workers own
                     # V1 reservations. Their final release still follows V1.
@@ -607,6 +621,7 @@ class ResourceBroker:
                                       'request': request.to_dict(), 'disk_volumes': volumes}
                             if cancelled():
                                 raise ResourceCancelled('Resource admission was cancelled before publication.')
+                            _admit_disk_directories(disks, disk_identities)
                             atomic_json(self.leases_root / (identity + '.json'), record)
                             lease = ResourceLease(self, record, lock, cancelled, run_timeout)
                         except BaseException:
@@ -629,6 +644,7 @@ class ResourceBroker:
                 except ThermalError as exc:
                     raise ResourceUnavailable(str(exc)) from exc
                 lease.checkpoint()
+            _admit_disk_directories(disks, disk_identities)
             token = _ACTIVE_LEASE.set((lease, threading.get_ident()))
             try:
                 yield lease
