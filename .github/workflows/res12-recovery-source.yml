@@ -21,6 +21,13 @@ on:
       - 'carr-library/src/carr_library/ui/desktop_evidence_panel.py'
       - 'carr-library/tests/ingest/test_res12_*.py'
       - 'carr-library/tests/ingest/test_res10_checkpoint_canonical.py'
+      - 'carr-library/src/carr_library/operations/broker.py'
+      - 'carr-library/src/carr_library/operations/facade.py'
+      - 'carr-library/src/carr_library/operations/policy_backup.py'
+      - 'carr-library/tests/operations/test_res12_dashboard_scope_settlement.py'
+      - 'carr-library/tests/operations/test_res12_disk_directory_admission.py'
+      - 'carr-library/tests/operations/test_res12_final_control_scope.py'
+      - 'carr-library/tests/operations/test_res12_policy_inventory_admission.py'
       - 'carr-library/src/carr_library/storage/**'
       - 'carr-library/tests/storage/test_res12_*.py'
       - 'carr-library/tests/ui/native_save_all_smoke.py'
@@ -149,6 +156,16 @@ jobs:
             tests/packaging/test_ci_check.py \
             tests/packaging/test_ci_check_spawn_origins.py \
             2>&1 | tee res12-source-results/import.txt
+      - name: Require operation scope and portable policy admission regressions
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/operations/test_res12_dashboard_scope_settlement.py \
+            tests/operations/test_res12_disk_directory_admission.py \
+            tests/operations/test_res12_final_control_scope.py \
+            tests/operations/test_res12_policy_inventory_admission.py \
+            2>&1 | tee res12-source-results/operation-admission.txt
       - name: Require Save All reentry, receipt and deferred-close regressions
         if: steps.admission.outcome == 'success' && !cancelled()
         run: |
