@@ -1870,7 +1870,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def review_dialogue(self, event=None):
-        from .research_actions import NativeDialogs
+        from .research_actions import NativeDialogs, localize_dialog_buttons
         from ..audio.dialogue_suggestions import approved_script
         try:
             self._capture()
@@ -1920,6 +1920,7 @@ class AudioStudioDialog:
             field.SetName(label)
             layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
             layout.Add(dlg.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+            localize_dialog_buttons(dlg, self.parent, wx)
             dlg.SetSizer(layout)
             dlg.SetEscapeId(wx.ID_CANCEL)
             review.SetFocus()
@@ -2156,6 +2157,7 @@ class AudioStudioDialog:
 
     def choose_audio_output(self, event=None):
         from ..audio.models import FORMATS
+        from .research_actions import localize_dialog_buttons
 
         try:
             self._capture()
@@ -2186,6 +2188,7 @@ class AudioStudioDialog:
             layout.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
             controls.append(choice)
         layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        localize_dialog_buttons(dialog, self.parent, wx)
         dialog.SetSizerAndFit(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
         controls[0].SetFocus()
