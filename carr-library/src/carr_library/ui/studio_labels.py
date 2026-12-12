@@ -463,6 +463,8 @@ _UK = {
     'Review dialogue in the unchanged original narration before preparation edits.': 'Перегляньте діалоги в незміненому оригіналі начитки до редакторської підготовки.',
     'No explicit local dialogue markers were found.': 'Явних ознак діалогу не знайдено.',
     'Source lines and suggested roles; literary dashes do not identify a speaker.': 'Рядки джерела й запропоновані ролі; літературне тире не визначає мовця.',
+    'Source segments and suggested roles; literary dashes do not identify a speaker.': 'Фрагменти джерела й запропоновані ролі; літературне тире не визначає мовця.',
+    'One role per numbered source segment. Leave a row empty to keep its original narration.': 'Одна роль на пронумерований фрагмент джерела. Залиште після двокрапки порожньо, щоб зберегти початкову начитку.',
     'One role per numbered source line. Leave a row empty to keep its original narration.': 'Одна роль на пронумерований рядок. Залиште після двокрапки порожньо, щоб зберегти початкову начитку.',
     'Keep every numbered role row in its original order.': 'Збережіть кожен пронумерований рядок ролі в початковому порядку.',
     'Reviewed structured dialogue copy': 'Перевірена структурована копія діалогу',
