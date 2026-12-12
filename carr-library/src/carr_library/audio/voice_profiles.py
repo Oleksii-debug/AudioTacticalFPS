@@ -586,17 +586,40 @@ class VoiceProfileStore:
             targets = row['languages'] if output_languages is None else list(_languages(output_languages, output=True))
             if not listened_languages or list(_languages(listened_languages, output=True)) != targets:
                 raise ValueError('Explicitly review the installed voice in each selected output language.')
-            self._verified_version(row, cancelled)
-            self._voice(registry, voice_id, targets, cancelled)
-            engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
-            bindings = self._bindings()
-            bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
-                voice_id=voice_id, engine_sha256=_identity(engine_identity),
-                languages=targets, reviewed_utc=_utc())
-            if self.snapshot().sha256 != before.sha256:
+            review = self._verified_version(row, cancelled)
+            # Installed-engine enumeration and identity review can be slow.
+            # Keep the reviewed reference bound to this entire operation.
+            from ..native_file_metadata import stream_change_time
+            with verified_reader(review.path, expected_identity=review.identity) as reference:
+                reference_change_time = stream_change_time(reference)
+                self._voice(registry, voice_id, targets, cancelled)
+                engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
+                bindings = self._bindings()
+                bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
+                    voice_id=voice_id, engine_sha256=_identity(engine_identity),
+                    languages=targets, reviewed_utc=_utc())
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                _cancel(cancelled)
+            # Check the reviewed digest even if a same-size rewrite happened
+            # after measurement and before the outer reader was opened.
+            if sha256_file(review.path, expected_identity=review.identity,
+                           expected_change_time=reference_change_time) != review.sha256:
                 raise ValueError('The voice reference changed during installed-voice review.')
-            _cancel(cancelled)
-            self._save_bindings(bindings, cancelled=cancelled)
+
+            def publication_cancelled():
+                _cancel(cancelled)
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                # _save_bindings calls this again immediately before atomic_json.
+                # Preserve native change-time admission after each Stop observer,
+                # without hashing the entire PCM repeatedly.
+                with verified_reader(review.path, expected_identity=review.identity,
+                                     expected_change_time=reference_change_time):
+                    pass
+                return False
+
+            self._save_bindings(bindings, cancelled=publication_cancelled)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 

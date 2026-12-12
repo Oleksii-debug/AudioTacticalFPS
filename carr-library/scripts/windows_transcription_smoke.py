@@ -178,6 +178,17 @@ def run_native(*, source=False):
             event.SetEventObject(button)
             check('native transcription button dispatch: ' + name,
                   button.GetEventHandler().ProcessEvent(event))
+            if isinstance(view, ui.TranscriptionDialog) and name in ('refresh', 'load', 'start'):
+                phases = {
+                    'refresh': ('Reading saved transcription jobs', 'Читання збережених завдань розпізнавання'),
+                    'load': ('Reviewing prepared transcription', 'Перегляд підготовленого розпізнавання'),
+                    'start': ('Running reviewed local transcription', 'Виконання перевіреного локального розпізнавання'),
+                }
+                language = getattr(frame, 'ui_language', 'en')
+                expected = phases[name][language == 'uk']
+                check(language + ' native modal admission exposes the current phase: ' + name,
+                      view.session.busy and view.status.GetValue() == expected
+                      and not view.status.IsEditable() and view.buttons['stop'].IsEnabled())
 
         def schedule():
             timers.append(wx.CallLater(25, poll))
@@ -524,7 +535,10 @@ def run_native(*, source=False):
 
         def ukrainian_probe():
             frame.ui_language = 'uk'
-            localized = {'view': None, 'complete': False, 'editor_complete': False}
+            localized = {'view': None, 'complete': False, 'editor_complete': False,
+                         'admission_checked': False}
+            localized_service = FixtureService(root)
+            localized_service.release.set()
             localized_deadline = monotonic() + 6
 
             def poll_localized():
@@ -533,6 +547,11 @@ def run_native(*, source=False):
                     if monotonic() >= localized_deadline:
                         raise TimeoutError('Ukrainian native presentation did not settle within its bound.')
                     if view.session.busy:
+                        timers.append(wx.CallLater(25, poll_localized))
+                        return
+                    if not localized['admission_checked']:
+                        press(view, 'refresh')
+                        localized['admission_checked'] = True
                         timers.append(wx.CallLater(25, poll_localized))
                         return
                     check('Ukrainian native transcription title and accessible window name',
@@ -571,7 +590,7 @@ def run_native(*, source=False):
                 timers.append(wx.CallLater(25, poll_localized))
 
             try:
-                ui.show_transcription(frame, service=FixtureService(root), on_ready=localized_ready)
+                ui.show_transcription(frame, service=localized_service, on_ready=localized_ready)
                 if errors:
                     raise AssertionError('\n'.join(errors))
                 check('Ukrainian native transcription modal closes cleanly', localized['complete'])

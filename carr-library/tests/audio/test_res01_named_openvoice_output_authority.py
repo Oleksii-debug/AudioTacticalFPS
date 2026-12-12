@@ -261,7 +261,7 @@ def test_named_output_unchanged_control(local_voice, tmp_path, volume):
     assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
     assert named._wave_info(target)['frames'] == 2400
     assert not stages[0].parent.exists()
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-7'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-8'
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -446,4 +446,49 @@ def test_named_output_rejects_runtime_mutated_by_publication_callback(
                           volume=volume, cancelled=cancelled)
     assert state.probes == phase
     assert not target.exists()
+    assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+def test_named_pcm_final_authority_excludes_bound_progress_observer(local_voice, tmp_path, monkeypatch, volume):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    engine, stages = local_voice
+    original_select = engine._selected
+    original_publish = named.publish_noreplace
+    state = SimpleNamespace(active=False, stage=None)
+    outside, inside = [], []
+
+    def select(voice, cancelled):
+        # The real EngineProfileStore.admit verifies a manifest and reports
+        # its asset phase. Preserve that synchronous observer boundary here.
+        report_progress(phase='Checking local runtime file 1 of 1')
+        return original_select(voice, cancelled)
+
+    def publish(source, destination, **kwargs):
+        state.active, state.stage = True, source
+        try:
+            return original_publish(source, destination, **kwargs)
+        finally:
+            state.active = False
+
+    def clock():
+        if state.active:
+            inside.append(True)
+            replace_pcm_preserving_stat(state.stage)
+        else:
+            outside.append(True)
+        return float(len(outside) + len(inside))
+
+    engine._selected = select
+    monkeypatch.setattr(named, 'publish_noreplace', publish)
+    reporter = ProgressHub(clock=clock).start('OpenVoice speech')
+    target = tmp_path / 'take.wav'
+    with reporter.bind():
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
+        assert current_progress() is reporter
+        report_progress(phase='After publication')
+    assert not inside
+    assert len(outside) >= 3
+    assert target.is_file()
     assert not stages[0].parent.exists()

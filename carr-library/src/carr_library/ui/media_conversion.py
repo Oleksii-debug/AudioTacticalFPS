@@ -1,6 +1,7 @@
 """Native prepared audio conversion and explicit video-soundtrack selection."""
 import os
 from pathlib import Path
+from threading import Event
 
 from ..audio.media_conversion import MediaConversionService
 from ..audio.media_types import (ConversionAllowance, ConversionPreset, MediaChoice,
@@ -494,32 +495,60 @@ class MediaConversionDialog:
         self.stream.SetItems([])
         self.controls()
 
-    def add_files(self, event=None):
-        picker = self.wx.FileDialog(self.dialog, self._t('Choose local audio or video files'),
-            wildcard=self._t('Local media') + '|*.wav;*.flac;*.mp3;*.ogg;*.opus;*.m4a;*.m4b;*.mp4;*.mov;*.mkv;*.webm;*.aac;*.aiff;*.aif;*.wma;*.wmv;*.avi;*.mpeg;*.mpg;*.ts|' + self._t('All files') + '|*.*',
-            style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST | self.wx.FD_MULTIPLE)
+    def _choose_local_input(self, factory, read, apply, *, editing, still_current=lambda: True):
+        # Native picker entry and destruction can dispatch queued callbacks.
+        # A late result must not alter a new draft or an admitted worker's
+        # processor, even while the owning library and dialog are unchanged.
+        generation = self.session.generation
+        job, definition = self.current_job, self.definition
+        setup, sources = self.setup, self.sources
+        runtime = self.service.ffmpeg
+
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and not self.session.busy and not getattr(self.frame, 'working', False)
+                    and self.session.generation == generation
+                    and self.current_job == job and self.definition is definition
+                    and self.setup is setup and self.sources is sources
+                    and self.service.ffmpeg == runtime
+                    and (not editing or job is None) and still_current())
+
+        if (getattr(self, '_input_modal', False) or getattr(self, '_export_modal', False)
+                or not current()):
+            return
+        self._input_modal = True
         try:
-            if picker.ShowModal() == self.wx.ID_OK:
-                self.add_paths(picker.GetPaths())
+            picker = factory()
+            try:
+                if not current() or picker.ShowModal() != self.wx.ID_OK or not current():
+                    return
+                selected = read(picker)
+            finally:
+                picker.Destroy()
+            if current():
+                apply(selected)
         except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
+            if current():
+                self.report(self._t(_error_text(error, self._t)))
         finally:
-            picker.Destroy()
+            self._input_modal = False
+
+    def add_files(self, event=None):
+        self._choose_local_input(lambda: self.wx.FileDialog(self.dialog, self._t('Choose local audio or video files'),
+            wildcard=self._t('Local media') + '|*.wav;*.flac;*.mp3;*.ogg;*.opus;*.m4a;*.m4b;*.mp4;*.mov;*.mkv;*.webm;*.aac;*.aiff;*.aif;*.wma;*.wmv;*.avi;*.mpeg;*.mpg;*.ts|' + self._t('All files') + '|*.*',
+            style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST | self.wx.FD_MULTIPLE),
+            lambda picker: tuple(picker.GetPaths()), self.add_paths, editing=True)
 
     def add_folder(self, event=None):
-        picker = self.wx.DirDialog(self.dialog, self._t('Choose one media folder; subfolders are not scanned'),
-                                   style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
-        try:
-            if picker.ShowModal() != self.wx.ID_OK:
-                return
-            selected = picker.GetPath()
+        def scan(selected):
             self.session.submit(self._t('Reading selected media filenames'),
                 lambda: folder_inputs(selected, cancelled=self.session.stopped),
                 self.add_paths, kind='folder')
-        except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
-        finally:
-            picker.Destroy()
+
+        self._choose_local_input(lambda: self.wx.DirDialog(self.dialog,
+            self._t('Choose one media folder; subfolders are not scanned'),
+            style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST),
+            lambda picker: picker.GetPath(), scan, editing=True)
 
     def remove(self, event=None):
         if self.session.busy or self.current_job is not None:
@@ -533,26 +562,21 @@ class MediaConversionDialog:
             self.controls()
 
     def choose_runtime(self, event=None):
-        if self.session.busy:
-            return
-        picker = self.wx.FileDialog(self.dialog, self._t('Choose an installed FFmpeg with a sibling FFprobe'),
+        def apply(selected):
+            self.service.ffmpeg = selected
+            self.runtime.ChangeValue(selected)
+            if self.current_job is None:
+                self.setup = MediaSetup()
+                self.source_list.SetItems(list(self.sources))
+                self.stream.SetItems([])
+            self.controls()
+            self.report(self._t('Selected local executables are checked by exact bytes before any conversion.'))
+
+        self._choose_local_input(lambda: self.wx.FileDialog(self.dialog,
+            self._t('Choose an installed FFmpeg with a sibling FFprobe'),
             wildcard=self._t('FFmpeg executable') + '|ffmpeg.exe;ffmpeg|' + self._t('All files') + '|*.*',
-            style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
-        try:
-            if picker.ShowModal() == self.wx.ID_OK:
-                self.session.guard()
-                self.service.ffmpeg = picker.GetPath()
-                self.runtime.ChangeValue(self.service.ffmpeg)
-                if self.current_job is None:
-                    self.setup = MediaSetup()
-                    self.source_list.SetItems(list(self.sources))
-                    self.stream.SetItems([])
-                self.controls()
-                self.report(self._t('Selected local executables are checked by exact bytes before any conversion.'))
-        except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
-        finally:
-            picker.Destroy()
+            style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST),
+            lambda picker: picker.GetPath(), apply, editing=False)
 
     def _progress(self, generation, done, total, phase):
         if self.session.current() and self.session.busy and generation == self.session.generation:
@@ -669,13 +693,25 @@ class MediaConversionDialog:
         self.session.submit(self._t('Reading saved media preset'), self.service.presets, loaded, kind='preset')
 
     def save_preset(self, event=None):
-        if self.session.busy or self.current_job is not None:
+        if (self.session.busy or self.current_job is not None
+                or getattr(self, '_input_modal', False) or getattr(self, '_export_modal', False)
+                or not self.session.current() or self.session.close_requested
+                or getattr(self.frame, 'working', False)):
             return
-        picker = self.wx.TextEntryDialog(self.dialog, self._t('Choose a new unique preset name'), self._t('Save media preset'))
         try:
-            if picker.ShowModal() != self.wx.ID_OK:
-                return
-            name, preset = picker.GetValue(), preset_from_controls(self.fields)
+            self.session.guard()
+            preset = preset_from_controls(self.fields)
+        except Exception as error:
+            self.report(self._t(_error_text(error, self._t)))
+            return
+
+        def same_preset():
+            try:
+                return preset_from_controls(self.fields) == preset
+            except (ValueError, TypeError):
+                return False
+
+        def apply(name):
             text(name, 'Preset name', 80)
             def saved(values):
                 self._presets(values)
@@ -684,10 +720,12 @@ class MediaConversionDialog:
                 self.service.save_preset(name, preset)
                 return self.service.presets()
             self.session.submit(self._t('Saving typed media preset'), work, saved, kind='preset')
-        except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
-        finally:
-            picker.Destroy()
+
+        # Bind the name to the exact settings reviewed before opening the
+        # modal, and dispatch only once the native picker has retired.
+        self._choose_local_input(lambda: self.wx.TextEntryDialog(self.dialog,
+            self._t('Choose a new unique preset name'), self._t('Save media preset')),
+            lambda picker: picker.GetValue(), apply, editing=True, still_current=same_preset)
 
     def _presets(self, values):
         selected = self.preset_list.GetStringSelection()
@@ -805,33 +843,41 @@ class MediaConversionDialog:
     def start(self, event=None):
         if self.current_job is None:
             return
+        if self.session.busy or getattr(self.frame, 'working', False):
+            self.session.report(self.session.t('Finish or stop the current operation before starting another.'))
+            return
         identity = self.current_job
+        service = self.service
+        pause, finished = Event(), Event()
+        # Install the intent before submit enables the native Pause button.
+        # The worker owns these events, not a mutable dialog-wide flag.
+        self._run_pause = (self.session.generation + 1, identity, pause, finished)
         def work():
-            self.service.run(identity, cancelled=self.session.stopped,
-                             content_cancelled=self.session.stopped, progress=self.progress())
+            try:
+                service.run(identity, cancelled=self.session.stopped,
+                            content_cancelled=self.session.stopped, progress=self.progress(),
+                            pause_requested=pause.is_set)
+            finally:
+                finished.set()
             # Completion has been published. A late stop cannot replace that
             # truthful result; final read-only verification still checks bytes.
             current = lambda: not self.session.current()
-            return self.service.verify(identity, cancelled=current, content_cancelled=current)
+            return service.verify(identity, cancelled=current, content_cancelled=current)
         self._submit_output_check(self._t('Converting reviewed local media'), work,
             kind='run', total=len(self.definition['inputs']))
 
     def pause(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
-            try:
-                self.service.control(self.current_job, 'pause')
-                self.report(self._t('Pause requested; completed outputs remain available for Resume.'))
-            except Exception as error:
-                self.report(self._t(_error_text(error, self._t)))
+        intent = getattr(self, '_run_pause', None)
+        if (intent is not None and self.session.busy and self.session.kind == 'run'
+                and not self.session.operation_finished and not self.session.stopped()
+                and intent[0] == self.session.generation and intent[1] == self.current_job
+                and not intent[3].is_set()):
+            intent[2].set()
+            self.report(self._t('Pause requested; completed outputs remain available for Resume.'))
 
     def _request_stop(self):
-        if self.session.kind == 'run' and self.current_job is not None:
-            try:
-                self.service.control(self.current_job, 'cancel')
-            except ValueError:
-                # The operation's own cancellation event is already set. It
-                # may have completed its final publication before this request.
-                pass
+        # The shared session already set its own cancellation event. A job-id
+        # lookup here could instead stop a different process's active run.
         self.controls()
 
     def verify(self, event=None):
@@ -854,7 +900,8 @@ class MediaConversionDialog:
                     and self.current_job == identity and self.definition is definition
                     and self.summary is summary)
 
-        if (getattr(self, '_export_modal', False) or identity is None or summary is None
+        if (getattr(self, '_export_modal', False) or getattr(self, '_input_modal', False)
+                or identity is None or summary is None
                 or summary['completed'] != summary['total'] or not current()):
             return
         # Native selection and destruction may process pending callbacks. Keep

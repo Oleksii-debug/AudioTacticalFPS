@@ -11,7 +11,8 @@ permissions:
   contents: read
 concurrency:
   group: res11-source-${{ github.ref }}
-  cancel-in-progress: true
+  # The shared product PR must retain its active Windows/Linux proof while newer heads queue.
+  cancel-in-progress: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2204) }}
 jobs:
   source:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -20,7 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # Windows filesystem-heavy suites have exceeded the outer 25-minute job
+    # envelope; keep every strict per-suite watchdog and selector unchanged.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 40 || 25 }}
     defaults:
       run:
         shell: bash

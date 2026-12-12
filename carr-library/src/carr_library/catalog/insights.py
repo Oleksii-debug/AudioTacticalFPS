@@ -372,13 +372,28 @@ def _format_message(message, **values):
     return message.format(**values) if values else message
 
 
+def _warning_text(warning, translate):
+    """Translate only the canonical counted warning; keep other details opaque."""
+    displayed = display_value(warning)
+    if not isinstance(warning, str):
+        return displayed
+    count, _, _rest = warning.partition(' ')
+    template = ('{count} stored evidence record(s) could not be linked to a source. '
+                'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+    if (count.isascii() and count.isdecimal() and len(count) <= 5
+            and 0 < int(count) <= MAX_EVIDENCE and str(int(count)) == count
+            and warning == template.format(count=count)):
+        return translate(template, count=count)
+    return displayed
+
+
 def _heading(analysis, title, translate):
     scope = translate('Library: {name}', name=display_value(analysis.workspace_name))
     if analysis.collection_id is not None:
         scope += '\n' + translate('Collection: {name}', name=display_value(analysis.collection_name))
     else:
         scope += '\n' + translate('Scope: all sources in this library.')
-    return [title, scope, translate(NOTICE), *(display_value(warning) for warning in analysis.warnings)]
+    return [title, scope, translate(NOTICE), *(_warning_text(warning, translate) for warning in analysis.warnings)]
 
 
 def format_overview(analysis, *, translate=None):

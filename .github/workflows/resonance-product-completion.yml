@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: resonance-product-completion-${{ github.ref }}
-  cancel-in-progress: true
+  # Let the active exact product candidate finish; keep one replaceable pending run.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/resonance/product-completion-current-20261204' }}
 
 env:
   PRODUCT_SOURCE_SHA: ${{ github.sha }}

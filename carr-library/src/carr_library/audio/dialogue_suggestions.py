@@ -2,7 +2,8 @@
 
 This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels, paragraph-initial literary dialogue dashes, and a
-single explicitly attributed quotation per line are recognized. The original
+single explicitly attributed quotation per line are recognized. Ambiguous
+multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
 from dataclasses import dataclass
@@ -44,17 +45,25 @@ def _list_intro(line):
 # One complete quotation with an explicit, immediately neighboring reporting
 # clause. Never guess a speaker from a name or assign unmarked quoted titles.
 _QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»|"([^"“”«»\n]+)"')
+# Straight single quotes are accepted only as a single explicit quotation.
+# Lexical apostrophes inside words do not count as quotation delimiters.
+_SINGLE_QUOTE = re.compile(r"(?<!\w)'((?:[^'\r\n]|(?<=\w)'(?=\w))+)'(?!\w)")
+_CURLY_SINGLE_QUOTE = re.compile(r"(?<!\w)‘((?:[^‘’\r\n]|(?<=\w)’(?=\w))+)’(?!\w)")
+_LEXICAL_APOSTROPHE = re.compile(r"(?<=\w)['’](?=\w)")
 _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
 # Multiword reporting subjects must use explicit capitalized EN/UK name tokens.
 # Keep single-word reporting subjects and never infer identity from the name.
 _NAME_WORD = r"[A-ZА-ЯІЇЄҐ][^\W\d_]*(?:[-’'][^\W\d_]+)*"
 _SPEAKER = rf"(?:{_WORD}|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}}))"
-_REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured)"
+# Explicit capitalized definite English titles; preserve the bounded donor range.
+_REPORT_TITLE = rf"the\s+(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{0,2}})"
+_REPORT_EN_SPEAKER = rf"(?:{_SPEAKER}|{_REPORT_TITLE})"
+_REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured|insisted)"
 _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
 _REPORT_BEFORE = re.compile(
-    rf"(?:{_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
+    rf"(?:{_REPORT_EN_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
 _REPORT_AFTER = re.compile(
-    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_SPEAKER}|"
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_REPORT_EN_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_REPORT_EN_SPEAKER}|"
     rf"{_SPEAKER}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_SPEAKER})\s*[.!?…]\s*$", re.IGNORECASE)
 # Extend only explicit reporting subjects in bounded narrative context. A
 # capitalized name or a personal pronoun is required; never match a bare
@@ -90,8 +99,24 @@ def _attributed_quote(line):
     matches = tuple(_QUOTE.finditer(line))
     # A straight double quote is common in plain-text book exports. A mixed,
     # nested, repeated or escaped quotation still requires manual review.
-    if (len(matches) != 1 or sum(line.count(c) for c in '“”«»"') != 2
-            or '\\"' in line):
+    double_delimiters = sum(line.count(c) for c in '“”«»"')
+    if not double_delimiters:
+        # Count only boundary punctuation, not straight or typographic
+        # lexical apostrophes. Require one matched typography; mixed, nested
+        # or escaped boundaries still need a manual review.
+        if any(escape in line for escape in ("\\'", '\\‘', '\\’')):
+            return None
+        delimiters = _LEXICAL_APOSTROPHE.sub('', line)
+        kinds = (delimiters.count("'"), delimiters.count('‘'), delimiters.count('’'))
+        if kinds == (2, 0, 0):
+            matches = tuple(_SINGLE_QUOTE.finditer(line))
+        elif kinds == (0, 1, 1):
+            matches = tuple(_CURLY_SINGLE_QUOTE.finditer(line))
+        else:
+            return None
+    elif double_delimiters != 2 or '\\"' in line:
+        return None
+    if len(matches) != 1:
         return None
     match = matches[0]
     before, after = line[:match.start()], line[match.end():]
@@ -113,7 +138,8 @@ def _attributed_quote(line):
 
 def _dash_attribution(spoken):
     # A single terminal reporting clause is narration, not the actor's line.
-    # Preserve the existing generic dialogue proposal for ambiguous dashes.
+    # A non-reporting tail after terminal punctuation may be narrative or
+    # another utterance. Do not assign it to the same actor without review.
     separators = tuple(re.finditer(r'\s+[—–]\s+', spoken))
     if len(separators) != 1:
         return spoken, ''
@@ -123,6 +149,8 @@ def _dash_attribution(spoken):
     dialogue, report = spoken[:boundary].rstrip(), spoken[boundary:].strip()
     if dialogue and _report_after(report):
         return dialogue, report
+    if dialogue.endswith(('.', '!', '?', '…')):
+        return None, ''
     return spoken, ''
 
 
@@ -181,6 +209,36 @@ def _lines(source):
     return source.splitlines(keepends=True)
 
 
+# Explicit numbered document divisions are not character names, even when
+# adjacent or capitalized. Keep arbitrary multiword role names reviewable.
+_NUMBERED_DIVISIONS = frozenset((
+    'chapter', 'section', 'part', 'act', 'scene',
+    'розділ', 'глава', 'частина', 'акт', 'сцена'))
+_DIVISION_NUMBERS = frozenset((
+    'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+    'seventeen', 'eighteen', 'nineteen', 'twenty',
+    'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh',
+    'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth',
+    'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth',
+    'nineteenth', 'twentieth',
+    'один', 'одна', 'два', 'дві', 'три', 'чотири', 'п’ять', "п'ять",
+    'шість', 'сім', 'вісім', 'дев’ять', "дев'ять", 'десять',
+    'перший', 'перша', 'другий', 'друга', 'третій', 'третя',
+    'четвертий', 'четверта', 'п’ятий', "п'ятий", 'п’ята', "п'ята",
+    'шостий', 'шоста', 'сьомий', 'сьома', 'восьмий', 'восьма',
+    'дев’ятий', "дев'ятий", 'дев’ята', "дев'ята", 'десятий', 'десята'))
+_ROMAN_DIVISION = re.compile(
+    r'(?=[IVXLCDM]+$)M{0,4}(?:CM|CD|D?C{0,3})'
+    r'(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})')
+
+
+def _numbered_division(words):
+    return (len(words) == 2 and words[0].casefold() in _NUMBERED_DIVISIONS
+            and (words[1].casefold() in _DIVISION_NUMBERS
+                 or _ROMAN_DIVISION.fullmatch(words[1]) is not None))
+
+
 def _named(line):
     if ':' not in line:
         return None
@@ -188,6 +246,7 @@ def _named(line):
     words = label.split()
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
+            or _numbered_division(words)
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
@@ -226,8 +285,14 @@ def suggest(source):
                 value = None
                 list_started = True
             else:
-                spoken, after = _dash_attribution(dash.group(2).strip())
-                value = ('Dialogue', spoken)
+                body_spoken = dash.group(2).strip()
+                # The one-turn contract cannot represent interleaved speech
+                # and narration. Never offer the entire ambiguous row as actor text.
+                if len(tuple(re.finditer(r'\s+[—–]\s+', body_spoken))) > 1:
+                    value = None
+                else:
+                    spoken, after = _dash_attribution(body_spoken)
+                    value = ('Dialogue', spoken) if spoken is not None else None
         elif line or list_started:
             # Blank lines before the first list item are normal in documents.
             # After an item, a blank line still ends the contiguous dash run.

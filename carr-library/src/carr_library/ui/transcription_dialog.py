@@ -101,12 +101,14 @@ def _error_text(error, translate=None):
 
 class TranscriptionSession:
     """Keep a modal alive until its owned operation has actually settled."""
-    def __init__(self, frame, *, dispatch, changed, report, close, request_stop=lambda: None):
+    def __init__(self, frame, *, dispatch, changed, report, close, request_stop=lambda: None,
+                 announce_admission=False):
         self.frame, self.library = frame, frame.library
         self.t = transcription_translator(frame)
         self.root = Path(self.library.root).absolute()
         self.dispatch, self.changed, self.report = dispatch, changed, report
         self.close_dialog, self.request_stop = close, request_stop
+        self.announce_admission = announce_admission
         self.cancel = threading.Event()
         self.busy = self.closed = self.close_requested = self.operation_finished = False
         self.generation, self.kind = 0, None
@@ -198,6 +200,11 @@ class TranscriptionSession:
                     pass
 
         try:
+            # The main frame's progress may be hidden behind its modal. Publish
+            # the already localized operation phase before dispatch, so a fast
+            # completion or synchronous rejection can still replace it exactly once.
+            if self.announce_admission:
+                self.report(title)
             started = self.frame.run_job(title, perform,
                 done=lambda value: arrived(value), failed=lambda error: arrived(error=error),
                 progress_total=total, progress_unit='files')
@@ -282,7 +289,8 @@ class TranscriptionDialog:
         try:
             self._build()
             self.session = TranscriptionSession(frame, dispatch=wx.CallAfter, changed=self.controls,
-                report=self.report, close=self._finish_close, request_stop=self._request_stop)
+                report=self.report, close=self._finish_close, request_stop=self._request_stop,
+                announce_admission=True)
             self._bind()
             self.controls()
         except BaseException:

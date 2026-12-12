@@ -89,7 +89,8 @@ def test_ordinary_picker_uses_selected_interface_language(
     assert view.dialog.name == name
     assert view.filter.name == filter_name
     assert view.kind.items == choices
-    assert view.buttons['prepare'].label == capture
+    assert view.buttons['prepare'].label == ('&Capture exact sources' if language == 'en'
+                                             else 'Підготувати точні джерела (&C)')
     assert view.buttons['prepare'].name == capture
     assert view.status.value == initial
     assert view.dialog.escape_id == view.wx.ID_CLOSE
@@ -111,7 +112,7 @@ def test_ukrainian_picker_preserves_literal_titles_and_exact_source_capture(sour
     assert saved[0]['title'] == title and saved[0]['kind'] == 'range'
     assert (saved[0]['first'], saved[0]['last']) == (2, 3)
     assert title in view.selected.items[0]
-    assert 'Діапазон позицій джерела включно' in view.selected.items[0]
+    assert view.selected.items[0] == f'1. {title} — Позиції джерела 2–3'
     view.capture()
     assert view.selections == saved
     assert view.result['documents'][0]['title'] == title
@@ -147,4 +148,46 @@ def test_ukrainian_source_page_status_and_selection_order_do_not_modify_source_d
     assert [row['edition'] for row in view.selections] == ['edition-1', 'edition-0']
     assert [row['title'] for row in view.selections] == ['Exact {title} & 1', 'Exact {title} & 0']
     assert all(row['kind'] == 'document' and row['last'] is None for row in view.selections)
-    assert 'Увесь документ' in view.selected.items[0] and view.selected.items[0].endswith('1..кінець')
+    assert view.selected.items[0] == '1. Exact {title} & 1 — Увесь документ'
+
+@pytest.mark.parametrize('language,loading,capturing', [
+    ('en', 'Loading translation source choices…', 'Capturing exact ordered translation sources…'),
+    ('uk', 'Завантаження джерел перекладу…', 'Підготовка точних джерел перекладу в заданому порядку…'),
+])
+def test_pending_picker_worker_has_readable_localized_status(
+        source_picker, language, loading, capturing):
+    view, app, workspace, frame = source_picker(language)
+    app.add_text(workspace, 'Exact title', 'First.\fSecond.')
+    pending = []
+
+    def queue(label, operation, *, done, failed):
+        pending.append((operation, done, failed))
+        return True
+
+    frame.run_job = queue
+    view.load(None, [])
+    assert view.busy and view.status.value == loading
+    assert view.status.enabled and view.buttons['close'].enabled
+    assert not view.filter.enabled and not view.buttons['prepare'].enabled
+    operation, done, failed = pending.pop()
+    done(operation())
+    assert not view.busy and view.status.value != loading
+    assert view.filter.enabled and view.buttons['add'].enabled
+    view.add()
+
+    view.capture()
+    assert view.busy and view.status.value == capturing
+    assert view.status.enabled and view.buttons['close'].enabled
+    assert not view.selected.enabled and not view.buttons['prepare'].enabled
+    operation, done, failed = pending.pop()
+    failed(ValueError('Literal diagnostic {source}'))
+    assert not view.busy and view.status.value == 'Literal diagnostic {source}'
+    assert view.buttons['prepare'].enabled
+
+    # A closed dialog must never announce a delayed completion as success.
+    view.capture()
+    operation, done, failed = pending.pop()
+    view.close()
+    assert view.dialog.modal_result == view.wx.ID_CLOSE
+    done({'documents': []})
+    assert view.result is None and view.status.value == capturing

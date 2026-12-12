@@ -3,33 +3,33 @@
 UK = {
     'Choose translation documents and chapters': 'Вибір документів і розділів для перекладу',
     'Translation document selection': 'Вибір джерел перекладу',
-    'Literal title filter; blank shows all available books':
-        'Дослівний фільтр назв; порожнє поле показує всі доступні книги',
-    'Available retained editions; 50 per page': 'Доступні збережені видання; по 50 на сторінці',
-    'Selection type': 'Тип вибору',
+    'Literal title &filter; blank shows all available books':
+        'Дослівний фільтр назв; порожнє поле показує всі доступні книги (&F)',
+    'Availa&ble retained editions; 50 per page': 'Доступні збережені видання; по 50 на сторінці (&B)',
+    'Selection &type': 'Тип вибору (&T)',
     'Whole document': 'Увесь документ',
     'Inclusive source-location range': 'Діапазон позицій джерела включно',
     'One actual EPUB chapter': 'Один розділ EPUB',
-    'First reading-order source location or EPUB chapter ordinal':
-        'Перша позиція джерела в порядку читання або номер розділу EPUB',
-    'Last reading-order source location; required for a range':
-        'Остання позиція джерела в порядку читання; обов’язкова для діапазону',
-    'Ordered translation selections; at most 32': 'Джерела перекладу в заданому порядку; до 32',
-    'Preserve tested Markdown ATX headings and literal fenced code':
-        'Зберегти перевірені заголовки ATX Markdown і точний текст блоків коду',
+    'F&irst reading-order source location or EPUB chapter ordinal':
+        'Перша позиція джерела в порядку читання або номер розділу EPUB (&I)',
+    '&Last reading-order source location; required for a range':
+        'Остання позиція джерела в порядку читання; обов’язкова для діапазону (&L)',
+    '&Ordered translation selections; at most 32': 'Джерела перекладу в заданому порядку; до 32 (&O)',
+    'Preserve tested &Markdown ATX headings and literal fenced code':
+        'Зберегти перевірені заголовки ATX Markdown і точний текст блоків коду (&M)',
     'Markdown structure profile': 'Профіль структури Markdown',
     'Selection status': 'Стан вибору',
     'Choose books and add them in the intended order.':
         'Виберіть книги й додайте їх у потрібному порядку.',
-    'Search titles': 'Шукати за назвами',
-    'Previous books': 'Попередні книги',
-    'Next books': 'Наступні книги',
-    'Add selected document or range': 'Додати вибраний документ або діапазон',
-    'Remove selected range': 'Видалити вибраний діапазон',
-    'Move selection up': 'Перемістити вибране вгору',
-    'Move selection down': 'Перемістити вибране вниз',
-    'Capture exact sources': 'Підготувати точні джерела',
-    'Cancel selection': 'Скасувати вибір',
+    '&Search titles': 'Шукати за назвами (&S)',
+    '&Previous books': 'Попередні книги (&P)',
+    '&Next books': 'Наступні книги (&N)',
+    '&Add selected document or range': 'Додати вибраний документ або діапазон (&A)',
+    '&Remove selected range': 'Видалити вибраний діапазон (&R)',
+    'Move selection &up': 'Перемістити вибране вгору (&U)',
+    'Move selection &down': 'Перемістити вибране вниз (&D)',
+    '&Capture exact sources': 'Підготувати точні джерела (&C)',
+    'Cancel s&election': 'Скасувати вибір (&E)',
     'Open a library and finish the current operation before selecting translation sources.':
         'Відкрийте бібліотеку й завершіть поточну дію перед вибором джерел перекладу.',
     'The source library changed. Open document selection again.':
@@ -45,6 +45,8 @@ UK = {
     'End of the current title selection.': 'Кінець поточного переліку назв.',
     'Loading translation source choices': 'Завантаження джерел перекладу',
     'end': 'кінець',
+    'Source locations {first}–{last}': 'Позиції джерела {first}–{last}',
+    'EPUB chapter {first}': 'Розділ EPUB {first}',
     'Choose an available book within the 32-document batch allowance.':
         'Виберіть доступну книгу; у пакеті може бути до 32 документів.',
     'Choose a whole document or an explicit source range.':

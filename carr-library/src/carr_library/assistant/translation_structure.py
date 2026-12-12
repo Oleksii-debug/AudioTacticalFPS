@@ -337,18 +337,21 @@ def section_parts(section, *, splitter=None):
             else tuple(fragment[index:index + 4500] for index in range(0, len(fragment), 4500)))
 
 
-def parts_and_mask(value, document=None, *, splitter=None):
+def parts_mask_and_boundaries(value, document=None, *, splitter=None):
+    """Derive exact receipt parts, mask and section offsets in one partition."""
     from .translation_state import split_text
     if document is None:
         parts = (splitter or split_text)(value)
-        return parts, tuple(bool(part.strip()) for part in parts)
+        return parts, tuple(bool(part.strip()) for part in parts), frozenset()
     validate_structure(document, value)
-    parts, mask = [], []
+    parts, mask, boundaries = [], [], set()
     for index, item in enumerate(document['documents']):
         if index:
+            boundaries.add(len(parts))
             parts.append('\n\n')
             mask.append(False)
         for section in item['sections']:
+            boundaries.add(len(parts))
             for part in section_parts(section, splitter=splitter):
                 parts.append(part)
                 mask.append(section['kind'] != 'literal' and bool(part.strip()))
@@ -356,7 +359,12 @@ def parts_and_mask(value, document=None, *, splitter=None):
         raise ValueError('Choose at least one nonempty paragraph or heading to translate.')
     if ''.join(parts) != value:
         raise ValueError('The structured translation lost source text.')
-    return tuple(parts), tuple(mask)
+    return tuple(parts), tuple(mask), frozenset(boundaries)
+
+
+def parts_and_mask(value, document=None, *, splitter=None):
+    parts, mask, _ = parts_mask_and_boundaries(value, document, splitter=splitter)
+    return parts, mask
 
 
 def missing_chunk_separator(previous, part, previous_result, result):

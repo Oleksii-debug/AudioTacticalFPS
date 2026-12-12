@@ -1,7 +1,7 @@
 name: RES-14 provider profile and response framing source qualification
 on:
   pull_request:
-    branches: [resonance/cloud-handoff, carr-library]
+    branches: [resonance/cloud-handoff, carr-library, resonance/product-completion-current-20261204]
     paths:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
@@ -230,7 +230,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback --jobs 2 \
+          # Match the qualified RES-09 Windows scheduling for the durable translation suites.
+          # Keep the existing per-test diagnostics, process deadline and strict receipts.
+          python scripts/ci_check.py --allow-loopback --jobs "${{ runner.os == 'Windows' && '1' || '2' }}" \
             tests/e2e/test_res14_profile_restore.py \
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_res09_context_gateway.py \

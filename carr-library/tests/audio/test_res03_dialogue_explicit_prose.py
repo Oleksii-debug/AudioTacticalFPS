@@ -93,3 +93,32 @@ class ExplicitProseTests(unittest.TestCase):
             self.assertEqual(restored.script, source)
             self.assertTrue(restored.redo_preparation())
             self.assertEqual(restored.plan(), plan)
+
+
+    def test_explicit_title_reporting_and_single_quoted_contractions(self):
+        for source, spoken, narration in (
+            ('“Are you ready?” asked the Captain.', 'Are you ready?', 'asked the Captain.'),
+            ('“Wait!” the Doctor insisted.', 'Wait!', 'the Doctor insisted.'),
+            ("'I can't stay!' said Nora.", "I can't stay!", 'said Nora.'),
+            ("'Good morning.' replied Mark.", 'Good morning.', 'replied Mark.'),
+        ):
+            with self.subTest(source=source):
+                p = suggest(source)
+                self.assertEqual(len(p.turns), 1)
+                turn = p.turns[0]
+                self.assertEqual((turn.spoken, turn.narration_after), (spoken, narration))
+                self.assertEqual(source[turn.start:turn.end], turn.raw)
+                self.assertEqual(approved_script(source, p, ('Actor',)),
+                                 'Actor: ' + spoken + '\nNarrator: ' + narration)
+
+    def test_single_quote_and_title_false_positives_stay_narration(self):
+        for source in (
+            "Nora's book was 'Winter'.",
+            "'An isolated quotation.'",
+            "'Title A.'\n'Title B.'",
+            '“Title” asked the reader.',
+            "Nora said, 'One.' Then 'Two.'",
+            "'Incomplete",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(suggest(source).turns, ())
