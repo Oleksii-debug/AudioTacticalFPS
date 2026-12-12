@@ -214,10 +214,14 @@ def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_nam
 
     class ReviewDialog:
         def __init__(self, *args, **kwargs):
-            pass
+            self.buttons = {i: _StockButton() for i in (1, 2)}
 
         def CreateStdDialogButtonSizer(self, flags):
+            assert flags == 3
             return object()
+
+        def FindWindow(self, identity):
+            return self.buttons.get(identity)
 
         def SetSizer(self, sizer):
             pass
@@ -226,6 +230,7 @@ def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_nam
             events.append(('escape', value))
 
         def ShowModal(self):
+            _assert_stock_buttons(self.buttons, locale)
             assert ('review-focus', controls[0]) in events
             assert controls[0].style & 8
             assert not controls[1].style & 8
@@ -287,3 +292,100 @@ def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_nam
         assert controller.script == source
         assert ('refresh',) not in events
         assert not any(entry[0] == 'message' for entry in events)
+
+
+
+class _StockButton:
+    def __init__(self):
+        # A stock OS-language caption is not the selected application language.
+        self.label = 'System default'
+        self.name = 'System default'
+
+    def SetLabel(self, label):
+        self.label = label
+
+    def SetName(self, name):
+        self.name = name
+
+
+def _assert_stock_buttons(buttons, locale):
+    expected = (('&OK', 'OK'), ('&Cancel', 'Cancel')) if locale == 'en' else (
+        ('Гаразд (&O)', 'Гаразд'), ('Скасувати (&C)', 'Скасувати'))
+    assert tuple((buttons[i].label, buttons[i].name) for i in (1, 2)) == expected
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('accept', [False, True])
+def test_output_format_stock_buttons_follow_selected_ui_and_preserve_modal_result(locale, accept):
+    from carr_library.audio.models import FORMATS
+    previous = {'output_format': FORMATS[0], 'export_stems': True, 'sample_rate': 44100}
+    changes, controls = [], []
+    controller = SimpleNamespace(source_reference=None, output_settings=previous,
+                                 configure=lambda **kw: changes.append(kw))
+    dialog, events = harness(locale, controller)
+    dialog._changed = lambda: events.append(('changed',))
+    dialog.plan_text = SimpleNamespace(ChangeValue=lambda text: events.append(('plan', text)))
+
+    class Choice:
+        def __init__(self, parent, *, choices):
+            self.choices = choices
+            self.selection = None
+            controls.append(self)
+
+        def SetName(self, name):
+            self.name = name
+
+        def SetSelection(self, selection):
+            self.selection = selection
+
+        def GetSelection(self):
+            return self.selection
+
+        def SetFocus(self):
+            events.append(('choice-focus', self))
+
+    class OutputDialog:
+        def __init__(self, *args, **kwargs):
+            self.buttons = {i: _StockButton() for i in (1, 2)}
+
+        def CreateStdDialogButtonSizer(self, flags):
+            assert flags == 3
+            return object()
+
+        def FindWindow(self, identity):
+            return self.buttons.get(identity)
+
+        def SetSizerAndFit(self, sizer):
+            # The translated label must be present before calculating layout.
+            _assert_stock_buttons(self.buttons, locale)
+
+        def SetEscapeId(self, identity):
+            assert identity == 2
+
+        def ShowModal(self):
+            assert ('choice-focus', controls[0]) in events
+            assert controls[0].selection == 1
+            assert controls[1].selection == 1
+            assert [control.name for control in controls] == (
+                ['Audio output format', 'Separate WAV stems'] if locale == 'en' else
+                [studio_text('uk', 'Audio output format'), studio_text('uk', 'Separate WAV stems')])
+            controls[0].selection = 0
+            controls[1].selection = 2
+            return 1 if accept else 2
+
+        def Destroy(self):
+            events.append(('destroy-output',))
+
+    dialog.wx = SimpleNamespace(
+        Dialog=OutputDialog, BoxSizer=lambda *args: SimpleNamespace(Add=lambda *args: None),
+        StaticText=lambda *args, **kwargs: object(), Choice=Choice,
+        VERTICAL=1, ALL=2, LEFT=4, RIGHT=8, TOP=16, EXPAND=32,
+        OK=1, CANCEL=2, ID_OK=1, ID_CANCEL=2)
+    audio_studio.AudioStudioDialog.choose_audio_output(dialog)
+    assert ('destroy-output',) in events
+    assert controller.output_settings == previous
+    if accept:
+        assert changes == [{'output_options': {'export_stems': False, 'sample_rate': 44100}}]
+        assert ('changed',) in events and ('plan', '') in events
+    else:
+        assert not changes and ('changed',) not in events
