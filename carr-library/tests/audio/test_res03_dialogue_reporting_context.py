@@ -167,3 +167,35 @@ def test_period_play_blocks_require_corroboration_and_retain_stage_text(source, 
 ))
 def test_unconfirmed_period_labels_remain_narration(source):
     assert suggest(source).turns == ()
+
+
+@pytest.mark.parametrize('source', (
+    'London. Population is rising. (See Appendix).\nParis. Population is declining.',
+    'Київ. Населення зростає. (Див. таблицю).\nЛьвів. Населення зменшується.',
+    'Олена. Вона повернулася додому. (Вранці).\nМарко. Він залишився у лісі.',
+    'Paris. The train arrived. (It was late).\nLondon. The station closed.',
+    'Київ. Відкрили новий музей. (Вхід безкоштовний).\nЛьвів. Почався фестиваль.',
+    'Station. What changed? (Opens at noon).\nMuseum. What is the price?',
+    'Alex. The room was dark. (Opens the door).\nSam. The room was empty.',
+    'Alice. Wait! (Opens the door and reads the report).\nDavid. Who is there?',
+))
+def test_period_parenthetical_without_bounded_theatrical_evidence_stays_narration(source):
+    assert suggest(source).turns == ()
+
+
+@pytest.mark.parametrize('source,role,spoken,stage', (
+    ('Степан. Ну, слава Богу — дома! (Роздягається).\nОмелько. Де його поставить?',
+     'Степан', 'Ну, слава Богу — дома!', '(Роздягається).'),
+    ('Alice. Are you ready? (Sits down).\nDavid. Yes.',
+     'Alice', 'Are you ready?', '(Sits down).'),
+    ('Олена. Готова? (Підводиться).\nМарко. Так.',
+     'Олена', 'Готова?', '(Підводиться).'),
+))
+def test_bounded_period_stage_actions_preserve_original_and_review(source, role, spoken, stage):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 2
+    first = proposal.turns[0]
+    assert (first.suggested_role, first.spoken, first.narration_after) == (role, spoken, stage)
+    assert source[first.start:first.end] == first.raw
+    assert 'Narrator: ' + stage in approved_script(
+        source, proposal, (role, proposal.turns[1].suggested_role))
