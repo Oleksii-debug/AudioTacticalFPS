@@ -264,9 +264,27 @@ def _explicit_paragraph_segments(body, *, dash):
             count = single_count
         if (len(matches) < 2 or len(matches) > MAX_SUGGESTIONS
                 or count != 2 * len(matches)
-                or body[:matches[0].start()].strip()
                 or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
             return ()
+        # A nonempty prefix can instead introduce every quote. Keep this
+        # separate from post-attribution: never mix inferred boundaries or
+        # accept a partially attributed paragraph.
+        if body[:matches[0].start()].strip():
+            if body[matches[-1].end():].strip():
+                return ()
+            result = []
+            for index, match in enumerate(matches):
+                start = matches[index-1].end() if index else 0
+                end = match.end() if index+1 < len(matches) else len(body)
+                prefix = body[start:match.start()]
+                spoken = body[match.start()+1:match.end()-1].strip()
+                report = prefix.strip()
+                if ((index and (not prefix or not prefix[0].isspace()))
+                        or not _REPORT_BEFORE.fullmatch(report)
+                        or not spoken.endswith(('.', '!', '?', '…'))):
+                    return ()
+                result.append((start, end, spoken, report, ''))
+            return tuple(result)
         spans = [(m.start(), m.start()+1, m.end(),
                   matches[i+1].start() if i+1 < len(matches) else len(body))
                  for i, m in enumerate(matches)]
@@ -278,7 +296,7 @@ def _explicit_paragraph_segments(body, *, dash):
         if (not spoken or not spoken.endswith(('.', '!', '?', '…', ','))
                 or not _REPORT_AFTER.fullmatch(report)):
             return ()
-        result.append((0 if index == 0 else start, end, spoken, report))
+        result.append((0 if index == 0 else start, end, spoken, '', report))
     return tuple(result)
 
 
@@ -524,9 +542,9 @@ def suggest(source):
             turns.append(Turn(index + 1, offset, offset + len(body), body,
                               value[1], value[0], before, after))
         elif index not in structural and named[index] is None and (not dash or not list_context):
-            for start, end, spoken, report in _explicit_paragraph_segments(body, dash=bool(dash)):
+            for start, end, spoken, prior, following in _explicit_paragraph_segments(body, dash=bool(dash)):
                 turns.append(Turn(index + 1, offset + start, offset + end,
-                                  body[start:end], spoken, 'Dialogue', '', report))
+                                  body[start:end], spoken, 'Dialogue', prior, following))
         if len(turns) > MAX_SUGGESTIONS:
             raise ValueError('Choose a smaller original text for dialogue review.')
         offset += len(raw)
