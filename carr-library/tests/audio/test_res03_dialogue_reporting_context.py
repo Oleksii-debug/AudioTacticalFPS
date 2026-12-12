@@ -88,6 +88,8 @@ def test_controller_save_restore_and_undo_preserve_original():
     ('“Are you certain?” asked the Captain.', 'Are you certain?', '', 'asked the Captain.'),
     ('“Wait here!” the Doctor insisted.', 'Wait here!', '', 'the Doctor insisted.'),
     ('The Captain said, “Stay.”', 'Stay.', 'The Captain said,', ''),
+    ('“Stay!” asked the Captain Smith.', 'Stay!', '', 'asked the Captain Smith.'),
+    ('the Captain Smith said, “Stay.”', 'Stay.', 'the Captain Smith said,', ''),
     ("'Good evening!' said Nora.", 'Good evening!', '', 'said Nora.'),
     ("Mara asked, 'Are you ready?'", 'Are you ready?', 'Mara asked,', ''),
     ("'Don't leave,' said Nora.", "Don't leave,", '', 'said Nora.'),

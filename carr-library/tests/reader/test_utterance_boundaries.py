@@ -174,3 +174,78 @@ def test_source_line_break_after_size_cap_resets_full_session_language_route(
     finally:
         session.close()
     assert len(ranked) == 1
+
+# Finite pronunciation abbreviations must remain intact for both navigation
+# and streaming segmentation. Their final period remains a candidate boundary.
+@pytest.mark.parametrize('first', [
+    'Київ, Львів і т. д.', 'Книжки, статті і т. ін.', 'І Т. Д.',
+    'For example, e.g.', 'In other words, i.e.',
+    '«Київ, Львів і т. д.»', 'Quoted “e.g.”',
+])
+def test_known_abbreviation_keeps_exact_sentence_offsets(first):
+    source = first + ' Next.'
+    before = text_hash(source)
+    for cursor in range(len(first)):
+        assert select_range(source, 'sentence', cursor=cursor) == SpeechSelection(0, len(first))
+    assert select_range(source, 'sentence', cursor=len(first)) == SpeechSelection(len(first), len(source))
+    assert text_hash(source) == before
+
+
+@pytest.mark.parametrize('first', [
+    'Київ, Львів і т. д.', 'Книжки, статті і т. ін.', 'І Т. Д.',
+    '«Київ, Львів і т. д.»', 'e.g.', 'i.e.',
+])
+def test_known_abbreviation_keeps_exact_live_utterance(first):
+    source = first + ' Next.'
+    span = next_utterance(source, 0, len(source))
+    assert span == SpeechSelection(0, len(first))
+    next_span = next_utterance(source, span.end, len(source))
+    assert source[next_span.start:next_span.end] == 'Next.'
+
+
+@pytest.mark.parametrize('abbreviation', ['і т. д.', 'і т. ін.'])
+def test_hard_cut_before_abbreviation_prefers_previous_word_boundary(abbreviation):
+    prefix = 'Книжки '
+    text = prefix + abbreviation + ' Next.'
+    limit = len(prefix) + len('і т.')
+    span = next_utterance(text, 0, len(text), maximum=limit)
+    assert text[span.start:span.end] == prefix.rstrip()
+    second = next_utterance(text, span.end, len(text), maximum=limit)
+    assert text[second.start:second.end] == abbreviation
+
+
+@pytest.mark.parametrize('text', ['і т. д.', 'і т. ін.', 'e.g.'])
+def test_tiny_budget_and_explicit_range_remain_authoritative(text):
+    for limit in range(1, len(text) + 1):
+        span = next_utterance(text, 0, len(text), maximum=limit)
+        assert 0 < span.end <= limit
+        span = next_utterance(text, 0, limit)
+        assert 0 < span.end <= limit
+
+
+@pytest.mark.parametrize('text,first', [
+    ('First. Next.', 'First.'), ('і т. далі.', 'і т.'), ('fooе.g. Next.', 'fooе.'),
+])
+def test_non_abbreviation_boundary_is_not_reclassified(text, first):
+    span = select_range(text, 'sentence', cursor=0)
+    assert text[span.start:span.end] == first
+
+
+@pytest.mark.parametrize('abbreviation', ['і т. д.', 'і т. ін.'])
+def test_abbreviation_internal_period_cannot_become_pending_sentence_end(abbreviation):
+    from carr_library.reader.live_speech import _utterance_bounds
+    source = abbreviation + ' Next.'
+    first_period = source.index('.')
+    for maximum in (first_period, first_period + 1):
+        span, logical_end, crossed_newline, pending = _utterance_bounds(
+            source, 0, len(source), maximum=maximum)
+        assert 0 < span.end <= maximum
+        assert logical_end is None and not crossed_newline and pending is None
+
+
+@pytest.mark.parametrize('text', ['і т. д.\u0301 Next.', 'İ.e. Next.'])
+def test_navigation_uses_the_same_finite_abbreviation_authority_as_pronunciation(text):
+    from carr_library.reader.speech_normalization import abbreviation_ranges
+    assert not list(abbreviation_ranges(text))
+    first = text.index('.') + 1
+    assert select_range(text, 'sentence', cursor=0) == SpeechSelection(0, first)

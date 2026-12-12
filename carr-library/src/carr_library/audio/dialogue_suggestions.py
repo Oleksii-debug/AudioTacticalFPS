@@ -47,19 +47,22 @@ def _list_intro(line):
 _QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»|"([^"“”«»\n]+)"')
 # Straight single quotes are accepted only as a single explicit quotation.
 # Lexical apostrophes inside words do not count as quotation delimiters.
-_SINGLE_QUOTE = re.compile(r"(?<!\w)'((?:[^'\n]|(?<=\w)'(?=\w))+)'(?!\w)")
+_SINGLE_QUOTE = re.compile(r"(?<!\w)'((?:[^'\r\n]|(?<=\w)'(?=\w))+)'(?!\w)")
 _LEXICAL_APOSTROPHE = re.compile(r"(?<=\w)'(?=\w)")
 _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
 # Multiword reporting subjects must use explicit capitalized EN/UK name tokens.
 # Keep single-word reporting subjects and never infer identity from the name.
 _NAME_WORD = r"[A-ZА-ЯІЇЄҐ][^\W\d_]*(?:[-’'][^\W\d_]+)*"
-_SPEAKER = rf"(?:{_WORD}|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}})|the\s+(?-i:{_NAME_WORD}))"
+_SPEAKER = rf"(?:{_WORD}|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}}))"
+# Explicit capitalized definite English titles; preserve the bounded donor range.
+_REPORT_TITLE = rf"the\s+(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{0,2}})"
+_REPORT_EN_SPEAKER = rf"(?:{_SPEAKER}|{_REPORT_TITLE})"
 _REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured|insisted)"
 _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
 _REPORT_BEFORE = re.compile(
-    rf"(?:{_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
+    rf"(?:{_REPORT_EN_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
 _REPORT_AFTER = re.compile(
-    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_SPEAKER}|"
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_REPORT_EN_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_REPORT_EN_SPEAKER}|"
     rf"{_SPEAKER}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_SPEAKER})\s*[.!?…]\s*$", re.IGNORECASE)
 # Extend only explicit reporting subjects in bounded narrative context. A
 # capitalized name or a personal pronoun is required; never match a bare
