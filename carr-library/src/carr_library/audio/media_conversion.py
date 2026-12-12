@@ -422,7 +422,8 @@ class MediaConversionService:
                                           run_id=state['run_id'], action=action), job_id)
             atomic_json(job / 'control.json', value)
 
-    def run(self, job_id, *, cancelled=lambda: False, content_cancelled=None, progress=None):
+    def run(self, job_id, *, cancelled=lambda: False, content_cancelled=None, progress=None,
+            pause_requested=lambda: False):
         cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         job = self._job(job_id)
         with project_lock(job):
@@ -446,6 +447,12 @@ class MediaConversionService:
                     if control['run_id'] == run_id:
                         requested[0] = control['action']
                         return True
+                # The owning caller can latch Pause before this run has
+                # acquired its job lock or published its new run_id. Never
+                # write that intent into another run's durable control file.
+                if pause_requested():
+                    requested[0] = 'pause'
+                    return True
                 return False
             try:
                 remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
