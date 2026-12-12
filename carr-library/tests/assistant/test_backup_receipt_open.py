@@ -29,7 +29,7 @@ import hashlib, os, sys, signal
 from pathlib import Path
 from carr_library.assistant import backup_receipt as r
 root = Path(sys.argv[1]); target = root / 'a-дані.txt'; phase = int(sys.argv[2])
-actual = r.os.open; visits = 0
+actual = r.open_snapshot_descriptor; visits = 0
 
 def hooked(path, flags, *args, **kwargs):
     global visits
@@ -38,7 +38,7 @@ def hooked(path, flags, *args, **kwargs):
         if visits == phase:
             target.unlink(); os.mkfifo(target)
     return actual(path, flags, *args, **kwargs)
-r.os.open = hooked
+r.open_snapshot_descriptor = hooked
 signal.alarm(3)
 try:
     r.capture_backup_receipt(root, hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest(), max_bytes=1024, max_files=4)
@@ -63,7 +63,7 @@ else:
 def test_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind):
     root = tmp_path / 'backup'; target, checksum = fixture(root)
     replacement = tmp_path / 'replacement'; replacement.write_bytes(target.read_bytes())
-    actual = receipt.os.open; visits = 0
+    actual = receipt.open_snapshot_descriptor; visits = 0
     def hooked(path, flags, *args, **kwargs):
         nonlocal visits
         if Path(path) == target:
@@ -78,7 +78,7 @@ def test_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind)
                     except OSError:
                         pytest.skip('symlink creation unavailable')
         return actual(path, flags, *args, **kwargs)
-    monkeypatch.setattr(receipt.os, 'open', hooked)
+    monkeypatch.setattr(receipt, 'open_snapshot_descriptor', hooked)
     with pytest.raises((ValueError, OSError)):
         receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
     assert visits == phase
@@ -107,15 +107,16 @@ def test_small_file_reads_are_bounded_by_admitted_size(tmp_path, monkeypatch):
 
 def test_real_roundtrip_sqlite_and_unicode(tmp_path):
     import sqlite3
+    from contextlib import closing
     root = tmp_path / 'backup'; target, checksum = fixture(root)
-    with sqlite3.connect(root / 'library.sqlite') as db:
+    with closing(sqlite3.connect(root / 'library.sqlite')) as db, db:
         db.execute('create table source(id integer primary key, text text)')
         db.execute('insert into source(text) values (?)', ('Українська',))
     budget = dict(max_bytes=100000, max_files=8)
     result = receipt.capture_backup_receipt(root, checksum, **budget)
     assert result.files == 3
     assert receipt.verify_backup_receipt(root, result.to_dict(), **budget) == result
-    with sqlite3.connect(root / 'library.sqlite') as db:
+    with closing(sqlite3.connect(root / 'library.sqlite')) as db, db:
         db.execute('update source set text=?', ('Змінений текст',))
     with pytest.raises(ValueError, match='completed backup changed'):
         receipt.verify_backup_receipt(root, result, **budget)
@@ -136,7 +137,7 @@ def test_budget_and_cancellation_preserve_source(tmp_path, limit):
 def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeypatch):
     root = tmp_path / 'backup'; target, checksum = fixture(root)
     replacement = tmp_path / 'replacement'; replacement.write_bytes(target.read_bytes())
-    original_open = receipt.os.open
+    original_open = receipt.open_snapshot_descriptor
     original_native = receipt.stream_change_time
     substituted = []
     replacement_inode = replacement.stat().st_ino
@@ -148,7 +149,7 @@ def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeyp
     def native(stream):
         assert os.fstat(stream.fileno()).st_ino != replacement_inode
         return original_native(stream)
-    monkeypatch.setattr(receipt.os, 'open', hooked)
+    monkeypatch.setattr(receipt, 'open_snapshot_descriptor', hooked)
     monkeypatch.setattr(receipt, 'stream_change_time', native)
     with pytest.raises(ValueError, match='changed during verification'):
         receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
@@ -160,7 +161,7 @@ def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeyp
 def test_failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, failure):
     import errno
     root = tmp_path / 'backup'; target, checksum = fixture(root)
-    original_open, original_fdopen = receipt.os.open, receipt.os.fdopen
+    original_open, original_fdopen = receipt.open_snapshot_descriptor, receipt.os.fdopen
     visits = 0
     opened = []
     def hooked(path, flags, *args, **kwargs):
@@ -185,7 +186,7 @@ def test_failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase,
         if failure == 'wrapper' and opened and fd == opened[0]:
             raise OSError(errno.ENOMEM, 'synthetic stream construction failure')
         return original_fdopen(fd, *args, **kwargs)
-    monkeypatch.setattr(receipt.os, 'open', hooked)
+    monkeypatch.setattr(receipt, 'open_snapshot_descriptor', hooked)
     monkeypatch.setattr(receipt.os, 'fdopen', wrap)
     with pytest.raises((OSError, ValueError)):
         receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)

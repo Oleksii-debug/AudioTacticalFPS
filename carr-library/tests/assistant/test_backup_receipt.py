@@ -115,11 +115,12 @@ def test_real_library_backup_receipt_detects_database_tamper(tmp_path):
 @pytest.mark.parametrize('operation', ['capture', 'verify', 'nested'])
 def test_receipt_rejects_change_after_earlier_file_scan(tmp_path, monkeypatch, operation):
     import sqlite3
+    from contextlib import closing
     from carr_library.assistant import backup_receipt as receipt
 
     root = tmp_path / 'backup'
     root.mkdir()
-    with sqlite3.connect(root / 'library.sqlite') as db:
+    with closing(sqlite3.connect(root / 'library.sqlite')) as db, db:
         db.execute('create table t(v text)')
         db.execute("insert into t values ('old')")
     (root / 'manifest.json').write_bytes(b'{"synthetic":true}')
@@ -138,7 +139,7 @@ def test_receipt_rejects_change_after_earlier_file_scan(tmp_path, monkeypatch, o
             if operation == 'nested':
                 (root / 'originals/source.txt').write_bytes(b'modified')
             else:
-                with sqlite3.connect(root / 'library.sqlite') as db:
+                with closing(sqlite3.connect(root / 'library.sqlite')) as db, db:
                     # A real in-place writer, without a sibling journal whose
                     # directory timestamp would incidentally expose the edit.
                     db.execute('pragma journal_mode=off')
@@ -195,7 +196,7 @@ def test_second_pass_preserves_cancellation_and_deadline(tmp_path, monkeypatch, 
     original = source.read_bytes()
     entered, ready = [], []
     if phase == 'file':
-        actual = receipt.os.open
+        actual = receipt.open_snapshot_descriptor
 
         def open_file(path, *args, **kwargs):
             result = actual(path, *args, **kwargs)
@@ -204,7 +205,7 @@ def test_second_pass_preserves_cancellation_and_deadline(tmp_path, monkeypatch, 
                 if len(entered) == 2:
                     ready.append(True)
             return result
-        monkeypatch.setattr(receipt.os, 'open', open_file)
+        monkeypatch.setattr(receipt, 'open_snapshot_descriptor', open_file)
     else:
         actual = receipt.os.scandir
 
@@ -240,7 +241,6 @@ def test_second_pass_preserves_cancellation_and_deadline(tmp_path, monkeypatch, 
 ])
 def test_final_quiet_native_pins_reject_mutations_after_second_content_pass(
         tmp_path, monkeypatch, trigger, change, repeatable_pins):
-    from contextlib import contextmanager
     from carr_library.assistant import backup_receipt as receipt
 
     root, digest = backup(tmp_path)
@@ -248,7 +248,7 @@ def test_final_quiet_native_pins_reject_mutations_after_second_content_pass(
     target = root / 'library.sqlite'
     original = target.read_bytes()
     arm, changed, visits = [], [], []
-    actual_open, actual_scandir = receipt.os.open, receipt.os.scandir
+    actual_open, actual_scandir = receipt.open_snapshot_descriptor, receipt.os.scandir
     if repeatable_pins:
         # Real changed bytes must fail even if both ordinary and native
         # timestamps repeat. Only metadata is controlled, never the hash/read.
@@ -265,16 +265,25 @@ def test_final_quiet_native_pins_reject_mutations_after_second_content_pass(
                 if len(visits) == 2:
                     arm.append(True)
             return fd
-        monkeypatch.setattr(receipt.os, 'open', open_file)
+        monkeypatch.setattr(receipt, 'open_snapshot_descriptor', open_file)
     else:
-        @contextmanager
+        class Scan:
+            def __init__(self, path):
+                self.path = path
+                self.entries = actual_scandir(path)
+
+            def __iter__(self):
+                return iter(self.entries)
+
+            def close(self):
+                self.entries.close()
+                if Path(self.path) == root:
+                    visits.append(True)
+                    if len(visits) == 2:
+                        arm.append(True)
+
         def scan(path):
-            with actual_scandir(path) as entries:
-                yield entries
-            if Path(path) == root:
-                visits.append(True)
-                if len(visits) == 2:
-                    arm.append(True)
+            return Scan(path)
         monkeypatch.setattr(receipt.os, 'scandir', scan)
 
     def cancelled():
