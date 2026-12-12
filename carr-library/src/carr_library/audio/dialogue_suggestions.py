@@ -49,12 +49,15 @@ _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
 # Keep single-word reporting subjects and never infer identity from the name.
 _NAME_WORD = r"[A-ZА-ЯІЇЄҐ][^\W\d_]*(?:[-’'][^\W\d_]+)*"
 _SPEAKER = rf"(?:{_WORD}|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}}))"
-_REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured)"
+_REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured|insisted)"
 _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
 _REPORT_BEFORE = re.compile(
     rf"(?:{_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
+# Explicit capitalized definite titles, e.g. "asked the Captain".
+_REPORT_TITLE = rf"the\s+(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{0,2}})"
+_REPORT_AFTER_SPEAKER = rf"(?:{_SPEAKER}|{_REPORT_TITLE})"
 _REPORT_AFTER = re.compile(
-    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_SPEAKER}|"
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_REPORT_AFTER_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_REPORT_AFTER_SPEAKER}|"
     rf"{_SPEAKER}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_SPEAKER})\s*[.!?…]\s*$", re.IGNORECASE)
 # Extend only explicit reporting subjects in bounded narrative context. A
 # capitalized name or a personal pronoun is required; never match a bare
@@ -86,13 +89,23 @@ def _report_after(text):
     return bool(_REPORT_AFTER.fullmatch(text) or _REPORT_AFTER_CONT.fullmatch(text))
 
 
+# Straight single quotes can delimit speech. Interior word apostrophes
+# (e.g. can't) do not count as quotation boundaries.
+_SINGLE_QUOTE = re.compile(r"(?<!\w)'((?:[^'\r\n]|(?<=\w)'(?=\w))+)'(?!\w)")
+_SINGLE_BOUNDARY = re.compile(r"(?<!\w)'|'(?!\w)")
+
+
 def _attributed_quote(line):
-    matches = tuple(_QUOTE.finditer(line))
-    # A straight double quote is common in plain-text book exports. A mixed,
-    # nested, repeated or escaped quotation still requires manual review.
-    if (len(matches) != 1 or sum(line.count(c) for c in '“”«»"') != 2
-            or '\\"' in line):
-        return None
+    if any(c in line for c in '“”«»"'):
+        matches = tuple(_QUOTE.finditer(line))
+        if (len(matches) != 1 or sum(line.count(c) for c in '“”«»"') != 2
+                or '\\"' in line):
+            return None
+    else:
+        matches = tuple(_SINGLE_QUOTE.finditer(line))
+        if (len(matches) != 1 or len(tuple(_SINGLE_BOUNDARY.finditer(line))) != 2
+                or "\\'" in line):
+            return None
     match = matches[0]
     before, after = line[:match.start()], line[match.end():]
     spoken = next(group for group in match.groups() if group is not None)
