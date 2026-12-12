@@ -4253,6 +4253,59 @@
         "skipped": 0
       },
       "compatibility": "87439d27 ancestor of b43389cf, ahead 3/behind 0, exactly assistant/models.py and tests/assistant/test_res06_local_path_prefix.py changed. Canonical c03bda07 ancestor (1399 ahead, 0 behind); handoff b628da74 divergent (1840 ahead, 2094 behind, merge base 41c03bfdc9db488078abfc6799e6b269683f3885). No full handoff equivalence or election. Historical ab1f6ea accepted scopes unchanged."
+    },
+    "latest_res12_20261212_handoff_persistence_review": {
+      "status": "IN_PROGRESS_SCOPED_COMPATIBILITY",
+      "candidate_sha": "b43389cff59ab4065742babaf3edbd564465a9cb",
+      "handoff_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "verified_scope": "Five exact source blobs compared directly, not the capped 300-file compare: pending_backup.py byte-identical; four nonidentical files have handoff code retained with product-side additions/replacements (library backup merge-history and provider job/preference sidecars, pure content cancellation; audio backup favorites/LRC and post-read source digest recheck; jobs canonical parent staging; Save All late Stop and legacy draft recheck). No missing handoff functionality identified in these exact five files; not whole operations tree or all transitive dependencies. Existing exact durable CI primary logs 150525247760 (Linux) and 150525247928 (Windows): seven selected suites 182 strict PASS per OS (59 Save All, 12 receipt delivery, 3 current drafts, 18 unified audio backup, 72 transcription backup, 2 complete pending backup, 16 pending integration), zero failure/skip. Subset of prior 1382 count, not new execution. Separately inspected actual RES-02 native primary log 150525247315 for previously unparsed internal receipt: 35 live-reader checks, 64 appearance and 48 Ukrainian speech-preparation checks PASS. Microsoft David Desktop en-US SAPI5 actual 59988 frames at 24000 Hz, controlled FFmpeg output 39992 frames; source-bound Stop/resume, released private PCM, immutable source, native Ctrl+S retained original and review history. Physical playback/keyboard, NVDA, acoustic language quality, installation and final build NOT_RUN. Artifact 16602432389 upload confirmed, not downloaded/rehashed. No new code, rerun, CEU or candidate election.",
+      "paths": {
+        "library_backup.py": {
+          "handoff": "7b675df516bf32bb464d833a041f89149764a02a",
+          "product": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+          "diff": "31 hunks, +54/-11"
+        },
+        "pending_backup.py": {
+          "handoff": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+          "product": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+          "diff": "identical"
+        },
+        "audio/backup.py": {
+          "handoff": "b3323e48af2f8f4eb79b03fb740562c9734f0ece",
+          "product": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+          "diff": "9 hunks, +30/-6"
+        },
+        "audio/jobs.py": {
+          "handoff": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "product": "3c8054ad601356cc43f740f832744cf480a6fa89",
+          "diff": "1 hunk, +3/-0"
+        },
+        "ui/save_all.py": {
+          "handoff": "68c1773755677b24adec8692c36b4b3083905f95",
+          "product": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+          "diff": "4 hunks, +10/-3"
+        }
+      },
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...b43389cff59ab4065742babaf3edbd564465a9cb",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48940868329/job/150525247760",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48940868329/job/150525247928",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48940868229/job/150525247315",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3981",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3985"
+      ],
+      "pending_pr": [
+        2204,
+        3956,
+        3933,
+        3942
+      ],
+      "pending_run": null,
+      "blocker": "Whole handoff equivalence, transitive operations contracts, independent research/quality, physical/NVDA, rights and final signed package remain unproved. #3956/#3933/#3942 still drafts, do not bypass their independent gates.",
+      "next_action": "Use exact five-path source carry and existing durable and reader receipts for compatible common candidate; do not redispatch. Reconcile only missing material operations scope or existing authorized quality successors; preserve accepted Plan7 and both routes. No final package before D17-B.",
+      "updated_utc": "2026-12-12T07:15:30Z",
+      "new_done_ceu_ids": []
     }
   },
   "three_plan_execution": {
@@ -4364,7 +4417,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-12T07:12:34Z",
+  "updated_utc": "2026-12-12T07:15:30Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
