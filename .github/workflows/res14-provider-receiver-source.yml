@@ -221,6 +221,43 @@ jobs:
             tests/ui/test_provider_preference_dispatch_review.py \
             tests/ui/test_provider_preference_recovery.py \
             2>&1 | tee res14-provider-results/provider.txt
+      - name: Owned profile publication and credential recovery
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python -B scripts/ci_check.py tests/e2e/test_res14_profile_owned_publication.py \
+              2>&1 | tee res14-provider-results/owned-publication.txt
+            grep -F 'PASS: tests/e2e/test_res14_profile_owned_publication.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0,' res14-provider-results/owned-publication.txt
+          else
+            # The two POSIX change-time identity cases remain required on Linux.
+            PYTHONPATH=src python -B scripts/res15_check_junit.py --pytest --noconftest -q \
+              tests/e2e/test_res14_profile_owned_publication.py::test_failed_owned_stream_releases_descriptor_and_new_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_foreign_stage_is_not_deleted_on_rejection \
+              tests/e2e/test_res14_profile_owned_publication.py::test_postcommit_directory_sync_failure_retains_recovery_credentials \
+              tests/e2e/test_res14_profile_owned_publication.py::test_ambiguous_exception_after_replace_does_not_discard_referenced_key \
+              tests/e2e/test_res14_profile_owned_publication.py::test_uncertain_profile_read_after_failure_keeps_new_key_for_review \
+              --junitxml=res14-provider-results/owned-publication.xml \
+              2>&1 | tee res14-provider-results/owned-publication.txt
+            python -B scripts/res15_check_junit.py res14-provider-results/owned-publication.xml
+            python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res14-provider-results/owned-publication.xml').getroot()
+          cases = list(root.iter('testcase'))
+          assert all(case.get('classname', '').split('.')[-1] == 'test_res14_profile_owned_publication'
+                     and not list(case) for case in cases)
+          counts = Counter(case.get('name', '').split('[', 1)[0] for case in cases)
+          assert counts == {
+              'test_failed_owned_stream_releases_descriptor_and_new_key': 1,
+              'test_foreign_stage_is_not_deleted_on_rejection': 1,
+              'test_postcommit_directory_sync_failure_retains_recovery_credentials': 2,
+              'test_ambiguous_exception_after_replace_does_not_discard_referenced_key': 1,
+              'test_uncertain_profile_read_after_failure_keeps_new_key_for_review': 1,
+          }, counts
+          print('Owned profile publication: 6 PASS, 0 FAIL/SKIP; 2 POSIX-only cases required on Linux.')
+          PY
+          fi
       - name: Explicit numeric loopback only
         if: ${{ !cancelled() }}
         run: |
