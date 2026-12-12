@@ -238,8 +238,11 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/dialogue-pcm-binding.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 41, suites
-          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          assert sum(int(x.get('tests', '0')) for x in suites) == 53, suites
+          edges = [case.get('name', '') for suite in suites for case in suite.findall('testcase')
+                   if case.get('name', '').startswith('test_exact_pcm_at_each_stream_block_boundary[')]
+          assert len(edges) == len(set(edges)) == 12, edges
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Exact publication timeline offsets and cancellation
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}

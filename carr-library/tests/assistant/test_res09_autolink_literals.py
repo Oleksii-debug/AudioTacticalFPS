@@ -460,7 +460,8 @@ def test_heading_literal_chunks_and_single_semantic_heading(level, ending, words
     assert ''.join(row['translated'] for row in rows) == '  ' + '#' * level + ' ' + derivative + ' ##' + ending
     page = rendered['structured-bilingual.html']
     assert page.count(f'<section><h{level}>') == 1
-    assert f'<h{level}>{html.escape(derivative)}</h{level}>' in page
+    expected_html = html.escape(derivative).replace(code, '<code>keep_this(12)</code>')
+    assert f'<h{level}>{expected_html}</h{level}>' in page
     assert '<pre> ##</pre>' in page
     # Even a rehashed literal response is not a permitted derivative.
     bad_index = next(i for i, send in enumerate(mask) if not send)
@@ -485,7 +486,8 @@ def test_all_literal_heading_keeps_semantics_without_provider_request(body):
                  'detected_source': None, 'operation_id': None,
                  'request_hash': None, 'response_sha256': None}
                 for i, part in enumerate(parts)]
-    assert '<section><h1>' + html.escape(body) + '</h1>' in export_structure(doc, receipts)['structured-bilingual.html']
+    expected_html = '<code>foo</code>' if body == chr(96) + 'foo' + chr(96) else html.escape(body)
+    assert '<section><h1>' + expected_html + '</h1>' in export_structure(doc, receipts)['structured-bilingual.html']
 
 
 def test_historical_heading_chunks_are_not_resplit():

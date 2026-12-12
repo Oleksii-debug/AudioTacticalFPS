@@ -81,7 +81,10 @@ def _plain(value, maximum, *, empty=False):
     if (type(value) is not str or len(value) > maximum or '\x00' in value
             or (not empty and not value.strip())):
         raise ModelManifestError('Invalid SAPI 4 review text.')
-    value.encode('utf-8')
+    try:
+        value.encode('utf-8')
+    except UnicodeError as exc:
+        raise ModelManifestError('Invalid SAPI 4 review text.') from exc
     return value
 
 
@@ -247,10 +250,17 @@ def _call(request, staging, *, cancelled, timeout=300):
             raise EngineUnavailable(detail['reason'] + ' HRESULT ' + detail['hresult'] + '.') from primary
     if len(raw) > MAX_REVIEW_BYTES:
         raise EngineUnavailable('The SAPI 4 worker exceeded its response byte budget.')
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError('Nonfinite JSON.')
+        return number
+
     try:
         reply = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
+                           parse_float=finite_float,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON.')))
-    except (ValueError, UnicodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise EngineUnavailable('The SAPI 4 worker returned an invalid response.') from exc
     if (type(reply) is not dict or set(reply) != {'protocol', 'architecture', 'operation', 'result'}
             or reply['protocol'] != PROTOCOL or type(reply['architecture']) is not int

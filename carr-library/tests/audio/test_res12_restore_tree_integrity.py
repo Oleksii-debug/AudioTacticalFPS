@@ -353,3 +353,98 @@ def test_restore_rejects_timestamp_preserving_directory_change(tmp_path, monkeyp
         backup.restore_project(snapshot, target, cancelled=stop)
     assert checks == probe
     _assert_rejected_restore(tmp_path, snapshot, before, originals, target)
+
+
+def _seal_child_at_receipt(cache_path, source, key, boundary, companions):
+    """Terminate the actual writer without invoking its exception cleanup."""
+    original = jobs.atomic_json
+
+    def interrupt(path, value, **kwargs):
+        if Path(path) != Path(cache_path) / (key + '.json'):
+            return original(path, value, **kwargs)
+        if boundary == 'before':
+            os._exit(73)
+        original(path, value, **kwargs)
+        os._exit(73)
+
+    jobs.atomic_json = interrupt
+    jobs.ChunkCache(Path(cache_path)).seal(key, Path(source), companions=companions)
+    os._exit(74)
+
+
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+@pytest.mark.parametrize('companions', [(), ('.mid', '.music.json')])
+def test_audio_chunk_receipt_real_process_death(tmp_path, boundary, companions):
+    """A committed chunk survives death; uncommitted bytes cannot become a hit."""
+    from multiprocessing import get_context
+
+    cache_path = tmp_path / 'cache'
+    first, second = '1' * 64, '2' * 64
+    source = tmp_path / 'first.wav'
+    next_source = tmp_path / 'second.wav'
+    _wav(source, 41)
+    _wav(next_source, 83)
+    for suffix in companions:
+        # These are opaque companion payloads for the cache contract only.
+        next_source.with_suffix(suffix).write_bytes(('synthetic' + suffix).encode())
+    originals = {p: p.read_bytes() for p in tmp_path.iterdir() if p.is_file()}
+    initial = jobs.ChunkCache(cache_path)
+    initial.seal(first, source)
+    first_paths = [cache_path / (first + suffix) for suffix in ('.wav', '.json')]
+    first_snapshot = {p: (p.read_bytes(), jobs.file_identity(p.stat())) for p in first_paths}
+    worker = get_context('spawn').Process(
+        target=_seal_child_at_receipt,
+        args=(cache_path, next_source, second, boundary, companions),
+    )
+    worker.start()
+    try:
+        worker.join(60)
+        assert not worker.is_alive(), 'writer did not reach the receipt boundary'
+        assert worker.exitcode == 73
+    finally:
+        if worker.is_alive():
+            worker.kill()
+        worker.join()
+        worker.close()
+    payloads = [cache_path / (second + suffix) for suffix in ('.wav', *companions)]
+    receipt = cache_path / (second + '.json')
+    assert all(p.is_file() for p in payloads)
+    assert receipt.exists() == (boundary == 'after')
+    published = {p: (p.read_bytes(), jobs.file_identity(p.stat())) for p in payloads}
+    if boundary == 'after':
+        published[receipt] = (receipt.read_bytes(), jobs.file_identity(receipt.stat()))
+    reopened = jobs.ChunkCache(cache_path)
+    first_hit = reopened.get(first)
+    assert first_hit is not None
+    assert first_hit[1]['sha256'] == hashlib.sha256(originals[source]).hexdigest()
+    result = reopened.get(second)
+    if boundary == 'before':
+        assert result is None
+        assert not receipt.exists()
+        assert all(not p.exists() for p in payloads)
+        quarantine = cache_path / 'quarantine'
+        for path, (data, _) in published.items():
+            matches = list(quarantine.glob(path.name + '.*'))
+            assert len(matches) == 1
+            assert matches[0].read_bytes() == data
+        # An uncommitted payload may be rendered again; no prior receipt was
+        # accepted. A subsequent seal is the only new accepted publication.
+        reopened.seal(second, next_source, companions=companions)
+        result = reopened.get(second)
+    else:
+        assert not (cache_path / 'quarantine').exists()
+        for path, (data, identity) in published.items():
+            assert path.read_bytes() == data
+            assert jobs.file_identity(path.stat()) == identity
+    assert result is not None
+    assert result[1]['sha256'] == hashlib.sha256(originals[next_source]).hexdigest()
+    assert result[1]['frames'] == 83
+    for companion in result[1]['companions']:
+        suffix = companion['name'][len(second):]
+        assert companion['sha256'] == hashlib.sha256(originals[next_source.with_suffix(suffix)]).hexdigest()
+    assert len(result[1]['companions']) == len(companions)
+    for path, (data, identity) in first_snapshot.items():
+        assert path.read_bytes() == data
+        assert jobs.file_identity(path.stat()) == identity
+    for path, data in originals.items():
+        assert path.read_bytes() == data

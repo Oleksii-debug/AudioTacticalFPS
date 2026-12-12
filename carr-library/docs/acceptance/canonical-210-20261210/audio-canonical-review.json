@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "scope": "Canonical integration review of audio source overlapping changes",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "0a27535ed3462455407383178e911982316f3bf9"
+  },
+  "method": "Independent reading of both base-to-canonical and canonical-to-receiver complete unified diffs for every listed path, with supporting source-path inspection. Recomputed Git blob SHA-1 and byte lengths for all45 exact inputs from canonical-inputs.json.",
+  "status": "NO_LOST_CANONICAL_BEHAVIOR_IDENTIFIED",
+  "reviewed_path_count": 15,
+  "verified_blob_count": 45,
+  "code_changes_required": [],
+  "runtime_tests_for_this_review": "NOT_RUN",
+  "native_evidence": "NOT_CLAIMED_BY_THIS_STATIC_REVIEW",
+  "limitations": [
+    "This is source integration review, not fresh model inference, physical device, NVDA, listening or whole-product acceptance.",
+    "Any later receiver change needs its own path/blob comparison; this report is frozen to the exact receiver above."
+  ],
+  "rows": [
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "base_blob_sha": "85e5663866019309604452d073c3f182dc241c22",
+      "canonical_blob_sha": "740eae65d48110084d121fd92af294f60a382f75",
+      "receiver_blob_sha": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical final source rehash with pure content cancellation, exact restored tree/native-change-time settlement, no-replace publication and owned temporary cleanup remain. Receiver adds leased JSON parsing, bounded scandir with cleanup-preserved Stop, favorite assets and LRC inclusion without removing those settlement checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "base_blob_sha": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "canonical_blob_sha": "30d384754a539c79912ef4bbb3163efe992e2560",
+      "receiver_blob_sha": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pure content Stop propagates through retained completion, export and built-in render; checkpoints surround status callbacks/runtime/engine acquisition and rendering. Receiver factors export into an invocation-token owner that retains only this call's published receipt if cleanup signals occur; reuse and no new synthesis branches remain."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "base_blob_sha": "d064285074cbade3700d51580eb6c6fc460bfad5",
+      "canonical_blob_sha": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "receiver_blob_sha": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical typed receipt comparison, revalidation of source after destination/stage validation, lease-bound pure content checks, existing-output verification and publication guards remain. Receiver inserts additional Stop checks around each comparison and propagates an exact invocation receipt token after accepted publication."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "base_blob_sha": "cf3efda74b633b15f6cb03ff2d5270912a57e9fe",
+      "canonical_blob_sha": "4884247a30315b7a0f8bdbbd67bb9f7361fb149c",
+      "receiver_blob_sha": "b9ea5aabc12558a813863638acc928dafef96235",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical ExitStack keeps admitted PCM readers across copy/paste/split/join/edit/cut/move final acknowledgement, and preview source stays leased for warm cache. Receiver retains those paths, extends independent retained-copy/source leasing and preview-result checksum lease, rejects fractional source samples, and adds exact saved-source digest plus more Stop points."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "base_blob_sha": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "canonical_blob_sha": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+      "receiver_blob_sha": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical generated-music mix revision, complete trailing sidechain blocks, single filter worker, and bounded explicit finite float32 WAV admission remain. Receiver adds gate hold, reverb pre-delay/damping, exact mono role stems, earlier assemble/silence Stop, retained peak identity, short-output encoding/true-peak handling and MP3 delay revision; no canonical change removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "base_blob_sha": "6b89124903b4faa326fe66470243efdd3a9172d7",
+      "canonical_blob_sha": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+      "receiver_blob_sha": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical admitted-length EOF-checked hashing, expected native change time, strict JSON decode, create-only publication, late cache-inventory/Windows digest fences, no overwrite and conservative rollback all remain. Receiver adds final encoded JSON identity verification, lock/root binding before writes and directory-scope checks around cache reserve/get/seal; it wraps original Stop without removing native inventory checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "base_blob_sha": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "canonical_blob_sha": "4d984da11ec603a65a73a8c656a9676b0f399268",
+      "receiver_blob_sha": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical base-carrier restriction, bounded independent private profile validation, exact parent/stage publication, adapter7, retained output/native-change-time/content digest fence remain. Receiver adds retained cleanup ownership, runtime/carrier rechecks after callbacks and current registration/manifest authority before every publication boundary."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "base_blob_sha": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+      "canonical_blob_sha": "6a8069a75274fae0251b4f4a883b0d1e63924134",
+      "receiver_blob_sha": "228f64322e211b1404daf544a4da68394b7dc9f7",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pinned baseline/toolkit AVX2 and sealed portable CPU routes, native per-processor AVX2/OS-state/affinity validation, strict TSV catalog, explicit runtime-family binding, admission CPU slots, resource-lease entry, profile/output content fences remain. Receiver removes only the unused sealed discriminator from the distinct legacy worker, keeping the separate portable worker ABI; adds admitted AVX2 200-character/16-step policy, route-specific cache identities, registration/DLL inventory and nonzero parent PCM checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "base_blob_sha": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+      "canonical_blob_sha": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+      "receiver_blob_sha": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical order-independent standalone report matching and rejection of duplicate/incomplete standalone input reports remain. Receiver distinguishes actual FFmpeg logs by one unindented native loudnorm header, avoiding metadata impersonation while retaining strict member/value parsing; attribution intentionally replaces arbitrary JSON-block discovery for native logs."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "base_blob_sha": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+      "canonical_blob_sha": "af23b3ca1a16956b2ebeef5cd1ac61c989967908",
+      "receiver_blob_sha": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical distinction between mutation-capable Stop observers and pure content cancellation, admitted-length+EOF content rehash, retained receipt digest, pending-input budget, resource-reviewed resume prefix and final post-lock verification remain. Receiver adds metadata operations and strengthens staged result/export publication with output+receipt hash inventories, exact parent and stage ownership, while keeping resource checkpoint cancellation pure."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "base_blob_sha": "5b7d7093421d82705b98439aaa43768ee4805862",
+      "canonical_blob_sha": "68063fc4900c4eceb2e07902cd2f269ea5035791",
+      "receiver_blob_sha": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical selected title/artist/album validation in actual container/stream scope, RIFF finite data extent checks and incomplete ID3 header rejection remain. Receiver extends RF64/BW64/AIFF/ASF and unindexed MP3 extent validation; metadata probe is unchanged. MP3 full-callback polling becomes bounded every32 frames after eager first32, while every frame header is still validated."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "base_blob_sha": "2918ce6962e3f017f4cd40d359ac4bba4d785c9e",
+      "canonical_blob_sha": "5f202b934e19c52eed805e6e0902e0f2b5614790",
+      "receiver_blob_sha": "3d962bc71315cec1426d926807b2f1c9753578ee",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical stderr-as-error handling, float neural transport before source gain, exact MusicGen text-encoder/cache environment, ACE-Step weight/shard admission and read-only offline worker/device binding, private checkpoint/companion identity, source/runtime rechecks and early cue Stop remain. Receiver strengthens required ACE config/model-code pins, explicitly rejects integer fallback under revised cache identities, adds float/assembly true-peak attenuation, bounded scratch-race polling, exact parent-bound optional right-outpainting, MIDI long-gap encoding and verified resume disk credit. Original independent mode remains default and listening/seamless continuity remains unaccepted."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "base_blob_sha": "30aa8a0e222c55804d1563f740dc20a3a7b329f4",
+      "canonical_blob_sha": "553558c98745b7077066da0e35ba20b3aa6e5009",
+      "receiver_blob_sha": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pure-content cancellation propagation, full admitted-size/EOF rehash of source inputs and output snapshots, hash-bound strict JSON receipts, source/input/inventory checks around no-replace publication, retained-output revalidation, dry stereo music stems and cache revisions, resource-lease synthesis forwarding and cleanup/journal primary-error preservation remain. Receiver adds a whole-attempt production deadline without resetting per segment, more preflight/admission Stop points, optional mono role stems with typed channel validation, versioned bounded VTT/LRC derivatives, and PCM-master measurements bound to the exact published digest."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "base_blob_sha": "91f7d15e49d209b49d25f1c7f67e8fcfb256a1e6",
+      "canonical_blob_sha": "095cee71d19bb60ed510a5f8401910421b89f762",
+      "receiver_blob_sha": "64e91f78d141e9264888bac1bcefff94b7e44701",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical InterruptedError and TimeoutError propagation is unchanged. Receiver extends legacy unmarked completion checks to positive frame counts and exact summed chapter/master PCM geometry instead of bypassing marker validation."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "base_blob_sha": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+      "canonical_blob_sha": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+      "receiver_blob_sha": "4bc405060b82102d8ad3507526c671a9ace58980",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical synthesize_admitted/resource_lease forwarding to synthesize_with_resources remains. Receiver additionally leases reference/recording receipts, compares recorded audio digests, and binds final consent/carrier/reference plus validated output bytes to the no-replace publication fence."
+    }
+  ]
+}

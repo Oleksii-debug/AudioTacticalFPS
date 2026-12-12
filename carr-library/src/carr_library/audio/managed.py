@@ -153,3 +153,49 @@ class ManagedProjects:
                 raise ValueError('A saved managed Audio Studio project is invalid.')
             result.append((payload['title'], path))
         return tuple(result)
+
+    def audio_favorites(self, *, metadata_budget=32 * 1024 ** 2, cancelled=lambda: False):
+        """Derive the library view from saved projects; no parallel catalog."""
+        from .asset_favorites import SavedFavorite, favorite_encoding, validate_favorites
+        from .jobs import check_cancelled
+        from .studio_document import document_output_settings, studio_plain
+        result, remaining = [], metadata_budget
+        check_cancelled(cancelled)
+        for title, path in self.projects(metadata_budget=metadata_budget):
+            check_cancelled(cancelled)
+            raw = read_document(path, byte_budget=remaining)
+            remaining -= len(raw)
+            if remaining < 0:
+                raise ValueError('The audio favorites list exceeds its metadata budget.')
+            payload = decode_json(raw)
+            document_output_settings(payload, invalid_message='Invalid saved Audio Studio project.')
+            self.locate(path, payload['project_id'])
+            for value in validate_favorites(payload.get('asset_favorites', [])):
+                result.append(SavedFavorite(payload['project_id'], studio_plain(payload['title'], 'project title', limit=256),
+                    hashlib.sha256(raw).hexdigest(), favorite_encoding(value)))
+            check_cancelled(cancelled)
+        return tuple(result)
+
+    def resolve_audio_favorite(self, selected, *, cancelled=lambda: False):
+        """Re-read the exact saved metadata before using its retained local PCM."""
+        from .asset_favorites import SavedFavorite, favorite_encoding, validate_favorites
+        from .jobs import check_cancelled
+        from .studio_document import document_output_settings
+        if type(selected) is not SavedFavorite:
+            raise ValueError('Choose a saved favorite from the current library.')
+        _, document, audio = self.paths(selected.project_id)
+        check_cancelled(cancelled)
+        self.locate(document, selected.project_id)
+        raw = read_document(document, byte_budget=MAX_DOCUMENT_BYTES)
+        if hashlib.sha256(raw).hexdigest() != selected.document_sha256:
+            raise ValueError('The saved favorite changed. Open the audio library again.')
+        payload = decode_json(raw)
+        document_output_settings(payload, invalid_message='Invalid saved Audio Studio project.')
+        if payload['project_id'] != selected.project_id or selected.encoded not in {
+                favorite_encoding(value) for value in validate_favorites(payload.get('asset_favorites', []))}:
+            raise ValueError('The selected favorite no longer belongs to this saved project.')
+        check_cancelled(cancelled)
+        # Ignore the old output_dir after a complete backup has been relocated.
+        value = selected.value
+        assets = checked_directory(audio / 'assets')
+        return assets / value['clip']['asset'], value

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import threading
 
 import pytest
+from carr_library.operations import ResourceLimits
 from carr_library.ui import audio_generation as generation
 
 
@@ -49,9 +50,11 @@ def route(monkeypatch, tmp_path, language, *, choices=(), fields=(), files=(), f
     def reserve(request, **kwargs):
         yield SimpleNamespace(cancelled=lambda: False)
 
-    broker = SimpleNamespace(limits='limits', reserve=reserve)
+    broker = SimpleNamespace(limits=ResourceLimits(), reserve=reserve)
     manifest = SimpleNamespace(settings={'device': 'cpu'})
-    def load(path, *, engine):
+    def load(path, *, engine, expected_sha256=None):
+        if expected_sha256 is not None:
+            assert expected_sha256 == 'a' * 64
         manifests.append((path, engine))
         return manifest
 
@@ -68,6 +71,7 @@ def route(monkeypatch, tmp_path, language, *, choices=(), fields=(), files=(), f
         finished(action())
 
     monkeypatch.setattr(generation, 'NativeDialogs', lambda: dialogs)
+    monkeypatch.setattr(generation, 'digest_file', lambda *args, **kwargs: 'a' * 64, raising=False)
     monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=load))
     monkeypatch.setattr(generation, 'resolve_ffmpeg', lambda path: ffmpeg)
     monkeypatch.setattr(generation, 'generation_request', request)

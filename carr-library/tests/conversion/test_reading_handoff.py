@@ -212,7 +212,7 @@ def test_reading_handoff_uses_canonical_progress_title(converted, monkeypatch, i
      'Перетворені файли збережені. Не вдалося відкрити копію для читання: Зовнішній {literal} Ω / Knižnica'),
     ('uk', 'en', 'Зовнішній {literal} Ω / Knižnica',
      'Converted files were kept. The reading copy could not open: Зовнішній {literal} Ω / Knižnica'),
-])
+], ids=['cancel-en-to-uk', 'cancel-uk-to-en', 'literal-en-to-uk', 'literal-uk-to-en'])
 def test_deferred_reading_handoff_error_uses_delivery_language(
         converted, monkeypatch, initial, delivery, diagnostic, expected):
     frame, results, originals, messages = converted
@@ -228,5 +228,84 @@ def test_deferred_reading_handoff_error_uses_delivery_language(
     pending[0](RuntimeError(diagnostic))
     assert messages == [expected]
     assert all(path.read_bytes() == raw for path, raw in before.items())
+    assert all(path.read_bytes() == raw for path, raw in originals.items())
+    assert not (frame.library.root / 'narration-projects').exists()
+
+
+@pytest.mark.parametrize('initial,delivery', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('boundary', ['prepare', 'reader'])
+@pytest.mark.parametrize('interruption', ['workspace', 'cancelled'])
+def test_queued_reading_handoff_refusal_uses_delivery_language(
+        converted, monkeypatch, initial, delivery, boundary, interruption):
+    from carr_library.ui import narration_editor
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    pending = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(narration_editor, 'open_narration_editor',
+                        lambda *args, **kwargs: pytest.fail('A retired handoff opened the reader.'))
+    frame.run_job = lambda title, operation, **callbacks: pending.append((operation, callbacks))
+    before = {path: path.read_bytes() for result in results
+              for path in (result.path, result.report_path)}
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    assert len(pending) == 1 and not messages
+    operation, callbacks = pending[0]
+    project = operation() if boundary == 'reader' else None
+    if interruption == 'workspace':
+        frame.active = (frame.library.create_workspace('Changed while queued'), None)
+    else:
+        frame.cancel_event.set()
+    if boundary == 'reader':
+        frame.ui_language = delivery
+    trigger = operation if boundary == 'prepare' else lambda: callbacks['done'](project)
+    with pytest.raises(ValueError if interruption == 'workspace' else InterruptedError) as refused:
+        trigger()
+    # A worker may fail before the UI changes language, then deliver later.
+    frame.ui_language = delivery
+    callbacks['failed'](refused.value)
+    diagnostic = ('The library changed. Open the reading copy again.' if interruption == 'workspace'
+                  else 'Opening the reading copy was cancelled.')
+    expected = ('Converted files were kept. The reading copy could not open: ' + diagnostic
+                if delivery == 'en' else
+                'Перетворені файли збережені. Не вдалося відкрити копію для читання: '
+                + ('Бібліотека змінилася. Відкрийте копію для читання знову.'
+                   if interruption == 'workspace' else 'Відкриття копії для читання скасовано.'))
+    assert messages == [expected]
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+    assert all(path.read_bytes() == raw for path, raw in originals.items())
+    assert not (frame.library.root / 'narration-projects').exists()
+
+
+@pytest.mark.parametrize('initial,delivery,expected', [
+    ('uk', 'en', 'The library changed. Open the reading copy again.'),
+    ('en', 'uk', 'Бібліотека змінилася. Відкрийте копію для читання знову.'),
+], ids=['uk-to-en', 'en-to-uk'])
+def test_queued_reading_handoff_keeps_open_reader_guard_in_its_display_language(
+        converted, monkeypatch, initial, delivery, expected):
+    from carr_library.ui import narration_editor
+    from carr_library.ui.narration_editor_labels import editor_translator, status_text
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    pending = []
+    opened = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    frame.run_job = lambda title, operation, **callbacks: pending.append((operation, callbacks))
+
+    def editor(parent, store, project, *, guard, on_ready):
+        guard()
+        tr = editor_translator(parent)
+        frame.active = (frame.library.create_workspace('Changed in the open reader'), None)
+        with pytest.raises(ValueError) as refused:
+            guard()
+        assert str(refused.value) == 'The library changed. Open the reading copy again.'
+        opened.append(status_text(tr, str(refused.value)))
+
+    monkeypatch.setattr(narration_editor, 'open_narration_editor', editor)
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    operation, callbacks = pending[0]
+    project = operation()
+    frame.ui_language = delivery
+    callbacks['done'](project)
+    assert opened == [expected] and not messages
     assert all(path.read_bytes() == raw for path, raw in originals.items())
     assert not (frame.library.root / 'narration-projects').exists()

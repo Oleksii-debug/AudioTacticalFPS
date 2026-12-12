@@ -61,3 +61,18 @@ def test_excerpt_native_progress_preserves_signal_and_retry(monkeypatch, signal,
     assert raw[left:right] == 'Kelvin archive'
     assert sha256(raw.encode()).hexdigest() == before
     assert len(opened) == 2 and opened == closed
+
+
+def test_question_fallback_focuses_actual_content_not_function_words():
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search
+    from carr_library.search.presentation import presentation_span
+    raw = 'is ' * 1500 + 'The railway bridge was repaired.' + ' tail' * 1500
+    passage = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(raw),
+                      raw, sha256(raw.encode()).hexdigest())
+    query = 'Where is the railway bridge?'
+    hit, = search('w', [passage], query, question_fallback=True)
+    assert hit['question_fallback'] is True
+    start, end = presentation_span(raw, hit, query, 'short')
+    assert 'railway bridge' in raw[start:end]
+    assert 0 < start < end <= len(raw)

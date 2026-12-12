@@ -4,11 +4,13 @@ Preparing a job retains owned inputs and freezes its settings. Running it is a
 separate action. A completed status is never accepted without the service's
 byte-bound receipt validation; no engine or private model ships in this module.
 """
+from copy import deepcopy
 from pathlib import Path
 import threading
 
 from ..transcription_receipt import DEFAULT_SETTINGS, WHISPER_LANGUAGE_NAMES, validate_settings
-from ..transcription_service import TranscriptionService
+from ..transcription_service import TranscriptionService, reading_copy_eligible
+from ..transcription_subtitles import timed_output_eligible
 from .studio_dialog_language import accessible_caption
 from .transcription_labels import transcription_translator
 
@@ -74,6 +76,22 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    # The media dialog shares this session. Its per-item deadline is a
+    # TimeoutError (an OSError subclass), not a failure to access the file.
+    if isinstance(error, TimeoutError) and error.args == ('The media item exceeded its selected time allowance.',):
+        return t('The media item exceeded its selected time allowance.')
+    if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
+        return t('The reviewed transcription changed. Verify the current outputs first.')
+    if isinstance(error, ValueError) and str(error) == 'Choose a verified text output of at most 8 MiB for the reading editor.':
+        return t('Choose a verified text output of at most 8 MiB for the reading editor.')
+    if isinstance(error, ValueError) and str(error) == 'The selected transcript changed before opening the editor.':
+        return t('The selected transcript changed before opening the editor.')
+    if isinstance(error, ValueError) and str(error) in (
+            'Verify and select one per-recording JSON transcript first.',
+            'Choose a subtitle file of at most 16 MiB.',
+            'The subtitle file grew beyond 16 MiB.',
+            'The verified transcript changed before the editor opened.'):
+        return t(str(error))
     if isinstance(error, OSError):
         return t('A local file could not be accessed: {details}',
                  details=error.strerror or t('check the selected files and available space.'))
@@ -83,12 +101,14 @@ def _error_text(error, translate=None):
 
 class TranscriptionSession:
     """Keep a modal alive until its owned operation has actually settled."""
-    def __init__(self, frame, *, dispatch, changed, report, close, request_stop=lambda: None):
+    def __init__(self, frame, *, dispatch, changed, report, close, request_stop=lambda: None,
+                 announce_admission=False):
         self.frame, self.library = frame, frame.library
         self.t = transcription_translator(frame)
         self.root = Path(self.library.root).absolute()
         self.dispatch, self.changed, self.report = dispatch, changed, report
         self.close_dialog, self.request_stop = close, request_stop
+        self.announce_admission = announce_admission
         self.cancel = threading.Event()
         self.busy = self.closed = self.close_requested = self.operation_finished = False
         self.generation, self.kind = 0, None
@@ -123,7 +143,8 @@ class TranscriptionSession:
             self.busy = False
             self._close()
 
-    def submit(self, title, operation, complete, *, kind, total=None):
+    def submit(self, title, operation, complete, *, kind, total=None, still_current=None,
+               delivery_current=None):
         if not self.current():
             self._close()
             return False
@@ -144,6 +165,15 @@ class TranscriptionSession:
                 self._close()
                 return
             self.changed()
+            # Source ownership may expire while this same window/library stays
+            # alive. Settle the accepted operation and close first; only its
+            # result/error presentation depends on the optional source guard.
+            if still_current is not None and not still_current():
+                return
+            # Native draft fields belong to the UI arrival path only. Never
+            # call this predicate from perform() or the worker close observer.
+            if delivery_current is not None and not delivery_current():
+                return
             if error is not None:
                 self.report(_error_text(error, self.t))
                 return
@@ -158,6 +188,8 @@ class TranscriptionSession:
                 self.guard()
                 if generation != self.generation or not self.busy or self.stopped():
                     raise InterruptedError('The transcription operation is no longer active.')
+                if still_current is not None and not still_current():
+                    raise InterruptedError('The reviewed transcription source is no longer current.')
                 return operation()
             finally:
                 # This callback also settles a close if the main frame suppresses
@@ -168,6 +200,11 @@ class TranscriptionSession:
                     pass
 
         try:
+            # The main frame's progress may be hidden behind its modal. Publish
+            # the already localized operation phase before dispatch, so a fast
+            # completion or synchronous rejection can still replace it exactly once.
+            if self.announce_admission:
+                self.report(title)
             started = self.frame.run_job(title, perform,
                 done=lambda value: arrived(value), failed=lambda error: arrived(error=error),
                 progress_total=total, progress_unit='files')
@@ -209,6 +246,26 @@ class TranscriptionSession:
         return True
 
 
+class _RunPause:
+    """Latch one run's pause intent until the supervisor owns its controls."""
+    def __init__(self, service, identity):
+        self.service, self.identity = service, identity
+        self.lock = threading.Lock()
+        self.ready = self.requested = False
+
+    def set(self, requested):
+        with self.lock:
+            if self.ready:
+                self.service.control(self.identity, 'pause' if requested else 'resume')
+            self.requested = requested
+
+    def admitted(self):
+        with self.lock:
+            if self.requested:
+                self.service.control(self.identity, 'pause')
+            self.ready = True
+
+
 class TranscriptionDialog:
     def __init__(self, frame, *, service=None):
         import wx
@@ -219,9 +276,12 @@ class TranscriptionDialog:
         if Path(self.service.library_root).absolute() != self.root:
             raise ValueError(self._t('Transcription must belong to the selected library.'))
         self.sources, self.manifest_path, self.current_job = (), '', None
+        self.media_batch = None
+        self.retained_job_id = None
         self.runtime_profile = None
         self.definition, self.summary, self.rows = None, None, ()
         self.pause_requested = False
+        self._run_pause = None
         self.dialog = wx.Dialog(frame, title=self._t('Local speech transcription'), size=(960, 870),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName(self._t('Local speech transcription workspace'))
@@ -229,7 +289,8 @@ class TranscriptionDialog:
         try:
             self._build()
             self.session = TranscriptionSession(frame, dispatch=wx.CallAfter, changed=self.controls,
-                report=self.report, close=self._finish_close, request_stop=self._request_stop)
+                report=self.report, close=self._finish_close, request_stop=self._request_stop,
+                announce_admission=True)
             self._bind()
             self.controls()
         except BaseException:
@@ -264,6 +325,7 @@ class TranscriptionDialog:
         self.runtime_identity = text('Prepared runtime identity; exact match required at Start', readonly=True)
         row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (('files', 'Add audio/video &files...'), ('folder', 'Add fol&der...'),
+                            ('media_batch', 'Choose converted audio &queue...'),
                             ('remove', '&Remove selected input'), ('manifest', 'Choose runtime &manifest...'),
                             ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...'),
                             ('runtime_setup', setup_label(self.frame))):
@@ -321,6 +383,7 @@ class TranscriptionDialog:
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (
                 ('new', '&New job'), ('refresh', 'Refresh saved &jobs'), ('load', 'Re&view selected job'),
+                ('reprepare', 'New job from these inputs (&Y)'),
                 ('historical', 'Earlier transcription &history...'),
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
@@ -340,9 +403,9 @@ class TranscriptionDialog:
 
     def _bind(self):
         handlers = dict(files=self.add_files, folder=self.add_folder, remove=self.remove_source,
-            manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
+            media_batch=self.choose_media_batch, manifest=self.choose_manifest, profiles=self.choose_profile, engine_settings=self.engine_settings,
             runtime_setup=self.setup_runtime,
-            new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
+            new=self.new, refresh=self.refresh, load=self.load, reprepare=self.reprepare, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
             export=self.export, compare=self.compare_words, subtitles=self.subtitles,
@@ -373,9 +436,13 @@ class TranscriptionDialog:
         self.title.Enable(editable)
         for field in self.fields.values():
             field.Enable(editable)
+        batch = getattr(self, 'media_batch', None)
+        retained = getattr(self, 'retained_job_id', None)
         for name in ('files', 'folder'):
-            self.buttons[name].Enable(editable)
-        self.buttons['remove'].Enable(editable and self.source_list.GetSelection() >= 0)
+            self.buttons[name].Enable(editable and batch is None and retained is None)
+        if 'media_batch' in self.buttons:
+            self.buttons['media_batch'].Enable(editable and retained is None and not self.sources)
+        self.buttons['remove'].Enable(editable and batch is None and retained is None and self.source_list.GetSelection() >= 0)
         for name in ('manifest', 'profiles', 'engine_settings'):
             self.buttons[name].Enable(idle)
         if 'runtime_setup' in self.buttons:
@@ -384,14 +451,12 @@ class TranscriptionDialog:
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
         self.buttons['load'].Enable(idle and self.jobs_list.GetSelection() >= 0)
-        self.buttons['prepare'].Enable(editable and bool(self.sources) and bool(self.manifest_path))
+        self.buttons['reprepare'].Enable(idle and self.current_job is not None and self.definition is not None)
+        self.buttons['prepare'].Enable(editable and bool(self.sources or batch or retained) and bool(self.manifest_path))
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
-        self.buttons['reading'].Enable(idle and self.summary is not None and self.outputs.GetSelection() >= 0)
-        selected = self.outputs.GetSelection()
-        self.buttons['subtitles'].Enable(idle and self.summary is not None
-            and 0 <= selected < len(self.summary['outputs'])
-            and self.summary['outputs'][selected]['format'] == 'json')
+        self.buttons['reading'].Enable(idle and reading_copy_eligible(self._selected_output()))
+        self.buttons['subtitles'].Enable(idle and timed_output_eligible(self._selected_output()))
         self.buttons['export'].Enable(idle and self.summary is not None and bool(self.summary['outputs']))
         self.buttons['compare'].Enable(idle and self._selected_text_for_comparison() is not None)
         running = self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set()
@@ -401,7 +466,8 @@ class TranscriptionDialog:
 
     def add_paths(self, paths):
         self.session.guard()
-        if self.session.busy or self.current_job is not None:
+        if (self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None
+                or getattr(self, 'retained_job_id', None) is not None):
             raise ValueError(self._t('Choose New job before changing prepared inputs.'))
         chosen = tuple(str(Path(path).absolute()) for path in paths)
         if len(self.sources) + len(chosen) > 1000:
@@ -433,8 +499,52 @@ class TranscriptionDialog:
         finally:
             picker.Destroy()
 
+    def choose_media_batch(self, event=None):
+        if (self.session.busy or self.current_job is not None or self.sources
+                or getattr(self, 'retained_job_id', None) is not None):
+            return
+        def listed(rows):
+            if not rows:
+                self.report(self._t('No completed media conversion batches are available.'))
+                return
+            choices = [self._t('{title} — {count} converted inputs — {identity}',
+                title=row['title'], count=row['inputs'], identity=row['id'][:8]) for row in rows]
+            picker = self.wx.SingleChoiceDialog(self.dialog,
+                self._t('Select a completed WAV conversion batch; all reviewed tracks will be retained.'),
+                self._t('Choose converted audio batch'), choices)
+            try:
+                picker.SetName(self._t('Choose converted audio batch'))
+                if picker.ShowModal() == self.wx.ID_OK:
+                    index = picker.GetSelection()
+                    if 0 <= index < len(rows):
+                        self.wx.CallAfter(self._review_media_selection, rows[index]['id'])
+            finally:
+                picker.Destroy()
+        self.session.submit(self._t('Reading completed media conversion batches'),
+            lambda: self.service.media_batches(cancelled=self.session.stopped), listed, kind='media-list')
+
+    def _review_media_selection(self, identity):
+        if (not self.session.current() or self.session.busy or self.current_job is not None or self.sources
+                or getattr(self, 'retained_job_id', None) is not None):
+            return
+        def reviewed(batch):
+            self.media_batch = batch
+            self.source_list.SetItems([self._media_track_label(track.receipt()) for track in batch.tracks])
+            self.controls()
+            self.report(self._t('Reviewed converted tracks: {count}. Choose a runtime and Prepare; no worker has started.',
+                                count=len(batch.tracks)))
+        self.session.submit(self._t('Verifying converted audio and selected streams'),
+            lambda: self.service.review_media_batch(identity, cancelled=self.session.stopped),
+            reviewed, kind='media-review')
+
+    def _media_track_label(self, receipt):
+        return self._t('{name} — audio stream {index} — {bytes} WAV bytes',
+                       name=receipt['source']['name'], index=receipt['stream_index'],
+                       bytes=receipt['output']['bytes'])
+
     def remove_source(self, event=None):
-        if self.session.busy or self.current_job is not None:
+        if (self.session.busy or self.current_job is not None or getattr(self, 'media_batch', None) is not None
+                or getattr(self, 'retained_job_id', None) is not None):
             return
         index = self.source_list.GetSelection()
         if 0 <= index < len(self.sources):
@@ -538,12 +648,18 @@ class TranscriptionDialog:
     def _selected_definition(self, identity, definition):
         self.session.guard()
         self.current_job, self.definition, self.summary = identity, definition, None
+        self.retained_job_id = None
         self.outputs.SetItems([])
         self.title.ChangeValue(definition['title'])
         apply_settings(self.fields, definition['settings'])
         self.runtime_identity.ChangeValue(definition['runtime_manifest_sha256'])
-        self.source_list.SetItems([self._t('{path} — {bytes} bytes',
-            path=row.get('path', row['relative']), bytes=row['bytes']) for row in definition['inputs']])
+        origins = definition.get('source_provenance', ())
+        labels = []
+        for index, row in enumerate(definition['inputs']):
+            receipt = origins[index].get('media_conversion') if index < len(origins) else None
+            labels.append(self._media_track_label(receipt) if receipt is not None else
+                self._t('{path} — {bytes} bytes', path=row.get('path', row['relative']), bytes=row['bytes']))
+        self.source_list.SetItems(labels)
         self.controls()
         self.report(self._t('Prepared job: {count} retained inputs. Settings are read-only. Start verifies the explicitly selected runtime.',
                             count=len(definition['inputs'])))
@@ -554,6 +670,8 @@ class TranscriptionDialog:
         self.session.guard()
         self.current_job = self.definition = self.summary = None
         self.sources, self.manifest_path, self.pause_requested = (), '', False
+        self.media_batch = None
+        self.retained_job_id = None
         self.runtime_profile = None
         self.title.ChangeValue(self._t('Local transcription'))
         self.manifest.ChangeValue('')
@@ -563,6 +681,29 @@ class TranscriptionDialog:
         apply_settings(self.fields, dict(DEFAULT_SETTINGS))
         self.controls()
         self.report(self._t('Choose inputs, a reviewed local runtime and settings, then Prepare. No worker has started.'))
+
+    def reprepare(self, event=None):
+        if self.session.busy:
+            return
+        try:
+            self.session.guard()
+            if self.current_job is None or self.definition is None:
+                raise ValueError(self._t('Review a saved or prepared job before reusing its inputs.'))
+            definition = self.definition
+            self.retained_job_id = self.current_job
+            self.current_job = self.definition = self.summary = None
+            self.sources, self.media_batch, self.pause_requested = (), None, False
+            self._run_pause = None
+            self.title.ChangeValue(definition['title'])
+            apply_settings(self.fields, definition['settings'])
+            self.runtime_identity.ChangeValue('')
+            self.outputs.SetItems([])
+            self.controls()
+            self.title.SetFocus()
+            self.report(self._t('Ready to create a new job from {count} retained inputs. Change settings or choose a runtime, then Prepare. The existing job stays available.',
+                                count=len(definition['inputs'])))
+        except Exception as exc:
+            self.report(_error_text(exc, self._t))
 
     def historical(self, event=None):
         from .legacy_transcription import open_recovery
@@ -594,15 +735,24 @@ class TranscriptionDialog:
                 raise ValueError(self._t('Choose New job before changing a prepared request.'))
             settings = settings_from_controls(self.fields, translate=self._t)
             sources, manifest, title = tuple(self.sources), self.manifest_path, self.title.GetValue()
+            batch = getattr(self, 'media_batch', None)
+            retained = getattr(self, 'retained_job_id', None)
             profile = self.runtime_profile
             if not title.strip() or len(title) > 200 or any(ord(char) < 32 for char in title):
                 raise ValueError(self._t('Enter a nonempty job title of at most 200 characters.'))
-            if not sources or not manifest:
+            if not (sources or batch or retained) or not manifest:
                 raise ValueError(self._t('Choose explicit inputs and a reviewed local runtime first.'))
             def work():
                 selected_manifest = self._runtime_for(manifest, profile)
-                identity = self.service.prepare(sources, selected_manifest, settings, title=title,
-                                                cancelled=self.session.stopped)
+                if retained is not None:
+                    identity = self.service.prepare(None, selected_manifest, settings, title=title,
+                        retained_job_id=retained, cancelled=self.session.stopped)
+                elif batch is None:
+                    identity = self.service.prepare(sources, selected_manifest, settings, title=title,
+                                                    cancelled=self.session.stopped)
+                else:
+                    identity = self.service.prepare_media_batch(batch, selected_manifest, settings, title=title,
+                                                                cancelled=self.session.stopped)
                 return identity, self.service.definition(identity, verify_inputs=False,
                                                           cancelled=self.session.stopped)
             self.session.submit(self._t('Retaining selected transcription inputs'), work,
@@ -613,7 +763,11 @@ class TranscriptionDialog:
     def _verified(self, summary):
         self.summary = summary
         self.outputs.SetItems([self._t('{path} — {format} — {bytes} bytes',
-            path=row['path'], format=row['format'].upper(), bytes=row['bytes']) for row in summary['outputs']])
+            path=row['path'], format=row['format'].upper(), bytes=row['bytes']) +
+            ('' if reading_copy_eligible(row) else self._t(' — unavailable for reading copy (8 MiB text limit)')) +
+            (self._t(' — unavailable for timed editing or comparison (one recording, 16 MiB limit)')
+             if row['format'] == 'json' and not timed_output_eligible(row) else '')
+            for row in summary['outputs']])
         if summary['outputs']:
             self.outputs.SetSelection(0)
         self.controls()
@@ -623,12 +777,15 @@ class TranscriptionDialog:
                             outputs=summary['output_count'], inputs=summary['input_count']) + notice)
 
     def start(self, event=None):
+        if self.session.busy:
+            return
         try:
             if self.current_job is None or not self.manifest_path:
                 raise ValueError(self._t('Review a prepared job and explicitly choose its runtime manifest.'))
             identity, manifest = self.current_job, self.manifest_path
             profile = self.runtime_profile
             self.summary, self.pause_requested = None, False
+            pause = self._run_pause = _RunPause(self.service, identity)
             self.outputs.SetItems([])
             def run():
                 progress = getattr(self.frame, 'operation_progress', None)
@@ -639,7 +796,8 @@ class TranscriptionDialog:
                     # Deliver both views on the same guarded native event.
                     self.wx.CallAfter(self._progress, generation, done, total, phase, progress, token)
                 selected_manifest = self._runtime_for(manifest, profile)
-                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped, progress=advanced)
+                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped,
+                                        progress=advanced, controls_ready=pause.admitted)
             self.session.submit(self._t('Running reviewed local transcription'), run, self._verified,
                 kind='run', total=len(self.definition['inputs']))
         except Exception as exc:
@@ -666,9 +824,10 @@ class TranscriptionDialog:
         self.controls()
 
     def pause(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'pause')
+                self._run_pause.set(True)
                 self.pause_requested = True
                 self.controls()
                 self.report(self._t('Pause requested. Progress will report when the worker reaches its checkpoint.'))
@@ -676,9 +835,10 @@ class TranscriptionDialog:
                 self.report(_error_text(exc, self._t))
 
     def resume(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'resume')
+                self._run_pause.set(False)
                 self.pause_requested = False
                 self.controls()
                 self.report(self._t('Resume requested for this running job.'))
@@ -694,19 +854,32 @@ class TranscriptionDialog:
         self.session.submit(self._t('Verifying completed transcription outputs'),
             lambda: self.service.completed(identity, cancelled=self.session.stopped), self._verified, kind='verify')
 
-    def reading(self, event=None):
+    def _selected_output(self):
         index = self.outputs.GetSelection()
         if self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs']):
+            return None
+        return self.summary['outputs'][index]
+
+    def reading(self, event=None):
+        if self.session.busy:
+            return
+        row = self._selected_output()
+        if row is None:
             self.report(self._t('Verify and select one output first.'))
             return
-        identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        if not reading_copy_eligible(row):
+            self.report(self._t('Choose a verified text output of at most 8 MiB for the reading editor.'))
+            return
+        identity, relative = self.current_job, row['path']
+        completion_sha = self.summary['completion_sha256']
         def open_copy(project):
             from ..reader.narration import NarrationStore
             from .narration_editor import open_narration_editor
             self.session.guard()
             open_narration_editor(self.dialog, NarrationStore(self.root), project, guard=self.session.guard)
         self.session.submit(self._t('Opening a verified transcript as a reading copy'),
-            lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
+            lambda: self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped),
             open_copy, kind='reading')
 
     def open_subtitles(self, event=None):
@@ -734,74 +907,74 @@ class TranscriptionDialog:
             lambda: load_project(path, cancelled=self.session.stopped), opened, kind='subtitles')
 
     def subtitles(self, event=None):
-        index = self.outputs.GetSelection()
-        if (self.session.busy or self.current_job is None or self.summary is None
-                or not 0 <= index < len(self.summary['outputs'])
-                or self.summary['outputs'][index]['format'] != 'json'):
-            self.report(self._t('Verify and select one JSON transcript to edit timed subtitles.'))
+        row = self._selected_output()
+        if self.session.busy:
+            return
+        if not timed_output_eligible(row):
+            self.report(self._t('Verify and select one per-recording JSON transcript of at most 16 MiB to edit timed subtitles.'))
             return
         from ..transcription_subtitles import from_verified
-        identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        identity, relative = self.current_job, row['path']
+        completion_sha = self.summary['completion_sha256']
         def opened(project):
             from .transcription_subtitle_editor import open_subtitle_editor
             self.session.guard()
             open_subtitle_editor(self.dialog, project, frame=self.frame,
                 private_root=self.root, guard=self.session.guard)
         self.session.submit(self._t('Opening timed transcript segments'),
-            lambda: from_verified(self.service, identity, relative, cancelled=self.session.stopped),
+            lambda: from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped),
             opened, kind='subtitles')
 
     def export(self, event=None):
-        if self.session.busy or self.current_job is None or self.summary is None:
+        session, service, frame, window = self.session, self.service, self.frame, self.dialog
+        if (session.busy or not session.current() or session.close_requested
+                or getattr(frame, 'working', False) or self.current_job is None or self.summary is None
+                or getattr(self, '_export_request', None) is not None):
             return
         from ..audio.paths import filename_component
         from ..transcription_exports import FORMATS, PublishedExportError, export_results
         from .research_actions import NativeDialogs
 
-        identity = self.current_job
-        available = {row['format'] for row in self.summary['outputs']}
+        identity, root, generation = self.current_job, self.root, session.generation
+        summary_object, summary = self.summary, deepcopy(self.summary)
+        completion_sha = summary['completion_sha256']
+        available = {row['format'] for row in summary['outputs']}
         formats = tuple(name for name in FORMATS if name in available)
         if not formats:
             return
-        wx = self.wx
-        chooser = wx.MultiChoiceDialog(self.dialog, self._t('Select the verified formats to copy'),
-            self._t('Export verified transcription'), choices=[name.upper() for name in formats])
-        try:
-            chooser.SetSelections(tuple(range(len(formats))))
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            chosen = tuple(formats[index] for index in chooser.GetSelections())
-        finally:
-            chooser.Destroy()
-        if not chosen:
-            self.report(self._t('Select at least one verified format to export.'))
-            return
-        folder = wx.DirDialog(self.dialog, self._t('Choose the parent folder for the transcription export'),
-            style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
-        try:
-            if folder.ShowModal() != wx.ID_OK:
-                return
-            parent = Path(folder.GetPath())
-        finally:
-            folder.Destroy()
-        name = NativeDialogs().text(self.dialog, self._t('Export verified transcription'),
-            self._t('Name of the new export folder'), value='transcription-' + identity[:12])
-        if name is None:
-            return
-        try:
-            filename_component(name)
-        except ValueError as exc:
-            self.report(_error_text(exc, self._t))
-            return
+        request = self._export_request = object()
+        stop = session.cancel
+        # A new explicit export may follow an earlier completed Stop request.
+        stop.clear()
+
+        def reviewed_current():
+            # This guard is also used by the worker: it reads no native controls.
+            return (self.session is session and self.service is service and self.frame is frame
+                    and self.dialog is window and self.root == root and session.cancel is stop
+                    and session.current() and not session.close_requested
+                    and self.current_job == identity and self.summary is summary_object
+                    and self.summary == summary)
+
+        def modal_current():
+            return (getattr(self, '_export_request', None) is request and reviewed_current()
+                    and session.generation == generation and not session.busy
+                    and not getattr(frame, 'working', False) and not stop.is_set())
+
+        def worker_current():
+            return reviewed_current() and session.generation == generation + 1
 
         def copy_outputs():
             try:
-                return export_results(self.service, identity, parent / name, formats=chosen,
-                                      cancelled=self.session.stopped)
+                return export_results(service, identity, parent / name, formats=chosen,
+                    expected_completion_sha256=completion_sha,
+                    cancelled=lambda: session.stopped() or not worker_current())
             except PublishedExportError as exc:
                 return {'path': str(exc.destination), 'directory_sync_pending': True}
 
         def published(result):
+            if not worker_current():
+                return
             if result.get('directory_sync_pending'):
                 self.report(self._t('Export moved to {path}. Directory synchronization could not be confirmed. '
                                     'Keep this folder for verification.', path=result['path']))
@@ -809,7 +982,57 @@ class TranscriptionDialog:
             message = self._t('Exported {files} verified files to {path}.', files=result['files'], path=result['path'])
             self.report(' '.join(filter(None, (message, result.get('cleanup_warning')))))
 
-        self.session.submit(self._t('Exporting verified transcription outputs'), copy_outputs, published, kind='export')
+        try:
+            wx = self.wx
+            chooser = wx.MultiChoiceDialog(window, self._t('Select the verified formats to copy'),
+                self._t('Export verified transcription'), choices=[name.upper() for name in formats])
+            try:
+                if not modal_current():
+                    return
+                chooser.SetSelections(tuple(range(len(formats))))
+                if not modal_current():
+                    return
+                accepted = chooser.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                chosen = tuple(formats[index] for index in chooser.GetSelections())
+                if not modal_current():
+                    return
+            finally:
+                chooser.Destroy()
+            if not modal_current():
+                return
+            if not chosen:
+                self.report(self._t('Select at least one verified format to export.'))
+                return
+            folder = wx.DirDialog(window, self._t('Choose the parent folder for the transcription export'),
+                style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+            try:
+                if not modal_current():
+                    return
+                accepted = folder.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                parent = Path(folder.GetPath())
+                if not modal_current():
+                    return
+            finally:
+                folder.Destroy()
+            if not modal_current():
+                return
+            name = NativeDialogs().text(window, self._t('Export verified transcription'),
+                self._t('Name of the new export folder'), value='transcription-' + identity[:12])
+            if not modal_current() or name is None:
+                return
+            filename_component(name)
+            session.submit(self._t('Exporting verified transcription outputs'), copy_outputs, published,
+                           kind='export', still_current=worker_current)
+        except Exception as exc:
+            if modal_current():
+                self.report(_error_text(exc, self._t))
+        finally:
+            if getattr(self, '_export_request', None) is request:
+                self._export_request = None
 
     def _selected_text_for_comparison(self):
         index = self.outputs.GetSelection()
@@ -817,9 +1040,10 @@ class TranscriptionDialog:
             return None
         row = self.summary['outputs'][index]
         kind = row.get('format')
-        if kind == 'txt' and not self.summary.get('output_settings', {}).get('include_headers'):
+        if (kind == 'txt' and reading_copy_eligible(row)
+                and not self.summary.get('output_settings', {}).get('include_headers')):
             return row['path'], kind
-        if kind == 'json' and len(row.get('source_indexes', ())) == 1:
+        if timed_output_eligible(row):
             return row['path'], kind
         return None
 
@@ -831,6 +1055,7 @@ class TranscriptionDialog:
         from ..transcription_quality import review_recognized_text
 
         identity, dialogs = self.current_job, NativeDialogs()
+        completion_sha = self.summary['completion_sha256']
         relative, kind = selected
         expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
         if expected is None:
@@ -839,10 +1064,12 @@ class TranscriptionDialog:
         def compare():
             if kind == 'json':
                 from ..transcription_subtitles import from_verified
-                project = from_verified(self.service, identity, relative, cancelled=self.session.stopped)
+                project = from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped)
                 recognized = ' '.join(cue['text'] for cue in project['cues'])
             else:
-                transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
+                transcript = self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped)
                 recognized = transcript.original_text
             return review_recognized_text(expected, recognized, cancelled=self.session.stopped)
 

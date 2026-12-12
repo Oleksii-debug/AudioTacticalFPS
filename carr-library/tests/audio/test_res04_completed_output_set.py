@@ -23,19 +23,23 @@ def make_output(directory, rate, chapters=1):
     assert len(plan.scenes) == chapters
     names = [*ARTIFACTS[:-2], *(f'chapter-{i:06d}.wav' for i in range(2, chapters+1)),
              *ARTIFACTS[-2:]]
+    # Legacy receipts still require the chapter PCM to cover the master.
+    chapter_frames = 17
+    total_frames = chapter_frames * chapters
     records = []
     for name in names:
         path = directory / name
         if path.suffix == '.wav':
             with wave.open(str(path), 'wb') as stream:
-                stream.setparams((2, 2, rate, 17, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x11\x00\x22\x00' * 17)
+                frames = chapter_frames if name.startswith('chapter-') else total_frames
+                stream.setparams((2, 2, rate, frames, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x11\x00\x22\x00' * frames)
         else:
             path.write_bytes(b'synthetic production metadata\n')
         data = path.read_bytes()
         records.append(dict(name=name, size=len(data), sha256=sha256(data).hexdigest()))
     receipt = dict(schema_version=1, run_key='test-run', status='complete', output_name='master.wav',
-                   sample_rate=rate, frames=17, duration_seconds=17/rate,
+                   sample_rate=rate, frames=total_frames, duration_seconds=total_frames/rate,
                    stem_names=list(ARTIFACTS[-2:]), files=records)
     (directory/'complete.json').write_text(json.dumps(receipt), encoding='utf-8')
     return plan, receipt
@@ -208,3 +212,40 @@ def test_stop_during_retained_artifact_hash_is_not_corruption(
         production._verified_output(tmp_path, 'test-run', lambda: stopped, plan=plan)
     assert stopped and seen[-1] == target
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('chapters', [1, 3, 257])
+def test_legacy_fixture_covers_measured_master(tmp_path, rate, chapters):
+    plan, receipt = make_output(tmp_path, rate, chapters=chapters)
+    with wave.open(str(tmp_path / 'master.wav'), 'rb') as master:
+        master_frames = master.getnframes()
+    measured = 0
+    for index in range(1, chapters + 1):
+        with wave.open(str(tmp_path / f'chapter-{index:06d}.wav'), 'rb') as chapter:
+            measured += chapter.getnframes()
+    assert master_frames == measured == receipt['frames'] == 17 * chapters
+    for name in receipt['stem_names']:
+        with wave.open(str(tmp_path / name), 'rb') as stem:
+            assert stem.getnframes() == master_frames
+    assert production._verified_output(tmp_path, 'test-run', lambda: False, plan=plan) == receipt
+
+
+@pytest.mark.parametrize('rate', RATES)
+def test_legacy_receipt_rejects_rehashed_short_master_and_stems(tmp_path, rate):
+    plan, receipt = make_output(tmp_path, rate, chapters=3)
+    # Recreate the historical invalid fixture: hashes and the master/stem
+    # geometry agree, but three 17-frame chapters cannot fit a 17-frame master.
+    for name in ('master.wav', *receipt['stem_names']):
+        path = tmp_path / name
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((2, 2, rate, 17, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x11\x00\x22\x00' * 17)
+        with wave.open(str(path), 'rb') as stream:
+            assert stream.getnframes() == 17
+        data = path.read_bytes()
+        record = next(record for record in receipt['files'] if record['name'] == name)
+        record.update(size=len(data), sha256=sha256(data).hexdigest())
+    receipt.update(frames=17, duration_seconds=17/rate)
+    (tmp_path / 'complete.json').write_text(json.dumps(receipt), encoding='utf-8')
+    assert production._verified_output(tmp_path, 'test-run', lambda: False, plan=plan) is None

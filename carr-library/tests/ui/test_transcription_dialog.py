@@ -1,5 +1,8 @@
 """Typed native-handler contracts; no private runtime or inference is simulated."""
 from collections import deque
+from copy import deepcopy
+from hashlib import sha256
+import json
 from pathlib import Path
 from threading import Event, Thread
 from types import SimpleNamespace
@@ -10,6 +13,7 @@ import pytest
 
 from carr_library.transcription_receipt import DEFAULT_SETTINGS
 from carr_library.ui import transcription_dialog as ui
+from tests.test_transcription_service import prepared_environment, real_protocol_child
 
 
 class Control:
@@ -30,6 +34,8 @@ class Control:
         self.enabled = bool(value)
     def SetInsertionPoint(self, value):
         pass
+    def SetFocus(self):
+        self.focused = True
 
 
 class Frame:
@@ -225,7 +231,8 @@ class Service:
     def definition(self, identity, *, verify_inputs, cancelled):
         assert identity == self.prepared['id'] and not verify_inputs and not cancelled()
         return self.prepared
-    def run(self, identity, manifest, *, cancelled, progress):
+    def run(self, identity, manifest, *, cancelled, progress, controls_ready):
+        controls_ready()
         self.calls.append(('run', identity, manifest))
         return dict(input_count=1, output_count=1,
                     outputs=[dict(path='Україна.txt', format='txt', bytes=12)])
@@ -243,23 +250,63 @@ def view_fixture(tmp_path):
     view.frame, view.root, view.service = frame, tmp_path, Service(tmp_path)
     view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
     view.sources, view.manifest_path, view.current_job = (), '', None
+    view.media_batch = None
+    view.retained_job_id = None
     view.runtime_profile = None
     view.definition = view.summary = None
     view.rows, view.pause_requested = (), False
+    view._run_pause = None
     view.fields = fields()
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
-    view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
-        'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
+    view.buttons = {name: Control() for name in ('files', 'folder', 'media_batch', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
+        'refresh', 'load', 'reprepare', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
         'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
+    view.session.announce_admission = True
     def finish():
         frame.finish()
         while queue:
             callback, args = queue.popleft()
             callback(*args)
     return view, finish
+
+
+@pytest.mark.parametrize('language, phase, complete', [
+    ('en', 'Reading saved transcription jobs',
+     '0 saved local jobs. Select a job and review its frozen settings.'),
+    ('uk', 'Читання збережених завдань розпізнавання',
+     'Збережених локальних завдань: 0. Виберіть завдання та перегляньте зафіксовані налаштування.'),
+])
+def test_modal_admission_reports_live_phase_before_worker_entry(tmp_path, language, phase, complete):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.t = ui.transcription_translator(view.frame)
+    view.session.t = view.t
+    view.status.value = 'Previous operation failed.'
+    view.service.jobs = Mock(side_effect=[ValueError('Synthetic listing failed.'), ()])
+
+    view.refresh()
+    assert view.status.value == phase
+    assert view.session.busy and view.buttons['stop'].enabled
+    assert not view.buttons['refresh'].enabled
+    view.service.jobs.assert_not_called()
+    stale_success = view.frame.pending[1]
+    stale_failure = view.frame.pending[2]
+    finish()
+    assert view.status.value == 'Synthetic listing failed.'
+    assert not view.session.busy and view.buttons['refresh'].enabled
+
+    view.refresh()
+    assert view.status.value == phase
+    stale_success(())
+    stale_failure(ValueError('Late obsolete failure.'))
+    assert view.status.value == phase and view.session.busy
+    finish()
+    assert view.status.value == complete
+    assert not view.session.busy and not view.buttons['stop'].enabled
+    assert view.service.jobs.call_count == 2
 
 
 def test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action(tmp_path):
@@ -307,6 +354,8 @@ def test_pause_resume_and_stop_apply_only_to_the_current_running_job(tmp_path):
     view.resume()
     assert not view.service.calls
     view.session.kind = 'run'
+    view._run_pause = ui._RunPause(view.service, view.current_job)
+    view._run_pause.admitted()
     view.pause()
     assert view.pause_requested and view.buttons['resume'].enabled
     view.resume()
@@ -383,7 +432,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view, finish = view_fixture(tmp_path)
     view.dialog = object()
     view.current_job = 'a' * 32
-    view.summary = {'outputs': [{'path': 'Україна.txt', 'format': 'txt'}]}
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': 'Україна.txt', 'format': 'txt', 'bytes': 12}]}
     view.outputs.SetSelection(0)
     original = object()
     view.service.reading_copy = Mock(side_effect=ValueError('The output changed.') if failed else None,
@@ -395,7 +444,7 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
     view.reading()
     editor.assert_not_called()
     finish()
-    view.service.reading_copy.assert_called_once_with('a' * 32, 'Україна.txt', cancelled=view.session.stopped)
+    view.service.reading_copy.assert_called_once_with('a' * 32, 'Україна.txt', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
     if failed:
         editor.assert_not_called()
         factory.assert_not_called()
@@ -526,3 +575,394 @@ def test_saved_runtime_picker_shows_only_enabled_transcription_profiles(tmp_path
     assert view.fields['model'].value == 'tiny'
     assert view.manifest_path == str(reviewed.manifest.path)
     picker.Destroy.assert_called_once()
+
+
+def test_reviewed_media_batch_prepares_only_through_its_verified_route(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    batch = object()
+    view.media_batch = batch
+    view.manifest_path = str(tmp_path / 'manifest.json')
+    def prepare_media(selected, manifest, settings, *, title, cancelled):
+        assert selected is batch
+        view.service.calls.append(('media', selected))
+        return view.service.prepare((), manifest, settings, title=title, cancelled=cancelled)
+    view.service.prepare_media_batch = prepare_media
+    view.controls()
+    assert view.buttons['prepare'].enabled
+    assert not view.buttons['files'].enabled and not view.buttons['folder'].enabled
+    with pytest.raises(ValueError, match='New job'):
+        view.add_paths((tmp_path / 'other.wav',))
+    view.prepare()
+    finish()
+    assert view.service.calls[0] == ('media', batch)
+    assert not any(call[0] == 'run' for call in view.service.calls)
+    view.new()
+    assert view.media_batch is None
+    assert view.buttons['files'].enabled
+
+
+def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_path, monkeypatch):
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [{'path': '日本語.txt', 'format': 'txt', 'bytes': 21}]}
+    view.outputs.SetSelection(0)
+    view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='今日は晴れす。'))
+    show = Mock()
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
+        text=Mock(return_value='今日は晴れです。'), show=show))
+    view.compare_words()
+    show.assert_not_called()
+    finish()
+    view.service.reading_copy.assert_called_once_with('a' * 32, '日本語.txt', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
+    report = show.call_args.args[2]
+    assert 'Частка помилок у символах' in report
+    assert 'очікуваного символу 6' in report and 'で' in report
+
+
+def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels(tmp_path, monkeypatch):
+    from carr_library import transcription_subtitles
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'completion_sha256': 'c' * 64, 'output_settings': {'include_headers': True}, 'outputs': [
+        {'path': 'headings.txt', 'format': 'txt'},
+        {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1], 'bytes': 50},
+        {'path': 'single.json', 'format': 'json', 'source_indexes': [1], 'bytes': 50}]}
+    cues = Mock(return_value={'cues': [{'text': 'Доброго', 'speakers': ['Label one']},
+                                      {'text': 'дня!', 'speakers': ['Label two']}]})
+    show = Mock()
+    monkeypatch.setattr(transcription_subtitles, 'from_verified', cues)
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
+        text=Mock(return_value='Доброго дня.'), show=show))
+    for rejected in (0, 1):
+        view.outputs.SetSelection(rejected)
+        view.compare_words()
+        assert not view.session.busy
+    view.outputs.SetSelection(2)
+    view.compare_words()
+    finish()
+    cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', expected_completion_sha256='c' * 64, cancelled=view.session.stopped)
+    assert 'Word error rate 0.00%' in show.call_args.args[2]
+    assert 'Label' not in show.call_args.args[2]
+
+
+@pytest.mark.parametrize('resume_before_admission', [False, True])
+def test_pause_during_runtime_preparation_is_latched_until_admission(tmp_path, resume_before_admission):
+    view, finish = view_fixture(tmp_path)
+    view.add_paths((tmp_path / 'original.wav',))
+    view.manifest_path = str(tmp_path / 'runtime.json')
+    view.prepare()
+    finish()
+    view.service.calls.clear()
+    view.start()
+    view.pause()
+    assert view.pause_requested and view.buttons['resume'].enabled
+    assert view.service.calls == []  # No mutation of stale controls or another worker.
+    if resume_before_admission:
+        view.resume()
+        assert view.service.calls == [] and not view.pause_requested
+    view.start()  # A duplicate Start must not replace this generation's latch.
+    finish()
+    assert [row[0] for row in view.service.calls] == (['run'] if resume_before_admission else ['pause', 'run'])
+    assert view.summary['output_count'] == 1
+
+
+def test_optional_source_guard_refuses_worker_without_changing_default_session_settlement(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner = [True]
+    operation, delivered = Mock(), Mock()
+    assert session.submit('Export', operation, delivered, kind='export', still_current=lambda: owner[0])
+    owner[0] = False
+    frame.finish()
+    pump()
+    operation.assert_not_called()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_optional_source_guard_suppresses_late_success_and_error(tmp_path, outcome):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    def operation():
+        if outcome == 'failure':
+            raise RuntimeError('Old source operation failure')
+        return 'Old source result'
+    assert session.submit('Export', operation, delivered, kind='export', still_current=lambda: owner[0])
+    perform, done, failed = frame.pending
+    try:
+        value = perform()
+    except Exception as exc:
+        value, complete = exc, failed
+    else:
+        complete = done
+    owner[0] = False
+    frame.working = False
+    complete(value)
+    pump()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+@pytest.mark.parametrize('deliver', [False, True])
+def test_source_guard_cannot_bypass_requested_close_after_worker_settlement(tmp_path, phase, deliver):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    assert session.submit('Export', lambda: 'Committed result', delivered, kind='export',
+                          still_current=lambda: owner[0])
+    if phase == 'after-worker':
+        operation, done, failed = frame.pending
+        result = operation()
+    owner[0] = False
+    assert session.request_close() is False
+    assert not closed and session.busy and session.cancel.is_set()
+    if phase == 'before-worker':
+        frame.finish(deliver=deliver)
+    else:
+        frame.working = False
+        if deliver:
+            done(result)
+    pump()
+    assert closed == [True] and session.closed and not session.busy
+    delivered.assert_not_called()
+    assert all('Stopping' in report for report in reports)
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error(tmp_path, outcome):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    owner, delivered = [True], Mock()
+    delivery = Mock(side_effect=lambda: owner[0])
+    def operation():
+        if outcome == 'failure':
+            raise RuntimeError('Old source failure')
+        return 'Old source result'
+    assert session.submit('Export', operation, delivered, kind='export', delivery_current=delivery)
+    perform, done, failed = frame.pending
+    try:
+        value = perform()
+    except Exception as exc:
+        value, complete = exc, failed
+    else:
+        complete = done
+    delivery.assert_not_called()
+    owner[0] = False
+    frame.working = False
+    complete(value)
+    pump()
+    delivery.assert_called_once_with()
+    delivered.assert_not_called()
+    assert not reports and not closed and not session.busy and session.operation_finished
+
+
+@pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+@pytest.mark.parametrize('deliver', [False, True])
+def test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement(tmp_path, phase, deliver):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    delivered, delivery = Mock(), Mock(return_value=False)
+    assert session.submit('Export', lambda: 'Committed result', delivered, kind='export',
+                          delivery_current=delivery)
+    if phase == 'after-worker':
+        operation, done, failed = frame.pending
+        result = operation()
+    assert session.request_close() is False
+    assert not closed and session.busy and session.cancel.is_set()
+    if phase == 'before-worker':
+        frame.finish(deliver=deliver)
+    else:
+        frame.working = False
+        if deliver:
+            done(result)
+    pump()
+    delivery.assert_not_called()
+    delivered.assert_not_called()
+    assert closed == [True] and session.closed and not session.busy
+    assert all('Stopping' in report for report in reports)
+
+
+@pytest.mark.parametrize('kind,size,admitted', [
+    ('txt', 0, True), ('srt', 8 * 1024**2, True),
+    ('vtt', 8 * 1024**2 + 1, False), ('json', 1, True),
+    ('txt', 8 * 1024**2 + 1, False), ('wav', 12, False),
+    ('txt', -1, False), ('txt', True, False), ('txt', None, False),
+])
+def test_reading_copy_preflight_matches_service_bound(kind, size, admitted):
+    from carr_library.transcription_service import reading_copy_eligible
+    assert reading_copy_eligible({'format': kind, 'bytes': size}) is admitted
+    assert not reading_copy_eligible(None)
+
+
+@pytest.mark.parametrize('kind,indexes,size,admitted', [
+    ('json', [0], 16 * 1024**2, True),
+    ('json', [0], 16 * 1024**2 + 1, False),
+    ('json', [0, 1], 12, False),
+    ('json', [], 12, False),
+    ('json', None, 12, False),
+    ('json', [0], True, False),
+    ('json', [0], -1, False),
+    ('txt', [0], 12, False),
+])
+def test_timed_output_receipt_preflight(kind, indexes, size, admitted):
+    from carr_library.transcription_subtitles import timed_output_eligible
+    assert timed_output_eligible(dict(format=kind, source_indexes=indexes, bytes=size)) is admitted
+    assert not timed_output_eligible(None)
+
+
+@pytest.fixture
+def export_view(prepared_environment, real_protocol_child, tmp_path, monkeypatch):
+    """Use retained real files and the normal exporter, with controlled native choices."""
+    from carr_library.ui.research_actions import NativeDialogs
+    service, manifest, source, settings = prepared_environment(
+        settings={'output_srt': True, 'output_vtt': True, 'output_json': True})
+    identity = service.prepare([source], manifest, settings)
+    summary = service.run(identity, manifest, timeout=10)
+    view, finish = view_fixture(service.library_root)
+    view.service, view.dialog = service, object()
+    view._selected_definition(identity, service.definition(identity, verify_inputs=False))
+    view._verified(summary)
+    parent = tmp_path / 'export-parent'
+    parent.mkdir()
+    hooks, visits = {}, []
+
+    def boundary(name):
+        visits.append(name)
+        if name in hooks:
+            hooks[name]()
+
+    class Formats:
+        def __init__(self, *args, **kwargs):
+            boundary('formats-create')
+        def SetSelections(self, indexes):
+            self.indexes = indexes
+            boundary('formats-select')
+        def ShowModal(self):
+            boundary('formats')
+            return view.wx.ID_OK
+        def GetSelections(self):
+            boundary('formats-read')
+            return self.indexes
+        def Destroy(self):
+            boundary('formats-destroy')
+
+    class Folder:
+        def __init__(self, *args, **kwargs):
+            boundary('folder-create')
+        def ShowModal(self):
+            boundary('folder')
+            return view.wx.ID_OK
+        def GetPath(self):
+            boundary('folder-read')
+            return str(parent)
+        def Destroy(self):
+            boundary('folder-destroy')
+
+    def name(*args, **kwargs):
+        boundary('name')
+        return 'Reviewed export'
+
+    view.wx.MultiChoiceDialog, view.wx.DirDialog = Formats, Folder
+    view.wx.ID_OK, view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 1, 2, 4
+    monkeypatch.setattr(NativeDialogs, 'text', name)
+    originals = {row['path']: (Path(summary['results_root']) / row['path']).read_bytes()
+                 for row in summary['outputs']}
+    return SimpleNamespace(view=view, finish=finish, hooks=hooks, visits=visits,
+        identity=identity, summary=summary, originals=originals,
+        destination=parent / 'Reviewed export', parent=parent)
+
+
+@pytest.mark.parametrize('phase', [
+    'formats-create', 'formats-select', 'formats', 'formats-read', 'formats-destroy',
+    'folder-create', 'folder', 'folder-read', 'folder-destroy', 'name'])
+def test_export_drops_review_replaced_in_native_choice(export_view, phase):
+    h = export_view
+    h.hooks[phase] = h.view.new
+    h.view.export()
+    if h.view.frame.pending is not None:
+        h.finish()
+    assert h.view.current_job is None
+    assert not h.destination.exists()
+    assert not h.view.frame.calls
+    assert not list(h.parent.glob('.transcription-export-*'))
+    for relative, original in h.originals.items():
+        assert (Path(h.summary['results_root']) / relative).read_bytes() == original
+
+
+@pytest.mark.parametrize('change', ['receipt', 'generation', 'service', 'stop'])
+def test_export_never_adopts_changed_review_or_stop_after_native_choice(export_view, change):
+    h = export_view
+    def changed():
+        if change == 'receipt':
+            h.view.summary['completion_sha256'] = 'f' * 64
+        elif change == 'generation':
+            h.view.session.generation += 1
+        elif change == 'service':
+            h.view.service = Mock()
+        else:
+            h.view.session.cancel.set()
+    h.hooks['name'] = changed
+    h.view.export()
+    assert not h.view.frame.calls and not h.destination.exists()
+
+
+def test_export_native_reentry_does_not_replace_the_original_request(export_view):
+    h = export_view
+    h.hooks['name'] = lambda: (h.hooks.pop('name'), h.view.export())
+    h.view.export()
+    h.finish()
+    assert h.visits.count('formats') == 1 and len(h.view.frame.calls) == 1
+    assert h.destination.is_dir()
+
+
+def test_export_worker_refuses_a_lost_review_before_copying_saved_files(export_view):
+    h = export_view
+    h.view.export()
+    h.view.summary = deepcopy(h.summary)
+    h.view.summary['completion_sha256'] = 'f' * 64
+    h.finish()
+    assert not h.destination.exists()
+    assert not list(h.parent.glob('.transcription-export-*'))
+
+
+@pytest.mark.parametrize('outcome', ['success', 'error'])
+def test_export_late_arrival_preserves_the_new_job_status(export_view, monkeypatch, outcome):
+    from carr_library import transcription_exports
+    h = export_view
+    if outcome == 'error':
+        def failed(*args, **kwargs):
+            raise OSError('Old export failure')
+        monkeypatch.setattr(transcription_exports, 'export_results', failed)
+    h.view.export()
+    changed = h.view.session.changed
+    def new_job_after_settlement():
+        changed()
+        if not h.view.session.busy:
+            h.view.new()
+            h.view.report('Current new job status')
+    h.view.session.changed = new_job_after_settlement
+    h.finish()
+    assert h.view.current_job is None and not h.view.session.busy
+    assert h.view.status.GetValue() == 'Current new job status'
+    assert h.destination.exists() is (outcome == 'success')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_current_export_preserves_all_formats_originals_and_completion_receipt(export_view, language):
+    h = export_view
+    h.view.frame.ui_language = language
+    h.view.export()
+    h.finish()
+    receipt = json.loads((h.destination / 'transcription-export.json').read_text(encoding='utf-8'))
+    assert receipt['completion_sha256'] == h.summary['completion_sha256']
+    assert {row['format'] for row in receipt['outputs']} == {'txt', 'srt', 'vtt', 'json'}
+    for row in receipt['outputs']:
+        exported = h.destination / 'files' / row['path']
+        assert exported.read_bytes() == h.originals[row['path']]
+        assert sha256(exported.read_bytes()).hexdigest() == row['sha256']
+        assert (Path(h.summary['results_root']) / row['path']).read_bytes() == h.originals[row['path']]
+    assert len(h.view.frame.calls) == 1 and not h.view.session.busy
+    assert ('Експортовано' if language == 'uk' else 'Exported') in h.view.status.GetValue()

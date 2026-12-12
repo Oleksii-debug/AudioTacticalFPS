@@ -1181,7 +1181,6 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
 
-
 # CLI output is a public boundary; synthetic operation failures must not reveal
 # a private path, command, exception note, or a traceback.
 _CLI_SECRET = r'C:\Users\Synthetic\Private\voice.wav'
@@ -1192,47 +1191,32 @@ class _CLIHostile(RuntimeError):
         raise AssertionError('Exception text must not be evaluated')
 
 
-def _invoke_setup_cli(monkeypatch, callback):
-    """Use the real imported helper, or the complete old __main__ for regression."""
-    if hasattr(service, '_cli'):
-        monkeypatch.setattr(service, 'main', callback)
-        return service._cli()
+def _invoke_setup_cli(monkeypatch, callback, argv=None):
+    """Call the actual public helper with its current explicit argv contract."""
+    calls = []
 
-    # The pre-fix file has no callable CLI helper. Execute the entire unchanged
-    # file, including its imports and actual __main__, and replace only main's
-    # operation callback after it is defined. Never project a source snippet.
-    import runpy
+    def invoke(arguments):
+        calls.append(arguments)
+        return callback()
 
-    filename = str(Path(service.__file__).resolve())
-    previous_trace = sys.gettrace()
-    injected, original_error = [], []
-
-    def invoke():
-        try:
-            return callback()
-        except BaseException as error:
-            original_error.append(error)
-            raise
-
-    def inject(frame, event, argument):
-        if (not injected and event == 'line' and frame.f_code.co_filename == filename
-                and frame.f_code.co_name == '<module>' and 'main' in frame.f_globals):
-            frame.f_globals['main'] = invoke
-            injected.append(True)
-        return inject
-
+    monkeypatch.setattr(service, 'main', invoke)
     try:
-        sys.settrace(inject)
-        try:
-            runpy.run_path(filename, run_name='__main__')
-        except SystemExit as result:
-            if original_error and result is original_error[0]:
-                raise
-            assert injected == [True]
-            return result.code
-        pytest.fail('The real setup __main__ did not exit.')
+        return service._cli(argv)
     finally:
-        sys.settrace(previous_trace)
+        assert len(calls) == 1 and calls[0] is argv
+
+
+def test_setup_cli_passes_explicit_argument_vector(monkeypatch, capsys):
+    argv = ['check', '--root', _CLI_SECRET]
+
+    def succeed():
+        print('{"status":"PASS"}')
+        return 0
+
+    assert _invoke_setup_cli(monkeypatch, succeed, argv) == 0
+    captured = capsys.readouterr()
+    assert captured.out == '{"status":"PASS"}\n'
+    assert captured.err == ''
 
 
 @pytest.mark.parametrize('error, message', [
@@ -1292,13 +1276,21 @@ def test_success_keeps_stdout_and_exit_code(monkeypatch, capsys):
     assert captured.err == ''
 
 
-@pytest.mark.parametrize('error', [SystemExit(2), KeyboardInterrupt()], ids=['parser-exit', 'interrupt'])
+@pytest.mark.parametrize('error', [SystemExit(2), KeyboardInterrupt(_CLI_SECRET)],
+                         ids=['parser-exit', 'interrupt'])
 def test_control_flow_is_not_swallowed(monkeypatch, capsys, error):
     def stop():
         raise error
 
-    with pytest.raises(type(error)) as raised:
-        _invoke_setup_cli(monkeypatch, stop)
-    assert raised.value is error
+    if isinstance(error, SystemExit):
+        with pytest.raises(SystemExit) as raised:
+            _invoke_setup_cli(monkeypatch, stop)
+        assert raised.value is error
+        expected = ''
+    else:
+        # The accepted standalone CLI maps interruption to 130 with fixed
+        # public advice instead of leaking an exception and traceback.
+        assert _invoke_setup_cli(monkeypatch, stop) == 130
+        expected = 'Resonance setup: Operation interrupted.\n'
     captured = capsys.readouterr()
-    assert (captured.out, captured.err) == ('', '')
+    assert (captured.out, captured.err) == ('', expected)

@@ -15,7 +15,7 @@ concurrency:
 jobs:
   real-director-piper:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 55
     defaults:
       run:
         shell: bash
@@ -51,8 +51,8 @@ jobs:
           set -euo pipefail
           mkdir res06-piper-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
-          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
           git rev-parse HEAD > res06-piper-results/source-commit.txt
           git rev-parse HEAD:carr-library > res06-piper-results/product-tree.txt
           git diff --exit-code
@@ -90,7 +90,20 @@ jobs:
             tests/assistant/test_res06_bound_parser_language.py \
             tests/assistant/test_res06_editable_source_authority.py \
             tests/assistant/test_res06_review_voice_binding.py \
+            tests/assistant/test_res06_strict_plan_clarification_receiver.py \
+            tests/assistant/test_res06_voice_availability.py \
+            tests/assistant/test_res06_modal_proposal_authority.py \
+            tests/assistant/test_res06_voice_review_metadata.py \
+            tests/assistant/test_res06_catalogue_refresh.py \
+            tests/assistant/test_res06_concrete_sapi_voice.py \
+            tests/assistant/test_res06_control_admission.py \
+            tests/assistant/test_res06_language_admission.py \
+            tests/assistant/test_res06_queue_catalogue_admission.py \
+            tests/assistant/test_res06_review_exact_controls.py \
+            tests/assistant/test_res06_studio_snapshot_reopen.py \
+            tests/test_res03_assembly_preflight.py \
             tests/audio/test_project_backup.py 2>&1 | tee res06-piper-results/source-tests.txt
+          python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res06_proposal_authority.py 2>&1 | tee res06-piper-results/loopback-authority.txt
       - name: Provision exact previously reviewed public Qwen and Piper inputs
         timeout-minutes: 15
         run: |
@@ -98,7 +111,7 @@ jobs:
           runtime_root="$RUNNER_TEMP/res06-public-director"
           mkdir "$runtime_root"
           python -B scripts/prepare_piper_studio_runtime.py \
-            --destination "$runtime_root/piper" 2>&1 | tee res06-piper-results/piper-preparation.txt
+            --language uk --destination "$runtime_root/piper" 2>&1 | tee res06-piper-results/piper-preparation.txt
           cp "$runtime_root/piper/manifest.json" res06-piper-results/piper-manifest.json
           # Exact pins from res06-real-model-profile.yml@929439c553c88e171aaab8ca00129661adb6a921.
           # The approved public Qwen revision is Apache-2.0. No models are uploaded.

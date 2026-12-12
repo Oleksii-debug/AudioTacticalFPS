@@ -144,8 +144,8 @@ def test_compatible_response_remains_review_only(endpoint, include_model):
     assert plan.scope == e.scope
     assert plan.steps[0].tool == 'audio.plan'
     assert e.service.validated == [plan.digest]
-    # Two reads surround the final pre-transmission probe, one binds the
-    # response, and two surround the final probe before returning the draft.
+    # Both pre-transmission checks, the response check, and both final review
+    # checks retain authority even when a cancellation probe returns False.
     assert e.store.reads == 5
 
 

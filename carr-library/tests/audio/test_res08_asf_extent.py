@@ -43,13 +43,20 @@ def transform(material, mode):
     elif mode=='both_sizes_rewritten':
         b=b[:-packet];set8(b,p+40,len(b));set8(b,e+16,len(b)-e)
     elif mode=='count_mismatch': set8(b,e+40,n-1)
+    elif mode=='both_counts_lowered':
+        set8(b,e+40,n-1);set8(b,p+56,n-1)
+    elif mode=='data_extra_byte':
+        size=read8(b,e+16)
+        b[e+size:e+size]=b'\0'
+        set8(b,e+16,size+1);set8(b,p+40,len(b))
+    elif mode=='inverted_packet_bounds': set4(b,p+92,packet+1)
     elif mode=='data_id_mismatch': b[e+24]^=1
     elif mode=='broadcast':
         set4(b,p+88,1);set8(b,p+40,0);set8(b,p+56,0);set8(b,e+16,0);set8(b,e+40,0)
     else: raise AssertionError(mode)
     return b
 
-@pytest.mark.parametrize('mode',['valid','truncated','outer_rewritten','both_sizes_rewritten','count_mismatch','data_id_mismatch','broadcast'])
+@pytest.mark.parametrize('mode',['valid','truncated','outer_rewritten','both_sizes_rewritten','count_mismatch','both_counts_lowered','data_extra_byte','inverted_packet_bounds','data_id_mismatch','broadcast'])
 def test_asf_extent(material,mode,tmp_path):
     b=transform(material,mode)
     file=tmp_path/'input.wma';file.write_bytes(b)

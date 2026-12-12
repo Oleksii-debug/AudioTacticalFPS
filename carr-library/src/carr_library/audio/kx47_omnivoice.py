@@ -16,6 +16,7 @@ from .model_manifest import LocalModelManifest, ModelManifestError, digest_file,
 from .models import digest, text
 from . import omnivoice_cpu_runtime as _cpu
 from ..native_file_metadata import stream_change_time
+from ..progress import without_progress_observers
 
 
 ENGINE = 'kx47-omnivoice'
@@ -44,6 +45,17 @@ _ASSETS = {
 _LOCALE = re.compile(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*\Z')
 _DEVICE = re.compile(r'CPU|Vulkan[0-9]{1,2}')
 _MAX_TEXT = 400
+_AVX2_MAX_TEXT = 200
+_AVX2_STEPS = 16
+_LEGACY_STEPS = 8
+
+
+def _synthesis_policy(native):
+    # Only the independently exercised AVX2 pack receives the new policy.
+    if native == _AVX2_NATIVE:
+        return _AVX2_MAX_TEXT, _AVX2_STEPS
+    return _MAX_TEXT, _LEGACY_STEPS
+
 _PROFILE_FIELDS = {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
 
 
@@ -51,7 +63,6 @@ _WORKER = r'''
 from hashlib import sha256
 from pathlib import Path
 import ctypes
-import os
 import sys
 import wave
 
@@ -175,12 +186,7 @@ def _avx2_guard(native, kernel, process, expected_mask):
             'The optimized worker CPU mask changed during inspection.')
     return before
 
-sealed_cpu = os.environ.get('RESONANCE_OMNIVOICE_RUNTIME') == '@SEALED_CPU_RUNTIME@'
-if sealed_cpu and (device != 'CPU' or Path(native).name != '@AVX2_DIR@'):
-    raise RuntimeError('The sealed OmniVoice runtime requires its explicit CPU profile.')
-# The complete owner CPU package has its own pinned manifest and CPU probe.
-# Toolkit AVX2 profiles instead require the separate native observer below.
-optimized = Path(native).name == '@AVX2_DIR@' and not sealed_cpu
+optimized = Path(native).name == '@AVX2_DIR@'
 if optimized and (device != 'CPU' or sys.platform != 'win32'
                   or ctypes.sizeof(ctypes.c_void_p) != 8):
     raise RuntimeError('The optimized OmniVoice pack requires Windows x64 CPU execution.')
@@ -219,11 +225,12 @@ if optimized:
     avx2_state = _avx2_guard(native, kernel, process, mask)
     # From here onwards even the optimized worker forbids Python subprocesses.
     sys.addaudithook(offline)
-raw = sys.stdin.buffer.read(1601)
-if len(raw) > 1600:
+segment_limit = @AVX2_MAX_TEXT@ if optimized else @MAX_TEXT@
+raw = sys.stdin.buffer.read(4 * segment_limit + 1)
+if len(raw) > 4 * segment_limit:
     raise ValueError('Choose a short OmniVoice speech segment.')
 text = raw.decode('utf-8')
-if not 1 <= len(text) <= 400:
+if not 1 <= len(text) <= segment_limit:
     raise ValueError('Choose a short OmniVoice speech segment.')
 import numpy as np
 namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
@@ -233,7 +240,7 @@ if optimized:
             'The optimized worker CPU mask changed before the pinned loader opens the DLL.')
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
-    samples, rate = model.synthesize('sample', language, text, steps=8)
+    samples, rate = model.synthesize('sample', language, text, steps=(@AVX2_STEPS@ if optimized else @LEGACY_STEPS@))
     if (not isinstance(samples, np.ndarray) or samples.dtype.kind != 'f'
             or rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
@@ -250,7 +257,9 @@ try:
 finally:
     model.close()
 '''.replace('@AVX2_OBSERVER_SHA256@', _AVX2_OBSERVER_SHA256).replace(
-    '@AVX2_DIR@', Path(_AVX2_NATIVE).name).replace('@SEALED_CPU_RUNTIME@', _cpu.RUNTIME_ID)
+    '@AVX2_DIR@', Path(_AVX2_NATIVE).name).replace(
+    '@AVX2_MAX_TEXT@', str(_AVX2_MAX_TEXT)).replace('@MAX_TEXT@', str(_MAX_TEXT)).replace(
+    '@AVX2_STEPS@', str(_AVX2_STEPS)).replace('@LEGACY_STEPS@', str(_LEGACY_STEPS))
 
 
 # The sealed portable CPU inventory has its own verified capability contract.
@@ -285,8 +294,8 @@ if sys.platform == 'win32':
         raise RuntimeError('Could not inspect the worker CPU budget.')
     remaining, mask = allowed.value, 0
     requested = int(slots)
-    # Retain the same verified CPU budget as the toolkit worker even though
-    # this sealed package uses a separate capability and loader contract.
+    # Preserve the canonical verified CPU-budget contract for the separately
+    # sealed portable worker, without routing it through the legacy observer.
     if device == 'CPU' and (not 1 <= requested <= 2 or not allowed.value
                             or allowed.value & ~system.value):
         raise RuntimeError('The worker cannot obtain the requested CPU budget.')
@@ -452,11 +461,11 @@ def _runtime_spec(device=None, *, runtime_sha=None, root=None):
 @contextmanager
 def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=None, runtime=None):
     _cancelled(cancelled)
+    root = checked_directory(local_path(root))
     if runtime is not None:
         if runtime_sha is not None and runtime_sha != runtime:
             raise ModelManifestError('The selected OmniVoice runtime identities disagree.')
         runtime_sha = runtime
-    root = checked_directory(local_path(root))
     if runtime_sha is None and _cpu.selected(root):
         runtime_sha = _cpu.RUNTIME_ID
     if runtime_sha == _cpu.RUNTIME_ID:
@@ -467,12 +476,15 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
             yield selected_root, python, python_sha, _catalog(catalog)
         return
     native, assets = _runtime_spec(device, runtime_sha=runtime_sha)
-    if os.name == 'nt' or native in (_CPU_NATIVE, _AVX2_NATIVE):
+    def verify_dll_inventory():
+        if os.name != 'nt' and native not in (_CPU_NATIVE, _AVX2_NATIVE):
+            return
         expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')
                          and Path(name).suffix.casefold() == '.dll'}
         if {path.name for path in checked_directory(root / native).iterdir()
                 if path.suffix.casefold() == '.dll'} != expected_dlls:
             raise ModelManifestError('The KX-47 OmniVoice DLL set differs from the reviewed package.')
+    verify_dll_inventory()
     python = local_path(_interpreter(root))
     with ExitStack() as stack:
         stack.enter_context(verified_reader(python))
@@ -486,7 +498,12 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
             streams[component] = stack.enter_context(verified_reader(path, expected_identity=file_identity(info)))
             if digest_file(path, cancelled=cancelled, max_bytes=1024**3) != expected:
                 raise ModelManifestError('The reviewed OmniVoice file changed: ' + Path(component).name)
-        yield root, python, python_sha, _catalog(streams[_CATALOG])
+        codes = _catalog(streams[_CATALOG])
+        _cancelled(cancelled)
+        verify_dll_inventory()
+        yield root, python, python_sha, codes
+        _cancelled(cancelled)
+        verify_dll_inventory()
 
 
 def profile_parameters(manifest, *, cancelled=lambda: False):
@@ -624,8 +641,9 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             # after flushing. Recheck the bounded private files after each
             # invocation: in-place mutations need not change directory stat.
             _cancelled(cancelled)
-            prepared.verify(require_complete=True, require_unlinked=True,
-                            max_asset_bytes=_REF_BYTES + 16000)
+            with without_progress_observers():
+                prepared.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=_REF_BYTES + 16000)
             return False
 
         publish_noreplace(stage, destination, cancelled=publication_cancelled,
@@ -649,27 +667,67 @@ class OmniVoiceEngine:
         manifest = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
         return manifest, profile_parameters(manifest, cancelled=cancelled)
 
+    def _current_registration(self, manifest):
+        """Recheck local authority after callbacks without reopening model weights."""
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            raise ModelManifestError('The registration changed during OmniVoice use.') from exc
+        if (not profile.enabled or profile.engine != ENGINE
+                or profile.manifest_sha256 != manifest.manifest_sha256):
+            raise ModelManifestError('The registration changed during OmniVoice use.')
+        return profile
+
     def voices(self, *, cancelled=lambda: False):
         manifest, languages = self._selected(self.voice_id, cancelled)
-        return (Voice(self.voice_id, self.name, languages, self.id, controls=('volume',),
+        profile = self._current_registration(manifest)
+        return (Voice(self.voice_id, profile.name, languages, self.id, controls=('volume',),
                       license=manifest.license, revision=manifest.revision),)
 
+
+    def _profile_segment_limit(self, manifest):
+        cfg = manifest.settings
+        # The explicit family and sealed portable worker retain their separate
+        # ABI and existing limit. Only the legacy optimized pack changes.
+        if 'runtime_family' in cfg or cfg['runtime'] == _cpu.RUNTIME_ID:
+            return _MAX_TEXT
+        native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
+        return _synthesis_policy(native)[0]
+
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        manifest, _ = self._selected(voice, cancelled)
+        limit = self._profile_segment_limit(manifest)
+        self._current_registration(manifest)
+        return limit
+
     def cache_identity(self, voice, *, cancelled=lambda: False):
+        # Do not reuse takes admitted before final PCM content verification.
+        # Keep receiver-specific keys distinct from canonical revisions and
+        # retain separate identities for the four existing synthesis routes.
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
         if 'runtime_family' in cfg:
             from .omnivoice_avx2 import runtime_id
             with profile_runtime(manifest, cancelled) as (_, _, _, codes):
                 _languages(languages, frozenset(codes))
+            self._current_registration(manifest)
             return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-3',
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-5',
                     'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
-        return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id,
-                'adapter': 'kx47-omnivoice-cpu-avx2-3' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-6'}
+        identity = {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
+                    'local_profile_id': self.profile_id,
+                    'adapter': 'kx47-omnivoice-cpu-avx2-5' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-8'}
+        if cfg['runtime'] != _cpu.RUNTIME_ID:
+            native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
+            if native == _AVX2_NATIVE:
+                limit, steps = _synthesis_policy(native)
+                identity.update(adapter='kx47-omnivoice-8-avx2-quality',
+                                synthesis_steps=steps, segment_limit=limit)
+        self._current_registration(manifest)
+        return identity
 
     def synthesize_admitted(self, text, output, *, resource_lease, **settings):
         return self.synthesize(text, output, resource_lease=resource_lease, **settings)
@@ -685,8 +743,9 @@ class OmniVoiceEngine:
         locale = _language(language)
         if locale not in languages:
             raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
-        if len(text) > _MAX_TEXT:
-            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        limit = self._profile_segment_limit(manifest)
+        if len(text) > limit:
+            raise ValueError(f'OmniVoice renders at most {limit} characters per segment.')
         cfg = manifest.settings
         if 'runtime_family' in cfg:
             from .omnivoice_avx2 import synthesize as synthesize_avx2
@@ -704,7 +763,6 @@ class OmniVoiceEngine:
             ready = stage / 'speech.wav'
             env = _worker_environment(stage)
             device = cfg['device']
-            env['RESONANCE_OMNIVOICE_RUNTIME'] = cfg['runtime']
             # Registration admission also verifies the complete runtime. Keep
             # its descriptor set sequential while retaining the output reader.
             with ExitStack() as output_guard:
@@ -738,9 +796,23 @@ class OmniVoiceEngine:
                     raw_stat = regular_file(ready)
                     output_reader = output_guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
                     output_change_time = stream_change_time(output_reader)
+                    raw_path = ready
+                    raw_identity = _replacement_identity(raw_stat)
+                    raw_change_time = output_change_time
                     info = _wave_info(ready, cancelled=cancelled)
                     if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                         raise ModelManifestError('Unexpected OmniVoice output geometry.')
+                    # Independently admit the raw WAV at the parent boundary.
+                    # A zero-filled worker artifact must not become a successful
+                    # take, even when the requested gain is an intentional mute.
+                    from .ffmpeg import measure_peak
+                    from .jobs import RenderCancelled
+                    try:
+                        signal = measure_peak(ready, cancelled=cancelled)
+                    except RenderCancelled as exc:
+                        raise InterruptedError('Speech operation cancelled.') from exc
+                    if signal['peak'] == 0:
+                        raise EngineUnavailable('OmniVoice returned silent PCM.')
                     output_identity = _replacement_identity(raw_stat)
                     if volume < 1:
                         adjusted = stage / 'gain.wav'
@@ -757,18 +829,40 @@ class OmniVoiceEngine:
                 current, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
-            # Windows readers must close before the writable publication flush.
-            # Retain exact content as well as native ChangeTime across that
-            # interval and the callbacks after fsync; timestamps may coincide.
+            # Windows readers close before the writable publication flush.
+            # Bind exact bytes as well as native ChangeTime across callbacks.
             def publication_cancelled():
                 _cancelled(cancelled)
-                if _replacement_identity(regular_file(ready)) != output_identity:
-                    raise ModelManifestError('Publication stage changed before admission.')
-                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                    if stream_change_time(stream) != output_change_time:
-                        raise ModelManifestError('OmniVoice output changed after validation.')
-                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
-                        raise ModelManifestError('OmniVoice output changed after validation.')
+                with without_progress_observers():
+                    self._current_registration(manifest)
+                    # Hold the original and gain PCM while re-admitting the
+                    # pinned runtime and private profile. Release before the
+                    # publisher opens its writable flush handle on Windows.
+                    outputs = [(raw_path, raw_identity, raw_change_time)]
+                    if ready != raw_path:
+                        outputs.append((ready, output_identity, output_change_time))
+                    with ExitStack() as publication_guard:
+                        streams = []
+                        for path, identity, change_time in outputs:
+                            if _replacement_identity(regular_file(path)) != identity:
+                                raise ModelManifestError('Publication stage changed before admission.')
+                            stream = publication_guard.enter_context(
+                                verified_reader(path, expected_identity=identity[:5]))
+                            if stream_change_time(stream) != change_time:
+                                raise ModelManifestError('OmniVoice output changed after validation.')
+                            streams.append((stream, change_time))
+                        with _runtime(cfg['toolkit_root'], lambda: False,
+                                      interpreter_sha=cfg['interpreter_sha256'],
+                                      device=device, runtime=cfg['runtime']) as (_, _, _, codes):
+                            _languages(languages, codes)
+                        manifest.verify(require_complete=True, require_unlinked=True,
+                                        max_asset_bytes=_REF_BYTES + 16000)
+                        self._current_registration(manifest)
+                        if any(stream_change_time(stream) != change_time
+                               for stream, change_time in streams):
+                            raise ModelManifestError('OmniVoice output changed after validation.')
+                        if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                            raise ModelManifestError('OmniVoice output changed after validation.')
                 return False
 
             publication_cancelled()

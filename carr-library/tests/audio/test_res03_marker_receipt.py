@@ -148,10 +148,26 @@ def test_unmarked_plan_rejects_fabricated_markers(tmp_path, value):
     assert not markers.retained_markers_match(tmp_path, plan, {'playback_markers': value}, lambda: False)
 
 
-def test_unmarked_legacy_needs_no_pcm_reads(tmp_path):
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('fault', ['valid', 'short', 'long', 'mono', 'wrong-rate', 'missing', 'unlisted', 'truncated'])
+def test_unmarked_legacy_still_binds_pcm(tmp_path, rate, fault):
+    plan, receipt = _receipt(tmp_path, rate, with_markers=False)
+    del receipt['chapters']
+    path = tmp_path / 'chapter-000002.wav'
+    if fault == 'short': _wav(path, 4, rate)
+    elif fault == 'long': _wav(path, 6, rate)
+    elif fault == 'mono': _wav(path, 5, rate, channels=1)
+    elif fault == 'wrong-rate': _wav(path, 5, 16000 if rate == 8000 else 8000)
+    elif fault == 'missing': path.unlink()
+    elif fault == 'unlisted': receipt['files'] = [row for row in receipt['files'] if row['name'] != path.name]
+    elif fault == 'truncated': path.write_bytes(path.read_bytes()[:-1])
+    assert markers.retained_markers_match(tmp_path, plan, receipt, lambda: False) == (fault == 'valid')
+
+
+def test_unmarked_legacy_missing_geometry_is_not_a_completion(tmp_path):
     plan, *_ = _project(with_markers=False)
-    assert markers.retained_markers_match(tmp_path, plan, {}, lambda: False)
-    assert markers.retained_markers_match(tmp_path, plan, {'playback_markers': []}, lambda: False)
+    assert not markers.retained_markers_match(tmp_path, plan, {}, lambda: False)
+    assert not markers.retained_markers_match(tmp_path, plan, {'playback_markers': []}, lambda: False)
 
 
 def test_marked_plan_with_no_playable_markers(tmp_path):

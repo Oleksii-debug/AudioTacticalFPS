@@ -1,0 +1,132 @@
+RUN: required suite: tests/assistant/test_res09_completed_prefix_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/6f8cfb1a8034/resonance-test-env/bin/python
+cachedir: /tmp/carr-ci-zz3d4646/pytest-cache
+rootdir: /workspace/scratch/88047cb1f657/convergence/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[entry-False] PASSED [ 25%]
+tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[entry-True] PASSED [ 50%]
+tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-False] FAILED [ 75%]
+tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-True] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-False] _
+
+ready = (<carr_library.assistant.translation.TranslationService object at 0x7f8400e529c0>, ProviderProfile(id='google-test', n...est_translation.Vault object at 0x7f8400e53200>, <tests.assistant.test_translation.Transport object at 0x7f8400e51b80>)
+structured = False, stop_at = 'last_receipt'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8400e51a30>
+
+    @pytest.mark.parametrize("structured", [False, True])
+    @pytest.mark.parametrize("stop_at", ["entry", "last_receipt"])
+    def test_stop_before_terminal_settlement_keeps_retained_receipts_paused(
+            ready, structured, stop_at, monkeypatch):
+        service, profile, _, transport = ready
+        source = "# Heading\n\nRetained translated paragraph.\n"
+        document = capture_text(source, markdown=True) if structured else None
+        approval = translation_approval(profile, source, "en", "uk", 2_000_000,
+                                        structure=document)
+        identity = service.submit(profile, source, "en", "uk", approval=approval,
+                                  structure=document)
+        assert service.resume(identity)["status"] == "complete"
+        job = service.jobs.load(identity)
+        # A previous execution retained its last accepted receipt, then stopped
+        # before the terminal status was durably acknowledged.
+        job["status"] = "paused"
+        service.jobs.save(job)
+        retained = deepcopy(job["receipts"])
+        calls = deepcopy(text_calls(transport))
+        stop = Event()
+        if stop_at == "entry":
+            stop.set()
+        else:
+            increment = translation.output_increment
+    
+            def request_stop_after_final_increment(parts, receipts, index, result, boundaries):
+                size = increment(parts, receipts, index, result, boundaries)
+                if index == len(receipts) - 1:
+                    stop.set()
+                return size
+    
+            monkeypatch.setattr(translation, "output_increment", request_stop_after_final_increment)
+    
+        result = service.resume(identity, cancelled=stop.is_set)
+    
+        assert stop.is_set()
+>       assert result["status"] == "paused"
+E       AssertionError: assert 'complete' == 'paused'
+E         
+E         - paused
+E         + complete
+
+tests/assistant/test_res09_completed_prefix_stop.py:49: AssertionError
+_ test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-True] _
+
+ready = (<carr_library.assistant.translation.TranslationService object at 0x7f8400d0f110>, ProviderProfile(id='google-test', n...est_translation.Vault object at 0x7f8400d0fdd0>, <tests.assistant.test_translation.Transport object at 0x7f8400d0ed20>)
+structured = True, stop_at = 'last_receipt'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8400d0f320>
+
+    @pytest.mark.parametrize("structured", [False, True])
+    @pytest.mark.parametrize("stop_at", ["entry", "last_receipt"])
+    def test_stop_before_terminal_settlement_keeps_retained_receipts_paused(
+            ready, structured, stop_at, monkeypatch):
+        service, profile, _, transport = ready
+        source = "# Heading\n\nRetained translated paragraph.\n"
+        document = capture_text(source, markdown=True) if structured else None
+        approval = translation_approval(profile, source, "en", "uk", 2_000_000,
+                                        structure=document)
+        identity = service.submit(profile, source, "en", "uk", approval=approval,
+                                  structure=document)
+        assert service.resume(identity)["status"] == "complete"
+        job = service.jobs.load(identity)
+        # A previous execution retained its last accepted receipt, then stopped
+        # before the terminal status was durably acknowledged.
+        job["status"] = "paused"
+        service.jobs.save(job)
+        retained = deepcopy(job["receipts"])
+        calls = deepcopy(text_calls(transport))
+        stop = Event()
+        if stop_at == "entry":
+            stop.set()
+        else:
+            increment = translation.output_increment
+    
+            def request_stop_after_final_increment(parts, receipts, index, result, boundaries):
+                size = increment(parts, receipts, index, result, boundaries)
+                if index == len(receipts) - 1:
+                    stop.set()
+                return size
+    
+            monkeypatch.setattr(translation, "output_increment", request_stop_after_final_increment)
+    
+        result = service.resume(identity, cancelled=stop.is_set)
+    
+        assert stop.is_set()
+>       assert result["status"] == "paused"
+E       AssertionError: assert 'complete' == 'paused'
+E         
+E         - paused
+E         + complete
+
+tests/assistant/test_res09_completed_prefix_stop.py:49: AssertionError
+------------- generated xml file: /tmp/carr-ci-zz3d4646/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[entry-True]
+0.05s call     tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-True]
+0.03s call     tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-False]
+0.03s call     tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[entry-False]
+0.01s setup    tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[entry-False]
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-False] - AssertionError: assert 'complete' == 'paused'
+  
+  - paused
+  + complete
+FAILED tests/assistant/test_res09_completed_prefix_stop.py::test_stop_before_terminal_settlement_keeps_retained_receipts_paused[last_receipt-True] - AssertionError: assert 'complete' == 'paused'
+  
+  - paused
+  + complete
+========================= 2 failed, 2 passed in 0.33s ==========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/assistant/test_res09_completed_prefix_stop.py: junit_passed=2, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.62
+Required suites complete: 1; passed=0; failed=1

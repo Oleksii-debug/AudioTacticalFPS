@@ -1,0 +1,40 @@
+{
+  "scope": "D08 media item deadline feedback in the existing asynchronous dialog session; Linux UI controls, not native NVDA or physical audio.",
+  "base": "264c18c89c7be88f94d9ab90be003c3cafa30a8f",
+  "worker_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+  "baseline": "Both EN and UK media item deadlines displayed the unrelated local-file/access/space fallback. Only these two new cases were selected before the fix.",
+  "after": "The exact declared TimeoutError is translated before the broader OSError fallback. Other OSError and InterruptedError handling is unchanged. Both complete UI modules were run.",
+  "receipts": [
+    {
+      "file": "baseline.xml.gz",
+      "sha256": "b70d94fdac71b16f5c3f91b010334c7e98e8f3664c50a173a78ea057f358a40a",
+      "bytes": 4300,
+      "counts": {
+        "tests.ui.test_media_conversion": 2
+      },
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "encoding": "gzip; sha256 and byte count apply to original uncompressed JUnit",
+      "gzip_sha256": "3c80c3eaf92090de89ee758e599474091c4dbce10c8f6f5e8ec7ccc709f5ee67"
+    },
+    {
+      "file": "after.xml",
+      "sha256": "5f232760ebfd729feb3143b233bc98f12283e2a7248a4dbf14e6f39436ddc4c3",
+      "bytes": 65345,
+      "counts": {
+        "tests.ui.test_media_conversion": 177,
+        "tests.ui.test_transcription_dialog": 86
+      },
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "postimages": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "04893bba9cd80fdf0bbf4f59acb157c781bf576d",
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "da4556daf4969b7a6307cdda5e4bf0401716f2b0",
+    "carr-library/tests/ui/test_media_conversion.py": "6c4fa34b2084289c56ef10b0e98b2bcdf649079d"
+  },
+  "independent_source_review": "APPROVE; exact UI and regression postimages reviewed. Only the fixed one-argument worker TimeoutError precedes generic OSError. Cancellation still runs first; no user filenames or arbitrary exceptions are echoed. Session ownership, job selection and verification/publication behavior are unchanged."
+}

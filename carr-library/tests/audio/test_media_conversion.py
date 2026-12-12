@@ -1,5 +1,6 @@
 """Actual local FFmpeg encode/decode, immutable inputs and resumable batches."""
 from contextlib import contextmanager
+import errno
 import hashlib
 import json
 import os
@@ -201,6 +202,73 @@ def test_matching_result_after_directory_sync_failure_is_resynced_before_resume(
     assert service.run(job_id)['status'] == 'complete' and 'results' in synced
 
 
+@pytest.mark.parametrize('point', ['worker', 'accepted-output', 'complete', 'cancel'])
+def test_failed_settlement_preserves_primary_error_and_verified_resume(environment, monkeypatch, tmp_path, point):
+    _, service, source, broker = environment
+    second = wav(tmp_path / 'Second retained source.wav', value=2400)
+    job_id = prepared(environment, sources=[source, second])
+    primary = (TimeoutError('Synthetic media worker deadline') if point == 'worker' else
+               OSError(errno.ENOSPC, 'Synthetic primary checkpoint failure'))
+    settlement = OSError(errno.EIO, 'Synthetic checkpoint settlement failure')
+    save, convert = service._save, worker.convert_item
+    cancelled = threading.Event()
+    stopped = []
+
+    def fail_save(job, definition, status, count, run_id, message):
+        if status in ('failed', 'cancelled'):
+            stopped.append(status)
+            raise settlement
+        if (point == 'accepted-output' and status == 'running' and count == 1
+                or point == 'complete' and status == 'complete'):
+            raise primary
+        return save(job, definition, status, count, run_id, message)
+
+    def fail_worker(job, definition, row, *args, **kwargs):
+        if point == 'worker' and row['index'] == 2:
+            raise primary
+        return convert(job, definition, row, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, '_save', fail_save)
+        patch.setattr(worker, 'convert_item', fail_worker)
+        with pytest.raises(Exception) as caught:
+            service.run(job_id, cancelled=cancelled.is_set,
+                progress=lambda done, total, state: cancelled.set() if point == 'cancel' and done == 1 else None)
+    if point == 'cancel':
+        assert isinstance(caught.value, InterruptedError)
+        assert stopped == ['cancelled']
+    else:
+        assert caught.value is primary
+        assert stopped == ['failed']
+    assert any('Could not settle media checkpoint: OSError' in note
+               for note in getattr(caught.value, '__notes__', []))
+    assert caught.value is not settlement
+    assert broker.snapshot()['leases'] == []
+    job = service.root / job_id
+    assert not list(job.glob('.work-*'))
+    durable = read_json(job / 'job.json')
+    assert durable['status'] == 'running'  # The failed status write was never committed.
+    assert durable['completed'] == (0 if point == 'accepted-output' else 2 if point == 'complete' else 1)
+    retained = service.verify(job_id)
+    assert retained['completed'] == (2 if point == 'complete' else 1)
+    first = job / 'results/000001' / retained['outputs'][0]['path']
+    before = first.stat().st_ino, first.read_bytes()
+    source.unlink()
+    second.unlink()
+    resumed = []
+
+    def observe(job, definition, row, *args, **kwargs):
+        resumed.append(row['index'])
+        return convert(job, definition, row, *args, **kwargs)
+
+    monkeypatch.setattr(worker, 'convert_item', observe)
+    assert service.run(job_id)['status'] == 'complete'
+    assert resumed == ([] if point == 'complete' else [2])
+    assert (first.stat().st_ino, first.read_bytes()) == before
+    assert service.verify(job_id)['completed'] == 2
+    assert broker.snapshot()['leases'] == []
+
+
 def test_pending_family_cleanup_keeps_staging_and_resource_lease_alive(environment, monkeypatch):
     _, service, _, broker = environment
     job_id = prepared(environment)
@@ -378,6 +446,185 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+def _rf64_wave_fixture(signature, *, cut=0, size=65536, outer=None, raw_size=0xffffffff, junk=b'abc'):
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+    pad = b'JUNK' + struct.pack('<I', len(junk)) + junk + b'\0' * (len(junk) & 1)
+    payload = struct.pack('<h', 1234) * ((65536-cut)//2)
+    data = b'data' + struct.pack('<I', raw_size) + payload
+    ds = struct.pack('<QQQI', 0, size, size//2, 0)
+    result = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds)) + ds + fmt + pad + data
+    return result[:20] + struct.pack('<Q', len(result)-8 if outer is None else outer) + result[28:]
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('cut', [4096, 8192, 16384, 32768, 61440])
+def test_rf64_truncated_data_extent(tmp_path, signature, cut):
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, cut=cut))
+    original = source.read_bytes()
+    with source.open('rb') as stream:
+        stream.seek(7)
+        with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('size', [65536, 0, 0xffffffffffffffff])
+def test_rf64_valid_or_unknown_extent(tmp_path, signature, size):
+    source = tmp_path / 'valid.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, size=size))
+    with source.open('rb') as stream:
+        stream.seek(5)
+        assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+def test_rf64_extent_cancel_restores_position(tmp_path, signature):
+    source = tmp_path / 'cancel.wav'
+    source.write_bytes(_rf64_wave_fixture(signature))
+    with source.open('rb') as stream:
+        stream.seek(9)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'wav', cancelled=lambda: True)
+        assert stream.tell() == 9
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+def test_rf64_finite_data_header(tmp_path, signature):
+    source = tmp_path / 'finite.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, cut=4096, raw_size=65536))
+    with source.open('rb') as stream:
+        with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_rf64_truncated_source_cannot_publish(environment, tmp_path, signature, format):
+    _, service, _, broker = environment
+    source = tmp_path / 'Truncated Україна Ω.wav'
+    original = _rf64_wave_fixture(signature, cut=4096)
+    source.write_bytes(original)
+    job_id = prepared(environment, sources=[source], preset=ConversionPreset(format=format))
+    with pytest.raises(RuntimeError, match='declared WAVE chunk is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert source.read_bytes() == original
+
+
+def _riff_chunk(name, data, order, *, size=None, padding=True):
+    return name + (len(data) if size is None else size).to_bytes(4, order) + data + (
+        b'\0' if padding and len(data) % 2 else b'')
+
+
+def _riff_wave(order, chunks, *, outer=None):
+    body = b'WAVE' + b''.join(chunks)
+    return (b'RIFF' if order == 'little' else b'RIFX') + (
+        len(body) if outer is None else outer).to_bytes(4, order) + body
+
+
+def _riff_format(order):
+    return _riff_chunk(b'fmt ', struct.pack(('<' if order == 'little' else '>') + 'HHIIHH',
+        1, 1, 16000, 32000, 2, 16), order)
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('removed', [4096, 8192, 16384, 32768, 61440])
+def test_finite_data_extent_rejects_complete_packet_prefix(tmp_path, order, removed):
+    source = tmp_path / 'Україна.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * ((65536 - removed) // 2), order, size=65536)]))
+    with source.open('rb') as stream:
+        stream.seek(5)
+        with pytest.raises(worker.AudioError, match='WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('unknown', [None, 0, 0xffffffff])
+def test_finite_and_streaming_data_controls(tmp_path, order, unknown):
+    source = tmp_path / 'valid.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * 8192, order, size=unknown)]))
+    with source.open('rb') as stream:
+        stream.seek(7)
+        assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+
+
+def test_odd_terminal_unpadded_data_is_admitted(tmp_path):
+    source = tmp_path / 'odd.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'abc', 'little', padding=False)]))
+    with source.open('rb') as stream:
+        worker.check_declared_extent(stream, 'wav')
+
+
+def test_cancellation_during_chunk_navigation_restores_cursor(tmp_path):
+    source = tmp_path / 'stop.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'), _riff_chunk(b'JUNK', b'abc', 'little'),
+        _riff_chunk(b'data', b'\0' * 128, 'little')]))
+    checks = iter((False, True))
+    with source.open('rb') as stream:
+        stream.seek(9)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'wav', cancelled=lambda: next(checks))
+        assert stream.tell() == 9
+
+
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_finite_wave_data_extent_prevents_lossy_publication(environment, tmp_path, format, request):
+    _, service, _, broker = environment
+    damaged = tmp_path / 'Пошкоджено.wav'
+    damaged.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'\x11\x00' * 16384, 'little', size=65536)]))
+    original = damaged.read_bytes()
+    job_id = prepared(environment, sources=[damaged], preset=ConversionPreset(format=format))
+    # Observe the actual durable product result even if the expected refusal
+    # assertion fails. This finalizer never changes inputs, Stop callbacks or
+    # the original service/assertion sequence, and cannot mask the primary fail.
+    def observe_publication():
+        try:
+            actual = service.verify(job_id)
+            root = service.root / job_id
+            files = []
+            for path in sorted((root / 'results').rglob('*')):
+                if path.is_file():
+                    raw = path.read_bytes()
+                    files.append({'path': path.relative_to(root).as_posix(),
+                                  'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+            value = {'format': format, 'source_bytes': len(original),
+                     'source_sha256': hashlib.sha256(original).hexdigest(),
+                     'declared_pcm_bytes': 65536, 'physical_pcm_bytes': 32768,
+                     'source_sample_rate': 16000, 'source_channels': 1, 'source_sample_width': 2,
+                     'status': actual['status'], 'completed': actual['completed'],
+                     'outputs': actual.get('outputs', []), 'published_files': files,
+                     'work_entries': sorted(path.name for path in root.glob('.work-*')),
+                     'lease_count': len(broker.snapshot()['leases']),
+                     'original_unchanged': damaged.read_bytes() == original}
+        except Exception as error:
+            value = {'format': format, 'observation_error_type': type(error).__name__}
+        request.node.user_properties.append(('res08_riff_production_observation', json.dumps(value, sort_keys=True)))
+
+    request.addfinalizer(observe_publication)
+    with pytest.raises(RuntimeError, match='WAVE chunk is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert damaged.read_bytes() == original
 
 
 @pytest.mark.parametrize('point', ['entry', 'inventory', 'preflight', 'retention', 'progress'])
@@ -602,107 +849,247 @@ def test_res08_resume_insufficient_remaining_reservation_preserves_prefix(enviro
     assert broker.snapshot()['leases'] == []
 
 
-def _riff_chunk(name, data, order, *, size=None, padding=True):
-    return name + (len(data) if size is None else size).to_bytes(4, order) + data + (
-        b'\0' if padding and len(data) % 2 else b'')
+@pytest.mark.parametrize('header,frame_size', [
+    ('fffb90c0', 417), ('fff384c0', 192), ('ffe384c0', 384), ('fffa90c0', 417),
+])
+@pytest.mark.parametrize('mode', ['exact', 'prefix', 'partial_header', 'partial_payload',
+                                  'partial_last_byte', 'id3v1', 'unknown_tail', 'cancel'])
+def test_unindexed_mp3_frame_extent(tmp_path, header, frame_size, mode):
+    frame = bytes.fromhex(header) + bytes(frame_size - 4)
+    # Conventional ID3v2.4 tag with zero payload, followed by complete frames.
+    raw = b'ID3\x04\x00\x00\x00\x00\x00\x00' + frame * 3
+    if mode == 'prefix':
+        raw = raw[:-frame_size]
+    elif mode == 'partial_header':
+        raw = raw[:-frame_size + 4]
+    elif mode == 'partial_payload':
+        raw = raw[:-frame_size + 17]
+    elif mode == 'partial_last_byte':
+        raw = raw[:-1]
+    elif mode == 'id3v1':
+        raw += b'TAG' + bytes(125)
+    elif mode == 'unknown_tail':
+        raw += b'unknown trailing data'
+    source = tmp_path / 'Україна Ω.mp3'
+    source.write_bytes(raw)
+    calls = []
 
+    def cancelled():
+        calls.append(None)
+        return mode == 'cancel' and len(calls) >= 3
 
-def _riff_wave(order, chunks, *, outer=None):
-    body = b'WAVE' + b''.join(chunks)
-    return (b'RIFF' if order == 'little' else b'RIFX') + (
-        len(body) if outer is None else outer).to_bytes(4, order) + body
-
-
-def _riff_format(order):
-    return _riff_chunk(b'fmt ', struct.pack(('<' if order == 'little' else '>') + 'HHIIHH',
-        1, 1, 16000, 32000, 2, 16), order)
-
-
-@pytest.mark.parametrize('order', ['little', 'big'])
-@pytest.mark.parametrize('removed', [4096, 8192, 16384, 32768, 61440])
-def test_finite_data_extent_rejects_complete_packet_prefix(tmp_path, order, removed):
-    source = tmp_path / 'Україна.wav'
-    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
-        _riff_chunk(b'data', b'\x11\x00' * ((65536 - removed) // 2), order, size=65536)]))
-    with source.open('rb') as stream:
-        stream.seek(5)
-        with pytest.raises(worker.AudioError, match='WAVE chunk is truncated'):
-            worker.check_declared_extent(stream, 'wav')
-        assert stream.tell() == 5
-
-
-@pytest.mark.parametrize('order', ['little', 'big'])
-@pytest.mark.parametrize('unknown', [None, 0, 0xffffffff])
-def test_finite_and_streaming_data_controls(tmp_path, order, unknown):
-    source = tmp_path / 'valid.wav'
-    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
-        _riff_chunk(b'data', b'\x11\x00' * 8192, order, size=unknown)]))
     with source.open('rb') as stream:
         stream.seek(7)
-        assert worker.check_declared_extent(stream, 'wav') is None
+        if mode.startswith('partial'):
+            with pytest.raises(worker.AudioError, match='declared MP3 frame extent is truncated'):
+                worker.check_mp3_extent(stream, cancelled=cancelled)
+        elif mode == 'cancel':
+            with pytest.raises(InterruptedError):
+                worker.check_mp3_extent(stream, cancelled=cancelled)
+        else:
+            assert worker.check_mp3_extent(stream, cancelled=cancelled) is None
         assert stream.tell() == 7
-
-
-def test_odd_terminal_unpadded_data_is_admitted(tmp_path):
-    source = tmp_path / 'odd.wav'
-    source.write_bytes(_riff_wave('little', [_riff_format('little'),
-        _riff_chunk(b'data', b'abc', 'little', padding=False)]))
-    with source.open('rb') as stream:
-        worker.check_declared_extent(stream, 'wav')
-
-
-def test_cancellation_during_chunk_navigation_restores_cursor(tmp_path):
-    source = tmp_path / 'stop.wav'
-    source.write_bytes(_riff_wave('little', [_riff_format('little'), _riff_chunk(b'JUNK', b'abc', 'little'),
-        _riff_chunk(b'data', b'\0' * 128, 'little')]))
-    checks = iter((False, True))
-    with source.open('rb') as stream:
-        stream.seek(9)
-        with pytest.raises(InterruptedError):
-            worker.check_declared_extent(stream, 'wav', cancelled=lambda: next(checks))
-        assert stream.tell() == 9
+    assert source.read_bytes() == raw
 
 
 @pytest.mark.parametrize('format', ['mp3', 'm4a'])
-def test_finite_wave_data_extent_prevents_lossy_publication(environment, tmp_path, format, request):
+def test_unindexed_mp3_partial_frame_cannot_publish(environment, tmp_path, format):
     _, service, _, broker = environment
-    damaged = tmp_path / 'Пошкоджено.wav'
-    damaged.write_bytes(_riff_wave('little', [_riff_format('little'),
-        _riff_chunk(b'data', b'\x11\x00' * 16384, 'little', size=65536)]))
-    original = damaged.read_bytes()
-    job_id = prepared(environment, sources=[damaged], preset=ConversionPreset(format=format))
-    # Observe the actual durable product result even if the expected refusal
-    # assertion fails. This finalizer never changes inputs, Stop callbacks or
-    # the original service/assertion sequence, and cannot mask the primary fail.
-    def observe_publication():
-        try:
-            actual = service.verify(job_id)
-            root = service.root / job_id
-            files = []
-            for path in sorted((root / 'results').rglob('*')):
-                if path.is_file():
-                    raw = path.read_bytes()
-                    files.append({'path': path.relative_to(root).as_posix(),
-                                  'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
-            value = {'format': format, 'source_bytes': len(original),
-                     'source_sha256': hashlib.sha256(original).hexdigest(),
-                     'declared_pcm_bytes': 65536, 'physical_pcm_bytes': 32768,
-                     'source_sample_rate': 16000, 'source_channels': 1, 'source_sample_width': 2,
-                     'status': actual['status'], 'completed': actual['completed'],
-                     'outputs': actual.get('outputs', []), 'published_files': files,
-                     'work_entries': sorted(path.name for path in root.glob('.work-*')),
-                     'lease_count': len(broker.snapshot()['leases']),
-                     'original_unchanged': damaged.read_bytes() == original}
-        except Exception as error:
-            value = {'format': format, 'observation_error_type': type(error).__name__}
-        request.node.user_properties.append(('res08_riff_production_observation', json.dumps(value, sort_keys=True)))
-
-    request.addfinalizer(observe_publication)
-    with pytest.raises(RuntimeError, match='WAVE chunk is truncated'):
+    original = wav(tmp_path / 'PCM source.wav', seconds=1, rate=24000)
+    source = tmp_path / 'Unindexed Україна Ω.mp3'
+    run_process([str(resolve_ffmpeg()), '-hide_banner', '-nostdin', '-v', 'error', '-n',
+        '-i', str(original), '-c:a', 'libmp3lame', '-b:a', '64k', '-ar', '24000',
+        '-ac', '1', '-write_xing', '0', str(source)],
+        budget=AudioBudget(timeout=15, max_output_bytes=1024**2), owned_tree=True, watch=(source,))
+    complete = source.read_bytes()
+    assert complete[:3] == b'ID3' and not any(b & 128 for b in complete[6:10])
+    start = 10
+    tag_size = 0
+    for b in complete[6:10]:
+        tag_size = (tag_size << 7) | b
+    start += tag_size + (10 if complete[3] == 4 and complete[5] & 16 else 0)
+    # MPEG-2 at 24 kHz / 64 kbit/s: each conventional frame is 192 bytes.
+    assert (len(complete) - start) % 192 == 0 and len(complete) - start > 384
+    assert all(worker._mp3_frame_size(int.from_bytes(complete[offset:offset+4], 'big')) == 192
+               for offset in range(start, len(complete), 192))
+    source.write_bytes(complete[:-192 + 17])
+    damaged = source.read_bytes()
+    job_id = prepared(environment, sources=[source], preset=ConversionPreset(format=format))
+    with pytest.raises(RuntimeError, match='declared MP3 frame extent is truncated'):
         service.run(job_id)
     summary = service.verify(job_id)
     assert summary['completed'] == 0 and summary['status'] == 'failed'
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
-    assert damaged.read_bytes() == original
+    assert source.read_bytes() == damaged
+
+
+@pytest.mark.parametrize('damage', ['audio', 'receipt', 'foreign-file'])
+def test_run_rechecks_complete_result_stage_after_last_observer(environment, monkeypatch, damage):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    job = service.root / job_id
+    hashed = []
+    actual_hash = store._hash
+
+    def observe(path, *args, **kwargs):
+        result = actual_hash(path, *args, **kwargs)
+        if path.parent.name.startswith('.work-') and path.name != 'receipt.json':
+            hashed.append(path)
+        return result
+
+    monkeypatch.setattr(store, '_hash', observe)
+    changed = []
+
+    def cancelled():
+        if hashed and not changed:
+            audio = hashed[0]
+            if damage == 'foreign-file':
+                path = audio.parent / 'unregistered.txt'
+                path.write_bytes(b'foreign')
+            else:
+                path = audio if damage == 'audio' else audio.parent / 'receipt.json'
+                raw = path.read_bytes()
+                path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differ'):
+        service.run(job_id, cancelled=cancelled)
+    assert len(changed) == 1
+    assert not list((job / 'results').iterdir())
+    assert not list(job.glob('.work-*'))
+    assert service.verify(job_id)['status'] == 'failed'
+    assert broker.snapshot()['leases'] == []
+    assert service.run(job_id)['status'] == 'complete'
+
+
+@pytest.mark.parametrize('stop_at_fence', [False, True])
+def test_run_uses_pure_stop_after_final_result_observer(environment, monkeypatch, stop_at_fence):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    stop = threading.Event()
+    fence = []
+    original = store._recheck_results
+
+    def observer():
+        assert not fence, 'Mutation-capable observer called after result byte fence'
+        return False
+
+    def sweep(files, directories, **options):
+        if any(path.name.startswith('.work-') for path in directories):
+            fence.append(True)
+            if stop_at_fence:
+                stop.set()
+        return original(files, directories, **options)
+
+    monkeypatch.setattr(store, '_recheck_results', sweep)
+    if stop_at_fence:
+        with pytest.raises(InterruptedError):
+            service.run(job_id, cancelled=observer, content_cancelled=stop.is_set)
+        assert not list((service.root / job_id / 'results').iterdir())
+    else:
+        assert service.run(job_id, cancelled=observer, content_cancelled=stop.is_set)['status'] == 'complete'
+        assert service.verify(job_id)['completed'] == 1
+    assert fence == [True]
+    assert broker.snapshot()['leases'] == []
+
+
+def test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix(environment, monkeypatch, tmp_path):
+    """Real media worker and broker, synthetic selected-GPU telemetry only."""
+    from dataclasses import replace
+    import time
+    from carr_library.operations import thermal
+    from carr_library.operations.models import ResourceCancelled
+
+    _, service, source, broker = environment
+    second = wav(tmp_path / 'Thermal second Україна.wav', value=2400, seconds=2)
+    original_sources = (source.read_bytes(), second.read_bytes())
+    job_id = prepared(environment, sources=[source, second],
+                      preset=ConversionPreset(format='wav', sample_rate=24000, channels=1))
+    job = service.root / job_id
+    hot = threading.Event()
+    policy = thermal.ThermalPolicy('GPU-01234567-89ab-cdef-0123-456789abcdef', 78)
+    broker.configure(replace(broker.limits, thermal=policy))
+    monkeypatch.setattr(thermal, 'read_nvidia_temperature',
+                        lambda selected: 90 if hot.is_set() else 40)
+    monkeypatch.setattr(thermal, '_POLL_SECONDS', .02)
+    actual_convert, actual_process = worker.convert_item, worker.run_process
+    in_second = False
+    armed = True
+    observed = []
+    attempted_items = []
+    preserved = {}
+
+    def observed_convert(job_path, definition, row, *args, **kwargs):
+        nonlocal in_second
+        attempted_items.append(row['index'])
+        in_second = row['index'] == 2
+        try:
+            return actual_convert(job_path, definition, row, *args, **kwargs)
+        finally:
+            in_second = False
+
+    def observed_process(command, **options):
+        # The fixed encode command is distinguished from inventory/decode.
+        # run_process first calls cancelled BEFORE acquisition, then again
+        # only inside its owned-process cleanup scope (possibly after exit).
+        if not (armed and in_second and '-progress' in command):
+            return actual_process(command, **options)
+        assert options['owned_tree'] is True
+        first = job / 'results/000001'
+        assert first.is_dir()
+        preserved.update({p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()})
+        assert 'receipt.json' in preserved and len(preserved) == 2
+        callback = options.pop('cancelled')
+        polls = 0
+
+        def stop_after_acquisition():
+            nonlocal polls
+            polls += 1
+            if polls == 1:
+                return callback()
+            hot.set()
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                if callback():
+                    raise AssertionError('Unexpected external cancellation instead of thermal checkpoint')
+                time.sleep(.01)
+            raise AssertionError('Thermal monitor failed to latch the synthetic hot observation')
+
+        try:
+            return actual_process(command, cancelled=stop_after_acquisition, **options)
+        except ResourceCancelled as error:
+            observed.append((polls, str(error)))
+            raise
+
+    monkeypatch.setattr(worker, 'convert_item', observed_convert)
+    monkeypatch.setattr(worker, 'run_process', observed_process)
+    with pytest.raises(InterruptedError, match='Resume reuses verified completed items'):
+        service.run(job_id)
+    assert len(observed) == 1 and observed[0][0] >= 2
+    assert 'thermal limit reached' in observed[0][1]
+    assert attempted_items == [1, 2]
+    stopped = service.verify(job_id)
+    assert stopped['status'] == 'cancelled' and stopped['completed'] == 1
+    assert [p.name for p in (job / 'results').iterdir()] == ['000001']
+    assert not list(job.glob('.work-*'))
+    assert broker.snapshot()['leases'] == []
+    first = job / 'results/000001'
+    assert {p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()} == preserved
+
+    # A new lease under a cool observation may resume; the accepted prefix
+    # must not be encoded again or rewritten.
+    hot.clear()
+    armed = False
+    attempted_items.clear()
+    assert service.run(job_id)['status'] == 'complete'
+    assert attempted_items == [2]
+    complete = service.verify(job_id)
+    assert complete['completed'] == 2 and complete['status'] == 'complete'
+    assert {p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()} == preserved
+    assert all(row['sample_rate'] == 24000 and row['channels'] == 1 for row in complete['outputs'])
+    assert (source.read_bytes(), second.read_bytes()) == original_sources
+    assert broker.snapshot()['leases'] == []
+    assert not list(job.glob('.work-*'))

@@ -1,0 +1,58 @@
+name: Plan 7 exact API budget and failure preservation
+
+on:
+  push:
+    branches: [resonance/plan7-api-authority-20261209]
+permissions:
+  contents: read
+concurrency:
+  group: plan7-api-authority-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and prepare test dependencies
+        run: |
+          set -euo pipefail
+          mkdir plan7-api-results
+          git rev-parse HEAD | tee plan7-api-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          python -m pip check
+      - name: Require complete controller and bilingual dialog regressions
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py 2>&1 | tee plan7-api-results/source.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan7-api-authority-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/plan7-api-results/
+          if-no-files-found: error
+          retention-days: 14

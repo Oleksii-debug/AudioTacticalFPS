@@ -276,6 +276,7 @@ def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path,
         assert "запустіть Install.cmd" in instructions
         assert "Only then run Install.cmd" in report["instructions"]
         assert "Python уже є в комплекті" not in instructions
+    assert ("This prepares and installs on this computer." in report["instructions"]) == (profile == "complete")
     assert manifest_path.read_bytes() == original
     if single_archive:
         archive = Path(report["output"]) / report["archives"]["complete"]["path"]
@@ -319,6 +320,7 @@ def test_actual_coexisting_setup_sources_deliver_the_explicitly_selected_route(
     assert report["setup_entrypoint"] == entrypoint
     assert report["installation_route"] == ("standard" if selected == "default" else "owner-local")
     assert "Only then run " + entrypoint + "." in report["instructions"]
+    assert ("This prepares and installs on this computer." in report["instructions"]) == (selected == "owner-local")
     assert entrypoint in text
     if selected == "owner-local":
         assert "Setup.cmd" not in text

@@ -25,6 +25,7 @@ from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path
 from .models import digest, text
 from ..native_file_metadata import stream_change_time
+from ..progress import without_progress_observers
 
 ENGINE = 'kx47-omnivoice'
 PROFILE_FIELDS = {'profile_format', 'toolkit_root', 'owner_authorized', 'device',
@@ -162,7 +163,7 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     with _private_stage(destination.parent, '.omnivoice-avx2-profile-') as temporary:
         stage = temporary / 'profile'
         stage.mkdir()
-        with runtime(toolkit, cancelled) as (root, _, python_sha, _):
+        with runtime(toolkit, cancelled) as (root, python, python_sha, _):
             toolkit_manifest = _toolkit(LocalModelManifest.load(root / contract.TOOLKIT_MANIFEST, engine=ENGINE))
             settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True,
                         'device': 'CPU', 'languages': list(chosen), 'interpreter_sha256': python_sha,
@@ -182,13 +183,35 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             atomic_json(stage / 'manifest.json', value)
         prepared = LocalModelManifest.load(stage / 'manifest.json', engine=ENGINE,
                                            expected_sha256=manifest_sha)
-        prepared.verify(require_complete=True, require_unlinked=True, cancelled=cancelled)
+        prepared.verify(require_complete=True, require_unlinked=True,
+                        max_asset_bytes=MAX_REFERENCE_BYTES + 16000, cancelled=cancelled)
         profile_parameters(prepared, cancelled=cancelled)
+        stage_identity = _replacement_identity(checked_directory(stage).lstat())
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
-        publish_noreplace(stage, destination, cancelled=cancelled,
-            expected_stage_identity=_replacement_identity(stage.stat()),
+
+        def publication_cancelled():
+            # The shared publisher observes Stop both before admission and
+            # after flushing. A callback can rewrite a staged file without
+            # changing the directory identity, or replace a reviewed model
+            # after the original runtime context has closed. Re-admit the
+            # exact runtime and bounded private bytes after each observation,
+            # without re-entering the caller during this final authority check.
+            _cancelled(cancelled)
+            # Progress observers may execute synchronously; do not invoke
+            # them between the final hashes and publication.
+            with without_progress_observers():
+                toolkit_manifest.verify(require_complete=True, require_unlinked=True,
+                                        max_asset_bytes=sum(row['bytes'] for row in contract.ASSETS.values()))
+                if digest_file(python) != python_sha:
+                    raise ModelManifestError('The registered application Python executable changed.')
+                prepared.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=MAX_REFERENCE_BYTES + 16000)
+            return False
+
+        publish_noreplace(stage, destination, cancelled=publication_cancelled,
+            expected_stage_identity=stage_identity,
             expected_parent_identity=(parent.st_dev, parent.st_ino))
     path = destination / 'manifest.json'
     return (path, manifest_sha) if return_manifest_sha else path
@@ -342,6 +365,11 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                    OPENBLAS_NUM_THREADS='2', MKL_NUM_THREADS='2')
         with runtime(cfg['toolkit_root'], stopped, interpreter_sha=cfg['interpreter_sha256'],
                      manifest_sha=cfg['toolkit_manifest_sha256']) as (root, python, _, _):
+            # Keep the admitted manifest snapshot; publication must verify its
+            # bytes before parsing anything from a potentially changed file.
+            toolkit_manifest = _toolkit(LocalModelManifest.load(
+                root / contract.TOOLKIT_MANIFEST, engine=ENGINE,
+                expected_sha256=cfg['toolkit_manifest_sha256']))
             with ExitStack() as held:
                 for path, expected, maximum in [
                         *[(stage / name, files[name], MAX_REFERENCE_BYTES) for name in (WAV, TRANSCRIPT)],
@@ -388,17 +416,30 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                 current, _ = engine._selected(voice, stopped)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
-        # Keep exact content after readers close for the publisher's writable
-        # flush; even native timestamps can coincide after an actual write.
+        # Preserve the admitted PCM after readers close for the writable flush.
         def publication_cancelled():
             stopped()
-            if _replacement_identity(regular_file(ready)) != output_identity:
-                raise ModelManifestError('Publication stage changed before admission.')
-            with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                if stream_change_time(stream) != output_change_time:
-                    raise ModelManifestError('OmniVoice output changed after validation.')
-                if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
-                    raise ModelManifestError('OmniVoice output changed after validation.')
+            # Progress observers may execute synchronously; do not invoke
+            # them between the final hashes and publication.
+            with without_progress_observers():
+                engine._current_registration(manifest)
+                # No caller callback may run between the final input checks
+                # and PCM admission. The native context has already closed;
+                # registration identity alone does not pin the files on disk.
+                toolkit_manifest.verify(require_complete=True, require_unlinked=True,
+                                        max_asset_bytes=sum(row['bytes'] for row in contract.ASSETS.values()))
+                if digest_file(python) != cfg['interpreter_sha256']:
+                    raise ModelManifestError('The registered application Python executable changed.')
+                manifest.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=MAX_REFERENCE_BYTES + 16000)
+                engine._current_registration(manifest)
+                if _replacement_identity(regular_file(ready)) != output_identity:
+                    raise ModelManifestError('Publication stage changed before admission.')
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if stream_change_time(stream) != output_change_time:
+                        raise ModelManifestError('OmniVoice output changed after validation.')
+                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                        raise ModelManifestError('OmniVoice output changed after validation.')
             return False
 
         publication_cancelled()

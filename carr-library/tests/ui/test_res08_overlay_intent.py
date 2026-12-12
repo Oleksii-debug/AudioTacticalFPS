@@ -10,6 +10,8 @@ from carr_library.ui.media_overlay_dialog import MediaOverlayDialog
 
 def dialog():
     view = MediaOverlayDialog.__new__(MediaOverlayDialog)
+    # The real dialog initializes frame before parsing localized playback controls.
+    view.frame = SimpleNamespace(ui_language='en')
     player = SimpleNamespace(native=object())
     view.player = player
     view.session = SimpleNamespace(player=player, document=object(), play=Mock(), pause=Mock(),

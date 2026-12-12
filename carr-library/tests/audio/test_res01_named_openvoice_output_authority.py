@@ -1,4 +1,5 @@
 """Named OpenVoice: bind the admitted PCM to final no-replace publication."""
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 import os
@@ -12,7 +13,9 @@ from carr_library import native_file_metadata
 
 
 def write_pcm(path, *, frames=2400, channels=1, sample=b'\x11\x12'):
-    with wave.open(str(path), 'wb') as stream:
+    # Open the file before constructing Wave_write: denied opens on Windows
+    # otherwise leave a partially initialized object with a failing destructor.
+    with open(path, 'wb') as handle, wave.open(handle, 'wb') as stream:
         stream.setparams((channels, 2, 24000, 0, 'NONE', 'not compressed'))
         stream.writeframes(sample * frames * channels)
 
@@ -27,6 +30,8 @@ def local_voice(tmp_path, monkeypatch):
                                files={named._PROFILE: 'a' * 64},
                                manifest_sha256='b' * 64,
                                cache_identity=lambda: {})
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    engine.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     carrier = SimpleNamespace(id='carrier:fixture')
     carriers = {'uk': (carrier.id, 'c' * 64)}
     engine.carriers = SimpleNamespace(synthesize=lambda text, output, **kw: write_pcm(output))
@@ -256,7 +261,7 @@ def test_named_output_unchanged_control(local_voice, tmp_path, volume):
     assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
     assert named._wave_info(target)['frames'] == 2400
     assert not stages[0].parent.exists()
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-7'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-8'
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -397,4 +402,93 @@ def test_named_content_binding_reaches_the_last_pcm_block(
                           volume=volume, cancelled=cancelled)
     assert len(events) == 1
     assert not target.exists()
+    assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('phase', [1, 2])
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('component', ['encoder', 'converter', 'script', 'interpreter'])
+def test_named_output_rejects_runtime_mutated_by_publication_callback(
+        local_voice, tmp_path, monkeypatch, phase, volume, component):
+    engine, stages = local_voice
+    names = ('encoder', 'converter', 'script', 'interpreter')
+    for name in names:
+        (tmp_path / name).write_bytes(name.encode())
+
+    def identity(toolkit, *, cancelled):
+        named._stopped(cancelled)
+        return {name: sha256((toolkit / name).read_bytes()).hexdigest() for name in names}
+
+    manifest, _, _, _ = engine._selected(engine.voice_id, lambda: False)
+    manifest.settings['runtime'].clear()
+    manifest.settings['runtime'].update(identity(tmp_path, cancelled=lambda: False))
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    original_publish = named.publish_noreplace
+    state = SimpleNamespace(active=False, probes=0)
+
+    def publish(source, destination, **kwargs):
+        state.active = True
+        return original_publish(source, destination, **kwargs)
+
+    def cancelled():
+        if state.active:
+            state.probes += 1
+            if state.probes == phase:
+                path = tmp_path / component
+                data = path.read_bytes()
+                path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+        return False
+
+    monkeypatch.setattr(named, 'publish_noreplace', publish)
+    target = tmp_path / 'take.wav'
+    with pytest.raises(named.EngineUnavailable, match='OpenVoice model changed'):
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
+                          volume=volume, cancelled=cancelled)
+    assert state.probes == phase
+    assert not target.exists()
+    assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+def test_named_pcm_final_authority_excludes_bound_progress_observer(local_voice, tmp_path, monkeypatch, volume):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    engine, stages = local_voice
+    original_select = engine._selected
+    original_publish = named.publish_noreplace
+    state = SimpleNamespace(active=False, stage=None)
+    outside, inside = [], []
+
+    def select(voice, cancelled):
+        # The real EngineProfileStore.admit verifies a manifest and reports
+        # its asset phase. Preserve that synchronous observer boundary here.
+        report_progress(phase='Checking local runtime file 1 of 1')
+        return original_select(voice, cancelled)
+
+    def publish(source, destination, **kwargs):
+        state.active, state.stage = True, source
+        try:
+            return original_publish(source, destination, **kwargs)
+        finally:
+            state.active = False
+
+    def clock():
+        if state.active:
+            inside.append(True)
+            replace_pcm_preserving_stat(state.stage)
+        else:
+            outside.append(True)
+        return float(len(outside) + len(inside))
+
+    engine._selected = select
+    monkeypatch.setattr(named, 'publish_noreplace', publish)
+    reporter = ProgressHub(clock=clock).start('OpenVoice speech')
+    target = tmp_path / 'take.wav'
+    with reporter.bind():
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
+        assert current_progress() is reporter
+        report_progress(phase='After publication')
+    assert not inside
+    assert len(outside) >= 3
+    assert target.is_file()
     assert not stages[0].parent.exists()

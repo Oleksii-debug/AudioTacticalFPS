@@ -1,0 +1,45 @@
+{
+  "status": "PASS_B_COUPLED_PROVIDER_GRAPH",
+  "modules": {
+    "tests/storage/test_backup_merge_provider_history_diagnostics.py": "2",
+    "tests/storage/test_backup_merge_provider_preferences.py": "2",
+    "tests/storage/test_backup_merge_provider_history.py": "5"
+  },
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0,
+  "source_unchanged": true,
+  "source_files": 576,
+  "log_sha256": "49e54e6fcb15cf3a95f376258df017978a89dc5fabfe0c5338b90c0175249592",
+  "source_map_sha256": "c8500be1e5f625ac0b058dbb433310a234d7dc9f5cf7ac633dc341568a5bad44",
+  "assembly": {
+    "receiver": "63936b1bedffc7c177396444654de4013e04ca4d",
+    "provider_backend": "192e587e3f002e79bdf897b13b9681462e502476",
+    "provider_ui_parent": "b44d590ae0b417a16ae5ad2471ecf8928e9ae70b",
+    "merge_leaf": "cc618871dd03e21f562fa963510b1dd1dcd668b5",
+    "physical_preference_files": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "composed_tree": "792ef800a687a16c328961b5813c5d605975b9b3",
+    "source_files": 576,
+    "final_frozen_producer": "d4f571db555bc78ec5dcc71bb1cd41c4014ac44d",
+    "backend_postimages": {
+      "provider_jobs.py": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+      "provider_history.py": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+      "provider_job_backup.py": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+      "providers.py": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "library_backup.py": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+    },
+    "library_backup_composition": "Canonical192e provider hooks plus accepted receiver022 merge-history hooks, clean automatic merge; no authored changes to either producer."
+  },
+  "review_findings": {
+    "closed_component": "state/provider-jobs; only provider_job_backup.is_state_path admitted",
+    "selected_graph": "plans, progress, history, raw and decoded outputs chosen atomically",
+    "losing_graph": "exact bytes retained in authenticated inert merge history",
+    "immutable_conflicts": "same plan or operation review and two accepted receipts must agree",
+    "unaccepted_diagnostics": "explicit full-graph choice; never upgraded to an accepted result",
+    "preferences": "both validated scope summaries; exact inert source binding retained, all-scope rebind required",
+    "authority": "no restored credentials, execution/reconciliation permission or provider send",
+    "recovery": "real canonical backup, verification and independent fresh restore, including empty OCR and exact citations"
+  },
+  "source_dependencies": "public192e four backend files exact; library_backup is its producer hooks plus already accepted receiver merge-history hooks by clean automatic merge",
+  "boundary": "Independent local source composition. Existing022 bilingual merge native receipt carries unchanged dialog/observer. Final provider UI/native qualification is separately owned."
+}

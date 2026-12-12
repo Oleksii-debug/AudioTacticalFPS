@@ -555,6 +555,117 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         picker.GetPath.assert_not_called()
         picker.Destroy.assert_called_once()
 
+    def test_bilingual_reports_keep_literal_catalog_values_and_private_notes(self):
+        from carr_library.catalog.insights import analyze_catalog, format_overview, format_checklist
+        from carr_library.ui.studio_dialog_language import dialog_translator
+        self.library.rename_workspace(self.workspace, 'Unknown {library} & Україна', '')
+        before = self.library.evidence(self.workspace, self.topic)
+        for language, scope_title, report_title, job, scope_prefix in (
+            ('en', 'Report scope', 'Library overview', 'Preparing library overview', 'Library: '),
+            ('uk', 'Область звіту', 'Огляд бібліотеки', 'Підготовка: огляд бібліотеки', 'Бібліотека: '),
+        ):
+            with self.subTest(language=language):
+                self.frame.ui_language = language
+                actions, dialogs = self.actions()
+                actions.overview()
+                self.assertEqual(dialogs.choices[0][0], scope_title)
+                self.assertEqual(dialogs.shown[0][0], report_title)
+                self.assertEqual(self.frame.jobs[-1], job)
+                text = dialogs.shown[0][1]
+                self.assertIn(scope_prefix + 'Unknown {library} & Україна', text)
+                self.assertNotIn('PRIVATE SAVED NOTE', text)
+                self.assertNotIn('Private railway quotation', text)
+                self.assertEqual(self.library.evidence(self.workspace, self.topic), before)
+                self.assertEqual(self.frame.origin.value, 'UNSAVED PRIVATE DRAFT')
+                self.assertTrue(self.frame.origin.focused)
+        # Stored strings that happen to equal English fallback labels are data.
+        self.library.add_text(self.workspace, 'Untitled source {title}', 'Literal label input',
+                              language='Unknown language')
+        tr = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+        analysis = analyze_catalog(self.library, self.workspace)
+        text = format_overview(analysis, translate=tr)
+        self.assertIn('Unknown language: джерел — 1.', text)
+        self.assertIn('Невідома мова: джерел — 1.', text)
+        checklist = format_checklist(analysis, translate=tr)
+        self.assertIn('Untitled source {title}', checklist)
+        self.assertIn('Додайте імена авторів', checklist)
+        self.assertNotIn('PRIVATE SAVED NOTE', checklist)
+
+    def test_owned_invalid_evidence_warning_is_bilingual_in_both_reports(self):
+        # Actual stored corrupt evidence is excluded by the ordinary catalog route.
+        with self.library.write(self.workspace) as db:
+            db.execute('INSERT INTO research_evidence VALUES(?,?,?,?,?,?)',
+                       (self.workspace, self.topic, 'invalid-report-evidence',
+                        '{}', '0' * 64, 'INVALID PRIVATE WARNING NOTE'))
+        with self.library.read() as db:
+            before = tuple(db.iterdump())
+        english = ('1 stored evidence record(s) could not be linked to a source. '
+                   'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+        ukrainian = ('Збережених записів джерельних свідчень, які не вдалося пов’язати '
+                     'з джерелом: 1. Їхні кількісні показники, теми й мітки пропущено; '
+                     'перевірте розділ «Джерельні свідчення й нотатки».')
+        for language, expected in (('en', english), ('uk', ukrainian)):
+            self.frame.ui_language = language
+            for command in ('overview', 'checklist'):
+                with self.subTest(language=language, command=command):
+                    actions, dialogs = self.actions()
+                    getattr(actions, command)()
+                    self.assertEqual(self.frame.errors, [])
+                    self.assertEqual(len(dialogs.shown), 1)
+                    report = dialogs.shown[0][1]
+                    self.assertIn(expected, report)
+                    if language == 'uk':
+                        self.assertNotIn(english, report)
+                    self.assertNotIn('INVALID PRIVATE WARNING NOTE', report)
+                    self.assert_private_content_absent(report)
+                    self.assertTrue(self.frame.origin.focused)
+                    self.assertEqual(self.frame.origin.value, 'UNSAVED PRIVATE DRAFT')
+        with self.library.read() as db:
+            self.assertEqual(tuple(db.iterdump()), before)
+
+    def test_noncanonical_catalog_warnings_stay_literal_and_bounded(self):
+        from carr_library.catalog.insights import analyze_catalog, format_overview, format_checklist
+        from carr_library.ui.studio_dialog_language import dialog_translator
+        tr = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+        analysis = analyze_catalog(self.library, self.workspace)
+        suffix = (' stored evidence record(s) could not be linked to a source. '
+                  'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+        warnings = ('01' + suffix, '50001' + suffix, '1' + suffix + ' {literal}',
+                    'Opaque {literal}\nwarning\u202e')
+        changed = replace(analysis, warnings=warnings)
+        for formatter in (format_overview, format_checklist):
+            value = formatter(changed, translate=tr)
+            for warning in warnings[:3]:
+                self.assertIn(warning, value)
+            self.assertIn('Opaque {literal} warning\\u202e', value)
+
+    def test_ukrainian_report_cancel_failure_and_actual_matrix_do_not_translate_data(self):
+        self.frame.ui_language = 'uk'
+        actions, dialogs = self.actions((None,))
+        actions.overview()
+        self.assertEqual(self.frame.messages[-1], 'Підготовку звіту скасовано. Жодного файла експорту не змінено.')
+        self.assertTrue(self.frame.origin.focused)
+        self.frame.busy = True
+        actions, dialogs = self.actions()
+        actions.checklist()
+        self.assertEqual(self.frame.messages[-1], 'Перелік перевірки метаданих та індексування джерел — не завершено: '
+                         'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».')
+        self.assertFalse(dialogs.choices)
+        self.frame.busy = False
+        self.destination = self.root / 'matrix {literal}.csv'
+        actions, dialogs = self.actions((0, 0))
+        actions.export_matrix()
+        self.assertTrue(self.destination.is_file())
+        self.assertEqual(dialogs.choices[-1][0], 'Формат порівняльної матриці джерел')
+        self.assertEqual(dialogs.choices[-1][2], ['Таблиця CSV (*.csv)', 'Таблиця Markdown (*.md)', 'Звичайний текст (*.txt)'])
+        self.assertEqual(self.frame.jobs[-1], 'Експорт порівняльної матриці джерел')
+        self.assertIn(str(self.destination), self.frame.messages[-1])
+        self.assertTrue(self.frame.messages[-1].startswith('Порівняльну матрицю джерел збережено до '))
+        self.assertIn('Історія', self.destination.read_text(encoding='utf-8-sig'))
+        self.assertNotIn('PRIVATE SAVED NOTE', self.destination.read_text(encoding='utf-8-sig'))
+        actions._failed('Library overview', ValueError('literal {failure} & Unknown'))
+        self.assertEqual(self.frame.messages[-1], 'Огляд бібліотеки — не завершено: literal {failure} & Unknown')
+
 class MenuRegistrationTests(unittest.TestCase):
     def test_reuses_existing_item_and_installs_only_once(self):
         class Item:

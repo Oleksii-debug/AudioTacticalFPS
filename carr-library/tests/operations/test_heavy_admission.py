@@ -87,11 +87,37 @@ def test_audio_cancelled_while_waiting_invokes_no_renderer(tmp_path, monkeypatch
     monkeypatch.setattr(production, '_render_locked',
                         lambda *a, **k: pytest.fail('Cancelled admission ran a renderer.'))
     with broker.reserve(ResourceRequest(cpu_slots=broker.limits.cpu_slots), operation_id='occupier'):
+        reason = broker._reason
+        observed = []
+        def cancel_after_real_contention(request, volumes, active, limits):
+            actual = reason(request, volumes, active, limits)
+            assert actual in ('cpu_slots', 'active reservation slots')
+            assert [item['operation_id'] for item in active] == ['occupier']
+            observed.append(actual)
+            stop.set()
+            return actual
+        monkeypatch.setattr(broker, '_reason', cancel_after_real_contention)
         with pytest.raises(InterruptedError, match='waiting'):
             production.render_project(production.parse_script('[pause 1]'), tmp_path / 'output',
                 engine=SimpleNamespace(synthesize=lambda *a, **k: None), ffmpeg='unexecuted',
-                broker=broker, cancelled=stop.is_set, on_status=lambda _: stop.set())
+                broker=broker, cancelled=stop.is_set)
+        assert len(observed) == 1
         assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+
+
+def test_audio_cancelled_on_wait_status_never_admits_or_renders(tmp_path, monkeypatch):
+    from carr_library.audio.jobs import RenderCancelled
+    broker = ResourceBroker.for_app(tmp_path)
+    stop = threading.Event()
+    monkeypatch.setattr(production, '_render_locked',
+                        lambda *a, **k: pytest.fail('Cancelled admission ran a renderer.'))
+    monkeypatch.setattr(broker, 'reserve',
+                        lambda *a, **k: pytest.fail('Pre-admission Stop reserved resources.'))
+    with pytest.raises(RenderCancelled, match='cancelled'):
+        production.render_project(production.parse_script('[pause 1]'), tmp_path / 'output',
+            engine=SimpleNamespace(synthesize=lambda *a, **k: None), ffmpeg='unexecuted',
+            broker=broker, cancelled=stop.is_set, on_status=lambda _: stop.set())
     assert broker.snapshot()['leases'] == []
 
 

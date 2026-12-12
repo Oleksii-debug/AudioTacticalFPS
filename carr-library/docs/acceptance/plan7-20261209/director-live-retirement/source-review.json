@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "scope": "Existing owned-source director NVDA retirement only",
+  "base": "ba9f0e7d8aa2115efd4f289bf8fe98a0f663a5be",
+  "identical_local_tree_parent": "49e9056c8cc982f03068cb3b9b17fed579e90edc",
+  "base_tree": "3799d12cefa2f3ca2d5c000dff7d24e0be4f170f",
+  "status": "SOURCE_PASS; ACTUAL_WINDOWS_NATIVE_NOT_RUN_ON_CORRECTION",
+  "source_gate": {
+    "command": "/workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_nvda_owned_research.py tests/ui/test_nvda_director_modal_cleanup.py",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "modules": [
+      {
+        "path": "tests/ui/test_nvda_owned_research.py",
+        "passed": 74,
+        "subtests": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/ui/test_nvda_director_modal_cleanup.py",
+        "passed": 24,
+        "subtests": 6,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "total_passed": 98,
+    "total_subtests": 54,
+    "pytest_exit": 0,
+    "receipt_note": "source-output-tail.log is the exact remaining output returned by the existing process poll; the24-case module completed in the first tool result and is separately recorded here. No repeated run was started to manufacture a combined log."
+  },
+  "postimages": [
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "sha256": "bdcb2c0dbd15ec54cdb242c5292da985e71bb95e3b7bfdb146bd2e6d690144eb",
+      "blob": "db894f158909856a6ab87f9c431864fed97e152d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "sha256": "a0d5989b5e577e4b6ca3413dabf27b73297d45cbd2976e90c6ea4e6311ba9f25",
+      "blob": "cff25a4f241567a2e68d55ae0acb4f99019bdb8e"
+    }
+  ],
+  "prior_failures": [
+    {
+      "run": 48352696420,
+      "job": 148477311866,
+      "status": "FAIL",
+      "cause": "Owned director completed its route then synchronously waited for owned NVDA after leaving GUI dispatch; exact shutdown15s timed out",
+      "primary_summary": [
+        {
+          "status": "FAIL",
+          "failures": [
+            "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1496, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 734, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48352696420-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+          ],
+          "scope_keys": []
+        }
+      ]
+    },
+    {
+      "run": 48352696420,
+      "job": 148477312412,
+      "status": "FAIL",
+      "cause": "Owned director completed its route then synchronously waited for owned NVDA after leaving GUI dispatch; exact shutdown15s timed out",
+      "primary_summary": [
+        {
+          "status": "FAIL",
+          "failures": [
+            "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1496, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 734, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48352696420-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+          ],
+          "scope_keys": []
+        }
+      ]
+    }
+  ],
+  "change": "Reuse the existing connections-host asynchronous retirement ordering while the actual GUI continues dispatch. Keep original owned shutdown15s plus owned fallback10s inside the same27s worker observer and unchanged300s director journey. Capture pre-shutdown diagnostics while process is alive, retain natural0/non-forced receipt, avoid second quit in outer cleanup. Non-director research route keeps its existing lifecycle. Five runtime process-boundary cases exercise a real worker waiting for the caller's dispatch, stopped loop before/after, foreign native window and nonzero exit; no actual Windows/NVDA is simulated as acceptance.",
+  "unchanged": [
+    "No product file, workflow, capture plugin, secret or network policy changed.",
+    "All existing reader shutdown ownership/refusal tests and director modal/source/speech/PCM predicates remain.",
+    "Actual Windows continuation must pass before this correction is called native-qualified."
+  ]
+}

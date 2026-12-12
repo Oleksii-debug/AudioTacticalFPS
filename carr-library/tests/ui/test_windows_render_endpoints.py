@@ -4,6 +4,7 @@ import ctypes as C
 import importlib.util
 import io
 import json
+import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading
@@ -523,6 +524,39 @@ class RenderEndpointContracts(unittest.TestCase):
                 self.assertFalse(fake.worker.is_alive())
                 self.assertNotEqual(fake.worker.ident, threading.get_ident())
                 fake.assert_clean(self, owner_thread=fake.worker.ident)
+
+    def test_worker_deadline_rounding_never_increases_the_validated_budget(self):
+        native_type = subject._Native
+        for timeout, start in ((10.0, math.nextafter(512.0, 0.0)),
+                               (0.25, math.nextafter(4.0, 0.0))):
+            with self.subTest(timeout=timeout):
+                # Both clock readings agree, but subtraction of the rounded
+                # deadline exceeds the original validated caller budget.
+                self.assertGreater((start + timeout) - start, timeout)
+                fake, budgets = FakeMMDevice(), []
+                def admitted(library, *, timeout):
+                    budgets.append(timeout)
+                    return native_type(library, timeout=timeout, clock=fake.clock)
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "_system_library", return_value=fake.library), patch.object(
+                        subject.time, "monotonic", side_effect=[start, start]), patch.object(
+                        subject, "_Native", side_effect=admitted):
+                    rows = subject.observe_endpoints(timeout=timeout)
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(budgets, [timeout])
+                self.assertFalse(fake.worker.is_alive())
+                fake.assert_clean(self, owner_thread=fake.worker.ident)
+
+    def test_worker_deadline_rejects_expired_or_nonfinite_remaining_time(self):
+        for observed in (110.0, 111.0, math.inf, -math.inf, math.nan):
+            with self.subTest(observed=observed):
+                with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                        subject, "_system_library"), patch.object(
+                        subject.time, "monotonic", side_effect=[100.0, observed]), patch.object(
+                        subject, "_Native") as native:
+                    with self.assertRaisesRegex(subject.InventoryError, "finite time bound"):
+                        subject.observe_endpoints(timeout=10.0)
+                native.assert_not_called()
 
     def test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner(self):
         fake = FakeMMDevice()

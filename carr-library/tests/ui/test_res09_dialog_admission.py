@@ -12,9 +12,6 @@ from uuid import uuid4
 import pytest
 import carr_library
 
-from carr_library.ui.studio_dialog_language import dialog_translator
-from carr_library.ui.translation_labels import UK
-
 
 def callbacks(frame, service, *, current_job=None):
     override = os.environ.get('RES09_DIALOG_SOURCE')
@@ -29,12 +26,14 @@ def callbacks(frame, service, *, current_job=None):
     factory = ast.parse('''
 def harness(frame, service, current_job):
     alive, busy = True, False
-    t = dialog_translator(frame, UK)
+    export_request = None
     source_codes, target_codes, structured_source = [], [], None
+    # Lifecycle/read-only history checks carry no provider execution authority.
+    policy_admission_failed, preference_store, preference_project = False, None, 'library'
     scoped_library = frame.library
     cancel = Event()
     report, controls = Mock(), Mock()
-    controller = SimpleNamespace(reviewed=('old preview',))
+    controller = SimpleNamespace(reviewed=('old preview',), task_policy=None)
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
@@ -42,12 +41,15 @@ def harness(frame, service, current_job):
                          DirDialog=Mock(return_value=chooser))
     dialog = Mock()
     profiles = [SimpleNamespace(fingerprint='fp', provider='qwen-translation-local')]
+    t = lambda message, **kwargs: message.format(**kwargs)
     QWEN_TRANSLATION_PROVIDER = 'qwen-translation-local'
     LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
+    from carr_library.ui.translation_dialog import supports_background
     rendered_translation = Mock(return_value='Porch 123')
     def profile():
         return profiles[0]
-    source, target, provider, job_title, glossary, selected, result_view, budget, rate = [Mock() for _ in range(9)]
+    source, target, provider, job_title, glossary, selected, result_view, budget, rate, background = [Mock() for _ in range(10)]
+    background.GetValue.return_value = ''
     provider.GetSelection.return_value = 0
     def state():
         return busy, current_job, controller.reviewed

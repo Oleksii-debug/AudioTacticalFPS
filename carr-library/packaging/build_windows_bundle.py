@@ -126,6 +126,9 @@ def reject_archive_aliases(archive, names, *, label):
         if len(variants) != 1 or variants & keys:
             raise ValueError(f"ambiguous {label} archive member")
         keys.update(variants)
+    # Only lengths of selected paths can match a proper ancestor. Avoid
+    # quadratic tuple slicing for unrelated deeply nested ZIP entries.
+    key_lengths = sorted({len(key) for key in keys if key})
     seen = set()
     for info in archive.infolist():
         variants = _archive_path_keys(info.filename)
@@ -137,7 +140,7 @@ def reject_archive_aliases(archive, names, *, label):
         ordinary_directory = info.is_dir() and (info.create_system != 3
             or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
         for key in variants:
-            if any(key[:length] in keys for length in range(1, len(key))):
+            if any(key[:length] in keys for length in key_lengths if length < len(key)):
                 raise ValueError(f"ambiguous {label} archive member")
             # Directory spelling alone is not sufficient for a parent member.
             if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
@@ -145,12 +148,16 @@ def reject_archive_aliases(archive, names, *, label):
                 raise ValueError(f"ambiguous {label} archive member")
 
 
-def wheel_metadata(path, *, raw=None):
+def wheel_metadata(path, *, raw=None, max_members=None, allowed_compression=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
+        # The audit's preflight count is untrusted. Enforce the parsed count
+        # before metadata enumeration, alias normalization or decompression.
+        if max_members is not None and len(archive.infolist()) > max_members:
+            raise ValueError("wheel license scan exceeds archive-member budget")
         # The wheel's distribution identity lives directly below its root.
         # Vendored packages may retain nested metadata as ordinary payload.
         metadata = [n for n in archive.namelist()
@@ -164,7 +171,16 @@ def wheel_metadata(path, *, raw=None):
                 or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
                     not in (0, stat.S_IFREG))):
             raise ValueError("expected ordinary wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(info))
+        # ZipFile.read delegates to ZipExtFile.read(-1). Cap the read before
+        # parsing; audit callers also restrict codecs whose decompression API
+        # does not honor the requested output length in CPython 3.11.
+        if allowed_compression is not None and info.compress_type not in allowed_compression:
+            raise ValueError("unsupported wheel metadata compression for bounded audit")
+        with archive.open(info) as stream:
+            raw_metadata = stream.read(info.file_size + 1)
+        if len(raw_metadata) != info.file_size:
+            raise ValueError("wheel metadata length differs from its ZIP record")
+        parsed = BytesParser().parsebytes(raw_metadata)
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
@@ -898,6 +914,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
                      "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
                      "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                     "SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd",
                      "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
@@ -946,15 +963,27 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # Ship the fixed research controller and original support metadata.
+        # Model weights and native runtime stay in the explicitly prepared external folder.
+        research_setup = staged / "tools" / "research-model-setup"
+        research_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_research_model.py"),
+                        research_setup / "setup_local_research_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN3_LICENSE.txt", "QWEN3_MODEL_CARD.md", "QUANT_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "research-model-setup" / name), research_setup / name)
         # Explicit Hy-MT3 controller only; original model/runtime are acquired
         # into a new external directory after the user's separate consent.
         translator_setup = staged / "tools" / "hymt3-setup"
-        translator_setup.mkdir(parents=True)
+        (translator_setup / "context-v1").mkdir(parents=True)
         shutil.copyfile(regular(HERE / "setup_local_translation.py"),
                         translator_setup / "setup_local_translation.py")
         for name in ("source-lock.json", "resonance_hymt3_protocol.py",
                      "resonance_hymt3_bridge.py", "NOTICES.txt"):
             shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / "context-v1" / name),
+                            translator_setup / "context-v1" / name)
         for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
         # The CPU runtime is a separate fixed local package. Only its verifier,

@@ -137,7 +137,7 @@ def test_worker_language_and_telemetry_contract_in_isolated_process(language, so
     root = Path(__file__).resolve().parents[2] / 'src'
     if config is not None:
         (tmp_path / 'fixture.json').write_text(config, encoding='utf-8')
-    script = '''import io, json, sys, types
+    script = '''import io, json, sys, types, threading
 sys.path.insert(0, sys.argv[1])
 from carr_library.audio import piper_module_worker as worker
 language, source = sys.argv[2:]
@@ -159,10 +159,24 @@ class Fake:
         return [list('zamˈok')]
 espeak.EspeakPhonemizer = Fake
 sys.modules['piper.phonemize_espeak'] = espeak
+voice = types.ModuleType('piper.voice')
+voice._ESPEAK_PHONEMIZER = None
+voice._ESPEAK_PHONEMIZER_LOCK = threading.Lock()
+voice.EspeakPhonemizer = Fake
+piper.voice = voice
+sys.modules['piper.voice'] = voice
 def execute(name, run_name):
     # Diagnostic JSON remains ASCII-safe on Windows redirected stdout.
     sys.stdout.reconfigure(encoding='ascii', errors='strict')
-    print(json.dumps([name, run_name, sys.argv[1:], sys.stdin.read(), seen], ensure_ascii=True))
+    rendered = sys.stdin.read()
+    if '[[' in rendered and rendered != source:
+        # Piper 1.8 CLI lazily initializes its process-global phonemizer
+        # for ordinary text adjacent to raw IPA. This would count twice
+        # if the worker prepared stress with a separate instance.
+        with voice._ESPEAK_PHONEMIZER_LOCK:
+            if voice._ESPEAK_PHONEMIZER is None:
+                voice._ESPEAK_PHONEMIZER = Fake()
+    print(json.dumps([name, run_name, sys.argv[1:], rendered, seen], ensure_ascii=True))
 worker.runpy.run_module = execute
 worker.main()
 '''

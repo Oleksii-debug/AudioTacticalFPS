@@ -4,8 +4,6 @@ from .keyboard_settings import (
 )
 from .keyboard_labels import command_label, dialog_text, interface_language
 
-from .keyboard_labels import command_label, dialog_text, interface_language
-
 
 class ReaderKeyboardAdapter:
     def __init__(self, reader, manager=None):

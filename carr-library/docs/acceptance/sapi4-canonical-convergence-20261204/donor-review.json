@@ -1,0 +1,56 @@
+{
+  "recorded_utc": "2026-12-04 22:26:45 UTC",
+  "reviewed_head": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+  "reviewed_tree": "2012a64eeaafffbed0d97313a1e314883dce2dec",
+  "original_reviewed_head": "439e6707c017b27c618d7908d289d119eae01fdf",
+  "product_delta_from_original": [],
+  "source_review": "ACCEPT",
+  "independent_source": {
+    "modules": 15,
+    "passed": 514,
+    "failed": 0,
+    "skipped": 0,
+    "receiving_cases": 363,
+    "guide_packaging_cases": 94,
+    "bulk_controller_cases": 27,
+    "backup_probe_cases": 30
+  },
+  "inventory": {
+    "declared_python_files": 477,
+    "finite_plan_modules": 109,
+    "source_selectors": 105,
+    "installed_selectors": 81,
+    "media_selectors": 19,
+    "nonpin_plan_fields_unchanged": true,
+    "all_pins_match": true
+  },
+  "current_pr": {
+    "head": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+    "raw_mergeable": null,
+    "raw_mergeable_state": "unknown",
+    "merged": false
+  },
+  "owner_gate": [
+    {
+      "run_id": 47436660251,
+      "job_id": 145403448352,
+      "head_sha": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "steps": 0
+    }
+  ],
+  "scope_limit": {
+    "native_windows": "NOT_RUN",
+    "actual_installed_windows": "NOT_RUN",
+    "licensed_sapi4_voice": "NOT_RUN",
+    "physical_listening": "NOT_RUN"
+  },
+  "original_attestation": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/2167#issuecomment-7425452742",
+  "notes": [
+    "The original 363/94/27/30 numbers were attested in the linked control issue, without raw logs in this 27-file PR. Independent exact-head full-controller logs now reproduce all 514 cases.",
+    "Receiver drift affects only owner workflow and bulk qualification among this scope: retain its sixteen integrity selectors and result field, plus the added capture_original runtime module.",
+    "The two SAPI-specific plan pins are lawful; reconcile atop newer root-accepted test pins without changing any selector population."
+  ]
+}

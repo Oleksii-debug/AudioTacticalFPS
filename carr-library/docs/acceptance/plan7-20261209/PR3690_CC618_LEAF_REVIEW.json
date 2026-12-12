@@ -1,0 +1,143 @@
+{
+  "status": "PASS_NARROW_SOURCE_AND_PREPARED_RECEIVE",
+  "leaf": "cc618871dd03e21f562fa963510b1dd1dcd668b5",
+  "parents": [
+    "022e598a19a44ef1788699c95c238a03999c5e87"
+  ],
+  "tree": "2b89dff2312083f553f1aa3622fa17aee8ca055f",
+  "apply_to": "fa7db4bff38ffa492e49738c36277eccc7745158",
+  "passive_producer": "192e587e3f002e79bdf897b13b9681462e502476",
+  "physical_preferences": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+  "postimages": [
+    {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "sha": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+      "status": "modified"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+      "sha": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+      "status": "modified"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_history.py",
+      "sha": "76ee1c7fb49c5c44be16a389c9caf77c50fa38be",
+      "status": "added"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_history_diagnostics.py",
+      "sha": "9953edc6f6ea036c71e6485d9db75525660939b6",
+      "status": "added"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_provider_preferences.py",
+      "sha": "53963491ac1a1fa5c392722c20dd9cf4694ce3f0",
+      "status": "added"
+    }
+  ],
+  "source_receipt": {
+    "status": "PASS_B_TYPED_PROVIDER_COMPOSITION",
+    "original_b_source": "022e598a19a44ef1788699c95c238a03999c5e87",
+    "local_assembly": "7e9766d9e5a09419f386a7db0e404d6af70e05af",
+    "preferences_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "canonical_jobs_source": "5a47d3e39098a8b96e0a7fc753b1dfc31b6f5cb7 with exact elected provider_ocr bindings,4785 backup-hook snapshot and5f canonical media/gateway",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "whole_modules": [
+      {
+        "path": "tests/storage/test_backup_merge_provider_preferences.py",
+        "passed": 2
+      },
+      {
+        "path": "tests/storage/test_backup_merge_provider_history_diagnostics.py",
+        "passed": 2
+      },
+      {
+        "path": "tests/storage/test_backup_merge_provider_history.py",
+        "passed": 5
+      },
+      {
+        "path": "tests/storage/test_backup_merge_identity_and_recordings.py",
+        "passed": 7
+      }
+    ],
+    "source_unchanged": true,
+    "source_modules": 497,
+    "remaining": "Final canonical producer810/fdb/atomic-reconciliation successor composition and shared native UI receipt remain separate; this is the prepared B leaf, not Plan7DONE.",
+    "independent_review": "Root plan_acceptance reviewed every final5postimage, exact022 recording/catalog preservation, canonical accepted-receipt validation, inert53165 preference rebind and original2FAIL/corrected30PASS evidence.",
+    "evidence_sha256": {
+      "022-merge-composition.log": "4cd7ccaf318e0c32d5b78a4839838a00ad7789c923e2a7c43b3cf83049595a2c",
+      "022-source-after.json": "0cabdf3ba2cc33dcf7ca9d6b7fe97e83d2af44d6500e2fce1a879a74656e8fb5"
+    }
+  },
+  "has_standalone_producer_dependencies": false,
+  "final_192_assembled_execution_inferred": false,
+  "new_test_ci_native_or_model_execution": false,
+  "preference_sidecar_mapping": {
+    "path": "api-preferences.json",
+    "owner": "api-preferences.json",
+    "admission": "Existing canonical _SIMPLE_SIDECARS entry and _reader_path.",
+    "validator": "provider_preference_transfer.validate_preferences_bytes",
+    "schema": "carr-provider-preferences/2",
+    "qualified_producer_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "live_marker_excluded": "api-preference-scope.json",
+    "live_accounts_ledger_and_task_grants_excluded": true,
+    "preview": "Bounded original library-root and every retained scope's validated mode/allowed/default choices; no live profile or key lookup.",
+    "chosen_and_losing_copy": "Exact whole-file selection; opposite file retained in authenticated history.",
+    "rebind": "Existing explicit transfer/rebind after reconnecting current account identities; no automatic restored authority."
+  },
+  "provider_history_mapping": {
+    "producer": "state/provider-jobs",
+    "owner": "state/provider-jobs",
+    "admission": "Exact provider_job_backup.is_state_path; unknown members retain refusal.",
+    "grouping": "One complete validated history index, plans, progress, raw and decoded result graph.",
+    "display_limit": 100,
+    "original_history_limits": {
+      "maximum_bytes": 8388608,
+      "maximum_operations": 2000
+    },
+    "immutable_blockers": [
+      "Different same-path plan bytes",
+      "Different context_sha256 for shared operation",
+      "Different accepted receipts when both histories have one"
+    ],
+    "diagnostic_vs_completed": "Explicit whole-graph choice remains permitted; an unaccepted diagnostic raw file is not promoted to a completed artifact.",
+    "original_and_restored_authority": "Original bound records remain distinct; restored graphs retain no live ledger, profiles or automatic request/reconciliation permission."
+  },
+  "passive_compatibility": {
+    "source": "192e587e3f002e79bdf897b13b9681462e502476",
+    "validator_ast_preserved_from_published_5a": [
+      "provider_history.validate_history",
+      "provider_history.result_names",
+      "provider_history.reported_usage",
+      "provider_job_backup.is_state_path",
+      "provider_job_backup.state_limit",
+      "provider_job_backup.allows_empty",
+      "provider_job_backup.state_paths",
+      "provider_job_backup.validate_state_tree"
+    ],
+    "note": "These are static interface comparisons. The recorded composed producer SHA256s differ from pristine 5a, as the source receipt explicitly states. Exact final192 assembly qualification is not inferred.",
+    "receive_only_five_code_test_postimages": true,
+    "existing_owner_final_gate_required": [
+      "tests/storage/test_backup_merge_provider_preferences.py",
+      "tests/storage/test_backup_merge_provider_history.py",
+      "tests/storage/test_backup_merge_provider_history_diagnostics.py"
+    ]
+  },
+  "qualification_attribution": {
+    "os": "Linux",
+    "execution": "Existing owner's local exact composed assembly7e9766d9e5a09419f386a7db0e404d6af70e05af",
+    "primary_source_commit": "cc618871dd03e21f562fa963510b1dd1dcd668b5",
+    "source_map_entries": 497,
+    "independently_matched_postimage_sha256": [
+      "backup_merge.py",
+      "ui/backup_merge_labels.py",
+      "provider_preferences.py at53165"
+    ],
+    "log_hash_verified": true,
+    "map_hash_verified": true,
+    "whole_module_rows_verified": true,
+    "all497_dependency_hashes_independently_reconstructed": false
+  }
+}

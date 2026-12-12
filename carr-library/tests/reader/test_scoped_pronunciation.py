@@ -54,6 +54,26 @@ def test_real_regex_and_literals_merge_in_one_unicode_non_cascading_pass():
     assert original == 'Mr. Ivan IVAN [X] 😀'
 
 
+@pytest.mark.parametrize('text,prefix,pattern,expected', [
+    ('xababab', 'xab', 'aba', 'FIRSTSECONDb'),
+    ('xABaBaB', 'xAB', 'aba', 'FIRSTSECONDB'),
+    ('😀абабаб', '😀аб', 'баб', 'FIRSTаSECOND'),
+], ids=['ascii', 'mixed-case', 'unicode-offsets'])
+@pytest.mark.parametrize('reverse_rules', [False, True])
+def test_case_insensitive_literal_keeps_later_overlap_after_displaced_match(
+        text, prefix, pattern, expected, reverse_rules):
+    # The prefix consumes the first literal candidate's beginning. A later
+    # self-overlap is still valid against the unchanged source text.
+    rules = (PronunciationRule(prefix, 'FIRST'),
+             PronunciationRule(pattern, 'SECOND', ignore_case=True))
+    if reverse_rules:
+        rules = tuple(reversed(rules))
+    project = replace(new_project(text), rules=rules)
+    before = encode_project(project)
+    assert pronunciation_preview(project.current_text, project.rules, timeout=3) == (expected, 2)
+    assert encode_project(project) == before
+
+
 def test_real_zero_width_matches_insert_without_losing_source_characters():
     rules = (PronunciationRule('^', 'START ', regex=True), PronunciationRule('$', ' END', regex=True))
     assert pronunciation_preview('abc', rules, timeout=3) == ('START abc END', 2)

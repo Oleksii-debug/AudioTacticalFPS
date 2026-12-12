@@ -1,0 +1,115 @@
+{
+  "scope": "Independent source-only narrow receive review; current native result pending",
+  "local_composition": "e852ce8d8d13800902871a90028e0187355744ea",
+  "tree": "baacca1981b009c977561e1adc64271c56cc1597",
+  "parent": "65af0d99ab2c048d65db8630b41b3d945a15d22b",
+  "public_restored_donor": "409dd529170162b1c297efbddcb64e4a1a1f9a0a",
+  "source_files": {
+    "carr-library/tests/ui/native_api_connections_smoke.py": {
+      "blob": "03c4cb2160eaad7bb3e6c32b0f0afaffe2f67268",
+      "sha256": "b7c1a87ac4c15bfb564b816c8a76b8d0ffd40f07cb644a5a2226e75267aadfb4"
+    },
+    "carr-library/tests/ui/native_provider_jobs_smoke.py": {
+      "blob": "ebb98532816b8225f03adb0a3b8260a27a020be9",
+      "sha256": "fbcdc0e20c6d0f4d4a00ffbb44358cf5184c0d16a303f216589e8d075361e983"
+    },
+    "carr-library/tests/ui/test_provider_jobs_native.py": {
+      "blob": "2b1195b6f54308fccb4313236840cdbc5ae7c822",
+      "sha256": "b75790d5da7c9b78e088dec9e74260da8ea0fed5e08222162c27790ff5564da3"
+    },
+    "carr-library/src/carr_library/ui/provider_job_labels.py": {
+      "blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+      "sha256": "4e422e94dc72f57d7423ac4cc3619474405c2f21ec79c115d5c21777c91f5e27"
+    },
+    "carr-library/src/carr_library/ui/api_connections.py": {
+      "blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+      "sha256": "c48430542be10cfe0df220c38c81bb445483d969f9d09960cd2ad6de78d1b077"
+    }
+  },
+  "functions_unchanged_from_public409": {
+    "read_hybrid_result": true,
+    "read_restored_plan_refusal": true,
+    "configure": true,
+    "scenario": true,
+    "validate_journey_relationships": true
+  },
+  "accepted_additive_delta": "Live matcher and independent terminal comparison normalize inter-word whitespace only. Existing raw transcripts, widget values/selections, word order/punctuation, owned process/synth/sequence admission and observation bounds remain intact. Two EN/UK wrapping contracts use the same matcher and reject altered word order, punctuation and added unrelated required text.",
+  "primary_logs": [
+    {
+      "path": "/workspace/scratch/4785c6542793/provider-results-current/jobs-final-native-contracts.log",
+      "sha256": "ba6df3f5ae138903ac4329fb33344904169a5dde9825a901b50e37da45618176",
+      "complete_suites": [
+        "tests/ui/test_provider_jobs_native.py: junit_passed=45, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.19"
+      ],
+      "host_interface": null
+    },
+    {
+      "path": "/workspace/scratch/4785c6542793/provider-results-current/jobs-final-localized-receive.log",
+      "sha256": "3b08c05ffb41a54db76c951e37a472fb057331b7531aaca9d5f3ff622d3d7a9f",
+      "complete_suites": [
+        "tests/e2e/test_provider_history_binding_review.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72",
+        "tests/ui/test_api_connections_locale.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.17",
+        "tests/ui/test_provider_jobs_dialog.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.96"
+      ],
+      "host_interface": null
+    },
+    {
+      "path": "/workspace/scratch/4785c6542793/provider-results-current/jobs-final-host-interface.log",
+      "sha256": "e8fa6b0adfcb6bba7ba58012026ea1031ec60d4bb682e1b275decb3424b3975e",
+      "complete_suites": [],
+      "host_interface": {
+        "status": "PASS",
+        "source_only": true,
+        "native_acceptance": "NOT_RUN",
+        "host_signature": "(args, report, *, configure=None, scenario_factory=None)",
+        "required_scenario_context": [
+          "RESULT",
+          "STOP_TASK",
+          "TASK",
+          "accept_file",
+          "activate",
+          "alive",
+          "args",
+          "check",
+          "choice",
+          "confirmation",
+          "endpoint_url",
+          "fixture",
+          "focus",
+          "frame",
+          "inspect_native_controls",
+          "library",
+          "mark",
+          "modal",
+          "open_connections",
+          "operations",
+          "picker_paths",
+          "press",
+          "prior",
+          "private",
+          "provider_jobs",
+          "report",
+          "resources",
+          "secret",
+          "speech",
+          "text_entry",
+          "vault_entries",
+          "wait",
+          "wx"
+        ],
+        "configure_additions": [
+          "provider_jobs"
+        ],
+        "observer_collection": "accepted",
+        "missing_context": []
+      }
+    }
+  ],
+  "result": "SOURCE_SCOPE_PASS",
+  "limitations": [
+    "No native run or new test was executed by the reviewer.",
+    "Original43 actual donor source identity proof remains separate; subsequent45-case and86-case primary logs are read here without claiming an additional full before/after source manifest that these log files do not contain.",
+    "Complete863-case gate belongs to earlierd4f; subsequent affected suites are separately attributed, not added into a fictitious whole-tree test total.",
+    "Final public source pin and actual single EN/UK jobs native results remain pending."
+  ]
+}

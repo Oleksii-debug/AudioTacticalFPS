@@ -9,6 +9,7 @@ from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
+from ..audio.models import speech_language
 from ..reader.language_routing import language_base
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
                                  SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
@@ -124,6 +125,7 @@ class LiveReadingDialog:
         guard()
         import wx
         self.wx, self.guard, self.parent = wx, guard, parent
+        self._session_host = parent
         self._translate = reader_translator(parent)
         self.source, self.location = text, location
         self.source_loader, self.ordinal, self.total = source_loader, ordinal, total
@@ -131,8 +133,13 @@ class LiveReadingDialog:
         self.appearance = None
         self.paced_view = None
         self.dialog = wx.Dialog(parent, title=self._text('Read aloud — {title}', title=title),
-                                size=(920, 780), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+                                size=(920, 780),
+                                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.MINIMIZE_BOX)
         self.dialog.SetName(self._text('Live source reading'))
+        self._native_id = self.dialog.GetId()
+        self.native_alive = True
+        self._native_cleanup = None
+        self._native_cleanup_lock = threading.Lock()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='live-reading')
         self.cancelled = threading.Event()
         self.future = self.session = self.media_request = None
@@ -229,10 +236,19 @@ class LiveReadingDialog:
         self.pacing_button.SetName(self._text('Paced reading'))
         self.pacing_button.Bind(wx.EVT_BUTTON, self.show_pacing)
         row.Add(self.pacing_button, 0, wx.ALL, 3)
+        from .reader_session_labels import session_translator
+        session_text = session_translator(parent)
+        self.session_button = wx.Button(self.dialog, label=session_text('Tray and session hotkeys...'))
+        self.session_button.SetName(session_text('Tray and session hotkeys'))
+        self.session_button.Bind(wx.EVT_BUTTON, self.show_session_controls)
+        row.Add(self.session_button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND | wx.ALL, 4)
         self.dialog.SetSizer(layout)
         self.dialog.SetEscapeId(wx.ID_CLOSE)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
+        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
+        self._language_edited = False
+        self.language.Bind(wx.EVT_TEXT, self._on_language_edit)
         self.voice.Bind(wx.EVT_CHOICE, self._voice_controls)
         self.timer = wx.Timer(self.dialog)
         self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
@@ -251,12 +267,19 @@ class LiveReadingDialog:
             self.player.close()
             self.unregister_player()
             self.executor.shutdown(wait=False, cancel_futures=True)
+            self.closed = True
             self.dialog.Destroy()
             raise
         self._enable()
 
+    def show_session_controls(self, event=None):
+        if self.closed or self.close_pending or not self.native_alive:
+            return
+        from .reader_background import show_session_controls
+        show_session_controls(self, event)
+
     def show_pacing(self, event=None):
-        if self.closed or self.close_pending:
+        if self.closed or self.close_pending or not self.native_alive:
             return
         if (self.future is not None or self.session is not None or self.playing
                 or self.cleanup_pending):
@@ -297,7 +320,7 @@ class LiveReadingDialog:
             self.paced_view = None
 
     def show_appearance(self, event=None):
-        if not self.closed and not self.close_pending and self.appearance is not None:
+        if not self.closed and self.native_alive and not self.close_pending and self.appearance is not None:
             self.appearance.show()
 
     def _text(self, message, **values):
@@ -307,7 +330,7 @@ class LiveReadingDialog:
         return translate(message, **values)
 
     def _say(self, message):
-        if not self.closed:
+        if not self.closed and self.native_alive:
             self.status.ChangeValue(self._text(str(message)))
 
     def _error(self, error):
@@ -317,11 +340,15 @@ class LiveReadingDialog:
         self._enable()
 
     def _select(self, selected):
+        if not self.native_alive:
+            return
         first, last = selected
         self.text.SetSelection(native_offset(self.text, self.source, first),
                                native_offset(self.text, self.source, last))
 
     def _stopped(self):
+        if not self.native_alive:
+            return True
         self.guard()
         return self.cancelled.is_set() or self.closed
 
@@ -337,44 +364,110 @@ class LiveReadingDialog:
         self.guard()
 
     def _enable(self):
-        if self.closed:
+        if self.closed or not self.native_alive:
             return
         idle = self.future is None and self.session is None and not self.close_pending
-        for control in (self.voice, self.language, self.rate, self.pitch, self.volume, self.mode,
-                        self.playback_speed, self.playback_pitch, self.playback_volume,
-                        self.playback_pan, self.playback_mib, self.playback_timeout):
-            control.Enable(idle)
-        for key in ('voices', 'language_voices', 'read', 'prepare', 'resume'):
-            self.controls[key].Enable(idle)
+        states = [(control, idle) for control in (
+            self.voice, self.language, self.mode, self.playback_speed, self.playback_pitch,
+            self.playback_volume, self.playback_pan, self.playback_mib, self.playback_timeout)]
+        states.extend(self._voice_states(idle))
+        states.extend((self.controls[key], idle)
+                      for key in ('voices', 'language_voices', 'read', 'prepare', 'resume'))
         ready = self.session is not None and self.session.current is not None and self.future is None
-        self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
+        actions = {
+            'play': ready and not self.playing and not self.close_pending,
+            'pause': self.can_pause(),
+            'seek': ready and self.player.native is not None and self.player.path is not None,
+            'stop': self.session is not None or self.future is not None,
+        }
+        states.extend((self.controls[key], enabled) for key, enabled in actions.items())
+        destination = (self.status if self.close_pending else
+                       self.controls['pause'] if actions['pause'] else
+                       self.controls['play'] if actions['play'] else
+                       self.controls['stop'] if actions['stop'] else
+                       self.controls['read'] if idle else self.status)
+        self._apply_enabled(states, destination)
+
+    def can_pause(self):
+        """One current sequence-level availability rule for native and tray UI."""
+        if self.closed or not self.native_alive or self.close_pending or self.cleanup_pending:
+            return False
         active = self.session is not None or self.through_book and self.future is not None
-        pausable = active and (self.playing or self.auto_advance or self.through_book or self.pause_requested)
-        self.controls['pause'].Enable(pausable and self.player.native is not None
-                                      and not self.close_pending and not self.cleanup_pending)
-        self.controls['seek'].Enable(ready and self.player.native is not None and self.player.path is not None)
-        self.controls['stop'].Enable(self.session is not None or self.future is not None)
-        if idle:
-            self._voice_controls()
+        return bool(active and (self.playing or self.auto_advance or self.through_book or self.pause_requested)
+                    and self.player.native is not None)
+
+    def _apply_enabled(self, states, destination):
+        # A native focused control must keep an enabled successor before it is
+        # disabled. Preserve focus on text/status/settings that remain usable.
+        lost_focus = any(not enabled and control.HasFocus() for control, enabled in states)
+        for control, enabled in states:
+            if enabled:
+                control.Enable(True)
+        if lost_focus:
+            destination.SetFocus()
+        for control, enabled in states:
+            if not enabled:
+                control.Enable(False)
+
+    def _voice_states(self, idle):
+        index = self.voice.GetSelection()
+        voice = self.voice_rows[index] if 0 <= index < len(self.voice_rows) else None
+        states = []
+        for name, control, default in (('rate', self.rate, '0'), ('pitch', self.pitch, '0'),
+                                      ('volume', self.volume, '1')):
+            supported = voice is None or name in voice.controls
+            states.append((control, idle and supported))
+            if idle and not supported:
+                control.ChangeValue(default)
+        return states
+
+    def _on_language_edit(self, event):
+        # Keep even an empty field or a retyped default across voice refreshes.
+        self._language_edited = True
+        event.Skip()
+
+    def _fill_voice_language(self, event):
+        index = self.voice.GetSelection()
+        if (self._language_edited or event.GetEventObject() is not self.voice
+                or event.GetSelection() != index or not 0 <= index < len(self.voice_rows)):
+            return
+        voice = self.voice_rows[index]
+        if not voice.available or len(voice.languages) != 1:
+            return
+        try:
+            locale = speech_language(voice.languages[0])
+        except ValueError:
+            return
+        # wx.ChangeValue does not emit EVT_TEXT. A later explicit voice choice
+        # can still update this suggestion until the user edits it.
+        self.language.ChangeValue(locale)
 
     def _voice_controls(self, event=None):
-        index = self.voice.GetSelection()
-        if 0 <= index < len(self.voice_rows):
-            voice = self.voice_rows[index]
-            for name, control, default in (('rate', self.rate, '0'), ('pitch', self.pitch, '0'),
-                                            ('volume', self.volume, '1')):
-                supported = name in voice.controls
-                control.Enable(supported and self.session is None and self.future is None)
-                if not supported:
-                    control.ChangeValue(default)
+        if self.closed or not self.native_alive:
+            return
+        idle = self.session is None and self.future is None and not self.close_pending
+        if idle and not self.cleanup_pending and event is not None and self.voice.IsEnabled():
+            self._fill_voice_language(event)
+        self._apply_enabled(self._voice_states(idle),
+                            self.voice if self.voice.IsEnabled() else self.status)
 
     def _work(self, action, done):
-        if self.future is not None or self.closed:
+        if self.future is not None or self.closed or not self.native_alive:
             return False
+        # An admitted worker supersedes any automatic-voice picker still in
+        # a nested native event loop, even if the worker settles before it closes.
+        if getattr(self, '_language_picker', None) is not None:
+            self._language_picker = False
         self.future = self.executor.submit(action)
         self._enable()
         def completed(future):
+            if not self.native_alive:
+                self._retain_native_cleanup()
+                return
             def apply():
+                if not self.native_alive:
+                    self._retain_native_cleanup()
+                    return
                 if self.closed:
                     return
                 self.future = None
@@ -392,7 +485,7 @@ class LiveReadingDialog:
         return True
 
     def reload(self, event=None):
-        if (self.closed or self.close_pending or self.cleanup_pending
+        if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
                 or self.future is not None or self.session is not None):
             return
         self.cancelled.clear()
@@ -452,32 +545,65 @@ class LiveReadingDialog:
         return result
 
     def choose_language_voices(self, event=None):
-        if self.future is not None or self.session is not None or self.close_pending:
+        if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None
+                or getattr(self, '_language_picker', None) is not None):
             return
-        rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
-                for voice in self.voice_rows if voice.available for locale in voice.languages]
-        if not rows:
-            self._error(ValueError('Refresh installed voices before choosing automatic language voices.'))
-            return
-        wx = self.wx
-        dialog = wx.MultiChoiceDialog(self.dialog,
-            self._text('Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
-            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.'),
-            self._text('Automatic language voices'), [label for _, _, label in rows])
-        dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
-                              if (voice, locale) in self.language_voices])
+        token = self._language_picker = object()
         try:
-            if dialog.ShowModal() != wx.ID_OK:
+            self.guard()
+            catalog_owner = self.voice_rows
+            catalog, previous = tuple(catalog_owner), self.language_voices
+            rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
+                    for voice in catalog if voice.available for locale in voice.languages]
+            if not rows:
+                raise ValueError('Refresh installed voices before choosing automatic language voices.')
+            self.cancelled.clear()
+            wx = self.wx
+            dialog = wx.MultiChoiceDialog(self.dialog,
+                self._text('Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
+                'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.'),
+                self._text('Automatic language voices'), [label for _, _, label in rows])
+            try:
+                from .research_actions import localize_dialog_buttons
+                dialog.SetName(self._text('Automatic language voices'))
+                localize_dialog_buttons(dialog, self.parent, wx)
+                dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
+                                      if (voice, locale) in previous])
+                accepted = dialog.ShowModal() == wx.ID_OK
+                indices = tuple(dialog.GetSelections()) if accepted else ()
+            finally:
+                dialog.Destroy()
+            # A native modal runs a nested event loop. Its result belongs only
+            # to the same idle reader, explicit assignments and voice catalog.
+            if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
+                    or self.future is not None or self.session is not None
+                    or self._language_picker is not token):
                 return
-            choices = tuple(rows[index][:2] for index in dialog.GetSelections())
+            self.guard()
+            if not accepted or self.cancelled.is_set():
+                self._say('Automatic language voice selection cancelled. Existing language voices were kept.')
+                self.controls['language_voices'].SetFocus()
+                return
+            if (self.voice_rows is not catalog_owner or tuple(self.voice_rows) != catalog
+                    or self.language_voices != previous):
+                raise ValueError('The local voice choices changed. Reopen automatic language voices.')
+            if any(type(index) is not int or not 0 <= index < len(rows) for index in indices):
+                raise ValueError('Choose valid voices from the current list.')
+            choices = tuple(rows[index][:2] for index in indices)
+            if len({language_base(locale) for _, locale in choices}) != len(choices):
+                raise ValueError('Choose only one automatic voice for each language.')
+            self.language_voices = choices
+            self._say(self._text('Automatic language switching has {count} additional voices for this reading window.', count=len(choices))
+                      if choices else 'Automatic language switching is off.')
+            self.controls['language_voices'].SetFocus()
+        except Exception as exc:
+            if (self._language_picker is token and self.native_alive and not self.closed
+                    and not self.close_pending and not self.cleanup_pending
+                    and self.future is None and self.session is None):
+                self._error(exc)
         finally:
-            dialog.Destroy()
-        if len({language_base(locale) for _, locale in choices}) != len(choices):
-            self._error(ValueError('Choose only one automatic voice for each language.'))
-            return
-        self.language_voices = choices
-        self._say(self._text('Automatic language switching has {count} additional voices for this reading window.', count=len(choices))
-                  if choices else 'Automatic language switching is off.')
+            self._language_picker = None
 
     def _playback_settings(self):
         controls = PlaybackControls(float(self.playback_speed.GetValue()),
@@ -504,7 +630,7 @@ class LiveReadingDialog:
         return tuple(routes)
 
     def read(self, event=None, *, play=True):
-        if self.future is not None or self.session is not None or self.close_pending:
+        if self.closed or not self.native_alive or self.future is not None or self.session is not None or self.close_pending:
             return
         try:
             self.guard()
@@ -595,7 +721,7 @@ class LiveReadingDialog:
 
     def play(self, event=None):
         if (self.session is None or self.session.current is None or self.future is not None
-                or self.closed or self.close_pending or self.cleanup_pending
+                or self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
                 or self.cancelled.is_set() or self.playing):
             return
         self._play_intent = None
@@ -610,7 +736,7 @@ class LiveReadingDialog:
         progress = self.progress
         intent = self._play_intent = object()
         def alive():
-            return (not self.closed and not self.close_pending and not self.cleanup_pending
+            return (self.native_alive and not self.closed and not self.close_pending and not self.cleanup_pending
                     and not self.cancelled.is_set() and not self.playing and not self.pause_requested
                     and self.future is None and self.session is session and session.current is excerpt
                     and self._play_intent is intent and self.player is player and player.native is native
@@ -649,7 +775,7 @@ class LiveReadingDialog:
         self._work(session.pin_playback, pinned)
 
     def pause(self, event=None):
-        if (self.closed or self.close_pending or self.cleanup_pending
+        if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
                 or self.session is None and not (self.through_book and self.future is not None)):
             return
         try:
@@ -698,6 +824,8 @@ class LiveReadingDialog:
             self._error(exc)
 
     def seek(self, event=None):
+        if self.closed or not self.native_alive or self.close_pending:
+            return
         try:
             if self.session is None:
                 raise ValueError('Prepare an utterance before seeking.')
@@ -709,6 +837,8 @@ class LiveReadingDialog:
             self._error(exc)
 
     def where(self, event=None):
+        if self.closed or not self.native_alive:
+            return
         try:
             status = self.player.status()
             span = None if self.session is None or self.session.current is None else self.session.current.selection
@@ -728,7 +858,7 @@ class LiveReadingDialog:
             self._error(exc)
 
     def restore_cursor(self, event=None):
-        if (self.closed or self.close_pending or self.cleanup_pending
+        if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
                 or self.future is not None or self.session is not None):
             return
         text, location = self.source, self.location
@@ -757,7 +887,7 @@ class LiveReadingDialog:
         self._work(load, restored)
 
     def tick(self, event=None):
-        if self.closed or self.future is not None or not self.playing or self.session is None:
+        if self.closed or not self.native_alive or self.future is not None or not self.playing or self.session is None:
             return
         try:
             status = self.player.status()
@@ -788,7 +918,14 @@ class LiveReadingDialog:
             self._error(exc)
 
     def stop(self, event=None):
+        if self.closed:
+            return
+        if not self.native_alive:
+            self._retain_native_cleanup()
+            return
         self._play_intent = None
+        if getattr(self, '_language_picker', None) is not None:
+            self._language_picker = False
         self.playing = self.through_book = self.auto_advance = self.pause_requested = False
         self.cancelled.set()
         if self.session is not None:
@@ -833,14 +970,85 @@ class LiveReadingDialog:
                 self._close_now()
         self._work(release, released)
 
+    def _native_destroyed(self, event):
+        try:
+            if event.GetId() != self._native_id:
+                return
+            background = getattr(self, '_background_controls', None)
+            if background is not None:
+                background.detach()
+            self.native_alive = False
+            self.destroyed = True
+            if not self.closed:
+                self.close_pending = True
+                self._play_intent = None
+                self.cancelled.set()
+                if self.session is not None:
+                    self.session.cancel.set()
+                try:
+                    self.timer.Stop()
+                    if self.media_request is not None:
+                        self.media_request.close()
+                        self.media_request = None
+                    if self.appearance is not None:
+                        self.appearance.close()
+                    self.unregister_player()
+                finally:
+                    self._retain_native_cleanup()
+        finally:
+            event.Skip()
+
+    def _retain_native_cleanup(self):
+        # A forced native deletion can outlive the GUI loop. Retain the same
+        # worker, player and PCM until their existing cleanup confirms release.
+        # This callback never reads or writes a widget or checkpoints a cursor.
+        with self._native_cleanup_lock:
+            if self._native_cleanup is not None or self.closed:
+                return
+            self.cancelled.set()
+            if self.session is not None:
+                self.session.cancel.set()
+            def finish():
+                future = self.future
+                if future is not None:
+                    if not future.done():
+                        return False
+                    try:
+                        future.result()
+                    except BaseException as exc:
+                        self.warning = str(exc)
+                self.player.close()
+                if self.session is not None:
+                    self.session.close()
+                    self.session = None
+                self.future = None
+                self.executor.shutdown(wait=False, cancel_futures=True)
+                self.playing = self.through_book = self.auto_advance = self.pause_requested = False
+                self.closed = True
+                return True
+            from ..audio.cleanup import pending_cleanup
+            pending = pending_cleanup(finish, message='The closed reader is still releasing its existing audio owner.')
+            self._native_cleanup = pending.cleanup_owner
+
     def close(self, event=None):
         if self.closed:
+            return
+        if not self.native_alive:
+            self._retain_native_cleanup()
             return
         self.close_pending = True
         self.stop()
 
     def _close_now(self):
         if self.closed:
+            return
+        from .reader_background import close_session_controls
+        if not close_session_controls(self):
+            self.close_pending = False
+            from .reader_session_labels import session_translator
+            self._say(session_translator(self.parent)(
+                'Session controls are inactive but their native cleanup is pending. Close the reader again to retry.'))
+            self._enable()
             return
         if getattr(self, 'paced_view', None) is not None:
             self.paced_view.on_close()

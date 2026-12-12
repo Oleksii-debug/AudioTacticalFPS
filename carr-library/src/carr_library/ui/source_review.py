@@ -11,6 +11,7 @@ from hashlib import sha256
 
 from ..reader.source_file import prepare_source_file, launch_source_file
 from ..research.topic_tree import TopicTree
+from .studio_dialog_language import accessible_caption, dialog_language, dialog_translator
 
 
 REVIEW_GUIDANCE = (
@@ -24,6 +25,87 @@ REVIEW_GUIDANCE = (
     'copy; editing that copy does not change the retained source. This action '
     'does not verify printed page numbering.'
 )
+
+
+_REVIEW_UK = {
+    REVIEW_GUIDANCE: (
+        'Ця необов’язкова дія записує незалежне порівняння, виконане людиною. Вилучений текст можна '
+        'читати без схвалення. Перед записом перевірки порівняйте весь текст нижче з початковою '
+        'сторінкою PDF. Читання того самого OCR в іншій програмі або збіг результатів різних '
+        'парсерів не є незалежним порівнянням. Якщо оригінал містить лише зображення, потрібен '
+        'рецензент, який може перевірити це зображення. Залиште сторінку неперевіреною, якщо '
+        'таке порівняння недоступне або текст відрізняється. Відкриття оригіналу передає читалці '
+        'окрему точну копію для перегляду; її редагування не змінює збережене джерело. Ця дія '
+        'не перевіряє друковану нумерацію сторінок.'),
+    'Independent PDF text review': 'Незалежна перевірка тексту PDF',
+    'Independent review instructions': 'Вказівки щодо незалежної перевірки',
+    'Full extracted PDF page text': 'Повний вилучений текст сторінки PDF',
+    '&Open original PDF in the default reader': 'Відкрити початковий PDF у типовій читалці (&O)',
+    "Independent reviewer's name or reference": 'Ім’я або посилання на незалежного рецензента',
+    'Independent comparison completed; the full extracted text is exact':
+        'Незалежне порівняння завершено; весь вилучений текст точний',
+    'Confirm completed independent comparison': 'Підтвердити завершене незалежне порівняння',
+    'Source review status': 'Стан перевірки джерела',
+    '&Record independent text review': 'Записати незалежну перевірку тексту (&R)',
+    '&Leave unchanged': 'Залишити без змін (&L)',
+    'Unverified. No independent text review is recorded.':
+        'Не перевірено. Незалежну перевірку тексту не записано.',
+    'Independent text review recorded by {reviewer}. Use Revoke selected PDF page review to withdraw it.':
+        'Незалежну перевірку тексту записав рецензент {reviewer}. Щоб відкликати її, скористайтеся дією відкликання перевірки вибраної сторінки PDF.',
+    'The earlier review was revoked. This page remains unverified; the old approval cannot be restored here.':
+        'Попередню перевірку відкликано. Сторінка залишається неперевіреною; попереднє схвалення тут відновити неможливо.',
+    "Enter the independent reviewer's name or reference.": 'Введіть ім’я або посилання на незалежного рецензента.',
+    'Original opened. Compare physical PDF page {page} with the full extracted text.':
+        'Оригінал відкрито. Порівняйте фізичну сторінку PDF {page} з усім вилученим текстом.',
+    'An independent comparison must be confirmed before recording a review.':
+        'Перед записом перевірки потрібно підтвердити незалежне порівняння.',
+    'Select a physical PDF page in Search. TXT and DOCX sources cannot receive a PDF page review.':
+        'Виберіть фізичну сторінку PDF у пошуку. Джерелам TXT і DOCX не можна призначати перевірку сторінки PDF.',
+    'The source preview changed. Open its review again.': 'Попередній перегляд джерела змінився. Відкрийте перевірку знову.',
+    'This session is only for withdrawing an independent review.': 'Цей сеанс призначено лише для відкликання незалежної перевірки.',
+    'The selected source or its review status changed. Open the review again; no change was saved.':
+        'Вибране джерело або стан його перевірки змінилися. Відкрийте перевірку знову; зміни не збережено.',
+    'The selected source changed. Open its review again.': 'Вибране джерело змінилося. Відкрийте його перевірку знову.',
+    'Confirm that an independent comparison was completed.': 'Підтвердьте, що незалежне порівняння завершено.',
+    'An existing or revoked review cannot be replaced here.': 'Наявну або відкликану перевірку тут замінити неможливо.',
+    'Review cancelled; no change was saved.': 'Перевірку скасовано; зміни не збережено.',
+    'Confirm withdrawal of this independent text review.': 'Підтвердьте відкликання цієї незалежної перевірки тексту.',
+    'This page has no active review to revoke.': 'Ця сторінка не має чинної перевірки для відкликання.',
+    'Revocation cancelled; no change was saved.': 'Відкликання скасовано; зміни не збережено.',
+    'The selected source belongs to another library.': 'Вибране джерело належить іншій бібліотеці.',
+    'Open Search and select a PDF result when the current operation is complete.':
+        'Після завершення поточної операції відкрийте пошук і виберіть результат PDF.',
+    'Open the Search tab and select a PDF result first.': 'Спершу відкрийте вкладку пошуку та виберіть результат PDF.',
+    'The selected result belongs to a different library.': 'Вибраний результат належить іншій бібліотеці.',
+    'The selected result belongs to a different research topic.': 'Вибраний результат належить іншій темі дослідження.',
+    'The library data location changed. Open the source review again.':
+        'Розташування даних бібліотеки змінилося. Відкрийте перевірку джерела знову.',
+    'The selected result changed. Open its review again.': 'Вибраний результат змінився. Відкрийте його перевірку знову.',
+    'The library or topic changed before the operation started.': 'Бібліотека або тема змінилися до початку операції.',
+    'Review left unchanged. The extracted text remains available for reading.':
+        'Перевірку залишено без змін. Вилучений текст залишається доступним для читання.',
+    'Recording independent PDF text review': 'Запис незалежної перевірки тексту PDF',
+    'Independent text review recorded. Search again to load its current status. Printed page numbering was not approved.':
+        'Незалежну перевірку тексту записано. Повторіть пошук, щоб завантажити її поточний стан. Друковану нумерацію сторінок не схвалено.',
+    'Review not recorded: {error}': 'Перевірку не записано: {error}',
+    'The selected page has no active review to revoke.': 'Вибрана сторінка не має чинної перевірки для відкликання.',
+    'Revoke the independent text review for physical PDF page {page}?\n\nIts quotations will require review before copying or exporting. The existing approval cannot be reinstated here. Original text and research notes are kept.':
+        'Відкликати незалежну перевірку тексту фізичної сторінки PDF {page}?\n\nПеред копіюванням або експортом її цитати потребуватимуть перевірки. Наявне схвалення тут відновити неможливо. Початковий текст і дослідницькі нотатки буде збережено.',
+    'Revoke selected PDF page review': 'Відкликати перевірку вибраної сторінки PDF',
+    'Yes': 'Так', 'No': 'Ні',
+    'Review left unchanged.': 'Перевірку залишено без змін.',
+    'Revoking independent PDF text review': 'Відкликання незалежної перевірки тексту PDF',
+    'Independent text review revoked. Search again to load its current status. Existing source text and notes were kept.':
+        'Незалежну перевірку тексту відкликано. Повторіть пошук, щоб завантажити її поточний стан. Наявний текст джерела та нотатки збережено.',
+    'Review not revoked: {error}': 'Перевірку не відкликано: {error}',
+}
+
+
+def _review_status(page, tr):
+    if page.state == 'reviewed':
+        return tr('Independent text review recorded by {reviewer}. Use Revoke selected PDF page review to withdraw it.',
+                  reviewer=page.review[-2])
+    return tr(page.status)
 
 
 def _reviewer(value):
@@ -195,41 +277,52 @@ class ReviewDialog:
 
     def __init__(self, wx, parent, session, guard):
         self.wx, self.session, self.guard = wx, session, guard
+        tr = self.tr = dialog_translator(parent, _REVIEW_UK)
         self.decision = None
-        self.dialog = wx.Dialog(parent, title='Independent PDF text review', size=(820, 720))
+        self.dialog = wx.Dialog(parent, title=tr('Independent PDF text review'), size=(820, 720))
         layout = wx.BoxSizer(wx.VERTICAL)
         self.dialog.SetSizer(layout)
-        guidance = wx.TextCtrl(self.dialog, value=REVIEW_GUIDANCE,
+        layout.Add(wx.StaticText(self.dialog, label=tr('Independent review instructions')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        guidance = wx.TextCtrl(self.dialog, value=tr(REVIEW_GUIDANCE),
                                style=wx.TE_MULTILINE | wx.TE_READONLY)
-        guidance.SetName('Independent review instructions')
+        guidance.SetName(tr('Independent review instructions'))
         layout.Add(guidance, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(self.dialog, label=tr('Full extracted PDF page text')),
+                   0, wx.LEFT | wx.RIGHT, 8)
         reader = wx.TextCtrl(self.dialog, value=session.page.preview,
                              style=wx.TE_MULTILINE | wx.TE_READONLY)
-        reader.SetName('Full extracted PDF page text')
+        self._page_reader = reader
+        reader.SetName(tr('Full extracted PDF page text'))
         reader.SetInsertionPoint(0)
         layout.Add(reader, 3, wx.EXPAND | wx.ALL, 8)
-        original = wx.Button(self.dialog, label='&Open original PDF in the default reader')
+        original = wx.Button(self.dialog, label=tr('&Open original PDF in the default reader'))
+        original.SetName(accessible_caption(tr('&Open original PDF in the default reader')))
         original.Bind(wx.EVT_BUTTON, self._open_original)
         layout.Add(original, 0, wx.ALL, 8)
-        layout.Add(wx.StaticText(self.dialog, label='Independent reviewer\'s name or reference'),
+        layout.Add(wx.StaticText(self.dialog, label=tr('Independent reviewer\'s name or reference')),
                    0, wx.LEFT | wx.RIGHT, 8)
         self.reviewer = wx.TextCtrl(self.dialog, value='')
-        self.reviewer.SetName('Independent reviewer\'s name or reference')
+        self.reviewer.SetName(tr('Independent reviewer\'s name or reference'))
         self.reviewer.SetMaxLength(512)
         layout.Add(self.reviewer, 0, wx.EXPAND | wx.ALL, 8)
         self.confirmed = wx.CheckBox(self.dialog,
-            label='Independent comparison completed; the full extracted text is exact')
-        self.confirmed.SetName('Confirm completed independent comparison')
+            label=tr('Independent comparison completed; the full extracted text is exact'))
+        self.confirmed.SetName(tr('Confirm completed independent comparison'))
         self.confirmed.SetValue(False)
         layout.Add(self.confirmed, 0, wx.EXPAND | wx.ALL, 8)
-        self.status = wx.TextCtrl(self.dialog, value=session.page.status, style=wx.TE_READONLY)
-        self.status.SetName('Source review status')
+        layout.Add(wx.StaticText(self.dialog, label=tr('Source review status')), 0, wx.LEFT | wx.RIGHT, 8)
+        self.status = wx.TextCtrl(self.dialog, value=_review_status(session.page, tr),
+                                  style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.status.SetName(tr('Source review status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self.record = wx.Button(self.dialog, label='&Record independent text review')
+        self.record = wx.Button(self.dialog, label=tr('&Record independent text review'))
+        self.record.SetName(accessible_caption(tr('&Record independent text review')))
         self.record.Bind(wx.EVT_BUTTON, self._accept)
         buttons.Add(self.record, 0, wx.ALL, 8)
-        cancel = wx.Button(self.dialog, wx.ID_CANCEL, label='&Leave unchanged')
+        cancel = wx.Button(self.dialog, wx.ID_CANCEL, label=tr('&Leave unchanged'))
+        cancel.SetName(accessible_caption(tr('&Leave unchanged')))
         cancel.SetDefault()
         buttons.Add(cancel, 0, wx.ALL, 8)
         layout.Add(buttons, 0, wx.ALL, 0)
@@ -251,7 +344,7 @@ class ReviewDialog:
         self.record.Enable(ready)
 
     def _error(self, error):
-        self.status.SetValue(str(error))
+        self.status.SetValue(self.tr(str(error)))
         self.status.SetFocus()
 
     def _open_original(self, event=None):
@@ -260,8 +353,8 @@ class ReviewDialog:
             self.confirmed.SetValue(False)
             self._update()
             self.session.open_original(self.wx.LaunchDefaultApplication)
-            self.status.SetValue('Original opened. Compare physical PDF page '
-                                 + str(self.session.page.locator.index) + ' with the full extracted text.')
+            self.status.SetValue(self.tr('Original opened. Compare physical PDF page {page} with the full extracted text.',
+                                         page=self.session.page.locator.index))
         except Exception as exc:
             self._error(exc)
 
@@ -272,6 +365,14 @@ class ReviewDialog:
             reviewer = _reviewer(self.reviewer.GetValue())
             if self.confirmed.GetValue() is not True or self.session.page.state != 'unverified':
                 raise ValueError('An independent comparison must be confirmed before recording a review.')
+            # A readonly control can still truncate or transform its value.
+            # Allow native CRLF/LF presentation only. Never fold glyphs, strip
+            # spaces or change the original text bound to the review.
+            visible = self._page_reader.GetValue()
+            if visible.replace('\r\n', '\n') != self.session.page.preview.replace('\r\n', '\n'):
+                self.confirmed.SetValue(False)
+                self._update()
+                raise ValueError('The source preview changed. Open its review again.')
             self.decision = reviewer
             self.dialog.EndModal(self.wx.ID_OK)
         except Exception as exc:
@@ -354,51 +455,58 @@ class SourceReviewActions:
         self.frame.report(message)
 
     def review(self, event=None):
+        tr = dialog_translator(self.frame, _REVIEW_UK)
         try:
             selected = self._capture()
             session = self._session(selected)
             dialog = self.dialog_factory(self.wx, self.frame, session, lambda: self._guard(selected))
             reviewer = dialog.show()
             if reviewer is None:
-                self.frame.report('Review left unchanged. The extracted text remains available for reading.')
+                self.frame.report(tr('Review left unchanged. The extracted text remains available for reading.'))
                 self._restore_focus(selected)
                 return
             self._guard(selected)
-            self.frame.run_job('Recording independent PDF text review',
+            self.frame.run_job(tr('Recording independent PDF text review'),
                 lambda: self._run(selected, lambda: session.approve(reviewer, confirmed=True,
                                         cancelled=self.frame.cancel_event.is_set)),
-                lambda _: self._finished(selected, 'Independent text review recorded. Search again to '
-                    'load its current status. Printed page numbering was not approved.'))
+                lambda _: self._finished(selected, tr('Independent text review recorded. Search again to '
+                    'load its current status. Printed page numbering was not approved.')),
+                failed=lambda error: self.frame.report(tr('Review not recorded: {error}', error=tr(str(error)))))
         except Exception as exc:
-            self.frame.report(f'Review not recorded: {exc}')
+            self.frame.report(tr('Review not recorded: {error}', error=tr(str(exc))))
 
     def revoke(self, event=None):
+        tr = dialog_translator(self.frame, _REVIEW_UK)
         try:
             selected = self._capture()
             session = self._session(selected, revocation_only=True)
             if session.page.state != 'reviewed':
                 raise ValueError('The selected page has no active review to revoke.')
             dialog = self.wx.MessageDialog(self.frame,
-                f'Revoke the independent text review for physical PDF page {session.page.locator.index}?\n\n'
+                tr('Revoke the independent text review for physical PDF page {page}?\n\n'
                 'Its quotations will require review before copying or exporting. '
                 'The existing approval cannot be reinstated here. Original text and research notes are kept.',
-                'Revoke selected PDF page review', self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_WARNING)
+                   page=session.page.locator.index),
+                tr('Revoke selected PDF page review'), self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_WARNING)
+            if dialog_language(self.frame) == 'uk':
+                dialog.SetYesNoLabels(tr('Yes'), tr('No'))
             try:
                 confirmed = dialog.ShowModal() == self.wx.ID_YES
             finally:
                 dialog.Destroy()
             if not confirmed:
-                self.frame.report('Review left unchanged.')
+                self.frame.report(tr('Review left unchanged.'))
                 self._restore_focus(selected)
                 return
             self._guard(selected)
-            self.frame.run_job('Revoking independent PDF text review',
+            self.frame.run_job(tr('Revoking independent PDF text review'),
                 lambda: self._run(selected, lambda: session.revoke(confirmed=True,
                                         cancelled=self.frame.cancel_event.is_set)),
-                lambda _: self._finished(selected, 'Independent text review revoked. Search again to '
-                    'load its current status. Existing source text and notes were kept.'))
+                lambda _: self._finished(selected, tr('Independent text review revoked. Search again to '
+                    'load its current status. Existing source text and notes were kept.')),
+                failed=lambda error: self.frame.report(tr('Review not revoked: {error}', error=tr(str(error)))))
         except Exception as exc:
-            self.frame.report(f'Review not revoked: {exc}')
+            self.frame.report(tr('Review not revoked: {error}', error=tr(str(exc))))
 
 
 def install_source_review_actions(frame):

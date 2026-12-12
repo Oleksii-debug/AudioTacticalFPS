@@ -16,6 +16,7 @@ from carr_library.ui import media_conversion as ui
 class Control:
     def __init__(self, value=''):
         self.value, self.selection, self.items, self.enabled = value, -1, [], True
+        self.focus = SimpleNamespace(window=None)
     def GetValue(self):
         return self.value
     def SetValue(self, value):
@@ -31,6 +32,12 @@ class Control:
         self.items, self.selection = list(values), -1
     def Enable(self, enabled=True):
         self.enabled = bool(enabled)
+    def IsEnabled(self):
+        return self.enabled
+    def SetFocus(self):
+        self.focus.window = self
+    def HasFocus(self):
+        return self.focus.window is self
     def SetInsertionPoint(self, position):
         pass
 
@@ -94,9 +101,9 @@ class Service:
     def definition(self, identity):
         assert identity == self.prepared['id']
         return self.prepared
-    def run(self, identity, *, cancelled, content_cancelled, progress):
+    def run(self, identity, *, cancelled, content_cancelled, progress, pause_requested=lambda: False):
         self.calls.append(('run', identity))
-        if cancelled() or content_cancelled():
+        if cancelled() or content_cancelled() or pause_requested():
             raise InterruptedError('Synthetic acknowledged stop')
         return dict(id=identity, status='complete', completed=1, total=1)
     def verify(self, identity, *, cancelled, content_cancelled):
@@ -134,6 +141,11 @@ def view_fixture(tmp_path, language='en'):
              'preset_load', 'preset_save', 'new', 'refresh', 'load', 'prepare', 'start',
              'pause', 'stop', 'verify', 'export', 'close')
     view.buttons = {name: Control() for name in names}
+    focus = SimpleNamespace(window=None)
+    for control in (*view.buttons.values(), view.status, view.outputs):
+        control.focus = focus
+    view.dialog = SimpleNamespace(IsShown=lambda: True, IsModal=lambda: True,
+                                  IsActive=lambda: True)
     view.session = view._make_session(Mock())
     def finish(*, deliver=True):
         frame.finish(deliver=deliver)
@@ -255,15 +267,74 @@ def test_ambiguous_native_stream_choice_is_empty_until_explicit_selection(tmp_pa
 
 def test_pause_and_stop_target_only_current_running_media_job(tmp_path):
     view, finish = view_fixture(tmp_path)
-    view.current_job = 'a' * 32
-    view.session.busy, view.session.kind = True, 'prepare'
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    view.service.calls.clear()
     view.pause()
     assert view.service.calls == []
-    view.session.kind = 'run'
+    view.start()
     view.pause()
     view.session.stop()
-    assert view.service.calls == [('control', 'a' * 32, 'pause'), ('control', 'a' * 32, 'cancel')]
+    assert view.service.calls == []  # No durable control lookup on another run.
     assert view.session.cancel.is_set() and not view.buttons['stop'].enabled
+    finish()
+    assert view.service.calls == []
+
+
+@pytest.mark.parametrize('point', ['admission', 'before-worker', 'reentered-start'])
+def test_res08_early_pause_is_owned_and_resume_is_fresh(tmp_path, monkeypatch, point):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness, synthetic_worker, committed_hashes, calls
+
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=1, acknowledged=1, status='paused')
+    view, finish = view_fixture(root)
+    view.service = Harness(job)
+    view.current_job, view.definition = job.name, definition
+    log = tmp_path / 'calls.log'
+    monkeypatch.setattr(conversion.media_worker, 'convert_item', synthetic_worker(log))
+    before = committed_hashes(job)
+    control = (job / 'control.json').read_bytes()
+    if point == 'admission':
+        changed = view.session.changed
+        def during_admission():
+            changed()
+            if view.session.busy and view.session.kind == 'run':
+                view.pause()
+        view.session.changed = during_admission
+    view.start()
+    if point != 'admission':
+        view.pause()
+    if point == 'reentered-start':
+        view.start()
+    finish()
+    assert view.service.verify(job.name)['status'] == 'paused'
+    assert view.service.verify(job.name)['completed'] == 1
+    assert not log.exists() and committed_hashes(job) == before
+    assert (job / 'control.json').read_bytes() == control
+    if point == 'admission':
+        view.session.changed = changed
+    view.start()
+    finish()
+    assert view.summary['completed'] == 3 and view.summary['status'] == 'complete'
+    assert calls(log) == [2, 3]
+    assert all(committed_hashes(job)[key] == value for key, value in before.items())
+
+
+@pytest.mark.parametrize('signal', ['pause', 'stop'])
+def test_res08_no_dialog_control_write_during_postcheck(tmp_path, monkeypatch, signal):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    original_verify = view.service.verify
+    monkeypatch.setattr(view.service, 'control', Mock(side_effect=AssertionError('Foreign run control')))
+    def verifying(*args, **kwargs):
+        getattr(view, 'pause' if signal == 'pause' else '_request_stop')()
+        return original_verify(*args, **kwargs)
+    monkeypatch.setattr(view.service, 'verify', verifying)
+    view.start()
+    finish()
+    view.service.control.assert_not_called()
+    assert view.summary['completed'] == 1
 
 
 def test_modal_close_waits_for_settled_operation_and_discards_late_callbacks(tmp_path):
@@ -331,7 +402,6 @@ def test_native_handlers_keep_final_content_checks_cancellable(
     destination = tmp_path / 'exported-audio'
     if operation == 'export':
         view.summary = dict(completed=3, total=3)
-        view.dialog = object()
 
         class Choice:
             def __init__(self, value):
@@ -753,6 +823,24 @@ def test_async_media_failure_uses_owning_dialog_without_losing_diagnostic(
 
 
 @pytest.mark.parametrize('language,expected', [
+    ('en', 'The media item exceeded its selected time allowance.'),
+    ('uk', 'Перевищено вибраний ліміт часу на обробку медіафайла.'),
+])
+def test_media_worker_deadline_is_not_reported_as_file_access_failure(tmp_path, language, expected):
+    view, finish = view_fixture(tmp_path, language)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    job = view.current_job
+    view.service.run = Mock(side_effect=TimeoutError('The media item exceeded its selected time allowance.'))
+    view.service.verify = Mock()
+    view.start()
+    finish()
+    assert view.status.value == expected
+    assert view.current_job == job and view.buttons['start'].enabled
+    assert not view.session.busy and not view.buttons['export'].enabled
+    view.service.verify.assert_not_called()
+
+
+@pytest.mark.parametrize('language,expected', [
     ('en', 'Stopping; waiting for the current worker and file checks to finish.'),
     ('uk', 'Зупинення: очікування завершення поточного процесу та перевірок файлів.'),
 ])
@@ -870,3 +958,478 @@ def test_res08_admitted_output_operation_replaces_or_invalidates_evidence(
     else:
         assert view.summary is not previous and view.summary['completed'] == 1
         assert view.outputs.items and view.buttons['export'].enabled
+
+
+
+def export_focus_fixture(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    view.summary = dict(completed=1, total=1)
+    view.controls()
+    trace = []
+
+    class Choice:
+        def __init__(self, kind, value):
+            self.kind, self.value = kind, value
+        def ShowModal(self):
+            trace.append(('show', self.kind))
+            return 1
+        def GetPath(self):
+            return self.value
+        def GetValue(self):
+            return self.value
+        def Destroy(self):
+            trace.append(('destroy', self.kind))
+
+    view.wx.ID_OK = 1
+    view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 0, 1
+    view.wx.DirDialog = lambda *a, **k: Choice('parent', str(tmp_path))
+    view.wx.TextEntryDialog = lambda *a, **k: Choice('name', 'Результат Ω')
+    view.service.export = Mock(return_value=tmp_path / 'Результат Ω')
+    original = view.frame.run_job
+
+    def submit(*args, **kwargs):
+        assert trace == [('show', 'parent'), ('destroy', 'parent'),
+                         ('show', 'name'), ('destroy', 'name')]
+        if view.dialog.IsShown() and view.dialog.IsModal() and view.dialog.IsActive():
+            assert view.status.HasFocus()
+        trace.append(('submit', 'export'))
+        return original(*args, **kwargs)
+
+    view.frame.run_job = submit
+    view.buttons['export'].SetFocus()
+    return view, finish, trace
+
+
+@pytest.mark.parametrize('synchronous', [False, True])
+def test_export_retires_both_modals_before_dispatch_and_returns_owned_focus(tmp_path, synchronous):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    if synchronous:
+        submit = view.frame.run_job
+        def immediate(*args, **kwargs):
+            submit(*args, **kwargs)
+            view.frame.finish()
+        view.frame.run_job = immediate
+    view.export()
+    if not synchronous:
+        assert view.session.busy and view.status.HasFocus()
+        assert not view.buttons['export'].IsEnabled()
+        finish()
+    assert not view.session.busy and view.buttons['export'].IsEnabled()
+    assert view.buttons['export'].HasFocus()
+    assert 'Verified audio and provenance exported' in view.status.value
+    view.service.export.assert_called_once()
+    assert trace[-1] == ('submit', 'export')
+
+
+@pytest.mark.parametrize('interruption', ['user-control', 'other-application', 'hidden', 'nonmodal',
+                                          'library-change', 'worker-error'])
+def test_export_completion_respects_user_focus_and_current_owner(tmp_path, interruption):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    view.export()
+    if interruption == 'user-control':
+        view.buttons['close'].SetFocus()
+    elif interruption == 'other-application':
+        view.dialog.IsActive = lambda: False
+    elif interruption == 'hidden':
+        view.dialog.IsShown = lambda: False
+    elif interruption == 'nonmodal':
+        view.dialog.IsModal = lambda: False
+    elif interruption == 'library-change':
+        view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+    elif interruption == 'worker-error':
+        view.service.export.side_effect = ValueError('Synthetic export failure')
+    finish()
+    assert not view.buttons['export'].HasFocus()
+    if interruption == 'user-control':
+        assert view.buttons['close'].HasFocus()
+    elif interruption == 'worker-error':
+        assert view.status.HasFocus() and 'Synthetic export failure' in view.status.value
+    elif interruption == 'library-change':
+        assert view.session.closed
+
+
+def test_stale_export_completion_cannot_replace_newer_status_or_focus(tmp_path):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    view.export()
+    finish()
+    old_generation = view.session.generation
+    view.session.generation += 1
+    view.status.ChangeValue('Newer operation')
+    view.status.SetFocus()
+    view._exported(view.current_job, old_generation)
+    assert view.status.value == 'Newer operation' and view.status.HasFocus()
+
+
+@pytest.mark.parametrize('interruption', ['other-application', 'hidden', 'nonmodal', 'library-change'])
+def test_export_modal_teardown_cannot_focus_an_inactive_or_retired_owner(tmp_path, interruption):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    original = view.wx.TextEntryDialog
+
+    def chooser(*args, **kwargs):
+        dialog = original(*args, **kwargs)
+        destroy = dialog.Destroy
+        def dismissed():
+            destroy()
+            if interruption == 'other-application':
+                view.dialog.IsActive = lambda: False
+            elif interruption == 'hidden':
+                view.dialog.IsShown = lambda: False
+            elif interruption == 'nonmodal':
+                view.dialog.IsModal = lambda: False
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        dialog.Destroy = dismissed
+        return dialog
+
+    view.wx.TextEntryDialog = chooser
+    view.export()
+    assert not view.status.HasFocus()
+    if interruption == 'library-change':
+        assert not view.session.busy and view.frame.pending is None
+        view.service.export.assert_not_called()
+    else:
+        finish()
+        assert not view.status.HasFocus()
+
+
+
+def export_view(tmp_path, *, hook=lambda view, phase: None, accepted=True):
+    view, finish = view_fixture(tmp_path)
+    view.dialog = Mock()
+    view.current_job = 'a' * 32
+    view.definition = {'id': view.current_job, 'inputs': [{}]}
+    view.summary = {'id': view.current_job, 'completed': 1, 'total': 1, 'outputs': []}
+    view.service.export = Mock(return_value=tmp_path / 'Аудіо Ω')
+    dialogs = []
+
+    class Picker:
+        def __init__(self, phase):
+            self.phase = phase
+            self.destroyed = False
+            dialogs.append(self)
+
+        def ShowModal(self):
+            hook(view, self.phase)
+            return 1 if accepted else 0
+
+        def GetPath(self):
+            return str(tmp_path)
+
+        def GetValue(self):
+            return 'Аудіо Ω'
+
+        def Destroy(self):
+            self.destroyed = True
+            hook(view, self.phase + '-destroy')
+
+    view.wx.ID_OK = 1
+    view.wx.DD_DEFAULT_STYLE = view.wx.DD_DIR_MUST_EXIST = 0
+    view.wx.DirDialog = lambda *args, **kwargs: Picker('parent')
+    view.wx.TextEntryDialog = lambda *args, **kwargs: Picker('name')
+    return view, finish, dialogs
+
+
+@pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+    def replace(view, at):
+        if at != phase:
+            return
+        if change == 'job':
+            view.current_job = 'b' * 32
+            view.definition = {'id': view.current_job, 'inputs': [{}]}
+        elif change == 'review':
+            view.summary = dict(view.summary)
+        else:
+            # A different operation may settle during a native modal loop.
+            view.session.generation += 1
+        view.status.ChangeValue('Newer review remains selected')
+
+    view, _, dialogs = export_view(tmp_path, hook=replace)
+    view.export()
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+    assert view.status.value == 'Newer review remains selected'
+    assert all(picker.destroyed for picker in dialogs)
+
+
+@pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+    view, _, dialogs = export_view(tmp_path)
+    if state == 'busy':
+        view.session.busy = True
+    elif state == 'working':
+        view.frame.working = True
+    elif state == 'closed':
+        view.session.closed = True
+    elif state == 'closing':
+        view.frame._closing = True
+    else:
+        view.summary['completed'] = 0
+    view.export()
+    assert dialogs == []
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+
+
+def test_media_export_modal_reentry_dispatches_only_one_reviewed_job(tmp_path):
+    entered = False
+
+    def reenter(view, phase):
+        nonlocal entered
+        if phase == 'parent' and not entered:
+            entered = True
+            view.export()
+
+    view, finish, dialogs = export_view(tmp_path, hook=reenter)
+    view.export()
+    assert len(dialogs) == 2
+    assert all(picker.destroyed for picker in dialogs)
+    assert len(view.frame.calls) == 1
+    finish()
+    assert view.service.export.call_count == 1
+    assert view.service.export.call_args.args == ('a' * 32, tmp_path / 'Аудіо Ω')
+
+
+def test_media_export_cancellation_releases_modal_for_next_explicit_attempt(tmp_path):
+    view, finish, dialogs = export_view(tmp_path, accepted=False)
+    summary = view.summary
+    view.export()
+    assert len(dialogs) == 1 and dialogs[0].destroyed
+    assert view.frame.calls == [] and view.summary is summary
+    view.wx.DirDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetPath=lambda: str(tmp_path), Destroy=lambda: None)
+    view.wx.TextEntryDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetValue=lambda: 'Аудіо Ω', Destroy=lambda: None)
+    view.export()
+    assert len(view.frame.calls) == 1
+    finish()
+    view.service.export.assert_called_once()
+
+
+@pytest.mark.parametrize('change', ['library', 'job', 'definition', 'review',
+                                    'generation', 'working', 'close-requested'])
+def test_export_focus_callback_cannot_replace_the_review_before_dispatch(tmp_path, change):
+    view, _, dialogs = export_view(tmp_path)
+    focus = view.status.SetFocus
+
+    def dispatched_focus():
+        assert len(dialogs) == 2 and all(picker.destroyed for picker in dialogs)
+        focus()
+        if change == 'library':
+            view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        elif change == 'job':
+            view.current_job = 'b' * 32
+        elif change == 'definition':
+            view.definition = dict(view.definition)
+        elif change == 'review':
+            view.summary = dict(view.summary)
+        elif change == 'generation':
+            view.session.generation += 1
+        elif change == 'working':
+            view.frame.working = True
+        elif change == 'close-requested':
+            view.session.close_requested = True
+        view.status.ChangeValue('Newer review remains selected after native focus')
+
+    view.status.SetFocus = dispatched_focus
+    view.export()
+    assert view.frame.calls == [] and view.frame.pending is None
+    view.service.export.assert_not_called()
+    assert view.status.value == 'Newer review remains selected after native focus'
+    assert not view._export_modal
+
+
+def test_export_focus_callback_reentry_cannot_open_another_pair_of_pickers(tmp_path):
+    view, finish, dialogs = export_view(tmp_path)
+    focus = view.status.SetFocus
+
+    def dispatched_focus():
+        focus()
+        view.export()
+
+    view.status.SetFocus = dispatched_focus
+    view.export()
+    assert len(dialogs) == 2 and all(picker.destroyed for picker in dialogs)
+    assert len(view.frame.calls) == 1 and not view._export_modal
+    finish()
+    view.service.export.assert_called_once()
+    assert view.buttons['export'].HasFocus()
+
+
+def input_picker_fixture(tmp_path, action, callback=lambda: None, phase='destroy', accepted=True):
+    view, finish = view_fixture(tmp_path)
+    trace = []
+    selected = str(tmp_path / ('ffmpeg.exe' if action == 'choose_runtime' else 'Україна Ω.wav'))
+    if action == 'add_folder':
+        selected = str(tmp_path)
+        (tmp_path / 'Україна Ω.wav').write_bytes(b'local synthetic input')
+    class Picker:
+        def ShowModal(self):
+            trace.append('show')
+            if phase == 'show':
+                callback(view)
+            return 1 if accepted else 0
+        def GetPath(self):
+            trace.append('read')
+            return selected
+        def GetPaths(self):
+            return [self.GetPath()]
+        def Destroy(self):
+            trace.append('destroy')
+            if phase == 'destroy':
+                callback(view)
+    view.wx.ID_OK = 1
+    view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST, view.wx.FD_MULTIPLE = 1, 2, 4
+    view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 1, 2
+    view.wx.FileDialog = view.wx.DirDialog = lambda *a, **k: Picker()
+    return view, finish, trace, selected
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+@pytest.mark.parametrize('phase', ['show', 'destroy'])
+def test_res08_input_picker_does_not_mutate_replaced_draft(tmp_path, action, phase):
+    def replace(view):
+        view.new()
+        view.add_paths((tmp_path / 'replacement.wav',))
+        view.report('replacement status')
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, replace, phase)
+    getattr(view, action)()
+    assert trace[-1] == 'destroy'
+    assert view.sources == (str(tmp_path / 'replacement.wav'),)
+    assert view.service.ffmpeg is None
+    assert view.status.value == 'replacement status'
+    assert not view.frame.calls and not view.session.busy
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+def test_res08_input_picker_retires_before_accepting_current_selection(tmp_path, action):
+    def before_accept(view):
+        assert not view.sources
+        assert view.service.ffmpeg is None
+        assert not view.frame.calls and not view.session.busy
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, before_accept)
+    getattr(view, action)()
+    assert trace == ['show', 'read', 'destroy']
+    if action == 'add_folder':
+        assert view.session.busy and len(view.frame.calls) == 1
+        finish()
+        assert view.sources == (str(tmp_path / 'Україна Ω.wav'),)
+    elif action == 'add_files':
+        assert view.sources == (selected,)
+    else:
+        assert view.service.ffmpeg == selected
+        assert view.runtime.value == selected
+
+
+def test_res08_runtime_picker_cannot_replace_processor_after_worker_admission(tmp_path):
+    def start(view):
+        view.start()
+        assert view.session.busy
+    view, finish, trace, selected = input_picker_fixture(tmp_path, 'choose_runtime', start)
+    prepare_view(view, finish, tmp_path / 'existing.wav')
+    view.service.ffmpeg = 'reviewed-ffmpeg.exe'
+    view.runtime.ChangeValue('reviewed-ffmpeg.exe')
+    view.choose_runtime()
+    assert trace == ['show', 'read', 'destroy']
+    assert view.service.ffmpeg == view.runtime.value == 'reviewed-ffmpeg.exe'
+    assert view.session.busy
+    finish()
+    assert view.summary['completed'] == 1
+
+
+@pytest.mark.parametrize('action', ['add_files', 'add_folder', 'choose_runtime'])
+def test_res08_input_picker_blocks_reentry_and_releases_after_cancel(tmp_path, action):
+    def reenter(view):
+        view.add_files()
+        view.add_folder()
+        view.choose_runtime()
+    view, finish, trace, selected = input_picker_fixture(tmp_path, action, reenter, 'show', False)
+    getattr(view, action)()
+    getattr(view, action)()
+    assert trace == ['show', 'destroy', 'show', 'destroy']
+    assert not view.sources and view.service.ffmpeg is None
+    assert not view.frame.calls and not view.session.busy
+
+
+def preset_picker_fixture(tmp_path, hook=lambda view: None, phase='destroy', accepted=True):
+    view, finish = view_fixture(tmp_path)
+    trace = []
+    name = 'Мій {preset} Ω'
+    class Picker:
+        def ShowModal(self):
+            trace.append('show')
+            if phase == 'show':
+                hook(view)
+            return 1 if accepted else 0
+        def GetValue(self):
+            trace.append('read')
+            return name
+        def Destroy(self):
+            trace.append('destroy')
+            if phase == 'destroy':
+                hook(view)
+    view.wx.ID_OK = 1
+    view.wx.TextEntryDialog = lambda *a, **k: Picker()
+    return view, finish, trace, name
+
+
+@pytest.mark.parametrize('phase', ['show', 'destroy'])
+@pytest.mark.parametrize('change', ['new_draft', 'different_preset', 'invalid_preset'])
+def test_res08_preset_picker_rejects_stale_review(tmp_path, phase, change):
+    def replace(view):
+        if change == 'new_draft':
+            view.new()
+            view.add_paths((tmp_path / 'replacement.wav',))
+        elif change == 'different_preset':
+            view.fields['title'].SetValue('different title')
+        else:
+            view.fields['format'].SetSelection(-1)
+        view.report('replacement status')
+    view, finish, trace, name = preset_picker_fixture(tmp_path, replace, phase)
+    view.save_preset()
+    assert trace[-1] == 'destroy'
+    assert not view.service.named and not view.frame.calls and not view.session.busy
+    assert view.status.value == 'replacement status'
+
+
+def test_res08_preset_picker_saves_review_only_after_retirement(tmp_path):
+    def before_save(view):
+        assert not view.frame.calls and not view.session.busy
+        assert not view.service.named
+    view, finish, trace, name = preset_picker_fixture(tmp_path, before_save)
+    view.fields['title'].SetValue('Український заголовок Ω')
+    reviewed = ui.preset_from_controls(view.fields)
+    view.save_preset()
+    assert trace == ['show', 'read', 'destroy']
+    assert len(view.frame.calls) == 1 and view.session.busy
+    finish()
+    assert view.service.named == {name: reviewed.to_dict()}
+    assert name in view.status.value
+
+
+def test_res08_preset_picker_blocks_reentry_and_releases_after_cancel(tmp_path):
+    def reenter(view):
+        view.save_preset()
+        view.choose_runtime()
+        view.export()
+    view, finish, trace, name = preset_picker_fixture(tmp_path, reenter, 'show', False)
+    view.save_preset()
+    view.save_preset()
+    assert trace == ['show', 'destroy', 'show', 'destroy']
+    assert not view.service.named and not view.frame.calls and not view.session.busy
+
+
+def test_res08_preset_picker_cannot_save_after_worker_admission(tmp_path):
+    def start(view):
+        view.inspect()
+        assert view.session.busy
+    view, finish, trace, name = preset_picker_fixture(tmp_path, start)
+    view.add_paths((tmp_path / 'input.wav',))
+    view.save_preset()
+    assert trace == ['show', 'read', 'destroy']
+    assert len(view.frame.calls) == 1 and view.session.busy
+    finish()
+    assert not view.service.named
+    assert view.service.calls == [('inspect', (str(tmp_path / 'input.wav'),))]

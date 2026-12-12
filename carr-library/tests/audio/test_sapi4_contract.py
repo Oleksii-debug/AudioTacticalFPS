@@ -518,3 +518,53 @@ def test_synthesis_publication_retains_original_parent_stage_and_pcm(world, monk
     assert not target.exists() and path.is_file()
     # Neither a replaced directory nor a substituted PCM becomes cleanup-owned.
     assert foreign[0][0].read_bytes() == foreign[0][1]
+
+
+@pytest.mark.parametrize('bad', [b'1e9999', b'-1e9999', b'NaN', b'Infinity',
+    b'-Infinity', b'{"x":1,"x":2}', b'"\xff"'])
+def test_sapi4_parent_rejects_malformed_response(tmp_path, monkeypatch, bad):
+    host = tmp_path / 'host.exe'
+    host.write_bytes(b'host')
+    monkeypatch.setattr(sapi4, 'host32', lambda: host)
+    prefix = json.dumps(dict(protocol=sapi4.PROTOCOL, architecture=32,
+                             operation='voices')).encode()[:-1] + b',"result":'
+    monkeypatch.setattr(sapi4, '_run', lambda *a, **k: prefix + bad + b'}')
+    with pytest.raises(engines.EngineUnavailable, match='invalid response'):
+        sapi4._call({'operation': 'voices'}, tmp_path, cancelled=lambda: False)
+
+
+@pytest.mark.parametrize('value', [[], ['Київ', 'Voice 🎵'], [1, 0.125, -0.5]])
+@pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
+def test_sapi4_parent_preserves_valid_response(tmp_path, monkeypatch, value, bom):
+    host = tmp_path / 'host.exe'
+    host.write_bytes(b'host')
+    monkeypatch.setattr(sapi4, 'host32', lambda: host)
+    response = dict(protocol=sapi4.PROTOCOL, architecture=32, operation='voices', result=value)
+    monkeypatch.setattr(sapi4, '_run', lambda *a, **k: bom + json.dumps(
+        response, ensure_ascii=False).encode('utf-8'))
+    assert sapi4._call({'operation': 'voices'}, tmp_path, cancelled=lambda: False) == value
+
+
+@pytest.mark.parametrize('value', ['\ud800', '\udfff', 'voice\udc00'])
+def test_sapi4_rejects_invalid_unicode_metadata(value):
+    with pytest.raises(sapi4.ModelManifestError, match='Invalid SAPI 4 review text'):
+        sapi4._plain(value, 261)
+
+
+@pytest.mark.parametrize('value', ['Українська', 'English', 'Голос 🎵', 'e\u0301'])
+def test_sapi4_preserves_valid_unicode_metadata(value):
+    assert sapi4._plain(value, 261) == value
+
+
+def test_sapi4_parent_normalizes_parser_recursion_failure(tmp_path, monkeypatch):
+    host = tmp_path / 'host.exe'
+    host.write_bytes(b'host')
+    monkeypatch.setattr(sapi4, 'host32', lambda: host)
+    monkeypatch.setattr(sapi4, '_run', lambda *a, **k: b'[]')
+
+    def too_deep(*args, **kwargs):
+        raise RecursionError('synthetic parser depth failure')
+
+    monkeypatch.setattr(sapi4.json, 'loads', too_deep)
+    with pytest.raises(engines.EngineUnavailable, match='invalid response'):
+        sapi4._call({'operation': 'voices'}, tmp_path, cancelled=lambda: False)

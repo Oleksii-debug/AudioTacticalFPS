@@ -392,7 +392,7 @@ class Storage:
                 'SELECT physical,printed FROM page WHERE verified=1'
                 + ('' if revision is None else ' AND revision=?'), parameters):
             try:
-                Locator('physical_page', physical, printed, True)
+                Locator.from_persisted('physical_page', physical, printed, True)
             except ValueError as exc:
                 raise sqlite3.IntegrityError('invalid verified printed label') from exc
 
@@ -436,7 +436,7 @@ class Storage:
         """
         from ..citations.anchors import Identity, Locator, Metadata, resolve, validate_span
         from ..research.saved_evidence import _note
-        from ..research.span_snapshot import _decode_snapshot
+        from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
         from ..research.saved_topic_query import _definition
         from ..research.topic_tree import _id, _name, _position
 
@@ -479,7 +479,23 @@ class Storage:
             _id(topic)
             _id(ident)
             _note(note)
-            for anchor in validate_span(_decode_snapshot(payload, checksum)):
+            primary, references = decode_evidence_snapshot(payload, checksum)
+            for reference in references:
+                if reference.topic != topic or reference.evidence == ident:
+                    raise ValueError('invalid evidence source reference membership')
+                source = self.db.execute('SELECT CASE WHEN length(CAST(payload AS BLOB))<=? '
+                    'THEN payload END,checksum FROM research_evidence WHERE workspace=? AND topic=? AND id=?',
+                    (MAX_PAYLOAD, ws, reference.topic, reference.evidence)).fetchone()
+                if source is None or source[1] != reference.checksum:
+                    raise ValueError('evidence source reference membership or snapshot changed')
+                source_primary, _ = decode_evidence_snapshot(*source)
+                if any(anchor not in source_primary for anchor in reference.anchors):
+                    raise ValueError('evidence source reference anchors changed')
+            # Validate each contiguous span independently. References never
+            # become a joined multi-edition quotation or an artificial page.
+            anchors = (anchor for span in (primary, *(ref.anchors for ref in references))
+                       for anchor in validate_span(span))
+            for anchor in anchors:
                 if anchor.identity.workspace != ws:
                     raise ValueError('invalid evidence snapshot identity')
                 identity, locator = anchor.identity, anchor.locator
@@ -494,7 +510,7 @@ class Storage:
                 if row is None:
                     raise ValueError('missing sealed evidence source')
                 source_id = Identity(*row[:4])
-                source_locator = (Locator('physical_page', row[5], row[6], bool(row[7]))
+                source_locator = (Locator.from_persisted('physical_page', row[5], row[6], bool(row[7]))
                                   if row[5] is not None else Locator('logical_segment', row[4]))
                 resolve(anchor, source_id, source_locator, row[8])
                 metadata = self.db.execute('''SELECT author,title,volume,edition_label

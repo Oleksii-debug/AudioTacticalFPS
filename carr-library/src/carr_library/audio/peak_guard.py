@@ -10,6 +10,7 @@ from pathlib import Path
 import tempfile
 import math
 
+from ..native_file_metadata import stream_change_time
 from . import ffmpeg as audio
 from .export_measurement import measure_encoded_output
 from .jobs import (check_cancelled, file_identity, regular_file, sha256_file,
@@ -47,9 +48,12 @@ def encode_peak_guard(source, output, *, ffmpeg, format, metadata=None,
                 attempts += 1
                 audio.transcode(source, candidate, ffmpeg=ffmpeg, format=format,
                                 metadata=metadata, gain_db=gain_db, cancelled=cancelled)
-                on_status('Measuring the decoded listening copy.')
-                check_cancelled(cancelled)
-                report = measure_encoded_output(candidate, format=format, ffmpeg=ffmpeg, cancelled=cancelled)
+                # Bind the encoder result before dispatching the status callback.
+                # The measurement lease alone would admit a replacement made by it.
+                with verified_reader(candidate, expected_identity=file_identity(regular_file(candidate))):
+                    on_status('Measuring the decoded listening copy.')
+                    check_cancelled(cancelled)
+                    report = measure_encoded_output(candidate, format=format, ffmpeg=ffmpeg, cancelled=cancelled)
                 peak = report['true_peak_dbfs']
                 if attempts == 1:
                     initial_peak = peak
@@ -67,10 +71,22 @@ def encode_peak_guard(source, output, *, ffmpeg, format, metadata=None,
         # The source/metadata leases have completed before any final publication.
         check_cancelled(cancelled)
         identity = file_identity(regular_file(candidate))
-        if sha256_file(candidate, expected_identity=identity, cancelled=cancelled) != report['sha256']:
-            raise RuntimeError('The encoded listening copy changed after peak measurement.')
-        check_cancelled(cancelled)
-        publish_noreplace(candidate, output, cancelled=cancelled)
+        with verified_reader(candidate, expected_identity=identity) as stream:
+            change_time = stream_change_time(stream)
+            if sha256_file(candidate, expected_identity=identity, cancelled=cancelled) != report['sha256']:
+                raise RuntimeError('The encoded listening copy changed after peak measurement.')
+
+        def publication_cancelled():
+            if cancelled():
+                return True
+            # The existing publisher calls this again after its writable fsync
+            # and before rename. Release the read lease before its native move.
+            with verified_reader(candidate, expected_identity=identity) as stream:
+                if stream_change_time(stream) != change_time:
+                    raise RuntimeError('The encoded listening copy changed before publication.')
+            return False
+
+        publish_noreplace(candidate, output, cancelled=publication_cancelled)
     return report, {'attempts': attempts, 'gain_db': gain_db, 'initial_true_peak_dbfs': initial_peak,
                     'status': ('unknown' if peak is None else 'over_full_scale' if peak > 0 else
                                'corrected' if gain_db else 'within_full_scale')}

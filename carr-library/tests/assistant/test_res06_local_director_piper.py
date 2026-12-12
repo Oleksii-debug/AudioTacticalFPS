@@ -345,76 +345,6 @@ def test_direct_proposal_requires_its_own_exact_review(case, monkeypatch, varian
     assert not list(scope.output_root.iterdir())
 
 
-@pytest.mark.parametrize('admitted', [False, True])
-def test_synthesis_observer_records_resource_dispatch_once_with_exact_lease(case, tmp_path, admitted):
-    import wave
-    from carr_library.audio.engines import synthesize_with_resources
-
-    probe, _, _, _, _ = case
-    lease = object()
-    actual, leases = [], []
-
-    class LegacyRegistry:
-        def synthesize(self, text, output, **settings):
-            actual.append((text, dict(settings)))
-            with wave.open(str(output), 'wb') as stream:
-                stream.setparams((1, 2, 24000, 32, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x01\x00' * 32)
-            return output
-
-    class AdmittedRegistry(LegacyRegistry):
-        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
-            leases.append(resource_lease)
-            return self.synthesize(text, output, **settings)
-
-    wrapped = AdmittedRegistry() if admitted else LegacyRegistry()
-    observed = probe.ObservedRegistry(wrapped)
-    settings = {'voice': VOICE, 'language': probe.LANGUAGE, 'rate': 0, 'pitch': 0,
-                'volume': 1, 'cancelled': lambda: False}
-    for index, content in enumerate((probe.FIRST, probe.SECOND)):
-        output = tmp_path / f'observed-{index}.wav'
-        result = synthesize_with_resources(observed, content, output,
-                                           resource_lease=lease, **settings)
-        assert result is output
-    assert actual == [(probe.FIRST, settings), (probe.SECOND, settings)]
-    assert leases == ([lease, lease] if admitted else [])
-    assert len(observed.calls) == 2
-    assert [row['pcm_sha256'] for row in observed.calls] == [
-        probe.sha(tmp_path / 'observed-0.wav'), probe.sha(tmp_path / 'observed-1.wav')]
-    probe.verify_initial_synthesis(observed.calls, VOICE)
-
-
-@pytest.mark.parametrize('admitted', [False, True])
-def test_synthesis_observer_preserves_resource_dispatch_failure_without_receipt(case, tmp_path, admitted):
-    from carr_library.audio.engines import synthesize_with_resources
-
-    probe, _, _, _, _ = case
-    lease = object()
-    primary = InterruptedError('original synthesis stop')
-    attempts, leases = [], []
-
-    class LegacyRegistry:
-        def synthesize(self, text, output, **settings):
-            attempts.append((text, output, dict(settings)))
-            raise primary
-
-    class AdmittedRegistry(LegacyRegistry):
-        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
-            leases.append(resource_lease)
-            return self.synthesize(text, output, **settings)
-
-    observed = probe.ObservedRegistry(AdmittedRegistry() if admitted else LegacyRegistry())
-    output = tmp_path / 'failed.wav'
-    settings = {'voice': VOICE, 'language': probe.LANGUAGE}
-    with pytest.raises(InterruptedError) as caught:
-        synthesize_with_resources(observed, probe.FIRST, output,
-                                  resource_lease=lease, **settings)
-    assert caught.value is primary
-    assert attempts == [(probe.FIRST, output, settings)]
-    assert leases == ([lease] if admitted else [])
-    assert observed.calls == [] and not output.exists()
-
-
 def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):
     import shutil
     probe, service, scope, profile, _ = case
@@ -445,6 +375,11 @@ def test_direct_route_executes_only_after_review_and_replays_receipt(case, monke
     'valid', 'empty', 'missing-master', 'missing-stem', 'missing-subtitles',
     'missing-timeline', 'duplicate', 'traversal', 'absolute', 'symlink',
     'bool-size', 'wrong-stem-directory', 'master-as-stem', 'symlink-master', 'symlink-stem',
+    'reversed-srt', 'extra-srt', 'wrong-srt-time', 'wrong-timeline-text', 'wrong-timeline-source',
+    'wrong-timeline-rate', 'wrong-pause', 'bool-frame', 'overrun',
+    'wrong-master-name', 'wrong-stem-label-key', 'float-frames', 'wrong-result-rate',
+    'wrong-result-duration', 'trailing-frames', 'silent-master-first', 'silent-master-second',
+    'silent-stem-first', 'silent-stem-second', 'noisy-stem-pause',
 ])
 def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch, variant):
     """The qualification verifier must fail closed even if readable WAVs exist."""
@@ -456,14 +391,48 @@ def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch,
     root.mkdir()
     run = root / 'run'
     run.mkdir()
-    master, stem = run / 'master.wav', run / 'stem.wav'
+    master = run / ('alternate.wav' if variant == 'wrong-master-name' else 'master.wav')
+    stem = run / 'stem.wav'
     for path in (master, stem):
+        role = 'master' if path == master else 'stem'
+        tone, zero = b'\x41\x01' * 2, b'\0' * 4
+        first = zero if variant == f'silent-{role}-first' else tone
+        second = zero if variant == f'silent-{role}-second' else tone
+        pause = tone if role == 'stem' and variant == 'noisy-stem-pause' else zero
         with wave.open(str(path), 'wb') as stream:
-            stream.setparams((2, 2, 24000, 64, 'NONE', 'not compressed'))
-            stream.writeframes(b'\x41\x01' * 128)
+            stream.setparams((2, 2, 24000, 4800, 'NONE', 'not compressed'))
+            stream.writeframes(first * 1200 + pause * 2400 + second * 1200)
     srt, timeline = run / 'subtitles.srt', run / 'timeline.json'
-    srt.write_text('Ранок.\nHello.', encoding='utf-8')
-    timeline.write_text(json.dumps({'lines': [{'role': 'Narrator'}] * 2}), encoding='utf-8')
+    first_cue = '1\n00:00:00,000 --> 00:00:00,050\nNarrator: Ранок.\n'
+    second_cue = '2\n00:00:00,150 --> 00:00:00,200\nNarrator: Hello.\n'
+    srt_text = first_cue + '\n' + second_cue
+    measured = {'source_sha256': 'fixture', 'sample_rate': 24000, 'lines': [
+        {'role': 'Narrator', 'text': 'Ранок.', 'start_frame': 0, 'end_frame': 1200},
+        {'role': 'Narrator', 'text': 'Hello.', 'start_frame': 3600, 'end_frame': 4800},
+    ]}
+    if variant == 'reversed-srt':
+        srt_text = second_cue + '\n' + first_cue
+    elif variant == 'extra-srt':
+        srt_text += '\n' + second_cue
+    elif variant == 'wrong-srt-time':
+        srt_text = srt_text.replace('00:00:00,150', '00:00:00,140')
+    elif variant == 'wrong-timeline-text':
+        measured['lines'][0]['text'] = 'Інший текст.'
+    elif variant == 'wrong-timeline-source':
+        measured['source_sha256'] = 'another-source'
+    elif variant == 'wrong-timeline-rate':
+        measured['sample_rate'] = 16000
+    elif variant == 'wrong-pause':
+        measured['lines'][1]['start_frame'] = 3500
+    elif variant == 'bool-frame':
+        measured['lines'][0]['start_frame'] = False
+    elif variant == 'overrun':
+        measured['lines'][1]['end_frame'] = 4801
+    elif variant == 'trailing-frames':
+        # One omitted PCM frame still rounds to the same SRT timestamp.
+        measured['lines'][1]['end_frame'] = 4799
+    srt.write_text(srt_text, encoding='utf-8')
+    timeline.write_text(json.dumps(measured), encoding='utf-8')
 
     def receipt(path, name=None):
         return {'name': name or path.name, 'size': path.stat().st_size,
@@ -477,7 +446,8 @@ def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch,
 
     files = [receipt(path) for path in (master, stem, srt, timeline)]
     result = {'status': 'complete', 'source_sha256': 'fixture', 'output': str(master),
-              'frames': 64, 'files': files, 'stems': [str(stem)],
+              'frames': 4800, 'sample_rate': 24000, 'duration_seconds': 0.2,
+              'files': files, 'stems': [str(stem)],
               'measurements': {'clipped': False},
               'stem_labels': {'stem.wav': 'Narrator (pre-master)'}, 'run_key': 'fixture'}
     plan = SimpleNamespace(source_sha256='fixture', render_schema_version=3)
@@ -516,8 +486,16 @@ def test_render_proof_requires_complete_confined_receipts(tmp_path, monkeypatch,
         alias = run / 'stem-alias.wav'
         link_to(alias, stem)
         result['stems'] = [str(alias)]
+    elif variant == 'wrong-stem-label-key':
+        result['stem_labels'] = {'other.wav': 'Narrator (pre-master)'}
+    elif variant == 'float-frames':
+        result['frames'] = 4800.0
+    elif variant == 'wrong-result-rate':
+        result['sample_rate'] = 16000
+    elif variant == 'wrong-result-duration':
+        result['duration_seconds'] = 0.3
     if variant == 'valid':
-        assert probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)['frames'] == 64
+        assert probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)['frames'] == 4800
     else:
         with pytest.raises(ValueError):
             probe.verify_render(result, plan, ('Ранок.', 'Hello.'), root)
@@ -669,3 +647,73 @@ def test_direct_receipt_is_bound_to_reviewed_plan(case, tmp_path, variant):
     else:
         with pytest.raises(ValueError):
             probe.verify_direct_receipt(actual, scope, plan)
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_synthesis_observer_records_resource_dispatch_once_with_exact_lease(case, tmp_path, admitted):
+    import wave
+    from carr_library.audio.engines import synthesize_with_resources
+
+    probe, _, _, _, _ = case
+    lease = object()
+    actual, leases = [], []
+
+    class LegacyRegistry:
+        def synthesize(self, text, output, **settings):
+            actual.append((text, dict(settings)))
+            with wave.open(str(output), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 32, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x01\x00' * 32)
+            return output
+
+    class AdmittedRegistry(LegacyRegistry):
+        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+            leases.append(resource_lease)
+            return self.synthesize(text, output, **settings)
+
+    wrapped = AdmittedRegistry() if admitted else LegacyRegistry()
+    observed = probe.ObservedRegistry(wrapped)
+    settings = {'voice': VOICE, 'language': probe.LANGUAGE, 'rate': 0, 'pitch': 0,
+                'volume': 1, 'cancelled': lambda: False}
+    for index, content in enumerate((probe.FIRST, probe.SECOND)):
+        output = tmp_path / f'observed-{index}.wav'
+        result = synthesize_with_resources(observed, content, output,
+                                           resource_lease=lease, **settings)
+        assert result is output
+    assert actual == [(probe.FIRST, settings), (probe.SECOND, settings)]
+    assert leases == ([lease, lease] if admitted else [])
+    assert len(observed.calls) == 2
+    assert [row['pcm_sha256'] for row in observed.calls] == [
+        probe.sha(tmp_path / 'observed-0.wav'), probe.sha(tmp_path / 'observed-1.wav')]
+    probe.verify_initial_synthesis(observed.calls, VOICE)
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_synthesis_observer_preserves_resource_dispatch_failure_without_receipt(case, tmp_path, admitted):
+    from carr_library.audio.engines import synthesize_with_resources
+
+    probe, _, _, _, _ = case
+    lease = object()
+    primary = InterruptedError('original synthesis stop')
+    attempts, leases = [], []
+
+    class LegacyRegistry:
+        def synthesize(self, text, output, **settings):
+            attempts.append((text, output, dict(settings)))
+            raise primary
+
+    class AdmittedRegistry(LegacyRegistry):
+        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+            leases.append(resource_lease)
+            return self.synthesize(text, output, **settings)
+
+    observed = probe.ObservedRegistry(AdmittedRegistry() if admitted else LegacyRegistry())
+    output = tmp_path / 'failed.wav'
+    settings = {'voice': VOICE, 'language': probe.LANGUAGE}
+    with pytest.raises(InterruptedError) as caught:
+        synthesize_with_resources(observed, probe.FIRST, output,
+                                  resource_lease=lease, **settings)
+    assert caught.value is primary
+    assert attempts == [(probe.FIRST, output, settings)]
+    assert leases == ([lease] if admitted else [])
+    assert observed.calls == [] and not output.exists()

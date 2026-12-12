@@ -17,6 +17,9 @@ def choose_backup_capacity(parent):
         'for explicitly prepared large TXT/PDF requests. Individual audio and other sidecar limits remain unchanged.'),
         translate('Complete-backup capacity'), tuple(translate(choice) for choice in CHOICES))
     try:
+        from .research_actions import localize_dialog_buttons
+        dialog.SetName(translate('Complete-backup capacity'))
+        localize_dialog_buttons(dialog, parent, wx)
         dialog.SetSelection(0)
         if dialog.ShowModal() != wx.ID_OK:
             return False, None

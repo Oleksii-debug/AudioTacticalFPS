@@ -232,3 +232,80 @@ def test_readonly_publication_fields_have_native_preceding_labels(language, fiel
     assert kind == 'label' and preceding.parent is target.parent
     assert preceding.label == target.name == publication_text(language, caption)
     assert target.style & value.wx.TE_READONLY
+
+@pytest.mark.parametrize('language,value,expected', [
+    ('uk', '0,25', .25), ('uk', '-1,5', -1.5),
+    ('uk', ' 0,75 ', .75), ('uk', '1.25', 1.25),
+    ('en', '0.25', .25), ('en', '-1.5', -1.5),
+    ('uk', '1,5e1', 15.), ('en', '1.5e1', 15.),
+])
+def test_publication_decimal_entry(language, value, expected):
+    window = make_window(language)
+    assert window._number(value) == expected
+
+
+@pytest.mark.parametrize('language,value', [
+    ('en', '0,25'), ('uk', '1,2,3'), ('uk', '1,234.5'),
+    ('uk', '1.234,5'), ('uk', ''), ('en', 'abc'),
+])
+def test_publication_rejects_malformed_decimal_entry(language, value):
+    with pytest.raises(ValueError):
+        make_window(language)._number(value)
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_publication_mapping_preserves_literal_provenance(language):
+    from carr_library.ui.publication_labels import publication_mapping, publication_interval_caption
+    row = {'kind': 'future_kind', 'source_ref': 'A & Б {source}', 'source_start': 0,
+           'source_end': 42, 'start': .125, 'end': 1.5, 'sample_rate': 48000,
+           'internal_field': 'must not appear', 'text': 'Original text'}
+    before = row.copy()
+    labels = ('Тип інтервалу', 'Посилання на джерело', 'Початок у джерелі',
+              'Кінець у джерелі', 'Початок аудіо', 'Кінець аудіо', 'Частота дискретизації') if language == 'uk' else (
+              'kind', 'source_ref', 'source_start', 'source_end', 'start', 'end', 'sample_rate')
+    assert publication_mapping(language, row).splitlines() == [
+        f'{label}: {value}' for label, value in zip(labels, (
+            'future_kind', 'A & Б {source}', 0, 42, .125, 1.5, 48000))]
+    assert publication_interval_caption(language, 201, row) == (
+        '201. future_kind — 0.125 ' + ('с' if language == 'uk' else 's'))
+    assert row == before
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_publication_display_uses_localized_provenance_and_preserves_text(language):
+    from unittest.mock import Mock
+    from carr_library.ui.publication_labels import publication_mapping, publication_interval_caption
+    window = make_window(language)
+    row = {'kind': 'speech', 'start': .125, 'text': 'Оригінал & {draft}', 'source_ref': 'source:1'}
+    document = SimpleNamespace(intervals=(row,), chapters=({'first_interval': 0, 'title': 'A & Б'},))
+    window.session = SimpleNamespace(document=document, index=0, cursor=.125)
+    for name in ('text', 'mapping', 'seek_seconds', 'interval', 'chapter'):
+        setattr(window, name, Mock())
+    window.text.GetLastPosition.return_value = len(row['text'])
+    module.MediaOverlayDialog._display(window)
+    window.text.ChangeValue.assert_called_once_with(row['text'])
+    window.mapping.ChangeValue.assert_called_once_with(publication_mapping(language, row) + '\n' +
+        publication_text(language, 'This packaged source mapping does not approve a research quotation.'))
+    window.interval.SetItems.assert_called_once_with([publication_interval_caption(language, 1, row)])
+    window.chapter.SetItems.assert_called_once_with(['1. A & Б'])
+    window.seek_seconds.ChangeValue.assert_called_once_with('0.125000')
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_publication_playback_settings_accept_displayed_decimal_convention(language, monkeypatch):
+    window = make_window(language)
+    calls = []
+    def controls(*values):
+        calls.append(values)
+        return values
+    monkeypatch.setattr(module, 'PlaybackControls', controls)
+    monkeypatch.setattr(module, 'ReadingBudget', lambda **kwargs: kwargs)
+    values = ('0.25', '-1.5', '0.75', '-0.5', '1.5')
+    if language == 'uk':
+        values = tuple(value.replace('.', ',') for value in values)
+    for field, value in zip(('playback_speed', 'playback_pitch', 'playback_volume', 'playback_pan', 'minutes'), values):
+        setattr(window, field, SimpleNamespace(GetValue=lambda value=value: value))
+    window.max_mib = SimpleNamespace(GetValue=lambda: '32')
+    assert window._playback_settings() == ((.25, -1.5, .75, -.5),
+        {'max_bytes': 32 * 1024**2, 'timeout': 90.})
+    assert calls == [(.25, -1.5, .75, -.5)]

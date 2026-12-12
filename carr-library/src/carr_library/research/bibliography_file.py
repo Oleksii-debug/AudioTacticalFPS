@@ -20,22 +20,30 @@ def _state(info):
 
 def _local_path(path, label):
     raw = os.fspath(path)
-    if not isinstance(raw, str) or not raw or raw.startswith(('\\\\', '//', '\\??\\')):
+    if not isinstance(raw, str) or not raw:
+        raise ValueError(f'Choose a local {label} file, without a network or device path.')
+    normalized = raw.replace('\\', '/')
+    if normalized.startswith(('//', '/??/')):
         raise ValueError(f'Choose a local {label} file, without a network or device path.')
     # pathlib discards terminal separators and dot components. Win32 also
     # trims trailing spaces and dots, potentially selecting another file.
-    if raw.replace('\\', '/').rsplit('/', 1)[-1] in ('', '.', '..'):
+    if normalized.rsplit('/', 1)[-1] in ('', '.', '..'):
         raise ValueError(f'Choose a local {label} filename, not a folder or alias.')
     windows = PureWindowsPath(raw)
+    native = Path(raw)
     parts = [part for part in windows.parts if part != windows.anchor]
+    parts.extend(part for part in native.parts if part != native.anchor)
     if (windows.drive and (len(windows.drive) != 2 or windows.drive[1] != ':'
-                          or not windows.drive[0].isalpha() or not windows.root)
+                          or windows.drive[0] not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+                          or not windows.root)
+            or (os.name == 'nt' and windows.root and not windows.drive)
             or any(PureWindowsPath(part).is_reserved() or ':' in part
                    or (part != '..' and part.rstrip(' .') != part)
-                   or any(char in '<>"|?*' or ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF
+                   or any(char in '<>"/\\|?*' or ord(char) < 32
+                          or 127 <= ord(char) < 160 or 0xD800 <= ord(char) <= 0xDFFF
                           for char in part) for part in parts)):
         raise ValueError(f'Choose a local {label} filename without Windows devices, alternate streams or trailing dots/spaces.')
-    requested = Path(raw).absolute()
+    requested = native.absolute()
     if os.name == 'nt':
         import ctypes
         from ctypes import wintypes

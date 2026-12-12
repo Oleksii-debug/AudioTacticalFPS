@@ -7,15 +7,25 @@ on:
       - 'res06/compose-2208-2254-098aabc'
       - 'resonance/res06-source-qualification-*'
 
+  pull_request:
+    branches: ['resonance/cloud-handoff', 'res14/receive-product-privacy-https-20261208']
+    paths:
+      - 'carr-library/src/carr_library/assistant/**'
+      - 'carr-library/src/carr_library/ui/assistant_dialog.py'
+      - 'carr-library/tests/assistant/**'
+      - 'carr-library/tests/test_res06_*'
+      - '.github/workflows/res06-composed-source.yml'
+
 permissions:
   contents: read
 
 concurrency:
-  group: res06-composed-source-${{ github.sha }}
+  group: res06-composed-source-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
   source:
+    if: github.event_name != 'pull_request' || github.head_ref != 'resonance/res06-source-qualification-receiver-6299926-20261210'
     name: ${{ matrix.os }} / exact director source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -40,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -51,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res06-source-results
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD > res06-source-results/tested-commit.txt
           git rev-parse 'HEAD^{tree}' > res06-source-results/tested-tree.txt
           if [ "$RUNNER_OS" = Windows ]; then
@@ -118,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res06-composed-source-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: res06-composed-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: |
             carr-library/res06-source-results/
             carr-library/ci-results/

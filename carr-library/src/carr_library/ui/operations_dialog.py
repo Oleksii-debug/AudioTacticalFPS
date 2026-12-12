@@ -6,6 +6,7 @@ import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
+from ..operations.thermal import ThermalPolicy
 from .operations_labels import task_text, task_accessible_name, operation_row
 
 MIB = 1024**2
@@ -22,11 +23,15 @@ def policy_fields(policy):
         'gpu': '\n'.join(f'{name}={(capacity + MIB - 1) // MIB}'
                         for name, capacity in policy.gpu_devices),
         'max_leases': policy.max_leases,
+        'production_seconds': policy.production_seconds,
+        'thermal_uuid': policy.thermal.gpu_uuid if policy.thermal else '',
+        'thermal_celsius': policy.thermal.maximum_celsius if policy.thermal else 0,
     }
 
 
 def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
-                       previous=None):
+                       previous=None, thermal_uuid=None, thermal_celsius=None,
+                       production_seconds=None):
     """Validate explicit allowances; unchanged fields preserve exact bytes."""
     values = dict(cpu=cpu, memory_mib=memory_mib, disk_gib=disk_gib,
                   free_mib=free_mib, gpu=gpu, max_leases=max_leases)
@@ -57,7 +62,16 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
             ('max_leases', 'max_leases', 1)):
         capacities[name] = (getattr(previous, name) if previous is not None
             and values[field] == displayed[field] else values[field] * factor)
-    return ResourceLimits(**capacities, gpu_devices=tuple(devices))
+    if thermal_uuid is None and thermal_celsius is None:
+        thermal = previous.thermal if previous is not None else None
+    elif thermal_uuid == '' and type(thermal_celsius) is int and thermal_celsius == 0:
+        thermal = None
+    else:
+        thermal = ThermalPolicy(thermal_uuid, thermal_celsius)
+    if production_seconds is None:
+        production_seconds = previous.production_seconds if previous is not None else 0
+    return ResourceLimits(**capacities, gpu_devices=tuple(devices), thermal=thermal,
+                          production_seconds=production_seconds)
 
 
 def _services(library, cancelled):
@@ -328,6 +342,19 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 style=wx.TE_MULTILINE, size=(-1, 95))
             self.maximum = field(policy_page, policy_layout, 'Maximum live reservations', wx.SpinCtrl,
                                  min=1, max=4096, initial=64)
+            self.production_seconds = field(policy_page, policy_layout,
+                'Whole audio production time limit in seconds (0 disables)', wx.SpinCtrl,
+                min=0, max=86400, initial=0)
+            self.thermal_uuid = field(policy_page, policy_layout,
+                'Thermal sensor NVIDIA GPU UUID (nvidia-smi -L); blank with 0 disables')
+            self.thermal_uuid.SetMaxLength(40)
+            self.thermal_celsius = field(policy_page, policy_layout,
+                'Selected GPU thermal limit in Celsius (0 disables with blank UUID)', wx.SpinCtrl,
+                min=0, max=120, initial=0)
+            thermal_notice = wx.StaticText(policy_page, label=text(
+                'Optional NVIDIA GPU telemetry stops cooperating work at the selected limit or when telemetry is missing. This is not a CPU temperature or hardware safety control.'))
+            thermal_notice.Wrap(780)
+            policy_layout.Add(thermal_notice, 0, wx.ALL | wx.EXPAND, 4)
             self.reservations = field(policy_page, policy_layout, 'Current resource reservations',
                 style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 95))
             self.gpu.SetMaxLength(16384)
@@ -376,7 +403,8 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def render_controls(self):
             ready = self.controller.policy is not None and not self.controller.busy
-            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
+            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum,
+                            self.production_seconds, self.thermal_uuid, self.thermal_celsius):
                 control.Enable(ready)
             self.buttons['refresh'].Enable(not self.controller.busy)
             self.buttons['save'].Enable(ready)
@@ -404,6 +432,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.free.SetValue(values['free_mib'])
                 self.gpu.ChangeValue(values['gpu'])
                 self.maximum.SetValue(values['max_leases'])
+                self.production_seconds.SetValue(values['production_seconds'])
+                self.thermal_uuid.ChangeValue(values['thermal_uuid'])
+                self.thermal_celsius.SetValue(values['thermal_celsius'])
             self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
                                           if self.controller.snapshot is not None else '')
             self.status.ChangeValue(task_text(self._language, self.controller.status))
@@ -425,7 +456,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             try:
                 value = policy_from_fields(cpu=self.cpu.GetValue(), memory_mib=self.memory.GetValue(),
                     disk_gib=self.disk.GetValue(), free_mib=self.free.GetValue(),
-                    gpu=self.gpu.GetValue(), max_leases=self.maximum.GetValue(), previous=policy)
+                    gpu=self.gpu.GetValue(), max_leases=self.maximum.GetValue(), previous=policy,
+                    thermal_uuid=self.thermal_uuid.GetValue().strip(), thermal_celsius=self.thermal_celsius.GetValue(),
+                    production_seconds=self.production_seconds.GetValue())
                 self.controller.save(value)
             except (ValueError, TypeError) as exc:
                 self.controller.report(exc, focus=True)

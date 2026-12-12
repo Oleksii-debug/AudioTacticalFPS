@@ -1,6 +1,6 @@
 """Synthetic duration contract: upstream generation is longer than a short cue."""
 import json
-import wave
+import struct
 from pathlib import Path
 
 import pytest
@@ -34,11 +34,10 @@ def test_ace_step_generation_duration(tmp_path, monkeypatch, cue_frames, raw_fra
     def worker(*args, **kwargs):
         request = json.loads(kwargs['data'])
         assert request['duration'] == max(10, cue_frames / rate)
-        with wave.open(request['output'], 'wb') as out:
-            out.setnchannels(1)
-            out.setsampwidth(2)
-            out.setframerate(rate)
-            out.writeframes(b'\x00\x01' * raw_frames)
+        pcm = struct.pack('<f', .125) * raw_frames
+        Path(request['output']).write_bytes(struct.pack('<4sI4s4sIHHIIHH4sI', b'RIFF',
+            36 + len(pcm), b'WAVE', b'fmt ', 16, 3, 1, rate, rate * 4,
+            4, 32, b'data', len(pcm)) + pcm)
         return json.dumps({'engine': 'ace-step', 'frames': raw_frames,
                            'sample_rate': rate, 'channels': 1}).encode()
 

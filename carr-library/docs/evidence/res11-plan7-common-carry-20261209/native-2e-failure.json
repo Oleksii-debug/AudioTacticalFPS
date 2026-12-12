@@ -1,0 +1,143 @@
+{
+  "schema": "resonance-plan7-provider-native-failure-review/1",
+  "status": "FAIL_NATIVE_INITIAL_OBSERVATION",
+  "source_commit": "2e14b6511f147c60647b9267fe6889b946b5c258",
+  "source_tree": "10c5ba14338a7f2dec29db17ecd86c1fd4777dd3",
+  "run": 48350971142,
+  "primary_jobs": [
+    {
+      "locale": "en",
+      "job": 148471353063,
+      "modules": 51,
+      "cases": 1426,
+      "adverse": [],
+      "groups": [
+        "==================== 21 passed, 4 subtests passed in 7.50s ====================\r",
+        "==================== 7 passed, 50 subtests passed in 1.93s ====================\r",
+        "Required suites complete: 47; passed=47; failed=0\r",
+        "Required suites complete: 4; passed=4; failed=0\r",
+        "\u001b[31;1mRan 452 tests in 7.092s\u001b[0m\r"
+      ],
+      "source": [
+        {
+          "path": "tests/assistant/test_res06_local_budget_review_handoff.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_provider_audio_upload.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res06_local_wire_budget.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_provider_ocr_wire.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "actual_initial_checks": 152,
+      "first_actual_failure": "TimeoutError: Native full selection covers the whole HYBRID result",
+      "restored": "NOT_RUN",
+      "artifact_id": 16307343020,
+      "artifact_sha256": "ddac54a3de702a24a47ff37a44642cc43a474e40386040fade3b6adbfef96c20"
+    },
+    {
+      "locale": "uk",
+      "job": 148471353525,
+      "modules": 51,
+      "cases": 1426,
+      "adverse": [],
+      "groups": [
+        "==================== 21 passed, 4 subtests passed in 9.05s ====================\r",
+        "==================== 7 passed, 50 subtests passed in 4.13s ====================\r",
+        "Required suites complete: 47; passed=47; failed=0\r",
+        "Required suites complete: 4; passed=4; failed=0\r",
+        "\u001b[31;1mRan 452 tests in 8.034s\u001b[0m\r"
+      ],
+      "source": [
+        {
+          "path": "tests/assistant/test_res06_local_budget_review_handoff.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res06_local_wire_budget.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_provider_audio_upload.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_provider_ocr_wire.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "actual_initial_checks": 152,
+      "first_actual_failure": "TimeoutError: Native full selection covers the whole HYBRID result",
+      "restored": "NOT_RUN",
+      "artifact_id": 16307972852,
+      "artifact_sha256": "f312375d06120477b2690e658514b12b3c32ba33b34e2656ee2da306fc468e3c"
+    }
+  ],
+  "all_primary_job_logs_read": true,
+  "observer_source": {
+    "probe_blob": "ec5112e8692ebdcdfdd747e69ff52d9baee0fb37",
+    "host_blob": "03c4cb2160eaad7bb3e6c32b0f0afaffe2f67268",
+    "observer": "read_hybrid_result"
+  },
+  "confirmed_observations": [
+    "Both reviewed local/external provider requests completed and original no-consent refusal ran.",
+    "Exact full completion GetValue and wx focus on Library operation status passed.",
+    "The owned native input path recorded Ctrl+A; actual NVDA input log independently recorded control+a.",
+    "GetStringSelection()==expected did not become true before the original12-second deadline.",
+    "No fresh completed-result synth speech was recorded; preceding status speech remained the running value.",
+    "The restored phase and its long-notice NativeReadAll helper were not reached."
+  ],
+  "inference_boundary": "The primary receipt does not record the actual selection string. Do not infer a deeper focus, accelerator, text-control or provider defect from this timeout.",
+  "retained_artifact": {
+    "locale": "en",
+    "path": "/workspace/scratch/6ff0452ce70f/portable-audit/provider-native-2e/en.zip",
+    "sha256": "ddac54a3de702a24a47ff37a44642cc43a474e40386040fade3b6adbfef96c20",
+    "bytes": 2193812,
+    "crc": "PASS",
+    "source_and_result_checked": true,
+    "initial_report": "/workspace/scratch/6ff0452ce70f/portable-audit/provider-native-2e/en-initial-result.json"
+  },
+  "existing_authorized_correction": {
+    "owner_comment": 7558673821,
+    "owner": "main4785",
+    "scope": "Only the existing read_hybrid_result observer, retaining complete expected value, both counts/outcome/history content, owned native action and fresh owned eSpeak transcript within original bounds.",
+    "receiver_actions": "READ_ONLY; no competing patch, test rerun or native/model dispatch."
+  },
+  "prior_working_observer": {
+    "source": "5d6367a71a711a1ec98c26cda1893fade2cf3c40",
+    "helper_blob": "d1bf0d5a29517570b377b9ed23edffd19bb8aab6",
+    "function": "reread_completed_status",
+    "mechanism": "Native Tab, observe focus leaving, then refocus; preserve actual source-bound whole completion speech. Available existing implementation for owner review, not a new qualified successor."
+  }
+}

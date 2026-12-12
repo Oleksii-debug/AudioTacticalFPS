@@ -460,3 +460,16 @@ def test_oauth_expiry_accepts_exact_future_window_boundary(clock, offset):
     record = google_oauth_credential(TOKEN, expiry, ENDPOINT)
     assert google_oauth_token(record, ENDPOINT) == (TOKEN, expiry)
 
+
+
+@pytest.mark.parametrize('bad_expiry', [
+    pytest.param('2027-01-15T12:30:00+00:00', id='iso-string'),
+    pytest.param('1800001800', id='numeric-string'),
+])
+def test_stored_oauth_record_requires_numeric_expiry(clock, bad_expiry):
+    # The form may normalize an ISO timestamp; the vault record may not.
+    record = json.loads(google_oauth_credential(TOKEN, clock[0] + 1800, ENDPOINT))
+    record['expires_at'] = bad_expiry
+    with pytest.raises(ProviderError) as exc:
+        google_oauth_token(json.dumps(record), ENDPOINT)
+    assert TOKEN not in str(exc.value)

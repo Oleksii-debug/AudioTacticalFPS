@@ -243,6 +243,18 @@ def answer_successor_password(responses, *, confirmation_gone, find_dialog, answ
 
 
 
+def native_job_settled(controller, windows, owner, responses):
+    """Poll an already-posted answer after the synchronous modal handler returns."""
+    if windows is not None and windows.pending is not None:
+        if not responses:
+            raise AssertionError('Owned confirmation has no pending response')
+        title, unused_password = responses[0]
+        if windows.reply(owner(), title, accept=True):
+            responses.pop(0)
+    return (not controller.running and not responses
+            and (windows is None or windows.pending is None))
+
+
 class TaskDialogAnswer:
     """Post a native common-button click, then observe the owned dialog close.
 
@@ -473,7 +485,7 @@ def run_native(source=None, *, encrypted=False):
     origins = {module.__name__: str(Path(module.__file__).resolve())
                for module in (portable_sync, service_module)}
     timers = []
-    state = {'finished': False}
+    state = {'finished': False, 'responses': []}
     confirmation_titles = ('Publish all saved libraries in this data folder?',
                            'Restore the verified snapshot into a new folder?')
     windows = WindowsConfirmations(
@@ -568,7 +580,9 @@ def run_native(source=None, *, encrypted=False):
             return False
 
         def answer_modals(responses):
-            responses = list(responses)
+            if state['responses'] or (windows is not None and windows.pending is not None):
+                raise AssertionError('Previous modal answers are not settled')
+            responses = state['responses'] = list(responses)
             deadline = monotonic() + 12
 
             def answer():
@@ -636,9 +650,42 @@ def run_native(source=None, *, encrypted=False):
             if errors:
                 raise AssertionError(errors[0])
 
-        def finish_job():
-            check('snapshot worker finishes through the event loop', pump(lambda: not native.controller.running
-                  and (windows is None or windows.pending is None)))
+        def finish_job(stage):
+            # wxMSW can return from the native modal loop without running its
+            # scheduled polling timer. Settle the same owned answer explicitly
+            # in the outer event pump; do not post another click or accept a
+            # missing response. The original operation deadline still applies.
+            complete = pump(lambda: native_job_settled(
+                native.controller, windows, native.window.GetHandle, state['responses']))
+            if not complete:
+                # The earlier generic AssertionError hid which half was waiting.
+                # Report only fixed labels, state booleans and bounded source
+                # function/line identifiers: no exception text, paths or locals.
+                stacks = []
+                for cursor in list(sys._current_frames().values())[:16]:
+                    stack = []
+                    for _ in range(24):
+                        if cursor is None:
+                            break
+                        module = cursor.f_globals.get('__name__', '')
+                        if isinstance(module, str) and (module.startswith('carr_library.')
+                                or module in ('__main__', 'threading', 'concurrent.futures.thread')):
+                            stack.append(dict(module=module, function=cursor.f_code.co_name,
+                                              line=cursor.f_lineno))
+                        cursor = cursor.f_back
+                    if stack:
+                        stacks.append(stack)
+                controller = native.controller
+                print(json.dumps(dict(status='NATIVE_SNAPSHOT_TIMEOUT', stage=stage,
+                    encrypted=encrypted, running=controller.running,
+                    confirmation_pending=windows is not None and windows.pending is not None,
+                    unanswered_modal_count=len(state['responses']),
+                    cancel_requested=controller.cancel_event.is_set(),
+                    history_admitted=controller.history_folder is not None,
+                    expected_head_present=controller.expected_head is not None,
+                    inspection_present=controller.inspection is not None,
+                    source_stacks=stacks, nvda='NOT_RUN')), flush=True)
+            check('snapshot worker finishes through the event loop', complete)
 
         password = 'Synthetic native snapshot password!' if encrypted else None
         try:
@@ -658,13 +705,13 @@ def run_native(source=None, *, encrypted=False):
             native.label.SetValue('Native portable checkpoint')
             native.encrypt.SetValue(encrypted)
             click(native.refresh_button)
-            finish_job()
+            finish_job('refresh')
             dialogs = [('Publish all saved libraries in this data folder?', None)]
             if encrypted:
                 dialogs.append(('Snapshot password', password))
             answer_modals(dialogs)
             click(native.publish_button)
-            finish_job()
+            finish_job('publish')
             token = native.controller.expected_head
             check('real service publishes a transfer receipt', isinstance(token, str) and len(token) == 64
                   and token in native.preview.GetValue())
@@ -672,7 +719,7 @@ def run_native(source=None, *, encrypted=False):
             native.token.SetValue(token)  # Explicitly enter the separately retained publication receipt.
             answer_modals([('Snapshot password', password)])
             click(native.verify_button)
-            finish_job()
+            finish_job('verify')
             check('verified scope includes the archived library', native.controller.inspection is not None
                   and 'Native snapshot archived library' in native.preview.GetValue())
             check('restore becomes available only after verification', native.restore_button.IsEnabled())
@@ -682,7 +729,7 @@ def run_native(source=None, *, encrypted=False):
                 dialogs.append(('Snapshot password', password))
             answer_modals(dialogs)
             click(native.restore_button)
-            finish_job()
+            finish_job('restore')
             check('real verified library exists at the new destination', (root / 'restored' / 'library.sqlite').is_file())
             restored = LibraryApp(root / 'restored')
             check('restored library retains archived scope', len(restored.workspaces(include_archived=True)) == 2)
@@ -709,7 +756,7 @@ def run_native(source=None, *, encrypted=False):
             check('worker reaches cancellation boundary', pump(entered.is_set))
             click(native.cancel_button)
             release.set()
-            finish_job()
+            finish_job('cancelled-inspect')
             check('cancelled work never accepts a verification preview', native.controller.inspection is None)
 
             release.clear()

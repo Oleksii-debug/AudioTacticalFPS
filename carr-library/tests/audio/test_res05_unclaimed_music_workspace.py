@@ -9,7 +9,7 @@ from carr_library.audio import music
 
 
 @pytest.mark.parametrize('name', ['part-00000000.wav', 'part-00000000.partial.wav',
-    'assembled.partial.wav', 'faded.partial.wav', 'score.partial.mid', 'provenance.partial.json'])
+    'assembled.partial.wav', 'faded.partial.wav', 'guarded.partial.wav', 'score.partial.mid', 'provenance.partial.json'])
 @pytest.mark.parametrize('kind', ['regular', 'hardlink', 'directory'])
 def test_fresh_score_refuses_unclaimed_reserved_entry(tmp_path, name, kind):
     binary = shutil.which('ffmpeg')
@@ -86,7 +86,7 @@ def test_unclaimed_unrelated_files_do_not_block_generation_or_resume(tmp_path):
 
 
 @pytest.mark.parametrize('name', ['state.json', 'STATE.JSON', 'part-000000000.partial.wav',
-    'SCORE.PARTIAL.MID', 'PROVENANCE.PARTIAL.JSON'])
+    'SCORE.PARTIAL.MID', 'GUARDED.PARTIAL.WAV', 'PROVENANCE.PARTIAL.JSON'])
 def test_guard_reserves_receipt_and_casefolded_names(tmp_path, name):
     entry = tmp_path / name
     entry.write_bytes(b'owner')

@@ -333,3 +333,118 @@ def test_publication_first_probe_cannot_redirect_parent(toolkit, tmp_path, monke
     assert fired and not out.exists() and not (saved / out.name).exists()
     assert (recording.read_bytes(), (saved / source.name).read_bytes()) == originals
     assert not list(directory.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('entry', ['script', 'interpreter'])
+@pytest.mark.parametrize('mutation', ['rewrite', 'replace'])
+def test_progress_cannot_substitute_entry_file(toolkit, tmp_path, monkeypatch, action, entry, mutation):
+    root, _, _ = toolkit
+    executable = tmp_path / 'fixture-python.exe'
+    executable.write_bytes(b'reviewed synthetic interpreter')
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    path = script if entry == 'script' else executable
+    original = path.read_bytes()
+    called = []
+
+    def progress(message):
+        if message.startswith(('Creating', 'Transferring')):
+            changed = b'x' + original[1:]
+            if mutation == 'replace':
+                substitute = path.with_suffix('.alternate')
+                substitute.write_bytes(changed)
+                os.replace(substitute, path)
+            else:
+                path.write_bytes(changed)
+
+    def child(*args, output, **kwargs):
+        called.append(True)
+        path.write_bytes(original)  # Old post-child-only check would accept this.
+        worker(action, output)
+
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, recording, selected = operation((root, toolkit[1], executable), tmp_path, action,
+                                                progress=progress)
+    inputs = recording.read_bytes(), selected.read_bytes()
+    with pytest.raises((ValueError, RuntimeError), match='changed before launch'):
+        call()
+    assert not called and not out.exists() and not list(tmp_path.glob('.kx47-*'))
+    assert (recording.read_bytes(), selected.read_bytes()) == inputs
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('entry', ['script', 'interpreter'])
+def test_entry_reader_rejects_child_rewrite_and_restore(toolkit, tmp_path, monkeypatch, action, entry):
+    root, _, _ = toolkit
+    executable = tmp_path / 'fixture-python.exe'
+    executable.write_bytes(b'reviewed synthetic interpreter')
+    path = root / 'Інструменти' / 'перенести_голос.py' if entry == 'script' else executable
+    original = path.read_bytes()
+    called = []
+
+    def child(*args, output, **kwargs):
+        called.append(True)
+        path.write_bytes(b'x' + original[1:])
+        path.write_bytes(original)
+        worker(action, output)
+
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, _, _ = operation((root, toolkit[1], executable), tmp_path, action)
+    if os.name == 'nt':
+        with pytest.raises(PermissionError):
+            call()
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            call()
+    assert called == [True] and not out.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('probe', [1, 2])
+def test_publication_rejects_same_size_result_with_restored_mtime(toolkit, tmp_path, monkeypatch, action, probe):
+    # The actual publisher checks Stop before admission and after flushing.
+    # Windows path stat can keep the same creation time, inode, length and
+    # mtime after this write. A receipt must still bind the original bytes.
+    monkeypatch.setattr(adapter, 'run_engine', lambda *a, output, **k: worker(action, output))
+    original_publish = adapter.publish_noreplace
+    stage = None
+    probes = 0
+    fired = False
+
+    def cancelled():
+        nonlocal probes, fired
+        if stage is None:
+            return False
+        probes += 1
+        if probes != probe:
+            return False
+        alternate = stage.with_suffix('.alternate')
+        if action == 'enroll':
+            profile(alternate, schema=2)
+        else:
+            pcm(alternate, value=200)
+        before = stage.stat()
+        original = stage.read_bytes()
+        replacement = alternate.read_bytes()
+        assert len(replacement) == len(original) and replacement != original
+        stage.write_bytes(replacement)
+        os.utime(stage, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = stage.stat()
+        assert (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) == (
+            before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+        fired = True
+        return False
+
+    def publish(source, destination, **kwargs):
+        nonlocal stage
+        stage = source
+        return original_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(adapter, 'publish_noreplace', publish)
+    call, out, recording, selected = operation(toolkit, tmp_path, action, cancelled=cancelled)
+    inputs = recording.read_bytes(), selected.read_bytes()
+    with pytest.raises((ValueError, RuntimeError), match='changed'):
+        call()
+    assert fired and not out.exists()
+    assert (recording.read_bytes(), selected.read_bytes()) == inputs
+    assert not list(tmp_path.glob('.kx47-*'))

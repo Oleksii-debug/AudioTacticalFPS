@@ -1,0 +1,68 @@
+RUN: required suite: tests/ui/test_plan7_ui_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-crash-focus-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 49 items
+
+tests/ui/test_plan7_ui_recovery.py::test_complete_distinct_process_contract_is_explicit_about_its_scope PASSED [  2%]
+tests/ui/test_plan7_ui_recovery.py::test_observed_speech_wraps_preserve_required_words_but_do_not_invent_paths PASSED [  4%]
+tests/ui/test_plan7_ui_recovery.py::test_note_selection_waits_for_nvda_after_wx_already_has_focus PASSED [  6%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[prior-mark] PASSED [  8%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[other-nvda] PASSED [ 10%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[other-application] PASSED [ 12%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[other-window] PASSED [ 14%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[other-role] PASSED [ 16%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[not-focused] PASSED [ 18%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[invisible] PASSED [ 20%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[later-foreign-focus] PASSED [ 22%]
+tests/ui/test_plan7_ui_recovery.py::test_note_focus_refuses_stale_or_unowned_observations[wx-moved] PASSED [ 24%]
+tests/ui/test_plan7_ui_recovery.py::test_observed_uk_menu_quotes_preserve_the_entire_later_open_instruction PASSED [ 26%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[worker-only] PASSED [ 28%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[same-process] PASSED [ 30%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[normal-exit] PASSED [ 32%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[already-dead] PASSED [ 34%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[not-terminated] PASSED [ 36%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[wrong-source] PASSED [ 38%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[wrong-language] PASSED [ 40%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[changed-checksum] PASSED [ 42%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[changed-archive] PASSED [ 44%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[changed-graph] PASSED [ 46%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[empty-graph] PASSED [ 48%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[missing-ui-step] PASSED [ 51%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[no-speech] PASSED [ 53%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[invalid-speech-sequence] PASSED [ 55%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[foreign-window] PASSED [ 57%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[rejected-native-key] PASSED [ 59%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[provider-incomplete] PASSED [ 61%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[not-ordinary-ui] PASSED [ 63%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[missing-source-bytes] PASSED [ 65%]
+tests/ui/test_plan7_ui_recovery.py::test_acceptance_rejects_missing_or_incompatible_execution_evidence[unbound-interpreter] PASSED [ 67%]
+tests/ui/test_plan7_ui_recovery.py::test_real_backup_preserves_exact_graph_and_does_not_restore_old_filesystem_approval PASSED [ 69%]
+tests/ui/test_plan7_ui_recovery.py::test_restored_graph_detects_changed_note_even_when_database_is_consistent PASSED [ 71%]
+tests/ui/test_plan7_ui_recovery.py::test_phase_wait_rejects_an_actual_child_exit_without_a_ready_receipt PASSED [ 73%]
+tests/ui/test_plan7_ui_recovery.py::test_phase_wait_does_not_promote_a_published_child_failure PASSED [ 75%]
+tests/ui/test_plan7_ui_recovery.py::test_cli_cannot_promote_an_unadmitted_runtime_to_native_pass PASSED [ 77%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_targets_and_observes_real_application_before_launcher_cleanup PASSED [ 79%]
+tests/ui/test_plan7_ui_recovery.py::test_abrupt_application_termination_uses_only_the_retained_live_handle[live] PASSED [ 81%]
+tests/ui/test_plan7_ui_recovery.py::test_abrupt_application_termination_uses_only_the_retained_live_handle[already-dead] PASSED [ 83%]
+tests/ui/test_plan7_ui_recovery.py::test_abrupt_application_termination_uses_only_the_retained_live_handle[released] PASSED [ 85%]
+tests/ui/test_plan7_ui_recovery.py::test_abrupt_application_termination_uses_only_the_retained_live_handle[native-refusal] PASSED [ 87%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_cannot_promote_a_natural_exit_or_unobserved_termination[already-dead] PASSED [ 89%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_cannot_promote_a_natural_exit_or_unobserved_termination[normal-receipt] PASSED [ 91%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_cannot_promote_a_natural_exit_or_unobserved_termination[zero-exit] PASSED [ 93%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_cannot_promote_a_natural_exit_or_unobserved_termination[wrong-exit] PASSED [ 95%]
+tests/ui/test_plan7_ui_recovery.py::test_crash_cannot_promote_a_natural_exit_or_unobserved_termination[wait-failed] PASSED [ 97%]
+tests/ui/test_plan7_ui_recovery.py::test_actual_windows_interpreter_is_bound_inside_owned_launcher_job PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nx5dm7ny/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.99s call     tests/ui/test_plan7_ui_recovery.py::test_real_backup_preserves_exact_graph_and_does_not_restore_old_filesystem_approval
+0.10s call     tests/ui/test_plan7_ui_recovery.py::test_restored_graph_detects_changed_note_even_when_database_is_consistent
+0.05s call     tests/ui/test_plan7_ui_recovery.py::test_cli_cannot_promote_an_unadmitted_runtime_to_native_pass
+0.03s call     tests/ui/test_plan7_ui_recovery.py::test_phase_wait_rejects_an_actual_child_exit_without_a_ready_receipt
+0.02s call     tests/ui/test_plan7_ui_recovery.py::test_observed_uk_menu_quotes_preserve_the_entire_later_open_instruction
+============================== 49 passed in 1.88s ==============================
+PASS: tests/ui/test_plan7_ui_recovery.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.24
+Required suites complete: 1; passed=1; failed=0

@@ -41,7 +41,7 @@ def classes():
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
+    wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,ID_CANCEL=9,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
                          SingleChoiceDialog=Mock(return_value=chooser),
                          MessageBox=Mock(return_value=0),TheClipboard=Mock(),TextDataObject=lambda value:value)
     search_base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
@@ -137,11 +137,11 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
         'install_reading_desk_actions', 'install_ebook_actions', 'install_catalog_insights_actions',
         'install_federated_search_actions', 'install_query_manager_actions',
         'install_academic_comparison_actions', 'install_assistant_actions',
-        'install_portable_sync_actions', 'install_incremental_backup', 'install_language_actions', 'install_translation_actions',
+        'install_portable_sync_actions', 'install_backup_merge', 'install_incremental_backup', 'install_language_actions', 'install_translation_actions',
         'install_conversion_actions', 'install_transcription_actions',
         'install_engine_settings_actions', 'install_operations_actions', 'install_reading_import_actions',
         'install_trust_actions', 'install_recording_actions', 'install_book_batch_actions',
-        'install_media_overlay_actions', 'install_media_actions')}
+        'install_media_overlay_actions', 'install_media_actions', 'install_media_metadata_actions')}
     env.update(installers)
     from carr_library.ui.audio_studio import install_audio_studio_actions
     from carr_library.ui.api_connections import install_api_connection_actions
@@ -315,9 +315,11 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
                 ('recording_dialog', 'install_recording_actions'),
                 ('media_overlay_dialog', 'install_media_overlay_actions'),
                 ('media_conversion', 'install_media_actions'),
+                ('media_metadata', 'install_media_metadata_actions'),
                 ('api_connections', 'install_api_connection_actions'),
                 ('assistant_dialog', 'install_assistant_actions'),
                 ('portable_sync', 'install_portable_sync_actions'),
+                ('backup_merge_dialog', 'install_backup_merge'),
                 ('incremental_backup_dialog', 'install_incremental_backup'),
                 ('language_matrix', 'install_language_actions'),
                 ('translation_dialog', 'install_translation_actions'),
@@ -357,6 +359,7 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         assert all(bindings.get(name) == shortcut for name, shortcut in required.items())
         assert 'File/Open saved reading copy' in bindings
         assert 'library.portable_snapshots' in keyboard.bindings
+        assert 'library.merge_backups' in keyboard.bindings
         assert 'audio.language_evidence' in keyboard.bindings
         assert 'engines.local' in keyboard.bindings
         assert 'operations.tasks' in keyboard.bindings
@@ -368,6 +371,7 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         assert 'audio.recording' in keyboard.bindings
         assert 'reading.publication' in keyboard.bindings
         assert 'conversion.audio' in keyboard.bindings
+        assert 'conversion.metadata' in keyboard.bindings
         assert 'library.incremental_backup' in keyboard.bindings
         # Re-installing a module cannot duplicate its native item or semantic ID.
         trust_module = importlib.import_module('carr_library.ui.trust_status')
@@ -412,6 +416,31 @@ def test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope(cla
     assert p.model.hits == ()
     assert p.results == {}
     assert 'no longer available' in p.status.ChangeValue.call_args.args[0]
+
+
+@pytest.mark.parametrize('language,prefix', [
+    ('en', 'Search collections unavailable'),
+    ('uk', 'Пошукові колекції недоступні'),
+    (None, 'Search collections unavailable'),
+])
+def test_refresh_scopes_reports_localized_collection_failure(classes, monkeypatch, language, prefix):
+    f = frame(classes)
+    if language is not None:
+        f.ui_language = language
+    refreshed = []
+    monkeypatch.setattr(BaseFrame, 'refresh_scopes',
+                        lambda owner, event=None: refreshed.append((owner, event)))
+    error = 'Каталог & {source}.sqlite'
+    collection_refresh = f.book.GetPage.return_value.refresh_collections
+    collection_refresh.side_effect = OSError(error)
+    event = object()
+
+    f.refresh_scopes(event)
+
+    assert refreshed == [(f, event)]
+    f.book.GetPage.assert_called_once_with(0)
+    collection_refresh.assert_called_once_with()
+    f.report.assert_called_once_with(f'{prefix}: {error}')
 
 
 def test_job_disables_mutable_controls_and_restores_them_on_completion(classes):
@@ -1309,3 +1338,89 @@ def test_semantic_completion_error_still_reaches_failure_handler(classes, broken
     classes[1].pop()()
     done.assert_called_once_with('result')
     failed.assert_called_once_with(error)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('method', ['resume_import', 'review_pending_import'])
+@pytest.mark.parametrize('index', [-1, 1, None, True])
+def test_retained_import_refuses_invalid_explicit_selection(classes, language, method, index):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    chooser = classes[0]['wx'].SingleChoiceDialog.return_value
+    chooser.GetSelection.return_value = index
+    getattr(f, method)(None)
+    chooser.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    f.library.confirm_import_review.assert_not_called()
+    f.library.resume_import.assert_not_called()
+    f.report.assert_called_once_with(
+        'Виберіть один імпорт зі списку.' if language == 'uk' else 'Choose one import from the list.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('method', ['resume_import', 'review_pending_import'])
+def test_retained_import_localized_chooser_preserves_literal_source_and_cancellation(classes, language, method):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    f.library.import_requests.return_value = [
+        dict(request_id='exact-request', file='Оригінал & {literal}.pdf', state='quarantined')]
+    wx = classes[0]['wx']
+    wx.SingleChoiceDialog.return_value.ShowModal.return_value = wx.ID_CANCEL
+    getattr(f, method)(None)
+    _, prompt, title, labels = wx.SingleChoiceDialog.call_args.args
+    assert title == (
+        {'resume_import': 'Продовжити імпорт', 'review_pending_import': 'Перевірити імпортовану сторінку'}[method]
+        if language == 'uk' else
+        {'resume_import': 'Resume import', 'review_pending_import': 'Review imported page'}[method])
+    assert prompt.startswith('Виберіть' if language == 'uk' else 'Choose')
+    assert labels == ['1. Оригінал & {literal}.pdf: ' + (
+        'потребує незалежної перевірки сторінки' if language == 'uk' else 'quarantined')]
+    wx.SingleChoiceDialog.return_value.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    f.library.confirm_import_review.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_retained_import_resume_preserves_exact_request_and_literal_diagnostic(classes, language):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    f.resume_import(None)
+    title, operation, done = f.run_job.call_args.args
+    assert title == 'Resuming import'
+    f.library.resume_import.return_value = dict(state='quarantined', message='raw {x} & Ω')
+    done(operation())
+    f.library.resume_import.assert_called_once_with('a', 'request', cancelled=f.cancel_event.is_set)
+    report = f.report.call_args.args[0]
+    assert 'raw {x} & Ω' in report
+    assert report.startswith('Імпорт: потребує незалежної перевірки сторінки.' if language == 'uk'
+                             else 'Import quarantined.')
+    assert ('Перевірити імпортовану сторінку' if language == 'uk' else 'Review pending imported page') in report
+
+
+def test_pending_import_uk_review_preserves_source_and_explicit_checksum_authority(classes):
+    f, page = pending_import_frame(classes)
+    f.ui_language = 'uk'
+    page['raw_text'] = 'Оригінал {raw} & Ω\nExact last line.'
+    env, _ = classes
+    env['wx'].MessageBox.return_value = env['wx'].YES
+    env['text_dialog'].return_value = 'Reviewer {literal}'
+    f.review_pending_import(None)
+    _, prepare, display = f.run_job.call_args.args
+    display(prepare())
+    assert env['show_text'].call_args.args[1] == 'Імпортована сторінка для звірення з оригіналом'
+    shown = env['show_text'].call_args.args[2]
+    assert shown.startswith('Original.pdf\nФізична сторінка PDF 2\n\n')
+    assert shown.endswith(page['raw_text'])
+    _, title, style, parent = env['wx'].MessageBox.call_args.args
+    assert title == 'Підтвердити незалежну перевірку імпортованої сторінки'
+    assert style & env['wx'].NO_DEFAULT and parent is f
+    assert env['text_dialog'].call_args.args[1:] == (
+        'Незалежна перевірка сторінки', 'Ім’я особи, яка перевірила сторінку')
+    f.library.confirm_import_review.assert_not_called()
+    _, approve, done = f.run_job.call_args.args
+    f.library.resume_import.return_value = dict(state='quarantined')
+    done(approve())
+    f.library.confirm_import_review.assert_called_once_with(
+        'a', 'request', 'Reviewer {literal}', confirmed=True,
+        expected_checksum=page['checksum'], cancelled=f.cancel_event.is_set)
+    assert 'Ще одна сторінка потребує незалежної перевірки' in f.report.call_args.args[0]

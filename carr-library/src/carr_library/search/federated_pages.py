@@ -68,7 +68,7 @@ def _encode(binding, index, source):
 def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', result_mode=None,
                 title=None, author=None, language=None, edition=None, edition_id=None, collections=None,
                 limit_per_library=50, library_budget=20, page_budget=500, timeout=60.0,
-                cancelled=lambda: False, on_status=None):
+                cancelled=lambda: False, on_status=None, ranking='diverse'):
     """Publish only the completed current page; older action handles expire.
 
     Each library is a separate authorized snapshot, as in ordinary federation.
@@ -93,6 +93,8 @@ def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', re
                 or len(workspace_ids) > MAX_SELECTED_LIBRARIES):
             raise ValueError('Choose bounded pages over explicitly selected libraries.')
         _validate_query(query, mode, result_mode, budget.check)
+        from .ranking import validate_ranking
+        validate_ranking(ranking, mode=mode)
         selected = []
         known = set()
         for value in workspace_ids:
@@ -119,9 +121,11 @@ def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', re
         for collection in scopes.values():
             if collection is not None:
                 _identity(collection)
-        binding = query_binding(service._host.root, service._host.database, '', query,
-            dict(workspaces=selected, filters=filters, collections=scopes,
-                 mode=mode, result_mode=result_mode))
+        options = dict(workspaces=selected, filters=filters, collections=scopes,
+                       mode=mode, result_mode=result_mode)
+        if ranking != 'diverse':
+            options['ranking'] = ranking
+        binding = query_binding(service._host.root, service._host.database, '', query, options)
         index, source_cursor = _cursor(cursor, binding, len(selected))
         working = copy(service._host)
         working._selections = {}
@@ -143,7 +147,7 @@ def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', re
             page = working.search_page(workspace, query, cursor=source_cursor, mode=mode,
                 result_mode=result_mode, collection=scopes.get(workspace), **filters,
                 limit=limit_per_library, page_budget=page_budget, timeout=budget.remaining(),
-                cancelled=budget.stopped, on_status=report)
+                cancelled=budget.stopped, on_status=report, ranking=ranking)
             budget.check()
             rows = page.results
             if len(rows) > limit_per_library:
@@ -166,7 +170,7 @@ def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', re
         continuation = _encode(binding, index, source_cursor) if index < len(selected) else None
         session = FederatedSession(session_id, service._identity[0], query, mode, result_mode,
             tuple(filters.items()), tuple((w, scopes.get(w)) for w in selected),
-            limit_per_library, tuple(groups))
+            limit_per_library, tuple(groups), ranking=ranking)
         completed = _Completed(session, working, owned_hits)
         with service._search_state():
             budget.check()

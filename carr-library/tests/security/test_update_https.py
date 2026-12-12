@@ -303,6 +303,44 @@ def test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authorit
             HttpsRepositoryClient(tmp_path / 'cache', repository.policy(), endpoint=bad)
 
 
+
+@pytest.mark.parametrize('bad', [
+    'https://name.invalid:/',
+    'https://name.invalid:/updates/',
+    'https://[v1.example]/',
+    'https://[v1.example]:443/updates/',
+    'https://[v1.example]ignored/',
+    'https://[v1.example]ignored:443/',
+    'https://[::1]/',
+    'https://name.invalid:0/',
+    'https://name.invalid:65536/',
+    'https://name.invalid:abc/',
+])
+def test_raw_update_authority_rejected_before_client_setup(tmp_path, bad):
+    from carr_library.security.update_http_worker import _endpoint
+
+    repository = Repository(tmp_path / 'repo')
+    with pytest.raises(TrustError, match=r'^Invalid configured HTTPS repository\.$'):
+        _endpoint(bad)
+    with pytest.raises(TrustError, match=r'^Invalid configured HTTPS repository\.$'):
+        HttpsRepositoryClient(tmp_path / 'cache', repository.policy(), endpoint=bad)
+    assert not (tmp_path / 'cache').exists()
+
+
+@pytest.mark.parametrize('url,expected', [
+    ('https://name.invalid/', ('name.invalid', 443, '/')),
+    ('https://NAME.invalid:443/updates/', ('name.invalid', 443, '/updates/')),
+    ('https://127.0.0.1:8443/updates/', ('127.0.0.1', 8443, '/updates/')),
+    ('https://localhost:65535/', ('localhost', 65535, '/')),
+    ('https://xn--e1afmkfd.invalid/', ('xn--e1afmkfd.invalid', 443, '/')),
+    ('https://name.invalid:0443/', ('name.invalid', 443, '/')),
+])
+def test_raw_update_authority_preserves_supported_endpoint(url, expected):
+    from carr_library.security.update_http_worker import _endpoint
+
+    assert _endpoint(url) == expected
+
+
 def test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate(tmp_path, monkeypatch):
     """Reuse the current final-publication integrity admission for HTTPS."""
     from carr_library.security import updates
@@ -562,3 +600,69 @@ def test_explicit_ascii_endpoint_remains_supported(endpoint, expected):
     from carr_library.security.update_http_worker import _endpoint
 
     assert _endpoint(endpoint) == expected
+
+
+@pytest.mark.parametrize('arguments', [
+    ['--request', 'request.json', '--sha256', '0'*64, '--unknown', 'synthetic-private-marker'],
+    ['--request', 'request.json', '--sha256', '0'*64, 'synthetic-private-marker'],
+    ['--request', 'request.json', '--sha256', '0'*64, '--synthetic-private-marker'],
+    ['--request', 'synthetic-private-marker'],
+    ['--request', 'synthetic-private-marker', '--sha256'],
+    [],
+])
+def test_invalid_update_worker_cli_is_private(arguments, monkeypatch, capsys):
+    import sys
+    from carr_library.security import update_http_worker as worker
+
+    monkeypatch.setattr(sys, 'argv', ['synthetic-private-program/worker.py'])
+    def forbidden(*args, **kwargs):
+        pytest.fail('Malformed command must not read or transfer any data')
+    monkeypatch.setattr(worker, 'read_bytes', forbidden)
+    monkeypatch.setattr(worker, 'transfer', forbidden)
+    with pytest.raises(SystemExit) as caught:
+        worker.main(arguments)
+    assert caught.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.out == ''
+    assert captured.err == 'Invalid update transfer arguments. Use --help for the supported options.\n'
+
+
+def test_update_worker_help_has_fixed_program_name(monkeypatch, capsys):
+    import sys
+    from carr_library.security import update_http_worker as worker
+
+    monkeypatch.setattr(sys, 'argv', ['synthetic-private-program.py'])
+    with pytest.raises(SystemExit) as caught:
+        worker.main(['--help'])
+    assert caught.value.code == 0
+    captured = capsys.readouterr()
+    assert 'resonance-update-transfer' in captured.out
+    assert 'synthetic-private-program' not in captured.out
+    assert '--request' in captured.out and '--sha256' in captured.out
+    assert captured.err == ''
+
+
+def test_valid_worker_cli_preserves_receipt_and_digest_check(monkeypatch, capsys):
+    from carr_library.security import update_http_worker as worker
+
+    raw = b'{"schema":1}'
+    calls = []
+    def read(path, maximum):
+        assert path == Path('synthetic-request.json') and maximum == 32768
+        return raw
+    def decode(data, *, maximum):
+        assert data == raw and maximum == 32768
+        return {'schema': 1}
+    def transfer(request):
+        calls.append(request)
+        return {'schema': 1, 'status': 200, 'bytes': 8, 'start': 0}
+    monkeypatch.setattr(worker, 'read_bytes', read)
+    monkeypatch.setattr(worker, 'json_value', decode)
+    monkeypatch.setattr(worker, 'transfer', transfer)
+    assert worker.main(['--request', 'synthetic-request.json', '--sha256', sha256(raw).hexdigest()]) == 0
+    assert capsys.readouterr().out == '{"bytes": 8, "schema": 1, "start": 0, "status": 200}\n'
+    assert worker.main(['--request', 'synthetic-request.json', '--sha256', '0'*64]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == '{"schema":1,"status":"failed"}\n'
+    assert captured.err == ''
+    assert calls == [{'schema': 1}]

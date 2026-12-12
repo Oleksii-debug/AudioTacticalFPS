@@ -10,7 +10,7 @@ on:
       - 'carr-library/tests/packaging/test_standard_installer_compile_binding.py'
       - '.github/workflows/resonance-installer-binding.yml'
   pull_request:
-    branches: ['resonance/cloud-handoff']
+    branches: ['resonance/cloud-handoff', 'res14/receive-product-privacy-https-20261208']
     paths:
       - 'carr-library/packaging/windows_installer/build_setup.py'
       - 'carr-library/tests/packaging/test_standard_installer_compile_binding.py'
@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   installer-binding:
+    # This exact receiver probe runs on push; do not duplicate it on PR open.
+    if: github.event_name != 'pull_request' || github.head_ref != 'resonance/installer-binding-probe-receiver-222db12-20261210'
     name: ${{ matrix.os }} / installer source binding
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

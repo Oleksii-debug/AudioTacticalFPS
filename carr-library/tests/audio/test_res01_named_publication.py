@@ -110,6 +110,9 @@ def context(tmp_path, monkeypatch):
                     (state.pending / 'unexpected.bin').write_bytes(b'extra')
                 elif state.late == 'hardlink':
                     os.link(state.pending / named._PROFILE, tmp_path / 'outside-link')
+                elif state.late == 'runtime':
+                    data = model.read_bytes()
+                    model.write_bytes(bytes([data[0] ^ 1]) + data[1:])
                 elif state.late == 'cancel':
                     state.stopped = True
         return state.stopped
@@ -219,3 +222,48 @@ def test_private_profile_cancellation_at_commit_preserves_source(context, phase)
     assert not context.destination.exists()
     assert context.embedding.read_bytes() == original
     assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+@pytest.mark.parametrize('phase', [1, 2])
+def test_private_profile_rejects_runtime_mutated_by_publication_callback(context, route, phase):
+    original = context.embedding.read_bytes()
+    context.state.late, context.state.phase = 'runtime', phase
+    with pytest.raises(named.EngineUnavailable, match='OpenVoice runtime changed'):
+        context.run(route)
+    assert context.state.probes == phase
+    assert not context.destination.exists()
+    assert context.embedding.read_bytes() == original
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+def test_named_profile_final_authority_excludes_bound_progress_observer(context, route):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    outside, inside = [], []
+
+    def clock():
+        if context.state.pending is not None and context.state.pending.exists():
+            inside.append(context.state.probes)
+            # The real manifest verifier has already hashed manifest.json
+            # when it reports the asset phase. A synchronous observer must
+            # not be able to change that manifest before directory rename.
+            manifest = context.state.pending / 'manifest.json'
+            manifest.write_bytes(manifest.read_bytes() + b' ')
+        else:
+            outside.append(True)
+        return float(len(outside) + len(inside))
+
+    reporter = ProgressHub(clock=clock).start('OpenVoice reference')
+    with reporter.bind():
+        path = context.run(route)
+        assert current_progress() is reporter
+        report_progress(phase='After publication')
+    assert not inside
+    assert len(outside) >= 3
+    assert path.is_file()
+    assert context.state.probes == 2
+    from carr_library.audio.model_manifest import LocalModelManifest
+    LocalModelManifest.load(path, engine=named.ENGINE).verify(
+        require_complete=True, require_unlinked=True, max_asset_bytes=named.MAX_PROFILE_BYTES)

@@ -1,0 +1,110 @@
+name: RES-08 receiver retained converted ASR recovery qualification
+on:
+  push:
+    branches: [resonance/res08-receiver-converted-asr-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-source-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('res12-source-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source and retained PCM / synthetic ASR process-death recovery',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Require immutable donor blobs and complete converted ASR and backup regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/transcription_media.py)" = "e01df1821a1e0a33365a3ed487a9d884ac07ac76"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/transcription_state.py)" = "f9a4946c505a85df395f1d74459ab501305068a7"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/transcription_service.py)" = "be0e49e56d7d37e3fb9e2b4f46e17c2e6fe6ba46"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/transcription_backup.py)" = "b22dcccd3b4d53f6f4a1abe391c582b1197509dd"
+          test "$(git rev-parse HEAD:carr-library/tests/test_transcription_service.py)" = "5705f4609d705af11da6dfdb1b80557b48e86274"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_converted_asr_restore.py)" = "fb1a5c49b516a232e37efa7b4c364b7f3d8b6e18"
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          python -m pip check
+          python -B scripts/ci_check.py --jobs 2 tests/test_transcription_service.py tests/storage/test_res12_converted_asr_restore.py tests/storage/test_transcription_backup.py 2>&1 | tee res12-source-results/converted-asr.txt
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res08-converted-asr-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-source-results/
+          if-no-files-found: error
+          retention-days: 30

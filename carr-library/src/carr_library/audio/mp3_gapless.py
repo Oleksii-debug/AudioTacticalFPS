@@ -5,6 +5,8 @@ packets. Its MP3 muxer retains only the first packet's skip count, writing a
 47-sample LAME delay instead of 576. The encoded audio and terminal padding
 are correct; only the first-frame delay and its tag CRC need correction.
 This helper is for private encoder outputs, never imported audio or masters.
+Direct same-rate PCM export can also repair the bounded long-stream terminal
+padding clamp, using the authoritative source extent.
 """
 from __future__ import annotations
 
@@ -34,7 +36,8 @@ def _tag_crc(frame, crc_offset):
     return _crc16(prefix)
 
 
-def _correction(stream, total, *, expected_rate, expected_channels, expected_frames):
+def _correction(stream, total, *, expected_rate, expected_channels, expected_frames,
+                exact_long_tail=False):
     error = 'The encoded MP3 has an inconsistent gapless header.'
     tag = stream.read(10)
     start = 0
@@ -78,11 +81,22 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
     packed_offset, crc_offset = xing + 141, xing + 154
     packed = int.from_bytes(frame[packed_offset:packed_offset + 3], 'big')
     delay, padding = packed >> 12, packed & 4095
-    if delay != 47:
-        return None  # Preserve older/corrected encoders byte for byte.
+    if delay not in (47, 576):
+        return None
     count = int.from_bytes(frame[xing + 8:xing + 12], 'big')
     declared_bytes = int.from_bytes(frame[xing + 12:xing + 16], 'big')
     corrected_frames = count * 576 - 576 - padding
+    # libmp3lame/FFmpeg can clamp terminal padding to 1105 at a low-rate
+    # frame boundary. Only direct same-rate PCM export supplies the exact
+    # original extent. Short streams (<=576 frames) need the existing policy:
+    # some decoders cannot discard a whole terminal packet in those streams.
+    tail_extra = 0
+    if (exact_long_tail and type(expected_frames) is int and expected_frames > 576
+            and expected_rate == rate and expected_channels == channels
+            and padding == 1105 and 0 < corrected_frames - expected_frames <= 46):
+        tail_extra = corrected_frames - expected_frames
+    if delay != 47 and not tail_extra:
+        return None  # Preserve unaffected/corrected encoders byte for byte.
     if (declared_bytes != total - start or declared_bytes <= frame_size or count == 0
             or corrected_frames <= 0
             or (expected_rate is not None and rate != expected_rate)
@@ -91,13 +105,13 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
             or int.from_bytes(frame[crc_offset:crc_offset + 2], 'big') != _tag_crc(frame, crc_offset)):
         raise ValueError(error)
     repaired = bytearray(frame)
-    repaired[packed_offset:packed_offset + 3] = ((576 << 12) | padding).to_bytes(3, 'big')
+    repaired[packed_offset:packed_offset + 3] = ((576 << 12) | (padding + tail_extra)).to_bytes(3, 'big')
     repaired[crc_offset:crc_offset + 2] = _tag_crc(repaired, crc_offset).to_bytes(2, 'big')
     return start, frame, repaired, packed_offset, crc_offset
 
 
 def correct_ffmpeg_mp3_delay(path, *, expected_rate=None, expected_channels=None,
-                             expected_frames=None, check=lambda: None):
+                             expected_frames=None, exact_long_tail=False, check=lambda: None):
     """Correct only the proven low-rate tag shape, before output publication.
 
 The caller owns this new staging file. Keep byte-preserving no-op paths and
@@ -112,7 +126,8 @@ validate one retained writable descriptor before touching the two fields.
     with verified_reader(path, expected_identity=expected_identity) as stream:
         change_time = stream_change_time(stream)
         correction = _correction(stream, before.st_size, expected_rate=expected_rate,
-            expected_channels=expected_channels, expected_frames=expected_frames)
+            expected_channels=expected_channels, expected_frames=expected_frames,
+            exact_long_tail=exact_long_tail)
         check()
     if correction is None:
         return False
@@ -141,7 +156,7 @@ validate one retained writable descriptor before touching the two fields.
                     or stream_change_time(stream) != change_time
                     or file_identity(selected) != expected_identity):
                 raise RuntimeError('The encoded MP3 changed before its gapless correction.')
-            # Keep terminal padding, metadata, audio packets and file size intact.
+            # Preserve metadata, audio packets and file size; only update the tag.
             for offset, length in ((packed_offset, 3), (crc_offset, 2)):
                 stream.seek(start + offset)
                 if stream.write(repaired[offset:offset + length]) != length:

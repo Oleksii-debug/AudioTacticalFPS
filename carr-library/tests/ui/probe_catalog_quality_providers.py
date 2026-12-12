@@ -153,8 +153,10 @@ def client(targets):
                    else {'result':'ERROR','error':errors['uia']},
             'msaa': attempt(lambda: msaa_read(hwnd, value_kind)) if msaa is not None
                     else {'result':'ERROR','error':errors['msaa']}})
+    # The wire format must survive redirected Windows cp1252 stdout, even
+    # when native control names and values contain non-Latin characters.
     print(json.dumps({'client_pid': os.getpid(), 'rows': rows, 'initialization_errors': errors},
-                     ensure_ascii=False), flush=True)
+                     ensure_ascii=True), flush=True)
 
 
 def native(output, timeout):
@@ -197,7 +199,7 @@ def native(output, timeout):
                     out_path = Path(directory) / 'out.json'
                     err_path = Path(directory) / 'err.txt'
                     with out_path.open('w', encoding='utf-8') as out, err_path.open('w', encoding='utf-8') as err:
-                        process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
+                        process = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', str(Path(__file__).resolve()),
                             '--client', json.dumps(targets, ensure_ascii=False)], stdout=out, stderr=err)
                         deadline = time.monotonic() + timeout
                         while process.poll() is None and time.monotonic() < deadline:

@@ -53,6 +53,9 @@ class Control:
     def SetInsertionPoint(self, index):
         pass
 
+    def HasFocus(self):
+        return False
+
     def Enable(self, value):
         self.enabled = value
         self._after('Enable')

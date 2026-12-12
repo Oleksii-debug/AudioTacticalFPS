@@ -120,3 +120,172 @@ def test_late_cancel_reopen(tmp_path, monkeypatch, rate, version, channels):
     with pytest.raises(AudioCancelled):
         service.get(IDENTITY, cancelled=lambda: stopped)
     assert stopped and (marker.read_bytes(), output.read_bytes()) == before
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('stop', [False, True])
+def test_list_last_receipt(tmp_path, monkeypatch, rate, version, channels, stop):
+    service, marker, output, receipt = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    original = service._receipt
+    completed = []
+    def read_then_stop(identity):
+        result = original(identity)
+        completed.append(identity)
+        return result
+    monkeypatch.setattr(service, '_receipt', read_then_stop)
+    def no_pcm(*args, **kwargs):
+        pytest.fail('Listing must not read or activate saved PCM')
+    monkeypatch.setattr(service, '_audio', no_pcm)
+    if stop:
+        with pytest.raises(AudioCancelled, match='Recording list cancelled'):
+            service.list(cancelled=lambda: bool(completed))
+    else:
+        assert service.list() == ({**receipt, 'path': str(output)},)
+    assert completed == [IDENTITY]
+    assert (marker.read_bytes(), output.read_bytes()) == before
+
+
+@pytest.mark.parametrize('stop', [False, True])
+def test_empty_recording_list_stop(tmp_path, stop):
+    service = recording.RecordingService(tmp_path)
+    if stop:
+        with pytest.raises(AudioCancelled, match='Recording list cancelled'):
+            service.list(cancelled=lambda: True)
+    else:
+        assert service.list() == ()
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+def test_list_rejects_replaced_recording_root(tmp_path, monkeypatch, rate, version, channels):
+    service, marker, output, _ = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    original = service._receipt
+    displaced = service.root.with_name('recordings-displaced')
+    def read_then_replace(identity):
+        result = original(identity)
+        service.root.rename(displaced)
+        service.root.mkdir()
+        return result
+    monkeypatch.setattr(service, '_receipt', read_then_replace)
+    with pytest.raises(ValueError, match='recording library changed'):
+        service.list()
+    assert not list(service.root.iterdir())
+    assert ((displaced / marker.name).read_bytes(),
+            (displaced / output.name).read_bytes()) == before
+
+
+def test_empty_list_rejects_replaced_recording_root(tmp_path):
+    service = recording.RecordingService(tmp_path)
+    displaced = service.root.with_name('recordings-displaced')
+    polls = 0
+    def replace_before_return():
+        nonlocal polls
+        polls += 1
+        if polls == 2:
+            service.root.rename(displaced)
+            service.root.mkdir()
+        return False
+    with pytest.raises(ValueError, match='recording library changed'):
+        service.list(cancelled=replace_before_return)
+    assert displaced.is_dir() and not list(displaced.iterdir())
+    assert service.root.is_dir() and not list(service.root.iterdir())
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('action', ['overwrite', 'replace', 'stop', 'clean'])
+def test_pcm_final_poll_settles_reader(tmp_path, monkeypatch, rate, channels, action):
+    service, marker, output, receipt = fixture(tmp_path, 3, rate, channels)
+    options = recording.RecordingOptions(**receipt['limits'])
+    before = (marker.read_bytes(), output.read_bytes())
+    original = recording._digest
+    ready = False
+    attempted = []
+
+    def digest_then_poll(*args, **kwargs):
+        nonlocal ready
+        digest = original(*args, **kwargs)
+        ready = True
+        return digest
+
+    monkeypatch.setattr(recording, '_digest', digest_then_poll)
+
+    def final_poll():
+        if not ready:
+            return False
+        assert not attempted, 'Unexpected additional final PCM poll'
+        attempted.append(mutate(output, action) if action in ('overwrite', 'replace') else action)
+        return action == 'stop'
+
+    if action == 'stop':
+        with pytest.raises(AudioCancelled, match='Recording PCM verification cancelled'):
+            service._audio(output, options, final_poll)
+        assert attempted == ['stop']
+    elif action == 'clean':
+        assert service._audio(output, options, final_poll) == receipt['audio']
+        assert attempted == ['clean']
+    else:
+        rejected = False
+        try:
+            result = service._audio(output, options, final_poll)
+        except (RuntimeError, ValueError, OSError):
+            rejected = True
+        assert len(attempted) == 1
+        assert rejected or attempted == [False], 'PCM verification acknowledged changed bytes'
+        if not rejected:
+            assert result == receipt['audio']
+    assert marker.read_bytes() == before[0]
+    if action in ('stop', 'clean') or attempted == [False]:
+        assert output.read_bytes() == before[1]
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('action', ['overwrite', 'clean'])
+def test_pcm_final_poll_rejects_aliased_metadata(tmp_path, monkeypatch, rate, channels, action):
+    from carr_library.audio import jobs
+    from carr_library import native_file_metadata
+    service, marker, output, receipt = fixture(tmp_path, 3, rate, channels)
+    options = recording.RecordingOptions(**receipt['limits'])
+    before = (marker.read_bytes(), output.read_bytes())
+
+    # Model indistinguishable timestamps while retaining actual file reads.
+    def same_metadata(info):
+        return (info.st_dev, info.st_ino, info.st_size, 0, 0)
+    monkeypatch.setattr(recording, 'file_identity', same_metadata)
+    monkeypatch.setattr(jobs, 'file_identity', same_metadata)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 7)
+    original = recording._digest
+    ready = False
+    attempted = []
+
+    def digest_then_poll(*args, **kwargs):
+        nonlocal ready
+        digest = original(*args, **kwargs)
+        ready = True
+        return digest
+
+    monkeypatch.setattr(recording, '_digest', digest_then_poll)
+
+    def final_poll():
+        if ready:
+            assert not attempted, 'Unexpected additional final PCM poll'
+            attempted.append(action)
+            if action == 'overwrite':
+                output.write_bytes(before[1][:-1] + bytes([before[1][-1] ^ 1]))
+        return False
+
+    if action == 'overwrite':
+        with pytest.raises(RuntimeError, match='changed'):
+            service._audio(output, options, final_poll)
+        assert output.read_bytes() != before[1]
+    else:
+        assert service._audio(output, options, final_poll) == receipt['audio']
+        assert output.read_bytes() == before[1]
+    assert attempted == [action]
+    assert marker.read_bytes() == before[0]

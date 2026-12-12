@@ -219,9 +219,9 @@ def host(tmp_path, edition):
     frame._topic = lambda: frame.active
     frame.book = SimpleNamespace(GetPage=lambda index: panel)
     frame.report = frame.reports.append
-    def run_job(title, operation, done=None):
+    def run_job(title, operation, done=None, failed=None):
         frame.cancel_event.clear()
-        frame.jobs.append(SimpleNamespace(title=title, operation=operation, done=done))
+        frame.jobs.append(SimpleNamespace(title=title, operation=operation, done=done, failed=failed))
     frame.run_job = run_job
     return frame, panel, library
 
@@ -641,3 +641,87 @@ def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
     assert not frame.jobs and file.destroyed
     assert len(frame.reports) == 1 and 'not an empty path or folder' in frame.reports[0]
     assert not list(tmp_path.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('language,preview_name,title_name,use_title,status_prefix', [
+    ('en', 'Reference review: current values, suggestions and unsupported fields', 'Title',
+     'Use reference title', 'Metadata was not saved: '),
+    ('uk', 'Перевірка бібліографічного запису: поточні значення, пропозиції й непідтримувані поля', 'Назва',
+     'Застосувати поле «назва» з бібліографічного запису', 'Метадані не збережено: '),
+])
+def test_reference_locale_preserves_literal_values_and_failed_draft(
+        module, edition, hint, language, preview_name, title_name, use_title, status_prefix):
+    from dataclasses import replace
+    current = replace(edition, title='Unknown {title} & Назва', authors=('Title {author}',))
+    executor = Executor()
+    error = 'native {detail} & Unknown'
+    save = Mock(side_effect=RuntimeError(error))
+    form = module.ReferenceMetadataDialog(SimpleNamespace(ui_language=language), current, hint,
+                                          save=save, executor=executor)
+    preview = form.reference_controls[0]
+    assert preview.name == preview_name and form.fields['title'].name == title_name
+    assert current.title in preview.value and current.authors[0] in preview.value
+    assert hint.origin in preview.value and 'DO' in preview.value
+    assert form.fields['title'].value == current.title
+    button = next(control for control in form.reference_controls if control.name == use_title)
+    click(module, button)
+    assert form.fields['title'].value == hint.titles[0]
+    form.on_save()
+    assert form.pending and not button.enabled
+    executor.run()
+    drain(module)
+    assert not form.pending and button.enabled and form.modal_result is None
+    assert form.status.value.startswith(status_prefix + error + '\n')
+    assert form.fields['title'].value == hint.titles[0] and form.status.focused
+    assert save.call_args.kwargs['authors'] == current.authors
+
+
+@pytest.mark.parametrize('language,kind,title,job,success', [
+    ('en', 'bibliography', 'Save bibliography', 'Exporting bibliography', 'Bibliography exported'),
+    ('uk', 'bibliography', 'Зберегти бібліографію', 'Експорт бібліографії', 'Бібліографію експортовано'),
+    ('en', 'outline', 'Export active topic and its nonarchived subtopics', 'Exporting verified research outline', 'Research outline exported'),
+    ('uk', 'outline', 'Експортувати активну тему та її неархівовані підтеми', 'Експорт перевіреного плану дослідження', 'План дослідження експортовано'),
+])
+def test_export_locale_is_captured_without_rewriting_published_text(
+        module, edition, tmp_path, monkeypatch, language, kind, title, job, success):
+    frame, _, library = host(tmp_path, edition)
+    frame.ui_language = language
+    target = tmp_path / 'literal {filename}.txt'
+    literal = 'Original {title} & Unknown — Україна\n'
+    library.export_bibliography.return_value = library.export_outline.return_value = literal
+    choose(module, monkeypatch, path=target)
+    handler = module.export_bibliography if kind == 'bibliography' else module.export_research_outline
+    handler(frame)
+    assert module.wx.FileDialog.call_args.args[1] == title
+    assert frame.jobs[-1].title == job
+    frame.ui_language = 'uk' if language == 'en' else 'en'
+    finish(frame)
+    assert target.read_text(encoding='utf-8') == literal
+    assert frame.reports[-1].startswith(success)
+    assert callable(frame.jobs[-1].failed)
+    frame.jobs[-1].failed(RuntimeError('literal {failure} & Unknown'))
+    assert frame.reports[-1].endswith('literal {failure} & Unknown')
+    assert frame.reports[-1].startswith(
+        ('Бібліографію не експортовано: ' if kind == 'bibliography' else 'План дослідження не експортовано: ')
+        if language == 'uk' else
+        ('Bibliography was not exported: ' if kind == 'bibliography' else 'Research outline was not exported: '))
+
+
+def test_reference_worker_cancel_failure_and_stale_completion_use_captured_locale(
+        module, edition, reference_file, tmp_path, monkeypatch):
+    frame, _, library = host(tmp_path, edition)
+    frame.ui_language = 'uk'
+    choose(module, monkeypatch, path=reference_file)
+    forms = review_script(module, monkeypatch)
+    module.import_reference_metadata(frame)
+    job = frame.jobs[-1]
+    assert job.title == 'Читання бібліографічних метаданих'
+    hints = job.operation()
+    frame.ui_language = 'en'
+    job.failed(InterruptedError('Reference preview cancelled.'))
+    assert frame.reports[-1] == 'Бібліографічні метадані не імпортовано: Попередній перегляд бібліографічного запису скасовано.'
+    frame.active = ('changed', None)
+    job.done(hints)
+    assert frame.reports[-1] == 'Попередній перегляд відкинуто, оскільки вибрана книжка змінилася або операцію скасовано.'
+    assert not forms
+    library.update_metadata.assert_not_called()

@@ -92,7 +92,7 @@ def test_unselected_skip(): pass
     def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
         result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
         self.assertIn('ERROR: not found:', result.stderr)
         self.assertIn('test_sample.py::test_missing', result.stderr)
@@ -318,8 +318,9 @@ def test_offline():
     def test_empty_not_green(self):
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py:', result.stdout)
+        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
 
     def test_skipped_not_green(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')

@@ -1,0 +1,98 @@
+RUN: required suite: tests/packaging/test_install_bytecode.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime 
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime PASSED [  7%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_direct_installer_disables_bytecode_before_importing_venv PASSED [ 15%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime 
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime PASSED [ 23%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_native_dependency_failure_prevents_application_and_success_message PASSED [ 30%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy PASSED [ 38%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[None] PASSED [ 46%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[ensurepip] PASSED [ 53%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[pip] PASSED [ 61%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[pip-check] PASSED [ 69%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library.native_checks] PASSED [ 76%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library] PASSED [ 84%]
+tests/packaging/test_install_bytecode.py::test_launcher_requires_completion_before_python[ResearchLibrary.cmd] PASSED [ 92%]
+tests/packaging/test_install_bytecode.py::test_launcher_requires_completion_before_python[CheckInstallation.cmd] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2qao0qm1/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.09s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy
+0.47s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime
+0.23s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_direct_installer_disables_bytecode_before_importing_venv
+0.15s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_native_dependency_failure_prevents_application_and_success_message
+0.10s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime
+==================== 13 passed, 6 subtests passed in 3.16s =====================
+PASS: tests/packaging/test_install_bytecode.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.38
+RUN: required suite: tests/packaging/test_res14_offline_install_plan.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/packaging/test_res14_offline_install_plan.py::test_actual_pip_admission_is_local_exact_and_configuration_free PASSED [  2%]
+tests/packaging/test_res14_offline_install_plan.py::test_change_during_bootstrap_blocks_pip[root-lock] PASSED [  4%]
+tests/packaging/test_res14_offline_install_plan.py::test_change_during_bootstrap_blocks_pip[extra-html] PASSED [  6%]
+tests/packaging/test_res14_offline_install_plan.py::test_change_during_bootstrap_blocks_pip[missing-wheel] PASSED [  8%]
+tests/packaging/test_res14_offline_install_plan.py::test_change_during_bootstrap_blocks_pip[linked-wheel] PASSED [ 10%]
+tests/packaging/test_res14_offline_install_plan.py::test_change_during_bootstrap_blocks_pip[directory-wheel] PASSED [ 13%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[index-url---index-url https://invalid.example/] PASSED [ 15%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[extra-index---extra-index-url https://invalid.example/] PASSED [ 17%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[find-links---find-links https://invalid.example/] PASSED [ 19%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[nested-requirements--r foreign.txt] PASSED [ 21%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[constraint--c foreign.txt] PASSED [ 23%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[editable--e .] PASSED [ 26%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[direct-url-fixture @ https://invalid.example/a.whl --hash=sha256:{h}] PASSED [ 28%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[vcs-git+https://invalid.example/repo] PASSED [ 30%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[local-reference-fixture @ file:///tmp/a.whl --hash=sha256:{h}] PASSED [ 32%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[range-fixture>=1.2.3 --hash=sha256:{h}] PASSED [ 34%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[wildcard-fixture==1.* --hash=sha256:{h}] PASSED [ 36%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[marker-fixture==1.2.3; python_version=="3.11" --hash=sha256:{h}] PASSED [ 39%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[extras-fixture[remote]==1.2.3 --hash=sha256:{h}] PASSED [ 41%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[trailing-option-fixture==1.2.3 --hash=sha256:{h} --trusted-host invalid.example] PASSED [ 43%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[extra-hash-fixture==1.2.3 --hash=sha256:{h} --hash=sha256:{h}] PASSED [ 45%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[wrong-hash-kind-fixture==1.2.3 --hash=md5:{h}] PASSED [ 47%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[uppercase-hash-fixture==1.2.3 --hash=sha256:{H}] PASSED [ 50%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[short-hash-fixture==1.2.3 --hash=sha256:abc] PASSED [ 52%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[missing-hash-fixture==1.2.3] PASSED [ 54%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[missing-version-fixture== --hash=sha256:{h}] PASSED [ 56%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[uppercase-name-Fixture==1.2.3 --hash=sha256:{h}] PASSED [ 58%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[noncanonical-name-fixt_ure==1.2.3 --hash=sha256:{h}] PASSED [ 60%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[unicode-name-\u0444\u0456\u043a\u0441\u0442\u0443\u0440\u0430==1.2.3 --hash=sha256:{h}] PASSED [ 63%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[leading-space- fixture==1.2.3 --hash=sha256:{h}] PASSED [ 65%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[tab-fixture==1.2.3\t--hash=sha256:{h}] PASSED [ 67%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[carriage-return-fixture==1.2.3 --hash=sha256:{h}\r] PASSED [ 69%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[continuation-fixture==1.2.3 --hash=sha256:{h}\\] PASSED [ 71%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[comment-fixture==1.2.3 --hash=sha256:{h} # unexpected] PASSED [ 73%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[nul-fixture==1.2.3 --hash=sha256:{h}\x00] PASSED [ 76%]
+tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[unknown-digest-fixture==1.2.3 --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 78%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[duplicate-name] PASSED [ 80%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[duplicate-digest] PASSED [ 82%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[missing-line] PASSED [ 84%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[empty] PASSED [ 86%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[blank-line] PASSED [ 89%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[no-final-newline] PASSED [ 91%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[unannounced-wheel] PASSED [ 93%]
+tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[non-wheel] PASSED [ 95%]
+tests/packaging/test_res14_offline_install_plan.py::test_failed_pip_phase_never_creates_ready_marker[install] PASSED [ 97%]
+tests/packaging/test_res14_offline_install_plan.py::test_failed_pip_phase_never_creates_ready_marker[check] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pyzrwqyg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/packaging/test_res14_offline_install_plan.py::test_exact_lock_and_wheel_inventory[duplicate-name]
+0.01s setup    tests/packaging/test_res14_offline_install_plan.py::test_actual_pip_admission_is_local_exact_and_configuration_free
+0.01s setup    tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[comment-fixture==1.2.3 --hash=sha256:{h} # unexpected]
+0.01s setup    tests/packaging/test_res14_offline_install_plan.py::test_unsigned_resealed_lock_never_authorizes_pip_options[continuation-fixture==1.2.3 --hash=sha256:{h}\\]
+0.01s setup    tests/packaging/test_res14_offline_install_plan.py::test_failed_pip_phase_never_creates_ready_marker[install]
+============================== 46 passed in 0.44s ==============================
+PASS: tests/packaging/test_res14_offline_install_plan.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64
+Required suites complete: 2; passed=2; failed=0

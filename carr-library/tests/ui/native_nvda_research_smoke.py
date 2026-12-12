@@ -18,7 +18,9 @@ reference and verifies actual installed origins without adding source paths.
 """
 from argparse import ArgumentParser
 from contextlib import ExitStack
+from dataclasses import replace
 import ctypes
+import faulthandler
 from hashlib import sha256
 import importlib.util
 import json
@@ -39,6 +41,209 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+# Catalog source pages use edition identity order, not creation order. Keep the
+# wanted source after every "nvda-archive-..." fixture so continuation is always
+# exercised, instead of randomly assuming it falls in the first 500 segments.
+SOURCE_EDITION = "nvda-source-edition"
+FAVORITE_NAME = "NVDA synthetic motif"
+FAVORITE_RIGHTS = "Synthetic original fixture; acceptance only."
+FAVORITE_SOURCE = "Owned native test creates this PCM fixture."
+FAVORITE_CONTROLS = dict(start=0, trim_start=.125, duration=.25,
+                         gain_db=-12, pan=.25, fade_in=.03125, fade_out=.03125,
+                         track="music", title="Synthetic motif")
+FAVORITE_SPEECH = ("favorite save action", "favorite rights field", "favorite source field",
+                   "favorite use action", "favorite rights review", "favorite explicit use",
+                   "favorite remove action", "favorite remove choice")
+
+
+def director_favorite_fixture(library, root):
+    """Prepare one owned PCM project, with no favorite or UI action pre-applied."""
+    import struct
+    import wave
+    from carr_library.ui.audio_studio import StudioController
+    source = root / "favorite-original.wav"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((1, 2, 8000, 8000, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<h", 1000) * 8000)
+    digest = sha256(source.read_bytes()).hexdigest()
+    recipe = root / "favorite-recipe.json"
+    recipe.write_bytes((json.dumps(dict(schema_version=1, engine="procedural", sha256=digest,
+        rights=FAVORITE_RIGHTS, description="Synthetic owned fixture; no engine was invoked"),
+        indent=2) + "\r\n").encode("utf-8"))
+    studio = StudioController(private_root=library.root)
+    studio.new("# Favorite fixture\n[duration 1]\n", title="NVDA saved audio fixture", input_kind="script")
+    studio.save_in_library()
+    editor = studio.clip_editor(studio.clip_snapshot())
+    result = studio.prepare_clip_edit(editor, dict(action="add", scene_id="scene-000001",
+        source=source, values=FAVORITE_CONTROLS))
+    studio.accept_clip_edit(result)
+    studio.save()
+    assert not studio.asset_favorites and len(studio.plan().scenes[0].clips) == 1
+    return studio, source, recipe
+
+
+def verify_director_favorites(directory, evidence):
+    """Independently verify retained native artifacts; report flags alone cannot pass."""
+    from dataclasses import asdict
+    from carr_library.audio.production import parse_script
+    from carr_library.audio.studio_document import document_output_settings
+    from carr_library.reader.narration_text import NarrationDraft
+    expected = {"favorite-original.wav", "favorite-retained.wav", "favorite-recipe.json",
+                "favorite-baseline.json", "favorite-saved.json", "favorite-reused.json", "favorite-removed.json"}
+    assert evidence["status"] == "PASS" and evidence["fixture"] == "owned synthetic PCM; no generation"
+    assert evidence["routes"] == ["save", "reuse", "remove", "reopen"]
+    assert evidence["source_preserved"] is True and evidence["reopened_by_keyboard"] is True
+    assert set(evidence["artifacts"]) == expected
+    artifacts = {}
+    for leaf in expected:
+        data = (Path(directory) / leaf).read_bytes()
+        assert len(data) <= 1024 * 1024 and sha256(data).hexdigest() == evidence["artifacts"][leaf]
+        artifacts[leaf] = data
+    assert artifacts["favorite-original.wav"] == artifacts["favorite-retained.wav"]
+    digest = sha256(artifacts["favorite-original.wav"]).hexdigest()
+    recipe = artifacts["favorite-recipe.json"].decode("utf-8")
+    assert json.loads(recipe)["sha256"] == digest and json.loads(recipe)["rights"] == FAVORITE_RIGHTS
+    projects, scripts, clips = {}, {}, {}
+    for stage in ("baseline", "saved", "reused", "removed"):
+        project = json.loads(artifacts["favorite-" + stage + ".json"])
+        document_output_settings(project, invalid_message="Invalid native favorite artifact")
+        assert project["project_id"] == evidence["project_id"] and project["input_kind"] == "script"
+        draft = NarrationDraft.from_dict(project["draft"])
+        assert draft.source_text == "# Favorite fixture\n[duration 1]\n"
+        projects[stage], scripts[stage] = project, draft.text
+        plan = parse_script(draft.text)
+        assert len(plan.scenes) == 1
+        clips[stage] = [asdict(clip) for clip in plan.scenes[0].clips]
+    assert projects["baseline"]["version"] == projects["removed"]["version"] == 2
+    assert projects["saved"]["version"] == projects["reused"]["version"] == 4
+    assert scripts["baseline"] == scripts["saved"] and scripts["reused"] == scripts["removed"]
+    assert len(clips["baseline"]) == len(clips["saved"]) == 1
+    assert len(clips["reused"]) == len(clips["removed"]) == 2
+    original, = clips["baseline"]
+    assert {key: original[key] for key in FAVORITE_CONTROLS} == FAVORITE_CONTROLS
+    assert clips["saved"][0] == clips["reused"][0] == clips["removed"][0] == original
+    favorite, = projects["saved"]["asset_favorites"]
+    assert favorite["name"] == FAVORITE_NAME and favorite["rights"] == FAVORITE_RIGHTS
+    assert favorite["provenance"] == FAVORITE_SOURCE and favorite["recipe"] == recipe
+    assert favorite["sha256"] == digest
+    assert favorite["clip"] == {**original, "start": 0, "title": FAVORITE_NAME}
+    assert projects["reused"]["asset_favorites"] == [favorite]
+    reused = clips["reused"][1]
+    assert reused["id"] != original["id"]
+    assert reused == {**favorite["clip"], "id": reused["id"], "start": .5}
+    assert clips["removed"] == clips["reused"] and not projects["removed"].get("asset_favorites")
+    return True
+
+
+def director_modal_to_close(modals, stack, foreground_handle):
+    """Select one modal only; the innermost known dialog precedes its owner."""
+    for window in modals:
+        if window.GetHandle() == foreground_handle and window not in stack:
+            return window
+    for window in reversed(stack):
+        if window in modals:
+            return window
+    for window in modals:
+        if window.GetHandle() == foreground_handle:
+            return window
+    return modals[-1] if modals else None
+
+
+def director_plan_speech(rows, handle, label):
+    """Require the actual focused native edit name, not words in its value."""
+    def normalized(value):
+        return " ".join(value.split()).casefold() if isinstance(value, str) else ""
+
+    expected = normalized(label)
+    prefix = normalized(label.split(";")[0])
+    return [row for row in rows
+            if row.get("focus", {}).get("window_handle") == handle
+            and normalized(row.get("focus", {}).get("name")) == expected
+            and "READONLY" in row.get("focus", {}).get("states", ())
+            and normalized(row.get("text")).startswith(prefix)]
+
+
+def director_native_prompt_owned(handle, owner, pid, title, *, expected_owner, expected_pid, expected_title):
+    """Only direct input to the expected native child of the owned Studio."""
+    return (type(handle) is int and handle > 0 and handle != expected_owner
+            and owner == expected_owner and pid == expected_pid and title == expected_title)
+
+
+def director_choice_button(children, choice, language, toolkit_ids):
+    """Match exact localized semantics; wx native buttons may have control ID 0."""
+    labels = {"en": {"save": "Save changes", "discard": "Discard changes", "cancel": "Cancel"},
+              "uk": {"save": "Зберегти зміни", "discard": "Відхилити зміни", "cancel": "Скасувати"}}
+    expected = labels[language][choice]
+    native_ids = {"cancel": 2, "save": 6, "discard": 7}
+    matches = [(handle, caption) for handle, cid, caption in children
+               if type(handle) is int and handle > 0
+               and caption.replace("&", "").strip() == expected
+               and cid in {0, native_ids[choice], toolkit_ids[choice]}]
+    return matches[0] if len(matches) == 1 else None
+
+
+def director_unwind_step(previous, handle, limit=40):
+    """Never re-enter EndModal on a child whose modal loop has not returned."""
+    previous_handle, polls = previous
+    if previous_handle != handle:
+        return (handle, 0), "close"
+    if polls >= limit:
+        return previous, "stop"
+    return (handle, polls + 1), "wait"
+
+
+def director_voice_discovery_snapshot(windows, *, waiting_control=None):
+    """Read bounded failure evidence without values, locals or thread control."""
+    import threading
+
+    result = {"threads": [], "controls": [],
+              "limits": {"threads": 16, "frames_per_thread": 24, "controls": 96}}
+    frames = sys._current_frames()
+    threads = sorted(threading.enumerate(),
+                     key=lambda thread: (not thread.name.startswith("audio-studio"),
+                                         thread is not threading.main_thread(), thread.name))
+    try:
+        for thread in threads[:16]:
+            stack, frame = [], frames.get(thread.ident)
+            while frame is not None and len(stack) < 24:
+                stack.append({"file": "/".join(Path(frame.f_code.co_filename).parts[-3:]),
+                              "function": frame.f_code.co_name, "line": frame.f_lineno})
+                frame = frame.f_back
+            result["threads"].append({"name": thread.name[:80], "ident": thread.ident,
+                                      "stack": stack, "stack_truncated": frame is not None})
+    finally:
+        frame = None
+        frames.clear()
+    result["threads_truncated"] = len(threads) > 16
+
+    # Start with the waiting control and innermost known modal. Read state only;
+    # user text, status contents and selection values are deliberately absent.
+    pending = ([waiting_control] if waiting_control is not None else []) + list(reversed(windows[-4:]))
+    seen = set()
+    while pending and len(result["controls"]) < 96:
+        window = pending.pop(0)
+        if id(window) in seen:
+            continue
+        seen.add(id(window))
+        row = {"type": type(window).__name__}
+        try:
+            parent = window.GetParent()
+            row.update(handle=window.GetHandle(), name=window.GetName()[:160],
+                       parent_handle=parent.GetHandle() if parent is not None else None,
+                       shown=window.IsShown(), enabled=window.IsEnabled(),
+                       this_enabled=window.IsThisEnabled())
+            children = window.GetChildren()
+            available = 95 - len(result["controls"]) - len(pending)
+            if len(children) > max(0, available):
+                result["controls_truncated"] = True
+            pending.extend(children[:max(0, available)])
+        except Exception as exc:
+            # A destroyed native control is still useful evidence. Do not copy
+            # its exception message, which might contain application contents.
+            row["unavailable"] = type(exc).__name__
+        result["controls"].append(row)
+    result["controls_truncated"] = result.get("controls_truncated", False) or bool(pending)
+    return result
 
 
 def fresh_copy_status(before, current, language, library):
@@ -53,6 +258,116 @@ def fresh_copy_status(before, current, language, library):
         raise ValueError("Unsupported copy acceptance language.")
     accepted = (success, success + suffix)
     return type(before) is str and type(current) is str and before not in accepted and current in accepted
+
+
+def focus_initial_library(wx, libraries, mark, press, wait, speech):
+    """Wait for native focus speech before sending any redundant navigation."""
+    mark("libraries")
+    press(wx.WXK_TAB, wx.MOD_SHIFT)
+    yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
+    # A native report list already focuses its initial row on entry. Home in
+    # that state is redundant and may interrupt the pending eSpeak utterance
+    # without causing another focus announcement. Retain Home when needed for
+    # a different row or the legacy control.
+    focused_item = getattr(libraries, "GetFocusedItem", None)
+    if focused_item is None or focused_item() != 0:
+        press(wx.WXK_HOME)
+    yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
+
+
+def focus_source_continuation(wx, button, press, wait, remaining):
+    """Reach the visible continuation with native keys inside the search budget."""
+    if not button.IsEnabled() or not button.IsShownOnScreen():
+        raise AssertionError("An empty source page requires an accessible continuation.")
+    for _ in range(24):
+        remaining()
+        if wx.Window.FindFocus() == button:
+            return
+        press(wx.WXK_TAB, wx.MOD_SHIFT)
+        yield from wait(lambda: True, "native Shift+Tab to source-page continuation",
+                        min(2, remaining()))
+    remaining()
+    if wx.Window.FindFocus() == button:
+        return
+    raise AssertionError("Native keyboard navigation did not reach the source-page continuation.")
+
+
+def search_source_pages(wx, frame, results, next_page, status, press, wait, report,
+                        *, restored=False, mark=None, before_continuation=None,
+                        timeout=20, clock=monotonic):
+    """Use native continuation when the source lies beyond the first window.
+
+    The restored fixture has 520 editions, while each literal
+    request inspects at most 500 segments. An empty intermediate page is valid.
+    All native requests and final result focus share the original time limit.
+    A fresh progress token distinguishes a fast completed request from an input
+    event that has not yet reached the application's actual handler.
+    """
+    deadline = clock() + timeout
+    label = "source search and result focus"
+    pages = report["source_search_pages"] = []
+    receipt = report["native_source_search"] = {}
+
+    def token():
+        event = frame.operation_progress.event
+        return event.token if event is not None else None
+
+    def remaining():
+        seconds = deadline - clock()
+        if seconds <= 0:
+            raise TimeoutError(label)
+        return seconds
+
+    def completed(previous):
+        focus = wx.Window.FindFocus()
+        report["source_search_observation"] = {
+            "previous_operation": previous, "operation": token(),
+            "working": bool(frame.working), "results": results.GetCount(),
+            "next_enabled": bool(next_page.IsEnabled()),
+            "focus_name": focus.GetName() if focus is not None else None,
+            "status": status.GetValue(),
+        }
+        return (clock() < deadline and token() is not None
+                and token() != previous and not frame.working)
+
+    previous = token()
+    press(wx.WXK_RETURN)
+    while True:
+        page_label = ("empty source page exposes native continuation"
+                      if restored and not pages else label)
+        yield from wait(lambda: completed(previous), page_label, remaining())
+        remaining()
+        count = results.GetCount()
+        if restored and not pages and (count != 0 or not next_page.IsEnabled()):
+            raise AssertionError("Restored source must follow an empty first page with continuation.")
+        pages.append(dict(report["source_search_observation"]))
+        if count:
+            if count != 1:
+                raise AssertionError("Expected exactly one immutable source search result.")
+            yield from wait(lambda: completed(previous) and results.GetCount() == 1
+                            and wx.Window.FindFocus() == results, label, remaining())
+            remaining()
+            receipt["result_count"] = results.GetCount()
+            receipt["result_focus"] = wx.Window.FindFocus() == results
+            receipt["shared_deadline_seconds"] = timeout
+            return
+        if not next_page.IsEnabled():
+            raise AssertionError("Source search exhausted every page without its exact result.")
+        if len(pages) == 1:
+            receipt["empty_first_page"] = True
+            receipt["first_page_results"] = count
+        remaining()
+        if before_continuation is not None:
+            yield from before_continuation(remaining)
+        remaining()
+        previous = token()
+        if mark is not None:
+            mark("results")
+        remaining()
+        # Both supported UI locales expose the native &P mnemonic on this
+        # named, enabled button. No result, focus, or handler is synthesized.
+        press(ord("P"), wx.MOD_ALT)
+        receipt["native_next_page_key"] = "Alt+P"
 
 
 def read_events(path):
@@ -212,6 +527,73 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
+def import_synthetic_scan(library, workspace, root, output):
+    """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
+    from PIL import Image, ImageDraw, ImageFont
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen.canvas import Canvas
+    from carr_library.extract.ocr_runtime import verify_ocr_bundle
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import load_request
+
+    runtime = verify_ocr_bundle(Path(os.environ["CARR_OCR_DIR"]))
+    runtime.require_languages("eng+ukr")
+    runtime.assert_unchanged()
+    font_path = Path(os.environ["WINDIR"]) / "Fonts/arial.ttf"
+    font = ImageFont.truetype(str(font_path), 56)
+    width = int(font.getlength(RAW_SOURCE)) + 200
+    height = 250
+    image = Image.new("RGB", (width, height), "white")
+    ImageDraw.Draw(image).text((100, 65), RAW_SOURCE, font=font, fill="black")
+    source = root / "Український synthetic scanned document.pdf"
+    pdf = Canvas(str(source), pagesize=(width * 72 / 200, height * 72 / 200))
+    pdf.drawImage(ImageReader(image), 0, 0, width * 72 / 200, height * 72 / 200)
+    pdf.save()
+    original = source.read_bytes()
+    asset = sha256(original).hexdigest()
+    (output / "synthetic-ocr-input.pdf").write_bytes(original)
+    config = Config(languages="eng+ukr", dpi=200, timeout=90)
+    candidate = library.import_file(
+        workspace, source, title="NVDA source title",
+        authors=("NVDA synthetic author",), language="en", config=config,
+        edition_id=SOURCE_EDITION)
+    request_id = candidate["request_id"]
+    assert candidate["state"] == "quarantined" and not candidate["verified"], candidate
+    assert library.browse(workspace) == () and library.search(workspace, "Railway") == ()
+    pending = library.pending_review(workspace, request_id)
+    (output / "synthetic-ocr-candidate.json").write_text(
+        json.dumps(pending, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    assert pending["method"] == "ocr_candidate" and pending["physical"] == 1
+    assert pending["asset_sha256"] == asset
+    raw = pending["raw_text"]
+    assert raw.rstrip("\r\n") == RAW_SOURCE, repr(raw)
+    assert sha256(raw.encode("utf-8")).hexdigest() == pending["raw_sha256"]
+    library.confirm_import_review(
+        workspace, request_id, "Automated independent synthetic ground truth",
+        confirmed=True, expected_checksum=pending["checksum"])
+    imported = library.resume_import(workspace, request_id)
+    assert imported["state"] == "complete" and imported["id"] == candidate["id"]
+    assert imported["asset"] == asset and not imported["verified"]
+    assert library.pending_review(workspace, request_id) is None
+    assert library.assets.resolve(asset).read_bytes() == original
+    assert source.read_bytes() == original
+    source.unlink()
+    assert not source.exists()
+    runtime.assert_unchanged()
+    receipt = dict(
+        status="PASS", input_sha256=asset, font_sha256=sha256(font_path.read_bytes()).hexdigest(),
+        expected_text=RAW_SOURCE, raw_sha256=pending["raw_sha256"], raw_text=raw,
+        review_checksum=pending["checksum"], render_sha256=pending["render_sha256"],
+        checkpoint_sha256=pending["checkpoint_sha256"], physical=pending["physical"],
+        method=pending["method"], request_id=request_id, job=imported["id"],
+        external_source_removed=True, verified_runtime=runtime.fingerprint(),
+        review="AUTOMATED_SYNTHETIC_ORACLE", human_quality="NOT_RUN")
+    (output / "synthetic-ocr-receipt.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    assert load_request(library.root, request_id)["state"] == "complete"
+    return imported, receipt
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-root", type=Path, required=True)
@@ -226,12 +608,22 @@ def main():
                         help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
+    parser.add_argument("--journey", choices=("research", "director"), default="research",
+                        help="Opt-in director acceptance on owned uninstalled source and real eSpeak.")
+    parser.add_argument("--restored-library", action="store_true",
+                        help="Use a physically restored 520-edition synthetic library in the owned native journey.")
+    parser.add_argument("--ocr-restored-library", action="store_true",
+                        help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
     args = parser.parse_args()
+    if args.journey == "director" and args.restored_library:
+        parser.error("Director acceptance uses its own independent public fixture.")
+    if args.ocr_restored_library and not args.restored_library:
+        parser.error("--ocr-restored-library requires --restored-library")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     requested_synth = "espeak" if args.speech_output == "espeak" else "silence"
     event_kind = "synth_speech" if args.speech_output == "espeak" else "generated_speech"
-    report = {"status": "FAIL", "ui_language": args.ui_language,
+    report = {"status": "FAIL", "journey": args.journey, "ui_language": args.ui_language,
               "nvda_ui_language": "en", "manual_listening": "NOT_RUN",
               "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN",
               "speech_output": args.speech_output, "requested_synth": requested_synth,
@@ -247,12 +639,25 @@ def main():
     support = native = capture = events_path = sampler = None
     endpoint = None
     capture_started = False
+    retirement = {}
     resources = ExitStack()
     event_reader = read_events
+    director_watchdog = args.journey == "director"
+    if director_watchdog:
+        # Windows accessibility COM can raise handled exceptions on native
+        # threads with no Python state. Their exception handler must not walk
+        # concurrently changing Python stacks on other threads. Keep diagnostics
+        # for the faulting Python thread and the separate timed hang watchdog.
+        faulthandler.enable(all_threads=False)
+        faulthandler.dump_traceback_later(120, repeat=True)
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
+        if args.journey == "director" and (not owned or args.mode == "installed" or args.speech_output != "espeak"):
+            raise ValueError("Director acceptance requires an owned uninstalled source and actual eSpeak.")
+        if args.restored_library and (not owned or args.mode == "installed"):
+            raise ValueError("Restored-library acceptance requires the exact owned source runtime.")
         if owned:
             mode = args.mode or "source"
             support = owned_source_support()
@@ -304,34 +709,61 @@ def main():
                                        and (support is None or mode == "source") else None),
                       source_reference=str(args.source) if args.source is not None else None,
                       origins=origins)
-        process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
-                                                  output / "nvda.log", requested_synth,
-                                                  event_reader=event_reader,
-                                                   output_device=endpoint['endpoint_id'] if endpoint else None,
-                                                   ui_language=args.ui_language)
-        report["nvda"] = identity
-        report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
-            owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
-        report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
-        report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
-        if support is not None:
-            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
-            capture.__enter__()
-            capture_started = True
-            support.record_capture_boundary(report, 'start')
-            sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
-                                                  private, output, report)
         failures = report["failures"]
         timers = []
         marks = {}
         actions = []
         state = {}
 
+        def unwind_director():
+            try:
+                native = state.get("director_native_prompt")
+                if native and foreground() == native:
+                    pending, action = director_unwind_step(
+                        state.get("director_native_unwind_pending", (None, 0)), native)
+                    state["director_native_unwind_pending"] = pending
+                    if action == "stop":
+                        failures.append("Native save prompt did not return after bounded cleanup.")
+                        return
+                    if action == "close":
+                        simulator.Char(wx.WXK_ESCAPE)
+                    wx.CallLater(100, unwind_director)
+                    return
+                modals = [w for w in wx.GetTopLevelWindows()
+                          if isinstance(w, wx.Dialog) and w.IsModal()]
+                window = director_modal_to_close(
+                    modals, state.get("director_modal_stack", ()), foreground())
+                if window is not None:
+                    pending, action = director_unwind_step(
+                        state.get("director_unwind_pending", (None, 0)),
+                        window.GetHandle())
+                    state["director_unwind_pending"] = pending
+                    if action == "stop":
+                        failures.append("Director modal did not return after bounded cleanup.")
+                        print(ascii(failures[-1]), flush=True)
+                        return
+                    if action == "close":
+                        print("CLEANUP: ending one director modal "
+                              + ascii(window.GetTitle()), flush=True)
+                        window.EndModal(wx.ID_CANCEL)
+                    # Avoid a hot CallAfter loop inside ShowModal; poll for
+                    # actual return without sending another EndModal.
+                    wx.CallLater(100, unwind_director)
+                    return
+                outer = gui.GetMainLoop()
+                if outer is not None:
+                    outer.ScheduleExit()
+                gui.ExitMainLoop()
+            except BaseException:
+                failures.append("Director modal cleanup failed: " + traceback.format_exc())
+                print(ascii(failures[-1]), flush=True)
+
         def fail(reason):
             if state.get("failed"):
                 return
             state["failed"] = True
             failures.append(reason)
+            print("FAIL: " + ascii(reason), flush=True)
             reader = state.get("native_reader")
             if reader is not None:
                 try:
@@ -343,6 +775,9 @@ def main():
                     timer.Stop()
                 except BaseException:
                     failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
+            if args.journey == "director":
+                wx.CallAfter(unwind_director)
+                return
             # ExitMainLoop does nothing while a modal loop is active in the
             # pinned wxWidgets 3.2.8. Schedule the actual outer loop explicitly.
             try:
@@ -361,9 +796,11 @@ def main():
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
                 fail(traceback.format_exc())
-                return False
+                return args.journey == "director"
 
         gui = ProbeApp(False)
+        if args.journey == "director":
+            gui.SetAssertMode(wx.APP_ASSERT_EXCEPTION)
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
         foreground.restype = ctypes.c_void_p
@@ -426,6 +863,9 @@ def main():
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
             "status": "Search Center status" if en else "Стан центру пошуку",
+            "next_page": "Next source search page" if en else "Наступна сторінка пошуку джерел",
+            # MSAA exposes the visible button caption, not its wx.GetName().
+            "next_speech": "Next source page" if en else "Наступна сторінка джерел",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -433,8 +873,30 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+        def retire_director_nvda():
+            # Reuse the owned connections journey's shutdown ordering: NVDA
+            # may still call this GUI's accessibility server while exiting.
+            support.require(gui.IsMainLoopRunning(),
+                            "Reader shutdown requires the live native GUI dispatcher.")
+            report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                support.observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
+            report["nvda_shutdown"] = {}
+            future = frame.executor.submit(support.shutdown_owned_nvda,
+                process, native, report["nvda_shutdown"])
+            retirement["future"] = future
+            # The existing helper retains its 15-second graceful wait and
+            # 10-second owned failure cleanup, as in the connections host.
+            yield from wait(future.done, "owned NVDA shutdown with native GUI dispatch", 27)
+            future.result()
+            support.require(gui.IsMainLoopRunning()
+                            and report["nvda_shutdown"]["status"] == "PASS"
+                            and not report["nvda_shutdown"]["forced_termination"]
+                            and process.returncode == 0,
+                            "Owned NVDA must exit normally before native GUI retirement.")
+            report["nvda_shutdown_dispatch"] = "native_main_loop"
+
+        def speech(mark_name, parts, label, *, timeout=12):
+            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
             record_speech(mark_name, parts, label)
 
         def record_speech(mark_name, parts, label):
@@ -466,12 +928,111 @@ def main():
             library_name = "NVDA synthetic library"
             workspace = library.create_workspace(library_name)
             topic = library.create_topic(workspace, "NVDA synthetic topic")
-            imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
-                                        authors=("NVDA synthetic author",), language="en")
+            if args.ocr_restored_library:
+                imported, report["ocr_source"] = import_synthetic_scan(library, workspace, root, output)
+            else:
+                imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
+                                            authors=("NVDA synthetic author",), language="en",
+                                            edition_id=SOURCE_EDITION)
             hit, = library.search(workspace, "Railway")
+            if args.ocr_restored_library:
+                assert hit.verified, "OCR publication did not grant reviewed quotation authority."
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
+            if args.restored_library:
+                # The earlier mixed-format source route proves bulk import and
+                # notebook exports. Here the actual native search must use a
+                # restored catalog above the old 500-edition literal ceiling.
+                from carr_library.library_backup import restore_backup, verify_backup
+                before_context = library.context(workspace, hit.ref, hit.revision)
+                before_copy = library.copy(workspace, hit.ref, hit.revision)
+                if ((before_context.page(0).raw_text.rstrip("\r\n") if args.ocr_restored_library
+                     else before_context.page(0).raw_text) != RAW_SOURCE
+                        or before_context.page(0).quote != hit.quote
+                        or hit.quote not in QUOTE
+                        or before_copy != hit.quote + '\n\nCitation: ' + hit.citation):
+                    raise AssertionError("Original context or copy does not match the independent source.")
+                originals = {imported["asset"]: sha256(before_source).hexdigest()}
+                # Put the TXT or OCR quotation after the first 500-source window so
+                # every restored native run exercises real page continuation.
+                # Random UUID ordering previously made this coverage intermittent.
+                for index in range(519):
+                    other = library.add_text(
+                        workspace, f"Independent synthetic edition {index:04d}",
+                        f"Restored independent archive document {index:04d}.",
+                        language="en", edition_id=f"nvda-archive-{index:04d}")
+                    asset = other["asset"]
+                    originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                if len(originals) != 520:
+                    raise AssertionError("Native restored fixture must contain 520 distinct original assets.")
+                archive = root / "checked-backup"
+                manifest_sha = library.backup(archive)
+                manifest = verify_backup(archive, manifest_sha)
+                if len(manifest["assets"]) != 520:
+                    raise AssertionError("Backup did not contain every original asset.")
+                def archive_inventory():
+                    return {str(p.relative_to(archive)): sha256(p.read_bytes()).hexdigest()
+                            for p in archive.rglob("*") if p.is_file()}
+                before_archive = archive_inventory()
+                deleted = library.root
+                shutil.rmtree(deleted)
+                if deleted.exists():
+                    raise AssertionError("The original live library was not removed.")
+                library = LibraryApp(restore_backup(archive, root / "restored-library", manifest_sha))
+                restored_assets = {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                                   for asset in originals}
+                with library.read(workspace) as db:
+                    count = db.execute("SELECT count(*) FROM catalog_edition").fetchone()[0]
+                    integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+                if (restored_assets != originals or count != 520 or integrity != "ok"
+                        or library.evidence(workspace, topic) != before_evidence
+                        or archive_inventory() != before_archive):
+                    raise AssertionError("Restored source, edition, evidence or archive identity differs.")
+                restored_hit, = library.search(workspace, "Railway")
+                if restored_hit.ref == hit.ref or replace(restored_hit, ref=hit.ref) != hit:
+                    raise AssertionError("Restored stable result differs or reused an ephemeral handle.")
+                if (library.context(workspace, restored_hit.ref, restored_hit.revision) != before_context
+                        or library.copy(workspace, restored_hit.ref, restored_hit.revision) != before_copy):
+                    raise AssertionError("Restored original context or exact citation copy differs.")
+                if args.ocr_restored_library:
+                    replay = library.resume_import(workspace, imported["request_id"])
+                    assert replay["state"] == "complete" and replay["id"] == imported["id"]
+                    assert replay["asset"] == imported["asset"]
+                    assert library.pending_review(workspace, imported["request_id"]) is None
+                    with library.read(workspace) as db:
+                        assert db.execute("SELECT count(*) FROM catalog_edition").fetchone()[0] == 520
+                    assert library.evidence(workspace, topic) == before_evidence
+                    report["ocr_source"]["restored_replay"] = "PASS"
+                report["restored_library"] = {
+                    "status": "PASS", "editions": count, "originals": len(originals),
+                    "original_root_removed": True, "source_hashes_equal": True,
+                    "archive_unchanged": True, "evidence_equal": True,
+                    "result_equal": True, "distinct_ephemeral_refs": True,
+                    "context_equal": True, "copy_equal": True, "manifest_sha256": manifest_sha,
+                    "sqlite_integrity": integrity,
+                    "corpus": ("one scanned PDF and 519 TXT originals" if args.ocr_restored_library
+                               else "520 distinct synthetic TXT originals"),
+                }
+            # Bulk fixture preparation is not part of the bounded audio journey.
+            # Start the owned NVDA and capture only after the actual restore checks.
+            process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
+                                                      output / "nvda.log", requested_synth,
+                                                      event_reader=event_reader,
+                                                       output_device=endpoint['endpoint_id'] if endpoint else None,
+                                                       ui_language=args.ui_language)
+            report["nvda"] = identity
+            report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
+                owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
+            report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
+            report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
+            if support is not None:
+                capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
+                capture.__enter__()
+                capture_started = True
+                support.record_capture_boundary(report, 'start')
+                sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
+                                                      private, output, report)
             frame = DesktopFrame(library, ui_language=args.ui_language)
             frame._open_workspace(workspace, topic)
             frame.SetSize((1180, 980))
@@ -500,14 +1061,11 @@ def main():
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
                 status_control = named(center, captions["status"])
+                next_page = named(center, captions["next_page"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
-                mark("libraries")
-                press(wx.WXK_TAB, wx.MOD_SHIFT)
-                yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
-                press(wx.WXK_HOME)
-                yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
+                yield from focus_initial_library(wx, libraries, mark, press, wait, speech)
                 check("the current library alone starts checked", list(libraries.GetCheckedItems()) == [0])
                 mark("unchecked")
                 press(wx.WXK_SPACE)
@@ -521,10 +1079,18 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
+                def observe_continuation(remaining):
+                    mark("continuation")
+                    yield from focus_source_continuation(wx, next_page, press, wait, remaining)
+                    check("native keyboard reaches the enabled next source page",
+                          wx.Window.FindFocus() == next_page and next_page.IsEnabled())
+                    yield from speech("continuation", [captions["next_speech"]],
+                                      "source-page continuation", timeout=min(12, remaining()))
+                    remaining()
                 mark("results")
-                press(wx.WXK_RETURN)
-                yield from wait(lambda: not frame.working and results.GetCount() == 1
-                                and wx.Window.FindFocus() == results, "source search and result focus", 20)
+                yield from search_source_pages(wx, frame, results, next_page, status_control,
+                    press, wait, report, restored=args.restored_library, mark=mark,
+                    before_continuation=observe_continuation)
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)
@@ -586,6 +1152,15 @@ def main():
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
+                # Retain actual owner/child state before the final native Escape.
+                report["modal_owner_state"] = {
+                    "owner_enabled": frame.IsEnabled(),
+                    "book_intrinsic": frame.book.IsThisEnabled(),
+                    "book_effective": frame.book.IsEnabled(),
+                    "note_intrinsic": frame.evidence.note.IsThisEnabled(),
+                    "note_effective": frame.evidence.note.IsEnabled(),
+                }
+                print("MODAL_OWNER_STATE: " + json.dumps(report["modal_owner_state"]), flush=True)
                 mark("close")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["center"]) is None
@@ -598,6 +1173,13 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
+                if args.restored_library:
+                    check("restored archive remains byte-identical after native research",
+                          archive_inventory() == before_archive and not deleted.exists())
+                    check("all 520 restored original bytes remain exact after native research",
+                          {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
+                           for asset in originals} == originals)
+                    report["restored_library"]["native_postcheck"] = "PASS"
                 captured = event_reader(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
@@ -609,7 +1191,612 @@ def main():
                 gui.ExitMainLoop()
                 yield from ()
 
-            driver = sequence()
+            def director_sequence():
+                from carr_library.assistant.service import AssistantService
+                from carr_library.audio.managed import ManagedProjects
+                from carr_library.ui.audio_studio import StudioController
+                store = AssistantService(library).store
+                managed = ManagedProjects(library.root)
+                initial_projects = managed.projects()
+                destination = root / "director-output"
+                destination.mkdir()
+                original = "NVDA synthetic narration."
+                edited = "NVDA synthetic edited narration."
+                retained_edit = "NVDA synthetic retained narration."
+                draft = json.dumps({"steps": [{"tool": "audio.plan",
+                    "arguments": {"text": original, "language": "en"}}]})
+                labels = {
+                    "assistant": ("Local assistant — review and run a bounded plan",
+                                  "Локальний асистент — перегляд і виконання обмеженого плану"),
+                    "output": ("Chosen output folder (required for audio, extraction or backup)",
+                               "Вибрана вихідна папка (обов’язково для аудіо, вилучення даних або резервування)"),
+                    "goal": ("Goal — guided English/Ukrainian commands or typed JSON plan",
+                             "Мета — команди англійською чи українською або типізований план JSON"),
+                    "preview": ("Preview plan", "Переглянути план"),
+                    "model": ("Propose with local model", "Запропонувати план локальною моделлю"),
+                    "run": ("Run / resume", "Запустити / продовжити"),
+                    "review": ("Plan preview and actual results", "Перегляд плану та фактичні результати"),
+                    "studio_open": ("Open result in Audio Studio...", "Відкрити результат в аудіостудії..."),
+                    "studio": ("Audio Studio — Local only", "Аудіостудія — лише локально"),
+                    "script": ("Editable narration or dialogue script", "Редагований текст начитки або діалогів"),
+                    "plan": ("Production plan; exact roles, directions and local output",
+                             "План виробництва; точні ролі, вказівки й локальний результат"),
+                    "close": ("Close", "Закрити"),
+                    "studio_close": ("Close Audio Studio", "Закрити аудіостудію"),
+                    "studio_cancel": ("Cancel studio operation", "Скасувати операцію студії"),
+                    "unsaved_title": ("Unsaved Audio Studio changes", "Незбережені зміни аудіостудії"),
+                    "unsaved_question": ("Save this project before continuing", "Зберегти цей проєкт перед продовженням"),
+                }
+                def label(key):
+                    return labels[key][0 if en else 1]
+
+                def walk(target, stage):
+                    # Only the initial desktop anchor may be set directly.
+                    # All subsequent focus transitions use actual OS keys.
+                    mark(stage)
+                    if wx.Window.FindFocus() == target:
+                        press(wx.WXK_TAB, wx.MOD_SHIFT)
+                        yield from wait(lambda: wx.Window.FindFocus() != target, stage + " fresh focus")
+                    for _ in range(64):
+                        if wx.Window.FindFocus() == target:
+                            break
+                        previous = wx.Window.FindFocus()
+                        press(wx.WXK_TAB)
+                        yield from wait(lambda: wx.Window.FindFocus() is not None
+                                        and wx.Window.FindFocus() != previous, stage + " Tab", 3)
+                    check(stage + " native focus", wx.Window.FindFocus() == target)
+
+                def paste(target, value):
+                    print("DIRECTOR: clipboard open", flush=True)
+                    check("synthetic paste has exact native focus", wx.Window.FindFocus() == target)
+                    if not wx.TheClipboard.Open():
+                        raise RuntimeError("Cannot open isolated synthetic clipboard.")
+                    try:
+                        print("DIRECTOR: clipboard set", flush=True)
+                        if not wx.TheClipboard.SetData(wx.TextDataObject(value)):
+                            raise RuntimeError("Cannot publish synthetic clipboard text.")
+                    finally:
+                        wx.TheClipboard.Close()
+                    print("DIRECTOR: clipboard closed; sending Ctrl+A", flush=True)
+                    press(ord("A"), wx.MOD_CONTROL)
+                    print("DIRECTOR: sending Ctrl+V", flush=True)
+                    press(ord("V"), wx.MOD_CONTROL)
+                    print("DIRECTOR: Ctrl+V returned", flush=True)
+                    yield from wait(lambda: target.GetValue() == value, "exact synthetic keyboard paste")
+
+                def studio_window():
+                    return next((w for w in wx.GetTopLevelWindows()
+                                 if isinstance(w, wx.Dialog) and w.IsShown()
+                                 and w.GetTitle().startswith(label("studio"))), None)
+
+                # A native Windows MessageDialog need not have a wx child
+                # object. Identify it by its foreground HWND, process, owner
+                # and exact localized caption; never send keys to an unrelated
+                # window or invoke the application's save handler directly.
+                user32 = ctypes.windll.user32
+                user32.GetWindow.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+                user32.GetWindow.restype = ctypes.c_void_p
+                user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+                user32.GetWindowThreadProcessId.restype = ctypes.c_ulong
+                user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+                user32.GetWindowTextW.restype = ctypes.c_int
+                user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
+                user32.GetDlgCtrlID.restype = ctypes.c_int
+                user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+                user32.GetClassNameW.restype = ctypes.c_int
+                enum_child_callback = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
+                user32.EnumChildWindows.argtypes = [ctypes.c_void_p, enum_child_callback, ctypes.c_ssize_t]
+                user32.EnumChildWindows.restype = ctypes.c_int
+                user32.GetFocus.restype = ctypes.c_void_p
+                user32.IsWindow.argtypes = [ctypes.c_void_p]
+                user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+                user32.IsWindowEnabled.argtypes = [ctypes.c_void_p]
+
+                def native_caption(handle):
+                    buffer = ctypes.create_unicode_buffer(512)
+                    user32.GetWindowTextW(handle, buffer, len(buffer))
+                    return buffer.value
+
+                def prompt_handle(studio_handle):
+                    if not user32.IsWindow(studio_handle):
+                        raise AssertionError("Studio closed without the required unsaved-changes decision.")
+                    handle = foreground()
+                    if not handle:
+                        return None
+                    pid = ctypes.c_ulong()
+                    user32.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+                    if director_native_prompt_owned(handle, user32.GetWindow(handle, 4), pid.value,
+                            native_caption(handle), expected_owner=studio_handle,
+                            expected_pid=os.getpid(), expected_title=label("unsaved_title")):
+                        return handle
+                    return None
+
+                def close_choice(studio, choice):
+                    # Standard Win32 dialog IDs: IDCANCEL=2, IDYES=6, IDNO=7.
+                    stage = "director_unsaved_" + choice
+                    close = named(studio, label("studio_close"))
+                    yield from walk(close, stage + "_open")
+                    studio_handle = studio.GetHandle()
+                    mark(stage + "_question")
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: prompt_handle(studio_handle), "owned native save prompt " + choice)
+                    handle = prompt_handle(studio_handle)
+                    state["director_native_prompt"] = handle
+                    yield from speech(stage + "_question", [label("unsaved_question")],
+                                      "Studio save question " + choice)
+                    # wx may implement MessageDialog with nested/native children
+                    # and toolkit IDs instead of the standard Win32 direct IDs.
+                    # Enumerate only descendants of the verified owned HWND.
+                    # Resolve the unique exact localized caption, checking semantic
+                    # IDs when present. Actual wx buttons on both runners had ID 0.
+                    # Never infer choice from position or accept a foreign caption.
+                    toolkit_ids = {"cancel": wx.ID_CANCEL, "save": wx.ID_YES, "discard": wx.ID_NO}
+                    children = []
+
+                    @enum_child_callback
+                    def collect(child, _):
+                        class_buffer = ctypes.create_unicode_buffer(256)
+                        user32.GetClassNameW(child, class_buffer, len(class_buffer))
+                        if class_buffer.value.casefold() == "button" and user32.IsWindowVisible(child):
+                            children.append((child, user32.GetDlgCtrlID(child), native_caption(child)))
+                        return 1
+
+                    user32.EnumChildWindows(handle, collect, 0)
+                    print("DIRECTOR: owned native buttons", [(cid, caption) for _, cid, caption in children], flush=True)
+                    selected = director_choice_button(
+                        [row for row in children if user32.IsWindowEnabled(row[0])],
+                        choice, "en" if en else "uk", toolkit_ids)
+                    check("unique localized owned native choice exists " + choice, selected is not None)
+                    target, caption = selected
+                    button_label = caption.replace("&", "").strip()
+                    check("native choice caption remains exact " + choice, native_caption(target) == caption)
+
+                    def prompt_key(key):
+                        check("foreground remains the owned save prompt", prompt_handle(studio_handle) == handle)
+                        if not simulator.Char(key):
+                            raise RuntimeError("Windows rejected the native save dialog key.")
+                        actions.append({"key": key, "modifiers": wx.MOD_NONE, "native_prompt": handle})
+
+                    mark(stage + "_button")
+                    # Always obtain fresh focus speech for this choice, even
+                    # when Cancel was already focused by the safe default.
+                    if user32.GetFocus() == target:
+                        prompt_key(wx.WXK_TAB)
+                        yield from wait(lambda: user32.GetFocus() != target, "leave initial choice")
+                    for _ in range(8):
+                        if user32.GetFocus() == target:
+                            break
+                        previous = user32.GetFocus()
+                        prompt_key(wx.WXK_TAB)
+                        yield from wait(lambda: user32.GetFocus() != previous, "native prompt Tab", 3)
+                    check("keyboard reached exact native choice " + choice, user32.GetFocus() == target)
+                    yield from speech(stage + "_button", [button_label], "Studio save button " + choice)
+                    check("exact native choice still focused " + choice, user32.GetFocus() == target)
+                    prompt_key(wx.WXK_SPACE)
+                    yield from wait(lambda: foreground() != handle, "native choice returned " + choice, 30)
+                    state.pop("director_native_prompt", None)
+                    report.setdefault("studio_close_choices", []).append({
+                        "choice": choice, "dialog_handle": handle, "button_handle": target,
+                        "button_caption": button_label,
+                    })
+
+                def no_render():
+                    check("no audio artifact published by planning", not list(destination.iterdir()))
+
+                def favorite_sequence():
+                    # The fixture contains one retained clip, no favorite. Every
+                    # favorite mutation below uses the ordinary native controls.
+                    fixture, source, recipe = director_favorite_fixture(library, root)
+                    original_pcm, original_recipe = source.read_bytes(), recipe.read_bytes()
+                    artifacts = {}
+
+                    def retain(leaf, data):
+                        (output / leaf).write_bytes(data)
+                        artifacts[leaf] = sha256(data).hexdigest()
+
+                    retain("favorite-baseline.json", fixture.project_path.read_bytes())
+                    translations = {
+                        "Saved library projects": "Збережені проєкти бібліотеки",
+                        "Library audio projects": "Аудіопроєкти бібліотеки",
+                        "Audio Studio pages: Script, Preparation, Production, Playback":
+                            "Сторінки аудіостудії: сценарій, підготовка, виробництво, відтворення",
+                        "Audio Studio status and render progress": "Стан аудіостудії та перебіг рендерингу",
+                        "Cancel studio operation": "Скасувати операцію студії",
+                        "Edit chapter clips": "Редагувати кліпи глави",
+                        "Chapter audio clips": "Аудіокліпи глави",
+                        "Clip": "Кліп",
+                        "Start in chapter, seconds": "Початок у главі, секунди",
+                        "Save as favorite": "Зберегти в обраному",
+                        "Save audio favorite": "Зберегти аудіо в обраному",
+                        "Favorite name": "Назва обраного фрагмента",
+                        "Rights and license notice": "Права та ліцензійні умови",
+                        "Audio source and credit": "Джерело аудіо та авторство",
+                        "Generated recipe JSON path; optional": "Шлях до JSON-рецепта генерації; необов’язково",
+                        "Use saved audio": "Використати збережене аудіо",
+                        "Saved music and sound effects": "Збережена музика та звукові ефекти",
+                        "Review saved audio and rights": "Перегляд збереженого аудіо та прав",
+                        "Use this saved audio": "Використати це збережене аудіо",
+                        "Remove favorite": "Вилучити з обраного",
+                        "Remove saved favorite": "Вилучити з обраного",
+                        "Audio favorites updated in this draft. Save the project to update the library; original audio is retained.":
+                            "Обране аудіо оновлено в цій чернетці. Збережіть проєкт, щоб оновити бібліотеку; оригінальне аудіо збережено.",
+                    }
+                    text = lambda value: value if en else translations[value]
+
+                    def descendants(window):
+                        pending = list(window.GetChildren())
+                        while pending:
+                            child = pending.pop()
+                            yield child
+                            pending.extend(child.GetChildren())
+
+                    def activate(window, caption, stage, assertion=None):
+                        button = named(window, text(caption))
+                        check(stage + " native action enabled", button.IsEnabled())
+                        yield from walk(button, stage)
+                        if assertion:
+                            yield from speech(stage, [text(caption)], assertion)
+                        press(wx.WXK_SPACE)
+
+                    def choice(caption, matches, stage, assertion=None):
+                        yield from wait(lambda: modal(text(caption)), stage + " actual chooser")
+                        chooser = modal(text(caption))
+                        lists = [child for child in descendants(chooser) if isinstance(child, wx.ListBox)]
+                        check(stage + " one bounded native list", len(lists) == 1 and 0 < lists[0].GetCount() <= 8)
+                        control = lists[0]
+                        matches_at = [i for i in range(control.GetCount()) if matches(control.GetString(i))]
+                        check(stage + " exact unique fixture choice", len(matches_at) == 1)
+                        index, = matches_at
+                        yield from walk(control, stage)
+                        # Home on an already selected first item cancels NVDA's
+                        # queued focus utterance without emitting a new selection
+                        # announcement. Keep that real utterance intact and send
+                        # selection keys only when the target differs.
+                        if control.GetSelection() != index:
+                            press(wx.WXK_HOME)
+                            for _ in range(index):
+                                press(wx.WXK_DOWN)
+                        yield from wait(lambda: control.GetSelection() == index, stage + " selected by keyboard")
+                        if assertion:
+                            yield from speech(stage, [control.GetString(index)], assertion)
+                        press(wx.WXK_RETURN)
+                        yield from wait(lambda: not chooser or not chooser.IsShown(), stage + " chooser returned")
+
+                    # Enter through the actual menu accelerator after the
+                    # assistant has closed, then choose the prepared project.
+                    press(ord("A"), wx.MOD_CONTROL | wx.MOD_ALT)
+                    yield from wait(studio_window, "favorite Studio opened by native accelerator", 30)
+                    studio = studio_window()
+                    state["director_modal_stack"] = [studio]
+                    script = named(studio, label("script"))
+                    discovery_cancel = named(studio, text("Cancel studio operation"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
+                    status = named(studio, text("Audio Studio status and render progress"))
+                    notebook = named(studio, text("Audio Studio pages: Script, Preparation, Production, Playback"))
+
+                    def open_fixture(stage, expected_script):
+                        yield from activate(studio, "Saved library projects", stage)
+                        yield from choice("Library audio projects",
+                            lambda value: value.startswith(fixture.title + " — "), stage + "_choose")
+                        yield from wait(lambda: script.GetValue() == expected_script and script.IsEnabled(),
+                                        stage + " exact saved script opened")
+
+                    def clips(stage):
+                        press(wx.WXK_F6)
+                        yield from wait(lambda: notebook.GetSelection() == 2, stage + " Production page")
+                        yield from activate(studio, "Edit chapter clips", stage)
+                        yield from wait(lambda: modal(text("Chapter audio clips")), stage + " actual clip editor")
+                        return modal(text("Chapter audio clips"))
+
+                    def settled(stage):
+                        # Autosave may replace the transient completion message
+                        # before the next native polling turn. Observe idle
+                        # controls here; save_stage requires the real durable
+                        # favorite/clip transition after ordinary Ctrl+S.
+                        yield from wait(lambda: modal(text("Chapter audio clips")) is None
+                                        and script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                        stage + " draft favorite worker completed", 30)
+
+                    def save_stage(stage, expected):
+                        before = fixture.project_path.read_bytes()
+                        committed = []
+
+                        def saved_state():
+                            if fixture.project_path.read_bytes() == before:
+                                return False
+                            reopened = StudioController(private_root=library.root).open(fixture.project_path)
+                            if not expected(reopened):
+                                return False
+                            committed[:] = [reopened]
+                            return True
+
+                        press(ord("S"), wx.MOD_CONTROL)
+                        yield from wait(saved_state,
+                                        stage + " ordinary Save project committed", 30)
+                        data = fixture.project_path.read_bytes()
+                        retain("favorite-" + stage + ".json", data)
+                        return committed[0]
+
+                    yield from open_fixture("favorite_open", fixture.script)
+                    editor = yield from clips("favorite_save_editor")
+                    selection = named(editor, text("Clip"))
+                    yield from walk(selection, "favorite_clip_selection")
+                    press(wx.WXK_HOME)
+                    yield from wait(lambda: selection.GetSelection() == 0, "original retained clip selected")
+                    yield from activate(editor, "Save as favorite", "favorite_save", "favorite save action")
+                    yield from wait(lambda: modal(text("Save audio favorite")), "actual favorite metadata form")
+                    form = modal(text("Save audio favorite"))
+                    fields = (("Favorite name", FAVORITE_NAME, None),
+                              ("Rights and license notice", FAVORITE_RIGHTS, "favorite rights field"),
+                              ("Audio source and credit", FAVORITE_SOURCE, "favorite source field"),
+                              ("Generated recipe JSON path; optional", str(recipe), None))
+                    for index, (caption, value, assertion) in enumerate(fields):
+                        control = named(form, text(caption))
+                        stage = "favorite_field_" + str(index)
+                        yield from walk(control, stage)
+                        if assertion:
+                            yield from speech(stage, [text(caption)], assertion)
+                        yield from paste(control, value)
+                    yield from walk(form.FindWindow(wx.ID_OK), "favorite_form_accept")
+                    press(wx.WXK_SPACE)
+                    yield from settled("favorite_saved")
+                    saved_favorite = yield from save_stage("saved", lambda saved:
+                        saved.script == fixture.script and len(saved.asset_favorites) == 1
+                        and saved.asset_favorites[0]["name"] == FAVORITE_NAME
+                        and saved.asset_favorites[0]["rights"] == FAVORITE_RIGHTS
+                        and saved.asset_favorites[0]["provenance"] == FAVORITE_SOURCE
+                        and saved.asset_favorites[0]["recipe"] == original_recipe.decode("utf-8")
+                        and saved.asset_favorites[0]["sha256"] == sha256(original_pcm).hexdigest())
+                    check("favorite visible only after ordinary saved document commit",
+                          len(managed.audio_favorites()) == 1 and len(saved_favorite.asset_favorites) == 1)
+
+                    editor = yield from clips("favorite_use_editor")
+                    position = named(editor, text("Start in chapter, seconds"))
+                    yield from walk(position, "favorite_position")
+                    yield from paste(position, "0.5")
+                    yield from activate(editor, "Use saved audio", "favorite_use", "favorite use action")
+                    yield from choice("Saved music and sound effects",
+                        lambda value: value == FAVORITE_NAME + " — " + fixture.title, "favorite_catalog")
+                    yield from wait(lambda: modal(text("Review saved audio and rights")), "actual favorite rights reader")
+                    notice = modal(text("Review saved audio and rights"))
+                    reader = named(notice, text("Review saved audio and rights"))
+                    favorite, = saved_favorite.asset_favorites
+                    check("native read-only notice contains exact rights source recipe and PCM checksum",
+                          not reader.IsEditable() and all(value in reader.GetValue().replace("\r\n", "\n") for value in
+                          (FAVORITE_RIGHTS, FAVORITE_SOURCE, favorite["sha256"],
+                           original_recipe.decode("utf-8").replace("\r\n", "\n"))))
+                    yield from walk(reader, "favorite_notice_focus")
+                    yield from read_source(reader, text("Rights and license notice") + ": " + FAVORITE_RIGHTS,
+                        "favorite_notice", [FAVORITE_RIGHTS, FAVORITE_SOURCE], "favorite rights review")
+                    report["speech_assertions"][-1].update(focus_handle=reader.GetHandle(),
+                        focus_name=text("Review saved audio and rights"))
+                    press(wx.WXK_ESCAPE)
+                    yield from choice("Saved music and sound effects",
+                        lambda value: value == text("Use this saved audio"), "favorite_consent", "favorite explicit use")
+                    yield from settled("favorite_reused")
+                    reused = yield from save_stage("reused", lambda saved:
+                        saved.asset_favorites == saved_favorite.asset_favorites
+                        and len(saved.plan().scenes[0].clips) == 2
+                        and saved.plan().scenes[0].clips[1].start == .5)
+                    check("native reuse added a second independent clip at the requested start",
+                          len(reused.plan().scenes[0].clips) == 2 and reused.plan().scenes[0].clips[1].start == .5)
+
+                    editor = yield from clips("favorite_remove_editor")
+                    yield from activate(editor, "Remove favorite", "favorite_remove", "favorite remove action")
+                    yield from choice("Remove saved favorite", lambda value: value == FAVORITE_NAME,
+                                      "favorite_remove_choice", "favorite remove choice")
+                    yield from settled("favorite_removed")
+                    removed = yield from save_stage("removed", lambda saved:
+                        not saved.asset_favorites and saved.script == reused.script)
+                    check("native favorite removal preserves clips and clears the saved collection",
+                          not removed.asset_favorites and not managed.audio_favorites() and removed.script == reused.script)
+                    yield from open_fixture("favorite_reopen", removed.script)
+                    editor = yield from clips("favorite_reopen_editor")
+                    check("reopened actual controls disable removal after metadata was saved",
+                          not named(editor, text("Remove favorite")).IsEnabled())
+                    press(wx.WXK_ESCAPE)
+                    yield from wait(lambda: modal(text("Chapter audio clips")) is None, "reopened clip editor closed")
+                    yield from walk(named(studio, label("studio_close")), "favorite_close")
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: studio_window() is None, "clean favorite project closes without discarding changes")
+                    state["director_modal_stack"] = []
+                    check("owned original PCM and recipe remain byte-exact",
+                          source.read_bytes() == original_pcm and recipe.read_bytes() == original_recipe)
+                    retain("favorite-original.wav", source.read_bytes())
+                    retain("favorite-recipe.json", recipe.read_bytes())
+                    retain("favorite-retained.wav", (removed.output_dir / "assets" / favorite["clip"]["asset"]).read_bytes())
+                    report["studio_favorites"] = dict(status="PASS", fixture="owned synthetic PCM; no generation",
+                        routes=["save", "reuse", "remove", "reopen"], project_id=fixture.project_id,
+                        artifacts=artifacts, source_preserved=True, reopened_by_keyboard=True)
+                    check("retained native favorite artifacts independently prove exact save reuse removal and source notices",
+                          verify_director_favorites(output, report["studio_favorites"]))
+
+                yield from wait(lambda: not frame.working and frame.evidence is not None
+                                and frame.evidence.displayed is not None
+                                and frame.evidence.displayed.evidence_id == evidence_id, "director initial desktop")
+                frame.evidence.note.SetFocus()
+                yield from wait(lambda: wx.Window.FindFocus() == frame.evidence.note, "director initial focus")
+                check("no initial assistant jobs", not store.identities())
+                mark("director_open")
+                press(ord("J"), wx.MOD_CONTROL | wx.MOD_ALT)
+                yield from wait(lambda: modal(label("assistant")), "native assistant accelerator")
+                assistant = modal(label("assistant"))
+                state["director_modal_stack"] = [assistant]
+                check("actual assistant modal", assistant.IsModal())
+                output_field, goal, preview_button, model_button, run_button, review, open_button, close_button = (
+                    named(assistant, label(key)) for key in
+                    ("output", "goal", "preview", "model", "run", "review", "studio_open", "close"))
+                check("review and explicit run boundaries", not review.IsEditable()
+                      and not run_button.IsEnabled() and not open_button.IsEnabled())
+                yield from walk(output_field, "director_output")
+                yield from speech("director_output", [label("output").split(" (")[0]], "assistant output folder")
+                yield from paste(output_field, str(destination))
+                yield from walk(goal, "director_goal")
+                yield from speech("director_goal", [label("goal").split(" — ")[0]], "assistant goal")
+                yield from paste(goal, draft)
+                yield from walk(preview_button, "director_preview")
+                yield from speech("director_preview", [label("preview")], "assistant preview action")
+                mark("director_model")
+                press(wx.WXK_TAB)
+                yield from wait(lambda: wx.Window.FindFocus() == model_button, "Tab reaches optional local model")
+                yield from speech("director_model", [label("model")], "optional local model action")
+                press(wx.WXK_TAB, wx.MOD_SHIFT)
+                yield from wait(lambda: wx.Window.FindFocus() == preview_button, "Shift+Tab returns to preview")
+                mark("director_review")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: run_button.IsEnabled() and wx.Window.FindFocus() == review,
+                                "typed plan reviewed without submission", 30)
+                yield from speech("director_review", [label("review")], "assistant review")
+                check("preview contains typed planning operation", "audio.plan" in review.GetValue())
+                check("review does not submit", not store.identities() and not open_button.IsEnabled())
+                no_render()
+                yield from walk(run_button, "director_run")
+                yield from speech("director_run", [label("run").split(" /")[0]], "explicit run action")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: open_button.IsEnabled() and wx.Window.FindFocus() == review
+                                and len(store.identities()) == 1, "approved planning job", 30)
+                job_id, = store.identities()
+                saved = store.load(job_id)
+                check("one completed planning-only job", saved["status"] == "complete"
+                      and saved["plan"]["steps"][0]["tool"] == "audio.plan"
+                      and saved["plan"]["steps"][0]["arguments"]["text"] == original)
+                no_render()
+                baselines = []
+                for index in (1, 2):
+                    before_projects = managed.projects()
+                    yield from walk(open_button, "director_studio_open_" + str(index))
+                    yield from speech("director_studio_open_" + str(index),
+                                      [label("studio_open").rstrip(".")], "open Studio " + str(index))
+                    press(wx.WXK_SPACE)
+                    yield from wait(studio_window, "actual Studio modal " + str(index), 30)
+                    studio = studio_window()
+                    state["director_modal_stack"].append(studio)
+                    script = named(studio, label("script"))
+                    plan = named(studio, label("plan"))
+                    check("actual editable detached script", studio.IsModal() and script.IsEditable() and script.IsEnabled()
+                          and script.GetValue() == original and not plan.IsEditable())
+                    discovery_cancel = named(studio, label("studio_cancel"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
+                    yield from walk(script, "director_script_" + str(index))
+                    yield from speech("director_script_" + str(index), [label("script")],
+                                      "Studio editable script " + str(index))
+                    # Existing Studio autosave creates the first managed
+                    # document after five seconds. Establish a durable clean
+                    # baseline explicitly before editing; subsequent autosave
+                    # writes recovery, not the primary saved project.
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: len(managed.projects()) == len(before_projects) + 1,
+                                    "one independently saved Studio baseline", 30)
+                    projects = managed.projects()
+                    additions = [row for row in projects if row not in before_projects]
+                    check("independent managed baseline exists", len(additions) == 1
+                          and all(row in projects for row in before_projects))
+                    _, project_path = additions[0]
+                    baseline = StudioController(private_root=library.root).open(project_path)
+                    check("baseline preserves original before new edits",
+                          baseline.draft.source_text == baseline.script == original and not baseline.dirty)
+                    baseline_bytes = project_path.read_bytes()
+                    baselines.append((project_path, baseline_bytes))
+                    yield from walk(script, "director_edit_" + str(index))
+                    expected = edited if index == 1 else retained_edit
+                    yield from paste(script, expected)
+                    mark("director_plan_" + str(index))
+                    press(wx.WXK_RETURN, wx.MOD_CONTROL)
+                    yield from wait(lambda: wx.Window.FindFocus() == plan and expected in plan.GetValue(),
+                                    "Ctrl+Enter previews the exact detached text")
+                    plan_mark = "director_plan_" + str(index)
+                    plan_handle = plan.GetHandle()
+                    def matched_plan_speech():
+                        return director_plan_speech(speech_since(plan_mark), plan_handle, label("plan"))
+                    yield from wait(matched_plan_speech, "NVDA speech: Studio read-only plan " + str(index))
+                    rows = matched_plan_speech()
+                    report.setdefault("speech_assertions", []).append({
+                        "name": "Studio read-only plan " + str(index),
+                        "required_text": [label("plan").split(";")[0]],
+                        "sequences": [r["sequence"] for r in rows],
+                        "actual_text": [r["text"] for r in rows],
+                        "focus_handle": plan_handle,
+                        "focus_name": label("plan"),
+                    })
+                    no_render()
+                    if index == 1:
+                        yield from close_choice(studio, "cancel")
+                        yield from wait(lambda: studio_window() == studio and script.IsEnabled(),
+                                        "Cancel leaves the detached Studio open")
+                        check("Cancel preserves the edited script", script.GetValue() == edited)
+                        check("Cancel leaves the saved baseline unchanged",
+                              project_path.read_bytes() == baseline_bytes and managed.projects() == projects)
+                        check("Cancel leaves approved job unchanged", store.load(job_id) == saved)
+                        yield from close_choice(studio, "discard")
+                    else:
+                        yield from close_choice(studio, "save")
+                    yield from wait(lambda: studio_window() is None and wx.Window.FindFocus() == review,
+                                    "Studio modal returned before next assistant action")
+                    state["director_modal_stack"].pop()
+                    check("approved job unchanged by detached Studio editing", store.load(job_id) == saved)
+                    check("closing does not publish an additional project", managed.projects() == projects)
+                    reopened = StudioController(private_root=library.root).open(project_path)
+                    check("no production audio in the managed output",
+                          reopened.output_dir is not None
+                          and not any(path.is_file() for path in reopened.output_dir.rglob("*")))
+                    data = project_path.read_bytes()
+                    if index == 1:
+                        check("Discard leaves committed baseline byte-exact", data == baseline_bytes)
+                        check("Discard reopens original rather than uncommitted edit",
+                              reopened.draft.source_text == reopened.script == original and not reopened.dirty)
+                        evidence = output / "director-discarded-project.json"
+                        evidence.write_bytes(data)
+                        report["studio_discarded_copy"] = {"artifact": evidence.name,
+                            "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
+                            "baseline_sha256": sha256(baseline_bytes).hexdigest(),
+                            "recovery_sidecar_present": project_path.with_name(project_path.name + ".recovery.json").is_file()}
+                    else:
+                        check("Save commits changed bytes to the second independent baseline",
+                              data != baseline_bytes and baselines[0][0] != project_path
+                              and baselines[0][0].read_bytes() == baselines[0][1])
+                        check("reopened saved copy retains original and separate edit",
+                              reopened.draft.source_text == original and reopened.script == retained_edit
+                              and not reopened.dirty)
+                        evidence = output / "director-saved-project.json"
+                        evidence.write_bytes(data)
+                        report["studio_saved_copy"] = {"artifact": evidence.name,
+                            "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
+                            "source_preserved": True, "edited_copy_reopened": True}
+                check("exactly two independent managed copies", len(managed.projects()) == len(initial_projects) + 2
+                      and all(row in managed.projects() for row in initial_projects))
+                yield from walk(close_button, "director_close")
+                yield from speech("director_close", [label("close")], "assistant close action")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: modal(label("assistant")) is None, "assistant closes by keyboard")
+                state["director_modal_stack"] = []
+                yield from favorite_sequence()
+                check("original research source and evidence unchanged",
+                      library.assets.resolve(imported["asset"]).read_bytes() == before_source
+                      and library.evidence(workspace, topic) == before_evidence)
+                check("final durable planning job unchanged", store.load(job_id) == saved)
+                no_render()
+                captured = event_reader(events_path)
+                check("actual requested NVDA synthesizer identity",
+                      any(row["kind"] == event_kind for row in captured)
+                      and all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
+                              for row in captured if row["kind"] == event_kind))
+                check("actual native focus observed",
+                      any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
+                          for row in captured))
+                yield from retire_director_nvda()
+                report.update(status="PASS", director_plan_only=True, model_inference="NOT_RUN",
+                              production_synthesis="NOT_RUN", studio_close_method="native_save_discard_cancel",
+                              studio_save_prompt="PASS")
+                gui.ExitMainLoop()
+                yield from ()
+
+            driver = director_sequence() if args.journey == "director" else sequence()
             pending = [None]
 
             def step():
@@ -622,10 +1809,19 @@ def main():
                             report["checks"].append(label)
                             pending[0] = None
                         elif monotonic() >= deadline:
+                            if args.journey == "director" and label == "Studio voice discovery settled":
+                                try:
+                                    report["voice_discovery_timeout"] = director_voice_discovery_snapshot(
+                                        state["director_modal_stack"], waiting_control=state.get(
+                                            "director_voice_discovery_control", getattr(predicate, "__self__", None)))
+                                except Exception as exc:
+                                    report["voice_discovery_timeout"] = {"unavailable": type(exc).__name__}
                             raise TimeoutError(label)
                     if pending[0] is None:
                         predicate, label, seconds = next(driver)
                         pending[0] = predicate, label, monotonic() + seconds
+                        if args.journey == "director":
+                            print("WAIT: " + ascii(label), flush=True)
                     timers.append(wx.CallLater(120, step))
                 except StopIteration:
                     if report["status"] != "PASS":
@@ -634,7 +1830,8 @@ def main():
                     fail(traceback.format_exc())
 
             timers.append(wx.CallLater(300, step))
-            timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
+            limit = 300 if args.journey == "director" else 180
+            timers.append(wx.CallLater(limit * 1000, fail, f"NVDA keyboard acceptance exceeded {limit} seconds."))
             try:
                 gui.MainLoop()
             finally:
@@ -657,10 +1854,15 @@ def main():
                 frame = None
                 gui.Yield()
             if support is not None:
-                report["product_module_sha256"] = support.module_origins(
-                    mode, required_modules=("bootstrap", "carr_library.application",
-                                                "carr_library.ui.desktop_app",
-                                                "carr_library.ui.federated_search"))
+                required_modules = ("bootstrap", "carr_library.application",
+                                    "carr_library.ui.desktop_app", "carr_library.ui.federated_search")
+                if args.journey == "director":
+                    required_modules += ("carr_library.ui.assistant_dialog", "carr_library.ui.audio_studio",
+                                         "carr_library.assistant.service", "carr_library.assistant.production",
+                                         "carr_library.audio.asset_favorites", "carr_library.audio.clips",
+                                         "carr_library.audio.managed", "carr_library.audio.studio_document",
+                                         "carr_library.ui.audio_clips", "carr_library.ui.clip_labels")
+                report["product_module_sha256"] = support.module_origins(mode, required_modules=required_modules)
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
@@ -696,16 +1898,23 @@ def main():
                 report["failures"].append(traceback.format_exc())
         if process is not None:
             try:
-                report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
-                    owned_source_support().observe_owned_audio(
-                        endpoint['endpoint_id'] if endpoint else None, process))
+                if "before_shutdown" not in report.get("audio_session_diagnostics", {}):
+                    report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                        owned_source_support().observe_owned_audio(
+                            endpoint['endpoint_id'] if endpoint else None, process))
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             try:
                 shutdown_support = support if support is not None else owned_source_support()
                 shutdown_native = native if support is not None else shutdown_support.native_functions()
-                report["nvda_shutdown"] = {}
-                shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
+                future = retirement.get("future")
+                if future is None:
+                    report["nvda_shutdown"] = {}
+                    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
+                else:
+                    # Preserve the original live-dispatch receipt and never
+                    # send a second quit to an already retired owned process.
+                    future.result(timeout=0)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             finally:
@@ -733,6 +1942,8 @@ def main():
             resources.close()
         except BaseException:
             report["failures"].append(traceback.format_exc())
+        if director_watchdog:
+            faulthandler.cancel_dump_traceback_later()
         if report["failures"]:
             report["status"] = "FAIL"
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

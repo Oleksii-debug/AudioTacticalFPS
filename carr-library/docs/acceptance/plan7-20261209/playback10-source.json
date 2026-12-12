@@ -1,0 +1,58 @@
+{
+  "commit": "10fdc98dc7242b8e5cd7027c5869db10e0a239ac",
+  "tree": "602814ef8bce9a758d0ffb80e4a6aeab505e71ce",
+  "parent": "515fd710c3e14c4b0cad01f972ce706956ed3ea6",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualify_res03_full_episode.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ad15513fddf7e9583f45d50643e474d871c10b3",
+      "size": 34217,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6ad15513fddf7e9583f45d50643e474d871c10b3",
+      "actual_b240_blob": "6ad15513fddf7e9583f45d50643e474d871c10b3",
+      "equal_actual_b240": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e062773610060ca7e2e5a12d7c998ae329599d3c",
+      "size": 16251,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e062773610060ca7e2e5a12d7c998ae329599d3c",
+      "actual_b240_blob": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc",
+      "equal_actual_b240": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "size": 127461,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "actual_b240_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "equal_actual_b240": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "size": 94747,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "actual_b240_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "equal_actual_b240": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "size": 157863,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "actual_b240_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "equal_actual_b240": true
+    }
+  ],
+  "patch": "@@ -239,8 +239,6 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None\n     if temporary_parent is not None:\n         temporary_parent = checked_directory(temporary_parent)\n     temporary = TemporaryDirectory(prefix='.carr-playback-', dir=temporary_parent)\n-    stage = Path(temporary.name)\n-    output = stage / 'playback.wav'\n     leases = []\n     result = None\n \n@@ -278,6 +276,10 @@ def report(message):\n         check()\n \n     try:\n+        # Windows TEMP may use an 8.3 alias. Admit the owned directory before\n+        # deriving the same canonical PCM path used by the current WavePlayer.\n+        stage = checked_directory(temporary.name)\n+        output = stage / 'playback.wav'\n         check()\n         request = ResourceRequest(cpu_slots=budget.threads,\n             memory_bytes=coordinator.limits.memory_bytes, disk_bytes=required, disk_path=stage)"
+}

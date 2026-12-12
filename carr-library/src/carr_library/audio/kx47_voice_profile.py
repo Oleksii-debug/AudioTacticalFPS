@@ -1,6 +1,6 @@
 """Local OpenVoice enrollment and timbre transfer using the reviewed KX-47 toolkit."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -9,10 +9,28 @@ import wave
 from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
+from .cleanup import AudioCleanupPending
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
-                   publish_noreplace, regular_file, verified_reader)
+                   publish_noreplace, regular_file, sha256_file, verified_reader)
+from ..native_file_metadata import stream_change_time
 from .model_manifest import _digest_snapshot, digest_file, local_path
+
+
+@contextmanager
+def _retained_stage(*, prefix, directory):
+    """Keep private scratch until its existing native owner confirms shutdown."""
+    stage = TemporaryDirectory(prefix=prefix, dir=directory)
+    retained = False
+    try:
+        yield stage.name
+    except AudioCleanupPending as exc:
+        retained = True
+        exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+        raise
+    finally:
+        if not retained:
+            stage.cleanup()
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
@@ -281,7 +299,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
     if os.path.lexists(output):
         raise FileExistsError('The voice output already exists. Choose a new name.')
     parent = output.parent.stat()
-    with TemporaryDirectory(prefix='.kx47-', dir=output.parent) as temp:
+    with _retained_stage(prefix='.kx47-', directory=output.parent) as temp:
         stage = Path(temp)
         ready, identities, size = [], [], 0
         pcm_identities = set()
@@ -344,6 +362,15 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                     if digest_file(model, cancelled=cancelled, max_bytes=MAX_MODEL_BYTES) != expected:
                         raise ValueError('A staged OpenVoice model changed before launch.')
                 _staged_model_paths(models, model_identity)
+                # The interpreter is a trusted executable, not just receipt metadata.
+                # Re-admit both entry files after all preparation callbacks and
+                # hold the existing reader fences across the child lifetime.
+                for entry, expected, limit in ((script, SCRIPT_SHA256, 512 * 1024),
+                                               (executable, interpreter, None)):
+                    _stopped(cancelled)
+                    guard.enter_context(verified_reader(entry))
+                    if digest_file(entry, cancelled=cancelled, max_bytes=limit) != expected:
+                        raise ValueError('The KX-47 entry files changed before launch.')
                 run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
                             action, result, models, *ready], cwd=stage, env=env, output=result,
                            timeout=600, cancelled=cancelled)
@@ -354,7 +381,8 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             result_stat = regular_file(result)
             result_identity = file_identity(result_stat)
             publication_identity = _replacement_identity(result_stat)
-            with verified_reader(result, expected_identity=result_identity):
+            with verified_reader(result, expected_identity=result_identity) as result_reader:
+                result_change_time = stream_change_time(result_reader)
                 if action == 'enroll':
                     _check_profile(result, generated=True)
                 else:
@@ -374,7 +402,18 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             # The first publication cancellation probe may run after the
             # reviewed reader closes. Keep the original stage and parent
             # identities, rather than admitting whichever bytes exist then.
-            publish_noreplace(result, output, cancelled=cancelled,
+            def publication_cancelled():
+                _stopped(cancelled)
+                # Windows ordinary stat uses creation time. A same-size edit
+                # with restored mtime can otherwise retain the original receipt.
+                if _replacement_identity(regular_file(result)) != publication_identity:
+                    raise ValueError('Publication stage changed before admission.')
+                if sha256_file(result, expected_identity=result_identity,
+                               expected_change_time=result_change_time) != identity:
+                    raise ValueError('The staged KX-47 result digest changed before publication.')
+                return False
+
+            publish_noreplace(result, output, cancelled=publication_cancelled,
                               expected_stage_identity=publication_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
         except RenderCancelled as exc:

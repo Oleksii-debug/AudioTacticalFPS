@@ -1,0 +1,391 @@
+name: RES-02 Plan 4 complete engine history and Save All routes
+
+on:
+  push:
+    branches:
+      - 'res02/plan4-dialog-completion-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-plan4-dialogs-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        id: source_setup
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res02-plan4-dialog-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content -Encoding utf8 res02-plan4-dialog-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          assert md.version('wxPython') == '4.2.4'
+          assert md.version('comtypes') == '1.5.0'
+          try:
+              md.distribution('universal-research-library')
+          except md.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must remain uninstalled for this source gate.')
+          names = (
+              'ui.engine_settings', 'ui.transcription_dialog', 'runtime_settings',
+              'ui.reading_import', 'ui.reading_history_labels', 'reader.legacy_reading',
+              'reader.narration', 'ui.narration_editor', 'application',
+              'ui.save_all', 'ui.productivity',
+          )
+          modules = {}
+          for name in names:
+              module = importlib.import_module('carr_library.' + name)
+              path = pathlib.Path(module.__file__).resolve(strict=True)
+              expected = root / 'src/carr_library' / (name.replace('.', '/') + '.py')
+              assert path == expected.resolve(strict=True)
+              modules['carr_library.' + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+          save_blobs = {
+              'carr-library/src/carr_library/ui/save_all.py': '0d67c4f8226f11effce089b5480b15a5083e72d2',
+              'carr-library/tests/ui/test_save_all.py': '3888e65e924761f2cd61fb44978b9cf1310903e0',
+              'carr-library/tests/ui/native_save_all_smoke.py': '340f09853a35434bca1bf5e78c36573d6c6212e6',
+          }
+          for name, blob in save_blobs.items():
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD:' + name], text=True).strip() == blob
+          receipt = dict(commit=commit, tree=tree, modules=modules, python=sys.version,
+              wx=md.version('wxPython'), comtypes=md.version('comtypes'),
+              save_all_committed_blobs=save_blobs,
+              source_lock_sha256=hashlib.sha256(pathlib.Path('packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+              application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN',
+              physical_keyboard='NOT_RUN', nvda='NOT_RUN', human_listening='NOT_RUN', actual_voice_inference='NOT_RUN')
+          pathlib.Path('res02-plan4-dialog-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+          print(json.dumps(receipt))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Complete six engine source suites with exact 271-case receipt
+        id: engine_source
+        if: ${{ always() && steps.source_setup.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/ui/test_res13_engine_focus.py',
+            'tests/ui/test_res13_engine_projection.py',
+            'tests/ui/test_res13_engine_locale.py',
+            'tests/ui/test_engine_settings.py',
+            'tests/ui/test_transcription_dialog.py',
+            'tests/audio/test_engine_profiles.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-plan4-dialog-results/engine-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {
+              'tests/ui/test_res13_engine_focus.py': 33,
+              'tests/ui/test_res13_engine_projection.py': 72,
+              'tests/ui/test_res13_engine_locale.py': 68,
+              'tests/ui/test_engine_settings.py': 28,
+              'tests/ui/test_transcription_dialog.py': 32,
+              'tests/audio/test_engine_profiles.py': 38,
+          }
+          log = pathlib.Path('res02-plan4-dialog-results/engine-source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert len(rows) == len(expected) and {path: int(count) for path, count in rows} == expected
+          assert sum(expected.values()) == 271
+          pathlib.Path('res02-plan4-dialog-results/engine-source.json').write_text(
+              json.dumps(dict(status='PASS', suites=expected, passed=271, failed=0, skipped=0), indent=2), encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Complete three historical import source suites with exact 107-case receipt
+        id: import_source
+        if: ${{ always() && steps.source_setup.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/ui/test_reading_import.py',
+            'tests/reader/test_legacy_reading_import.py',
+            'tests/ui/test_narration_editor.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-plan4-dialog-results/import-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {
+              'tests/ui/test_reading_import.py': 30,
+              'tests/reader/test_legacy_reading_import.py': 55,
+              'tests/ui/test_narration_editor.py': 22,
+          }
+          log = pathlib.Path('res02-plan4-dialog-results/import-source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert len(rows) == len(expected) and {path: int(count) for path, count in rows} == expected
+          assert sum(expected.values()) == 107
+          pathlib.Path('res02-plan4-dialog-results/import-source.json').write_text(
+              json.dumps(dict(status='PASS', suites=expected, passed=107, failed=0, skipped=0), indent=2), encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Complete ten Save All source suites with exact 179-case receipt
+        id: save_source
+        if: ${{ always() && steps.source_setup.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/ui/test_save_all.py',
+            'tests/ui/test_save_all_current_drafts.py',
+            'tests/ui/test_save_all_receipt_delivery.py',
+            'tests/ui/test_res12_dirty_predicate_boundary.py',
+            'tests/ui/test_res12_final_stop_dirty_recheck.py',
+            'tests/ui/test_res12_save_final_stop.py',
+            'tests/ui/test_res12_save_admission.py',
+            'tests/ui/test_res12_save_revision.py',
+            'tests/ui/test_res12_save_generation.py',
+            'tests/ui/test_res12_cross_draft_reentry.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-plan4-dialog-results/save-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {
+              'tests/ui/test_save_all.py': 59,
+              'tests/ui/test_save_all_current_drafts.py': 3,
+              'tests/ui/test_save_all_receipt_delivery.py': 12,
+              'tests/ui/test_res12_dirty_predicate_boundary.py': 8,
+              'tests/ui/test_res12_final_stop_dirty_recheck.py': 5,
+              'tests/ui/test_res12_save_final_stop.py': 7,
+              'tests/ui/test_res12_save_admission.py': 14,
+              'tests/ui/test_res12_save_revision.py': 45,
+              'tests/ui/test_res12_save_generation.py': 16,
+              'tests/ui/test_res12_cross_draft_reentry.py': 10,
+          }
+          log = pathlib.Path('res02-plan4-dialog-results/save-source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert len(rows) == len(expected) and {path: int(count) for path, count in rows} == expected
+          assert sum(expected.values()) == 179
+          pathlib.Path('res02-plan4-dialog-results/save-source.json').write_text(
+              json.dumps(dict(status='PASS', suites=expected, passed=179, failed=0, skipped=0), indent=2), encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Six actual Windows engine focus registration and provider cases
+        id: engine_native
+        if: ${{ always() && steps.source_setup.outcome == 'success' && steps.engine_source.outcome == 'success' }}
+        run: |
+          python -B -m pytest -q -p no:cacheprovider -o xfail_strict=true tests/ui/test_res13_engine_native_focus.py --junitxml=res02-plan4-dialog-results/engine-native.xml 2>&1 | Tee-Object res02-plan4-dialog-results/engine-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Eight actual English historical import and retained-review routes
+        id: import_native_en
+        if: ${{ always() && steps.source_setup.outcome == 'success' && steps.import_source.outcome == 'success' }}
+        run: |
+          python -I -B -X utf8 scripts/windows_reading_import_locale_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-plan4-dialog-results/import-en.json --timeout 120 2>&1 | Tee-Object res02-plan4-dialog-results/import-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Eight actual Ukrainian historical import and retained-review routes
+        id: import_native_uk
+        if: ${{ always() && steps.source_setup.outcome == 'success' && steps.import_source.outcome == 'success' }}
+        run: |
+          python -I -B -X utf8 scripts/windows_reading_import_locale_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-plan4-dialog-results/import-uk.json --timeout 120 2>&1 | Tee-Object res02-plan4-dialog-results/import-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Existing English native File Save All Ctrl+S and deferred close
+        id: save_native_en
+        if: ${{ always() && steps.source_setup.outcome == 'success' && steps.save_source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language en --output res02-plan4-dialog-results/save-en.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Existing Ukrainian native File Save All Ctrl+S and deferred close
+        id: save_native_uk
+        if: ${{ always() && steps.source_setup.outcome == 'success' && steps.save_source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language uk --output res02-plan4-dialog-results/save-uk.json 2>&1 | Tee-Object res02-plan4-dialog-results/save-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independently validate all exact source and native receipts
+        if: ${{ always() && steps.source_setup.outcome == 'success' }}
+        env:
+          ENGINE_SOURCE_OUTCOME: '${{ steps.engine_source.outcome }}'
+          IMPORT_SOURCE_OUTCOME: '${{ steps.import_source.outcome }}'
+          SAVE_SOURCE_OUTCOME: '${{ steps.save_source.outcome }}'
+          ENGINE_NATIVE_OUTCOME: '${{ steps.engine_native.outcome }}'
+          IMPORT_EN_OUTCOME: '${{ steps.import_native_en.outcome }}'
+          IMPORT_UK_OUTCOME: '${{ steps.import_native_uk.outcome }}'
+          SAVE_EN_OUTCOME: '${{ steps.save_native_en.outcome }}'
+          SAVE_UK_OUTCOME: '${{ steps.save_native_uk.outcome }}'
+        run: |
+          @'
+          import hashlib, json, os, pathlib, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd().resolve()
+          output = root / 'res02-plan4-dialog-results'
+          errors, accepted = [], []
+          def verify(name, action):
+              try:
+                  action()
+              except Exception as exc:
+                  errors.append(dict(scope=name, error=type(exc).__name__ + ': ' + str(exc)))
+              else:
+                  accepted.append(name)
+          def sources():
+              for scope, total in (('engine', 271), ('import', 107), ('save', 179)):
+                  assert os.environ[scope.upper() + '_SOURCE_OUTCOME'] == 'success'
+                  data = json.loads((output / (scope + '-source.json')).read_text(encoding='utf-8'))
+                  assert data['status'] == 'PASS' and data['passed'] == total
+                  assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == total
+          def engines():
+              assert os.environ['ENGINE_NATIVE_OUTCOME'] == 'success'
+              receipt = ET.parse(output / 'engine-native.xml').getroot()
+              cases = receipt.findall('.//testcase')
+              assert len(cases) == 6 and len({(c.get('classname'), c.get('name')) for c in cases}) == 6
+              assert all(not c.findall('failure') and not c.findall('error') and not c.findall('skipped') for c in cases)
+              for suite in receipt.iter('testsuite'):
+                  assert all(int(suite.attrib[key]) == 0 for key in ('failures', 'errors', 'skipped'))
+          expected_cases = [('import', 'file'), ('import', 'revision'), ('import', 'preview'), ('import', 'create'),
+                            ('retained', 'history'), ('retained', 'revision'), ('retained', 'preview'), ('retained', 'create')]
+          expected_phases = ['import:preview', 'import:create', 'retained:preview', 'retained:create']
+          names = {
+              'en': ('Retained source positions and historical revision', 'Historical reading text preview'),
+              'uk': ('Збережені позиції в джерелі й історична редакція', 'Попередній перегляд історичного тексту для читання'),
+          }
+          def historical(language):
+              assert os.environ['IMPORT_' + language.upper() + '_OUTCOME'] == 'success'
+              data = json.loads((output / ('import-' + language + '.json')).read_text(encoding='utf-8'))
+              assert data['status'] == 'PASS' and data['language'] == language
+              assert data['source_commit'] == os.environ['GITHUB_SHA'] and data['application_installed'] is False
+              assert data['native_keyboard'] == 'EXECUTED' and data['keyboard_events']
+              for key in ('nvda', 'physical_keyboard', 'language_quality', 'application_build', 'application_install'):
+                  assert data[key] == 'NOT_RUN'
+              assert data['editor_localization'] == 'NOT_ASSESSED_EXISTING_HANDOFF'
+              cases = data['cases']
+              assert [(case['route'], case['outcome']) for case in cases] == expected_cases
+              assert [case['projects'] for case in cases] == [0, 0, 0, 1, 1, 1, 1, 2]
+              assert all(case['status'] == 'PASS' and case['source_sha256'] == data['original_sha256'] for case in cases)
+              for name, digest in data['module_sha256'].items():
+                  path = root / 'src' / (name.replace('.', '/') + '.py')
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+              assert set(data['module_sha256']) == {
+                  'carr_library.ui.reading_import', 'carr_library.ui.reading_history_labels',
+                  'carr_library.reader.legacy_reading', 'carr_library.ui.narration_editor'}
+              for name, digest in data['provider_helpers_sha256'].items():
+                  assert hashlib.sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
+              assert set(data['provider_helpers_sha256']) == {
+                  'probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py'}
+              stages = data['provider_stages']
+              assert [stage['phase'] for stage in stages] == expected_phases
+              for stage in stages:
+                  assert stage['status'] == 'PASS' and len(stage['targets']) == len(stage['rows']) == 2
+                  assert len({target['hwnd'] for target in stage['targets']}) == 2
+                  for index, (target, row) in enumerate(zip(stage['targets'], stage['rows'], strict=True)):
+                      assert target['control'] == ('history', 'preview')[index]
+                      assert target['expected_name'] == names[language][index]
+                      assert row['hwnd'] == target['hwnd'] and row['control'] == target['control']
+                      for layer in ('uia', 'msaa'):
+                          observation = row[layer]
+                          assert observation['result'] == 'OBSERVED' and observation['name'] == names[language][index]
+                          assert observation['role'] == (50004 if layer == 'uia' else 42)
+                          value = observation['value_observation']
+                          assert value['result'] == 'OBSERVED' and value['complete'] is True
+                          assert value['value'].replace('\r\n', '\n') == target['expected_value']
+                      assert row['uia']['enabled'] is True and row['uia']['focusable'] is True
+                      assert row['uia']['has_focus'] is (index == 1)
+                      state = row['msaa']['state']
+                      assert type(state) is int and not state & 1 and state & 0x100000 and state & 0x40
+                      assert bool(state & 4) is (index == 1)
+                      if index == 1:
+                          text = ('History {literal} & Україна — édition.\nUnchanged user text.'
+                                  if stage['phase'].startswith('import:')
+                                  else 'Cancel {original} & Київ — čítanie.\nSecond line.')
+                          assert target['expected_value'] == text
+          def save_all(language):
+              assert os.environ['SAVE_' + language.upper() + '_OUTCOME'] == 'success'
+              data = json.loads((output / ('save-' + language + '.json')).read_text(encoding='utf-8'))
+              source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+              assert data['status'] == 'PASS' and data['mode'] == 'source-only' and data['language'] == language
+              assert data['source_commit'] == os.environ['GITHUB_SHA'] and data['source_tree'] == source['tree']
+              for key in ('native_events', 'durable_stores', 'deferred_close', 'ctrl_s'):
+                  assert data[key] == 'PASS'
+              for key in ('installed_package', 'physical_keyboard', 'nvda'):
+                  assert data[key] == 'NOT_RUN'
+              assert data['checks'] == len(data['check_names']) == 98
+              required_checks = (
+                  'save implementation loaded from exact source',
+                  'native forward edit requires an explicit newer save before close',
+                  'native reverse edit requires an explicit newer save before close',
+                  'native deferred-reverse edit requires an explicit newer save before close',
+                  'Ctrl+S menu event reaches the native handler',
+                  'Ctrl+S durably commits the current note',
+                  'existing File Save All command reaches the native handler',
+                  'native main close is deferred during the write',
+                  'main close occurs after the note is committed',
+                  'all save operations preserve immutable retained source bytes',
+                  'no native callback failed',
+              )
+              assert all(data['check_names'].count(name) == 1 for name in required_checks)
+              modules = data['source_modules']
+              assert {'carr_library.ui.save_all', 'carr_library.ui.productivity',
+                      'carr_library.ui.desktop_app', 'carr_library.ui.narration_editor',
+                      'carr_library.reader.narration', 'carr_library.application'} <= set(modules)
+              for record in modules.values():
+                  path = (root / record['path']).resolve(strict=True)
+                  assert path.is_relative_to(root / 'src/carr_library')
+                  if record['kind'] == 'namespace-package':
+                      assert path.is_dir()
+                  else:
+                      assert record['kind'] == 'python-source' and path.suffix == '.py'
+                      raw = path.read_bytes()
+                      assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                      assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+          verify('source suites 271 + 107 + 179', sources)
+          verify('native engine cases 6', engines)
+          for language in ('en', 'uk'):
+              verify('native historical routes ' + language, lambda language=language: historical(language))
+              verify('existing native Save All routes ' + language, lambda language=language: save_all(language))
+          receipt = dict(status='FAIL' if errors else 'PASS', source_commit=os.environ['GITHUB_SHA'],
+              accepted=accepted, errors=errors, physical_keyboard='NOT_RUN', nvda='NOT_RUN',
+              human_listening='NOT_RUN', application_install='NOT_RUN', whole_plan_acceptance='NOT_CLAIMED')
+          receipt['save_all_reverse_sweep_stop'] = 'SOURCE_REGRESSIONS_ONLY'
+          (output / 'verdict.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+          print(json.dumps(receipt, ensure_ascii=True))
+          sys.exit(bool(errors))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain the unchanged exact source boundary
+        if: ${{ always() && steps.source_setup.outcome == 'success' }}
+        run: |
+          git -C .. diff --exit-code HEAD -- carr-library/src carr-library/bootstrap carr-library/scripts carr-library/tests carr-library/packaging carr-library/pyproject.toml .github/workflows/res02-plan4-dialog-completion.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve every original source native and failure receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-plan4-dialogs-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-plan4-dialog-results/
+          if-no-files-found: error
+          retention-days: 7

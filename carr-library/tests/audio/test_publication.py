@@ -358,3 +358,56 @@ def test_cancellation_during_final_book_flush_keeps_prepared_receipt_without_out
     record, = service.publications()
     assert record['status'] == 'prepared'
     assert Path(result['output']).is_file()
+
+
+@pytest.mark.parametrize('book_format', ['epub', 'daisy'])
+@pytest.mark.parametrize('boundary', ['prepared', 'flush'])
+def test_source_changed_at_final_book_boundary_is_never_published(
+        rendered, tmp_path, monkeypatch, book_format, boundary):
+    import os
+    from carr_library.audio import jobs
+    _, _, tone, service, result = rendered
+    suffix = '.epub' if book_format == 'epub' else '.zip'
+    target = tmp_path / ('source-changed' + suffix)
+    master = Path(result['output'])
+    info = wav_info(master)
+    original = master.read_bytes()
+    changed = bytearray(original)
+    changed[info.data_offset + 20] ^= 1
+    events = []
+    actual_fsync = os.fsync
+
+    def mutate():
+        assert not events
+        master.write_bytes(changed)
+        events.append(boundary)
+
+    def progress(message):
+        if boundary == 'prepared' and not events and message.startswith('Publication prepared;'):
+            mutate()
+
+    def flush(descriptor):
+        actual_fsync(descriptor)
+        if boundary != 'flush' or events:
+            return
+        current = os.fstat(descriptor)
+        for staged in tmp_path.glob('.publication-*/publication' + suffix):
+            saved = staged.stat()
+            if (current.st_dev, current.st_ino) == (saved.st_dev, saved.st_ino):
+                mutate()
+                break
+
+    monkeypatch.setattr(jobs.os, 'fsync', flush)
+    with pytest.raises((ValueError, RuntimeError), match='explicit verification|changed|receipt|artifact'):
+        _export(service, result, target, kind=book_format, progress=progress)
+    assert events == [boundary]
+    assert not target.exists()
+    record, = service.publications()
+    assert record['status'] == 'prepared'
+    assert master.read_bytes() == changed and len(tone.calls) == 2
+    master.write_bytes(original)
+    # A new explicit export after restoration succeeds without synthesis.
+    repaired = _export(service, result, target, kind=book_format)
+    assert repaired['status'] == 'complete' and target.is_file()
+    assert len(tone.calls) == 2
+

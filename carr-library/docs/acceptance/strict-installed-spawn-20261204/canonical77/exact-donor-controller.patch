@@ -1,0 +1,57 @@
+diff --git a/carr-library/scripts/ci_check.py b/carr-library/scripts/ci_check.py
+index edbfc9f0..5304c1e6 100644
+--- a/carr-library/scripts/ci_check.py
++++ b/carr-library/scripts/ci_check.py
+@@ -283,7 +283,7 @@ def verify_packaged_python(source_checkout, selected_packages):
+     return total
+ '''
+ 
+-PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + """
++PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + r"""
+ execution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)
+ if execution_mode not in ('source', 'installed'):
+     raise SystemExit('Invalid required-test package origin')
+@@ -297,6 +297,28 @@ if execution_mode == 'installed':
+     checked = verify_packaged_python(source_checkout, selected)
+     print('PASS: isolated installed package bytes match this exact source checkout; '
+           + str(checked) + ' declared Python files', flush=True)
++    if globals().get('INSTALLED_SPAWN_MAIN'):
++        # A -c main has no file for multiprocessing.spawn to import. Give it
++        # a private guard that binds only the verified production roots before
++        # unpickling test targets, then restores the source test path order.
++        # Moving whole site directories ahead of tests would shadow helpers
++        # when a dependency also ships a regular package named tests.
++        guard = (
++            'import importlib\nfrom pathlib import Path\nimport sys\n'
++            + 'packages = ' + repr({name: str(path) for name, path in selected.items()}) + '\n'
++            + 'saved_path = sys.path[:]\n'
++            + 'try:\n'
++            + '    sys.path[:0] = list(dict.fromkeys(str(Path(path).parent) for path in packages.values()))\n'
++            + '    for name, directory in packages.items():\n'
++            + '        package = importlib.import_module(name)\n'
++            + '        if (Path(package.__file__).resolve(strict=True).parent != Path(directory)\n'
++            + '                or [Path(path).resolve(strict=True) for path in package.__path__] != [Path(directory)]):\n'
++            + '            raise SystemExit("Spawned installed package origin differs: " + name)\n'
++            + 'finally:\n'
++            + '    sys.path[:] = saved_path\n'
++        )
++        Path(INSTALLED_SPAWN_MAIN).write_text(guard, encoding='utf-8')
++        sys.modules['__main__'].__file__ = INSTALLED_SPAWN_MAIN
+ 
+ try:
+     import onnxruntime
+@@ -377,8 +399,13 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
+                 # changing frame. Keep fatal handlers and the separate owned
+                 # 600-second process deadline; change no case or verdict gate.
+                 diagnostic_seconds = 0
++            child_code = 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD
++            if installed:
++                # The owned report directory outlives every test descendant.
++                child_code = ('INSTALLED_SPAWN_MAIN = ' + repr(str(Path(tmp) / 'installed-spawn.py'))
++                              + '\n' + child_code)
+             returncode = _run_test_process([
+-                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
++                sys.executable, *(['-I', '-B'] if installed else []), '-c', child_code,
+                 'numeric-loopback' if allow_loopback else 'offline',
+                 'installed' if installed else 'source', str(ROOT),
+                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),

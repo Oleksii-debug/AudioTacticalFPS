@@ -4,14 +4,17 @@ from __future__ import annotations
 from contextlib import ExitStack
 from dataclasses import asdict, replace
 import hashlib
+from html import escape
 import inspect
 import json
+import math
 import os
 from pathlib import Path
 import shlex
 import shutil
 import tempfile
 import time
+from time import monotonic as _production_clock
 import unicodedata
 import uuid
 
@@ -35,6 +38,8 @@ from .production_markers import playback_markers, retained_markers_match
 # Version 1 could seal a step before detecting a changed external input.
 PIPELINE_VERSION = 2
 DEFAULT_SPEECH_SEGMENT_LIMIT = 7000
+SUBTITLE_FORMATS_REVISION = 1
+MAX_SUBTITLE_BYTES = 128 * 1024 ** 2
 
 
 SCRIPT_HELP = '''Local audio script format
@@ -64,7 +69,7 @@ Up to 32 local PCM WAV/RF64 clips per chapter. Ambience/music duck under foregro
 Plain lines use Narrator. Put local PCM WAV effects in the project's assets
 folder. Use [music off] for a dry scene. Supported role settings: voice,
 language, pan (-1 to 1, left/center/right), rate (-10 to 10), pitch (-10 to
-10), volume (0 to 1). Unsupported voice controls fail explicitly.
+10), volume (0 to 1), stem_layout=mono or stereo (default stereo).\nMono role stems are an isolated 0.5L+0.5R fold-down; master pan is unchanged.\nUnsupported voice controls fail explicitly.
 Use [language uk] before a spoken line to keep the role's voice and override
 the synthesis language on that line.
 [effect Narrator highpass frequency=80]
@@ -90,6 +95,9 @@ Output formats: wav, flac, mp3, opus, m4a, m4b, aiff, ogg, aac, wma.
 Optional MusicGen: [music engine=musicgen model_manifest=musicgen/manifest.json]
 Optional SoundFont: [music engine=fluidsynth model_manifest=fluidsynth/manifest.json]
 Optional ACE-Step: [music engine=ace-step model_manifest=ace-step/manifest.json]
+For either neural engine, add description="Quiet strings answering a distant piano."
+to the music directive. Descriptions are saved with the scene and its render recipe.
+Procedural and FluidSynth cues use the supported composition choices instead.
 The manifest and its reviewed assets must be installed under project/models.
 This is a guided local script parser. It does not interpret arbitrary prose
 as editing instructions and never executes shell commands or document code.
@@ -201,7 +209,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     name = parts[1]
                     if name in used_roles:
                         raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
-                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
+                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'stem_layout'))
                     for key in ('rate', 'pitch'):
                         if key in p:
                             p[key] = int(p[key])
@@ -222,7 +230,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                         fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
                                   'intensity', 'fade_in', 'fade_out')
                         p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine',
-                                                 'model_manifest', *fields))
+                                                 'model_manifest', 'description', *fields))
                         direction = {key: p.pop(key) for key in fields if key in p}
                         if direction:
                             for key in ('intensity', 'fade_in', 'fade_out'):
@@ -331,7 +339,8 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     finish(len(script_lines))
     if version == 3:
         settings['master_effects'] = tuple(master_effects)
-    versioned = bool(markers) or any(scene.music and scene.music.direction for scene in scenes)
+    versioned = bool(markers) or any(scene.music and (scene.music.direction or scene.music.description)
+                                    for scene in scenes)
     if versioned:
         settings.update(markers=tuple(markers), audio_schema_version=version)
     return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes),
@@ -423,16 +432,61 @@ def _edit_line_directive(script, lineno, existing, directive):
 def replace_role_voice(script, role_name, selected_voice, selected_language, *,
                        voice='sapi5:default', language='en'):
     """Set one role's voice and locale without rewriting the dialogue or effects."""
+    return _replace_role_settings(script, role_name,
+        {'voice': selected_voice, 'language': selected_language}, voice=voice, language=language)
+
+
+def replace_music_description(script, scene_id, description, *, voice='sapi5:default', language='en'):
+    """Edit one scene's active music directive without changing spoken text."""
+    ranges = []
+    plan = parse_script(script, voice=voice, language=language, _ranges=ranges)
+    selected = next(((scene, bounds) for scene, bounds in zip(plan.scenes, ranges)
+                     if scene.id == scene_id), None)
+    if selected is None or selected[0].music is None:
+        raise ValueError('Choose a scene with a configured music cue.')
+    scene, (start, end) = selected
+    cue = replace(scene.music, description=description)
+    if cue == scene.music:
+        return script
+    if description and description.splitlines() != [description]:
+        raise ValueError('A music description must fit on one script line.')
+    active = None
+    lines = script.splitlines(keepends=True)
+    for index in range(start, end):
+        line = lines[index].strip()
+        if line.startswith('[') and line.endswith(']'):
+            tokens = shlex.split(line[1:-1], posix=True)
+            if tokens and tokens[0] == 'music':
+                active = index + 1, tokens
+    if active is None:
+        raise ValueError('Choose a scene with a configured music cue.')
+    lineno, tokens = active
+    settings = [token for token in tokens[1:] if not token.startswith('description=')]
+    if description:
+        settings.append('description=' + description)
+    revised = _edit_line_directive(script, lineno, lineno, '[' + shlex.join(['music', *settings]) + ']')
+    parse_script(revised, voice=voice, language=language)
+    return revised
+
+
+def replace_role_stem_layout(script, role_name, layout, *, voice='sapi5:default', language='en'):
+    """Change only the role's independent exported stem, preserving master pan."""
+    return _replace_role_settings(script, role_name, {'stem_layout': layout},
+                                  voice=voice, language=language)
+
+
+def _replace_role_settings(script, role_name, selected, *, voice, language):
     line_sources, role_sources = {}, {}
     plan = parse_script(script, voice=voice, language=language,
                         _line_sources=line_sources, _role_sources=role_sources)
     role = next((item for item in plan.roles if item.name == role_name), None)
     if role is None:
         raise ValueError('Choose a role from the current production plan.')
-    candidate = replace(role, voice=selected_voice, language=selected_language)
+    candidate = replace(role, **selected)
     if candidate == role:
         return script
-    if any(mark in selected_voice or mark in selected_language for mark in ('\r', '\n', '\t')):
+    if any(isinstance(value, str) and any(mark in value for mark in ('\r', '\n', '\t'))
+           for value in selected.values()):
         raise ValueError('A voice or language must fit in one script directive.')
     existing, tokens = role_sources.get(role_name, (None, ['role', role_name]))
     if existing is None:
@@ -444,9 +498,9 @@ def replace_role_voice(script, role_name, selected_voice, selected_language, *,
             raise ValueError('Place the cursor on a spoken line of that role.')
     else:
         first = existing
-    settings = [token for token in tokens[2:] if not token.startswith(('voice=', 'language='))]
+    settings = [token for token in tokens[2:] if not token.startswith(tuple(key + '=' for key in selected))]
     directive = '[' + shlex.join([*tokens[:2], *settings,
-                                 'voice=' + candidate.voice, 'language=' + candidate.language]) + ']'
+                                 *(key + '=' + str(getattr(candidate, key)) for key in selected)]) + ']'
     result = _edit_line_directive(script, first, existing, directive)
     parse_script(result, voice=voice, language=language)
     return result
@@ -616,6 +670,81 @@ def _srt_document(subtitles, rate, *, cancelled=lambda: False):
                     _srt_payload(item['role'], item['text']), ''])
     check_cancelled(cancelled)
     return '\n'.join(srt)
+
+
+def _subtitle_chunks(subtitles, rate, format, *, cancelled=lambda: False):
+    """Measured line derivatives; never infer word or phoneme timing.
+
+    WebVTT shares SRT's positive, bounded millisecond intervals. Basic LRC
+    carries only starts, rounded down to centiseconds. LRC has no portable
+    text escape, so square/angle brackets become their fullwidth counterparts
+    in that display derivative. Exact role/text/frame data stays in timeline.json.
+    """
+    if format not in ('vtt', 'lrc'):
+        raise ValueError('Choose WebVTT or measured-line LRC.')
+    check_cancelled(cancelled)
+    yield 'WEBVTT\n\n' if format == 'vtt' else '[re:Resonance measured line starts]\n'
+    prior = -1
+    for index, item in enumerate(subtitles, 1):
+        check_cancelled(cancelled)
+        start, end = item['start_frame'], item['end_frame']
+        # Also validate LRC's unrepresented end and the shared source order.
+        interval = _srt_interval(start, end, rate)
+        if start < prior:
+            raise ValueError('Measured subtitle lines must be in chronological order.')
+        prior = start
+        payload = _srt_payload(item['role'], item['text'])
+        if format == 'vtt':
+            # Source markup/timestamp tokens are literal display text.
+            yield f'{index}\n{interval.replace(",", ".")}\n{escape(payload, quote=False)}\n\n'
+        else:
+            centiseconds = start * 100 // rate
+            minutes, rest = divmod(centiseconds, 6000)
+            seconds, fraction = divmod(rest, 100)
+            payload = payload.translate(str.maketrans('[]<>', '［］＜＞'))
+            yield f'[{minutes:02d}:{seconds:02d}.{fraction:02d}]{payload}\n'
+    check_cancelled(cancelled)
+
+
+def _write_subtitle_new(path, subtitles, rate, format, *, cancelled, reserve):
+    """Admit exact bytes before creation; hold at most one bounded cue at a time."""
+    total = 0
+    admitted = hashlib.sha256()
+    for chunk in _subtitle_chunks(subtitles, rate, format, cancelled=cancelled):
+        encoded = chunk.encode('utf-8')
+        total += len(encoded)
+        if total > MAX_SUBTITLE_BYTES:
+            raise ValueError('The subtitle derivative exceeds its 128 MiB byte allowance.')
+        admitted.update(encoded)
+    check_cancelled(cancelled)
+    reserve(total)
+    check_cancelled(cancelled)
+    written = 0
+    observed = hashlib.sha256()
+    with Path(path).open('xb') as stream:
+        for chunk in _subtitle_chunks(subtitles, rate, format, cancelled=cancelled):
+            encoded = chunk.encode('utf-8')
+            written += len(encoded)
+            if written > total:
+                raise RuntimeError('The measured subtitle derivative changed during publication.')
+            observed.update(encoded)
+            stream.write(encoded)
+        if written != total or observed.digest() != admitted.digest():
+            raise RuntimeError('The measured subtitle derivative changed during publication.')
+        check_cancelled(cancelled)
+        stream.flush()
+        os.fsync(stream.fileno())
+    check_cancelled(cancelled)
+
+
+def subtitle_artifact_names(result):
+    """Retain historical SRT receipts; require both new files when versioned."""
+    if 'subtitle_formats_revision' not in result:
+        return ('subtitles.srt',)
+    revision = result['subtitle_formats_revision']
+    if type(revision) is not int or revision != SUBTITLE_FORMATS_REVISION:
+        raise ValueError('Unsupported completed subtitle format revision.')
+    return ('subtitles.srt', 'subtitles.vtt', 'subtitles.lrc')
 
 
 def _subtitle_run_revision(plan, *, cancelled=lambda: False):
@@ -816,6 +945,14 @@ def _stem_inventory_matches(plan, result, cancelled):
     if 'plan_sha256' in result or 'source_sha256' in result:
         if result.get('stem_labels') != _expected_stem_label_map(plan, roles, cancelled):
             return False
+    channels = _expected_stem_channel_map(plan, roles, cancelled)
+    if 'stem_channels' in result:
+        actual = result['stem_channels']
+        if (type(actual) is not dict or any(type(value) is not int for value in actual.values())
+                or actual != channels):
+            return False
+    elif 1 in channels.values():
+        return False
     return True
 
 
@@ -854,6 +991,15 @@ def _expected_stem_label_map(plan, used_roles, cancelled):
             for index, label in enumerate(ordered, 1)}
 
 
+def _expected_stem_channel_map(plan, used_roles, cancelled):
+    """Derive channel counts from the typed plan, never the completion receipt."""
+    suffix = ' (pre-master)' if plan.render_schema_version >= 3 else ''
+    mono = {role.name + suffix for role in plan.roles
+            if role.name in used_roles and role.stem_layout == 'mono'}
+    return {name: 1 if label in mono else 2 for name, label in
+            _expected_stem_label_map(plan, used_roles, cancelled).items()}
+
+
 def _fluid_midi_publication_names(plan, cancelled):
     """FluidSynth produces a deterministic original SMF alongside its PCM."""
     names = set()
@@ -863,6 +1009,66 @@ def _fluid_midi_publication_names(plan, cancelled):
         if cue is not None and cue.engine == 'fluidsynth':
             names.update((f'music-{index:06d}.mid', f'music-{index:06d}.music.json'))
     return names
+
+
+def _measure_master_snapshot(master, *, ffmpeg, cancelled):
+    """Retain one master identity across both meters and the sealed hash."""
+    check_cancelled(cancelled)
+    with verified_reader(master) as stream:
+        identity = file_identity(os.fstat(stream.fileno()))
+        native_time = stream_change_time(stream)
+        measurements = audio.measure_peak(master, cancelled=cancelled)
+        check_cancelled(cancelled)
+        measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+        check_cancelled(cancelled)
+        checksum = sha256_file(master, cancelled=cancelled, expected_identity=identity,
+                               expected_change_time=native_time)
+        check_cancelled(cancelled)
+    return measurements, (master, identity, native_time, checksum)
+
+
+def _master_measurements_match(report, frames, rate):
+    """Check the typed PCM16 and loudness contract of a hash-bound receipt."""
+    if not isinstance(report, dict):
+        return False
+
+    def finite(value):
+        try:
+            return type(value) in (int, float) and math.isfinite(value)
+        except OverflowError:
+            return False
+
+    if any(type(report.get(key)) is not int or report[key] != value
+           for key, value in (('frames', frames), ('sample_rate', rate), ('channels', 2))):
+        return False
+    duration = report.get('duration_seconds')
+    if not finite(duration) or duration != frames / rate:
+        return False
+    peak = report.get('peak')
+    if not finite(peak) or not 0 <= peak <= 1:
+        return False
+    # The actual PCM16 peak is an integer magnitude divided by 32768.
+    magnitude = peak * 32768
+    if magnitude != int(magnitude) or report.get('clipped') is not (magnitude >= 32767):
+        return False
+    # A clipped PCM master cannot be a successfully published production.
+    if report['clipped']:
+        return False
+    for key in ('integrated_lufs', 'true_peak_dbfs'):
+        if key not in report or (report[key] is not None and not finite(report[key])):
+            return False
+    spread = report.get('loudness_range_lu')
+    if not finite(spread) or spread < 0:
+        return False
+    method = report.get('measurement')
+    return (method == 'FFmpeg loudnorm input measurements'
+            or (0 < frames < rate and report['true_peak_dbfs'] is not None
+                and method == 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second'))
+
+
+def _require_measured_master(snapshot, output_snapshots):
+    if snapshot not in output_snapshots:
+        raise RuntimeError('The PCM master changed after its audio measurements.')
 
 
 def _collect_output_records(directory, *, cancelled):
@@ -991,7 +1197,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if (not isinstance(stems, list) or not isinstance(records, list)
                 or not _stem_inventory_matches(plan, result, cancelled)):
             return None
-        required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
+        required = {expected_output, 'master.wav', 'timeline.json', 'chapters.ffmeta',
+                    *subtitle_artifact_names(result), *stems}
         for index in range(1, len(plan.scenes) + 1):
             check_cancelled(cancelled)
             required.add(f'chapter-{index:06d}.wav')
@@ -1039,6 +1246,14 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                         path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
                     return None
                 snapshots.append((path, identity, native_time, record['sha256']))
+        # Historical completions predate the master measurement digest. When
+        # present, it must agree with the exact master bytes verified above.
+        if 'measurement_sha256' in result and (
+                result.get('measurement_artifact') != 'master.wav'
+                or result['measurement_sha256'] != next(
+                    row['sha256'] for row in records if row['name'] == 'master.wav')
+                or not _master_measurements_match(result.get('measurements'), frames, plan.sample_rate)):
+            return None
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
@@ -1084,8 +1299,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
 
 
 def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate,
-                  pre_master=False, cancelled=lambda: False):
-    """Keep every exported track aligned to the measured chapter geometry."""
+                  pre_master=False, cancelled=lambda: False, mono_roles=(), ffmpeg=None):
+    """Keep every exported track aligned; only explicitly selected roles fold down."""
     check_cancelled(cancelled)
     if len(scene_stems) != len(scene_audio):
         raise RuntimeError('Stem inventory does not match the measured chapters.')
@@ -1116,11 +1331,19 @@ def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate
         filename = f'stem-{index:03d}.wav'
         output = staged_output / filename
         check_cancelled(cancelled)
-        audio.concatenate(parts, output, cancelled=cancelled)
+        channels = 1 if name in mono_roles else 2
+        if channels == 1:
+            # Keep stereo master, scene cache and panned role chunks unchanged.
+            with tempfile.TemporaryDirectory(prefix='.mono-stem-', dir=staged_output) as temp:
+                stereo = Path(temp) / 'stereo.wav'
+                audio.concatenate(parts, stereo, cancelled=cancelled)
+                audio.downmix_stereo_stem(stereo, output, ffmpeg=ffmpeg, cancelled=cancelled)
+        else:
+            audio.concatenate(parts, output, cancelled=cancelled)
         check_cancelled(cancelled)
         measured = audio.wav_info(output)
         check_cancelled(cancelled)
-        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, 2):
+        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, channels):
             raise RuntimeError('The assembled stem does not match the master geometry.')
         stem_names.append(filename)
         stem_labels[filename] = name + (' (pre-master)' if pre_master else '')
@@ -1134,6 +1357,10 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
     frames = result.get('frames')
     if type(frames) is not int or frames <= 0 or result.get('sample_rate') != sample_rate:
         return False
+    channels = result.get('stem_channels', {name: 2 for name in result['stem_names']})
+    if (type(channels) is not dict or set(channels) != set(result['stem_names'])
+            or any(type(value) is not int or value not in (1, 2) for value in channels.values())):
+        return False
     for name in ('master.wav', *result['stem_names']):
         check_cancelled(cancelled)
         try:
@@ -1144,7 +1371,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
             check_cancelled(cancelled)
             return False
         check_cancelled(cancelled)
-        if (info.frames, info.rate, info.channels) != (frames, sample_rate, 2):
+        if (info.frames, info.rate, info.channels) != (frames, sample_rate, channels.get(name, 2)):
             return False
     return True
 
@@ -1153,6 +1380,8 @@ def _public_result(result, directory):
     return {**result, 'output': str(directory / result['output_name']),
             'manifest': str(directory / 'complete.json'),
             'subtitles': str(directory / 'subtitles.srt'),
+            'subtitle_files': {Path(name).suffix[1:]: str(directory / name)
+                               for name in subtitle_artifact_names(result)},
             'stems': [str(directory / name) for name in result['stem_names']]}
 
 
@@ -1178,10 +1407,14 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
 
     The desktop supplies its shared library broker. Standalone callers can pass
     their existing broker explicitly. No path is guessed as a library root.
+    The saved broker production_seconds limit covers each complete render
+    attempt, including preflight, admission, pause and publication checks.
+    A later explicit resume starts a new attempt; completed checkpoints survive.
     Final content reads accept a pure ``content_cancelled`` query; an original
     Event.is_set is inferred before resource/budget wrappers hide its identity.
     Other legacy cancellation observers run before the final content fence.
     """
+    started = _production_clock()
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
     if plan.synthesis_roles and not callable(getattr(engine, 'synthesize', None)):
@@ -1192,12 +1425,33 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    if broker is not None:
+        from ..operations import ResourceBroker
+        if not isinstance(broker, ResourceBroker):
+            raise TypeError('Use the shared typed local resource coordinator.')
+        # Snapshot the user's whole-attempt allowance before preflight. It is
+        # not renewed per segment, on admission, on pause or during export.
+        seconds = broker.limits.production_seconds
+        if seconds:
+            deadline = started + seconds
+            original_cancelled, original_content = cancelled, content_cancelled
+
+            def expired():
+                return _production_clock() >= deadline
+
+            # The final content fence may poll only this pure clock and the
+            # original pure Stop query, never the arbitrary observer.
+            cancelled = lambda: expired() or original_cancelled()
+            content_cancelled = lambda: expired() or original_content()
     check_cancelled(cancelled)
     _validate_chaptered_export(plan)
+    check_cancelled(cancelled)
     source_guard()
+    check_cancelled(cancelled)
     root = checked_directory(project_dir, create=True)
     check_cancelled(cancelled)
     with project_lock(root):
+        check_cancelled(cancelled)
         if broker is None:
             return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
                                   on_status=on_status, music_manifest_resolver=music_manifest_resolver,
@@ -1209,39 +1463,57 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise TypeError('Use the shared typed local resource coordinator.')
         models, devices, sounds = {}, [], {}
         for scene in plan.scenes:
+            check_cancelled(cancelled)
             cue = scene.music
             if cue is not None and cue.model_manifest is not None:
                 key = (cue.model_manifest, cue.engine)
                 if key not in models:
                     model = _production_music_manifest(root, *key,
                         resolver=music_manifest_resolver, cancelled=cancelled)
+                    check_cancelled(cancelled)
                     models[key] = model.manifest_sha256
                     if cue.engine in ('musicgen', 'ace-step'):
                         devices.append(model.settings.get('device', 'cpu'))
             for event in (*scene.events, *scene.clips):
+                check_cancelled(cancelled)
                 name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
                 if name is not None and name not in sounds:
                     asset = checked_directory(root / 'assets') / name
+                    check_cancelled(cancelled)
                     regular_file(asset)
+                    check_cancelled(cancelled)
                     sounds[name] = audio.wav_info(asset).seconds
+                    check_cancelled(cancelled)
 
         def admitted_music(reference, engine_name, *, cancelled):
+            check_cancelled(cancelled)
             model = _production_music_manifest(root, reference, engine_name,
                 resolver=music_manifest_resolver, cancelled=cancelled)
+            check_cancelled(cancelled)
             if model.manifest_sha256 != models.get((reference, engine_name)):
                 raise ResourceConflict('The music profile changed after resource admission. Review and run again.')
             return model
 
+        check_cancelled(cancelled)
         request = production_request(plan, root, broker.limits,
                                      music_devices=devices, sound_seconds=sounds, cancelled=cancelled)
+        check_cancelled(cancelled)
         identity = operation_id or 'studio:' + hashlib.sha256(str(root).encode('utf-8')).hexdigest()[:32]
         on_status('Waiting for shared local resources.')
+        check_cancelled(cancelled)
         try:
             with broker.reserve(request, operation_id=identity, cancelled=cancelled, timeout=60) as lease:
+                check_cancelled(lease.cancelled)
                 # A replacement WAV can change the reservation while waiting.
                 for name, duration in sounds.items():
-                    if audio.wav_info(checked_directory(root / 'assets') / name).seconds != duration:
+                    check_cancelled(lease.cancelled)
+                    asset = checked_directory(root / 'assets') / name
+                    check_cancelled(lease.cancelled)
+                    measured = audio.wav_info(asset).seconds
+                    check_cancelled(lease.cancelled)
+                    if measured != duration:
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
+                check_cancelled(lease.cancelled)
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
                     music_manifest_resolver=admitted_music, source_guard=source_guard,
@@ -1415,6 +1687,8 @@ def _lease_content_query(lease, content_cancelled):
     def stopped():
         return (bool(content_cancelled()) or lease._released
                 or lease._pid != os.getpid() or lease._stopped
+                or (lease._thermal_monitor is not None
+                    and lease._thermal_monitor.fault() is not None)
                 or (lease._timeout is not None
                     and time.monotonic() - lease._started >= lease._timeout))
 
@@ -1538,6 +1812,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
     if subtitle_timing_revision is not None:
         run_settings['subtitle_timing_revision'] = subtitle_timing_revision
+    # Add derivatives to a new completed export. Existing audio/chapter cache
+    # keys, saved typed plans and historical completion directories are unchanged.
+    run_settings['subtitle_formats_revision'] = SUBTITLE_FORMATS_REVISION
     run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
     if plan.master_mix != 0:
         run_settings.update(audio.limiter_cache_identity(plan.master_effects))
@@ -1563,6 +1840,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
                                     reject_conflicting_plan=True, content_cancelled=content_cancelled)
+        # A newly recomputed versioned run cannot be satisfied by a downgraded
+        # receipt. Genuine old runs keep their different identity and remain
+        # readable through the historical completion/publication routes.
+        if previous and previous.get('subtitle_formats_revision') != SUBTITLE_FORMATS_REVISION:
+            previous = None
         if previous:
             source_guard()
             recheck_assets()
@@ -1867,6 +2149,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     cue = scene.music
                     cue_value = cue.to_dict()
                     direction_options = {'direction': cue.direction} if cue.direction is not None else {}
+                    description_options = {'description': cue.description} if cue.description else {}
                     settings = {'kind': 'music', 'cue': cue_value, 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
@@ -1892,6 +2175,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                     and record.get('engine') == cue.engine and record.get('mood') == cue.mood
                                     and record.get('tempo') == cue.tempo and record.get('seed') == cue.seed
                                     and record.get('direction') == cue_value.get('direction')
+                                    and record.get('description', '') == cue.description
                                     and all(generated.with_suffix(suffix).is_file() for suffix in companions))
                             except (ValueError, OSError, KeyError, TypeError):
                                 valid = False
@@ -1911,7 +2195,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
                                 max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
-                                **direction_options)
+                                **direction_options, **description_options)
                         publish_new(generated, path, cancelled=cancelled)
                         for suffix in companions:
                             publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)
@@ -2037,8 +2321,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     'stems': 'pre-master processing'}
             else:
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
-            measurements = audio.measure_peak(master, cancelled=cancelled)
-            measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            measurements, master_snapshot = _measure_master_snapshot(
+                master, ffmpeg=ffmpeg, cancelled=cancelled)
             if master_report is not None:
                 from .master_loudness import master_loudness_report
                 target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
@@ -2046,12 +2330,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
+            if not _master_measurements_match(measurements, position, plan.sample_rate):
+                raise RuntimeError('The final PCM master measurements are invalid.')
             stem_names, stem_labels = [], {}
             if plan.export_stems:
                 stem_names, stem_labels = _export_stems(
                     scene_stems, scene_audio, staged_output, quiet=quiet,
                     sample_rate=plan.sample_rate, pre_master=master_report is not None,
-                    cancelled=cancelled)
+                    cancelled=cancelled, mono_roles={role.name for role in plan.roles
+                        if role.name in used_roles and role.stem_layout == 'mono'}, ffmpeg=ffmpeg)
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
@@ -2065,6 +2352,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
             _write_text_new(staged_output / 'subtitles.srt',
                             _srt_document(subtitles, plan.sample_rate, cancelled=cancelled))
+            for format in ('vtt', 'lrc'):
+                _write_subtitle_new(staged_output / ('subtitles.' + format),
+                    subtitles, plan.sample_rate, format, cancelled=cancelled, reserve=cache.reserve)
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
             if plan.schema_version == 4:
@@ -2089,6 +2379,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 elif encoded_peak_guard['status'] == 'corrected':
                     on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files, output_snapshots = _collect_output_records(staged_output, cancelled=cancelled)
+            check_cancelled(cancelled)
+            _require_measured_master(master_snapshot, output_snapshots)
+            if master_report is not None and master_report['output_sha256'] != master_snapshot[3]:
+                raise RuntimeError('The PCM master differs from the accepted mastering output.')
             if encoded_measurements is not None and (not encoded_measurement_matches(
                     encoded_measurements, output_name, files) or not peak_guard_matches(
                         encoded_peak_guard, encoded_measurements)):
@@ -2100,13 +2394,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
                       'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'measurement_sha256': master_snapshot[3],
                       'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
+                      'subtitle_formats_revision': SUBTITLE_FORMATS_REVISION,
                       'limitations': ['Guided script parser; arbitrary natural-language planning is not enabled.',
                           'Line timing is measured; word alignment is unavailable.',
+                          'WebVTT shares SRT millisecond intervals; LRC contains line starts rounded down to centiseconds, without ends or word alignment.',
+                          'Subtitle line breaks are flattened. LRC square/angle brackets use fullwidth punctuation; exact original text remains in timeline.json.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            stem_channels = _expected_stem_channel_map(plan, used_roles, cancelled)
+            if 1 in stem_channels.values():
+                result['stem_channels'] = stem_channels
             if encoded_measurements is not None:
                 result['encoded_measurements'] = encoded_measurements
                 result['encoded_peak_guard'] = encoded_peak_guard

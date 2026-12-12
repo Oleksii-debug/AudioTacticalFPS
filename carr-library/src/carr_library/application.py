@@ -987,8 +987,11 @@ class LibraryApp:
         if sha256(row['raw'].encode('utf-8')).hexdigest() != row['digest']:
             raise ValueError('The stored source text has been damaged.')
         identity = Identity(workspace, selected.edition, row['asset'], revision)
-        locator = (Locator('physical_page', row['physical'], row['printed'], bool(row['verified']))
-                   if row['physical'] is not None else Locator('logical_segment', row['ordinal']))
+        if type(row['verified']) is not int or row['verified'] not in (0, 1):
+            raise ValueError('Invalid stored source label state.')
+        physical = row['physical']
+        locator = Locator.from_persisted('physical_page' if physical is not None else 'logical_segment',
+            physical if physical is not None else row['ordinal'], row['printed'], bool(row['verified']))
         meta = db.execute('SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?', (workspace, selected.edition, revision)).fetchone()
         if meta is None:
@@ -998,9 +1001,11 @@ class LibraryApp:
     def search(self, workspace, query, *, mode='phrase', collection=None, title=None,
                author=None, language=None, edition=None, edition_id=None, limit=100, timeout=60.0,
                cancelled=lambda: False, authorized_topic=None, on_status=None,
-               result_mode=None):
+               result_mode=None, ranking='diverse'):
+        from .search.ranking import validate_ranking
         if mode not in ('word', 'phrase', 'terms', 'thematic', 'semantic', 'advanced'):
             raise ValueError('Unknown search mode.')
+        validate_ranking(ranking, mode=mode)
         if result_mode not in (None, 'short', 'thematic'):
             raise ValueError('Choose Short quotations or Thematic excerpts.')
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -1040,12 +1045,13 @@ class LibraryApp:
                     from .semantic import search_snapshot
                     hits = search_snapshot(db, workspace, allowed, query, self.semantic_ranker,
                                            limit=limit, timeout=budget.remaining(), cancelled=budget.stopped,
-                                           on_status=on_status, cache=self.semantic_cache)
+                                           on_status=on_status, cache=self.semantic_cache, ranking=ranking)
                 else:
                     if mode == 'semantic' and on_status is not None:
                         on_status('Local model unavailable; keyword search used.')
                     hits = thematic.search_active(db, workspace, allowed, query, limit=limit,
-                                                  timeout=budget.remaining(), cancelled=budget.stopped)
+                                                  timeout=budget.remaining(), cancelled=budget.stopped,
+                                                  ranking=ranking)
             elif large_literal_scope:
                 hits = literal.search_catalog(db, workspace, query, collection=collection,
                     title=title, author=author, language=language, edition=edition,
@@ -1068,7 +1074,7 @@ class LibraryApp:
                     title=None, author=None, language=None, edition=None, edition_id=None, limit=100,
                     page_budget=500, character_budget=5_000_000, timeout=60.0,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
-                    result_mode=None):
+                    result_mode=None, ranking='diverse'):
         """A resumable, bounded page; a cursor never grants source permissions.
 
         Literal matches follow source order. Thematic/semantic scores are local
@@ -1077,6 +1083,8 @@ class LibraryApp:
         no matches. Each request owns a fresh read transaction and deadline.
         """
         from .search.pagination import SearchPage, candidates, decode_cursor, encode_cursor, query_binding
+        from .search.ranking import validate_ranking
+        validate_ranking(ranking, mode=mode)
         if result_mode not in (None, 'short', 'thematic'):
             raise ValueError('Choose Short quotations or Thematic excerpts.')
         if on_status is not None and not callable(on_status):
@@ -1087,6 +1095,10 @@ class LibraryApp:
             # binding a selected source to every subsequent page.
             filters['edition_id'] = edition_id
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
+        # Preserve default continuation identities while binding the explicit
+        # alternative order so it cannot resume a differently ranked page.
+        if ranking != 'diverse':
+            options['ranking'] = ranking
         with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
@@ -1100,7 +1112,8 @@ class LibraryApp:
             hits, continuation, scanned, count = candidates(db, workspace, query,
                 binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
                 page_budget=page_budget, character_budget=character_budget, budget=budget,
-                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status)
+                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status,
+                ranking=ranking)
             results, selections = self._materialize_search(db, workspace, hits, budget,
                 query=query, mode=mode, collection=collection, result_mode=result_mode,
                 previous_display=previous['display'] if previous else None)
@@ -1113,6 +1126,8 @@ class LibraryApp:
             del self._selections[next(iter(self._selections))]
         ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
                     else 'Source windows in edition/segment order; relevance is local to each window.')
+        if mode in ('thematic', 'semantic'):
+            ordering += (' Work diversity first.' if ranking == 'diverse' else ' Relevance first.')
         return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
 
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
@@ -1159,7 +1174,8 @@ class LibraryApp:
                     meta.edition, locator.display()])) + ' [extracted text requires independent review]'
             reason = hit.get('reason', 'literal source match')
             if mode == 'semantic' and self.semantic_ranker is None:
-                reason = 'Semantic model unavailable; using lexical thematic search.'
+                notice = 'Semantic model unavailable; using lexical thematic search.'
+                reason = notice + ' ' + reason if hit.get('question_fallback') is True else notice
             results.append(SearchResult(workspace, ref, identity.revision, identity.edition_id,
                 meta.title, meta.author or 'Unknown author', meta.edition or '', locator.display(),
                 raw[selected.start:selected.end], citation, verified, reason))

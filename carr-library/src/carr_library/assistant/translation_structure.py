@@ -139,7 +139,9 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
-            initial_fence=None, paragraph_ranges=None):
+            initial_fence=None, paragraph_ranges=None, fence_ranges=None, identifier_sentence_period=True,
+            identifier_sentence_marks=True, identifier_wrapped_marks=True,
+            identifier_wrapped_suffix=True):
     """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
@@ -152,13 +154,18 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             raise ValueError('A retained source ordinal is required.')
     rows, offset, paragraph_start, paragraph = [], 0, 0, []
     fence = initial_fence
+    local_fence_start = None
 
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
         if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown,
+                                  identifier_sentence_period=identifier_sentence_period,
+                                  identifier_sentence_marks=identifier_sentence_marks,
+                                  identifier_wrapped_marks=identifier_wrapped_marks,
+                                  identifier_wrapped_suffix=identifier_wrapped_suffix)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -203,9 +210,14 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             emit('literal', line, offset)
             if fence is None:
                 fence = marker
+                local_fence_start = len(rows) - 1
             elif (marker[0] == fence[0] and len(marker) >= len(fence)
                   and not line[match.end():].rstrip('\r\n').strip(' \t')):
+                if (fence_ranges is not None and local_fence_start is not None
+                        and len(rows) > local_fence_start + 2):
+                    fence_ranges.append((local_fence_start, len(rows)))
                 fence = None
+                local_fence_start = None
         elif fence is not None:
             emit('literal', line, offset)
         elif not line.strip():
@@ -325,18 +337,21 @@ def section_parts(section, *, splitter=None):
             else tuple(fragment[index:index + 4500] for index in range(0, len(fragment), 4500)))
 
 
-def parts_and_mask(value, document=None, *, splitter=None):
+def parts_mask_and_boundaries(value, document=None, *, splitter=None):
+    """Derive exact receipt parts, mask and section offsets in one partition."""
     from .translation_state import split_text
     if document is None:
         parts = (splitter or split_text)(value)
-        return parts, tuple(bool(part.strip()) for part in parts)
+        return parts, tuple(bool(part.strip()) for part in parts), frozenset()
     validate_structure(document, value)
-    parts, mask = [], []
+    parts, mask, boundaries = [], [], set()
     for index, item in enumerate(document['documents']):
         if index:
+            boundaries.add(len(parts))
             parts.append('\n\n')
             mask.append(False)
         for section in item['sections']:
+            boundaries.add(len(parts))
             for part in section_parts(section, splitter=splitter):
                 parts.append(part)
                 mask.append(section['kind'] != 'literal' and bool(part.strip()))
@@ -344,7 +359,12 @@ def parts_and_mask(value, document=None, *, splitter=None):
         raise ValueError('Choose at least one nonempty paragraph or heading to translate.')
     if ''.join(parts) != value:
         raise ValueError('The structured translation lost source text.')
-    return tuple(parts), tuple(mask)
+    return tuple(parts), tuple(mask), frozenset(boundaries)
+
+
+def parts_and_mask(value, document=None, *, splitter=None):
+    parts, mask, _ = parts_mask_and_boundaries(value, document, splitter=splitter)
+    return parts, mask
 
 
 def missing_chunk_separator(previous, part, previous_result, result):
@@ -500,28 +520,34 @@ def _html_edge_paragraph(sections, start, *, cancelled):
         return None
     expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
     source = ''.join(item['text'] for item in pieces)
-    for markdown in (False, True):
-        try:
-            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
-        except ValueError:
-            # Historical receipts can exceed a newer scanner allowance.
-            # Keep their original export layout rather than reject the export.
-            continue
-        if actual == expected:
-            _structure_stop(cancelled)
-            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
-                         'translated': ''.join(item['translated'] for item in pieces)}
+    for period, marks, wrapped, suffix in ((True, True, True, True), (True, True, True, False),
+                                               (True, True, False, False),
+                                               (True, False, False, False), (False, False, False, False)):
+        for markdown in (False, True):
+            try:
+                actual = inline_parts(source, cancelled=cancelled, markdown=markdown,
+                                      identifier_sentence_period=period, identifier_sentence_marks=marks,
+                                      identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix)
+            except ValueError:
+                # Historical receipts can exceed a newer scanner allowance.
+                # Keep their original export layout rather than reject the export.
+                continue
+            if actual == expected:
+                _structure_stop(cancelled)
+                return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                             'translated': ''.join(item['translated'] for item in pieces)}
     return None
 
 
-def _html_paragraph_ranges(sections, *, cancelled):
+def _html_paragraph_ranges(sections, *, cancelled, fenced=None):
     """Prove paragraph spans by replaying the complete capture in each mode.
 
     Only complete source-bound rows participate. A retained page is replayed
     separately, with the original Markdown fence carry; page separators and
     terminal line endings never become paragraph content. Saved structures
     from another capture grammar keep the conservative historical renderer.
-    The two bounded passes also avoid rescanning every suffix of a code block.
+    Current and four historical punctuation-policy replays are bounded passes, avoiding
+    rescanning every suffix of a code block.
     """
     if not sections or any('origin' not in row for row in sections):
         return {}
@@ -562,55 +588,91 @@ def _html_paragraph_ranges(sections, *, cancelled):
             pages.append((first, cursor))
 
     proven = []
+    proven_fences = []
     for markdown in (False, True):
-        ranges = set()
-        fence = None
-        for first, last in pages:
-            _structure_stop(cancelled)
-            pieces = sections[first:last]
-            source = ''.join(row['text'] for row in pieces)
-            captured_ranges = []
-            try:
-                replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
-                    initial_fence=fence, paragraph_ranges=captured_ranges)
-            except ValueError:
-                # A newer capture allowance must not invalidate old receipts.
-                break
-            if [(row['kind'], row['level'], row['text']) for row in replay] != [
-                    (row['kind'], row['level'], row['text']) for row in pieces]:
-                break
-            for start, end in captured_ranges:
+        for period, marks, wrapped, suffix in ((True, True, True, True), (True, True, True, False),
+                                               (True, True, False, False),
+                                               (True, False, False, False), (False, False, False, False)):
+            ranges = set()
+            fences = set()
+            fence = None
+            for first, last in pages:
                 _structure_stop(cancelled)
-                kinds = {row['kind'] for row in replay[start:end]}
-                if end > start + 1 and kinds == {'paragraph', 'literal'}:
-                    ranges.add((first + start, first + end))
-        else:
-            proven.append(ranges)
+                pieces = sections[first:last]
+                source = ''.join(row['text'] for row in pieces)
+                captured_ranges = []
+                captured_fences = []
+                try:
+                    replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
+                        initial_fence=fence, paragraph_ranges=captured_ranges,
+                        fence_ranges=captured_fences,
+                        identifier_sentence_period=period, identifier_sentence_marks=marks,
+                        identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix)
+                except ValueError:
+                    # A newer capture allowance must not invalidate old receipts.
+                    break
+                if [(row['kind'], row['level'], row['text']) for row in replay] != [
+                        (row['kind'], row['level'], row['text']) for row in pieces]:
+                    break
+                fences.update((first + start, first + end) for start, end in captured_fences)
+                for start, end in captured_ranges:
+                    _structure_stop(cancelled)
+                    kinds = {row['kind'] for row in replay[start:end]}
+                    if end > start + 1 and kinds == {'paragraph', 'literal'}:
+                        ranges.add((first + start, first + end))
+            else:
+                proven.append(ranges)
+                proven_fences.append(fences)
     _structure_stop(cancelled)
     if not proven:
         return {}
+    if fenced is not None:
+        fenced.update(set.intersection(*proven_fences))
     return dict(set.intersection(*proven))
 
 
-def _html_sections(sections, *, cancelled):
+def _html_sections(sections, *, cancelled, semantic=False):
     """Rejoin proven inline prose and ATX heading slices for HTML only."""
-    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
+    from .translation_html import inline_code_html
+
+    def decorate(combined, pieces):
+        if semantic:
+            markup = inline_code_html(pieces, cancelled=cancelled)
+            if markup is not None:
+                combined['inline_html'] = markup
+        return combined
+
+    fenced = {}
+    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled,
+                                        fenced=fenced if semantic else None)
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        fence_end = fenced.get(cursor)
+        if fence_end is not None:
+            pieces = sections[cursor:fence_end]
+            if all(item['kind'] == 'literal' and item['translated'] == item['text'] for item in pieces):
+                _structure_stop(cancelled)
+                source = ''.join(item['text'] for item in pieces)
+                body = ''.join(item['text'] for item in pieces[1:-1])
+                yield {'kind': 'literal', 'level': 0, 'text': source, 'translated': source,
+                       'inline_html': '<code>' + html.escape(body) + '</code>'}
+                cursor = fence_end
+                continue
         end = paragraphs.get(cursor)
         if end is not None:
             pieces = sections[cursor:end]
-            yield {'kind': 'paragraph', 'level': 0,
-                   'text': ''.join(item['text'] for item in pieces),
-                   'translated': ''.join(item['translated'] for item in pieces)}
+            yield decorate({'kind': 'paragraph', 'level': 0,
+                            'text': ''.join(item['text'] for item in pieces),
+                            'translated': ''.join(item['translated'] for item in pieces)}, pieces)
             cursor = end
             continue
         edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
         if edge is not None:
-            cursor, combined = edge
-            yield combined
+            end, combined = edge
+            yield decorate(combined, sections[cursor:end])
+            cursor = end
             continue
         # An exact literal protected inside one paragraph is not a block.
         # Rejoin internal literal runs bracketed by prose on the same
@@ -673,8 +735,8 @@ def _html_sections(sections, *, cancelled):
         if boundary == cursor + 1 and sections[cursor]['kind'] == 'heading':
             continue
         pieces = sections[cursor:boundary]
-        yield {'kind': 'heading', 'level': level, 'text': body,
-               'translated': ''.join(item['translated'] for item in pieces)}
+        yield decorate({'kind': 'heading', 'level': level, 'text': body,
+                        'translated': ''.join(item['translated'] for item in pieces)}, pieces)
         cursor = boundary
 
 
@@ -700,7 +762,7 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
     for item in result:
         _structure_stop(cancelled)
         lines.append('<article><h1' + lang_attr('') + '>' + html.escape(item['title']) + '</h1>')
-        for section in _html_sections(item['sections'], cancelled=cancelled):
+        for section in _html_sections(item['sections'], cancelled=cancelled, semantic=True):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
@@ -712,7 +774,8 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
             translated_lang = '' if literal else target_language
             original_lang = '' if literal or source_language == 'auto' else source_language
             lines.append('<section' + lang_attr(translated_lang) + '><' + tag + '>'
-                         + html.escape(section['translated']) + '</' + tag + '><details'
+                         + (section['inline_html'] if 'inline_html' in section else html.escape(section['translated']))
+                         + '</' + tag + '><details'
                          + lang_attr('en') + '><summary>Original</summary><pre'
                          + lang_attr(original_lang) + '>' + html.escape(section['text'])
                          + '</pre></details></section>')

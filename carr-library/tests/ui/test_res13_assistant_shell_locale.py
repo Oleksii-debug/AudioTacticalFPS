@@ -93,7 +93,8 @@ def construct(tmp_path, language, active='two'):
     mapping = [node for node in tree.body if isinstance(node, ast.Assign)
                and any(isinstance(t, ast.Name) and t.id == '_UK' for t in node.targets)]
     module = ast.fix_missing_locations(ast.Module(body=mapping + [fn], type_ignores=[]))
-    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'))
+    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'),
+                            run_name='carr_library.ui.studio_dialog_language')
     wx = Wx()
     ns = dict(wx=wx, Path=Path, threading=threading,
               ThreadPoolExecutor=lambda **kwargs: object(),
@@ -201,13 +202,15 @@ def test_reopen_new_language_without_rewriting_goal(tmp_path):
      'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета, фіксовані інструкції планування та явно вибрані налаштування чернетки. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
 ])
 @pytest.mark.parametrize('selected', [False, True])
-def test_local_model_consent_preserves_literal_values(language, title, body, selected):
+@pytest.mark.parametrize('select_script', [False, True])
+def test_local_model_consent_preserves_literal_values(language, title, body, selected, select_script):
     path = UI / 'assistant_dialog.py'
     tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     mapping = next((ast.literal_eval(node.value) for node in tree.body
                     if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
                     and t.id == '_UK' for t in node.targets)), {})
-    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'))
+    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'),
+                            run_name='carr_library.ui.studio_dialog_language')
     translate = helper['dialog_translator'](SimpleNamespace(ui_language=language), mapping)
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
              and isinstance(node.func, ast.Attribute) and node.func.attr == 'MessageDialog']
@@ -219,10 +222,29 @@ def test_local_model_consent_preserves_literal_values(language, title, body, sel
     namespace.update(wx=wx, dialog=object(), profile=profile, _=translate,
                      captured_selection=(SimpleNamespace(to_dict=lambda: {'title': 'Draft {raw}&'})
                                          if selected else None), ui_language=language)
+    assignments = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == 'consent_message' for t in node.targets)]
+    assert len(assignments) == 1
+    namespace['select_script'] = select_script
+    exec(compile(ast.Module(body=assignments, type_ignores=[]), str(path), 'exec'), namespace)
     args = eval(compile(ast.Expression(calls[0]), str(path), 'eval'), namespace)
+    if select_script:
+        body = ('Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nТочний сценарій студії залишається локально. Передаються лише його ідентифікатор SHA-256, мета, фіксовані інструкції та вибрані параметри чернетки без тексту озвучки. Перегляд і запуск залишаються окремими.' if language == 'uk' else
+                'Send this goal to {endpoint} using {model}?\n\nThe exact Studio script stays local. Only its SHA-256 identifier, the goal, fixed instructions and selected non-narration draft settings are sent. Review and Run remain separate.')
     summary = ('Параметри аудіо для наступної пропозиції моделі: Назва проєкту: "Draft {raw}&"'
                if language == 'uk' else
                'Audio settings for next model proposal: Project title: "Draft {raw}&"')
     assert args[1] == body.format(endpoint=profile.endpoint, model=profile.model) + (
         '\n\n' + summary if selected else '')
     assert args[2:] == (title, 7)
+
+
+@pytest.mark.parametrize('language,caption', [
+    ('en', 'Propose exact Studio script...'),
+    ('uk', 'Запропонувати точний сценарій студії...'),
+])
+def test_selected_script_button_accessible_caption(tmp_path, language, caption):
+    c, _ = construct(tmp_path, language)
+    button = c['buttons']['model_script']
+    assert button.label == button.name == caption
+    assert button.enabled

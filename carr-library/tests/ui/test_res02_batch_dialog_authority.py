@@ -144,6 +144,8 @@ def test_all_outputs_convert_once_before_mutation(make_state, tmp_path):
 
 
 class Control:
+    focused = None
+
     def __init__(self, value=None):
         self.value = value
         self.enabled = True
@@ -161,7 +163,10 @@ class Control:
         self.selection = value
     def SetItems(self, items):
         self.items = items
+    def HasFocus(self):
+        return Control.focused is self
     def SetFocus(self):
+        Control.focused = self
         self.focus_count += 1
 
 
@@ -189,10 +194,15 @@ def shell(state, *, controls=False):
         view.destroyed(SimpleNamespace(GetId=lambda:123, Skip=lambda:None))
     view.dialog = SimpleNamespace(Destroy=destroy)
     view.buttons = {key: Control() for key in ('preview','prepare','run','pause','cancel','close','duration_publish')}
-    for key in ('title','selected','voice','language','voice_rate','pitch','volume','pan','mode','characters',
+    for key in ('title','selected','voice','language','voice_rate','pitch','volume','pan',
+        'effect_preset','effect_preset_preview','mode','characters',
         'pattern','ignore_case','template','format','rate','first','last','duration_index','duration_ms',
         'duration_template','duration_output'):
         setattr(view, key, Control())
+    view.builtin_effect_presets = ui.builtin_effect_presets()
+    view.effect_presets = view.builtin_effect_presets
+    view.effect_preset.SetItems(['No effect preset', *(preset.name for preset in view.effect_presets)])
+    view.effect_preset_preview.value = ui.preset_text('', ())
     view.title.value = state.title
     view.duration_index.value = '1'
     view.duration_ms.value = '60000'
@@ -410,6 +420,7 @@ def test_measured_approval_requires_full_current_selection(make_state, change):
     view.measured = (reviewed, 'approval', 'review')
     view.controls()
     assert view.buttons['duration_publish'].enabled
+    view.buttons['duration_publish'].SetFocus()
     if change == 'selection':
         view.selected.selection = 1
     elif change == 'part':
@@ -428,6 +439,7 @@ def test_measured_approval_requires_full_current_selection(make_state, change):
         assert view.measured is None
     view.controls()
     assert not view.buttons['duration_publish'].enabled
+    assert view.report_box.HasFocus()
 
 
 def test_unprepared_preview_cannot_invoke_run(make_state):

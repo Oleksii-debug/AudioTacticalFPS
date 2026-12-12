@@ -68,14 +68,13 @@ def test_discovered_directory_must_keep_identity(tmp_path, monkeypatch):
     original_scan = jobs.os.scandir
 
     class Scan:
-        def __enter__(self):
+        def __init__(self):
             self.iterator = original_scan(root)
-            return self.iterator
 
         def __iter__(self):
             return self.iterator
 
-        def __exit__(self, *exc):
+        def close(self):
             self.iterator.close()
             substitute(child, replacement, 'directory')
 

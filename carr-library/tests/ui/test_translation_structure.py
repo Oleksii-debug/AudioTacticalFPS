@@ -12,6 +12,8 @@ from carr_library.application import LibraryApp
 from carr_library.assistant.translation_structure import capture_text, source_text
 from carr_library.ui.translation_dialog import TranslationController
 from carr_library.ui.translation_sources import TranslationSourcesDialog
+from carr_library.ui.studio_dialog_language import dialog_translator
+from carr_library.ui.translation_labels import UK
 from tests.assistant.test_translation import ready, text_calls
 
 
@@ -51,6 +53,7 @@ def picker(tmp_path):
         return True
     frame.run_job = run_job
     view = object.__new__(TranslationSourcesDialog)
+    view.t = dialog_translator(frame, UK)
     view.wx, view.frame = SimpleNamespace(ID_CLOSE=1, ID_OK=2), frame
     view.library, view.scope, view.workspace = app, frame.active, workspace
     view.cancel = Event()
@@ -196,6 +199,7 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
     status = Control()
     dialog = SimpleNamespace(EndModal=lambda code: None)
     job_title, rate, glossary = Control('Worker source'), Control(''), Control('')
+    background = Control('')
     values = lambda: chosen
     widget_threads = []
     controls = lambda: widget_threads.append(get_ident())
@@ -203,8 +207,8 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
         return current_job, busy, status.value, widget_threads
     return run, close, state
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('report', 'scope_current', 'stopped', 'begin', 'run', 'close')]
-    namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
+    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'scope_current', 'begin', 'selected_terminology', 'run', 'close')]
+    namespace = dict(vars(translation_dialog), Decimal=Decimal, Path=Path, Event=Event, Control=Control,
                      SimpleNamespace=SimpleNamespace,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))
     from threading import get_ident
@@ -272,7 +276,7 @@ def test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identi
         frame, controller, service, chosen, document, wx, completed)
     try:
         run(None)
-        assert frame.working and entered.wait(3)
+        assert frame.working and entered.wait(3), state()[2]
         assert state()[0] is None and state()[1] is True
         assert not text_calls(transport)
         if outcome == 'cancel-before-commit':

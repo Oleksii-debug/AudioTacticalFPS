@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.audio import kx47_omnivoice as omni
-from carr_library.audio.model_manifest import ModelManifestError
+from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError
 
 
 def _wav(path, frames=72000, rate=24000, channels=1):
@@ -31,19 +31,30 @@ def voice(tmp_path, monkeypatch):
         hashes[name] = sha256(raw).hexdigest()
     monkeypatch.setattr(omni, '_ASSETS', hashes)
     monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
-    recording = tmp_path / 'референс.wav'
+    private_root = tmp_path / 'приватний-профіль'
+    private_root.mkdir()
+    recording = private_root / omni._WAV
     _wav(recording)
-    transcript = tmp_path / 'transcript.txt'
+    transcript = private_root / omni._TRANSCRIPT
     transcript.write_text('Синтетичний текст.', encoding='utf-8')
-    manifest = SimpleNamespace(
-        settings={'toolkit_root': str(root), 'device': 'CPU',
-                  'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest(),
-                  'runtime': omni.digest(omni._ASSETS)},
-        files={'sample.wav': sha256(recording.read_bytes()).hexdigest(),
-               'sample.txt': sha256(transcript.read_bytes()).hexdigest()},
-        asset=lambda name: {'sample.wav': recording, 'sample.txt': transcript}[name],
-        manifest_sha256='a' * 64)
-    engine = omni.OmniVoiceEngine(None, SimpleNamespace(id='fixture', name='Synthetic'))
+    settings = {'toolkit_root': str(root), 'device': 'CPU',
+                'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest(),
+                'runtime': omni.digest(omni._ASSETS), 'owner_authorized': True,
+                'profile_format': 2, 'languages': ['pl', 'ja']}
+    files = {omni._WAV: sha256(recording.read_bytes()).hexdigest(),
+             omni._TRANSCRIPT: sha256(transcript.read_bytes()).hexdigest()}
+    manifest_path = private_root / 'manifest.json'
+    omni.atomic_json(manifest_path, dict(
+        schema_version=1, engine=omni.ENGINE, model_id='Synthetic',
+        revision=omni.digest({'files': files, 'settings': settings}),
+        files=files, settings=settings,
+        license='Reviewed synthetic fixture; personal noncommercial use',
+        license_accepted=True, trusted_weights=True, personal_noncommercial=True))
+    manifest = LocalModelManifest.load(manifest_path, engine=omni.ENGINE)
+    profile = SimpleNamespace(id='fixture', name='Synthetic', enabled=True,
+                              engine=omni.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda profile_id: profile))
+    engine = omni.OmniVoiceEngine(store, profile)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('pl', 'ja')))
     monkeypatch.setattr(omni, '_run', lambda *args, output, **kwargs: _wav(output, 24000))
     return engine, root, recording
@@ -153,3 +164,59 @@ def test_early_prepare_cancel(voice, tmp_path, monkeypatch):
     with pytest.raises(InterruptedError):
         omni.prepare_profile(recording, 'Текст', root, tmp_path / 'profile', name='Synthetic',
                              languages=['pl'], device='CPU', authorized=True, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('language', ['ja', 'pl'])
+@pytest.mark.parametrize('volume', [0, .5, 1])
+def test_parent_rejects_silent_worker_artifact_before_gain(voice, tmp_path, monkeypatch, language, volume):
+    from carr_library.audio.engines import EngineUnavailable
+    engine, _, reference = voice
+    original = reference.read_bytes()
+    def silent_worker(*args, output, **kwargs):
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(bytes(48000))
+    monkeypatch.setattr(omni, '_run', silent_worker)
+    monkeypatch.setattr(omni, '_apply_pcm16_gain',
+                        lambda *args: pytest.fail('Silent raw PCM must fail before gain'))
+    target = tmp_path / 'silent.wav'
+    with pytest.raises(EngineUnavailable, match='silent PCM'):
+        engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                          language=language, volume=volume)
+    assert not target.exists()
+    assert reference.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+def test_parent_preserves_nonzero_raw_pcm_and_intentional_gain(voice, tmp_path, monkeypatch, volume):
+    engine, _, _ = voice
+    def quiet_worker(*args, output, **kwargs):
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x01\x00' + bytes(47998))
+    monkeypatch.setattr(omni, '_run', quiet_worker)
+    target = tmp_path / 'quiet.wav'
+    assert engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                             language='pl', volume=volume) == target
+    with wave.open(str(target), 'rb') as stream:
+        assert stream.getnframes() == 24000
+        assert stream.readframes(1) == (b'\x01\x00' if volume == 1 else b'\x00\x00')
+
+
+def test_parent_peak_scan_cancellation_never_publishes(voice, tmp_path, monkeypatch):
+    from carr_library.audio import ffmpeg
+    engine, _, _ = voice
+    actual = ffmpeg.measure_peak
+    stopped = False
+    def scan(path, *, cancelled):
+        nonlocal stopped
+        stopped = True
+        return actual(path, cancelled=cancelled)
+    monkeypatch.setattr(ffmpeg, 'measure_peak', scan)
+    target = tmp_path / 'cancelled.wav'
+    with pytest.raises(InterruptedError, match='cancelled'):
+        engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                          language='pl', cancelled=lambda: stopped)
+    assert not target.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))

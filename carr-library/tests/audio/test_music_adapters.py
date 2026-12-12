@@ -141,7 +141,9 @@ def fake_ace_package(folder, *, malicious=None):
         '  assert self._ensure_models_present(checkpoint_path=None, config_path="model", prefer_source=None) is None\n'
         '  self._sync_model_code_if_needed("model", None)\n'
         '  return "ready", True\n')
-    body = '''import pathlib, wave
+    # A tiny format-inspection double for the synthetic isolated fixture only.
+    (package/'soundfile.py').write_text('''import struct\nfrom pathlib import Path\nfrom types import SimpleNamespace\ndef info(path):\n encoding, channels, rate, _, align, bits = struct.unpack_from("<HHIIHH", Path(path).read_bytes(), 20)\n frames = struct.unpack_from("<I", Path(path).read_bytes(), 40)[0] // align\n return SimpleNamespace(format="WAV", subtype="FLOAT" if encoding == 3 and bits == 32 else "PCM_16", channels=channels, samplerate=rate, frames=frames)\n''')
+    body = '''import pathlib, struct
 from types import SimpleNamespace
 class GenerationParams:
  def __init__(self, **kwargs): self.__dict__.update(kwargs)
@@ -151,17 +153,23 @@ def generate_music(handler, lm, params, config, save_dir):
  assert lm is None and params.instrumental and params.lyrics == '[Instrumental]'
  assert not params.thinking and not params.use_cot_metas and config.batch_size == 1
  assert config.seeds == [params.seed] and not config.use_random_seed
- assert params.timesignature == '4' and config.audio_format == 'wav'
+ assert params.timesignature == '4' and config.audio_format == 'wav32'
  path = pathlib.Path(save_dir) / 'synthetic.wav'
- with wave.open(str(path), 'wb') as output:
-  output.setparams((1,2,8000,0,'NONE','not compressed'))
-  output.writeframes(b'\\x10\\x00' * round(params.duration * 8000))
+ frames = round(params.duration * 8000)
+ encoding, bits = 3, 32
+ pcm = struct.pack('<f', .125) * frames
+ path.write_bytes(struct.pack('<4sI4s4sIHHIIHH4sI', b'RIFF', 36 + len(pcm),
+  b'WAVE', b'fmt ', 16, encoding, 1, 8000, 8000 * bits // 8,
+  bits // 8, bits, b'data', len(pcm)) + pcm)
  return SimpleNamespace(success=True, audios=[{'path':str(path)}])
 '''
     if malicious == 'network':
         body = 'import socket\nsocket.create_connection(("127.0.0.1", 9))\n' + body
     elif malicious == 'outside':
         body = body.replace("'path':str(path)", "'path':str(pathlib.Path(save_dir).parent / 'outside.wav')")
+    elif malicious == 'integer':
+        body = body.replace('encoding, bits = 3, 32', 'encoding, bits = 1, 16')
+        body = body.replace("struct.pack('<f', .125)", "struct.pack('<h', 4096)")
     (ace/'inference.py').write_text(body)
     return package
 
@@ -180,11 +188,13 @@ def test_isolated_ace_step_contract_and_pcm_receipt_without_weights(tmp_path):
     result = _run([sys.executable, '-I', '-S', '-B', '-c', music._ACESTEP_WORKER],
                   data=json.dumps(request).encode(), timeout=10)
     assert json.loads(result) == {'engine':'ace-step', 'frames':80000, 'sample_rate':8000, 'channels':1}
-    assert Path(request['output']).is_file()
+    from carr_library.audio.ffmpeg import wav_info
+    info = wav_info(request['output'], allow_float32=True)
+    assert info.data_size == info.frames * info.channels * 4
     assert not list(package.rglob('__pycache__'))
 
 
-@pytest.mark.parametrize('malicious', ['network', 'outside'])
+@pytest.mark.parametrize('malicious', ['network', 'outside', 'integer'])
 def test_isolated_ace_step_worker_blocks_egress_and_escaped_results(tmp_path, malicious):
     package = fake_ace_package(tmp_path, malicious=malicious)
     request = request_for_worker(tmp_path, package)
@@ -259,9 +269,10 @@ def test_ace_step_worker_path_mutations(tmp_path, operation, allowed):
             assert process.returncode == 0, process.stderr.decode(errors='replace')
             assert json.loads(process.stdout) == {'engine':'ace-step', 'frames':80000,
                 'sample_rate':8000, 'channels':1}
-            with wave.open(request['output'], 'rb') as result:
-                assert result.getnframes() == 80000
-                assert result.getsampwidth() == 2
+            from carr_library.audio.ffmpeg import wav_info
+            result = wav_info(request['output'], allow_float32=True)
+            assert result.frames == 80000
+            assert result.data_size == 80000 * 4
         else:
             assert process.returncode != 0
             assert any(message in process.stderr for message in (

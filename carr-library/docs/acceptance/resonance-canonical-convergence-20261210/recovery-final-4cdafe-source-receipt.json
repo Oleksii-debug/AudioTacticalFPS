@@ -1,0 +1,117 @@
+{
+  "application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+  "application_tree": "cacb92b4c39bb2de1eddeeb540a8478a4ffaf397",
+  "source_worktree": "/workspace/scratch/6f8cfb1a8034/recovery-final-check",
+  "original_exact_candidate_result": {
+    "passed": 413,
+    "failed": 22,
+    "subtests_passed": 47,
+    "seconds": 8.92,
+    "junit": "/workspace/scratch/6f8cfb1a8034/recovery-final-4cdafe-tests.xml",
+    "detail": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "22",
+          "skipped": "0",
+          "tests": "482",
+          "time": "8.897",
+          "timestamp": "2026-12-10T08:30:02.900473+00:00",
+          "hostname": "406030158929"
+        }
+      ],
+      "by_module": {
+        "tests.audio.test_res03_dialogue_explicit_prose.ExplicitProseTests": {
+          "passed": 7
+        },
+        "tests.audio.test_span_voice_languages.SpanLanguageTests": {
+          "passed": 8
+        },
+        "tests.audio.test_span_voice_languages.SpanLanguageChoiceTests": {
+          "passed": 6
+        },
+        "tests.e2e.test_desktop_preferences": {
+          "passed": 47
+        },
+        "tests.language_qualification.test_ui": {
+          "passed": 20
+        },
+        "tests.reader.test_res02_long_language_route": {
+          "passed": 43
+        },
+        "tests.ui.test_keyboard_manager": {
+          "passed": 65
+        },
+        "tests.ui.test_res13_keyboard_live_selection": {
+          "passed": 94
+        },
+        "tests.ui.test_reader_appearance": {
+          "passed": 56
+        },
+        "tests.ui.test_res13_appearance_export_locale": {
+          "passed": 32
+        },
+        "tests.ui.test_res13_spelling_locale": {
+          "passed": 6
+        },
+        "tests.ui.test_studio_control_language": {
+          "passed": 9
+        },
+        "tests.ui.test_studio_generation_language": {
+          "failed": 22,
+          "passed": 20
+        }
+      },
+      "sha256": "43dbb6e1eb320d9bf32de4f1c452f50f9154700b44331f4969577ff3caf7da13"
+    }
+  },
+  "finding": "Only22 locale test cases fail because preexisting fixture uses string broker.limits while unchanged runtime requires typed ResourceLimits.production_seconds. Test c0473b9695634ed6ab0d0e783760a3cf1548758f and runtime89ac6ba751e76911bd67cd90642ba7c19efe7037 are identical in59d/7e91/4cdafe.",
+  "fix": {
+    "scope": "test fixture only",
+    "path": "carr-library/tests/ui/test_studio_generation_language.py",
+    "replacement": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/test-fixes/carr-library/tests/ui/test_studio_generation_language.py",
+    "patch": "/workspace/scratch/6f8cfb1a8034/recovery-studio-language-fixture.patch",
+    "sha256": "dedceb90b6025aff66294c2a259d8aa1058143608f34af51a810e9d37cffc860",
+    "production_files_changed": 0,
+    "all_existing_test_functions_and_assertions_preserved": true,
+    "guard_bypass": false,
+    "verification": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.37,
+      "junit": "/workspace/scratch/6f8cfb1a8034/recovery-studio-language-fixture-tests.xml",
+      "detail": {
+        "suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "0",
+            "skipped": "0",
+            "tests": "42",
+            "time": "0.372",
+            "timestamp": "2026-12-10T08:30:57.792025+00:00",
+            "hostname": "406030158929"
+          }
+        ],
+        "by_module": {
+          "tests.ui.test_studio_generation_language": {
+            "passed": 42
+          }
+        },
+        "sha256": "7e3aa42ba463a456d766930fe0fcbe165a97a7ebb67b6defc93af1d0d79cc1ee"
+      }
+    }
+  },
+  "native_keyboard_modal_lifetime": {
+    "status": "NOT_RUN",
+    "reason": "Two Windows-native wx cases require Windows; not counted asLinuxPASS."
+  },
+  "ci_runs": {
+    "source": 48504721558,
+    "native": 48504721609,
+    "observed_status": "QUEUED",
+    "outcome_claim": "NONE"
+  }
+}

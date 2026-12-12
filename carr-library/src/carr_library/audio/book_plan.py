@@ -129,6 +129,7 @@ class BookPlan:
     format: str = 'wav'
     sample_rate: int = 24000
     landmarks_json: str = ''
+    preset_name: str = ''
 
     def __post_init__(self):
         _identity(self.id)
@@ -137,6 +138,13 @@ class BookPlan:
                 or type(self.sample_rate) is not int
                 or self.sample_rate not in (8000, 16000, 22050, 24000, 44100, 48000, 96000)):
             raise ValueError('Choose a typed local voice, supported format and sample rate.')
+        if type(self.preset_name) is not str:
+            raise ValueError('Invalid book effect preset name.')
+        if self.preset_name:
+            # Keep the existing typed effects as the only rendering contract.
+            # The optional label is captured data, never a later catalog lookup.
+            from .effect_editing import EffectPreset
+            EffectPreset(self.preset_name, self.role.effects)
         if type(self.source_json) is not str or len(self.source_json) > 12_000_000:
             raise ValueError('Invalid bounded source snapshot.')
         try:
@@ -204,13 +212,17 @@ class BookPlan:
                 'sample_rate': self.sample_rate}
         if self.landmarks_json:
             value['landmarks'] = self.landmarks
+        if self.preset_name:
+            value['preset_name'] = self.preset_name
         return value
 
     @classmethod
     def from_dict(cls, value):
         required = {'schema', 'id', 'source', 'options', 'role', 'parts', 'format', 'sample_rate'}
-        if type(value) is not dict or not required <= set(value) <= required | {'landmarks'}:
+        if type(value) is not dict or not required <= set(value) <= required | {'landmarks', 'preset_name'}:
             raise ValueError('Invalid saved book-audio plan fields.')
+        if 'preset_name' in value and (type(value['preset_name']) is not str or not value['preset_name']):
+            raise ValueError('Invalid book effect preset name.')
         if (value['schema'] != PLAN_SCHEMA or type(value['parts']) is not list
                 or not 1 <= len(value['parts']) <= MAX_PARTS
                 or type(value['options']) is not dict or type(value['role']) is not dict):
@@ -232,7 +244,8 @@ class BookPlan:
                 entries(source, value['landmarks'])
                 landmarks = encode(value['landmarks']).decode('utf-8')
             return cls(value['id'], encode(source).decode('utf-8'),
-                       options, role, parts, value['format'], value['sample_rate'], landmarks)
+                       options, role, parts, value['format'], value['sample_rate'], landmarks,
+                       value.get('preset_name', ''))
         except (TypeError, KeyError) as exc:
             raise ValueError('Invalid saved book-audio plan.') from exc
 
@@ -324,7 +337,7 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         boundaries = range(options.characters, len(value), options.characters)
     elif options.mode in ('paragraphs', 'blank-lines', 'sentences'):
         pattern = {'paragraphs': r'\r\n|\r|\n',
-                   'blank-lines': r'(?:\r?\n)[ \t]*(?:\r?\n)(?:[ \t]*\r?\n)*',
+                   'blank-lines': r'(?>\r\n|\r|\n)[ \t]*(?>\r\n|\r|\n)(?:[ \t]*(?>\r\n|\r|\n))*',
                    'sentences': r'[.!?…。！？]+(?:["”’»)\]]*)[ \t\r\n]*'}[options.mode]
         boundaries = (match.end() for match in re.finditer(pattern, value))
     else:
@@ -334,15 +347,19 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         rule = PronunciationRule(options.pattern, '', regex=True, ignore_case=options.ignore_case)
         matches = _pattern_matches(value, [(0, rule)], timeout=1, cancelled=cancelled)
         boundaries = (row[1] for row in matches)
-    cursor, ranges = 0, []
+    cursor, scanned, ranges = 0, 0, []
     for boundary_count, end in enumerate(chain(boundaries, (len(value),)), 1):
         if boundary_count > MAX_BOUNDARIES:
             raise ValueError('The split exceeds its bounded boundary scan; choose larger parts or a smaller range.')
         if cancelled():
             raise InterruptedError('The book split was cancelled.')
-        if end <= cursor:
+        if end <= scanned:
             continue
-        if value[cursor:end].strip():
+        # Uncommitted prefixes contain only whitespace. Scan each new slice
+        # once, but keep the original cursor so no source bytes are lost.
+        has_text = bool(value[scanned:end].strip())
+        scanned = end
+        if has_text:
             ranges.append((cursor, end))
             cursor = end
             if len(ranges) > MAX_PARTS:
@@ -377,7 +394,7 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
 
 def capture_plan(library, workspace, edition, *, options, role, format='wav', sample_rate=24000,
                  topic=None, first=None, last=None, chapter=None, revision=None,
-                 bookmark_ids=None,
+                 bookmark_ids=None, preset_name='',
                  cancelled=lambda: False, guard=lambda: None):
     _check(cancelled, guard)
     if not isinstance(options, SplitOptions) or not isinstance(role, Role):
@@ -420,7 +437,7 @@ def capture_plan(library, workspace, edition, *, options, role, format='wav', sa
     parts = split_parts(source, options, chapter_labels=labels, landmarks=landmarks, cancelled=cancelled)
     _check(cancelled, guard)
     plan = BookPlan(uuid4().hex, encode(source).decode('utf-8'), options, role, parts, format, sample_rate,
-                    encode(landmarks).decode('utf-8') if landmarks is not None else '')
+                    encode(landmarks).decode('utf-8') if landmarks is not None else '', preset_name)
     # Bound and validate every literal Project before presenting an executable plan.
     for index in range(1, len(parts) + 1):
         _check(cancelled, guard)

@@ -106,6 +106,38 @@ def test_empty_cue_is_retained_in_project_and_omitted_from_display_exports(proje
     assert srt.count(' --> ') == 2 and '\n\n2\n00:00:04,000' in srt
 
 
+def test_plain_text_keeps_reviewed_cue_layout_after_save_reopen_export(project, tmp_path):
+    text = 'Перший абзац.\n\n \t\nДругий <&> абзац.\u2028Line EN.\u2029Кінець.\n'
+    revised = edits.revise_cue(project, 0, text=text,
+        start_ms=100, end_ms=1500, speakers=['Олена'])
+    before = deepcopy(revised)
+    root = tmp_path / 'library'
+    root.mkdir()
+    path = tmp_path / 'subtitle-project.json'
+    saved = edits.save_project(revised, path, private_root=root)
+    loaded, digest = edits.load_project(path)
+    assert loaded == before and digest == saved['sha256']
+
+    destination = tmp_path / 'exported'
+    result = edits.export_project(loaded, destination, private_root=root)
+    assert result['status'] == 'complete'
+    expected = '[Олена] ' + text + '\nHello world.\nЩе одна репліка.\n'
+    assert (destination / 'transcript.txt').read_bytes() == expected.encode('utf-8')
+    assert json.loads((destination / 'subtitle-project.json').read_bytes()) == before
+    assert loaded == before and revised == before
+
+    # Timed formats still need unambiguous cue boundaries and literal markup.
+    for format, separators in (('srt', 3), ('vtt', 4)):
+        timed = (destination / ('transcript.' + format)).read_text('utf-8')
+        assert timed.count('\n\n') == separators
+        assert 'Другий &lt;&amp;&gt; абзац.\nLine EN.\nКінець.' in timed
+    receipt = json.loads((destination / 'edited-export.json').read_bytes())
+    assert receipt['inference_performed'] is False
+    for output in receipt['outputs']:
+        raw = (destination / output['path']).read_bytes()
+        assert len(raw) == output['bytes'] and sha256(raw).hexdigest() == output['sha256']
+
+
 def observation(project, rows):
     return dict(schema='res07-observation-v1', role='hypothesis', origin='observed_output',
         media_sha256=project['source']['input_sha256'], duration_ms=project['duration_ms'],
@@ -304,8 +336,17 @@ def test_editor_retains_complete_source_bridge_timing_contract(prepared_environm
     assert [cue['text'] for cue in project['cues']] == [item['text'] for item in transcript['segments']]
     if mode == 'timed_json_edges':
         assert [(cue['start_ms'], cue['end_ms']) for cue in project['cues']] == [(250, 250), (2000, 4750)]
-        assert '00:00:00,250 --> 00:00:00,250' in edits.render(project, 'srt').decode()
-        assert '00:00:02,000 --> 00:00:04,750' in edits.render(project, 'srt').decode()
+        before = deepcopy(project)
+        with pytest.raises(edits.SrtTimingError) as error:
+            edits.render(project, 'srt')
+        assert error.value.cue_id == project['cues'][0]['id']
+        assert json.loads(edits.render(project, 'json')) == before
+        corrected = edits.revise_cue(project, 0, text=project['cues'][0]['text'],
+                                     start_ms=250, end_ms=251, speakers=[])
+        output = edits.render(corrected, 'srt').decode()
+        assert '00:00:00,250 --> 00:00:00,251' in output
+        assert '00:00:02,000 --> 00:00:04,750' in output
+        assert project == before
     else:
         assert project['duration_ms'] == 0 and project['cues'] == []
         assert edits.render(project, 'srt') == b''
@@ -342,3 +383,85 @@ def test_reverse_search_wraps_and_accepts_empty_project(project):
     assert edits.find_cue(project, 'absent', backwards=True) is None
     project['cues'] = []
     assert edits.find_cue(project, 'мовець', backwards=True) is None
+
+
+def test_depth_scan_honors_cancel_before_json_parser(monkeypatch):
+    raw = b'{"text":"' + b'x' * (3 * 65536) + b'"}'
+    calls = []
+    def cancelled():
+        calls.append(True)
+        return len(calls) == 3
+    def unexpected(*args, **kwargs):
+        pytest.fail('JSON parser must not run after depth scan cancellation')
+    monkeypatch.setattr(edits.json, 'loads', unexpected)
+    with pytest.raises(InterruptedError):
+        edits._decode(raw, cancelled=cancelled)
+    assert len(calls) == 3
+
+
+def test_cancel_after_json_parser_does_not_return_value(monkeypatch):
+    stopped = False
+    loads = json.loads
+    def parse(*args, **kwargs):
+        nonlocal stopped
+        value = loads(*args, **kwargs)
+        stopped = True
+        return value
+    monkeypatch.setattr(edits.json, 'loads', parse)
+    with pytest.raises(InterruptedError):
+        edits._decode(b'{"text":"safe"}', cancelled=lambda: stopped)
+
+
+def test_read_cancels_after_one_bounded_block(tmp_path, monkeypatch):
+    import io
+    data = b'x' * (3 * 65536)
+    path = tmp_path / 'subtitle.json'
+    path.write_bytes(data)
+    reads = []
+    class TrackingStream(io.BytesIO):
+        def read(self, size=-1):
+            reads.append(size)
+            return super().read(size)
+    monkeypatch.setattr(edits.jobs, 'verified_reader', lambda path: TrackingStream(data))
+    with pytest.raises(InterruptedError):
+        edits._read(path, lambda: bool(reads))
+    assert reads == [65536]
+
+
+def test_read_preserves_multiblock_bytes(tmp_path):
+    data = ('Українська 😀 English\n' * 20000).encode('utf-8')
+    path = tmp_path / 'subtitles.json'
+    path.write_bytes(data)
+    assert edits._read(path, lambda: False) == data
+
+
+@pytest.mark.parametrize('raw', [b'{"a":1,"a":2}', b'{"a":NaN}', b'{"a":1e999}',
+                                b'[' * 33 + b'0' + b']' * 33])
+def test_existing_json_rejections_remain(raw):
+    with pytest.raises(ValueError):
+        edits._decode(raw)
+
+
+def test_depth_scan_preserves_bom_and_escaped_strings_at_block_boundary():
+    text = 'x' * 65523 + '\\"{[😀]} Українська'
+    raw = b'\xef\xbb\xbf' + json.dumps({'text': text}, ensure_ascii=False).encode('utf-8')
+    assert edits._decode(raw) == {'text': text}
+
+
+def test_load_project_honors_stop_between_read_and_decode(monkeypatch):
+    monkeypatch.setattr(edits, '_read', lambda path, cancelled: b'not JSON')
+    with pytest.raises(InterruptedError):
+        edits.load_project('unused.json', cancelled=lambda: True)
+
+
+def test_speaker_import_honors_stop_between_read_and_decode(project, monkeypatch):
+    before = deepcopy(project)
+    stopped = False
+    def read(path, cancelled):
+        nonlocal stopped
+        stopped = True
+        return b'not JSON'
+    monkeypatch.setattr(edits, '_read', read)
+    with pytest.raises(InterruptedError):
+        edits.import_speakers(project, 'unused.json', cancelled=lambda: stopped)
+    assert project == before

@@ -31,10 +31,11 @@ def harness():
         body=[ExtractCallback().visit(callback)], type_ignores=[]))
     env = dict(alive=True, busy=False, busy_kind=None, revision=2,
                plan=object(), job_id='previous', studio_results=(object(),),
-               model_goal='previous goal', inputs=('scope', 'goal'), library=True,
-               audio_selection=None, model_selection=None, ui_language='en',
+               model_goal='previous goal', model_selection=None, audio_selection=None,
+               proposal_modal_active=False, inputs=('scope', 'goal'), library=True,
                messages=[], changes=[], invalidations=[], approvals=[], submissions=[],
-               clears=[], opened=[], destroyed=[], hooks={})
+               clears=[], opened=[], destroyed=[], hooks={}, source='synthetic script',
+               wire_calls=[], model_calls=[])
     profile = SimpleNamespace(local=True, provider='openai-compatible', capabilities=('llm',),
                               name='test', endpoint='http://127.0.0.1:1234', model='synthetic',
                               fingerprint='profile')
@@ -50,6 +51,9 @@ def harness():
 
         def GetSelection(self):
             return 0
+
+        def GetValue(self):
+            return env['source']
 
         def Destroy(self):
             env['destroyed'].append(self.kind)
@@ -72,15 +76,26 @@ def harness():
             raise RuntimeError('synthetic worker admission failure')
         return SimpleNamespace(add_done_callback=lambda cb: env.update(callback=cb))
 
+    def request(goal, **kwargs):
+        env['wire_calls'].append((goal, kwargs))
+        return SimpleNamespace(fingerprint=lambda _: ('request', kwargs.get('selected_script')))
+
+    def model(*args, **kwargs):
+        env['model_calls'].append((args, kwargs))
+        return 'proposal'
+
     env.update(wx=SimpleNamespace(ID_OK=1, ID_YES=1, YES_NO=2, NO_DEFAULT=4,
+                                  OK=16, CANCEL=32, TE_MULTILINE=64,
                                   ICON_QUESTION=8,
+                                  TextEntryDialog=lambda *args, **kwargs: Modal('source'),
                                   SingleChoiceDialog=lambda *args: Modal('picker'),
                                   MessageDialog=lambda *args: Modal('confirmation')),
                dialog=object(), bound_root=Path('/synthetic'),
                selected_scope=lambda: 'scope',
                instruction=SimpleNamespace(GetValue=lambda: 'goal'),
                input_identity=lambda: env['inputs'], library_current=lambda: env['library'],
-               local_plan_request=lambda _, *, audio_selection=None: SimpleNamespace(fingerprint=lambda _: 'request'),
+               local_plan_request=request, propose_local_plan=model, service=object(),
+               BudgetLedger=lambda path: path, ProviderGateway=lambda ledger: object(),
                ProfileStore=lambda _: SimpleNamespace(profiles=lambda: (profile,)),
                JobApproval=approval, submit_checked=submit, invalidate=invalidate,
                change_busy=change_busy, report=env['messages'].append,
@@ -177,3 +192,107 @@ def test_stale_completion_does_not_release_foreign_busy_state():
     env['callback'](SimpleNamespace(result=lambda: pytest.fail('stale result consumed')))
     assert env['busy_kind'] == 'scheduled' and env['changes'] == ['model']
     assert env['invalidations'] == [True]
+
+
+@pytest.mark.parametrize('script', ['Наратор: Привіт.\n', 'Actor: Hello.\r\n',
+                                   'Наратор: і\u0301 🜁\\n\n', 'Actor: No final LF.'])
+def test_exact_selected_source_reaches_both_request_and_worker(script):
+    env = harness()
+    env['source'] = script
+    env['propose'](select_script=True)
+    assert env['opened'] == env['destroyed'] == ['source', 'picker', 'confirmation']
+    assert env['wire_calls'] == [('goal', {'audio_selection': None, 'selected_script': script})]
+    assert len(env['approvals']) == len(env['submissions']) == 1
+    assert env['approvals'][0][0][2] == (('request', script),)
+    assert not env['model_calls']
+    env['source'] = 'later modal text is not the selected snapshot'
+    assert env['submissions'][0]() == 'proposal'
+    assert env['model_calls'][0][1]['selected_script'] == script
+    assert len(env['model_calls']) == 1
+
+
+@pytest.mark.parametrize('phase', ['source', 'picker', 'confirmation'])
+def test_selected_source_declined_modal_is_inert(phase):
+    env = harness()
+    env['hooks'][phase] = lambda e: 0
+    env['propose'](select_script=True)
+    assert not env['approvals'] and not env['submissions'] and not env['model_calls']
+    assert not env['invalidations'] and not env['changes']
+    assert env['destroyed'] == env['opened']
+
+
+@pytest.mark.parametrize('kind', ['busy', 'closed', 'revision', 'new_plan', 'new_job',
+                                  'new_results', 'foreign_failure'])
+def test_selected_source_modal_cannot_steal_another_operations_state(kind):
+    env = harness()
+    env['hooks']['source'] = lambda e: foreign_event(kind, e)
+    env['propose'](select_script=True)
+    assert env['opened'] == env['destroyed'] == ['source']
+    assert not env['wire_calls'] and not env['approvals'] and not env['submissions']
+    assert not env['invalidations'] and not env['changes'] and not env['clears']
+
+
+def test_original_free_text_path_does_not_bind_a_script():
+    env = harness()
+    env['propose']()
+    assert env['opened'] == ['picker', 'confirmation']
+    assert env['wire_calls'] == [('goal', {'audio_selection': None})]
+    assert env['submissions'][0]() == 'proposal'
+    assert 'selected_script' not in env['model_calls'][0][1]
+
+
+def test_reentrant_modal_does_not_open_another_picker():
+    env = harness()
+    def reenter(e):
+        e['propose']()
+        return 1
+    env['hooks']['picker'] = reenter
+    env['propose']()
+    assert env['opened'] == env['destroyed'] == ['picker', 'confirmation']
+    assert len(env['approvals']) == len(env['submissions']) == 1
+    assert env['proposal_modal_active'] is False
+
+
+@pytest.mark.parametrize('phase', ['picker', 'confirmation'])
+@pytest.mark.parametrize('before,after', [
+    ({'language': 'en'}, {'language': 'uk'}),
+    ({'narration_text': 'First selected passage.'},
+     {'narration_text': 'Other selected passage.'}),
+], ids=['language', 'same_length_exact_narration'])
+def test_changed_audio_selection_cannot_reuse_modal_approval(phase, before, after):
+    from carr_library.assistant.llm import AudioDraftSelection
+    from carr_library.ui.assistant_dialog import _audio_selection_summary
+
+    env = harness()
+    original, changed = AudioDraftSelection(**before), AudioDraftSelection(**after)
+    if 'narration_text' in before:
+        assert len(original.narration_text) == len(changed.narration_text)
+        assert _audio_selection_summary(original, 'en') == _audio_selection_summary(changed, 'en')
+    env.update(audio_selection=original, ui_language='en',
+               _audio_selection_summary=_audio_selection_summary)
+    # Bind the actual input identity callback so the regression checks exact
+    # typed selection content, including text hidden behind a length summary.
+    outer = next(n for n in ast.parse(SOURCE.read_text(encoding='utf-8')).body
+                 if isinstance(n, ast.FunctionDef) and n.name == 'show_assistant')
+    identity = next(n for n in outer.body if isinstance(n, ast.FunctionDef)
+                    and n.name == 'input_identity')
+    env.update(scope_choice=SimpleNamespace(GetSelection=lambda: 0))
+    for name in ('input_folder', 'output_folder', 'full_backup', 'budget', 'file_budget', 'deadline'):
+        env[name] = SimpleNamespace(GetValue=lambda: 'unchanged')
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[identity], type_ignores=[])),
+                 str(SOURCE), 'exec'), env)
+
+    def replace_selection(current):
+        current['audio_selection'] = changed
+        return 1
+
+    env['hooks'][phase] = replace_selection
+    env['propose']()
+    assert env['wire_calls'] == [('goal', {'audio_selection': original})]
+    assert not env['approvals'] and not env['submissions'] and not env['model_calls']
+    assert not env['changes'] and not env['clears']
+    assert env['messages'] == ['The goal or selected scope changed before the proposal was sent.']
+    assert env['invalidations'] == [True]
+    assert env['destroyed'] == env['opened']
+    assert env['opened'] == (['picker'] if phase == 'picker' else ['picker', 'confirmation'])
+    assert env['proposal_modal_active'] is False

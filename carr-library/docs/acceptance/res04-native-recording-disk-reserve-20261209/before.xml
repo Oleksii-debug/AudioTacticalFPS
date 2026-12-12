@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="12" time="1.281" timestamp="2026-12-09T22:08:14.222313+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.audio.test_recording_native_input" name="test_native_low_disk_never_opens_the_microphone[1]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_low_disk_never_ope0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060f5cd0&gt;
+channels = 1
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_low_disk_never_opens_the_microphone(tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        disk_space(monkeypatch, reserve - 1)
+        api = InputAPI(b'\x11\x22' * 16000 * channels)
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:218: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_low_disk_never_opens_the_microphone[2]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_low_disk_never_ope1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060f58b0&gt;
+channels = 2
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_low_disk_never_opens_the_microphone(tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        disk_space(monkeypatch, reserve - 1)
+        api = InputAPI(b'\x11\x22' * 16000 * channels)
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:218: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_reserve_stops_before_another_pcm_write[False-1]" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_reserve_stops0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25062f57f0&gt;
+channels = 1, stop_after_first = False
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    @pytest.mark.parametrize('stop_after_first', [False, True])
+    def test_native_disk_reserve_stops_before_another_pcm_write(
+            tmp_path, monkeypatch, channels, stop_after_first):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, reserve + 1024**2)
+        api = InputAPI(bytes((i * 13) % 256 for i in range(16000 * channels * 2)))
+        reported = []
+    
+        def progress(seconds):
+            reported.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:237: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_reserve_stops_before_another_pcm_write[False-2]" time="0.005"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_reserve_stops1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060fb2f0&gt;
+channels = 2, stop_after_first = False
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    @pytest.mark.parametrize('stop_after_first', [False, True])
+    def test_native_disk_reserve_stops_before_another_pcm_write(
+            tmp_path, monkeypatch, channels, stop_after_first):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, reserve + 1024**2)
+        api = InputAPI(bytes((i * 13) % 256 for i in range(16000 * channels * 2)))
+        reported = []
+    
+        def progress(seconds):
+            reported.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:237: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_reserve_stops_before_another_pcm_write[True-1]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_reserve_stops2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060f9100&gt;
+channels = 1, stop_after_first = True
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    @pytest.mark.parametrize('stop_after_first', [False, True])
+    def test_native_disk_reserve_stops_before_another_pcm_write(
+            tmp_path, monkeypatch, channels, stop_after_first):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, reserve + 1024**2)
+        api = InputAPI(bytes((i * 13) % 256 for i in range(16000 * channels * 2)))
+        reported = []
+    
+        def progress(seconds):
+            reported.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:237: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_reserve_stops_before_another_pcm_write[True-2]" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_reserve_stops3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060f9d90&gt;
+channels = 2, stop_after_first = True
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    @pytest.mark.parametrize('stop_after_first', [False, True])
+    def test_native_disk_reserve_stops_before_another_pcm_write(
+            tmp_path, monkeypatch, channels, stop_after_first):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, reserve + 1024**2)
+        api = InputAPI(bytes((i * 13) % 256 for i in range(16000 * channels * 2)))
+        reported = []
+    
+        def progress(seconds):
+            reported.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:237: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_next_pcm_buffer_must_fit_above_disk_reserve[1]" time="0.001"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_next_pcm_buffer_mu0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060facf0&gt;
+channels = 1
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_next_pcm_buffer_must_fit_above_disk_reserve(tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        disk_space(monkeypatch, reserve + 44 + 800 * channels * 2 - 1)
+        api = InputAPI(b'\x11\x22' * 16000 * channels)
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:252: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_next_pcm_buffer_must_fit_above_disk_reserve[2]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_next_pcm_buffer_mu1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060fbbf0&gt;
+channels = 2
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_next_pcm_buffer_must_fit_above_disk_reserve(tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        disk_space(monkeypatch, reserve + 44 + 800 * channels * 2 - 1)
+        api = InputAPI(b'\x11\x22' * 16000 * channels)
+&gt;       with pytest.raises(AudioError, match='disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.capture_types.AudioError'&gt;
+
+tests/audio/test_recording_native_input.py:252: Failed</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_exact_next_pcm_buffer_disk_boundary_is_admitted[1]" time="0.001" /><testcase classname="tests.audio.test_recording_native_input" name="test_native_exact_next_pcm_buffer_disk_boundary_is_admitted[2]" time="0.001" /><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_failure_publishes_no_recording_and_allows_a_new_take[1]" time="0.118"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'Windows microphone.*disk reserve'&#10;  Actual message: 'Recording assembly stopped to preserve its disk reserve.'">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060dc620&gt;
+channels = 1
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_disk_failure_publishes_no_recording_and_allows_a_new_take(
+            tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, 2 * 1024**3)
+        payload = b'\x11\x22' * 16000 * channels
+        api = InputAPI(payload)
+        monkeypatch.setattr(native, '_api', lambda: api)
+        runtime = tmp_path / 'fixture-winmm.dll'
+        runtime.write_bytes(b'Synthetic Windows input runtime identity')
+        monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+        app = LibraryApp(tmp_path / 'library')
+        service = recording.RecordingService(app.root)
+        identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+        service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+        service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+        options = recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
+        progress = []
+    
+        def consume_disk(seconds):
+            progress.append(seconds)
+            capacity.free = reserve - 1
+    
+        with pytest.raises(AudioError, match='Windows microphone.*disk reserve'):
+&gt;           service.capture(identity, options=options, progress=consume_disk)
+
+tests/audio/test_recording_native_input.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/recording.py:646: in capture
+    return reservation.resource_execution.run(admitted_capture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/recording.py:640: in admitted_capture
+    return self._capture(identity, device, title, options, stop_requested,
+src/carr_library/audio/recording.py:685: in _capture
+    completion, extra = self._capture_segments(device, staged, options, stop_requested,
+src/carr_library/audio/recording.py:944: in _capture_segments
+    segments = self._join_segments(parts, staged, options, cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+parts = [(PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi0/library/state/studio/recordings/.pend...ent-000.wav'), {'channels': 1, 'duration_seconds': 1.0, 'frames': 16000, 'sample_rate': 16000, ...}, 'duration-limit')]
+staged = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi0/library/state/studio/recordings/.pending-recording-d912uikn/capture.wav')
+options = RecordingOptions(max_seconds=1, sample_rate=16000, channels=1, max_bytes=536870912)
+cancelled = &lt;bound method ResourceLease.cancelled of &lt;carr_library.operations.broker.ResourceLease object at 0x7f25060d9c40&gt;&gt;
+
+    @staticmethod
+    def _join_segments(parts, staged, options, cancelled):
+        """Copy unchanged PCM under native immutable readers, hash each final range."""
+        from .ffmpeg import wav_info
+        ranges, position = [], 0
+        width = options.channels * 2
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
+        with Path(staged).open('xb') as output:
+            with wave.open(output, 'wb') as writer:
+                writer.setparams((options.channels, 2, options.sample_rate, 0, 'NONE', 'PCM'))
+                for path, audio, ended_by in parts:
+                    if cancelled():
+                        raise AudioCancelled('Recording assembly cancelled; no take was published.')
+                    with verified_reader(path) as source:
+                        if _digest(path, cancelled) != audio['sha256']:
+                            raise ValueError('A completed recording segment changed before assembly.')
+                        info = wav_info(path)
+                        if (info.rate, info.channels, info.frames) != (
+                                options.sample_rate, options.channels, audio['frames']):
+                            raise ValueError('A recording segment changed its PCM format before assembly.')
+                        source.seek(info.data_offset)
+                        digest, remaining = sha256(), info.frames
+                        while remaining:
+                            if cancelled():
+                                raise AudioCancelled('Recording assembly cancelled; no take was published.')
+                            if shutil.disk_usage(staged.parent).free &lt; 32 * 1024**2:
+&gt;                               raise AudioError('Recording assembly stopped to preserve its disk reserve.')
+E                               carr_library.audio.capture_types.AudioError: Recording assembly stopped to preserve its disk reserve.
+
+src/carr_library/audio/recording.py:974: AudioError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060dc620&gt;
+channels = 1
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_disk_failure_publishes_no_recording_and_allows_a_new_take(
+            tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, 2 * 1024**3)
+        payload = b'\x11\x22' * 16000 * channels
+        api = InputAPI(payload)
+        monkeypatch.setattr(native, '_api', lambda: api)
+        runtime = tmp_path / 'fixture-winmm.dll'
+        runtime.write_bytes(b'Synthetic Windows input runtime identity')
+        monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+        app = LibraryApp(tmp_path / 'library')
+        service = recording.RecordingService(app.root)
+        identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+        service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+        service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+        options = recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
+        progress = []
+    
+        def consume_disk(seconds):
+            progress.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='Windows microphone.*disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Windows microphone.*disk reserve'
+E         Actual message: 'Recording assembly stopped to preserve its disk reserve.'
+
+tests/audio/test_recording_native_input.py:293: AssertionError</failure></testcase><testcase classname="tests.audio.test_recording_native_input" name="test_native_disk_failure_publishes_no_recording_and_allows_a_new_take[2]" time="0.074"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'Windows microphone.*disk reserve'&#10;  Actual message: 'Recording assembly stopped to preserve its disk reserve.'">tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060fbbf0&gt;
+channels = 2
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_disk_failure_publishes_no_recording_and_allows_a_new_take(
+            tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, 2 * 1024**3)
+        payload = b'\x11\x22' * 16000 * channels
+        api = InputAPI(payload)
+        monkeypatch.setattr(native, '_api', lambda: api)
+        runtime = tmp_path / 'fixture-winmm.dll'
+        runtime.write_bytes(b'Synthetic Windows input runtime identity')
+        monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+        app = LibraryApp(tmp_path / 'library')
+        service = recording.RecordingService(app.root)
+        identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+        service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+        service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+        options = recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
+        progress = []
+    
+        def consume_disk(seconds):
+            progress.append(seconds)
+            capacity.free = reserve - 1
+    
+        with pytest.raises(AudioError, match='Windows microphone.*disk reserve'):
+&gt;           service.capture(identity, options=options, progress=consume_disk)
+
+tests/audio/test_recording_native_input.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/recording.py:646: in capture
+    return reservation.resource_execution.run(admitted_capture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/recording.py:640: in admitted_capture
+    return self._capture(identity, device, title, options, stop_requested,
+src/carr_library/audio/recording.py:685: in _capture
+    completion, extra = self._capture_segments(device, staged, options, stop_requested,
+src/carr_library/audio/recording.py:944: in _capture_segments
+    segments = self._join_segments(parts, staged, options, cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+parts = [(PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi1/library/state/studio/recordings/.pend...ent-000.wav'), {'channels': 2, 'duration_seconds': 1.0, 'frames': 16000, 'sample_rate': 16000, ...}, 'duration-limit')]
+staged = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi1/library/state/studio/recordings/.pending-recording-lew_ptrq/capture.wav')
+options = RecordingOptions(max_seconds=1, sample_rate=16000, channels=2, max_bytes=536870912)
+cancelled = &lt;bound method ResourceLease.cancelled of &lt;carr_library.operations.broker.ResourceLease object at 0x7f25062c5640&gt;&gt;
+
+    @staticmethod
+    def _join_segments(parts, staged, options, cancelled):
+        """Copy unchanged PCM under native immutable readers, hash each final range."""
+        from .ffmpeg import wav_info
+        ranges, position = [], 0
+        width = options.channels * 2
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
+        with Path(staged).open('xb') as output:
+            with wave.open(output, 'wb') as writer:
+                writer.setparams((options.channels, 2, options.sample_rate, 0, 'NONE', 'PCM'))
+                for path, audio, ended_by in parts:
+                    if cancelled():
+                        raise AudioCancelled('Recording assembly cancelled; no take was published.')
+                    with verified_reader(path) as source:
+                        if _digest(path, cancelled) != audio['sha256']:
+                            raise ValueError('A completed recording segment changed before assembly.')
+                        info = wav_info(path)
+                        if (info.rate, info.channels, info.frames) != (
+                                options.sample_rate, options.channels, audio['frames']):
+                            raise ValueError('A recording segment changed its PCM format before assembly.')
+                        source.seek(info.data_offset)
+                        digest, remaining = sha256(), info.frames
+                        while remaining:
+                            if cancelled():
+                                raise AudioCancelled('Recording assembly cancelled; no take was published.')
+                            if shutil.disk_usage(staged.parent).free &lt; 32 * 1024**2:
+&gt;                               raise AudioError('Recording assembly stopped to preserve its disk reserve.')
+E                               carr_library.audio.capture_types.AudioError: Recording assembly stopped to preserve its disk reserve.
+
+src/carr_library/audio/recording.py:974: AudioError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/dev/shm/res4eda-tests/plan2-before/test_native_disk_failure_publi1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f25060fbbf0&gt;
+channels = 2
+
+    @pytest.mark.parametrize('channels', [1, 2])
+    def test_native_disk_failure_publishes_no_recording_and_allows_a_new_take(
+            tmp_path, monkeypatch, channels):
+        reserve = recording.AudioBudget().reserve_disk_bytes
+        capacity = disk_space(monkeypatch, 2 * 1024**3)
+        payload = b'\x11\x22' * 16000 * channels
+        api = InputAPI(payload)
+        monkeypatch.setattr(native, '_api', lambda: api)
+        runtime = tmp_path / 'fixture-winmm.dll'
+        runtime.write_bytes(b'Synthetic Windows input runtime identity')
+        monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+        app = LibraryApp(tmp_path / 'library')
+        service = recording.RecordingService(app.root)
+        identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+        service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+        service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+        options = recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
+        progress = []
+    
+        def consume_disk(seconds):
+            progress.append(seconds)
+            capacity.free = reserve - 1
+    
+&gt;       with pytest.raises(AudioError, match='Windows microphone.*disk reserve'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Windows microphone.*disk reserve'
+E         Actual message: 'Recording assembly stopped to preserve its disk reserve.'
+
+tests/audio/test_recording_native_input.py:293: AssertionError</failure></testcase></testsuite></testsuites>

@@ -41,6 +41,11 @@ LEGACY_MAINTENANCE = tuple(name for name in MAINTENANCE if name != 'managed_inst
 
 
 def _module(name, path):
+    # The independent managed-update host supplies its captured authority
+    # before executing this module. The standalone Inno route is unchanged.
+    loader = globals().get('_reviewed_nested_loader')
+    if loader is not None:
+        return loader(name, path)
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -77,6 +82,9 @@ def _process_api():
     before the offline environment has been created.
     """
     directory = process_source.parent
+    reviewed_loader = globals().get('_reviewed_process_loader')
+    if reviewed_loader is not None:
+        return reviewed_loader(directory)
     for name in PROCESS_HELPERS:
         plain(directory / name)
     identity = hashlib.sha256(str(directory).encode('utf-8')).hexdigest()[:24]
@@ -733,8 +741,13 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
         write(root / MARKER, read(previous / MARKER, 8192))
 
 
+class _PrivateSetupParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid setup arguments. Use --help for the supported options.\n')
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _PrivateSetupParser(prog='resonance-setup', description=__doc__)
     parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
@@ -794,10 +807,13 @@ _CLI_PUBLIC_DIAGNOSTICS = frozenset((
 ))
 
 
-def _cli():
+def _cli(argv=None):
     """Publish only fixed diagnostics; underlying exceptions stay local to the operation."""
     try:
-        return main()
+        return main(argv)
+    except KeyboardInterrupt:
+        print('Resonance setup: Operation interrupted.', file=sys.stderr)
+        return 130
     except Exception as error:
         if (type(error) in (ValueError, RuntimeError) and len(error.args) == 1
                 and type(error.args[0]) is str and error.args[0] in _CLI_PUBLIC_DIAGNOSTICS):

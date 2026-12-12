@@ -23,6 +23,14 @@ CAPABILITY_LABELS = {
     "date_rules": "Date rules", "model_availability": "Model availability",
     "voice_availability": "Voice availability",
 }
+IDENTITY_LABELS = {
+    "language": "Language", "named-standard": "Named language standard",
+    "language-with-variants": "Language with variants",
+    "language-with-national-variants": "Language with national variants",
+    "group-standard-unresolved": "Language group; exact standard needs review",
+}
+RESULT_LABELS = {"passed": "Reported pass", "failed": "Reported failure"}
+
 STATUS_LABELS = {
     "untested": "Untested", "unsupported": "No confirmed local support",
     "candidate": "Declared candidate", "partial": "Partial candidate",
@@ -123,22 +131,22 @@ class LanguageMatrixController:
         tr = tr or dialog_translator(None, MATRIX_UK)
         entry = self.catalog.get(qualification.language.id)
         regions = {row.id: row.label_uk for row in self.catalog.regions}
-        lines = [f"{entry.order}. {entry.label_uk}", tr("Selection identity: ") + entry.scope,
+        lines = [f"{entry.order}. {entry.label_uk}", tr("Selection identity: ") + tr(IDENTITY_LABELS[entry.scope]),
                  tr("Canonical locale: not supplied by the source"), tr("Canonical voice ID: not supplied by the source"), "",
                  tr("Regions and countries")]
         for association in entry.associations:
             lines.append(regions[association.region_id] + ": " + ", ".join(association.countries))
         if entry.identity_notes:
-            lines.extend(("", tr("Identity review notes"), *entry.identity_notes))
+            lines.extend(("", tr("Identity review notes"), *(tr(note) for note in entry.identity_notes)))
         lines.extend(("", tr("Capability evidence: {count} categories", count=len(qualification.capabilities))))
         for capability in qualification.capabilities:
             lines.extend(("", tr(CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " "))) + ": "
-                          + tr(STATUS_LABELS[capability.status]), capability.detail))
+                          + tr(STATUS_LABELS[capability.status]), tr(capability.detail)))
             if capability.observations and capability.declaration_status is not None:
                 lines.extend((tr("Declaration: ") + tr(STATUS_LABELS[capability.declaration_status]),
-                              capability.declaration_detail))
+                              tr(capability.declaration_detail)))
             for report in capability.observations:
-                lines.extend((f"{report.locale} · {report.engine} · {report.result}. {report.detail}",
+                lines.extend((f"{report.locale} · {report.engine} · {tr(RESULT_LABELS[report.result])}. {report.detail}",
                               tr("Runtime ") + report.runtime_identity, tr("Source ") + report.source_commit,
                               tr("Evidence SHA-256 ") + report.proof_sha256))
         lines.extend(("", tr("Canonical source"), self.catalog.source.url))
@@ -177,6 +185,8 @@ def request_voice_inventory(frame, controller, *, completed, failed):
     def done(inventory):
         if getattr(frame, "_closing", False) or frame.library is not library:
             raise ValueError("The library folder changed while local voices were enumerated. Refresh again.")
+        if frame.cancel_event.is_set():
+            raise InterruptedError("Installed voice inventory cancelled.")
         controller.set_inventory(inventory)
         completed(inventory)
 
@@ -210,6 +220,12 @@ def _native_dialog_type():
             self._alive = True
             self.pending = False
             layout = wx.BoxSizer(wx.VERTICAL)
+            # These fields grow after selection, evidence import or refresh.
+            # Standard Windows EDIT exposes only a bounded accessibility value;
+            # select RichEdit at construction so later full reports stay readable.
+            evidence_style = wx.TE_READONLY | wx.TE_MULTILINE
+            if wx.Platform == '__WXMSW__':
+                evidence_style |= wx.TE_RICH2
             self.summary = labelled(self, layout, tr("Selection, upstream report and local evidence"), wx.TextCtrl,
                 value=controller.summary(tr), style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 85))
             self.tabs = wx.Notebook(self)
@@ -241,7 +257,7 @@ def _native_dialog_type():
             left, right = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.VERTICAL)
             self.languages = labelled(catalog_page, left, tr("Languages in canonical order"), wx.ListBox, 1)
             self.details = labelled(catalog_page, right, tr("Selected language and all capability evidence"),
-                                    wx.TextCtrl, 1, style=wx.TE_READONLY | wx.TE_MULTILINE)
+                                    wx.TextCtrl, 1, style=evidence_style)
             columns.Add(left, 1, wx.EXPAND)
             columns.Add(right, 2, wx.EXPAND)
             catalog_layout.Add(columns, 1, wx.EXPAND)
@@ -250,7 +266,7 @@ def _native_dialog_type():
             self.tabs.AddPage(inventory_page, tr("Installed voice inventory"))
             inventory_layout = wx.BoxSizer(wx.VERTICAL)
             self.inventory = labelled(inventory_page, inventory_layout, tr("Separately enumerated local voices and adapter notices"),
-                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=wx.TE_READONLY | wx.TE_MULTILINE)
+                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=evidence_style)
             inventory_page.SetSizer(inventory_layout)
             layout.Add(self.tabs, 1, wx.EXPAND | wx.ALL, 6)
             self.status = labelled(self, layout, tr("View status"), wx.TextCtrl, style=wx.TE_READONLY)
@@ -297,11 +313,12 @@ def _native_dialog_type():
                     self.details.SetInsertionPoint(0)
                 else:
                     self.details.ChangeValue(self.tr("No selected entries match these filters. No language or voice substitution is made."))
-                self.status.ChangeValue(self.tr("{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.", shown=len(self.rows), total=len(self.controller.catalog.entries)))
+                if not self.pending:
+                    self.status.ChangeValue(self.tr("{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.", shown=len(self.rows), total=len(self.controller.catalog.entries)))
                 # Deliberately do not call SetFocus here: typing, region
                 # selection and repeated filter updates keep their input focus.
             except Exception as error:
-                self.status.ChangeValue(self.tr("Could not apply language filters. ") + str(error))
+                self.status.ChangeValue(self.tr("Could not apply language filters. ") + self.tr(str(error)))
 
         def select(self, event=None):
             index = self.languages.GetSelection()
@@ -338,7 +355,7 @@ def _native_dialog_type():
                     self.refresh_button.Enable()
                     self.evidence_button.Enable()
                     self.cancel_button.Disable()
-                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + str(error))
+                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + self.tr(str(error)))
 
             try:
                 request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
@@ -367,6 +384,7 @@ def _native_dialog_type():
             self.evidence_button.Disable()
             self.refresh_button.Disable()
             self.cancel_button.Enable()
+            self.status.ChangeValue(self.tr("Reading local language execution evidence"))
 
             def ready(observations=None, error=None):
                 if not self._alive:
@@ -376,7 +394,12 @@ def _native_dialog_type():
                 self.refresh_button.Enable()
                 self.cancel_button.Disable()
                 if error is not None or frame.library is not library:
-                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + str(error or self.tr("The library changed.")))
+                    detail = self.tr(str(error)) if error is not None else self.tr("The library changed.")
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + detail)
+                    return
+                if frame.cancel_event.is_set():
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ")
+                                            + self.tr("The evidence load was cancelled."))
                     return
                 try:
                     self.controller.set_evidence(observations)
@@ -385,7 +408,7 @@ def _native_dialog_type():
                     self.status.ChangeValue(self.tr("Loaded {count} recorded executions.", count=len(observations)))
                     self.status.SetFocus()
                 except ValueError as exc:
-                    self.status.ChangeValue(str(exc))
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + self.tr(str(exc)))
 
             def work():
                 if frame.cancel_event.is_set():

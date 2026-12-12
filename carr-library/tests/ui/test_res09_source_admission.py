@@ -4,9 +4,11 @@ import os
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
+
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 @pytest.fixture
@@ -18,6 +20,7 @@ def picker():
     namespace = {'Event': Event}
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), namespace)
     view = namespace['TranslationSourcesDialog']()
+    view.t = dialog_translator(None, {})
     view.library = Mock()
     view.scope = ('workspace', None)
     view.workspace = 'workspace'
@@ -43,10 +46,16 @@ def test_terminal_callback_settles_once(picker, first, second):
     view, jobs = picker
     done = Mock()
     assert view.work('capture', Mock(), done)
+    view.say.assert_called_once_with('capture…')
     callbacks = jobs[0][1]
     callbacks[first]('first')
     callbacks[second]('late')
-    assert done.call_count + view.say.call_count == 1
+    if first == 'done':
+        done.assert_called_once_with('first')
+        assert view.say.call_args_list == [call('capture…')]
+    else:
+        done.assert_not_called()
+        assert view.say.call_args_list == [call('capture…'), call('first')]
     assert view.enable.call_count == 2
     assert not view.busy
 
@@ -62,7 +71,9 @@ def test_old_callback_does_not_release_next_selection(picker, late):
     assert view.busy
     first.assert_called_once_with('first')
     second.assert_not_called()
-    view.say.assert_not_called()
+    # Both admissions announce their phase; an obsolete callback must not
+    # replace the second operation's live status or report a stale failure.
+    assert view.say.call_args_list == [call('first…'), call('second…')]
 
 
 @pytest.mark.parametrize('reason', ['closed','cancel','shared-cancel','changed-library','settled','declined','exception'])

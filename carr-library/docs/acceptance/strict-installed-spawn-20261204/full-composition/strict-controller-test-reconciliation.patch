@@ -1,0 +1,43 @@
+--- a/carr-library/tests/packaging/test_ci_check.py
++++ b/carr-library/tests/packaging/test_ci_check.py
+@@ -86,8 +86,9 @@
+     def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
+         result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
+         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+-        self.assertIn('junit_passed=0', result.stdout)
+-        self.assertIn('pytest_exit=4', result.stdout)
++        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
++        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
++        self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
+         self.assertNotIn('test_other PASSED', result.stdout)
+ 
+     def test_selected_adverse_outcomes_remain_failed_required_suites(self):
+@@ -252,7 +253,7 @@
+                         observed.append(command)
+                         report = Path(command[command.index('--junitxml') + 1])
+                         report.write_text(
+-                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
++                            '<testsuite tests="1" errors="0" failures="0" skipped="0"><testcase name="owned_fixture"/></testsuite>',
+                             encoding='utf-8')
+                         return 0
+ 
+@@ -301,7 +302,9 @@
+     def test_empty_not_green(self):
+         result = self.run_fixture('# no tests\n', 'test_sample.py')
+         self.assertEqual(result.returncode, 1)
+-        self.assertIn('pytest_exit=5', result.stdout)
++        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
++        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
++        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+ 
+     def test_skipped_not_green(self):
+         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')
+@@ -439,7 +442,7 @@
+                     raise subprocess.TimeoutExpired('synthetic required suite', .15)
+                 report = Path(command[command.index('--junitxml') + 1])
+                 report.write_text(
+-                    '<testsuites><testsuite><testcase name="test_ok"/></testsuite></testsuites>',
++                    '<testsuites><testsuite tests="1" errors="0" failures="0" skipped="0"><testcase name="test_ok"/></testsuite></testsuites>',
+                     encoding='utf-8')
+                 return 0
+ 

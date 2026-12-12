@@ -321,6 +321,9 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                         readers.enter_context(verified_reader(runtime.manifest.asset(name)))
                     publish_new(media, captured, cancelled=running_cancelled,
                                 expected_identity=file_identity(source_info))
+                    # Bind the captured container before the decoding observer and
+                    # keep its identity through the decoder and native settlement.
+                    readers.enter_context(verified_reader(captured))
                     checksum = digest_file(captured, cancelled=running_cancelled, max_bytes=source_info.st_size)
                     if checksum != snapshot['source']['input_sha256']:
                         raise ValueError('The selected media differs from the subtitle project original recording.')
@@ -334,7 +337,8 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                     if duration_ms != snapshot['duration_ms']:
                         raise ValueError('The decoded recording duration does not match the subtitle project.')
                     pcm_hash = digest_file(pcm, cancelled=running_cancelled, max_bytes=disk)
-                    readers.enter_context(verified_reader(pcm))
+                    if pcm != captured:
+                        readers.enter_context(verified_reader(pcm))
                     recording_id = 'recording_' + snapshot['source']['input_sha256'][:32]
                     native_stage = checked_directory(stage / 'native', create=True)
                     output = native_stage / 'speakers.rttm'
@@ -350,9 +354,12 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                         watch=(native_stage,), cwd=native_stage,
                         env=_environment(runtime, native_stage, budget.threads))
                     check_cancelled(running_cancelled)
+                    # Bind the actual child output before any synchronous progress
+                    # observer can change it. Retain its identity through settlement.
+                    readers.enter_context(verified_reader(output))
+                    raw = subtitles._read(output, running_cancelled)
                     if progress is not None:
                         progress('validating_speakers')
-                    raw = subtitles._read(output, running_cancelled)
                     observation = _observation(raw, snapshot, recording_id, cancelled=running_cancelled)
                     if digest_file(pcm, cancelled=running_cancelled, max_bytes=disk) != pcm_hash:
                         raise ValueError('The decoded recording changed during speaker detection.')

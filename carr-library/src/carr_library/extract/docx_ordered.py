@@ -87,6 +87,24 @@ def _require_element_only_character_data(root, qn):
             raise ValueError('unsupported body structural character data requires review')
 
 
+def _normalize_explicit_breaks(root, qn):
+    """Keep authored page/column boundaries in the logical text preview.
+
+    python-docx emits no character for these w:br variants, joining the words
+    on either side. Use its ordinary newline mapping on the parsed DOM only;
+    original bytes and logical paragraph/cell locators stay authoritative.
+    Automatic lastRenderedPageBreak markers are layout hints, not authored
+    separators, and must not interrupt a continuous source word.
+    """
+    kind_name = qn('w:type')
+    for element in root.iter(qn('w:br')):
+        kind = element.get(kind_name, 'textWrapping')
+        if kind not in ('textWrapping', 'page', 'column'):
+            raise ValueError('unsupported body break type requires review')
+        if kind in ('page', 'column'):
+            element.set(kind_name, 'textWrapping')
+
+
 def extract_docx(data: bytes):
     """Return separate logical paragraphs, never invented page numbers.
 
@@ -151,6 +169,7 @@ def extract_docx(data: bytes):
     _require_element_only_character_data(doc.element, qn)
     _normalize_text_leaves(doc.element, qn)
     _require_visible_text_paths(doc.element, qn)
+    _normalize_explicit_breaks(doc.element, qn)
     records = []
     total = 0
 
@@ -187,7 +206,12 @@ def extract_docx(data: bytes):
                         or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
-                    for n, paragraph in enumerate(cell.paragraphs, 1):
+                    paragraphs = cell.paragraphs
+                    # A blank cell still contains a paragraph. A missing
+                    # paragraph or repeated cell properties is malformed.
+                    if not paragraphs or len(cell._tc.xpath('./w:tcPr')) > 1:
+                        raise ValueError('nonrectangular table requires review')
+                    for n, paragraph in enumerate(paragraphs, 1):
                         add(paragraph, [i, j, k, n])
         else:
             raise ValueError('unknown block type')

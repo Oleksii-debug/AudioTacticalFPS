@@ -22,14 +22,17 @@ on:
 permissions:
   contents: read
 
-# PR2227 keeps its active proof and one pending run; other groups are unchanged.
 concurrency:
   group: res02-source-reading-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event.pull_request.head.sha || github.sha) }}
   cancel-in-progress: false
 
 jobs:
-  windows-source-reading:
-    name: Windows source reader, actual SAPI and native controls
+  source-cohort:
+    name: RES-02 source (${{ matrix.cohort }})
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: [media-integrity, book-integrity, reader, paced, native]
     runs-on: windows-2022
     timeout-minutes: 30
     defaults:
@@ -109,19 +112,17 @@ jobs:
                        'carr_library.audio.playback',
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
-                       'carr_library.reader.book_source', 'carr_library.reader._capture_original',
-                       'carr_library.reader.reading_desk', 'carr_library.citations.text_attestation',
                        'carr_library.reader.media_overlay', 'carr_library.reader.reading_state',
                        'carr_library.reader.ebook', 'carr_library.reader.ebook_contents',
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
                        'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
-                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
-                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
                        'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
                        'carr_library.reader._capture_original', 'carr_library.reader.book_source',
-                       'carr_library.reader.reading_desk', 'carr_library.conversion.service'):
+                       'carr_library.reader.reading_desk', 'carr_library.conversion.service',
+                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -176,10 +177,10 @@ jobs:
             'NOT_RUN: optional Flite speech E2E; pinned runtime has no flite filter. Actual SAPI has a separate required probe.' | Tee-Object res02-source-results/flite-e2e.txt
           }
 
-      - name: Require finite containers, bounded book capture and completed text publication
-        id: integrity_contracts
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 8
+      - name: Require all finite media container contracts
+        id: media_integrity_contracts
+        if: ${{ matrix.cohort == 'media-integrity' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
         run: |
           $suites = @(
             'tests/audio/test_res08_declared_extent.py',
@@ -187,7 +188,17 @@ jobs:
             'tests/audio/test_res08_avi_extent.py',
             'tests/audio/test_media_conversion.py',
             'tests/audio/test_res08_mov_extent.py',
-            'tests/audio/test_res08_asf_extent.py',
+            'tests/audio/test_res08_asf_extent.py'
+          )
+          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/media-integrity.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require bounded book capture and completed text publication
+        id: book_integrity_contracts
+        if: ${{ matrix.cohort == 'book-integrity' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          $suites = @(
             'tests/reader/test_res02_capture_original.py',
             'tests/citations/test_text_attestation.py',
             'tests/citations/test_res10_attestation_cancellation.py',
@@ -199,12 +210,12 @@ jobs:
             'tests/conversion/test_conversion.py',
             'tests/conversion/test_reading_handoff.py'
           )
-          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/integrity-contracts.txt
+          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/book-integrity.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require reader transactions, exact navigation and cursor authority without skips
         id: reader_contracts
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'reader' && !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 10
         run: |
           $suites = @(
@@ -217,8 +228,8 @@ jobs:
             'tests/reader/test_res02_live_source_boundaries.py',
             'tests/reader/test_res02_native_newlines.py',
             'tests/reader/test_live_speech.py',
-            'tests/reader/test_res02_long_language_route.py',
             'tests/reader/test_utterance_boundaries.py',
+            'tests/reader/test_res02_leading_decimal.py',
             'tests/ui/test_live_reading.py',
             'tests/ui/test_reader_command_dispatch.py',
             'tests/ui/test_res02_discovery_handoff.py',
@@ -244,6 +255,7 @@ jobs:
             'tests/ui/test_transcription_dialog.py',
             'tests/audio/test_sapi_native_worker_admission.py',
             'tests/reader/test_res02_language_ranking.py',
+            'tests/reader/test_res02_long_language_route.py',
             'tests/reader/test_res02_langid_startup.py',
             'tests/audio/test_engines.py',
             'tests/audio/test_pcm_windows_source.py',
@@ -254,11 +266,6 @@ jobs:
             'tests/reader/test_historical_reader_integration.py',
             'tests/reader/test_res02_ordered_selection_snapshot.py',
             'tests/reader/test_book_source.py',
-            'tests/reader/test_res02_capture_original.py',
-            'tests/reader/test_reading_desk.py',
-            'tests/reader/test_res02_desk_admission.py',
-            'tests/citations/test_text_attestation.py',
-            'tests/citations/test_res10_attestation_cancellation.py',
             'tests/reader/test_res02_fragment_admission.py',
             'tests/audio/test_res12_chunk_admission.py',
             'tests/audio/test_chunk_cache_budget.py',
@@ -270,7 +277,7 @@ jobs:
 
       - name: Require paced reading and speech preparation without skips
         id: paced_contracts
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'paced' && !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 8
         run: |
           $suites = @(
@@ -294,6 +301,7 @@ jobs:
             'tests/reader/test_res02_native_voice_evidence.py',
             'tests/audio/test_res02_piper_stress_protocol.py',
             'tests/audio/test_res02_piper_combining_stress.py',
+            'tests/audio/test_res02_piper_whole_word_stress.py',
             'tests/test_piper_runtime_admission.py',
             'tests/ui/test_speech_preparation.py',
             'tests/ui/test_speech_preparation_hooks.py'
@@ -303,7 +311,7 @@ jobs:
 
       - name: Require actual pinned playback processing without skips
         id: playback_contracts
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 4
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/reader/test_live_playback_controls.py tests/ui/test_reader_playback_controls.py 2>&1 | Tee-Object res02-source-results/playback-contracts.txt
@@ -311,7 +319,7 @@ jobs:
 
       - name: Require source import and real Flite speech resume when the pinned filter exists
         id: flite_e2e
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.runtime.outputs.flite == 'true' }}
+        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.runtime.outcome == 'success' && steps.runtime.outputs.flite == 'true' }}
         timeout-minutes: 4
         run: |
           python -B scripts/ci_check.py --jobs 1 tests/e2e/test_reader_local_speech_resume.py 2>&1 | Tee-Object res02-source-results/flite-e2e.txt
@@ -319,7 +327,7 @@ jobs:
 
       - name: Actual native live-reader controls and installed SAPI PCM from source
         id: live_reader
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
         timeout-minutes: 3
         run: |
           python -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object res02-source-results/native-live-reading.txt
@@ -327,7 +335,7 @@ jobs:
 
       - name: Actual native reader appearance controls from source
         id: appearance
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 3
         env:
           CARR_UI_SOURCE_OVERRIDE: '1'
@@ -337,7 +345,7 @@ jobs:
 
       - name: Actual native speech-preparation controls from source
         id: preparation
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        if: ${{ matrix.cohort == 'native' && !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 3
         env:
           CARR_UI_SOURCE_OVERRIDE: '1'
@@ -350,7 +358,10 @@ jobs:
         env:
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           FFMPEG_OUTCOME: ${{ steps.runtime.outcome }}
-          INTEGRITY_OUTCOME: ${{ steps.integrity_contracts.outcome }}
+          COHORT: ${{ matrix.cohort }}
+          MEDIA_INTEGRITY_OUTCOME: ${{ steps.media_integrity_contracts.outcome }}
+          BOOK_INTEGRITY_OUTCOME: ${{ steps.book_integrity_contracts.outcome }}
+          FLITE_AVAILABLE: ${{ steps.runtime.outputs.flite }}
           READER_OUTCOME: ${{ steps.reader_contracts.outcome }}
           PACED_OUTCOME: ${{ steps.paced_contracts.outcome }}
           PLAYBACK_OUTCOME: ${{ steps.playback_contracts.outcome }}
@@ -364,7 +375,9 @@ jobs:
             commit = $env:RES02_QUALIFIED_SHA
             dependencies = $env:DEPENDENCIES_OUTCOME
             pinned_ffmpeg = $env:FFMPEG_OUTCOME
-            source_container_reader_conversion_integrity = $env:INTEGRITY_OUTCOME
+            cohort = $env:COHORT
+            source_media_integrity = $env:MEDIA_INTEGRITY_OUTCOME
+            source_book_reader_conversion_integrity = $env:BOOK_INTEGRITY_OUTCOME
             source_reader_contracts = $env:READER_OUTCOME
             source_paced_contracts = $env:PACED_OUTCOME
             source_playback_contracts = $env:PLAYBACK_OUTCOME
@@ -388,12 +401,40 @@ jobs:
             [ordered]@{ name = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
           })
           $hashes | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/artifact-hashes.json
+          # Deliberate off-cohort skips are not test skips and cannot satisfy this check.
+          $required = @('dependencies', 'pinned_ffmpeg')
+          switch ($env:COHORT) {
+            'media-integrity' { $required += 'source_media_integrity' }
+            'book-integrity' { $required += 'source_book_reader_conversion_integrity' }
+            'reader' { $required += 'source_reader_contracts' }
+            'paced' { $required += 'source_paced_contracts' }
+            'native' {
+              $required += @('source_playback_contracts', 'native_reader_and_sapi', 'native_appearance', 'native_preparation')
+              if ($env:FLITE_AVAILABLE -eq 'true') { $required += 'optional_real_flite_e2e' }
+              elseif ($env:FLITE_AVAILABLE -ne 'false') { throw 'Flite availability was not established.' }
+            }
+            default { throw 'Unexpected qualification cohort.' }
+          }
+          foreach ($key in $required) {
+            if ($outcomes[$key] -ne 'success') { throw "Required cohort outcome $key was $($outcomes[$key])." }
+          }
 
       - name: Upload source and native evidence without PCM or runtime payloads
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          name: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}-${{ matrix.cohort }}
           path: carr-library/res02-source-results/
           if-no-files-found: warn
           retention-days: 7
+
+  windows-source-reading:
+    name: Windows source reader, actual SAPI and native controls
+    runs-on: ubuntu-latest
+    needs: source-cohort
+    if: ${{ always() }}
+    steps:
+      - name: Require all five independent source and native cohorts
+        env:
+          COHORTS_RESULT: ${{ needs.source-cohort.result }}
+        run: test "$COHORTS_RESULT" = success

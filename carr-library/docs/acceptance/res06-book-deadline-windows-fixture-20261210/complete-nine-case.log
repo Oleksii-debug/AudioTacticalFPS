@@ -1,0 +1,27 @@
+RUN: required suite: tests/audio/test_res06_book_deadline.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-2pjhihjm/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 9 items
+
+tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[book] PASSED [ 11%]
+tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[batch] PASSED [ 22%]
+tests/audio/test_res06_book_deadline.py::test_policy_preflight_consumes_allowance_before_saved_plan_read[book] PASSED [ 33%]
+tests/audio/test_res06_book_deadline.py::test_policy_preflight_consumes_allowance_before_saved_plan_read[batch] PASSED [ 44%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[deadline] PASSED [ 55%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[manual-stop] PASSED [ 66%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[disabled] PASSED [ 77%]
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book] PASSED [ 88%]
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2pjhihjm/junit.xml --------------
+============================= slowest 5 durations ==============================
+64.98s call     tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[book]
+64.36s call     tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[batch]
+2.36s call     tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch]
+2.00s call     tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[disabled]
+1.68s call     tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[manual-stop]
+======================== 9 passed in 139.47s (0:02:19) =========================
+PASS: tests/audio/test_res06_book_deadline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=139.80
+Required suites complete: 1; passed=1; failed=0

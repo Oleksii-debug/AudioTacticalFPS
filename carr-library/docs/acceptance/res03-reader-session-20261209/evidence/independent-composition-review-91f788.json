@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "reviewer": "independent plan6_closure agent",
+  "decision": "ACCEPT_SCOPED_READER_COMPOSITION_AND_NATIVE_ORACLE_CARRY",
+  "blocking_findings": [],
+  "commit": "91f788611e2e7e79f78084fad4b298f24667ef61",
+  "tree": "44fe61db5c1f3e00238c74ed45707af11952c4ae",
+  "parent": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+  "previous_accepted_component": "866998f631b783f3d31c54b9a7fdaba1c435a1a0",
+  "source_tree": "9cc8ada46a0b5fefe067e87c45eaef71578ba745",
+  "test_tree": "85fb854d28d893ab278a35d3577d4883d681ec06",
+  "script_tree": "2e77662e6b222dc5618da74ac170f27a5bd67525",
+  "author_receipt_sha256": "e8a749995ad6f9f2fdcfdfaa9c733c674917e2bbd89e99e0fdbb48653e3ae3cb",
+  "verified_input_hashes": 42,
+  "verified_evidence_files": 15,
+  "unchanged_reviewed_material_paths": [
+    ".github/workflows/res03-receiver-reader-session.yml",
+    "carr-library/src/carr_library/ui/clipboard_reading.py",
+    "carr-library/src/carr_library/ui/live_reading.py",
+    "carr-library/src/carr_library/ui/menu_localization.py",
+    "carr-library/src/carr_library/ui/productivity.py",
+    "carr-library/src/carr_library/ui/reader_background.py",
+    "carr-library/src/carr_library/ui/reader_session_labels.py",
+    "carr-library/tests/ui/test_clipboard_reading.py",
+    "carr-library/tests/ui/test_live_reading.py",
+    "carr-library/tests/ui/test_reader_background.py",
+    "carr-library/tests/ui/test_res02_language_voice_dialog.py",
+    "carr-library/tests/ui/test_res02_reader_focus.py",
+    "carr-library/tests/ui/test_res08_live_intent.py"
+  ],
+  "native_probe_delta": {
+    "added_lines": 7,
+    "removed_lines": 6,
+    "path": "carr-library/scripts/windows_reader_session_smoke.py",
+    "blob": "27dbee016362906bdd93dd835b0e5100cf445147",
+    "finding": "Use controller.pending_text for exact source offsets and reader handoff assertions. Native TextCtrl GetValue can normalize CRLF, so retained text is the correct source authority; displayed text remains independently normalized against the actual clipboard snapshot."
+  },
+  "inherited_narration_change": {
+    "path": "carr-library/src/carr_library/ui/narration_editor.py",
+    "base": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+    "finding": "Received read_aloud calls existing capture() and uses controller.pending_text. Untouched display normalization cannot become a reading edit; actual dirty edits are captured first. selected_source_offsets and source_offset map native positions into the same retained text; exact source/location authority checks remain."
+  },
+  "inherited_broker_diagnostic": "Compared received broker with the original component: only retain the last observed admission reason for timeout reporting. No admission limits or thresholds changed. Broker/model blobs are exact received5da bytes and were not altered for the retry.",
+  "composition_validation": {
+    "first_full_selector": {
+      "testcases": 539,
+      "pass": 538,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "91a120ad498f181f473192a5ba589f6a4b9c226ab989889e6f87b987a9b89923",
+      "failure_case": [
+        "tests.reader.test_live_speech",
+        "test_managed_voice_reader_resumes_exact_source_across_engine_limit"
+      ],
+      "failure": "ResourceTimeout waiting for actual free disk reserve before heavy work began."
+    },
+    "complete_module_retry": {
+      "module": "tests/reader/test_live_speech.py",
+      "testcases": 71,
+      "pass": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f03f4ec4eaa4d737a1af53f4f3edd1169a77d68d3d3ee581fc82a3e5dc3ac15c",
+      "admission": {
+        "fixture_volume": "/home/agent/plan2-reader-composed-5da-aavsp6cv",
+        "free_before_bytes": 4769828864,
+        "request_bytes_from_first_failure": 563090432,
+        "limits_and_broker_changed": false,
+        "exit_code": 0,
+        "free_after_bytes": 4769255424
+      }
+    },
+    "distinct_passing_case_coverage": 539,
+    "overlapping_pass_observations": 70,
+    "single_clean_full_composed_run": false,
+    "broker_and_limits_changed_for_retry": false,
+    "original_539_case_receipt": "Preserved at original executed source/test trees; not relabeled as the composed run."
+  },
+  "diff_check": {
+    "source_test_workflow": "PASS",
+    "raw_receipt_only_whitespace": [
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.txt:16: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.txt:30: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.txt:31: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.txt:37: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.xml:5: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.xml:19: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.xml:20: trailing whitespace.",
+      "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/composed-5da-source-tests.xml:26: trailing whitespace."
+    ],
+    "note": "Byte-exact first-failure TXT/XML intentionally retain their original pytest whitespace; no source whitespace issue and originals not rewritten."
+  },
+  "native_windows": "NOT_RUN",
+  "remote_full_539_case_matrix": "PENDING",
+  "whole_plan_2": "OPEN",
+  "D04_B": "UNCHANGED_BLOCKED",
+  "D04_C": "UNCHANGED_BLOCKED",
+  "limits": [
+    "This accepts the bounded source/oracle composition for exact published qualification; it is not native execution evidence.",
+    "Existing controlled authored PCM and posted WM_HOTKEY seams remain disclosed; no SAPI/model, physical keyboard/audio, NVDA or installed-app claim."
+  ],
+  "reviewer_execution": "Read-only exact diffs, source/evidence hash checks, original XML and case-identity comparison. No source tests, native execution, remote writes or merge."
+}

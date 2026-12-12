@@ -1,6 +1,108 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Choose translation documents and chapters': 'Вибір документів і розділів для перекладу',
+    'Translation document selection': 'Вибір джерел перекладу',
+    'Literal title &filter; blank shows all available books':
+        'Дослівний фільтр назв; порожнє поле показує всі доступні книги (&F)',
+    'Availa&ble retained editions; 50 per page': 'Доступні збережені видання; по 50 на сторінці (&B)',
+    'Selection &type': 'Тип вибору (&T)',
+    'Whole document': 'Увесь документ',
+    'Inclusive source-location range': 'Діапазон позицій джерела включно',
+    'One actual EPUB chapter': 'Один розділ EPUB',
+    'F&irst reading-order source location or EPUB chapter ordinal':
+        'Перша позиція джерела в порядку читання або номер розділу EPUB (&I)',
+    '&Last reading-order source location; required for a range':
+        'Остання позиція джерела в порядку читання; обов’язкова для діапазону (&L)',
+    '&Ordered translation selections; at most 32': 'Джерела перекладу в заданому порядку; до 32 (&O)',
+    'Preserve tested &Markdown ATX headings and literal fenced code':
+        'Зберегти перевірені заголовки ATX Markdown і точний текст блоків коду (&M)',
+    'Markdown structure profile': 'Профіль структури Markdown',
+    'Selection status': 'Стан вибору',
+    'Choose books and add them in the intended order.':
+        'Виберіть книги й додайте їх у потрібному порядку.',
+    '&Search titles': 'Шукати за назвами (&S)',
+    '&Previous books': 'Попередні книги (&P)',
+    '&Next books': 'Наступні книги (&N)',
+    '&Add selected document or range': 'Додати вибраний документ або діапазон (&A)',
+    '&Remove selected range': 'Видалити вибраний діапазон (&R)',
+    'Move selection &up': 'Перемістити вибране вгору (&U)',
+    'Move selection &down': 'Перемістити вибране вниз (&D)',
+    '&Capture exact sources': 'Підготувати точні джерела (&C)',
+    'Cancel s&election': 'Скасувати вибір (&E)',
+    'Open a library and finish the current operation before selecting translation sources.':
+        'Відкрийте бібліотеку й завершіть поточну дію перед вибором джерел перекладу.',
+    'The source library changed. Open document selection again.':
+        'Бібліотека джерел змінилася. Відкрийте вибір документів ще раз.',
+    'Translation source selection cancelled.': 'Вибір джерел перекладу скасовано.',
+    'Translation source selection is no longer active.': 'Вибір джерел перекладу вже неактивний.',
+    'The current shared operation did not accept source selection.':
+        'Поточна спільна дія не прийняла вибір джерел.',
+    'Search the changed title filter before continuing its pages.':
+        'Після зміни фільтра назв повторіть пошук, перш ніж переходити між сторінками.',
+    '{count} editions on this page. {continuation}': 'Видань на цій сторінці: {count}. {continuation}',
+    'More books are available.': 'Є ще книги.',
+    'End of the current title selection.': 'Кінець поточного переліку назв.',
+    'Loading translation source choices': 'Завантаження джерел перекладу',
+    'end': 'кінець',
+    'Source locations {first}–{last}': 'Позиції джерела {first}–{last}',
+    'EPUB chapter {first}': 'Розділ EPUB {first}',
+    'Choose an available book within the 32-document batch allowance.':
+        'Виберіть доступну книгу; у пакеті може бути до 32 документів.',
+    'Choose a whole document or an explicit source range.':
+        'Виберіть увесь документ або точний діапазон джерела.',
+    'Enter whole-number source positions for the selected range or chapter.':
+        'Введіть цілі номери позицій для вибраного діапазону або розділу.',
+    'Choose a positive inclusive source-location range.':
+        'Укажіть діапазон позицій джерела з додатними номерами, включно з обома межами.',
+    'Capturing exact ordered translation sources':
+        'Підготовка точних джерел перекладу в заданому порядку',
+    "Review local &terminology...": "Переглянути локальну &термінологію...",
+    "Local terminology": "Локальна термінологія",
+    "Source &fragment": "&Фрагмент джерела",
+    "Exact source fragment; read-only": "Точний фрагмент джерела; лише читання",
+    "Exact &source phrase": "Точна фраза &джерела",
+    "Approved &target phrase": "Затверджена &цільова фраза",
+    "Reviewed ter&ms": "Переглянуті &терміни",
+    "Terminology status": "Стан термінології",
+    "&Add term": "Д&одати термін",
+    "&Remove selected term": "&Видалити вибраний термін",
+    "C&lear terms": "Оч&истити терміни",
+    "Acce&pt terminology": "&Прийняти термінологію",
+    "Cancel": "Скасувати",
+    "Choose an exact translatable fragment.": "Виберіть точний фрагмент для перекладу.",
+    "Term added. Review the list before accepting.": "Термін додано. Перегляньте список перед прийняттям.",
+    "Term removed.": "Термін видалено.",
+    "All terms cleared.": "Усі терміни очищено.",
+    "Add or clear the uncommitted phrase fields before accepting.": "Додайте або очистіть незбережені поля фраз перед прийняттям.",
+    "Choose a fragment, add exact phrase pairs, then accept. No text is sent.": "Виберіть фрагмент, додайте точні пари фраз і прийміть. Текст не надсилається.",
+    "Terminology requires the selected local Hy-MT3, zero budget and no background.": "Термінологія потребує вибраного локального Hy-MT3, нульового бюджету й відсутності контексту.",
+    "The preview did not preserve the exact terminology inventory.": "Попередній перегляд не зберіг точний перелік термінів.",
+    "The terminology source, account or language pair changed. Review or clear terminology.": "Джерело, підключення або мовна пара змінилися. Перегляньте або очистіть термінологію.",
+    "Clear the previous local terminology review?": "Очистити попередній перегляд локальної термінології?",
+    "Local terminology cleared. Preview again.": "Локальну термінологію очищено. Повторіть перегляд.",
+    "Reviewed local terminology; preview before approval.\n{terms}": "Переглянута локальна термінологія; виконайте перегляд перед згодою.\n{terms}",
+    "Explicit reviewed local terminology SHA-256: {digest}\n": "SHA-256 явно переглянутої локальної термінології: {digest}\n",
+    "The terminology changed during approval. Preview it again.": "Термінологія змінилася під час згоди. Повторіть перегляд.",
+    "Saved local terminology (read-only):\n{terms}": "Збережена локальна термінологія (лише читання):\n{terms}",
+    "Choose an exact per-chunk terminology inventory.": "Виберіть точний перелік термінів за фрагментами.",
+    "Invalid reviewed terminology chunk.": "Некоректний переглянутий фрагмент термінології.",
+    "Choose one to eight explicit terminology pairs.": "Виберіть від однієї до восьми явних пар термінів.",
+    "Each terminology pair must contain two strings.": "Кожна пара термінів повинна містити два рядки.",
+    "Invalid bounded terminology phrase.": "Некоректна обмежена фраза термінології.",
+    "Use a unique, source-proven phrase, not a complete reference.": "Використовуйте унікальну фразу з джерела, а не повний еталон.",
+    "Use nonoverlapping terminology phrases.": "Використовуйте фрази термінології без перетину.",
+    "Terminology exceeds its UTF-8 allowance.": "Термінологія перевищує дозволений розмір UTF-8.",
+    'Optional translation &background for local Hy-MT3; up to 2048 UTF-8 bytes':
+        'Необов’язковий контекст перекладу для локального Hy-MT3; до 2048 байтів UTF-8 (&B)',
+    'Explicit background is available only for the selected local Hy-MT3 translator.':
+        'Явний контекст доступний лише для вибраного локального перекладача Hy-MT3.',
+    'The preview did not preserve the exact translation background.':
+        'Попередній перегляд не зберіг точний контекст перекладу.',
+    'Explicit translation background (sent only to the selected local endpoint):\n{background}\n':
+        'Явний контекст перекладу (передається лише вибраній локальній адресі):\n{background}\n',
+    'The translation background changed during approval. Preview it again.':
+        'Під час погодження змінився контекст перекладу. Повторіть перегляд.',
     'Check the selected Qwen model at {endpoint}? No selected text is sent. '
     'English/Ukrainian are adapter directions, not independently qualified language quality.':
         'Перевірити вибрану модель Qwen за адресою {endpoint}? Вибраний текст не надсилатиметься. '
@@ -152,4 +254,26 @@ UK = {
     'cancelled': 'скасовано',
     'failed': 'помилка',
     'complete': 'завершено',
+    'Task network &mode': 'Мережевий режим завдання (&M)',
+    'Task network mode': 'Мережевий режим завдання',
+    'Choose a mode for this exact task. No request is approved.': 'Виберіть режим для цього точного завдання. Жодний запит ще не погоджено.',
+    'LOCAL ONLY': 'ЛИШЕ ЛОКАЛЬНО',
+    'APPROVED REMOTE': 'ПОГОДЖЕНІ ЗОВНІШНІ ЗАПИТИ',
+    'HYBRID; no automatic fallback': 'ГІБРИДНИЙ; без автоматичного резервного виклику',
+    'Task policy: {mode}. Only the selected account is allowed; preview and approval are still required.': 'Режим завдання: {mode}. Дозволено лише вибране підключення; перегляд і згода все одно потрібні.',
+    'Review the exact translation task policy.': 'Перегляньте точний режим завдання перекладу.',
+    'Translation preferences belong to another library.': 'Налаштування перекладу належать іншій бібліотеці.',
+    'Review the task network mode for the selected translation account.': 'Перегляньте мережевий режим завдання для вибраного підключення перекладу.',
+    'Provider preferences changed after review. Review the task again.': 'Налаштування підключень змінилися після перегляду. Перегляньте завдання знову.',
+    'This account is outside the reviewed provider task.': 'Це підключення не входить до переглянутого завдання.',
+    'LOCAL ONLY blocks remote accounts. Explicitly review a task mode override.': 'Режим ЛИШЕ ЛОКАЛЬНО блокує зовнішні підключення. Явно перегляньте інший режим цього завдання.',
+    'Provider preferences are invalid. No default account or remote mode was enabled.': 'Налаштування підключень некоректні. Типове підключення та режим зовнішніх запитів не ввімкнено.',
+    'Provider preferences changed. Review the task again.': 'Налаштування підключень змінилися. Перегляньте завдання знову.',
+    'Restored provider choices are inactive. Use Review restored choices before saving settings.': 'Відновлені налаштування підключень неактивні. Перед збереженням скористайтеся дією «Переглянути відновлені налаштування».',
+    'Review the current physical library for this provider task.': 'Перегляньте поточну бібліотеку для цього завдання постачальника.',
+    'The current library identity is invalid. Review its settings.': 'Не вдалося підтвердити ідентичність поточної бібліотеки. Перегляньте її налаштування.',
+    'The library identity could not be synchronized. Review the settings again.': 'Не вдалося синхронізувати ідентифікатор бібліотеки. Перегляньте налаштування знову.',
+    'The selected library changed before review completed.': 'Вибрана бібліотека змінилася до завершення перегляду.',
+    'The selected library changed before settings were saved.': 'Вибрана бібліотека змінилася до збереження налаштувань.',
+    'The selected library changed during preference review.': 'Вибрана бібліотека змінилася під час перегляду налаштувань.',
 }

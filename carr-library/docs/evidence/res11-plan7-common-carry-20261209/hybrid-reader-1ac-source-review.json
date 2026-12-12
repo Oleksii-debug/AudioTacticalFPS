@@ -1,0 +1,86 @@
+{
+  "schema": "resonance-plan7-hybrid-native-reader-review/1",
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "donor_commit": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+  "parent_commit": "2e14b6511f147c60647b9267fe6889b946b5c258",
+  "tree": "fb020373309a5d2edb2d738974a4187d64612678",
+  "postimages": {
+    "carr-library/tests/ui/native_provider_jobs_smoke.py": {
+      "git_blob": "0b8e54cc2ac7595420fa6e07a974f21255b6f1e1",
+      "sha256": "e4b874491e5b10c28a13c0f93d5b47761604f8402493ca7a675b172aad96bdd1"
+    },
+    "carr-library/tests/ui/test_provider_jobs_native.py": {
+      "git_blob": "17ab1c1eed17d9887fa408277514302579780d58",
+      "sha256": "881a0863d9ea1f5e8eddcde80aaa04f9089f466131e00aafca5b26a58a128707"
+    }
+  },
+  "independent_AST_review": {
+    "helper_changed_functions": [
+      "read_hybrid_result",
+      "read_inactive_history_notice"
+    ],
+    "helper_unchanged_functions": [
+      "load",
+      "read_restored_plan_refusal",
+      "configure",
+      "scenario",
+      "validate_journey_relationships",
+      "validate_reports",
+      "main"
+    ],
+    "other_helper_top_level_AST_equal": true,
+    "test_changed_functions": [
+      "hybrid_read",
+      "test_whole_result_rejects_stale_partial_or_unowned_speech"
+    ],
+    "test_removed_names": [
+      "test_already_focused_completion_requires_native_full_selection_and_fresh_speech",
+      "test_partial_native_selection_does_not_count_as_whole_result"
+    ],
+    "test_added_names": [
+      "test_already_focused_completion_requires_native_full_read_and_fresh_speech",
+      "test_incomplete_native_read_does_not_count_as_whole_result"
+    ],
+    "wrapped_refusal_AST_equal": true,
+    "actual_restore_AST_equal": true
+  },
+  "source_contracts": {
+    "module": "tests/ui/test_provider_jobs_native.py",
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "unchanged_ci_check": true,
+    "log": "/tmp/plan7-jobs-hybrid-read/source.log",
+    "log_sha256": "6b07152649a87dc468b651a1059d7a3a9506d75906b63fa03cb557b5de8bb4a0",
+    "receipt": "/tmp/plan7-jobs-hybrid-read/result.json",
+    "receipt_sha256": "50ea3581f50e42acdc7278101271f59e43519fd942ef256bc57ffb30bc799d8c",
+    "reviewer_rehashed_and_read_primary_log": true,
+    "donor_measured_files": 2835,
+    "donor_reported_changes_during_execution": [],
+    "reviewer_reran_tests": false
+  },
+  "retained_contracts": [
+    "Exact fully completed localized GetValue, both 2/2 counts and the history sentence remain required.",
+    "Existing NativeReadAll is reused through three optional display parameters; the restored defaults preserve their prior behavior.",
+    "Exact immutable readonly control/value/HWND, current PID/focus/foreground and owned-key cleanup remain guarded.",
+    "Navigation and fresh owned eSpeak transcript share the existing15-second checkpoint.",
+    "Stale, partial, wrong count, generated-only and foreign-process speech remain rejected; two EN/UK character-count-only rejection cases were added.",
+    "Only selection-specific test mechanics were adapted to complete native reading; wrapped refusal and real backup/restore test bodies remain AST-identical.",
+    "All producer configuration, consent, request identity, restored authority, retained graph and terminal validation functions remain AST-identical."
+  ],
+  "preserved_failure": {
+    "source": "2e14b6511f147c60647b9267fe6889b946b5c258",
+    "run": 48350971142,
+    "jobs": [
+      148471353063,
+      148471353525
+    ],
+    "phase": "initial",
+    "status": "FAIL",
+    "checks_each": 152,
+    "restored": "NOT_RUN",
+    "evidence": "plan7-provider-native-2e-failure.json"
+  },
+  "qualification_boundary": "This accepts the exact observer/source correction only. The existing owner's next actual EN/UK workflow must establish corrected native acceptance. No reviewer native/model run, source change or remote mutation occurred."
+}

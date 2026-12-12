@@ -1,0 +1,116 @@
+name: RES-11 actual Zotero interoperability
+
+on:
+  push:
+    branches: ['resonance/res11-plan6-completion-20261209']
+    paths:
+      - 'carr-library/scripts/res11_zotero_interop_fixture.py'
+      - 'carr-library/scripts/qualification/res11/zotero_interop_test.js'
+      - 'carr-library/src/carr_library/research/academic_library.py'
+      - 'carr-library/tests/research/test_res11_zotero_date_interchange.py'
+      - '.github/workflows/res11-zotero-interoperability.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-actual-zotero-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  actual-zotero:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      MOZ_CRASHREPORTER_DISABLE: '1'
+      ZOTERO_SOURCE: 0bb71e3d9a14b5f1ccfe71c71f246c7b310de948
+    steps:
+      - name: Set the isolated qualification directory on the assigned runner
+        run: printf 'RESONANCE_INTEROP_DIR=%s/res11-zotero/evidence\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Check out the exact Resonance source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out official Zotero 10.0.10 and its pinned submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zotero/zotero
+          ref: 0bb71e3d9a14b5f1ccfe71c71f246c7b310de948
+          path: qualification-zotero
+          submodules: recursive
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '18.20.8'
+      - name: Prepare the ordinary Resonance exporters and two retained source editions
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C qualification-zotero rev-parse HEAD)" = "$ZOTERO_SOURCE"
+          python -m venv "$RUNNER_TEMP/res11-zotero-python"
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies']])
+          PY
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" -m pip check
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" -B carr-library/scripts/res11_zotero_interop_fixture.py prepare --work-dir "$RUNNER_TEMP/res11-zotero"
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" -m pip list --format=json > "$RESONANCE_INTEROP_DIR/python-dependencies.json"
+          node --check carr-library/scripts/qualification/res11/zotero_interop_test.js
+          cp carr-library/scripts/qualification/res11/zotero_interop_test.js qualification-zotero/test/tests/resonanceInteropTest.js
+      - name: Build the real pinned Zotero application using the upstream procedure
+        timeout-minutes: 15
+        working-directory: qualification-zotero
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth zstd libdbus-glib-1-2
+          app/scripts/fetch_xulrunner -p l
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- package.json package-lock.json app/config.sh
+      - name: Run actual Zotero UI import, translators, SQLite and citation refresh
+        timeout-minutes: 8
+        working-directory: qualification-zotero
+        run: |
+          set -euo pipefail
+          # No -b: real bundled translators/styles are mandatory. Upstream makes
+          # and removes a fresh profile and disables Office/LibreOffice install.
+          xvfb-run -a test/runtests.sh -f resonanceInterop 2>&1 | tee "$RESONANCE_INTEROP_DIR/zotero-test-log.txt"
+      - name: Verify native provenance and import the actual Zotero outputs back into Resonance
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" -B carr-library/scripts/res11_zotero_interop_fixture.py provenance --work-dir "$RUNNER_TEMP/res11-zotero" --zotero-root qualification-zotero
+          "$RUNNER_TEMP/res11-zotero-python/bin/python" -B carr-library/scripts/res11_zotero_interop_fixture.py verify --work-dir "$RUNNER_TEMP/res11-zotero"
+      - name: Preserve synthetic exchange files and exact runtime evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-actual-zotero-${{ github.sha }}
+          path: ${{ runner.temp }}/res11-zotero/evidence/
+          if-no-files-found: warn
+          retention-days: 7

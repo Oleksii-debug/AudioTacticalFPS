@@ -163,7 +163,10 @@ def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch
     view.tr = lambda message: dialog_text(view.language, message)
     view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
                               FileDialog=Mock(return_value=chooser))
-    view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+    view.dialog = SimpleNamespace(IsModal=lambda: True, IsShown=lambda: True)
+    view.manager, view.draft = manager, {'library.import': 'Ctrl+K'}
+    view.original_store = manager.store
+    view.original_overrides = dict(manager.overrides)
     messages = []
     view._message = messages.append
     before = snapshot(manager)
@@ -353,12 +356,60 @@ def dialog_double(manager):
     dialog.language = interface_language(manager)
     dialog.tr = lambda message: dialog_text(dialog.language, message)
     dialog.original_store = manager.store
+    dialog.original_overrides = dict(manager.overrides)
     dialog.draft = dict(manager.overrides)
-    dialog.dialog = SimpleNamespace(EndModal=lambda result: None)
+    dialog.dialog = SimpleNamespace(EndModal=lambda result: None,
+                                    IsModal=lambda: True, IsShown=lambda: True)
     dialog.messages = []
     dialog._message = dialog.messages.append
     dialog.rebuild = lambda **kwargs: None
     return dialog
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    dialog = dialog_double(manager)
+    dialog.draft['library.import'] = 'Ctrl+J'
+    dialog.contexts = ['main']
+    dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+    dialog.rows = []
+    dialog.wx = SimpleNamespace(ID_OK=1)
+    ended = []
+    dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                    IsModal=lambda: modal, IsShown=lambda: shown)
+    dialog.save()
+    assert snapshot(manager) == before
+    assert not ended and not dialog.messages
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_import_return_after_parent_cancel_keeps_existing_draft(manager, tmp_path, language):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    original = dialog.wx.FileDialog
+
+    class ParentCanceled(original):
+        def ShowModal(self):
+            dialog.dialog.IsShown = lambda: False
+            return super().ShowModal()
+
+    dialog.wx.FileDialog = ParentCanceled
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not dialog.messages
+    assert dialog._nested is False
 
 
 def file_dialog_wx(path):
@@ -408,6 +459,37 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
     dialog.import_map()
     assert dialog.draft == {'library.import': 'Ctrl+J'}
     assert snapshot(manager) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('removed_after_selection', [False, True])
+def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+        manager, tmp_path, language, removed_after_selection):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    if removed_after_selection:
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        original = dialog.wx.FileDialog
+        class RemovedSelection(original):
+            def GetPath(self):
+                result = super().GetPath()
+                path.unlink()
+                return result
+        dialog.wx.FileDialog = RemovedSelection
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not path.exists()
+    assert dialog._nested is False
+    prefix = dialog_text(language, 'Keymap not imported; the current draft was kept. ')
+    detail = dialog_text(language, 'The selected keyboard settings file no longer exists. Choose it again.')
+    assert dialog.messages == [prefix + detail]
 
 
 def _shipping_audio_map(path, bindings):

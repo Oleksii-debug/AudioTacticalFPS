@@ -254,3 +254,44 @@ def test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt(li
     else:
         assert_accepted(caught.value, [(plan.id, 1)])
         assert str(target) not in accepted_book_exports(caught.value)['accepted_destinations']
+
+@pytest.mark.parametrize('reuse', [False, True])
+def test_export_rechecks_managed_source_after_destination_validation(library, tmp_path, monkeypatch, reuse):
+    """The reviewed destination is not authority for a subsequently changed managed render."""
+    s = prepare(library, tmp_path)
+    plan = s.plans[0]
+    first = s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
+    assert len(first) == 1
+    original_target = Path(first[0]['destination'])
+    before = {p.name: p.read_bytes() for p in original_target.iterdir()}
+    destination = s.output if reuse else tmp_path / 'separate-reviewed-export'
+    if not reuse:
+        destination.mkdir()
+    review = s.books.review(plan, destination)
+    before_calls = len(s.engine.calls)
+    source_paths, mutations = [], []
+    original_source = book_export._source
+    original_existing = book_export._existing
+
+    def observe_source(*args, **kwargs):
+        directory, receipt = original_source(*args, **kwargs)
+        source_paths.append(directory)
+        return directory, receipt
+
+    def mutate_after_validation(*args, **kwargs):
+        original_existing(*args, **kwargs)
+        assert len(source_paths) == 1
+        receipt_path = source_paths[0] / 'complete.json'
+        receipt = jobs.read_json(receipt_path, limit=16 * 1024**2)
+        jobs.atomic_json(receipt_path, {**receipt, 'run_key': '0' * 64})
+        mutations.append(receipt_path)
+
+    monkeypatch.setattr(book_export, '_source', observe_source)
+    monkeypatch.setattr(book_export, '_existing', mutate_after_validation)
+    with pytest.raises(ValueError, match='completed managed audio differs'):
+        s.books.run(plan.id, destination, approval=review.fingerprint)
+    assert len(mutations) == 1
+    assert len(s.engine.calls) == before_calls
+    assert {p.name: p.read_bytes() for p in original_target.iterdir()} == before
+    if not reuse:
+        assert list(destination.iterdir()) == []

@@ -1,0 +1,110 @@
+{
+  "scope": "Current receiver composition of independently reviewed saved-audio source and native qualification extension",
+  "base": "235b228ae20c5bae0553f7e2d350a1e040db86c8",
+  "source_original": "6fe1676bc695beebd7ccc81cd200b5cc6a2ac369",
+  "native_original": "82ba65964cc00ec5f570222ffb52437e6af24d87",
+  "clean_cherry_picks": [
+    "36ef979d",
+    "2a5e5f1a"
+  ],
+  "preserved_receiver_changes": [
+    "backup._allowed keeps the LRC suffix from2241bcf4 alongside the additive favorite asset-reference hook.",
+    "audio_studio._run keeps still_current admission/acceptance, and export_book retains exact request/library/controller/draft/generation ownership; the favorite route composes without changing those functions.",
+    "All other receiver code and tests remain as fetched; no older whole-source replacement."
+  ],
+  "additional_native_compatibility_delta": {
+    "reason": "Active PR3769 intentionally enables script editing while read-only voice discovery is still running. Editable script alone must not qualify completion or start disabled project/clip actions.",
+    "behavior": "The added favorite fixture requires script enabled AND native Cancel control disabled at the unchanged30s wait. It retains the pending-control state key used by3769 diagnostic and clears it after actual completion.",
+    "production_change": false,
+    "original_director_wait_or_failure_step_change": false,
+    "test": "test_editable_script_does_not_replace_finished_voice_discovery: all4 script-enabled/Cancel-enabled combinations and exact30s threshold."
+  },
+  "verification": {
+    "tests": 614,
+    "subtests": 75,
+    "junit_reported_test_units": 689,
+    "xml_testcase_elements": 614,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 13.93,
+    "modules": 12,
+    "artifact": "composed-contracts.xml",
+    "sha256": "5c9018bedc0259c0bad612e071a9dda35b0397c2fe966508d5f6ae1e9c0f1b76",
+    "composition": "Same501 affected product cases +113 native-contract cases. Earlier501/112 scopes overlap and are not added."
+  },
+  "source_sha256": {
+    ".github/workflows/res05-receiver-music-source.yml": "b33082af46a4a309f522f9473328ca9eade8f833b43e49de331507fd276510dc",
+    ".github/workflows/res06-nvda-director-source.yml": "4dbcefb3bca50998b0e3526676de5e4093cd772b8d5d12778a6967940e01213e",
+    "carr-library/src/carr_library/audio/asset_favorites.py": "3aa9847e82b7371b58d3cae6a418875224c307e71b8899a024f02cfddd7136b6",
+    "carr-library/src/carr_library/audio/backup.py": "2fa3d70f13037ff6c37eb12f8cfcdcfdaf0ceb1fe86a456394f1ea968ccc8b9a",
+    "carr-library/src/carr_library/audio/clips.py": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675",
+    "carr-library/src/carr_library/audio/managed.py": "2a7c77cf64396f0eafe33a9f8927ef69ed8767d53bd41cd5460f9e103b969a88",
+    "carr-library/src/carr_library/audio/studio_document.py": "c13e669b4a15d24529abc07db6870f889a3cd5d941d14d0c4149c48c43ced982",
+    "carr-library/src/carr_library/ui/audio_clips.py": "78fc8d18b32c13f48c72e6d6b9e04e8132805a578486548ac094fe4bbdcf959f",
+    "carr-library/src/carr_library/ui/audio_studio.py": "7e3f80bbd11f800ca9e484d5c13cdf35d95aea1ca5b14a7d40e6c1fa6bb9ea4d",
+    "carr-library/src/carr_library/ui/clip_labels.py": "d7ab8391f3a55d9eec2bce9d87dfd4bc03708c10bea2145d6a3020a01cf238cd",
+    "carr-library/src/carr_library/ui/studio_labels.py": "3ba18846ce32684db55b35acae5c8e6d484f32a2afff8ea6ea23a39e1fc5712e",
+    "carr-library/tests/audio/test_res03_clip_scope.py": "abbfef05db3b6e50f72642f3dfa2c2c92d4467e0e065d5dafb636f39addf7962",
+    "carr-library/tests/audio/test_res05_asset_favorites.py": "205878a1ad470f646625c8e5d5fb1273454651d2fbd02bd50f3ec11baa3ccfcc",
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "a255a0615007abcc0eaf9b1121eb0187c75eb570cb8526fe63f4cbbd7553287f",
+    "carr-library/tests/ui/test_nvda_owned_research.py": "a2bf55fd4b75e225ae897ee9c967a68286e23d2a0f2ee73e8d707c5426d96ddf",
+    "carr-library/tests/ui/test_res05_favorite_picker.py": "542263272fdbb79323df5c37a1b30206f9a06513b8ed87f49cf81155bb71eb4e",
+    "carr-library/tests/ui/test_res13_marker_publication.py": "22820232c45b464e8e8358af75a1893108659e9b6cf78c0fcc1cdaa461c8a117"
+  },
+  "independent_source_review": {
+    "artifact": "independent-source-review.json",
+    "sha256": "08ffc20483c4ec3a796c58bd4f2846209603537795c0a24b3bf28330a986cf00"
+  },
+  "independent_native_review": {
+    "artifact": "independent-native-review.json",
+    "sha256": "73a94cb4febb8f66ac421d1bd404763738f9d2b4d4f27f835dfb92899032761e",
+    "limit": "Covers82ba6596 before the tiny Cancel-control compatibility delta; final composition review requested separately."
+  },
+  "active_overlap_record": {
+    "artifact": "publication-pr-overlaps.json",
+    "sha256": "31ea7549d449611982581597e66156134c5e3c4dd44b3e9704415c8d4643576c"
+  },
+  "future_merge_strategy": {
+    "3769": "Preserve both _run keyword contracts: receiver still_current and peer allow_draft_edits. Add peer cancellation translation and discovery helpers rather than replacing audio_studio.py. Keep stronger Cancel-based waits for both old director openings and the new favorite fixture, preserving peer pending-control timeout diagnostic.",
+    "3737": "Keep peer owned-NVDA MainFrame WM_CLOSE implementation plus its revised shutdown tests; our favorite contract classes append at a distant location. Preserve all prior assertions.",
+    "3783": "Root graphic-EQ studio_labels block is distant from the single favorite status string. Compose both."
+  },
+  "remote_actions": "None; no push, merge, CI dispatch, model call, build or application install.",
+  "actual_native": "NOT_RUN",
+  "whole_Plan3": "Not closed by this component or source result.",
+  "receiver_label_carry": {
+    "from_tested_candidate": "37127b2216837b78521d130a30235a3d956dd3b4",
+    "latest_receiver": "026fa1b2052886981584aa606cbe49e74acafcba",
+    "source_tree": "4e9721ec0f7e926bd3a38c05257b4abf24d853d8",
+    "only_touched_source_postimage_delta": "carr-library/src/carr_library/ui/studio_labels.py",
+    "eq_added_keys": {
+      "Configure graphic equalizer...": "Налаштувати графічний еквалайзер...",
+      "Graphic equalizer": "Графічний еквалайзер",
+      "Graphic equalizer preset": "Пресет графічного еквалайзера",
+      "Graphic equalizer status": "Стан графічного еквалайзера",
+      "Ten fixed frequency bands. Up and Down adjust the focused gain by 0.5 dB. Zero gain bypasses that band.\nPreview keeps the current chain. Apply loaded preset replaces only the selected pending chain.\nAn enabled band needs input audio above twice its frequency; unsupported input rates are refused.\nPositive gains can increase loudness. Start at zero and preview at a comfortable volume.": "Десять фіксованих частотних смуг. Стрілки вгору й униз змінюють підсилення вибраної смуги на 0.5 дБ. Нульове підсилення обходить цю смугу.\nПерегляд зберігає поточний ланцюг. Застосування завантаженого пресета замінює лише вибраний очікуваний ланцюг.\nУвімкнена смуга потребує частоти дискретизації вхідного аудіо понад подвійну частоту смуги; непідтримуване вхідне аудіо відхиляється.\nДодатне підсилення може збільшити гучність. Починайте з нуля й слухайте за комфортної гучності.",
+      "{frequency} Hz gain ({minimum} to {maximum} dB; step {step})": "Підсилення {frequency} Гц (від {minimum} до {maximum} дБ; крок {step})",
+      "Bypass all bands and retain their gains": "Обійти всі смуги зі збереженням підсилення",
+      "Review the gains, then preview this preset.": "Перевірте підсилення, потім перегляньте цей пресет.",
+      "Gain is now {gain} dB.": "Підсилення тепер {gain} дБ.",
+      "All bands are at zero and bypassed.": "Підсилення всіх смуг нульове, усі смуги обходяться.",
+      "Reset all bands to zero": "Скинути всі смуги до нуля",
+      "Preview equalizer preset": "Переглянути пресет еквалайзера",
+      "Enter numeric text for every graphic equalizer band.": "Введіть числове значення для кожної смуги графічного еквалайзера.",
+      "Every equalizer gain must be a number from -12 to 12 dB.": "Підсилення кожної смуги має бути числом від -12 до 12 дБ.",
+      "Enter one gain for each of the ten fixed equalizer bands.": "Введіть підсилення для кожної з десяти фіксованих смуг еквалайзера.",
+      "Choose whether to bypass the complete graphic equalizer.": "Виберіть, чи обходити весь графічний еквалайзер.",
+      "Graphic equalizer gain must be a finite number between -12 and 12.": "Підсилення графічного еквалайзера має бути скінченним числом від -12 до 12.",
+      "Configure graphic equalizer previews ten fixed bands with numeric gains, Up/Down adjustment, reset and bypass. Apply loaded preset replaces only the selected pending chain.": "Налаштування графічного еквалайзера відкриває десять фіксованих смуг із числовим підсиленням, зміною стрілками вгору/вниз, скиданням і обходом. Застосування завантаженого пресета замінює лише вибраний очікуваний ланцюг.",
+      "Graphic equalizer bands with zero gain are bypassed. Each enabled frequency must be below half the actual input audio rate.": "Смуги графічного еквалайзера з нульовим підсиленням обходяться. Частота кожної ввімкненої смуги має бути нижчою за половину фактичної частоти дискретизації вхідного аудіо."
+    },
+    "favorite_added_keys": {
+      "Audio favorites updated in this draft. Save the project to update the library; original audio is retained.": "Обране аудіо оновлено в цій чернетці. Збережіть проєкт, щоб оновити бібліотеку; оригінальне аудіо збережено."
+    },
+    "exact_final_dictionary_union": "PASS;19 EQ translation keys and1 Studio favorite status retained with all prior keys",
+    "clip_labels_favorites_preserved_byte_exact": true,
+    "all_other27_feature_postimages_unchanged_before_this_receipt_update": true,
+    "initial_static_probe_errors": "The first AST dictionary probe did not resolve the existing SCRIPT_HELP key. The next probe assumed17 EQ keys; actual source contains19. Both were review-script assumptions, corrected without product changes.",
+    "no_suite_rerun": "614+75 result belongs to37127b22; this additive localization carry is checked statically and current CI is still required."
+  }
+}

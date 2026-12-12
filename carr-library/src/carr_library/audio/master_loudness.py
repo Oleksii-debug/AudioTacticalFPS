@@ -48,7 +48,8 @@ def master_loudness_report(effects, mix, measured):
             'tolerance_lu': TOLERANCE_LU,
             'measured_lufs': actual if _finite(actual) else None,
             'measured_true_peak_dbtp': peak if _finite(peak) else None,
-            'status': ('unmeasurable' if not finite else 'within_target'
+            'status': ('outside_target' if _finite(peak) and peak > peak_limit
+                       else 'unmeasurable' if not finite else 'within_target'
                        if _within_loudness(actual, level) and peak <= peak_limit
                        else 'outside_target')}
 
@@ -57,9 +58,11 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
                             cancelled=lambda: False):
     """Return the original private stage or one verified same-timeline trial.
 
-    No compressor or extra limiter is applied. Reject infeasible gain rather
-    than silently trading dynamics for a numeric target. A native, disk or
-    cancellation failure propagates; the outer private directory owns cleanup.
+    No compressor or extra limiter is applied. An explicit full-wet terminal
+    peak limit takes priority over an infeasible loudness target; report the
+    measured loudness rather than silently trading dynamics for a numeric
+    target. A native, disk or cancellation failure propagates; the outer
+    private directory owns cleanup.
     """
     check_cancelled(cancelled)
     stage = Path(stage).absolute()
@@ -73,12 +76,23 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
         measured = audio.measure_loudness(stage, ffmpeg=ffmpeg, cancelled=cancelled)
         check_cancelled(cancelled)
         actual, peak = measured['integrated_lufs'], measured['true_peak_dbfs']
-        if not (_finite(actual) and _finite(peak)):
-            return stage
-        delta = level - actual
-        if (_within_loudness(actual, level) or abs(delta) > MAX_CORRECTION_DB
-                or peak + delta > ceiling):
-            return stage
+        peak_miss = _finite(peak) and peak > peak_limit
+        if peak_miss:
+            # Downsampling after loudnorm can recreate intersample overshoot.
+            # Correct only an explicitly requested full-wet terminal limit,
+            # including short signals whose integrated LUFS is undefined.
+            delta = ceiling - peak
+            if _finite(actual) and -MAX_CORRECTION_DB <= level - actual < delta:
+                delta = level - actual
+            if abs(delta) > MAX_CORRECTION_DB:
+                raise RuntimeError('The explicit master true-peak limit requires excessive attenuation.')
+        else:
+            if not (_finite(actual) and _finite(peak)):
+                return stage
+            delta = level - actual
+            if (_within_loudness(actual, level) or abs(delta) > MAX_CORRECTION_DB
+                    or peak + delta > ceiling):
+                return stage
         required = info.frames * 4 + 65536
         if reserve is not None:
             reserve(required)
@@ -98,6 +112,10 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
             after = audio.measure_loudness(trial, ffmpeg=ffmpeg, cancelled=cancelled)
             check_cancelled(cancelled)
             corrected, corrected_peak = after['integrated_lufs'], after['true_peak_dbfs']
+            if peak_miss:
+                if _finite(corrected_peak) and corrected_peak <= peak_limit:
+                    return trial
+                raise RuntimeError('The explicit master true-peak limit could not be verified.')
             if (_finite(corrected) and _finite(corrected_peak)
                     and _within_loudness(corrected, level)
                     and abs(corrected - level) < abs(delta)

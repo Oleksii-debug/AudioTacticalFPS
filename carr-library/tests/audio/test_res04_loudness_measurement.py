@@ -1,5 +1,6 @@
 """Strict loudnorm report validation and actual FFmpeg PCM/encoded measurements."""
 from array import array
+import hashlib
 import itertools
 import json
 import math
@@ -106,3 +107,94 @@ def test_multiple_reports_are_rejected(second, reverse):
         blocks.reverse()
     with pytest.raises(RuntimeError, match='measurement'):
         parse_loudnorm_input('\n'.join(blocks))
+
+
+REPORT = '[Parsed_loudnorm_0 @ 0x1234] \n' + GOOD
+NATIVE = "Input #0, wav, from 'test.wav':\n"
+
+
+@pytest.mark.parametrize('address', ['0x1234', '0000001234ABC'])
+@pytest.mark.parametrize('ending', ['\n', '\r\n'])
+def test_native_report_ignores_metadata(address, ending):
+    report = REPORT.replace('0x1234', address)
+    log = NATIVE + '  Metadata:\n    title : ' + GOOD + '\n' + report + '\n'
+    assert tuple(parse_loudnorm_input(log.replace('\n', ending)).values()) == (-18.01, .3, 2.)
+
+
+@pytest.mark.parametrize('body', ['', '    title : ' + GOOD,
+    '    title : ' + GOOD + '\n    comment : ' + REPORT.replace('\n', '\n    : '),
+    '[Parsed_loudnorm_0 @ 0x1234] \n{}',
+    '[Parsed_loudnorm_0 @ 0x1234] \n{"input_i":',
+    REPORT + '\n' + REPORT,
+    REPORT + '\n[Parsed_loudnorm_0 @ 0x1234] \n{}'])
+def test_missing_or_ambiguous_native_report_fails(body):
+    with pytest.raises(RuntimeError, match='measurement'):
+        parse_loudnorm_input(NATIVE + body)
+
+
+@pytest.mark.parametrize('codec,ext', [('pcm_s16le', 'wav'), ('flac', 'flac')])
+@pytest.mark.parametrize('tag', [GOOD, 'Title ' + GOOD,
+    'First line\n[Parsed_loudnorm_0 @ 0x1234] \n' + GOOD])
+def test_real_ffmpeg_metadata_does_not_change_measurements(tmp_path, codec, ext, tag):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Requires actual FFmpeg')
+    clean = tmp_path / ('clean.' + ext)
+    tagged = tmp_path / ('tagged.' + ext)
+    subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=440:sample_rate=48000:duration=2', '-c:a', codec, str(clean)], check=True)
+    subprocess.run([binary, '-v', 'error', '-i', str(clean), '-c:a', 'copy',
+        '-metadata', 'title=' + tag, str(tagged)], check=True)
+    original = hashlib.sha256(tagged.read_bytes()).digest()
+    reports = []
+    for path in (clean, tagged):
+        run = subprocess.run([binary, '-hide_banner', '-nostdin', '-loglevel', 'info',
+            '-i', str(path), '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json',
+            '-f', 'null', '-'], capture_output=True, text=True, check=True)
+        reports.append(parse_loudnorm_input(run.stderr))
+    assert reports[0] == reports[1]
+    assert reports[1]['integrated_lufs'] != -18.01
+    assert hashlib.sha256(tagged.read_bytes()).digest() == original
+
+
+@pytest.mark.parametrize('codec,ext', [
+    ('libmp3lame', 'mp3'), ('aac', 'm4a'),
+    ('libopus', 'opus'), ('libvorbis', 'ogg'),
+])
+@pytest.mark.parametrize('tag', [GOOD, 'First line\n' + REPORT,
+    'First line\r\n' + REPORT.replace('\n', '\r\n')])
+def test_encoded_metadata_does_not_replace_native_report(tmp_path, codec, ext, tag):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Requires actual FFmpeg')
+    # Encode the same deterministic PCM source twice, varying metadata only.
+    # Do not remux: an MP3 remux can change gapless presentation metadata.
+    reports = []
+    decoded = []
+    for name, metadata in [('clean', 'clean'), ('tagged', tag)]:
+        path = tmp_path / (name + '.' + ext)
+        subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
+            'sine=frequency=997:sample_rate=48000:duration=2', '-c:a', codec,
+            '-metadata', 'title=' + metadata, str(path)], check=True)
+        original = hashlib.sha256(path.read_bytes()).digest()
+        pcm = subprocess.run([binary, '-v', 'error', '-i', str(path),
+            '-map', '0:a:0', '-f', 's16le', '-c:a', 'pcm_s16le', '-'],
+            capture_output=True, check=True).stdout
+        assert len(pcm) % 2 == 0
+        frames = len(pcm) // 2
+        if codec == 'aac':
+            # Native AAC decoder may expose the final padded packet.
+            assert 96000 <= frames <= 96000 + 1023
+        else:
+            assert frames == 96000
+        decoded.append((frames, hashlib.sha256(pcm).digest()))
+        run = subprocess.run([binary, '-hide_banner', '-nostdin', '-loglevel', 'info',
+            '-i', str(path), '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json',
+            '-f', 'null', '-'], capture_output=True, text=True, check=True)
+        if name == 'tagged':
+            assert GOOD in run.stderr, 'Metadata must reach FFmpeg diagnostics'
+        reports.append(parse_loudnorm_input(run.stderr))
+        assert hashlib.sha256(path.read_bytes()).digest() == original
+    assert decoded[0] == decoded[1]
+    assert reports[0] == reports[1]
+    assert reports[1]['integrated_lufs'] != -18.01

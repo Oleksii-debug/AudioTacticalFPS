@@ -18,6 +18,7 @@ _TOPIC_UK = {
     'Move selected topic up': 'Перемістити вибрану тему вгору',
     'Move selected topic down': 'Перемістити вибрану тему вниз',
     'Archive selected topic': 'Архівувати вибрану тему',
+    'Restore archived topic': 'Відновити архівовану тему',
     'Refresh topics': 'Оновити теми',
     'Topics and sections': 'Теми та розділи',
     'Root (no parent)': 'Корінь (без батьківської теми)',
@@ -38,6 +39,16 @@ _TOPIC_UK = {
     '&Yes': 'Так (&Y)',
     '&No': 'Ні (&N)',
     'Selection changed. Archive cancelled.': 'Вибір змінився. Архівування скасовано.',
+    'Choose a topic to restore. Topics beneath an archived parent become available after their parent is restored.':
+        'Виберіть тему для відновлення. Теми всередині архівованої батьківської теми стануть доступними після її відновлення.',
+    'There are no archived topics available to restore.':
+        'Немає архівованих тем, доступних для відновлення.',
+    'Topics unavailable. Open the library without a research topic, then try restoring again.':
+        'Теми недоступні. Відкрийте бібліотеку без вибору дослідницької теми й повторіть відновлення.',
+    'Topic or library changed. Refresh topics before restoring.':
+        'Тема або бібліотека змінилася. Оновіть список тем перед відновленням.',
+    'Topic restored. Previously active sections are available again.':
+        'Тему відновлено. Раніше активні розділи знову доступні.',
 }
 
 
@@ -77,6 +88,7 @@ class TopicPanel(wx.Panel):
                                ('Move selected topic up', self.move_up),
                                ('Move selected topic down', self.move_down),
                                ('Archive selected topic', self.archive),
+                               ('Restore archived topic', self.restore),
                                ('Refresh topics', self.refresh)]:
             button = wx.Button(self, label=tr(label))
             button.SetName(tr(label))
@@ -321,3 +333,76 @@ class TopicPanel(wx.Panel):
             service.archive(selected)
             return None
         self._change(operation)
+
+    def _restore_context(self):
+        """Bind the modal result to its owning library as well as this panel."""
+        context = (self.workspace, self.transaction)
+        owner, seen = self, set()
+        while owner is not None and id(owner) not in seen:
+            seen.add(id(owner))
+            library = getattr(owner, 'library', None)
+            if library is not None:
+                return context + (library, getattr(library, 'root', None),
+                                  getattr(owner, 'active', None))
+            getter = getattr(owner, 'GetParent', None)
+            owner = getter() if callable(getter) else None
+        return context
+
+    @staticmethod
+    def _restore_choices(service):
+        rows = {row.id: row for row in service.list_topics(include_archived=True)}
+        visible = {row.id for row in service.list_topics()}
+        result = []
+        for row in rows.values():
+            if not row.archived or (row.parent is not None and row.parent not in visible):
+                continue
+            path = [row]
+            while path[-1].parent is not None:
+                path.append(rows[path[-1].parent])
+            result.append(tuple(reversed(path)))
+        return tuple(result)
+
+    def restore(self, event=None):
+        context = self._restore_context()
+        tr = self._topic_text
+        choices = None
+        try:
+            with self.transaction() as service:
+                self._check(service)
+                choices = self._restore_choices(service)
+            if not choices:
+                self._set_topic_status('There are no archived topics available to restore.')
+                self.tree.SetFocus()
+                return
+            dialog = wx.SingleChoiceDialog(self, tr(
+                'Choose a topic to restore. Topics beneath an archived parent become available after their parent is restored.'),
+                tr('Restore archived topic'),
+                [f'{number}. ' + ' / '.join(row.name for row in path)
+                 for number, path in enumerate(choices, 1)])
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                index = dialog.GetSelection()
+            finally:
+                dialog.Destroy()
+            if not 0 <= index < len(choices) or self._restore_context() != context:
+                raise ValueError('Topic restore context changed.')
+            selected = choices[index]
+            with self.transaction() as service:
+                self._check(service)
+                # Revalidate the exact ID and every displayed ancestor after
+                # the modal dialog. Names and row order never select a topic.
+                live = self._restore_choices(service)
+                if self._restore_context() != context or selected not in live:
+                    raise ValueError('Topic restore selection changed.')
+                service.restore(selected[-1].id, expected=selected[-1])
+        except Exception:
+            self.refresh()
+            self._set_topic_status(
+                'Topics unavailable. Open the library without a research topic, then try restoring again.'
+                if choices is None else 'Topic or library changed. Refresh topics before restoring.')
+            self.tree.SetFocus()
+            return
+        self.refresh(selected=selected[-1].id)
+        self._set_topic_status('Topic restored. Previously active sections are available again.')
+        self.tree.SetFocus()

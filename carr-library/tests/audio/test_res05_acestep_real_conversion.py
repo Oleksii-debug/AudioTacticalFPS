@@ -30,13 +30,13 @@ def test_real_ffmpeg_boundary(tmp_path, monkeypatch, rate, channels, raw_frames,
     def run(command,**kwargs):
         if 'data' in kwargs:
             request=json.loads(kwargs['data']); raw=Path(request['output'])
-            with wave.open(str(raw),'wb') as f:
-                f.setnchannels(channels);f.setsampwidth(2);f.setframerate(rate)
-                f.writeframes(b'\x00\x01'*raw_frames*channels)
+            raw.write_bytes(_float_wav([.125] * raw_frames * channels,
+                                       channels=channels, rate=rate))
             if defect=='truncated': raw.write_bytes(raw.read_bytes()[:-2])
             return json.dumps({'engine':'ace-step','frames':raw_frames+(defect=='wrong_receipt'),'sample_rate':rate,'channels':channels}).encode()
         calls.append(command)
-        return subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=kwargs['timeout'],env=kwargs.get('env')).stdout
+        result = subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=kwargs['timeout'],env=kwargs.get('env'))
+        return result.stderr if kwargs.get('return_stderr') else result.stdout
     monkeypatch.setattr(music,'_run',run);monkeypatch.setattr(music,'_binary',lambda p:p)
     target=tmp_path/'музика.wav'
     opts=dict(frame_count=cue_frames,sample_rate=cue_rate,mood='calm',tempo=90,seed=1,gain=.2,ffmpeg=ffmpeg,manifest=Manifest(),cancelled=lambda:False)
@@ -45,7 +45,7 @@ def test_real_ffmpeg_boundary(tmp_path, monkeypatch, rate, channels, raw_frames,
         assert not calls and not target.exists()
     else:
         music._render_acestep_chunk(target,**opts)
-        assert len(calls)==1
+        assert len(calls)==2
         info=wav_info(target)
         assert (info.frames,info.rate,info.channels)==(cue_frames,cue_rate,1)
     assert not list(tmp_path.glob('.ace-step-*'))
@@ -146,18 +146,107 @@ def test_float_worker_output_preserves_gain_before_quantization(tmp_path, monkey
             return json.dumps({'engine': 'ace-step', 'frames': 80000,
                                'sample_rate': 8000, 'channels': 1}).encode()
         calls.append(command)
-        return subprocess.run([str(x) for x in command], capture_output=True,
-            check=True, timeout=kwargs['timeout'], env=kwargs.get('env')).stdout
+        result = subprocess.run([str(x) for x in command], capture_output=True,
+            check=True, timeout=kwargs['timeout'], env=kwargs.get('env'))
+        return result.stderr if kwargs.get('return_stderr') else result.stdout
 
     monkeypatch.setattr(music, '_run', run)
     monkeypatch.setattr(music, '_binary', lambda p: p)
     target = tmp_path / 'result.wav'
     music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
         tempo=90, seed=1, gain=.2, ffmpeg=ffmpeg, manifest=Manifest(), cancelled=lambda: False)
-    assert len(calls) == 1 and wav_info(target).frames == 8000
+    assert len(calls) == 2 and wav_info(target).frames == 8000
     with wave.open(str(target), 'rb') as audio:
         assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) == (1, 2, 8000)
         samples = struct.unpack('<8000h', audio.readframes(8000))
     # A finite 1.5 input is not prematurely clipped to 1.0; gain comes first.
     assert 9828 <= max(abs(x) for x in samples) <= 9832
     assert not list(tmp_path.glob('.ace-step-*'))
+
+
+@pytest.mark.parametrize('name,amplitude,frequency,gain,channels,rate,output_rate,frames,skip', [
+    ('quiet', .3, 440, .8, 1, 48000, 48000, 48000, 0),
+    ('overscale', 1.8, 440, .8, 1, 48000, 48000, 48000, 0),
+    ('intersample', 1.35, 12000, .8, 1, 48000, 48000, 48000, 0),
+    ('default_gain', 1.8, 440, .18, 1, 48000, 48000, 48000, 0),
+    ('stereo', 1.2, 440, .8, 2, 48000, 48000, 48000, 0),
+    ('silence', 0, 440, .8, 1, 48000, 48000, 48000, 0),
+    ('resample', 1.8, 1300, .8, 2, 44100, 48000, 48000, 300),
+    ('single_sample', 2, 0, .8, 1, 48000, 48000, 1, 0),
+    ('short', 1.8, 0, .8, 1, 48000, 48000, 10, 0),
+    ('huge', 1e30, 440, .8, 1, 48000, 48000, 48000, 0),
+    ('antiphase', 1.8, 440, .8, 2, 48000, 48000, 48000, 0),
+    ('lowrate', 1.8, 1000, .8, 1, 8000, 8000, 8000, 0),
+])
+def test_float_peak_before_pcm16(tmp_path, name, amplitude, frequency, gain, channels,
+                                 rate, output_rate, frames, skip):
+    import math
+    from carr_library.audio.loudness_measurement import parse_loudnorm_input
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    count = math.ceil((frames + skip) / output_rate * rate) + 100
+    values = [amplitude * math.sin(2 * math.pi * frequency * i / rate +
+                                    (math.pi / 4 if frequency else math.pi / 2))
+              * (-1 if name == 'antiphase' and ch == 1 else 1)
+              for i in range(count) for ch in range(channels)]
+    raw, target = tmp_path / 'raw.wav', tmp_path / 'out.wav'
+    original = _float_wav(values, channels=channels, rate=rate)
+    raw.write_bytes(original)
+    music._convert_music_chunk(raw, target, frame_count=frames, sample_rate=output_rate,
+                               gain=gain, ffmpeg=binary, cancelled=lambda: False,
+                               skip_frames=skip, allow_float32=True)
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(),
+                audio.getnframes()) == (1, 2, output_rate, frames)
+        samples = struct.unpack('<%dh' % frames, audio.readframes(frames))
+    assert not any(x in (-32768, 32767) for x in samples)
+    log = subprocess.run([binary, '-hide_banner', '-nostdin', '-i', str(target), '-af',
+        f'apad=whole_len={max(frames, output_rate)},loudnorm=I=-18:TP=-1:LRA=11:print_format=json',
+        '-f', 'null', '-'], capture_output=True, check=True, timeout=30).stderr
+    peak = parse_loudnorm_input(log.decode('utf-8', errors='replace'))['true_peak_dbfs']
+    if name in ('silence', 'antiphase'):
+        assert peak is None and not any(samples)
+    elif name in ('quiet', 'default_gain'):
+        assert max(abs(x) for x in samples) == pytest.approx(amplitude * gain * 32768, abs=3)
+    else:
+        assert peak is not None and peak <= -1.0
+        assert max(abs(x) for x in samples) > 0
+    assert raw.read_bytes() == original
+
+
+@pytest.mark.parametrize('defect', ['invalid-report', 'cancel', 'mutation'])
+def test_float_peak_measurement_failure_preserves_source(tmp_path, monkeypatch, defect):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    raw, target = tmp_path / 'source.wav', tmp_path / 'output.wav'
+    original = _float_wav([1.5, -1.5, .25, -.25] * 2000, rate=8000)
+    raw.write_bytes(original)
+    calls = []
+    real_run = music._run
+    stopped = False
+
+    def run(command, **kwargs):
+        nonlocal stopped
+        calls.append(command)
+        if defect == 'invalid-report':
+            return b'no measurement'
+        report = real_run(command, **kwargs)
+        if defect == 'cancel':
+            stopped = True
+        if defect == 'mutation':
+            import os
+            stamp = raw.stat()
+            raw.write_bytes(original[:-4] + struct.pack('<f', .75))
+            os.utime(raw, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
+        return report
+
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(InterruptedError if defect == 'cancel' else RuntimeError):
+        music._convert_music_chunk(raw, target, frame_count=8000, sample_rate=8000,
+                                   gain=.8, ffmpeg=binary, cancelled=lambda: stopped,
+                                   allow_float32=True)
+    assert len(calls) == 1 and not target.exists()
+    if defect != 'mutation':
+        assert raw.read_bytes() == original

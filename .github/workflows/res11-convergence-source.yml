@@ -11,7 +11,8 @@ permissions:
   contents: read
 concurrency:
   group: res11-source-${{ github.ref }}
-  cancel-in-progress: true
+  # The shared product PR must retain its active Windows/Linux proof while newer heads queue.
+  cancel-in-progress: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2204) }}
 jobs:
   source:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -20,7 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # Windows filesystem-heavy suites have exceeded the outer 25-minute job
+    # envelope; keep every strict per-suite watchdog and selector unchanged.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 40 || 25 }}
     defaults:
       run:
         shell: bash
@@ -73,6 +76,10 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-source-results/dependencies.json
+      - name: Require complete literal search and locator admission on the received source
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
       - name: Strict offline source qualification, skips are not passes
         run: |
           set -euo pipefail

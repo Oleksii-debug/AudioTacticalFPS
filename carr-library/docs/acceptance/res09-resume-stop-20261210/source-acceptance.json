@@ -1,0 +1,117 @@
+{
+  "schema": "resonance-resumed-translation-stop/1",
+  "status": "DONE",
+  "scope": "Stop during source section enumeration and retained accepted-prefix accounting; later resume without repeating accepted calls. No model quality or full-plan claim.",
+  "source_commit": "5c2d279301717c764f6350e61ce410b415079227",
+  "source_preimage": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+  "source_blob": "4233b391091bedbc4b17020f0a7394d1c0b9f8cd",
+  "regression_test_blob": "b07f94f79bd3bbb9d5a2a32c18af33cb63f742de",
+  "workflow_run": 48502984052,
+  "attempt": 1,
+  "os_results": [
+    {
+      "platform": "windows",
+      "job": 149001670191,
+      "artifact": 16385035459,
+      "bytes": 4841,
+      "sha256": "80b11e95b648afdddb655ec3599f8fbb1f032f79ad1e76ff6d14b937bb745ea0",
+      "primary_members": [
+        {
+          "name": "source-tree.txt",
+          "bytes": 41,
+          "sha256": "88d0226cfa6ff7f1b34b2c286abfc4d1af5252f337b2683f484ae4c8314f3ee7"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 2505,
+          "sha256": "cb696a846aac85a26d3f8afa26aa980923385ba6b182d19737aa65c0d86a6411"
+        },
+        {
+          "name": "module-blobs.txt",
+          "bytes": 202,
+          "sha256": "13d26e36d901d25d41aedecb4d4c639897647051f4d06e399e10677c6393b9bb"
+        },
+        {
+          "name": "strict-source.txt",
+          "bytes": 24498,
+          "sha256": "1dbb8daaf6995935314a9dfe4d00506bb5a02d577f87fbfc86d8216f5f654b4d"
+        },
+        {
+          "name": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "37b9723cb2b75275eaa3114fc49d17a14b56bf31f25c65d94b47d2a4556e142b"
+        }
+      ],
+      "passed": 128,
+      "failed": 0,
+      "skipped": 0,
+      "module_counts": [
+        2,
+        57,
+        28,
+        15,
+        26
+      ],
+      "status": "PASS"
+    },
+    {
+      "platform": "linux",
+      "job": 149001670541,
+      "artifact": 16382455336,
+      "bytes": 4763,
+      "sha256": "7077f587d63b0f94dca56acb1e6bf1075d53e95d88218a34579828f3189c1102",
+      "primary_members": [
+        {
+          "name": "dependencies.json",
+          "bytes": 2462,
+          "sha256": "5375c3ee07e13c17a739bc2bf88f849ee1d93285594f09bdcd83a3021813719d"
+        },
+        {
+          "name": "module-blobs.txt",
+          "bytes": 202,
+          "sha256": "13d26e36d901d25d41aedecb4d4c639897647051f4d06e399e10677c6393b9bb"
+        },
+        {
+          "name": "source-tree.txt",
+          "bytes": 41,
+          "sha256": "88d0226cfa6ff7f1b34b2c286abfc4d1af5252f337b2683f484ae4c8314f3ee7"
+        },
+        {
+          "name": "strict-source.txt",
+          "bytes": 24172,
+          "sha256": "2dd254917d3575e7e18b88d84b29fe9126e463d8ec8a4133212979cdbd8aa42d"
+        },
+        {
+          "name": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "37b9723cb2b75275eaa3114fc49d17a14b56bf31f25c65d94b47d2a4556e142b"
+        }
+      ],
+      "passed": 128,
+      "failed": 0,
+      "skipped": 0,
+      "module_counts": [
+        2,
+        57,
+        28,
+        15,
+        26
+      ],
+      "status": "PASS"
+    }
+  ],
+  "canonical_audit": "0e2d8264d4b21d195f5c50ca72eb3264fe243798",
+  "pre_fix_reproduction": "Two meaningful failures on the frozen unpatched receiver; 34 sections and 3 receipts continued after cancellation.",
+  "independent_source_review": "PASS; 51 cases including the two regressions and existing resume admission.",
+  "integration_source_base": "bacefdb589afd4c545252bdc117e10324e61d577",
+  "integration_source_test": "128 PASS, 0 failed/errors/skipped on the exact same patched source and test blobs, Python 3.12.16 Linux.",
+  "integration_checkout_disclosure": "An incomplete sparse checkout first lacked tests.ui; collection failed before executing tests. Restored tracked UI tests only and reran on unchanged application and regression files.",
+  "installer_c717_contains_change": false,
+  "claims_excluded": [
+    "whole product",
+    "whole plan",
+    "physical Windows 11 or manual NVDA",
+    "translation linguistic quality",
+    "actual provider inference in the deterministic tests"
+  ]
+}

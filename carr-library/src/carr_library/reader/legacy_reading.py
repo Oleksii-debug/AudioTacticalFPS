@@ -661,31 +661,38 @@ def project_from_snapshot(snapshot, *, title, original_path=None):
     return project
 
 
-def history_description(snapshot):
+def history_description(snapshot, *, translate=None):
+    """Describe verified historical data with optional display-only translation."""
+    if translate is None:
+        def translate(message, **values):
+            return message.format(**values) if values else message
     anchor = snapshot.source_anchor
-    lines = [snapshot.title, 'Historical revision: ' + str(snapshot.selected_revision),
-             'Saved cursor: ' + str(snapshot.saved_revision),
-             'Complete history: ' + str(len(snapshot.edits)) + ' edits',
-             'Original file SHA256: ' + snapshot.archive_sha256,
-             'Quotation authority: none. Captured verification flags remain historical data.']
+    lines = [snapshot.title,
+             translate('Historical revision: {revision}', revision=snapshot.selected_revision),
+             translate('Saved cursor: {revision}', revision=snapshot.saved_revision),
+             translate('Complete history: {count} edits', count=len(snapshot.edits)),
+             translate('Original file SHA256: {digest}', digest=snapshot.archive_sha256),
+             translate('Quotation authority: none. Captured verification flags remain historical data.')]
     if snapshot.session is not None:
         session = snapshot.session
-        lines.extend(('Retained reader-session envelope: exact original bytes are kept.',
-            'Historical text cursor: ' + str(session.cursor),
-            'Historical audio position in seconds: ' + str(session.audio_seconds),
-            'Saved voice/rate/volume are inert. Select current playback settings explicitly.'))
+        lines.extend((translate('Retained reader-session envelope: exact original bytes are kept.'),
+            translate('Historical text cursor: {cursor}', cursor=session.cursor),
+            translate('Historical audio position in seconds: {seconds}', seconds=session.audio_seconds),
+            translate('Saved voice/rate/volume are inert. Select current playback settings explicitly.')))
     if anchor is not None:
-        lines.extend(('Library: ' + anchor.workspace, 'Edition: ' + anchor.edition,
-                      'Source revision: ' + anchor.revision,
-                      'Source positions: ' + str(len(anchor.positions))))
+        lines.extend((translate('Library: {workspace}', workspace=anchor.workspace),
+                      translate('Edition: {edition}', edition=anchor.edition),
+                      translate('Source revision: {revision}', revision=anchor.revision),
+                      translate('Source positions: {count}', count=len(anchor.positions))))
     else:
-        lines.append('Independent legacy copy: no library source anchor.')
+        lines.append(translate('Independent legacy copy: no library source anchor.'))
     offset = 0
     for run in snapshot.runs:
         end = offset + len(run.text)
-        label = 'Exact snapshot offsets' if run.exact else 'Derived text'
-        source = ('none' if run.source_start is None
+        label = translate('Exact snapshot offsets' if run.exact else 'Derived text')
+        source = (translate('none') if run.source_start is None
                   else f'[{run.source_start}, {run.source_end})')
-        lines.append(f'{label}: reading [{offset}, {end}); source {source}.')
+        lines.append(translate('{label}: reading [{start}, {end}); source {source}.',
+                               label=label, start=offset, end=end, source=source))
         offset = end
     return '\n'.join(lines)

@@ -409,3 +409,321 @@ def test_close_revalidates_library_identity_through_playlist_restore(
     assert value.close() == []
     if stage == 'during':
         assert calls  # At least one successful guard preceded replacement.
+
+
+def test_new_stage_admission_refusal_cleans_actual_temporary_directory(tmp_path, monkeypatch):
+    from carr_library.audio import playback_processing as processing
+    from carr_library.audio.runtime import resolve_ffmpeg
+
+    binary = resolve_ffmpeg()
+    assert binary is not None, 'Playback acceptance requires the reviewed local FFmpeg runtime.'
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir()
+    scratch.mkdir()
+    source = recording(tmp_path / 'original.wav')
+    original = source.read_bytes()
+    checked, refused = processing.checked_directory, []
+
+    def refuse_new_stage(path, **kwargs):
+        candidate = Path(path)
+        if candidate.name.startswith('.carr-playback-'):
+            assert candidate.is_dir() and candidate.parent == scratch.resolve()
+            refused.append(candidate)
+            raise ValueError('Injected newly owned stage refusal.')
+        return checked(path, **kwargs)
+
+    def unexpected_processor(*args, **kwargs):
+        pytest.fail('A refused staging directory must not reach native processing.')
+
+    monkeypatch.setattr(processing, 'checked_directory', refuse_new_stage)
+    monkeypatch.setattr(processing, 'run_process', unexpected_processor)
+    with pytest.raises(ValueError, match='Injected newly owned stage refusal'):
+        processing.prepare_playback(source, PlaybackControls(speed=1.25), library_root=root,
+            ffmpeg=binary, temporary_parent=scratch,
+            budget=AudioBudget(threads=1, max_output_bytes=16 * 1024**2, reserve_disk_bytes=0))
+    assert len(refused) == 1 and not refused[0].exists()
+    assert not list(scratch.iterdir())
+    assert source.read_bytes() == original
+
+
+def _status_window(workspace, *, language='en', progress=None):
+    value, current, copies, paths = workspace
+    prepare(value)
+    value.play(.2)
+
+    class Text:
+        def __init__(self, value=''):
+            self.value = value
+        def GetValue(self):
+            return self.value
+        def ChangeValue(self, value):
+            self.value = value
+
+    window = module.PlaybackControlsDialog.__new__(module.PlaybackControlsDialog)
+    window.workspace, window.progress, window.language = value, progress, language
+    window.busy = window.closed = window.close_requested = window._destroyed = False
+    window._close_failed = False
+    window.alive, window._content_request = lambda: current[0], None
+    window.position, window.status = Text('2'), Text()
+    window.cancelled = threading.Event()
+    window._generation = 1
+    window.controls = lambda: None
+    return window
+
+
+@pytest.mark.parametrize('action', ['play', 'seek'])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_invalid_position_stays_readable_while_position_updates_until_success(
+        workspace, action, language):
+    window = _status_window(workspace, language=language)
+    player = window.workspace.player
+    before = len(player.native.plays)
+    getattr(window, action)()
+    error = window.status.GetValue()
+    assert error and len(player.native.plays) == before
+    for frame in (2400, 4000, 4800):
+        player.native.snapshot = replace(player.native.snapshot, position_frames=frame)
+        window.tick()
+        assert error in window.status.GetValue()
+        assert window._state('playing').capitalize() in window.status.GetValue()
+        assert str(frame / 8000) in window.status.GetValue()
+    window.position.ChangeValue('.3')
+    getattr(window, action)()
+    assert len(player.native.plays) == before + 1
+    window.tick()
+    assert error not in window.status.GetValue()
+
+
+@pytest.mark.parametrize('action', ['pause_resume', 'stop'])
+def test_native_action_failure_survives_ticks_until_that_action_succeeds(
+        workspace, monkeypatch, action):
+    window = _status_window(workspace)
+    native = window.workspace.player.native
+    method = 'pause' if action == 'pause_resume' else 'stop'
+
+    def fail():
+        raise RuntimeError('Synthetic output device refused the requested action.')
+
+    with monkeypatch.context() as failure:
+        failure.setattr(native, method, fail)
+        getattr(window, action)()
+        error = window.status.GetValue()
+        assert error == 'Synthetic output device refused the requested action.'
+        for _ in range(3):
+            window.tick()
+            assert error in window.status.GetValue()
+    getattr(window, action)()
+    window.tick()
+    assert error not in window.status.GetValue()
+
+
+def test_deferred_failed_action_remains_readable_until_queued_retry_actually_runs(workspace):
+    queued = []
+
+    class Progress:
+        def media_action(self, action, **kwargs):
+            queued.append((action, kwargs))
+            return SimpleNamespace(close=lambda: None)
+
+    def dispatch(index):
+        action, callbacks = queued[index]
+        assert callbacks['alive']()
+        try:
+            action()
+        except Exception as exc:
+            callbacks['failed'](exc)
+
+    window = _status_window(workspace, progress=Progress())
+    window.play()
+    dispatch(0)
+    error = window.status.GetValue()
+    assert error
+    window.tick()
+    assert error in window.status.GetValue()
+    window.position.ChangeValue('.3')
+    before = len(window.workspace.player.native.plays)
+    window.play()
+    window.tick()
+    assert len(window.workspace.player.native.plays) == before
+    assert error in window.status.GetValue()
+    dispatch(1)
+    window.tick()
+    assert len(window.workspace.player.native.plays) == before + 1
+    assert error not in window.status.GetValue()
+
+
+def test_worker_failure_remains_readable_until_successful_operation_arrives(workspace):
+    window = _status_window(workspace)
+    failed, succeeded = Future(), Future()
+    failed.set_exception(RuntimeError('Synthetic playback worker failed.'))
+    succeeded.set_result('accepted')
+    received = []
+    window._arrived(failed, 1, received.append, None, False)
+    error = window.status.GetValue()
+    assert error == 'Synthetic playback worker failed.'
+    window.tick()
+    assert error in window.status.GetValue()
+    window._arrived(succeeded, 1, received.append, None, False)
+    window.tick()
+    assert received == ['accepted']
+    assert error not in window.status.GetValue()
+
+
+def test_deferred_resume_that_no_longer_applies_cannot_clear_a_previous_failure(workspace):
+    window = _status_window(workspace)
+    window.play()
+    error = window.status.GetValue()
+    queued = []
+
+    class Progress:
+        def media_action(self, action, **kwargs):
+            queued.append((action, kwargs))
+            return SimpleNamespace(close=lambda: None)
+
+    player = window.workspace.player
+    window.progress = Progress()
+    player.native.snapshot = replace(player.native.snapshot, state='paused')
+    window.pause_resume()
+    player.native.snapshot = replace(player.native.snapshot, state='playing')
+    action, callbacks = queued[0]
+    assert callbacks['alive']()
+    action()
+    window.tick()
+    assert error in window.status.GetValue()
+    assert player.status().state == 'playing'
+
+
+@pytest.mark.parametrize('action', ['play', 'seek'])
+def test_invalid_new_position_retires_older_queued_playback(workspace, action):
+    queued, retired = [], []
+
+    class Progress:
+        def media_action(self, command, **kwargs):
+            queued.append((command, kwargs))
+            return SimpleNamespace(close=lambda: retired.append('closed'))
+
+    window = _status_window(workspace, progress=Progress())
+    player = window.workspace.player
+    window.position.ChangeValue('.3')
+    window.play()
+    pending, callbacks = queued[0]
+    assert callbacks['alive']()
+    before = len(player.native.plays)
+
+    window.position.ChangeValue('not a position')
+    getattr(window, action)()
+    error = window.status.GetValue()
+    assert error
+    # Even a callback already posted before cancellation must not play the
+    # superseded position or clear the newer validation error.
+    pending()
+    window.tick()
+    assert len(player.native.plays) == before
+    assert error in window.status.GetValue()
+    assert retired == ['closed']
+    assert not callbacks['alive']()
+    assert window._content_request is None and len(queued) == 1
+
+
+if os.name == 'nt':
+    def test_real_short_temp_alias_keeps_prepared_player_controls_current(tmp_path, monkeypatch, request):
+        import ctypes
+        from ctypes import wintypes
+        import tempfile
+        from carr_library.audio.runtime import resolve_ffmpeg
+
+        binary = resolve_ffmpeg()
+        assert binary is not None, 'Playback acceptance requires the reviewed local FFmpeg runtime.'
+        kernel = ctypes.WinDLL('kernel32.dll', use_last_error=True, winmode=0x800)
+        short_path = kernel.GetShortPathNameW
+        short_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+        short_path.restype = wintypes.DWORD
+
+        # Installed bulk workspaces may be on a volume that does not generate
+        # 8.3 names. Prefer the normal fixture, then try existing user scratch
+        # roots; a real short-name ancestor is sufficient. Never change volume
+        # settings, mock the Win32 API, or accept an unchanged path.
+        roots = [tmp_path, Path(tempfile.gettempdir())]
+        local_appdata = os.environ.get('LOCALAPPDATA')
+        if local_appdata:
+            roots.append(Path(local_appdata) / 'Temp')
+        seen = set()
+        for root in roots:
+            if not root.is_dir():
+                continue
+            root = root.resolve(strict=True)
+            if root in seen:
+                continue
+            seen.add(root)
+            owner = tempfile.TemporaryDirectory(prefix='Prepared Playback Alias Parent ', dir=root)
+            try:
+                parent = Path(owner.name)
+                canonical_parent = parent.resolve(strict=True)
+                capacity = short_path(str(canonical_parent), None, 0)
+                assert 1 < capacity <= 32768, f'GetShortPathNameW size failed: {ctypes.get_last_error()}'
+                buffer = ctypes.create_unicode_buffer(capacity)
+                written = short_path(str(canonical_parent), buffer, capacity)
+                assert 0 < written < capacity and len(buffer.value) == written
+                short_parent = Path(buffer.value)
+                if short_parent == canonical_parent:
+                    owner.cleanup()
+                    continue
+                assert short_parent.samefile(canonical_parent)
+                assert short_parent.resolve(strict=True) == canonical_parent
+            except BaseException:
+                owner.cleanup()
+                raise
+            request.addfinalizer(owner.cleanup)
+            break
+        else:
+            raise AssertionError('Playback acceptance requires a distinct real Windows short path in an owned temporary directory.')
+        assert short_parent != canonical_parent
+        monkeypatch.setattr(tempfile, 'tempdir', str(short_parent))
+
+        class SourceDevice(Device):
+            # Only the device backend is doubled in this source regression.
+            # Actual endpoint playback remains in windows_nvda_player_smoke.
+            def play(self, *args, start_paused=False, **kwargs):
+                super().play(*args, **kwargs)
+                if start_paused:
+                    self.pause()
+
+        root = tmp_path / 'library'
+        root.mkdir()
+        source = recording(tmp_path / 'original.wav')
+        original = source.read_bytes()
+        player = WavePlayer()
+        player.native = SourceDevice()
+        player.set_playlist([source])
+        value = module.PlaybackWorkspace(player, source, library_root=root, ffmpeg=binary)
+        try:
+            value.begin(AudioBudget(threads=1, max_output_bytes=16 * 1024**2, reserve_disk_bytes=0))
+            derivative = value.prepare(PlaybackControls(speed=1.25))
+            raw_stage = Path(derivative._temporary.name)
+            assert raw_stage.parent == short_parent
+            assert raw_stage != derivative.audio.parent
+            assert raw_stage.samefile(derivative.audio.parent)
+            assert derivative.audio == derivative.audio.resolve(strict=True)
+            info = wav_info(derivative.audio)
+            assert (info.frames, info.rate, info.channels) == (6400, 8000, 2)
+            assert derivative.source_sha256 == sha256(original).hexdigest()
+            value.play()
+            assert player.path == value.ready() == derivative.audio
+            assert player.status().state == 'playing'
+            value.pause_resume()
+            assert player.status().state == 'paused'
+            value.seek(.5)
+            assert player.status().state == 'paused' and player.status().position_frames == 3200
+            assert player.native.plays[-1][1] == .4
+            value.pause_resume()
+            assert player.status().state == 'playing'
+            value.stop()
+            assert player.status().state == 'stopped' and derivative.ready() == derivative.audio
+            assert value.close() == []
+            assert value.closed and player.playlist == (source.resolve(),)
+            assert player.status().state == 'stopped'
+            assert not raw_stage.exists() and not derivative.audio.parent.exists()
+            assert not list(parent.iterdir())
+            assert source.read_bytes() == original
+        finally:
+            value.close()

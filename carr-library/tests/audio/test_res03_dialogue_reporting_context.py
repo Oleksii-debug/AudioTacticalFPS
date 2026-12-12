@@ -1,0 +1,201 @@
+"""Independent authored regression cases for explicit reporting and document context.
+
+These fixed cases are not a human-quality benchmark and never infer identity.
+"""
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
+
+from carr_library.audio.dialogue_suggestions import suggest, approved_script
+from carr_library.ui.audio_studio import StudioController
+
+
+CASES = (
+    ('en_before_full_name', 'Anna Reed said, “Hold the door.”', [(1, 'Hold the door.', 'Anna Reed said,', '')]),
+    ('en_after_full_name', '“Not today!” Isaac Bell replied.', [(1, 'Not today!', '', 'Isaac Bell replied.')]),
+    ('en_after_inversion', '“Are you sure?” asked Mary Anne Smith.', [(1, 'Are you sure?', '', 'asked Mary Anne Smith.')]),
+    ('uk_before_full_name', 'Олена Коваль запитала: «Де лист?»', [(1, 'Де лист?', 'Олена Коваль запитала:', '')]),
+    ('uk_after_full_name', '«Зачекай», — відповіла Марія Іванівна Коваль.', [(1, 'Зачекай', '', ', — відповіла Марія Іванівна Коваль.')]),
+    ('uk_dash_full_name', '— Добре, — сказала Марія Коваль.', [(1, 'Добре', '', ', — сказала Марія Коваль.')]),
+    ('en_dash_full_name', '— Wait! — exclaimed Anna Reed.', [(1, 'Wait!', '', '— exclaimed Anna Reed.')]),
+    ('en_blank_before_list', 'Required supplies:\n\n— Rope\n— Lamp\n\n— Are you ready?', [(6, 'Are you ready?', '', '')]),
+    ('uk_blank_before_list', 'Потрібні документи:\r\n\r\n— Паспорт\r\n— Квиток\r\nВона повернулася.\r\n— Привіт!', [(6, 'Привіт!', '', '')]),
+    ('en_negative_clause', 'She never said, “Go.”', []),
+    ('uk_negative_clause', 'Вона не сказала: «Йди».', []),
+    ('en_unmarked_title', '“The Blue Moon” Alice Brown listed.', []),
+    ('en_nonterminal_clause', '“Come.” Anna Reed said. Then she left.', []),
+    ('uk_two_quotes', 'Олена Коваль сказала: «Так». Потім «Ні».', []),
+    ('en_plain_single', 'He asked, “Ready?”', [(1, 'Ready?', 'He asked,', '')]),
+    ('uk_plain_single', '— Чуєш? — запитала Орися.', [(1, 'Чуєш?', '', '— запитала Орися.')]),
+    ('uk_blank_after_first_list_item', 'Обладнання:\n— Мікрофон\n\n— Привіт!', [(4, 'Привіт!', '', '')]),
+    ('en_blank_after_speech_intro', 'She whispered:\n\n— Wait here.', [(3, 'Wait here.', '', '')]),
+    ('uk_blank_after_speech_intro', 'Вона прошепотіла:\n\n— Зачекай.', [(3, 'Зачекай.', '', '')]),
+    ('en_list_prose_terminates', 'Equipment:\n\nThe door opened.\n— Hello!', [(4, 'Hello!', '', '')]),
+    ('uk_ambiguous_dash', '— Так — але не зараз.', [(1, 'Так — але не зараз.', '', '')]),
+)
+
+
+@pytest.mark.parametrize('name,source,gold', CASES, ids=[case[0] for case in CASES])
+def test_reporting_and_document_context(name, source, gold):
+    p = suggest(source)
+    assert p.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert [(t.line, t.spoken, t.narration_before, t.narration_after) for t in p.turns] == gold
+    for t in p.turns:
+        assert source[t.start:t.end] == t.raw
+        assert t.suggested_role == 'Dialogue'
+
+
+SOURCE = ('Required supplies:\r\n\r\n— Rope\r\n— Lamp\r\n'
+          'Anna Reed said, “Hold the door.”\r\n— Добре, — сказала Марія Коваль.')
+PREFIX = ('Narrator: Required supplies:\r\n\r\nNarrator: — Rope\r\n'
+          'Narrator: — Lamp\r\nNarrator: Anna Reed said,\r\nAnna: Hold the door.\r\n')
+
+
+def test_review_approval_and_rejection_preserve_order_and_literal_source():
+    proposal = suggest(SOURCE)
+    assert tuple(t.line for t in proposal.turns) == (5, 6)
+    assert approved_script(SOURCE, proposal, ('Anna', '')) == (
+        PREFIX + 'Narrator: — Добре, — сказала Марія Коваль.')
+    assert approved_script(SOURCE, proposal, ('Anna', 'Maria')) == (
+        PREFIX + 'Maria: Добре\nNarrator: , — сказала Марія Коваль.')
+
+
+def test_controller_save_restore_and_undo_preserve_original():
+    with TemporaryDirectory() as root:
+        root = Path(root)
+        private = root / 'private'
+        private.mkdir()
+        c = StudioController(private_root=private)
+        c.new(SOURCE)
+        c.approve_dialogue_suggestions(c.dialogue_suggestions(), ('Anna', 'Maria'))
+        assert c.draft.source_text == SOURCE
+        plan = c.plan()
+        target = root / 'studio.json'
+        c.save(target)
+        restored = StudioController(private_root=private)
+        restored.open(target)
+        assert restored.draft.source_text == SOURCE
+        assert restored.plan() == plan
+        assert restored.undo_preparation()
+        assert restored.script == SOURCE
+        assert restored.redo_preparation()
+        assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source,spoken,before,after', (
+    ('“Are you certain?” asked the Captain.', 'Are you certain?', '', 'asked the Captain.'),
+    ('“Wait here!” the Doctor insisted.', 'Wait here!', '', 'the Doctor insisted.'),
+    ('The Captain said, “Stay.”', 'Stay.', 'The Captain said,', ''),
+    ('“Stay!” asked the Captain Smith.', 'Stay!', '', 'asked the Captain Smith.'),
+    ('the Captain Smith said, “Stay.”', 'Stay.', 'the Captain Smith said,', ''),
+    ("'Good evening!' said Nora.", 'Good evening!', '', 'said Nora.'),
+    ("Mara asked, 'Are you ready?'", 'Are you ready?', 'Mara asked,', ''),
+    ("'Don't leave,' said Nora.", "Don't leave,", '', 'said Nora.'),
+    ("O'Neil said, 'Stay here.'", 'Stay here.', "O'Neil said,", ''),
+))
+def test_literary_explicit_quote_boundaries(source, spoken, before, after):
+    p = suggest(source)
+    assert p.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert len(p.turns) == 1
+    t = p.turns[0]
+    assert (t.spoken, t.narration_before, t.narration_after) == (spoken, before, after)
+    assert source[t.start:t.end] == t.raw == source
+    assert t.suggested_role == 'Dialogue'
+    expected = '\n'.join(r + ': ' + v for r, v in (
+        ('Narrator', before), ('Actor', spoken), ('Narrator', after)) if v)
+    assert approved_script(source, p, ('Actor',)) == expected
+
+
+@pytest.mark.parametrize('source', (
+    "'A lone quotation.'",
+    "She read 'The Lantern'.",
+    "She never said, 'Go.'",
+    "Mara said, 'One.' Then 'Two.'",
+    "'A title' appeared in a catalogue.",
+    "Nora said, 'The “title” is strange.'",
+    "Nora said, 'Unclosed.",
+    '“Go!” the never said.',
+    '— Так! — він озирнувся. — Ходімо.',
+    '— Wait! — the lights dimmed. — Now.',
+))
+def test_ambiguous_literary_boundaries_are_not_actor_text(source):
+    assert suggest(source).turns == ()
+
+
+def test_multi_dash_row_remains_literal_narration_in_review():
+    source = '— Так! — він озирнувся. — Ходімо.\r\n— Зачекай!'
+    p = suggest(source)
+    assert tuple(t.line for t in p.turns) == (2,)
+    assert approved_script(source, p, ('Actor',)) == (
+        'Narrator: — Так! — він озирнувся. — Ходімо.\r\nActor: Зачекай!')
+
+
+@pytest.mark.parametrize('source,expected', (
+    ('Марко. Зачекай! (Відчиняє двері).\r\nОлена. Хто там?',
+     [('Марко', 'Зачекай!', '(Відчиняє двері).'), ('Олена', 'Хто там?', '')]),
+    ('Мавк а. Добрий день.\nЛука ш. Як ти?\nМавк а. Чудово!',
+     [('Мавк а', 'Добрий день.', ''), ('Лука ш', 'Як ти?', ''), ('Мавк а', 'Чудово!', '')]),
+    ('Alice. Wait! (Opens the door).\nDavid. Who is there?',
+     [('Alice', 'Wait!', '(Opens the door).'), ('David', 'Who is there?', '')]),
+))
+def test_period_play_blocks_require_corroboration_and_retain_stage_text(source, expected):
+    proposal = suggest(source)
+    assert [(t.suggested_role, t.spoken, t.narration_after) for t in proposal.turns] == expected
+    assert proposal.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert all(source[t.start:t.end] == t.raw for t in proposal.turns)
+    script = approved_script(source, proposal, tuple(t.suggested_role for t in proposal.turns))
+    for role, spoken, stage in expected:
+        assert role + ': ' + spoken in script
+        if stage:
+            assert 'Narrator: ' + stage in script
+    rejected = approved_script(source, proposal, ('Actor',) + ('',) * (len(expected) - 1))
+    for t in proposal.turns[1:]:
+        assert 'Narrator: ' + t.raw in rejected
+
+
+@pytest.mark.parametrize('source', (
+    'Олена. Зачекай! (Відчиняє двері).',
+    'Олена. Прийшла додому.\nМарко. Пішов до лісу.',
+    'Author. Book title.\nPublisher. Publishing house. (Second edition).',
+    'Dr. Smith went home. (It was late).\nMrs. Jones stayed.',
+    'Today. It is cold. (Very cold).\nTomorrow. It may be warmer.',
+    'Мавк а. Готова?\nЛука ш. Так.',
+    'Олена. Почекай (ще трохи) тут.\nМарко. Добре.',
+    'Олена. Зачекай! (Відчиняє двері).\n\nМарко. Де він?',
+))
+def test_unconfirmed_period_labels_remain_narration(source):
+    assert suggest(source).turns == ()
+
+
+@pytest.mark.parametrize('source', (
+    'London. Population is rising. (See Appendix).\nParis. Population is declining.',
+    'Київ. Населення зростає. (Див. таблицю).\nЛьвів. Населення зменшується.',
+    'Олена. Вона повернулася додому. (Вранці).\nМарко. Він залишився у лісі.',
+    'Paris. The train arrived. (It was late).\nLondon. The station closed.',
+    'Київ. Відкрили новий музей. (Вхід безкоштовний).\nЛьвів. Почався фестиваль.',
+    'Station. What changed? (Opens at noon).\nMuseum. What is the price?',
+    'Alex. The room was dark. (Opens the door).\nSam. The room was empty.',
+    'Alice. Wait! (Opens the door and reads the report).\nDavid. Who is there?',
+))
+def test_period_parenthetical_without_bounded_theatrical_evidence_stays_narration(source):
+    assert suggest(source).turns == ()
+
+
+@pytest.mark.parametrize('source,role,spoken,stage', (
+    ('Степан. Ну, слава Богу — дома! (Роздягається).\nОмелько. Де його поставить?',
+     'Степан', 'Ну, слава Богу — дома!', '(Роздягається).'),
+    ('Alice. Are you ready? (Sits down).\nDavid. Yes.',
+     'Alice', 'Are you ready?', '(Sits down).'),
+    ('Олена. Готова? (Підводиться).\nМарко. Так.',
+     'Олена', 'Готова?', '(Підводиться).'),
+))
+def test_bounded_period_stage_actions_preserve_original_and_review(source, role, spoken, stage):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 2
+    first = proposal.turns[0]
+    assert (first.suggested_role, first.spoken, first.narration_after) == (role, spoken, stage)
+    assert source[first.start:first.end] == first.raw
+    assert 'Narrator: ' + stage in approved_script(
+        source, proposal, (role, proposal.turns[1].suggested_role))

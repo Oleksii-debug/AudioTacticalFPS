@@ -1,0 +1,789 @@
+{
+  "schema": 1,
+  "status": "PASS_WITH_SCOPED_LIMITS",
+  "source_commit": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785",
+  "source_tree": "3299f226b2a4807c7b7f3678efc5a34fb8686ce2",
+  "local_identical_tree_revision": "a9f690eae5cdb3da180772a0728cfa937583d415",
+  "run": {
+    "id": 48429212387,
+    "run_attempt": 1,
+    "head_sha": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387",
+    "created_at": "2026-12-09T23:18:42Z",
+    "updated_at": "2026-12-09T23:23:09Z"
+  },
+  "jobs": [
+    {
+      "id": 148750952948,
+      "name": "windows-2022 / bounded source, reader handoff and Windows wheel",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:18:45Z",
+      "completed_at": "2026-12-09T23:23:09Z"
+    },
+    {
+      "id": 148750953131,
+      "name": "ubuntu-24.04 / bounded source, reader handoff and Windows wheel",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:18:46Z",
+      "completed_at": "2026-12-09T23:19:46Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16347227386,
+      "name": "resonance-first-party-wheel-43d63a9a55488bc33fcc0baf5f3c3cf696bb3785-1",
+      "size_in_bytes": 3122596,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16347227386",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16347227386/zip",
+      "expired": false,
+      "created_at": "2026-12-09T23:23:04Z",
+      "expires_at": "2026-12-16T23:23:02Z",
+      "updated_at": "2026-12-09T23:23:04Z",
+      "digest": "sha256:200c1126145eca339529780cadfe2da866039165f981349ecdac02903898e559",
+      "workflow_run": {
+        "id": 48429212387,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resfinish/usability-7d77-20261209",
+        "head_sha": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785"
+      },
+      "original_zip_verified": true
+    },
+    {
+      "id": 16345898294,
+      "name": "resfinish-usability-windows-2022-43d63a9a55488bc33fcc0baf5f3c3cf696bb3785-1",
+      "size_in_bytes": 376786,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16345898294",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16345898294/zip",
+      "expired": false,
+      "created_at": "2026-12-09T23:23:02Z",
+      "expires_at": "2026-12-16T23:23:00Z",
+      "updated_at": "2026-12-09T23:23:02Z",
+      "digest": "sha256:aab6af4dade8d4870287f72121c63b7a2a966cf8b5b4158e0168a97a7a975327",
+      "workflow_run": {
+        "id": 48429212387,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resfinish/usability-7d77-20261209",
+        "head_sha": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785"
+      },
+      "original_zip_verified": true
+    },
+    {
+      "id": 16344443740,
+      "name": "resfinish-usability-ubuntu-24.04-43d63a9a55488bc33fcc0baf5f3c3cf696bb3785-1",
+      "size_in_bytes": 308336,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16344443740",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16344443740/zip",
+      "expired": false,
+      "created_at": "2026-12-09T23:19:42Z",
+      "expires_at": "2026-12-16T23:19:40Z",
+      "updated_at": "2026-12-09T23:19:42Z",
+      "digest": "sha256:b7dcfe5686f282a62ba49b6b394ac6ddf7929b59978a9569a22f3695ee29ab6b",
+      "workflow_run": {
+        "id": 48429212387,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resfinish/usability-7d77-20261209",
+        "head_sha": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785"
+      },
+      "original_zip_verified": true
+    }
+  ],
+  "portable_contracts": {
+    "modules": 19,
+    "passed_each": 676,
+    "failed_each": 0,
+    "skipped_each": 0,
+    "environments": [
+      "linux_source",
+      "windows_source",
+      "windows_installed"
+    ],
+    "same_cases_in_all_three": true,
+    "cohort": [
+      {
+        "module": "tests/operations/test_resources.py",
+        "passed": 56
+      },
+      {
+        "module": "tests/audio/test_sapi_inventory_deadline.py",
+        "passed": 14
+      },
+      {
+        "module": "tests/ui/test_narration_editor.py",
+        "passed": 22
+      },
+      {
+        "module": "tests/ui/test_live_reading.py",
+        "passed": 38
+      },
+      {
+        "module": "tests/ui/test_res02_narration_editor_localization.py",
+        "passed": 40
+      },
+      {
+        "module": "tests/reader/test_narration.py",
+        "passed": 44
+      },
+      {
+        "module": "tests/test_reader_document_admission.py",
+        "passed": 25
+      },
+      {
+        "module": "tests/reader/test_res02_document_native_freshness.py",
+        "passed": 9
+      },
+      {
+        "module": "tests/ui/test_studio_voice_discovery_editing.py",
+        "passed": 13
+      },
+      {
+        "module": "tests/ui/test_audio_studio.py",
+        "passed": 66
+      },
+      {
+        "module": "tests/ui/test_audio_studio_entry_locale.py",
+        "passed": 50
+      },
+      {
+        "module": "tests/ui/test_save_all_current_drafts.py",
+        "passed": 3
+      },
+      {
+        "module": "tests/ui/test_audio_playback_controls.py",
+        "passed": 75
+      },
+      {
+        "module": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20
+      },
+      {
+        "module": "tests/ui/test_res13_studio_progress_titles.py",
+        "passed": 7
+      },
+      {
+        "module": "tests/ui/test_nvda_director_modal_cleanup.py",
+        "passed": 24
+      },
+      {
+        "module": "tests/ui/test_nvda_owned_research.py",
+        "passed": 81
+      },
+      {
+        "module": "tests/ui/test_audio_publication.py",
+        "passed": 66
+      },
+      {
+        "module": "tests/ui/test_res13_studio_action_locale.py",
+        "passed": 23
+      }
+    ],
+    "count_note": "676 selected portable contracts repeated in three environments, not 2028 distinct cases. Prior 646 belongs to 86dd. The separate SAPI module is 1 additional native pytest case in each Windows phase, with 2 internal scenarios."
+  },
+  "native_reader": {
+    "en": {
+      "unique_checks": 36,
+      "deadline_seconds": 30,
+      "origin_kinds": {
+        "source_before": {
+          "python-source": 48,
+          "namespace-package": 9
+        },
+        "source_after": {
+          "python-source": 104,
+          "namespace-package": 9
+        },
+        "bootstrap_before": {
+          "python-source": 4
+        },
+        "bootstrap_after": {
+          "python-source": 4
+        }
+      },
+      "probe_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915",
+      "source_unchanged": true,
+      "owned_top_level_windows_remaining": 0
+    },
+    "uk": {
+      "unique_checks": 36,
+      "deadline_seconds": 30,
+      "origin_kinds": {
+        "source_before": {
+          "python-source": 48,
+          "namespace-package": 9
+        },
+        "source_after": {
+          "python-source": 104,
+          "namespace-package": 9
+        },
+        "bootstrap_before": {
+          "python-source": 4
+        },
+        "bootstrap_after": {
+          "python-source": 4
+        }
+      },
+      "probe_sha256": "f7a8553db0e808078c0a0aee938cdffbd9449eca145ad89a59f5c898c8ff3915",
+      "source_unchanged": true,
+      "owned_top_level_windows_remaining": 0
+    }
+  },
+  "native_sapi": {
+    "source": {
+      "status": "PASS",
+      "test_cases": 1,
+      "internal_scenarios": 2,
+      "common_canonical_voice_ids": [
+        "sapi5:a4a21a4d14ca43b3714c2898",
+        "sapi5:dac5df3cd814aa727e5b904b"
+      ],
+      "engine_sha256": "cbd20f8314aab8ab87a6ca207675dc904094878e98e67f7d90a1e6562ae96a55",
+      "engine_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\engines.py",
+      "cases": [
+        {
+          "case": "ordinary",
+          "elapsed_seconds": 5.469000000000051,
+          "uses_native_worker": false,
+          "inventory_timeout_seconds": 10.0,
+          "synthesis_timeout_seconds": 300.0,
+          "controlled_primary_calls": [],
+          "voice_count": 2
+        },
+        {
+          "case": "primary-timeout-real-native-fallback",
+          "elapsed_seconds": 0.25,
+          "uses_native_worker": true,
+          "inventory_timeout_seconds": 10.0,
+          "synthesis_timeout_seconds": 300.0,
+          "controlled_primary_calls": [
+            {
+              "operation": "voices"
+            }
+          ],
+          "voice_count": 2
+        }
+      ]
+    },
+    "installed": {
+      "status": "PASS",
+      "test_cases": 1,
+      "internal_scenarios": 2,
+      "common_canonical_voice_ids": [
+        "sapi5:a4a21a4d14ca43b3714c2898",
+        "sapi5:dac5df3cd814aa727e5b904b"
+      ],
+      "engine_sha256": "cbd20f8314aab8ab87a6ca207675dc904094878e98e67f7d90a1e6562ae96a55",
+      "engine_path": "D:\\a\\_temp\\resfinish-usability-python-48429212387-1\\Lib\\site-packages\\carr_library\\audio\\engines.py",
+      "cases": [
+        {
+          "case": "ordinary",
+          "elapsed_seconds": 0.40599999999994907,
+          "uses_native_worker": false,
+          "inventory_timeout_seconds": 10.0,
+          "synthesis_timeout_seconds": 300.0,
+          "controlled_primary_calls": [],
+          "voice_count": 2
+        },
+        {
+          "case": "primary-timeout-real-native-fallback",
+          "elapsed_seconds": 0.23499999999989996,
+          "uses_native_worker": true,
+          "inventory_timeout_seconds": 10.0,
+          "synthesis_timeout_seconds": 300.0,
+          "controlled_primary_calls": [
+            {
+              "operation": "voices"
+            }
+          ],
+          "voice_count": 2
+        }
+      ]
+    }
+  },
+  "installed_origin_checks": {
+    "portable_modules": 19,
+    "native_sapi_modules": 1,
+    "files_per_module": 524
+  },
+  "source_inventory": {
+    "linux": {
+      "files": 3060,
+      "unchanged_file_map": true
+    },
+    "windows": {
+      "files": 3060,
+      "unchanged_file_map": true
+    },
+    "same_file_map_across_operating_systems": true,
+    "note": "Parsed file maps match exactly; receipt JSON bytes may differ by newline and before/after metadata."
+  },
+  "windows_runtime": {
+    "source_commit": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785",
+    "phase": "before_application_build",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "application_installed": false,
+    "application_build": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "speech_synthesis": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+  },
+  "isolated_interpreter": "D:\\a\\_temp\\resfinish-usability-python-48429212387-1\\Scripts\\python.exe",
+  "installed_package_roots": {
+    "carr_library": "D:\\a\\_temp\\resfinish-usability-python-48429212387-1\\Lib\\site-packages\\carr_library",
+    "bootstrap": "D:\\a\\_temp\\resfinish-usability-python-48429212387-1\\Lib\\site-packages\\bootstrap"
+  },
+  "pip_check": "PASS twice in original Windows job log; Linux original log also PASS",
+  "windows_steps": [
+    {
+      "name": "Require complete resource, reader and Studio regressions",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:19:28Z",
+      "completed_at": "2026-12-09T23:20:50Z",
+      "elapsed_whole_seconds": 82.0
+    },
+    {
+      "name": "Require actual installed Windows SAPI voices and native fallback from source",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:20:50Z",
+      "completed_at": "2026-12-09T23:20:57Z",
+      "elapsed_whole_seconds": 7.0
+    },
+    {
+      "name": "Require actual Windows English source handoff",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:20:57Z",
+      "completed_at": "2026-12-09T23:20:59Z",
+      "elapsed_whole_seconds": 2.0
+    },
+    {
+      "name": "Require actual Windows Ukrainian source handoff",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:20:59Z",
+      "completed_at": "2026-12-09T23:21:00Z",
+      "elapsed_whole_seconds": 1.0
+    },
+    {
+      "name": "Build, verify and install only the exact first-party Windows wheel",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:21:01Z",
+      "completed_at": "2026-12-09T23:21:22Z",
+      "elapsed_whole_seconds": 21.0
+    },
+    {
+      "name": "Require the same contracts from isolated installed Windows packages",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:21:22Z",
+      "completed_at": "2026-12-09T23:22:45Z",
+      "elapsed_whole_seconds": 83.0
+    },
+    {
+      "name": "Require the installed package to enumerate actual Windows SAPI voices and fallback",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:22:45Z",
+      "completed_at": "2026-12-09T23:22:46Z",
+      "elapsed_whole_seconds": 1.0
+    },
+    {
+      "name": "Admit the qualified first-party wheel and preserve its exact identity",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:22:46Z",
+      "completed_at": "2026-12-09T23:23:00Z",
+      "elapsed_whole_seconds": 14.0
+    }
+  ],
+  "first_party_wheel": {
+    "file": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 3176205,
+    "sha256": "07a5b125cad0e6d6f2fbbc6826526679d6967ca8f958e822af8c8d1a269addfa",
+    "record_rows": 613,
+    "source_payload_files": 596,
+    "python_files": 524
+  },
+  "independent_wheel_review_sha256": "1e2d9802c629bc887620ce53447921b66dfaf473aced7c7d287d7e03f8bac00a",
+  "retained_files": [
+    {
+      "path": "native-en.json",
+      "stored": {
+        "bytes": 52829,
+        "sha256": "b9d20077733bb483888147fd963549a7ce3f87b14b0905c9f6ece84431e4653f"
+      },
+      "decoded": {
+        "bytes": 52829,
+        "sha256": "b9d20077733bb483888147fd963549a7ce3f87b14b0905c9f6ece84431e4653f"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "native-en.json"
+    },
+    {
+      "path": "native-uk.json",
+      "stored": {
+        "bytes": 52925,
+        "sha256": "384bbff76e6b7fba9ba5063e69cba80327e86085ef17633584860e17930789e3"
+      },
+      "decoded": {
+        "bytes": 52925,
+        "sha256": "384bbff76e6b7fba9ba5063e69cba80327e86085ef17633584860e17930789e3"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "native-uk.json"
+    },
+    {
+      "path": "sapi-native-source.json",
+      "stored": {
+        "bytes": 3357,
+        "sha256": "923e477fd77ce8dc7dc70ed7c505bfab45879bb0b67f14e7adbe3ab885841cfc"
+      },
+      "decoded": {
+        "bytes": 3357,
+        "sha256": "923e477fd77ce8dc7dc70ed7c505bfab45879bb0b67f14e7adbe3ab885841cfc"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "sapi-native-source.json"
+    },
+    {
+      "path": "sapi-native-installed.json",
+      "stored": {
+        "bytes": 3391,
+        "sha256": "c40e6e0d4439a4db20aa3b44319369155dd7f0bf3a3c5389eb6819caee4eaf1b"
+      },
+      "decoded": {
+        "bytes": 3391,
+        "sha256": "c40e6e0d4439a4db20aa3b44319369155dd7f0bf3a3c5389eb6819caee4eaf1b"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "sapi-native-installed.json"
+    },
+    {
+      "path": "windows-runtime.json",
+      "stored": {
+        "bytes": 492,
+        "sha256": "8a88d17dff33ce981dd38397563b6ff3e3cfef16e399ba9fb643818551c7d5aa"
+      },
+      "decoded": {
+        "bytes": 492,
+        "sha256": "8a88d17dff33ce981dd38397563b6ff3e3cfef16e399ba9fb643818551c7d5aa"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "runtime.json"
+    },
+    {
+      "path": "wheel-install.txt",
+      "stored": {
+        "bytes": 1257,
+        "sha256": "53e2f75a4f18c64830e13250f1383271715caee1e72593f8a18a65a98002196d"
+      },
+      "decoded": {
+        "bytes": 1257,
+        "sha256": "53e2f75a4f18c64830e13250f1383271715caee1e72593f8a18a65a98002196d"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "wheel-install.txt"
+    },
+    {
+      "path": "wheel-qualification.json",
+      "stored": {
+        "bytes": 1266,
+        "sha256": "a8c2cbdb348868a4c5394fc78d6142dabc44c478c1585bd0c7acf283124fd691"
+      },
+      "decoded": {
+        "bytes": 1266,
+        "sha256": "a8c2cbdb348868a4c5394fc78d6142dabc44c478c1585bd0c7acf283124fd691"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "wheel-qualification.json"
+    },
+    {
+      "path": "wheel-source-proof.json",
+      "stored": {
+        "bytes": 362,
+        "sha256": "3c33267b4ceec459a0abad5071e5f4d700b4884e7222e54b00197327ca5d2522"
+      },
+      "decoded": {
+        "bytes": 362,
+        "sha256": "3c33267b4ceec459a0abad5071e5f4d700b4884e7222e54b00197327ca5d2522"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "wheel-source-proof.json"
+    },
+    {
+      "path": "sapi-native-source.txt",
+      "stored": {
+        "bytes": 1350,
+        "sha256": "766e2b34ef991051e67fb894f2cee063e0a7b80540d7f2b9d637fa699833e375"
+      },
+      "decoded": {
+        "bytes": 1350,
+        "sha256": "766e2b34ef991051e67fb894f2cee063e0a7b80540d7f2b9d637fa699833e375"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "sapi-native-source.txt"
+    },
+    {
+      "path": "sapi-native-installed.txt",
+      "stored": {
+        "bytes": 1450,
+        "sha256": "dbb49b7d93eeafe34dfa592bbd9281219ae06f9f2d66282134788d37f17589fd"
+      },
+      "decoded": {
+        "bytes": 1450,
+        "sha256": "dbb49b7d93eeafe34dfa592bbd9281219ae06f9f2d66282134788d37f17589fd"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "sapi-native-installed.txt"
+    },
+    {
+      "path": "windows-source-tests.txt.gz",
+      "stored": {
+        "bytes": 16410,
+        "sha256": "eff95cee5fc91aa9303b4a0783a3d5024f92f7399bc925440a6e59e55fdc8aef"
+      },
+      "decoded": {
+        "bytes": 137905,
+        "sha256": "78ce55a02aada9f6655e200208dee13448297ec74f51ac0749fdfdde54a0f2d4"
+      },
+      "compression": "gzip",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "source-tests.txt"
+    },
+    {
+      "path": "windows-installed-tests.txt.gz",
+      "stored": {
+        "bytes": 16402,
+        "sha256": "0e2134e89e271c3bfc6bc7ac0b91d01357ef8a09324db3265101970ff550cb49"
+      },
+      "decoded": {
+        "bytes": 135949,
+        "sha256": "d288193686afd440b5abcc5d05fc445e7db1a7e3d020807276624d542594751e"
+      },
+      "compression": "gzip",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "installed-tests.txt"
+    },
+    {
+      "path": "windows-source-before.json.gz",
+      "stored": {
+        "bytes": 149931,
+        "sha256": "82f9770bfd3654690f0c80d73fb9c38b29b67a248b25065357eb0bef91d196ec"
+      },
+      "decoded": {
+        "bytes": 364930,
+        "sha256": "99dc6aa58ff50c8fd1909ddb9b47e532d473871e009eaea3c467ed96981d4668"
+      },
+      "compression": "gzip",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "source-before.json"
+    },
+    {
+      "path": "windows-source-after.json.gz",
+      "stored": {
+        "bytes": 149917,
+        "sha256": "abe79df8ad4b960444ff9d4d377227e3f7f71822a207c841f18c3603af313e58"
+      },
+      "decoded": {
+        "bytes": 364890,
+        "sha256": "2ff3dfbc27f9f0191cfe9722514d352eac31d29b1cd1b49abeb6651e661bc103"
+      },
+      "compression": "gzip",
+      "kind": "original_artifact_member",
+      "artifact_id": 16345898294,
+      "artifact_member": "source-after.json"
+    },
+    {
+      "path": "linux-source-tests.txt.gz",
+      "stored": {
+        "bytes": 16172,
+        "sha256": "a298663d45e8ee04ffdb688f0008a2bd43a1391887f6a4333f875c6e33c7ed70"
+      },
+      "decoded": {
+        "bytes": 128896,
+        "sha256": "890e4f02b16e13a1804966a5a250b0b6ec61f2d3f8859103e54b3b8ce099db9e"
+      },
+      "compression": "gzip",
+      "kind": "original_artifact_member",
+      "artifact_id": 16344443740,
+      "artifact_member": "source-tests.txt"
+    },
+    {
+      "path": "linux-runtime.json",
+      "stored": {
+        "bytes": 419,
+        "sha256": "76e4325702e31bb03b10fd3c230374d9f0858b1d43a2cc7324ad8fe8ccfa48f9"
+      },
+      "decoded": {
+        "bytes": 419,
+        "sha256": "76e4325702e31bb03b10fd3c230374d9f0858b1d43a2cc7324ad8fe8ccfa48f9"
+      },
+      "compression": "none",
+      "kind": "original_artifact_member",
+      "artifact_id": 16344443740,
+      "artifact_member": "runtime.json"
+    },
+    {
+      "path": "windows-job.log.gz",
+      "stored": {
+        "bytes": 107801,
+        "sha256": "4ff49119e6fd1e3f180bdeb38fd343e20c9b069fcf442d4989eb7bf3a4f8028f"
+      },
+      "decoded": {
+        "bytes": 601627,
+        "sha256": "5f18c015f825ffa30ebdb4a9c193cabc0a156cc5ee7476d9e6ea9fb73941d1ad"
+      },
+      "compression": "gzip",
+      "kind": "original_workflow_job_log",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "linux-job.log.gz",
+      "stored": {
+        "bytes": 32989,
+        "sha256": "2339575a23fbb76eb40901e826e25b6ae5777ab57241ce3cb9e834a820b60658"
+      },
+      "decoded": {
+        "bytes": 204847,
+        "sha256": "56469abc1b29254e32685d99642083d74054bd3a4a9ba47b5fbb6d917c147afb"
+      },
+      "compression": "gzip",
+      "kind": "original_workflow_job_log",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "jobs-original.json",
+      "stored": {
+        "bytes": 9650,
+        "sha256": "3cef24e9f9549cf957546f69e130d8b7fa7e62c8055cc2da1c25d10dc2ff57d4"
+      },
+      "decoded": {
+        "bytes": 9650,
+        "sha256": "3cef24e9f9549cf957546f69e130d8b7fa7e62c8055cc2da1c25d10dc2ff57d4"
+      },
+      "compression": "none",
+      "kind": "original_github_metadata",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "artifacts-original.json",
+      "stored": {
+        "bytes": 2729,
+        "sha256": "ceef9a44520ade36455561dc639bb176370acbb7c0a2f23b045191b090f0167e"
+      },
+      "decoded": {
+        "bytes": 2729,
+        "sha256": "ceef9a44520ade36455561dc639bb176370acbb7c0a2f23b045191b090f0167e"
+      },
+      "compression": "none",
+      "kind": "original_github_metadata",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "run-original.json.gz",
+      "stored": {
+        "bytes": 1968,
+        "sha256": "800538977cad08747cba15176fad8a8382efed2399d7152949992016984fb7aa"
+      },
+      "decoded": {
+        "bytes": 14502,
+        "sha256": "bf9ab14d47c4c2865d663d4ada85ae405dd366b5eb1b54020bb6590f9ad6243d"
+      },
+      "compression": "gzip",
+      "kind": "original_github_metadata",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "read-only-receipt-validation.json",
+      "stored": {
+        "bytes": 11857,
+        "sha256": "10878d90e4e9d4121ac52b31b0e1caafc3b3de4c8585ff172d640d445225d61c"
+      },
+      "decoded": {
+        "bytes": 11857,
+        "sha256": "10878d90e4e9d4121ac52b31b0e1caafc3b3de4c8585ff172d640d445225d61c"
+      },
+      "compression": "none",
+      "kind": "derived_read_only_validation",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "independent-wheel-validation.json.gz",
+      "stored": {
+        "bytes": 27677,
+        "sha256": "810406a91032839817751b7baa8c8b50fd604dca8e7f48fa8fe40400880bc7e1"
+      },
+      "decoded": {
+        "bytes": 68026,
+        "sha256": "3d8a5c77efef678af97e16067ad39d9969b8cf0093a46ee49a3e8a46db7b694f"
+      },
+      "compression": "gzip",
+      "kind": "derived_read_only_wheel_validation",
+      "artifact_id": null,
+      "artifact_member": null
+    },
+    {
+      "path": "independent-wheel-review.json",
+      "stored": {
+        "bytes": 3812,
+        "sha256": "1e2d9802c629bc887620ce53447921b66dfaf473aced7c7d287d7e03f8bac00a"
+      },
+      "decoded": {
+        "bytes": 3812,
+        "sha256": "1e2d9802c629bc887620ce53447921b66dfaf473aced7c7d287d7e03f8bac00a"
+      },
+      "compression": "none",
+      "kind": "derived_read_only_wheel_review",
+      "artifact_id": null,
+      "artifact_member": null
+    }
+  ],
+  "limitations": {
+    "installed_native": "PASS_SAPI5_INVENTORY_AND_NATIVE_FALLBACK_ONLY",
+    "installed_native_ui": "NOT_RUN",
+    "nvda": "NOT_RUN_IN_THIS_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "speech_synthesis": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "full_windows_bundle": "NOT_BUILT",
+    "installed_product_release": "NOT_CLAIMED",
+    "third_party_dependency_payload": "NOT_INCLUDED",
+    "whole_product": "IN_PROGRESS",
+    "prior_receipts": "Prior86dd646 contract evidence and its director UKFAIL remain attached to their own revisions and are not rewritten."
+  },
+  "preservation": "Compressed files decode to exact original bytes; hashes and sizes of both stored and decoded representations are recorded. Original source/native/install execution occurred only in GitHub Actions run 48429212387, attempt 1."
+}

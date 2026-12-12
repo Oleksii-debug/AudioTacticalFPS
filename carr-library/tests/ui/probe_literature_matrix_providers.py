@@ -46,7 +46,7 @@ def observe(app, targets, timeout):
     with TemporaryDirectory(prefix='res13-matrix-providers-') as directory:
         out_path, err_path = Path(directory) / 'out.json', Path(directory) / 'err.txt'
         with out_path.open('w', encoding='utf-8') as out, err_path.open('w', encoding='utf-8') as err:
-            process = subprocess.Popen([sys.executable, '-B', str(client), '--client',
+            process = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', str(client), '--client',
                                         json.dumps(targets, ensure_ascii=False)], stdout=out, stderr=err)
             try:
                 deadline = time.monotonic() + timeout

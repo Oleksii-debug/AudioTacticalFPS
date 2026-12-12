@@ -17,6 +17,7 @@ from uuid import uuid4
 from ..audio.jobs import _close_stage_resource
 from ._state import atomic_json, local_path, read_json, regular, sync_directory
 from ._locks import NativeLock
+from .thermal import ThermalError, ThermalMonitor
 from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCancelled,
                      ResourceTimeout, ResourceUnavailable, ResourceConflict, ResourceStateError,
                      _seconds, _token)
@@ -68,6 +69,17 @@ def _read(path):
         return read_json(path, limit=_MAX_RECORD_BYTES)
     except (ValueError, UnicodeError) as exc:
         raise ResourceStateError('Resource policy or lease is invalid; admission stopped.') from exc
+
+
+def _admit_disk_directories(disks, identities):
+    """Reject a changed selected directory, including replacement on the same volume."""
+    for (path, _), identity in zip(disks, identities):
+        try:
+            info = regular(local_path(path, exists=True), directory=True)
+        except (OSError, ValueError) as exc:
+            raise ResourceStateError('The selected disk directory changed during admission.') from exc
+        if (info.st_dev, info.st_ino) != identity:
+            raise ResourceStateError('The selected disk directory changed during admission.')
 
 
 def _slot_generation(slot):
@@ -134,13 +146,21 @@ class ResourceLease:
         self._started, self._timeout = time.monotonic(), run_timeout
         self._pid, self._released = os.getpid(), False
         self.cleanup_pending = False
+        self._thermal_monitor = None
 
     def cancelled(self):
         """A stop signal only. Resources stay held until the worker is cleaned up."""
         if self._released or self._pid != os.getpid():
             return True
         self._stopped = self._stopped or bool(self._cancelled())
-        return self._stopped or (self._timeout is not None and time.monotonic() - self._started >= self._timeout)
+        return self.observed_cancelled()
+
+    def observed_cancelled(self):
+        """Read owned Stop/deadline/thermal state without reentering the caller."""
+        if self._released or self._pid != os.getpid():
+            return True
+        thermal_stop = self._thermal_monitor is not None and self._thermal_monitor.fault() is not None
+        return self._stopped or thermal_stop or (self._timeout is not None and time.monotonic() - self._started >= self._timeout)
 
     def checkpoint(self):
         if self._pid != os.getpid() or self._released or not self._lock.held:
@@ -148,6 +168,10 @@ class ResourceLease:
         self._stopped = self._stopped or bool(self._cancelled())
         if self._stopped:
             raise ResourceCancelled('Operation cancelled; finish native worker cleanup before leaving the reservation.')
+        if self._thermal_monitor is not None:
+            failure = self._thermal_monitor.fault()
+            if failure is not None:
+                raise ResourceCancelled(failure)
         if self._timeout is not None and time.monotonic() - self._started >= self._timeout:
             raise ResourceTimeout('Operation exceeded its cooperative execution time allowance.')
 
@@ -156,6 +180,8 @@ class ResourceLease:
             return
         if self._pid != os.getpid():
             raise ResourceStateError('A child process cannot release its parent reservation.')
+        if self._thermal_monitor is not None:
+            self._thermal_monitor.close()
         attempted = False
 
         def release_once(lock):
@@ -332,7 +358,8 @@ class ResourceBroker:
         _check_stop(cancelled)
         identities, slots, generations = set(), {}, {}
         legacy_entries = 0
-        with os.scandir(self.leases_root) as entries:
+        with _close_stage_resource(os.scandir(self.leases_root),
+                                   label='Resource lease inventory') as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
                 if index >= _MAX_RECORDS + 2 * _MAX_SLOTS:
@@ -517,6 +544,8 @@ class ResourceBroker:
         deadline = time.monotonic() + _seconds(timeout, 'Policy wait timeout')
         with self._gate(deadline, lambda: False):
             active = self._active()
+            if active and self.limits.thermal != limits.thermal:
+                raise ResourceConflict('Thermal policy cannot change while reservations are active.')
             if len(active) > limits.max_leases or any(self._usage(active)[name] > getattr(limits, name)
                                                      for name in ('cpu_slots', 'memory_bytes', 'disk_bytes')):
                 raise ResourceConflict('New resource limits would invalidate existing reservations.')
@@ -537,17 +566,19 @@ class ResourceBroker:
         run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
         if cancelled():
             raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
-        disks, volumes = [], []
+        disks, volumes, disk_identities = [], [], []
         for incoming, amount in request.disks:
             path = local_path(incoming, exists=True)
-            regular(path, directory=True)
+            info = regular(path, directory=True)
             disks.append((path, amount))
-            volumes.append(str(path.stat().st_dev))
+            volumes.append(str(info.st_dev))
+            disk_identities.append((info.st_dev, info.st_ino))
         if disks:
             offset = int(request.disk_path is not None)
             request = replace(request, disk_path=disks[0][0] if offset else None,
                               additional_disks=tuple(disks[offset:]))
         deadline, lease, attempted = time.monotonic() + timeout, None, False
+        reason = 'shared resources'
         # Cover the admission gate exit too: a release error after publication
         # must not strand a reservation before the first checkpoint.
         with _close_stage_resource(None, label='Resource reservation',
@@ -556,13 +587,16 @@ class ResourceBroker:
                 if cancelled():
                     raise ResourceCancelled('Resource admission was cancelled while waiting.')
                 if attempted and time.monotonic() >= deadline:
-                    raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+                    # The final polling sleep may cross the deadline. Keep the
+                    # last observed cause without another admission attempt.
+                    raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                 attempted = True
                 with self._gate(deadline, cancelled):
                     limits, active = self.limits, self._active(cancelled=cancelled)
                     _check_stop(cancelled)
                     if any(item['operation_id'] == operation_id for item in active):
                         raise ResourceConflict('This operation already holds a resource reservation.')
+                    _admit_disk_directories(disks, disk_identities)
                     reason = self._reason(request, volumes, active, limits)
                     # Do not introduce the V2 namespace while old workers own
                     # V1 reservations. Their final release still follows V1.
@@ -587,6 +621,7 @@ class ResourceBroker:
                                       'request': request.to_dict(), 'disk_volumes': volumes}
                             if cancelled():
                                 raise ResourceCancelled('Resource admission was cancelled before publication.')
+                            _admit_disk_directories(disks, disk_identities)
                             atomic_json(self.leases_root / (identity + '.json'), record)
                             lease = ResourceLease(self, record, lock, cancelled, run_timeout)
                         except BaseException:
@@ -599,7 +634,17 @@ class ResourceBroker:
                     if time.monotonic() >= deadline:
                         raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                     time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
+            # The captured policy cannot be replaced while this lease is active.
+            # Do not execute the hardware query while holding the admission gate.
             lease.checkpoint()
+            if limits.thermal is not None:
+                lease._thermal_monitor = ThermalMonitor(limits.thermal)
+                try:
+                    lease._thermal_monitor.start()
+                except ThermalError as exc:
+                    raise ResourceUnavailable(str(exc)) from exc
+                lease.checkpoint()
+            _admit_disk_directories(disks, disk_identities)
             token = _ACTIVE_LEASE.set((lease, threading.get_ident()))
             try:
                 yield lease
@@ -630,4 +675,5 @@ class ResourceBroker:
                 'crash_recovery': 'unlocked reservations reclaimed on the next admission or snapshot',
                 'orphan_native_workers_managed': False, 'network_sandbox': False,
                 'execution_cancellation': 'cooperative; live reservations are never expired or forcibly revoked',
+                'thermal_policy': 'optional selected NVIDIA GPU driver telemetry; cooperative Stop on limit or missing/overdue observation; not CPU measurement or a hardware interlock',
                 'configured_limits': self.limits.to_dict()}

@@ -16,7 +16,7 @@ from ..progress import (ProgressHub, ProgressPreferences, display_message,
                         finish_result, load_preferences, save_preferences)
 from ..progress_audio import (NotificationWorker, configured_registry,
                               voice_fingerprint)
-from .progress_labels import caption, elapsed_text, progress_text
+from .progress_labels import caption, elapsed_text, media_handoff_caption, notification_error, progress_text
 
 _UNSET = object()
 _IDLE = 'No operation is running.'
@@ -93,24 +93,33 @@ class _MediaRequest:
             self.close()
             raise
 
+    def _current(self):
+        return (not self.closed and not self.presenter.closed
+                and self.presenter.scope_current and self.presenter.library is self.scope)
+
     def _poll(self):
         self.timer = None
         if self.closed:
             return
-        if (self.presenter.closed or not self.presenter.scope_current
-                or self.presenter.library is not self.scope or not self.alive()):
+        if not self._current() or not self.alive() or not self._current():
             self.close()
             return
         if self.presenter._recording_holds:
             self.close()
             self.failed(RuntimeError('Stop the microphone recording and confirm cleanup before starting playback.'))
             return
-        if not self.hold.ready:
+        ready = self.hold.ready
+        # Native status access can re-enter the event loop. Do not start or
+        # requeue an invalidated request after returning from that boundary.
+        if not self._current():
+            self.close()
+            return
+        if not ready:
             if self.presenter.clock() >= self.deadline:
                 self.close()
                 self.failed(RuntimeError('Progress audio has not released its device. Playback was not started.'))
             else:
-                self.timer = self.presenter.wx.CallLater(25, self._poll)
+                self.timer = self.presenter.wx.CallLater(25, self._poll_deferred)
             return
         try:
             self.action()
@@ -118,6 +127,18 @@ class _MediaRequest:
             self.failed(exc)
         finally:
             self.close()
+
+    def _poll_deferred(self):
+        # A timer callback no longer has the constructor's cleanup boundary.
+        try:
+            self._poll()
+        except Exception as exc:
+            if self.closed:
+                raise  # Already settled, e.g. a failure callback itself raised.
+            try:
+                self.close()
+            finally:
+                self.failed(exc)
 
     def close(self):
         if not self.closed:
@@ -303,7 +324,11 @@ class OperationProgress:
     def register_player(self, player):
         key = object()
         self._players[key] = weakref.ref(player)
-        self._environment()
+        try:
+            self._environment()
+        except BaseException:
+            self._players.pop(key, None)
+            raise
         def remove():
             self._players.pop(key, None)
             self._environment()
@@ -360,6 +385,9 @@ class OperationProgress:
             raise RuntimeError('Another recording or playback handoff is active. Stop it before recording.')
         return _AudioHold(self, recording=recording)
 
+    def _report_media_error(self, error):
+        self.frame.report(media_handoff_caption(getattr(self.frame, 'ui_language', 'en'), str(error)))
+
     def media_action(self, action, *, alive=lambda: True, failed=None, timeout=5, on_close=None):
         """Wait asynchronously for our cue to stop before starting content.
 
@@ -369,13 +397,13 @@ class OperationProgress:
         if self.closed:
             return None
         if self._recording_holds:
-            (failed or (lambda exc: self.frame.report(str(exc))))(
+            (failed or self._report_media_error)(
                 RuntimeError('Stop the microphone recording and confirm cleanup before starting playback.'))
             return None
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError('Content-start waiting must be bounded.')
         return _MediaRequest(self, action, alive=alive,
-            failed=failed or (lambda exc: self.frame.report(str(exc))), timeout=timeout,
+            failed=failed or self._report_media_error, timeout=timeout,
             on_close=on_close)
 
     def set_session_quiet(self, quiet):
@@ -489,22 +517,36 @@ class OperationProgress:
         text = progress_text(value, language)
         if self._started is not None and value is not None and not value.terminal:
             text += elapsed_text(language, max(0, int(self.clock() - self._started)))
-        if self.notifications.error:
-            text += ' ' + self.notifications.error
+        error = self.notifications.error
+        if error:
+            text += ' ' + notification_error(language, error)
         self.frame.report(text)  # Explicit user query may move focus to the status text.
 
     def close(self):
         if self.closed:
             return
         self.closed = True
+        errors = []
+
+        def attempt(action):
+            try:
+                action()
+            except BaseException as exc:
+                errors.append(exc)
+
+        # Even a failed native release must not strand the other resources.
         for request in tuple(self._requests):
-            request.close()
+            attempt(request.close)
         if self.timer is not None:
-            self.timer.Stop()
-        self._voice_cancel.set()
-        self.notifications.close()
+            attempt(self.timer.Stop)
+        attempt(self._voice_cancel.set)
+        attempt(self.notifications.close)
         if self._voice_executor is not None:
-            self._voice_executor.shutdown(wait=False, cancel_futures=True)
+            attempt(lambda: self._voice_executor.shutdown(wait=False, cancel_futures=True))
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup('Progress shutdown failed.', errors)
 
 
 def _parse_progress_number(value, language, error):

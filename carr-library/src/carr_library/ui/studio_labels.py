@@ -1,11 +1,19 @@
 """Known desktop captions for the manual studio, using the frame's UI language."""
 
 SCRIPT_HELP = (
-    'Literal narration reads all entered text using the selected voice. Headings, speaker-like '
+    'Literal narration reads all entered text using the default voice or a saved selected-text voice. Headings, speaker-like '
     'labels and bracketed text stay spoken text. Source page separators become chapter boundaries.\n'
+    'For a separate word or passage, select its text in Script and choose Voice for selected text. '
+    'Review a local voice, then choose its fixed language or Project language. Cancel either choice to keep the current assignment. '
+    'Manage selected-text voices lists saved ranges, voices and languages and removes one or all assignments. '
+    'Use Speech settings for selected text to adjust native rate, pitch and volume for that exact range. '
+    'Unavailable controls stay disabled with an explanation. Reset speech settings keeps its voice and language. '
+    'Save with Ctrl+S. Remove assignments before changing the reading text or switching to a structured script.\n'
     'Choose Structured production script explicitly to interpret the following directions:\n'
     'Example directives:\n'
-    '[role Narrator voice=sapi5:default pan=center language=en]\n'
+    '[role Narrator voice=sapi5:default pan=center language=en stem_layout=mono]\n'
+    'Use stem_layout=mono or stereo (default stereo) to choose each isolated role stem. '
+    'Mono is an equal fold-down; master pan remains independent.\n'
     '# Chapter one\n'
     'Narrator: The door was closed.\n'
     '[pause 2]\n\n'
@@ -16,6 +24,9 @@ SCRIPT_HELP = (
     'Local music capabilities depend on the configured engine. No models download automatically.\n'
     'Register installed manifests in Local engine profiles. For optional music use the saved '
     'model_manifest=profiles/<profile-id>.json reference shown there. A project cannot select an executable.\n\n'
+    'For a selected ACE-Step or MusicGen cue, add description="Quiet strings answering a piano." '
+    'or use Scene music description at script cursor in Production. The description stays with the scene, '
+    'can be cleared, and is used on Render / resume. Procedural and FluidSynth cues use typed composition settings.\n\n'
     'Ctrl+S: Save project. Ctrl+Shift+S: Save project as. Ctrl+O: Open project. '
     'F6: move to Production. Ctrl+Enter: Preview plan. '
     'Ctrl+Alt+P: pause or resume playback. Ctrl+Alt+Left/Right: seek ten seconds. '
@@ -26,11 +37,66 @@ SCRIPT_HELP = (
     'The original is read-only. Use Output format and stems in Production to choose a format and whether to keep WAV stems. '
     'Use Edit scene markers in Production to name positions for the playback list. '
     'Place the script cursor in a dialogue line and use Role voice at script cursor to assign an installed voice. '
+    'Use Role stem channels at script cursor to choose a mono or stereo WAV stem. '
     'Save the project before rendering to keep resumable work. '
     'Named projects keep an automatic recovery draft while edited; Recover draft restores it explicitly.'
 )
 
 _UK = {
+    'Add audio bookmark...': 'Додати аудіозакладку...',
+    'Go to audio bookmark...': 'Перейти до аудіозакладки...',
+    'Delete audio bookmark...': 'Видалити аудіозакладку...',
+    'Audio bookmark name': 'Назва аудіозакладки',
+    'Audio bookmark time': 'Час аудіозакладки',
+    'Audio bookmarks': 'Аудіозакладки',
+    'Name this audio bookmark.': 'Введіть назву аудіозакладки.',
+    'Time in seconds for {recording}, from 0 to {duration}.': 'Час у секундах для запису «{recording}», від 0 до {duration}.',
+    '{name} — {recording} — {seconds} seconds': '{name} — {recording} — {seconds} секунд',
+    'Choose an audio bookmark to play.': 'Виберіть аудіозакладку для відтворення.',
+    'Choose the audio bookmark to delete.': 'Виберіть аудіозакладку для видалення.',
+    'Choose a listed audio bookmark.': 'Виберіть аудіозакладку зі списку.',
+    'Choose a recording in the saved playback queue.': 'Виберіть запис у збереженій черзі відтворення.',
+    'Saving audio bookmarks': 'Збереження аудіозакладок',
+    'Audio bookmark saved.': 'Аудіозакладку збережено.',
+    'Audio bookmark deleted.': 'Аудіозакладку видалено.',
+    'Playing audio bookmark: {name}.': 'Відтворюється аудіозакладка: {name}.',
+    'This playback queue has no audio bookmarks.': 'Ця черга відтворення не має аудіозакладок.',
+    'Enter an audio bookmark time within the selected recording.': 'Введіть час аудіозакладки в межах вибраного запису.',
+    'Restore the saved queue or add recordings before opening audio bookmarks.': 'Перш ніж відкрити аудіозакладки, відновіть збережену чергу або додайте записи.',
+    'Save the current playback position before opening audio bookmarks.': 'Збережіть поточну позицію відтворення, перш ніж відкрити аудіозакладки.',
+    'The audio bookmark changed. Open the bookmark list again.': 'Аудіозакладка змінилася. Відкрийте список закладок повторно.',
+    'A saved queue supports at most 1024 audio bookmarks.': 'Збережена черга підтримує щонайбільше 1024 аудіозакладки.',
+    'Invalid audio bookmark name, recording or timecode.': 'Некоректна назва, запис або час аудіозакладки.',
+    'Scene music description at script cursor...': 'Опис музики сцени в позиції курсора...',
+    'Music description for this scene': 'Опис музики цієї сцени',
+    'Instrumental description (one line, at most 8,000 characters; empty clears)':
+        'Опис інструментальної музики (один рядок, до 8 000 символів; порожнє поле очищує)',
+    'Scene: {scene}. Engine: {engine}.\n'
+    'Describe the instruments, atmosphere or musical response. '
+    'The existing local profile and composition settings stay selected. '
+    'Review the plan, save, then Render / resume to generate the changed cue.':
+        'Сцена: {scene}. Рушій: {engine}.\n'
+        'Опишіть інструменти, атмосферу або музичну відповідь. '
+        'Залишаються вибраними чинний локальний профіль і налаштування композиції. '
+        'Перегляньте план, збережіть його й виберіть «Рендеринг / продовжити», щоб створити змінену музику.',
+    'Choose Structured production script before editing scene music.':
+        'Перед редагуванням музики сцени виберіть структурований виробничий сценарій.',
+    'Place the cursor on one line in the scene whose music you want to edit.':
+        'Поставте курсор в одному рядку сцени, музику якої хочете редагувати.',
+    'Choose a configured local ACE-Step or MusicGen cue for this scene first.':
+        'Спершу виберіть для цієї сцени налаштовану локальну музику ACE-Step або MusicGen.',
+    'The Studio draft changed while editing music. Choose the scene again.':
+        'Під час редагування музики чернетка студії змінилася. Виберіть сцену знову.',
+    'Music description for {scene} updated. Press Ctrl+S to save.':
+        'Опис музики сцени «{scene}» оновлено. Натисніть Ctrl+S, щоб зберегти.',
+    'Music description must be text of at most 8000 characters.':
+        'Опис музики має бути текстом не довшим за 8 000 символів.',
+    'Music description contains a control character.': 'Опис музики містить недопустимий керувальний символ.',
+    'Music description must contain valid Unicode characters.': 'Опис музики має містити коректні символи Unicode.',
+    'A music description must fit on one script line.': 'Опис музики має вміщуватися в одному рядку сценарію.',
+    'Local voices loaded. Choose a voice for this project.': 'Локальні голоси завантажено. Виберіть голос для цього проєкту.',
+    'Local voice discovery cancelled.': 'Пошук локальних голосів скасовано.',
+    'No local voice is available. Install/configure a supported local voice and reload.': 'Немає доступного локального голосу. Установіть або налаштуйте підтримуваний локальний голос і оновіть список.',
     # Retained playback queue: native controls, lifecycle and status.
     "Save queue and position": "Зберегти чергу й позицію",
     "Restore saved queue": "Відновити збережену чергу",
@@ -118,11 +184,9 @@ _UK = {
     "New audio project saved in the library, including its current draft.": "Новий аудіопроєкт збережено в бібліотеці разом із поточною чернеткою.",
     "Recovery draft saved. Ctrl+S commits the project.": "Чернетку відновлення збережено. Ctrl+S зберігає проєкт.",
     "Recovery draft was not saved: {error}": "Чернетку відновлення не збережено: {error}",
-    "A different recovery draft is already saved. Recover it or use Save As.": "Уже збережено іншу чернетку відновлення. Відновіть її або скористайтеся командою «Зберегти як».",
-    "The recovery filename is already used by another document.": "Ім’я файлу відновлення вже використано іншим документом.",
-    "The recovery draft changed outside Audio Studio.": "Чернетку відновлення змінено поза Аудіостудією.",
-    "The saved project changed outside Audio Studio. Use Save As to preserve both versions.": "Збережений проєкт змінено поза Аудіостудією. Скористайтеся командою «Зберегти як», щоб зберегти обидві версії.",
     "Import original UTF-8 or Unicode text for narration": "Імпортувати оригінальний текст UTF-8 або Unicode для начитування",
+    "Choose valid UTF-8, UTF-16 or UTF-32 text.": "Виберіть коректний текст UTF-8, UTF-16 або UTF-32.",
+    "Imported text contains a NUL character. Choose a plain Unicode text file.": "Імпортований текст містить нульовий символ. Виберіть звичайний текстовий файл Unicode.",
     "Text imported as an immutable original with a separate editable reading copy.": "Текст імпортовано як незмінний оригінал з окремою редагованою копією для читання.",
     "{count} literal replacement(s) applied to the reading copy. Original text unchanged.": "Кількість дослівних замін у копії для читання: {count}. Оригінал не змінено.",
     "The dictionary has no additional unambiguous stress suggestions here.": "Словник не містить додаткових однозначних пропозицій наголосів для цього тексту.",
@@ -159,6 +223,8 @@ _UK = {
     "The Studio text or project changed. Preview stress again.": "Текст або проєкт студії змінився. Повторіть перегляд наголосів.",
     "Apply": "Застосувати",
     "Cancel": "Скасувати",
+    "Save changes": "Зберегти зміни",
+    "Discard changes": "Відхилити зміни",
     "Discovering installed local voices": "Пошук установлених локальних голосів",
     "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
     "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
@@ -188,6 +254,10 @@ _UK = {
     "Restore the audio project outside the private research-library folder.": "Відновіть аудіопроєкт поза приватною папкою дослідницької бібліотеки.",
     "Audio project snapshot saved: {snapshot}\n{files} files; {bytes} bytes.\nResearch libraries, API profiles and installed voice/music models require their separate backups.": "Резервну копію аудіопроєкту збережено: {snapshot}\nФайлів: {files}; байтів: {bytes}.\nДослідницькі бібліотеки, профілі API та встановлені моделі голосів і музики потребують окремих резервних копій.",
     "Audio project verified and restored: {directory}\nOutput now points to the restored audio folder. Render / resume verifies reusable completed chunks. Use Recover draft for any saved recovery copy. Installed voices and models must be configured locally.": "Аудіопроєкт перевірено й відновлено: {directory}\nРезультати тепер спрямовано до відновленої папки аудіо. Рендеринг або продовження перевіряє придатні для повторного використання завершені фрагменти. Для збереженої копії відновлення виберіть «Відновити чернетку». Встановлені голоси й моделі потрібно налаштувати локально.",
+    "A different recovery draft is already saved. Recover it or use Save As.": "Уже збережено іншу чернетку відновлення. Відновіть її або скористайтеся командою «Зберегти як».",
+    "The recovery filename is already used by another document.": "Ім’я файлу відновлення вже використано іншим документом.",
+    "The recovery draft changed outside Audio Studio.": "Чернетку відновлення змінено поза Аудіостудією.",
+    "The saved project changed outside Audio Studio. Use Save As to preserve both versions.": "Збережений проєкт змінено поза Аудіостудією. Скористайтеся командою «Зберегти як», щоб зберегти обидві версії.",
     "Backing up the idle audio project, recovery draft, assets, cache and completed output.": "Резервування неактивного аудіопроєкту, чернетки відновлення, ресурсів, кешу та завершених результатів.",
     "Verifying the snapshot before restoring into a new folder.": "Перевірка резервної копії перед відновленням у нову папку.",
     "Applying the scene marker edit": "Застосування змін мітки сцени",
@@ -202,6 +272,7 @@ _UK = {
     "The clip editor no longer belongs to the current open Studio draft.": "Редактор кліпів більше не належить поточній відкритій чернетці студії.",
     "Playing the selected saved clip. Stop playback is available in Production.": "Відтворюється вибраний збережений кліп. Зупинка відтворення доступна на сторінці виробництва.",
     "Clip copied. Choose a chapter and Start, then Paste clip.": "Кліп скопійовано. Виберіть главу й початкову позицію, потім вставте кліп.",
+    "Audio favorites updated in this draft. Save the project to update the library; original audio is retained.": "Обране аудіо оновлено в цій чернетці. Збережіть проєкт, щоб оновити бібліотеку; оригінальне аудіо збережено.",
     "Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.": "Зміни кліпу застосовано до чернетки. Скасування відновлює попередній сценарій; збережіть і відрендерте проєкт, щоб оновити майстер.",
     "Export separate reading copy": "Експортувати окрему копію для читання",
     "Text (*.txt)|*.txt|All files (*.*)|*.*": "Текст (*.txt)|*.txt|Усі файли (*.*)|*.*",
@@ -216,7 +287,7 @@ _UK = {
     "Every effect setting must be a number in its displayed range.": "Кожен параметр ефекту має бути числом у показаному діапазоні.",
     "The current production plan has no roles.": "Поточний виробничий план не містить ролей.",
     "Effect presets (*.json)|*.json": "Пресети ефектів (*.json)|*.json",
-    SCRIPT_HELP: "Дослівна начитка читає весь введений текст вибраним голосом. Заголовки, позначення мовців і текст у дужках залишаються озвучуваним текстом. Роздільники сторінок джерела стають межами глав.\nЯвно виберіть структурований виробничий сценарій, щоб інтерпретувати такі вказівки:\nПриклади директив:\n[role Narrator voice=sapi5:default pan=center language=en]\n# Chapter one\nNarrator: The door was closed.\n[pause 2]\n\nРозміщуйте музичну директиву перед першою озвученою реплікою її глави, наприклад [music mood=calm tempo=90 gain=0.12 seed=0].\n\nВикористовуйте ідентифікатори встановлених голосів зі списку. Невідомі директиви відхиляються. Вказівки природною мовою читаються як текст, якщо не виражені підтримуваною директивою. Можливості локальної музики залежать від налаштованого рушія. Моделі не завантажуються автоматично.\nРеєструйте встановлені маніфести в профілях локальних рушіїв. Для опційної музики використовуйте показане там збережене посилання model_manifest=profiles/<profile-id>.json. Проєкт не може вибирати виконуваний файл.\n\nCtrl+S: зберегти проєкт. Ctrl+Shift+S: зберегти проєкт як. Ctrl+O: відкрити проєкт. F6: перейти до виробництва. Ctrl+Enter: переглянути план. Ctrl+Alt+P: призупинити або продовжити відтворення. Ctrl+Alt+Left/Right: перейти на десять секунд. Ctrl+Alt+T: прочитати поточну позицію відтворення та пристрій. Tab і Shift+Tab: навігація іменованими нативними елементами. Escape: закриття із захистом незбережених змін. Використовуйте звичні клавіатурні команди редагування на сторінці сценарію. Сторінка підготовки застосовує явні дослівні заміни й має окремі кнопки скасування та повтору. Оригінал доступний лише для читання. На сторінці виробництва відкрийте налаштування формату результату й окремих доріжок, щоб вибрати формат і збереження окремих WAV-доріжок. Редагуйте маркери сцени, щоб назвати позиції у списку відтворення. Розмістіть курсор сценарію у репліці й виберіть голос ролі в позиції курсора, щоб призначити встановлений голос. Збережіть проєкт перед рендерингом, щоб мати змогу продовжити роботу. Іменовані проєкти автоматично зберігають чернетку відновлення під час редагування; команда відновлення чернетки повертає її явно.",
+    SCRIPT_HELP: "Дослівна начитка читає весь введений текст основним голосом або збереженим голосом виділеного тексту. Заголовки, позначення мовців і текст у дужках залишаються озвучуваним текстом. Роздільники сторінок джерела стають межами глав.\nДля окремого слова або фрагмента виділіть його текст на сторінці сценарію й виберіть «Голос для виділеного тексту». Перевірте локальний голос, а потім виберіть його окрему мову або мову проєкту. Скасування будь-якого з двох виборів зберігає чинне призначення. «Керувати голосами виділеного тексту» показує збережені діапазони, голоси й мови та видаляє одне або всі призначення. «Параметри мовлення виділеного тексту» змінюють нативні швидкість, висоту й гучність для точного діапазону. Недоступні параметри вимкнені з поясненням. Скидання параметрів зберігає голос і мову. Збережіть зміни клавішами Ctrl+S. Перед зміною тексту начитки або переходом до структурованого сценарію видаліть призначення.\nЯвно виберіть структурований виробничий сценарій, щоб інтерпретувати такі вказівки:\nПриклади директив:\n[role Narrator voice=sapi5:default pan=center language=en stem_layout=mono]\nВиберіть stem_layout=mono або stereo (типово stereo) для окремої доріжки кожної ролі. Моно — рівномірне зведення каналів; панорама майстер-доріжки не змінюється.\n# Chapter one\nNarrator: The door was closed.\n[pause 2]\n\nРозміщуйте музичну директиву перед першою озвученою реплікою її глави, наприклад [music mood=calm tempo=90 gain=0.12 seed=0].\n\nВикористовуйте ідентифікатори встановлених голосів зі списку. Невідомі директиви відхиляються. Вказівки природною мовою читаються як текст, якщо не виражені підтримуваною директивою. Можливості локальної музики залежать від налаштованого рушія. Моделі не завантажуються автоматично.\nРеєструйте встановлені маніфести в профілях локальних рушіїв. Для опційної музики використовуйте показане там збережене посилання model_manifest=profiles/<profile-id>.json. Проєкт не може вибирати виконуваний файл.\n\nДля вибраної музики ACE-Step або MusicGen додайте description=\"Тихі струнні відповідають піаніно.\" або скористайтеся командою опису музики сцени в позиції курсора на сторінці виробництва. Опис зберігається зі сценою, його можна очистити, а рендеринг використовує його для зміненої музики. Процедурний рушій і FluidSynth використовують типізовані налаштування композиції.\n\nCtrl+S: зберегти проєкт. Ctrl+Shift+S: зберегти проєкт як. Ctrl+O: відкрити проєкт. F6: перейти до виробництва. Ctrl+Enter: переглянути план. Ctrl+Alt+P: призупинити або продовжити відтворення. Ctrl+Alt+Left/Right: перейти на десять секунд. Ctrl+Alt+T: прочитати поточну позицію відтворення та пристрій. Tab і Shift+Tab: навігація іменованими нативними елементами. Escape: закриття із захистом незбережених змін. Використовуйте звичні клавіатурні команди редагування на сторінці сценарію. Сторінка підготовки застосовує явні дослівні заміни й має окремі кнопки скасування та повтору. Оригінал доступний лише для читання. На сторінці виробництва відкрийте налаштування формату результату й окремих доріжок, щоб вибрати формат і збереження окремих WAV-доріжок. Редагуйте маркери сцени, щоб назвати позиції у списку відтворення. Розмістіть курсор сценарію у репліці й виберіть голос ролі в позиції курсора, щоб призначити встановлений голос. Для моно- чи стереодоріжки скористайтеся кнопкою каналів доріжки ролі в позиції курсора. Збережіть проєкт перед рендерингом, щоб мати змогу продовжити роботу. Іменовані проєкти автоматично зберігають чернетку відновлення під час редагування; команда відновлення чернетки повертає її явно.",
     "Local effect controls": "Локальне керування ефектами",
     "Use Structured production script and Role and master effect chains.": "Використовуйте структурований виробничий сценарій і ланцюги ефектів ролей та майстер-доріжки.",
     "Edit, move, bypass or remove steps, then Apply chain changes.": "Редагуйте, переміщуйте, обходьте або видаляйте кроки, потім застосуйте зміни ланцюга.",
@@ -225,6 +296,11 @@ _UK = {
     "Save named preset writes a separate reusable file after destination approval.": "Збереження іменованого пресета записує окремий багаторазовий файл після підтвердження місця призначення.",
     "Preset files contain only a name and typed numeric effects, never voices or executable paths.": "Файли пресетів містять лише назву й типізовані числові ефекти, а не голоси чи шляхи до виконуваних файлів.",
     "Reverb uses four reflections. Pitch and tempo are separate controls.": "Реверберація використовує чотири відбиття. Висота тону й темп регулюються окремо.",
+    "Reverb pre-delay": "Попередня затримка реверберації",
+    "Reverb damping": "Демпфування реверберації",
+    "Gate hold": "Утримання гейта",
+    "Gate hold keeps the linked detector open after its last threshold crossing; release follows the selected interval. Zero uses the original gate.": "Утримання гейта зберігає спільний детектор відкритим після останнього перетину порога; відпускання починається після вибраного інтервалу. Нуль використовує початковий гейт.",
+    "Reverb uses four reflections. Pre-delay shifts only reflections; damping reduces their high frequencies. Zero keeps the original response. Pitch and tempo are separate controls.": "Реверберація використовує чотири відбиття. Попередня затримка зміщує лише відбиття, а демпфування послаблює їхні високі частоти. Нуль зберігає початковий відгук. Висота тону й темп регулюються окремо.",
     "Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.": "Співвідношення dry/wet майстер-доріжки — лінійне змішування від 0 (сухий сигнал) до 1 (повністю оброблений), без автоматичної нормалізації підсилення.",
     "The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.": "Майстер-доріжка має захисну межу 0.95. Темп і висота тону застосовуються лише до ролей до вимірювання тривалості.",
     "Master chapter files are exact frame slices of the processed programme; stems are pre-master.": "Файли глав майстер-доріжки є точними зрізами кадрів обробленої програми; окремі доріжки зберігаються до майстер-обробки.",
@@ -282,6 +358,25 @@ _UK = {
     "Apply loaded preset": "Застосувати завантажений пресет",
     "Save named preset...": "Зберегти іменований пресет...",
     "Preview built-in preset...": "Переглянути вбудований пресет...",
+    "Configure graphic equalizer...": "Налаштувати графічний еквалайзер...",
+    "Graphic equalizer": "Графічний еквалайзер",
+    "Graphic equalizer preset": "Пресет графічного еквалайзера",
+    "Graphic equalizer status": "Стан графічного еквалайзера",
+    "Ten fixed frequency bands. Up and Down adjust the focused gain by 0.5 dB. Zero gain bypasses that band.\nPreview keeps the current chain. Apply loaded preset replaces only the selected pending chain.\nAn enabled band needs input audio above twice its frequency; unsupported input rates are refused.\nPositive gains can increase loudness. Start at zero and preview at a comfortable volume.": "Десять фіксованих частотних смуг. Стрілки вгору й униз змінюють підсилення вибраної смуги на 0.5 дБ. Нульове підсилення обходить цю смугу.\nПерегляд зберігає поточний ланцюг. Застосування завантаженого пресета замінює лише вибраний очікуваний ланцюг.\nУвімкнена смуга потребує частоти дискретизації вхідного аудіо понад подвійну частоту смуги; непідтримуване вхідне аудіо відхиляється.\nДодатне підсилення може збільшити гучність. Починайте з нуля й слухайте за комфортної гучності.",
+    "{frequency} Hz gain ({minimum} to {maximum} dB; step {step})": "Підсилення {frequency} Гц (від {minimum} до {maximum} дБ; крок {step})",
+    "Bypass all bands and retain their gains": "Обійти всі смуги зі збереженням підсилення",
+    "Review the gains, then preview this preset.": "Перевірте підсилення, потім перегляньте цей пресет.",
+    "Gain is now {gain} dB.": "Підсилення тепер {gain} дБ.",
+    "All bands are at zero and bypassed.": "Підсилення всіх смуг нульове, усі смуги обходяться.",
+    "Reset all bands to zero": "Скинути всі смуги до нуля",
+    "Preview equalizer preset": "Переглянути пресет еквалайзера",
+    "Enter numeric text for every graphic equalizer band.": "Введіть числове значення для кожної смуги графічного еквалайзера.",
+    "Every equalizer gain must be a number from -12 to 12 dB.": "Підсилення кожної смуги має бути числом від -12 до 12 дБ.",
+    "Enter one gain for each of the ten fixed equalizer bands.": "Введіть підсилення для кожної з десяти фіксованих смуг еквалайзера.",
+    "Choose whether to bypass the complete graphic equalizer.": "Виберіть, чи обходити весь графічний еквалайзер.",
+    "Graphic equalizer gain must be a finite number between -12 and 12.": "Підсилення графічного еквалайзера має бути скінченним числом від -12 до 12.",
+    "Configure graphic equalizer previews ten fixed bands with numeric gains, Up/Down adjustment, reset and bypass. Apply loaded preset replaces only the selected pending chain.": "Налаштування графічного еквалайзера відкриває десять фіксованих смуг із числовим підсиленням, зміною стрілками вгору/вниз, скиданням і обходом. Застосування завантаженого пресета замінює лише вибраний очікуваний ланцюг.",
+    "Graphic equalizer bands with zero gain are bypassed. Each enabled frequency must be below half the actual input audio rate.": "Смуги графічного еквалайзера з нульовим підсиленням обходяться. Частота кожної ввімкненої смуги має бути нижчою за половину фактичної частоти дискретизації вхідного аудіо.",
     "Apply chain changes": "Застосувати зміни ланцюга",
     "Cancel chain changes": "Скасувати зміни ланцюга",
     "Choose Structured production script before editing role or master effects.": "Перед редагуванням ефектів ролі або майстер-доріжки виберіть структурований виробничий сценарій.",
@@ -310,6 +405,76 @@ _UK = {
     'Pronunciation or reading replacement': 'Заміна для вимови або читання',
     'Replace all matching occurrences': 'Замінити всі збіги',
     'Apply literal replacement': 'Застосувати дослівну заміну',
+    'Voice for selected text...': 'Голос для виділеного тексту...',
+    'Voice for selected text': 'Голос для виділеного тексту',
+    'Language for selected text': 'Мова виділеного тексту',
+    'Project language ({code})': 'Мова проєкту ({code})',
+    'Choose the language requested from this voice. A fixed language remains unchanged when the project language changes.': 'Виберіть мову, яку запитувати в цього голосу. Окремо вибрана мова не зміниться після зміни мови проєкту.',
+    'Selected-text voice and language assigned. Save the project to retain them.': 'Голос і мову виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.',
+    'Choose a language only with a selected-span voice.': 'Мову можна призначити лише разом із голосом виділеного тексту.',
+    'Use a language code such as en, uk, or sk-SK.': 'Використайте код мови, наприклад en, uk або sk-SK.',
+    'Speech settings for selected text...': 'Параметри мовлення виділеного тексту...',
+    'Speech settings for selected text': 'Параметри мовлення виділеного тексту',
+    'Select spoken text before choosing its speech settings.': 'Виділіть текст для озвучування перед вибором параметрів мовлення.',
+    'This selected-text voice is unavailable. Choose an installed voice or reload local voices.': 'Голос виділеного тексту недоступний. Виберіть установлений голос або оновіть список локальних голосів.',
+    'This saved voice is unavailable. Reset its speech settings, then choose another installed voice.': 'Цей збережений голос недоступний. Скиньте його параметри мовлення, а потім виберіть інший установлений голос.',
+    'This voice does not support: {controls}. Reset speech settings or choose a supported voice.': 'Цей голос не підтримує: {controls}. Скиньте параметри мовлення або виберіть голос із потрібною підтримкою.',
+    'Speech rate': 'Швидкість мовлення',
+    'Speech pitch': 'Висота мовлення',
+    'Speech volume': 'Гучність мовлення',
+    'Speech rate from -10 to 10': 'Швидкість мовлення від -10 до 10',
+    'Speech pitch from -10 to 10': 'Висота мовлення від -10 до 10',
+    'Speech volume from 0 to 100 percent': 'Гучність мовлення від 0 до 100 відсотків',
+    'Voice: {voice}\nSelected text: {text}\n'
+    'These settings are sent to the voice during synthesis. '
+    'Zero rate and pitch, and 100 percent volume, keep its normal settings.':
+        'Голос: {voice}\nВиділений текст: {text}\n'
+        'Ці параметри передаються голосу під час синтезу. '
+        'Нульові швидкість і висота та гучність 100 відсотків зберігають звичайні параметри голосу.',
+    'Unavailable for this voice (disabled): {controls}.': 'Недоступні для цього голосу (вимкнені): {controls}.',
+    'Selected text and voice capabilities': 'Виділений текст і можливості голосу',
+    'Reset speech settings': 'Скинути параметри мовлення',
+    'Apply speech settings': 'Застосувати параметри мовлення',
+    'Enter speech volume from 0 to 100, using a decimal point.': 'Введіть гучність мовлення від 0 до 100, використовуючи десяткову крапку.',
+    'Selected-text speech settings applied. Save the project to retain them.': 'Параметри мовлення виділеного тексту застосовано. Збережіть проєкт, щоб зберегти їх.',
+    'Speech settings are unchanged. No voice assignment was added.': 'Параметри мовлення не змінилися. Окремий голос не призначено.',
+    'Rate {rate}; pitch {pitch}; volume {volume}%': 'Швидкість {rate}; висота {pitch}; гучність {volume}%',
+    'Manage selected-text voices...': 'Керувати голосами виділеного тексту...',
+    'Manage selected-text voices': 'Керування голосами виділеного тексту',
+    'Select spoken text before choosing its voice.': 'Виділіть текст для озвучування перед вибором голосу.',
+    'Choose a local voice for the selected text. The original and default voice remain unchanged.': 'Виберіть локальний голос для виділеного тексту. Оригінал і основний голос залишаються незмінними.',
+    'Selected-text voice assigned. Save the project to retain it.': 'Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.',
+    'No selected-text voice overrides are saved.': 'Окремі голоси для виділеного тексту не призначено.',
+    'Remove all selected-text voices': 'Видалити всі окремі голоси виділеного тексту',
+    'Choose which saved voice assignment to remove.': 'Виберіть, яке збережене призначення голосу видалити.',
+    'Selected-text voice assignment removed. Save the project.': 'Призначення голосу виділеного тексту видалено. Збережіть проєкт.',
+    'The Studio text or project changed. Review selected voices again.': 'Текст або проєкт студії змінився. Перегляньте призначення голосів знову.',
+    'Remove selected-span voice overrides before changing the reading text or mode.': 'Видаліть окремі голоси виділеного тексту перед зміною тексту або режиму.',
+    'Selected-span voices require an independent literal narration.': 'Окремі голоси виділеного тексту потребують незалежної дослівної начитки.',
+    'Select complete characters and line breaks for a voice override.': 'Виділіть цілі символи та переноси рядків для призначення голосу.',
+    'Select text with exact original-source offsets.': 'Виділіть текст із точними позиціями в оригіналі.',
+    'Select spoken text within one source segment.': 'Виділіть текст для озвучування в межах одного фрагмента джерела.',
+    'Selected-span voices must be ordered and cannot overlap.': 'Діапазони окремих голосів мають бути впорядковані й не перекриватися.',
+    'The narration source or reading copy changed. Review selected voices again.': 'Джерело або копія для начитки змінилися. Перегляньте призначення голосів знову.',
+    'Choose a valid local voice.': 'Виберіть допустимий локальний голос.',
+    'Choose a nonempty selected-span range.': 'Виділіть непорожній діапазон тексту.',
+    'Review local dialogue suggestions...': 'Переглянути локальні пропозиції діалогів...',
+    'Review local dialogue suggestions': 'Перегляд локальних пропозицій діалогів',
+    'Review dialogue in the unchanged original narration before preparation edits.': 'Перегляньте діалоги в незміненому оригіналі начитки до редакторської підготовки.',
+    'No explicit local dialogue markers were found.': 'Явних ознак діалогу не знайдено.',
+    'Source lines and suggested roles; literary dashes do not identify a speaker.': 'Рядки джерела й запропоновані ролі; літературне тире не визначає мовця.',
+    'One role per numbered source line. Leave a row empty to keep its original narration.': 'Одна роль на пронумерований рядок. Залиште після двокрапки порожньо, щоб зберегти початкову начитку.',
+    'Keep every numbered role row in its original order.': 'Збережіть кожен пронумерований рядок ролі в початковому порядку.',
+    'Reviewed structured dialogue copy': 'Перевірена структурована копія діалогу',
+    'Use this reviewed structured copy? Original source stays unchanged; outer line whitespace is normalized for speech.': 'Застосувати перевірену структуровану копію? Оригінал не зміниться; крайні пробіли рядків нормалізуються для мовлення.',
+    'Reviewed dialogue copy applied. Assign local role voices and save the project.': 'Перевірену копію діалогів застосовано. Призначте локальні голоси ролям і збережіть проєкт.',
+    'The original text or dialogue suggestions changed. Review again.': 'Оригінальний текст або пропозиції змінилися. Перегляньте їх знову.',
+    'Choose a smaller original text for dialogue review.': 'Виберіть менший оригінальний текст для перегляду діалогів.',
+    'Dialogue review supports ordinary text lines only.': 'Перегляд діалогів підтримує лише звичайні текстові рядки.',
+    'Choose at least one dialogue suggestion and review every role.': 'Виберіть щонайменше одну пропозицію діалогу та перегляньте всі ролі.',
+    'Enter one role name per suggestion.': 'Введіть одне ім’я ролі для кожної пропозиції.',
+    'Enter one valid role name per suggestion.': 'Введіть одне допустиме ім’я ролі для кожної пропозиції.',
+    'The reviewed dialogue copy could not preserve every spoken line.': 'Перевірена копія діалогів не змогла зберегти всі озвучувані рядки.',
     'Suggest Ukrainian stress...': 'Запропонувати українські наголоси...',
     'Undo preparation edit': 'Скасувати правку підготовки',
     'Redo preparation edit': 'Повторити правку підготовки',
@@ -335,6 +500,22 @@ _UK = {
     'Edit chapter clips': 'Редагувати кліпи глави',
     'Edit scene markers...': 'Редагувати маркери сцени...',
     'Role voice at script cursor...': 'Голос ролі в позиції курсора сценарію...',
+    'Role stem channels at script cursor...': 'Канали доріжки ролі в позиції курсора сценарію...',
+    'Mono: one channel': 'Моно: один канал',
+    'Stereo: two channels': 'Стерео: два канали',
+    'Channels for this role stem': 'Канали окремої доріжки ролі',
+    'Role {role}. Current stem: {mode}.\n'
+    'Mono averages left and right equally, without increasing the peak. '
+    'Opposite-phase sound can cancel. Master pan and other stems stay unchanged.\n'
+    'Enable WAV stems in Output format and stems to export this choice.':
+        'Роль {role}. Поточна доріжка: {mode}.\n'
+        'Моно усереднює лівий і правий канали порівну без збільшення пікового рівня. '
+        'Протифазний звук може взаємно погаситися. Панорама майстер-файлу й інші доріжки не змінюються.\n'
+        'Увімкніть окремі WAV-доріжки в налаштуванні «Формат результату й окремі доріжки», щоб експортувати цей вибір.',
+    'The script changed while choosing stem channels. Choose the role again.':
+        'Сценарій змінився під час вибору каналів доріжки. Виберіть роль ще раз.',
+    'Stem for {role} set to {mode}. Press Ctrl+S to save.':
+        'Для доріжки ролі {role} вибрано {mode}. Натисніть Ctrl+S для збереження.',
     'Dialogue language at script cursor...': 'Мова діалогу в позиції курсора сценарію...',
     'Dialogue take at script cursor...': 'Дубль діалогу в позиції курсора сценарію...',
     'Dialogue delivery at script cursor...': 'Подача діалогу в позиції курсора сценарію...',
@@ -382,6 +563,7 @@ _UK = {
     'Read playback controls': 'Прочитати параметри відтворення',
     'Rendered chapters and scene markers': 'Готові глави та маркери сцени',
     'Playback chapters and segments': 'Глави й сегменти відтворення',
+    'Marker: {title}': 'Маркер: {title}',
     'Go to selected segment': 'Перейти до вибраного сегмента',
     'Previous segment': 'Попередній сегмент', 'Next segment': 'Наступний сегмент',
     'Audio Studio status and render progress': 'Стан аудіостудії та перебіг рендерингу',
@@ -412,6 +594,9 @@ _UK = {
     'Sound cue settings': 'Налаштування звукового ефекту',
     'Duration in seconds': 'Тривалість у секундах',
     'Seed for reproducible generation': 'Початкове число для відтворюваної генерації (seed)',
+    'Neural seed (31-bit worker mapping; repeatability varies)': 'Початкове число нейромоделі (31-бітове перетворення; повторюваність залежить від середовища)',
+    'MusicGen (audio-context continuation)': 'MusicGen (продовження з аудіоконтекстом)',
+    'ACE-Step 1.5 (independent or audio-context sections, per manifest)': 'ACE-Step 1.5 (незалежні частини або продовження з аудіоконтекстом, за маніфестом)',
     'Local music engine': 'Локальний музичний рушій',
     'Choose an installed local engine.': 'Виберіть установлений локальний рушій.',
     'Procedural score and MIDI': 'Процедурна партитура й MIDI',

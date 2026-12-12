@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from .membership import Catalog
 from .read_views import _snapshot, active_collections, browse_editions
 from ..citations.anchors import validate_span
-from ..research.span_snapshot import MAX_PAYLOAD, _decode_snapshot
+from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
 from ..research.topic_tree import TopicTree, _VISIBLE
 
 
@@ -201,7 +201,8 @@ def _evidence_links(db, workspace, selected, topic_labels, check, text_budget):
         try:
             if payload is None:
                 raise ValueError('Oversized evidence snapshot.')
-            anchors = validate_span(_decode_snapshot(payload, checksum))
+            primary, _ = decode_evidence_snapshot(payload, checksum)
+            anchors = validate_span(primary)
             identity = anchors[0].identity
             if identity.workspace != workspace:
                 raise ValueError('Evidence belongs to a different library.')
@@ -367,55 +368,80 @@ def display_value(value):
     return ''.join(result)
 
 
-def _heading(analysis, title):
-    scope = 'Library: ' + display_value(analysis.workspace_name)
+def _format_message(message, **values):
+    return message.format(**values) if values else message
+
+
+def _warning_text(warning, translate):
+    """Translate only the canonical counted warning; keep other details opaque."""
+    displayed = display_value(warning)
+    if not isinstance(warning, str):
+        return displayed
+    count, _, _rest = warning.partition(' ')
+    template = ('{count} stored evidence record(s) could not be linked to a source. '
+                'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+    if (count.isascii() and count.isdecimal() and len(count) <= 5
+            and 0 < int(count) <= MAX_EVIDENCE and str(int(count)) == count
+            and warning == template.format(count=count)):
+        return translate(template, count=count)
+    return displayed
+
+
+def _heading(analysis, title, translate):
+    scope = translate('Library: {name}', name=display_value(analysis.workspace_name))
     if analysis.collection_id is not None:
-        scope += '\nCollection: ' + display_value(analysis.collection_name)
+        scope += '\n' + translate('Collection: {name}', name=display_value(analysis.collection_name))
     else:
-        scope += '\nScope: all sources in this library.'
-    return [title, scope, NOTICE, *(display_value(warning) for warning in analysis.warnings)]
+        scope += '\n' + translate('Scope: all sources in this library.')
+    return [title, scope, translate(NOTICE), *(_warning_text(warning, translate) for warning in analysis.warnings)]
 
 
-def format_overview(analysis):
-    """Screen-reader-friendly inventory; all values describe the selected scope."""
+def format_overview(analysis, *, translate=None):
+    """Screen-reader-friendly inventory; original catalog values remain literal."""
+    tr = translate or _format_message
     rows = analysis.sources
-    parts = _heading(analysis, 'Library overview')
+    parts = _heading(analysis, tr('Library overview'), tr)
     total = lambda field: sum(getattr(row, field) for row in rows)
     parts.extend([
-        f'Source editions: {len(rows)}.',
-        f'Active text units: {total("text_units")}; indexed text units: {total("indexed_units")}.',
-        f'Physical PDF pages: {total("physical_pages")}; unpaginated logical segments: {total("logical_segments")}.',
-        f'Physical pages with a matching active review record: {total("recorded_review_pages")}.',
-        f'Saved evidence links in visible topics: {total("evidence_count")}.',
-        f'Sources used in visible research topics: {sum(row.evidence_count > 0 for row in rows)}.',
-        f'Sources outside active collections: {sum(not row.collections for row in rows)}.',
-        f'Sources with checklist items: {sum(bool(row.issues) for row in rows)}.',
+        tr('Source editions: {count}.', count=len(rows)),
+        tr('Active text units: {active}; indexed text units: {indexed}.',
+           active=total('text_units'), indexed=total('indexed_units')),
+        tr('Physical PDF pages: {physical}; unpaginated logical segments: {logical}.',
+           physical=total('physical_pages'), logical=total('logical_segments')),
+        tr('Physical pages with a matching active review record: {count}.', count=total('recorded_review_pages')),
+        tr('Saved evidence links in visible topics: {count}.', count=total('evidence_count')),
+        tr('Sources used in visible research topics: {count}.', count=sum(row.evidence_count > 0 for row in rows)),
+        tr('Sources outside active collections: {count}.', count=sum(not row.collections for row in rows)),
+        tr('Sources with checklist items: {count}.', count=sum(bool(row.issues) for row in rows)),
     ])
     languages = Counter(row.language if row.language and row.language.strip() else
-                        'Unknown language' for row in rows)
+                        tr('Unknown language') for row in rows)
     if languages:
-        parts.append('Languages:\n' + '\n'.join(f'{display_value(name)}: {count} source(s).'
-                     for name, count in sorted(languages.items())))
+        parts.append(tr('Languages:') + '\n' + '\n'.join(tr('{name}: {count} source(s).',
+            name=display_value(name), count=count) for name, count in sorted(languages.items())))
     collections = Counter(name for row in rows for name in row.collections)
     if collections:
-        parts.append('Active collection membership (a source can belong to several):\n' + '\n'.join(
-            f'{display_value(name)}: {count} source(s).' for name, count in sorted(collections.items())))
+        parts.append(tr('Active collection membership (a source can belong to several):') + '\n' + '\n'.join(
+            tr('{name}: {count} source(s).', name=display_value(name), count=count)
+            for name, count in sorted(collections.items())))
     if not rows:
-        parts.append('No sources in this scope. Import a source or choose another collection.')
+        parts.append(tr('No sources in this scope. Import a source or choose another collection.'))
     return '\n\n'.join(parts)
 
 
-def format_checklist(analysis):
+def format_checklist(analysis, *, translate=None):
     """Explain concrete catalog tasks without treating missing optional data as false facts."""
-    parts = _heading(analysis, 'Source metadata and indexing checklist')
-    parts.append('Missing authors or language mean no value is recorded; they do not prove an error. '
-                 'Collection membership is optional. Do not invent metadata to clear this list.')
+    tr = translate or _format_message
+    parts = _heading(analysis, tr('Source metadata and indexing checklist'), tr)
+    parts.append(tr('Missing authors or language mean no value is recorded; they do not prove an error. '
+                    'Collection membership is optional. Do not invent metadata to clear this list.'))
     for number, row in enumerate((row for row in analysis.sources if row.issues), 1):
-        actions = '\n'.join('- ' + ISSUE_LABELS[code] for code in row.issues)
-        parts.append(f'{number}. {display_value(row.title).strip() or "Untitled source"}\n'
-                     f'Source ID: {display_value(row.edition_id)}\n'
-                     f'Authors: {display_value("; ".join(row.authors)).strip() or "Not recorded"}\n{actions}')
+        actions = '\n'.join('- ' + tr(ISSUE_LABELS[code]) for code in row.issues)
+        parts.append(f'{number}. {display_value(row.title).strip() or tr("Untitled source")}\n'
+                     + tr('Source ID: {identity}', identity=display_value(row.edition_id)) + '\n'
+                     + tr('Authors: {authors}', authors=display_value('; '.join(row.authors)).strip()
+                          or tr('Not recorded')) + '\n' + actions)
     if not any(row.issues for row in analysis.sources):
-        parts.append('No checklist items were found in this scope.' if analysis.sources else
-                     'No sources in this scope. Import a source or choose another collection.')
+        parts.append(tr('No checklist items were found in this scope.' if analysis.sources else
+                        'No sources in this scope. Import a source or choose another collection.'))
     return '\n\n'.join(parts)

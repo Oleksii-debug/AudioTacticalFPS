@@ -125,3 +125,76 @@ def test_active_dispatch_cannot_be_reconciled_while_profile_rotates(tmp_path):
     assert calls == ['Bearer ' + KEY_ONE]
     row, = BudgetLedger(ledger.path).report('job')
     assert row['state'] == 'complete' and row['output_sha256'] == hashlib.sha256(GOOD).hexdigest()
+
+
+@pytest.mark.parametrize('case', ['unsent', 'sent', 'completion-before-commit', 'completion-after-commit'])
+def test_failed_settlement_never_hides_dispatch_status_or_releases_reservation(tmp_path, monkeypatch, case):
+    import sqlite3
+
+    vault, store, saved, request, ledger = setup(tmp_path)
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(True)
+        if case == 'sent':
+            raise TimeoutError(KEY_ONE)
+        return GOOD
+
+    gateway = ProviderGateway(ledger, vault=vault, transport=SimpleNamespace(post=post))
+    permit = approval(saved, request)
+    original_finish = ledger._finish_locked
+
+    def fail_finish(identity, *, output_sha256=None):
+        if case == 'completion-after-commit' and output_sha256 is not None:
+            original_finish(identity, output_sha256=output_sha256)
+        raise sqlite3.OperationalError('injected settlement failure ' + KEY_TWO)
+
+    def fail_cancel(identity):
+        raise sqlite3.OperationalError('injected settlement failure ' + KEY_TWO)
+
+    with monkeypatch.context() as patch:
+        if case == 'unsent':
+            def reject_credential(*args):
+                raise OSError(KEY_ONE)
+            patch.setattr(vault, 'get', reject_credential)
+            patch.setattr(ledger, '_cancel_before_send_locked', fail_cancel)
+        else:
+            patch.setattr(ledger, '_finish_locked', fail_finish)
+        with pytest.raises(ProviderError) as caught:
+            perform(gateway, saved, request, permit)
+        message = str(caught.value)
+        assert 'local reservation could not be settled' in message
+        assert ('No request was sent' if case == 'unsent' else 'uncertain charge status') in message
+        assert KEY_ONE not in message and KEY_TWO not in message
+        assert caught.value.__suppress_context__
+    assert calls == ([] if case == 'unsent' else [True])
+    reopened = BudgetLedger(ledger.path)
+    row, = reopened.report('job')
+    expected_state = 'complete' if case == 'completion-after-commit' else 'reserved'
+    assert row['state'] == expected_state and row['estimate_micros'] == 5
+    assert row['output_sha256'] == (hashlib.sha256(GOOD).hexdigest() if expected_state == 'complete' else None)
+    retry = ProviderGateway(reopened, vault=vault, transport=SimpleNamespace(post=post))
+    for identity in ('op', 'retry'):
+        with pytest.raises(ProviderError):
+            perform(retry, saved, request, permit, identity)
+    assert calls == ([] if case == 'unsent' else [True])
+
+
+@pytest.mark.parametrize('interrupt', [KeyboardInterrupt, SystemExit])
+def test_interrupt_is_preserved_when_reservation_settlement_fails(tmp_path, monkeypatch, interrupt):
+    import sqlite3
+
+    vault, store, saved, request, ledger = setup(tmp_path)
+
+    def post(*args, **kwargs):
+        raise interrupt()
+
+    def fail_finish(*args, **kwargs):
+        raise sqlite3.OperationalError(KEY_TWO)
+
+    gateway = ProviderGateway(ledger, vault=vault, transport=SimpleNamespace(post=post))
+    monkeypatch.setattr(ledger, '_finish_locked', fail_finish)
+    with pytest.raises(interrupt) as caught:
+        perform(gateway, saved, request, approval(saved, request))
+    assert caught.value.__notes__ == ['Provider reservation settlement failed; review the ledger before retrying.']
+    assert BudgetLedger(ledger.path).report('job')[0]['state'] == 'reserved'

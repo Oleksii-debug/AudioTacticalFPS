@@ -1,10 +1,12 @@
 """Manual original music and sound cues through the shared local studio worker."""
 from pathlib import Path
+from time import monotonic as _generation_clock
 from uuid import uuid4
 
-from ..audio.model_manifest import LocalModelManifest
+from ..audio.model_manifest import LocalModelManifest, MAX_MODEL_MANIFEST_BYTES, digest_file
 from ..audio.models import MUSIC_GENRES, MUSIC_INSTRUMENTS, MUSIC_KEYS, MUSIC_METERS, MusicDirection
-from ..audio.music import MOODS, SOUND_CUES, render_music, render_sound_cue
+from ..audio.music import (MOODS, SOUND_CUES, fluidsynth_resume_admission,
+                           neural_resume_admission, procedural_resume_admission, render_music, render_sound_cue)
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.paths import filename_component
 from ..operations.admission import generation_request
@@ -70,14 +72,24 @@ def show_generation(studio):
     def choose(title, label, choices):
         return dialogs.choose(parent, text(title), text(label), tuple(text(choice) for choice in choices))
 
-    def choose_file(title, wildcard, style, default=''):
+    def choose_file(title, wildcard, style, default='', *, reviewed_manifest=False):
+        if not current():
+            return None
         picker = wx.FileDialog(parent, text(title), wildcard=wildcard, style=style, defaultFile=default)
         try:
-            if picker.ShowModal() != wx.ID_OK or not current():
+            if not current() or picker.ShowModal() != wx.ID_OK or not current():
                 return None
             raw = picker.GetPath()
+            if not current():
+                return None
             filename_component(raw.replace('\\', '/').rsplit('/', 1)[-1])
-            return Path(raw)
+            path = Path(raw)
+            if reviewed_manifest:
+                # Bind the selected local manifest before any later settings/save dialog.
+                # Only bounded manifest bytes are read here, not model weights or inference.
+                path = path.absolute()
+                return path, digest_file(path, max_bytes=MAX_MODEL_MANIFEST_BYTES)
+            return path
         finally:
             picker.Destroy()
 
@@ -90,6 +102,7 @@ def show_generation(studio):
         if not current() or mode is None:
             return
         sound = mode == 1
+        manifest_sha256 = None
         if sound:
             selection = choose('Procedural sound cue', 'Choose a cue.', SOUND_CUES)
             if not current() or selection is None:
@@ -100,7 +113,9 @@ def show_generation(studio):
             engine, manifest_path = None, None
         else:
             selection = choose('Local music engine', 'Choose an installed local engine.',
-                ('Procedural score and MIDI', 'FluidSynth and SoundFont', 'MusicGen', 'ACE-Step 1.5'))
+                ('Procedural score and MIDI', 'FluidSynth and SoundFont',
+                 'MusicGen (audio-context continuation)',
+                 'ACE-Step 1.5 (independent or audio-context sections, per manifest)'))
             if not current() or selection is None:
                 return
             engine = ENGINES[selection]
@@ -109,17 +124,19 @@ def show_generation(studio):
                 return
             title, name = 'Local music settings', 'music'
             fields = (('duration', 'Duration in seconds', '15', False),
-                      ('seed', 'Seed for reproducible generation', '0', False),
+                      ('seed', ('Neural seed (31-bit worker mapping; repeatability varies)' if engine in ('musicgen', 'ace-step')
+                                else 'Seed for reproducible generation'), '0', False),
                       ('tempo', 'Tempo in beats per minute', '90', False),
                       ('gain', 'Source level from 0 to 1', '0.18', False))
             if engine in ('musicgen', 'ace-step'):
                 fields += (('description', 'Description of the instrumental music', '', True),)
             manifest_path = None
             if engine != 'procedural':
-                manifest_path = choose_file('Choose an already reviewed local music asset manifest',
-                    'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-                if not current() or manifest_path is None:
+                selected_manifest = choose_file('Choose an already reviewed local music asset manifest',
+                    'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST, reviewed_manifest=True)
+                if not current() or selected_manifest is None:
                     return
+                manifest_path, manifest_sha256 = selected_manifest
         values = dialogs.fields(parent, text(title), tuple(
             (key, text(label), value, multiline) for key, label, value, multiline in fields))
         if not current() or values is None:
@@ -148,25 +165,53 @@ def show_generation(studio):
         stopped = studio.cancelled.is_set
 
         def work():
+            started = _generation_clock()
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
-            manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            manifest = (LocalModelManifest.load(manifest_path, engine=engine, expected_sha256=manifest_sha256)
+                        if manifest_path else None)
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
-            if stopped():
+            # Apply the same saved whole-attempt allowance used by scene
+            # production to direct music/SFX generation. Count elapsed
+            # manifest/broker preflight, resume verification and admission,
+            # not a new allowance for each chunk or each resource lease.
+            seconds = broker.limits.production_seconds
+            deadline = started + seconds if seconds else None
+            cancelled = stopped if deadline is None else (
+                lambda: _generation_clock() >= deadline or stopped())
+            if cancelled():
                 raise InterruptedError('Local audio generation cancelled.')
-            request = generation_request(duration, target.parent, broker.limits, music_device=device)
-            if stopped():
+            credit, chunks = 0, ()
+            if not sound and engine == 'procedural':
+                credit, chunks = procedural_resume_admission(
+                    target, cancelled=cancelled, **{key: value for key, value in settings.items()
+                                                  if key not in ('engine', 'description')})
+            elif not sound and engine == 'fluidsynth':
+                credit, chunks = fluidsynth_resume_admission(
+                    target, manifest=manifest, cancelled=cancelled,
+                    **{key: value for key, value in settings.items()
+                       if key not in ('engine', 'description')})
+            elif not sound and engine in ('musicgen', 'ace-step'):
+                credit, chunks = neural_resume_admission(
+                    target, manifest=manifest, cancelled=cancelled, **settings)
+            credit_options = {'resume_pcm_bytes': credit} if credit else {}
+            if credit and device is not None:
+                credit_options['resume_engine'] = engine
+            request = generation_request(duration, target.parent, broker.limits, music_device=device,
+                                         sound_cue=(name, seed) if sound else None, **credit_options)
+            if cancelled():
                 raise InterruptedError('Local audio generation cancelled.')
-            with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
+            with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=cancelled) as lease:
                 if lease.cancelled():
                     raise InterruptedError('Local audio generation cancelled.')
                 if sound:
                     return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,
-                                    on_status=lambda phase: report_progress(phase=phase), **settings)
+                                    on_status=lambda phase: report_progress(phase=phase),
+                                    **({'resume_chunks': chunks} if chunks else {}), **settings)
 
         def finished(result):
             if not alive():

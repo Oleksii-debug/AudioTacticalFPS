@@ -4,6 +4,7 @@ No runtime or original source path is opened. Publication is a single owned
 directory move; the receipt records saved inference, never a new model run.
 """
 from contextlib import ExitStack
+from hashlib import sha256
 from pathlib import Path
 import os
 import shutil
@@ -14,8 +15,8 @@ from .audio import jobs
 from .audio.model_manifest import digest_file, local_path
 from .audio.paths import filename_component
 from .backup_files import optional_present
-from .operations import ResourceBroker, ResourceRequest
-from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, relative_path, regular
+from .operations import ResourceBroker, ResourceLease, ResourceRequest
+from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, content_hash, relative_path, regular
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 SCHEMA = 'carr-transcription-export/1'
@@ -67,9 +68,31 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
     stopping()
 
 
-def export_results(service, identity, destination, *, formats=None, cancelled=lambda: False):
+def _verify_stage_contents(stage, rows, identities, receipt_sha256, observed_cancelled):
+    """Seal accepted bytes after the last caller observer, retaining owned Stop."""
+    def stopping():
+        check_cancelled(observed_cancelled)
+        return False
+
+    for row in rows:
+        stopping()
+        path = stage.joinpath('files', *relative_path(row['path']).parts)
+        if (regular(path).st_size != row['bytes']
+                or digest_file(path, max_bytes=row['bytes'], cancelled=observed_cancelled) != row['sha256']):
+            raise ValueError('A staged transcript changed before publication.')
+    raw = jobs.read_json_bytes(stage / 'transcription-export.json', limit=MAX_JSON_BYTES)
+    if sha256(raw).hexdigest() != receipt_sha256:
+        raise ValueError('The staged transcription receipt changed before publication.')
+    # This second traversal calls only the owned-state reader, never external
+    # UI/caller code after an already checked file or directory.
+    _verify_stage_inventory(stage, rows, identities, stopping)
+
+
+def export_results(service, identity, destination, *, formats=None, expected_completion_sha256=None, cancelled=lambda: False):
     """Copy exact accepted formats under current job/worker guards, in bounded blocks."""
     check_cancelled(cancelled)
+    if expected_completion_sha256 is not None:
+        content_hash(expected_completion_sha256)
     chosen = None
     if formats is not None:
         selected = []
@@ -100,7 +123,14 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
         # Match the supervisor's namespace -> job -> standalone-worker lock order.
         with jobs.project_lock(root / DIRECTORY), jobs.project_lock(job), ExitStack() as guards:
             guards.enter_context(jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'))
+            # Recover under the locks already owned here. completed() would
+            # otherwise try to acquire these non-reentrant locks a second time.
+            from .transcription_service import _recover_archival
+            _recover_archival(job, cancelled=cancelled)
             summary = service.completed(identity, cancelled=cancelled)
+            if (expected_completion_sha256 is not None and
+                    summary['completion_sha256'] != expected_completion_sha256):
+                raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
             rows = [dict(row) for row in summary['outputs'] if chosen is None or row['format'] in chosen]
             if not rows:
                 raise ValueError('The saved completion contains none of the selected formats.')
@@ -151,6 +181,7 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                     receipt_path = stage / 'transcription-export.json'
                     jobs.atomic_json(receipt_path, receipt)
                     staged_identities[('transcription-export.json',)] = jobs.file_identity(regular(receipt_path))
+                    receipt_sha256 = sha256(jobs.read_json_bytes(receipt_path, limit=MAX_JSON_BYTES)).hexdigest()
                     # Recheck source receipt/owned bytes while holding the same native guards.
                     after = service.completed(identity, cancelled=stopping)
                     if any(after.get(key) != summary.get(key) for key in
@@ -174,10 +205,16 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                     stopping()
                     # The shared publisher calls this again after its final sync.
                     # Do not publish unlisted files or directories with the receipt.
+                    # Legacy injected leases keep their outer checkpoint checks;
+                    # the ordinary typed lease can also poll pure owned state.
+                    observed_cancelled = (lease.observed_cancelled if type(lease) is ResourceLease else lambda: False)
+
                     def publish_stopping():
                         stopping()
                         _verify_stage_inventory(stage, rows, staged_identities, stopping)
-                        return stopping()
+                        stopping()
+                        _verify_stage_contents(stage, rows, staged_identities, receipt_sha256, observed_cancelled)
+                        return False
 
                     try:
                         jobs.publish_noreplace(stage, destination, cancelled=publish_stopping)

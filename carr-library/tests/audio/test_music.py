@@ -100,6 +100,161 @@ def test_actual_cancel_resume_reuses_verified_chunk_and_recovers_corruption(tmp_
     assert (state.parent/'part-00000000.wav').read_bytes() == original
 
 
+@pytest.mark.parametrize('fades', [False, True])
+def test_res05_resume_does_not_budget_already_verified_chunks(tmp_path, ffmpeg, monkeypatch, fades):
+    from carr_library.audio import music
+    from carr_library.audio.models import MusicDirection
+
+    target = tmp_path / 'resumed.wav'
+    options = dict(duration=20, sample_rate=8000, tempo=120, seed=13, ffmpeg=ffmpeg)
+    if fades:
+        options['direction'] = MusicDirection(fade_in=.1, fade_out=.2)
+    reference = render_music(tmp_path / 'reference.wav', **options)
+
+    def stop_after_last(message):
+        if 'chunk 3 of 3' in message:
+            raise InterruptedError('stop before assembly')
+
+    with pytest.raises(InterruptedError, match='stop before assembly'):
+        render_music(target, on_status=stop_after_last, **options)
+    state_path = target.with_name('resumed.music-work') / 'state.json'
+    state = json.loads(state_path.read_text())
+    assert len(state['chunks']) == 3
+    usage = music.shutil.disk_usage(tmp_path)
+    assembly_bytes = 160000 * (4 if fades else 2) + 8 * 1024**2
+    # Sufficient for the final WAV (and fade scratch, if selected), but not
+    # for allocating a duplicate set of already retained score chunks.
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', lambda path: usage._replace(free=assembly_bytes))
+
+        def unexpected(*args, **kwargs):
+            pytest.fail('A verified music chunk was rendered again')
+
+        m.setattr(music, '_render_procedural_chunk', unexpected)
+        result = render_music(target, **options)
+    assert result['provenance']['reused_chunks'] == 3
+    assert digest(target) == digest(reference['path'])
+    assert result['midi'].read_bytes() == reference['midi'].read_bytes()
+    assert json.loads(state_path.read_text()) == state
+
+
+def test_res05_low_disk_before_missing_chunk_preserves_checkpoint(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+
+    target = tmp_path / 'resume.wav'
+    options = dict(duration=20, sample_rate=8000, tempo=120, seed=13, ffmpeg=ffmpeg)
+
+    def stop(message):
+        raise InterruptedError('stop after first chunk')
+
+    with pytest.raises(InterruptedError, match='stop after first chunk'):
+        render_music(target, on_status=stop, **options)
+    work = target.with_name('resume.music-work')
+    state = (work / 'state.json').read_bytes()
+    first = (work / 'part-00000000.wav').read_bytes()
+    incomplete = work / 'part-00000001.wav'
+    incomplete.write_bytes(b'old incomplete chunk')
+    usage = music.shutil.disk_usage(tmp_path)
+    assembly_bytes = 160000 * 2 + 8 * 1024**2
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage',
+                  lambda path: usage._replace(free=assembly_bytes + 64000 * 2 - 1))
+
+        def unexpected(*args, **kwargs):
+            pytest.fail('Insufficient capacity reached the renderer')
+
+        m.setattr(music, '_render_procedural_chunk', unexpected)
+        with pytest.raises(OSError, match='next music chunk'):
+            render_music(target, **options)
+    assert (work / 'state.json').read_bytes() == state
+    assert (work / 'part-00000000.wav').read_bytes() == first
+    assert incomplete.read_bytes() == b'old incomplete chunk'
+    assert not target.exists()
+    resumed = render_music(target, **options)
+    assert resumed['provenance']['reused_chunks'] == 1
+    assert (work / 'part-00000000.wav').read_bytes() == first
+
+
+def test_res05_disk_loss_at_assembly_retains_all_chunks(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+
+    target = tmp_path / 'resume.wav'
+    options = dict(duration=20, sample_rate=8000, tempo=120, seed=13, ffmpeg=ffmpeg)
+    usage = music.shutil.disk_usage(tmp_path)
+    free = usage.free
+
+    def exhaust_after_last(message):
+        nonlocal free
+        if 'chunk 3 of 3' in message:
+            free = 0
+
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', lambda path: usage._replace(free=free))
+
+        def unexpected(*args, **kwargs):
+            pytest.fail('Insufficient capacity reached concat')
+
+        m.setattr(music, '_assemble_music_chunks', unexpected)
+        with pytest.raises(OSError, match='music assembly'):
+            render_music(target, on_status=exhaust_after_last, **options)
+    work = target.with_name('resume.music-work')
+    assert len(json.loads((work / 'state.json').read_text())['chunks']) == 3
+    assert not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert not list(work.glob('*.partial.wav'))
+    assert render_music(target, **options)['provenance']['reused_chunks'] == 3
+
+
+def test_res05_disk_loss_before_fade_retains_all_chunks(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+    from carr_library.audio.models import MusicDirection
+
+    target = tmp_path / 'resume.wav'
+    options = dict(duration=1, sample_rate=8000, tempo=120, seed=13, ffmpeg=ffmpeg,
+                   direction=MusicDirection(fade_in=.1, fade_out=.2))
+    usage = music.shutil.disk_usage(tmp_path)
+    free = usage.free
+    real_assemble = music._assemble_music_chunks
+
+    def assemble_then_exhaust(*args, **kwargs):
+        nonlocal free
+        real_assemble(*args, **kwargs)
+        free = 0
+
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', lambda path: usage._replace(free=free))
+        m.setattr(music, '_assemble_music_chunks', assemble_then_exhaust)
+        with pytest.raises(OSError, match='music fades'):
+            render_music(target, **options)
+    work = target.with_name('resume.music-work')
+    assert len(json.loads((work / 'state.json').read_text())['chunks']) == 1
+    assert not target.exists()
+    assert not list(work.glob('*.partial.wav'))
+    assert render_music(target, **options)['provenance']['reused_chunks'] == 1
+
+
+def test_res05_insufficient_disk_for_new_score_does_not_claim_workspace(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+
+    target = tmp_path / 'new.wav'
+    usage = music.shutil.disk_usage(tmp_path)
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', lambda path: usage._replace(free=0))
+        with pytest.raises(OSError, match='music chunks and the final output'):
+            render_music(target, duration=1, sample_rate=8000, ffmpeg=ffmpeg)
+    # The stable empty lock inode intentionally survives release; unlinking
+    # it could let two workers lock different inodes for the same cue stem.
+    lock = target.with_name('new.wav.music.lock')
+    assert set(tmp_path.iterdir()) == {lock}
+    assert lock.is_file() and lock.stat().st_nlink == 1 and lock.stat().st_size == 0
+    assert not target.with_name('new.music-work').exists()
+    # Restoring capacity must allow the same stem to be rendered normally.
+    result = render_music(target, duration=1, sample_rate=8000, ffmpeg=ffmpeg)
+    assert result['frames'] == 8000
+    assert lock.stat().st_size == 0
+
+
 def test_actual_more_than_ten_minutes_has_no_total_duration_ceiling(tmp_path, ffmpeg):
     result = render_music(tmp_path/'extended.wav', duration=601.125, sample_rate=8000,
                           mood='calm', tempo=30, seed=91, ffmpeg=ffmpeg)
@@ -288,3 +443,162 @@ def test_cancelled_on_cue_lock_acquisition_never_dispatches(tmp_path, monkeypatc
     with pytest.raises(InterruptedError, match='generation cancelled'):
         invoke(kind, choice, target, stopped)
     assert list(tmp_path.iterdir()) == []
+
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+def test_res05_actual_sound_cue_maximum_duration(tmp_path, ffmpeg, cue):
+    """The full ten-minute SFX boundary uses a real renderer, not a duration stub."""
+    target = tmp_path / 'Звук 600.wav'
+    result = render_sound_cue(target, cue=cue, duration=600, seed=0, ffmpeg=ffmpeg)
+    receipt = json.loads(result['manifest'].read_text(encoding='utf-8'))
+    assert receipt == result['provenance']
+    assert (receipt['cue'], receipt['frames'], receipt['sample_rate'], receipt['seed']) == (
+        cue, 14400000, 24000, 0)
+    with target.open('rb') as stream:
+        assert receipt['sha256'] == hashlib.file_digest(stream, 'sha256').hexdigest()
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                audio.getsampwidth()) == (14400000, 24000, 1, 2)
+        # Read all PCM in bounded pieces rather than retaining the entire cue.
+        count = peak = 0
+        while payload := audio.readframes(65536):
+            samples = array('h', payload)
+            if sys.byteorder != 'little':
+                samples.byteswap()
+            count += len(samples)
+            peak = max(peak, abs(min(samples)), abs(max(samples)))
+        assert count == 14400000
+        assert 0 < peak < 32768
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+@pytest.mark.parametrize('duration', [.009999, 600.000001], ids=['below-minimum', 'above-maximum'])
+def test_res05_sound_cue_outside_duration_range_never_claims_stem(tmp_path, monkeypatch, cue, duration):
+    from carr_library.audio import music
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('Out-of-range duration reached disk admission or renderer')
+
+    monkeypatch.setattr(music, '_check_sound_cue_capacity', unexpected)
+    monkeypatch.setattr(music, '_render_sound_cue_bound', unexpected)
+    with pytest.raises(ValueError, match='Sound cue duration'):
+        render_sound_cue(tmp_path / 'invalid.wav', cue=cue, duration=duration,
+                         seed=0, ffmpeg=None)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('fades', [False, True])
+def test_res05_manual_resume_credit_real_broker_and_ffmpeg(tmp_path, ffmpeg, fades):
+    from carr_library.audio.music import procedural_resume_admission
+    from carr_library.audio.models import MusicDirection
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import generation_request
+
+    target = tmp_path / 'resumed.wav'
+    options = dict(duration=9, tempo=240, seed=13)
+    if fades:
+        options['direction'] = MusicDirection(fade_in=.1, fade_out=.2)
+    assert procedural_resume_admission(target, **options) == (0, ())
+    def stop(message):
+        raise InterruptedError('stop after first chunk')
+    with pytest.raises(InterruptedError, match='stop after first chunk'):
+        render_music(target, ffmpeg=ffmpeg, on_status=stop, **options)
+    work = target.with_name('resumed.music-work')
+    part = work / 'part-00000000.wav'
+    original = part.read_bytes()
+    credit, chunks = procedural_resume_admission(target, **options)
+    assert credit == 4 * 48000 * 2 and chunks == ((0, digest(part)),)
+    old = generation_request(9, tmp_path, ResourceLimits())
+    limits = ResourceLimits(disk_bytes=old.disk_bytes-credit, min_free_disk_bytes=0)
+    broker = ResourceBroker.for_app(tmp_path, limits=limits)
+    with pytest.raises(ResourceUnavailable, match='disk_bytes'):
+        with broker.reserve(old, operation_id='res05-old-resume'):
+            pytest.fail('Full estimate exceeded declared policy')
+    request = generation_request(9, tmp_path, limits, resume_pcm_bytes=credit)
+    with broker.reserve(request, operation_id='res05-credited-resume') as lease:
+        result = render_music(target, ffmpeg=ffmpeg, cancelled=lease.cancelled,
+                              resume_chunks=chunks, **options)
+    reference = render_music(tmp_path / 'reference.wav', ffmpeg=ffmpeg, **options)
+    assert result['provenance']['reused_chunks'] == 1
+    assert target.read_bytes() == reference['path'].read_bytes()
+    assert result['midi'].read_bytes() == reference['midi'].read_bytes()
+    assert part.read_bytes() == original
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('change', ['missing', 'corrupt', 'state-missing', 'foreign-score'])
+def test_res05_credited_chunk_cannot_be_regenerated_under_reduced_reservation(tmp_path, ffmpeg, monkeypatch, change):
+    from carr_library.audio import music
+    target = tmp_path / 'resumed.wav'
+    options = dict(duration=9, tempo=240, seed=13)
+    def stop(message):
+        raise InterruptedError('stop after first chunk')
+    with pytest.raises(InterruptedError, match='stop after first chunk'):
+        render_music(target, ffmpeg=ffmpeg, on_status=stop, **options)
+    credit, chunks = music.procedural_resume_admission(target, **options)
+    assert credit > 0
+    work = target.with_name('resumed.music-work')
+    part, state = work / 'part-00000000.wav', work / 'state.json'
+    if change == 'missing':
+        part.unlink()
+    elif change == 'corrupt':
+        part.write_bytes(b'changed')
+    elif change == 'state-missing':
+        state.unlink()
+    else:
+        options['seed'] += 1
+    assert music.procedural_resume_admission(target, **options) == (0, ())
+    before = {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()}
+    with monkeypatch.context() as m:
+        m.setattr(music, '_render_procedural_chunk',
+                  lambda *a, **k: pytest.fail('Credited chunk must not be regenerated'))
+        with pytest.raises(ValueError, match='Credited music checkpoints changed|another score'):
+            render_music(target, ffmpeg=ffmpeg, resume_chunks=chunks, **options)
+    assert not target.exists()
+    assert {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()} == before
+
+
+def test_res05_resume_credit_is_cancelled_before_inspection(tmp_path):
+    from carr_library.audio.music import procedural_resume_admission
+    with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
+        procedural_resume_admission(tmp_path/'new.wav', duration=1, cancelled=lambda: True)
+    assert not list(tmp_path.iterdir())
+
+
+def test_res05_two_hour_stream_copy_assembly(tmp_path, ffmpeg):
+    """Actual FFmpeg PCM concatenation, not two hours of model inference."""
+    import math
+    from carr_library.audio.music import _assemble_music_chunks
+
+    rate, seconds_per_chunk, chunks = 8000, 30, 240
+    frames = rate * seconds_per_chunk * chunks
+    expected = hashlib.sha256()
+    for number in range(chunks):
+        # Distinct bounded signals expose incorrect order or dropped chunks.
+        period = struct.pack('<20h', *(round((1000 + number) *
+                             math.sin(2 * math.pi * i / 20)) for i in range(20)))
+        payload = period * (rate * seconds_per_chunk // 20)
+        expected.update(payload)
+        with wave.open(str(tmp_path / f'part-{number:08d}.wav'), 'wb') as audio:
+            audio.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            audio.writeframes(payload)
+
+    target = tmp_path / 'assembled.wav'
+    _assemble_music_chunks(ffmpeg, tmp_path, chunks, target, frames, rate, lambda: False)
+    assert _wave_frames(target) == {'frames': frames, 'sample_rate': rate,
+                                    'channels': 1, 'sample_width': 2}
+    actual = hashlib.sha256()
+    with wave.open(str(target), 'rb') as audio:
+        while block := audio.readframes(32768):
+            actual.update(block)
+    assert actual.digest() == expected.digest()
+    assert not list(tmp_path.glob('.music-*.concat'))
+
+
+@pytest.mark.parametrize('seed,expected', [(0, 0), (1, 1), (2**31 - 1, 2**31 - 1),
+    (2**31, 0), (2**31 + 1, 1), (2**63 - 1, 2**31 - 1)])
+def test_neural_worker_seed_preserves_existing_mapping(seed, expected):
+    from carr_library.audio.music import _neural_worker_seed
+    assert _neural_worker_seed(seed) == expected

@@ -37,6 +37,7 @@ class Widget:
     def Bind(self, event, handler, id=None): self.handlers[event, id] = handler
     def Unbind(self, event, handler=None): self.handlers.pop((event, None), None)
     def IsModal(self): return self.modal
+    def IsShown(self): return self.modal
     def EndModal(self, value):
         assert self.modal and not self.destroyed, 'EndModal requires a live modal dialog'
         self.result = value
@@ -95,6 +96,49 @@ def fake_wx(monkeypatch):
 
 def owner(language):
     return Widget(Widget(SimpleNamespace(ui_language=language)))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['favorite', 'browse_favorites', 'remove_favorite'])
+def test_audio_favorite_actions_are_named_native_requests(monkeypatch, language, action):
+    from carr_library.ui.research_actions import NativeDialogs
+    metadata = {'name': 'Мотив & 1', 'rights': 'Test only', 'provenance': 'Original test PCM', 'recipe_path': ''}
+    monkeypatch.setattr(NativeDialogs, 'fields', lambda *args, **kwargs: metadata)
+    monkeypatch.setattr(NativeDialogs, 'choose', lambda *args, **kwargs: 0)
+    def ready(dialog, fields, buttons, status):
+        for key, mnemonic in (('favorite', 'V'), ('browse_favorites', 'U'), ('remove_favorite', 'E')):
+            assert buttons[key].enabled
+            assert '&' not in buttons[key].name and buttons[key].name
+            assert mnemonic.lower() in buttons[key].label.lower()
+            if language == 'uk':
+                assert buttons[key].label.endswith('(&' + mnemonic + ')')
+        fields['start'].ChangeValue('0.25')
+        buttons[action].click()
+    result = show_clip_editor(owner(language), clip_plan(), selected_id='clip-one',
+        local_favorites=[{'id': 'saved-one', 'name': 'Мотив & 1'}], on_ready=ready)
+    assert result['action'] == action
+    if action == 'favorite':
+        assert result['clip_id'] == 'clip-one' and result['fields'] == metadata
+    elif action == 'browse_favorites':
+        assert result['position'] == .25
+    else:
+        assert result['favorite_id'] == 'saved-one'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('cancel', ['fields', 'owner'])
+def test_audio_favorite_nested_cancel_cannot_commit_a_late_request(monkeypatch, language, cancel):
+    from carr_library.ui.research_actions import NativeDialogs
+    def fields(self, parent, *args, **kwargs):
+        if cancel == 'owner':
+            parent.EndModal(wx.ID_CANCEL)
+            return {'name': 'late', 'rights': 'test', 'provenance': 'test', 'recipe_path': ''}
+        return None
+    monkeypatch.setattr(NativeDialogs, 'fields', fields)
+    def ready(dialog, controls, buttons, status):
+        buttons['favorite'].click()
+        assert dialog.result != wx.ID_OK
+    assert show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready) is None
 
 
 def marker_plan():
@@ -269,8 +313,9 @@ def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
         assert controls['scene'].items == ['Глава {A}&']
         expected = dict(zip(
             ('add', 'edit', 'remove', 'move', 'duration', 'preview', 'copy',
-             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade'),
-            'ASRMDPCTLIJNF'))
+             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade',
+             'favorite', 'browse_favorites', 'remove_favorite'),
+            'ASRMDPCTLIJNFVUE'))
         assert set(buttons) == set(expected)
         for action, mnemonic in expected.items():
             caption = buttons[action].label
@@ -455,3 +500,285 @@ def test_marker_single_settlement_invalid_then_valid(language):
     assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
                               on_ready=ready) == {
         'action': 'edit', 'marker_id': 'marker-a', 'label': 'Corrected', 'position': 2.0}
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('stage', ['SetName', 'CreateStdDialogButtonSizer', 'SetSizer', 'Bind', 'SetFocus'])
+def test_publication_setup_failure_destroys_owned_dialog(monkeypatch, language, book_format, stage):
+    parent = owner(language)
+    failure = RuntimeError('synthetic setup failure')
+    original = getattr(Widget, stage)
+    destroyed = []
+    original_destroy = Widget.Destroy
+
+    def fail(widget, *args, **kwargs):
+        raise failure
+
+    def record_destroy(widget):
+        destroyed.append(widget)
+        return original_destroy(widget)
+
+    monkeypatch.setattr(Widget, stage, fail)
+    monkeypatch.setattr(Widget, 'Destroy', record_destroy)
+    ready = []
+    with pytest.raises(RuntimeError) as caught:
+        show_publication_options(parent, book_format, on_ready=lambda *args: ready.append(args))
+    assert caught.value is failure
+    assert len(parent.children) == 1
+    dialog = parent.children[0]
+    assert destroyed == [dialog] and dialog.destroyed and not dialog.IsModal()
+    assert not ready and not wx.pending
+    # The next invocation can construct and close normally after the fault is removed.
+    monkeypatch.setattr(Widget, stage, original)
+    assert show_publication_options(parent, book_format) is None
+    assert destroyed == [dialog, parent.children[1]]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('invalid', [False, True])
+def test_publication_cancel_during_validation_does_not_touch_closed_dialog(monkeypatch, language, book_format, invalid):
+    from carr_library.audio import publishing
+
+    dialog_ref = []
+    original = publishing._text
+
+    def cancel_during_text(value, *args, **kwargs):
+        if dialog_ref[0].IsModal():
+            dialog_ref[0].EndModal(wx.ID_CANCEL)
+        if invalid:
+            raise ValueError('Creator cannot be represented faithfully in XML.')
+        return original(value, *args, **kwargs)
+
+    monkeypatch.setattr(publishing, '_text', cancel_during_text)
+
+    def ready(dialog, fields, status):
+        dialog_ref.append(dialog)
+        fields['language'].ChangeValue('uk')
+        fields['creator'].ChangeValue('Author')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Publisher')
+        before = status.value
+        dialog.click(wx.ID_OK)
+        assert dialog.result == wx.ID_CANCEL
+        assert status.value == before and not status.focused
+
+    assert show_publication_options(owner(language), book_format, on_ready=ready) is None
+    assert dialog_ref[0].destroyed and not dialog_ref[0].IsModal()
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('invalid', [False, True])
+def test_publication_hidden_msw_dialog_cannot_settle_again(monkeypatch, language, book_format, invalid):
+    from carr_library.audio import publishing
+
+    # MSW hides synchronously in EndModal; IsModal stays true until ShowModal returns.
+    def end_modal(widget, value):
+        assert widget.IsShown(), 'Hidden native dialog received a second EndModal'
+        widget.result = value
+        widget.hidden = True
+
+    monkeypatch.setattr(Widget, 'EndModal', end_modal)
+    monkeypatch.setattr(Widget, 'IsShown', lambda widget: widget.modal and not getattr(widget, 'hidden', False))
+    original = publishing._text
+    dialogs = []
+
+    def cancel_during_text(value, *args, **kwargs):
+        dialog = dialogs[0]
+        if dialog.IsShown():
+            dialog.EndModal(wx.ID_CANCEL)
+        assert dialog.IsModal() and not dialog.IsShown()
+        if invalid:
+            raise ValueError('Creator cannot be represented faithfully in XML.')
+        return original(value, *args, **kwargs)
+
+    monkeypatch.setattr(publishing, '_text', cancel_during_text)
+
+    def ready(dialog, fields, status):
+        dialogs.append(dialog)
+        fields['language'].ChangeValue('uk')
+        fields['creator'].ChangeValue('Author')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Publisher')
+        before = status.value
+        dialog.click(wx.ID_OK)
+        assert dialog.result == wx.ID_CANCEL and not dialog.IsShown()
+        assert status.value == before and not status.focused
+        # Any already queued OK event must remain inert while the modal loop unwinds.
+        dialog.click(wx.ID_OK)
+        assert dialog.result == wx.ID_CANCEL and status.value == before
+
+    assert show_publication_options(owner(language), book_format, on_ready=ready) is None
+    assert dialogs[0].destroyed and not dialogs[0].IsModal()
+
+
+
+@pytest.fixture
+def msw_hidden_modal(monkeypatch):
+    """Model the observed MSW interval between hiding and modal-loop exit."""
+    def end_modal(widget, value):
+        assert widget.IsShown(), 'Hidden modal received another EndModal'
+        widget.result = value
+        widget.hidden = True
+    monkeypatch.setattr(Widget, 'EndModal', end_modal)
+    monkeypatch.setattr(Widget, 'IsShown', lambda widget:
+                        widget.modal and not getattr(widget, 'hidden', False))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['add', 'edit', 'remove'])
+def test_marker_hidden_msw_deferred_action(msw_hidden_modal, language, action):
+    dialogs = []
+    def ready(dialog, fields, buttons, status):
+        dialogs.append(dialog)
+        fields['label'].ChangeValue('Unapproved')
+        fields['position'].ChangeValue('1')
+        dialog.EndModal(wx.ID_CANCEL)
+        assert dialog.IsModal() and not dialog.IsShown()
+        buttons[action].click()
+        assert dialog.result == wx.ID_CANCEL and not status.focused
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              on_ready=ready) is None
+    assert dialogs[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('invalid', [False, True])
+def test_marker_hidden_msw_during_current_check(msw_hidden_modal, language, invalid):
+    dialogs = []
+    armed = False
+    def current():
+        if armed and dialogs[0].IsShown():
+            dialogs[0].EndModal(wx.ID_CANCEL)
+            if invalid:
+                raise InterruptedError('Cancelled')
+    def ready(dialog, fields, buttons, status):
+        nonlocal armed
+        dialogs.append(dialog)
+        armed = True
+        before = status.value
+        buttons['edit'].click()
+        assert dialog.result == wx.ID_CANCEL and status.value == before
+        assert not status.focused
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              current=current, on_ready=ready) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind,choice', [('marker', 'scene'), ('marker', 'marker'),
+                                         ('clip', 'scene'), ('clip', 'clip')])
+def test_hidden_msw_selection_cannot_mutate_editor(msw_hidden_modal, language, kind, choice):
+    key = 'label' if kind == 'marker' else 'title'
+    def ready(dialog, fields, buttons, status):
+        fields[key].ChangeValue('Unchanged')
+        fields[choice].SetSelection(-1)
+        dialog.EndModal(wx.ID_CANCEL)
+        fields[choice].handlers[wx.EVT_CHOICE, None](object())
+        assert fields[key].value == 'Unchanged'
+    if kind == 'marker':
+        result = show_marker_editor(owner(language), marker_plan(), selected_id='marker-a', on_ready=ready)
+    else:
+        result = show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready)
+    assert result is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('first', ['edit', 'remove'])
+def test_clip_hidden_msw_settles_once(msw_hidden_modal, language, first):
+    dialogs = []
+    def ready(dialog, fields, buttons, status):
+        dialogs.append(dialog)
+        buttons[first].click()
+        assert dialog.result == wx.ID_OK and not dialog.IsShown()
+        buttons['remove' if first == 'edit' else 'edit'].click()
+        assert not status.focused
+    result = show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready)
+    assert result['action'] == first and result['clip_id'] == 'clip-one'
+    assert dialogs[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_clip_hidden_msw_cancel_rejects_late_action(msw_hidden_modal, language):
+    def ready(dialog, fields, buttons, status):
+        dialog.EndModal(wx.ID_CANCEL)
+        buttons['remove'].click()
+        assert dialog.result == wx.ID_CANCEL
+    assert show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stage', ['SetName', 'SetSizer', 'Bind', 'SetFocus'])
+def test_clip_failed_setup_destroys_owned_window(monkeypatch, language, stage):
+    parent = owner(language)
+    error = RuntimeError('synthetic setup error')
+    original = getattr(Widget, stage)
+    def fail(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(Widget, stage, fail)
+    with pytest.raises(RuntimeError) as caught:
+        show_clip_editor(parent, clip_plan())
+    assert caught.value is error
+    assert parent.children[0].destroyed
+    monkeypatch.setattr(Widget, stage, original)
+    assert show_clip_editor(parent, clip_plan()) is None
+    assert parent.children[-1].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_clip_delayed_ready_after_destroy(monkeypatch, language):
+    seen = []
+    monkeypatch.setattr(Widget, 'ShowModal', lambda dialog: wx.ID_CANCEL)
+    assert show_clip_editor(owner(language), clip_plan(), on_ready=lambda *args: seen.append(args)) is None
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_clip_nested_picker_does_not_allow_reentrant_action(monkeypatch, language):
+    dialogs, actions, pickers = [], [], []
+    class Picker:
+        def __init__(self, *args, **kwargs):
+            self.destroyed = False
+            pickers.append(self)
+        def ShowModal(self):
+            actions[0]['remove'].click()
+            return wx.ID_OK
+        def GetPath(self): return 'fixture.wav'
+        def Destroy(self): self.destroyed = True
+    monkeypatch.setattr(wx, 'FileDialog', Picker, raising=False)
+    monkeypatch.setattr(wx, 'FD_OPEN', 1, raising=False)
+    monkeypatch.setattr(wx, 'FD_FILE_MUST_EXIST', 2, raising=False)
+    def ready(dialog, fields, buttons, status):
+        dialogs.append(dialog)
+        actions.append(buttons)
+        buttons['add'].click()
+    result = show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready)
+    assert result['action'] == 'add' and result['source'] == 'fixture.wav'
+    assert pickers[0].destroyed and dialogs[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_clip_nested_picker_after_parent_cancel(monkeypatch, msw_hidden_modal, language):
+    dialogs, pickers = [], []
+    class Picker:
+        def __init__(self, *args, **kwargs):
+            self.destroyed = False
+            pickers.append(self)
+        def ShowModal(self):
+            dialogs[0].EndModal(wx.ID_CANCEL)
+            return wx.ID_OK
+        def GetPath(self): pytest.fail('A cancelled parent cannot read picker selection')
+        def Destroy(self): self.destroyed = True
+    monkeypatch.setattr(wx, 'FileDialog', Picker, raising=False)
+    monkeypatch.setattr(wx, 'FD_OPEN', 1, raising=False)
+    monkeypatch.setattr(wx, 'FD_FILE_MUST_EXIST', 2, raising=False)
+    def ready(dialog, fields, buttons, status):
+        dialogs.append(dialog)
+        buttons['add'].click()
+    assert show_clip_editor(owner(language), clip_plan(), selected_id='clip-one', on_ready=ready) is None
+    assert pickers[0].destroyed and dialogs[0].destroyed

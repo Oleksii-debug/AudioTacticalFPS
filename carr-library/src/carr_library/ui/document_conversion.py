@@ -18,6 +18,7 @@ _HANDOFF_UK = {
     'Completed reading files': 'Готові файли для читання',
     '&Open reading copy': 'Відкрити копію для читання (&O)',
     '&Keep files only': 'Залишити лише файли (&K)',
+    'Checking completed reading text': 'Перевірка готового тексту для читання',
     'Converted files were kept. The reading copy could not open: {error}':
         'Перетворені файли збережені. Не вдалося відкрити копію для читання: {error}',
     'The library changed. Open the reading copy again.':
@@ -43,6 +44,7 @@ _CONVERSION_UK = {
     "Select installed Calibre ebook-convert executable": "Виберіть установлений виконуваний файл Calibre ebook-convert",
     "Calibre book converter|ebook-convert.exe;ebook-convert|All files|*": "Конвертер книжок Calibre|ebook-convert.exe;ebook-convert|Усі файли|*",
     "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "Document conversion cancelled; no new completed derivative was published.": "Перетворення документів скасовано; нову завершену похідну копію не опубліковано.",
     "Choose documents for new reading text": "Виберіть документи для нового тексту читання",
     "Selected legacy documents and raster images": "Вибрані документи старих форматів і растрові зображення",
     "Supported documents": "Підтримувані документи",
@@ -56,6 +58,37 @@ _CONVERSION_UK = {
     "Document conversion stopped: {error}": "Перетворення документів зупинено: {error}",
     "Already completed: {count} file/report pair(s) in {destination}": "Уже завершено пар файл/звіт: {count}, у папці {destination}",
     "No file/report pairs were confirmed complete in this batch.": "У цьому пакеті не підтверджено завершення жодної пари файл/звіт.",
+}
+
+_CONVERSION_FORMATS_UK = {
+    **format_help_translations(),
+    "Reading document formats": "Формати документів для читання",
+    "Reading document conversion": "Перетворення документів для читання",
+    "Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.": "Створюється новий текст UTF-8 і звіт про походження з хешем джерела. Оригінали залишаються незмінними.",
+    "Logical positions and physical PDF pages are retained separately from printed pagination.": "Логічні позиції та фізичні сторінки PDF зберігаються окремо від друкованої нумерації.",
+    "OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.": "OCR і перетворений текст потребують перевірки перед цитуванням; наявність залежностей сама по собі не підтверджує точність.",
+    "No model, converter or remote content is downloaded.": "Моделі, конвертери та віддалений вміст не завантажуються.",
+    "Explicit local tool/model selection required": "Потрібно явно вибрати локальний засіб або модель",
+    "Reader dependencies present": "Залежності засобу читання наявні",
+    "Unavailable": "Недоступно",
+    "Required: {packages}": "Потрібно: {packages}",
+    "Strict UTF-8 reading text; a UTF-8 BOM is omitted. Form-feed boundaries and other characters remain.": "Текст для читання у строгому UTF-8; позначку BOM UTF-8 пропущено. Межі розривів сторінок та інші символи зберігаються.",
+    "Physical page order through the existing PDF/OCR reader. OCR is unverified; missing or failed OCR and mixed native/image pages need the existing reviewed import workflow.": "Порядок фізичних сторінок через наявний засіб читання PDF/OCR. OCR не перевірено; відсутній або невдалий OCR та змішані текстові й графічні сторінки потребують наявного процесу імпорту з перевіркою.",
+    "Existing ordered body paragraphs and simple tables. Unsupported structures fail; no printed page numbers are invented.": "Абзаци основного тексту та прості таблиці в початковому порядку. Непідтримувані структури відхиляються; номери друкованих сторінок не вигадуються.",
+    "Existing static XHTML/spine reader. Logical locations remain separate from printed pagination.": "Наявний засіб читання статичного XHTML у порядку spine. Логічні позиції залишаються окремими від друкованої нумерації.",
+    "Select an installed compatible Pandoc executable explicitly. Only fixed RTF-to-plain-text arguments are used; no custom filters, templates, external resources or exact layout.": "Явно виберіть установлений сумісний виконуваний файл Pandoc. Використовуються лише фіксовані аргументи перетворення RTF на простий текст; без власних фільтрів, шаблонів, зовнішніх ресурсів і точного оформлення.",
+    "Explicit OCR language/profile or verified model-pack selection is required. Every bounded image/TIFF frame becomes unverified reading text; printed pagination and exact layout are not invented.": "Потрібно явно вибрати мову або профіль OCR чи перевірений пакет моделей. Кожен кадр зображення/TIFF у межах обмежень стає неперевіреним текстом для читання; друкована нумерація й точне оформлення не вигадуються.",
+    "Unprotected books only, fixed plain UTF-8 output and a private configuration. DjVu requires an existing text layer; PRC requires Mobipocket or PalmDoc. No recipes, custom plugins, DRM removal, new OCR, exact layout or printed pagination are supplied.": "Лише незахищені книжки, фіксований простий текст UTF-8 і приватна конфігурація. DjVu потребує наявного текстового шару; PRC — Mobipocket або PalmDoc. Рецепти, власні плагіни, зняття DRM, новий OCR, точне оформлення та друкована нумерація не надаються.",
+    "Selected binary Word/PowerPoint/Excel, WordPerfect header family or PalmDoc TEXt/REAd PDB only. Fixed verified installed filters create ODF for the existing guarded reader; no macros, external-link updates, exact layout or printed pagination are admitted. Unsupported content remains an explicit error.": "Лише вибрані двійкові Word/PowerPoint/Excel, сімейство заголовків WordPerfect або PalmDoc TEXt/REAd PDB. Фіксовані перевірені встановлені фільтри створюють ODF для наявного захищеного засобу читання; макроси, оновлення зовнішніх посилань, точне оформлення та друкована нумерація не допускаються. Непідтримуваний вміст залишається явною помилкою.",
+    "Use a separately reviewed conversion tool and import the resulting supported copy. No converter, model, decryption or DRM bypass is supplied.": "Скористайтеся окремо перевіреним засобом перетворення та імпортуйте отриману підтримувану копію. Конвертер, модель, розшифрування або обхід DRM не надаються.",
+    "Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.": "Обмеження: 64 MiB вхідних даних, 32 MiB тексту для читання, 10 000 логічних сегментів або 1 000 сторінок PDF/кадрів зображення на файл; 20 мільйонів пікселів на кадр і 80 мільйонів на файл зображення.",
+    "Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.": "Кожен ізольований процес має стандартне обмеження часу 120 секунд. Скасування поточної операції також зупиняє цей процес.",
+    "PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.": "PDF і зображення використовують наявний локальний вибір моделі OCR. OCR зображень потребує явного вибору та зберігає межі кадрів. Нечитабельні або змішані текстові й графічні сторінки PDF потребують процесу імпорту з перевіркою.",
+    "RTF requires explicit selection of an installed Pandoc executable. The worker checks its exact bytes and uses fixed --sandbox RTF-to-plain-text options.": "RTF потребує явного вибору встановленого виконуваного файла Pandoc. Процес перевіряє його точні байти й використовує фіксовані параметри --sandbox для перетворення RTF на простий текст.",
+    "DOC/PPT/XLS, supported WordPerfect and PalmDoc PDB require selection of the actual installed LibreOffice program/soffice executable. Each worker uses a new profile with macros, active content and untrusted links disabled; converted ODF passes the existing reader checks.": "DOC/PPT/XLS, підтримувані WordPerfect і PalmDoc PDB потребують вибору фактично встановленого файла LibreOffice program/soffice. Кожен процес використовує новий профіль із вимкненими макросами, активним вмістом і недовіреними посиланнями; перетворений ODF проходить наявні перевірки читання.",
+    "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR require an explicitly selected self-contained Calibre ebook-convert installation. A fresh private configuration excludes user plugins and recipes. Only unprotected documents are admitted; DjVu needs an existing text layer, with no new OCR.": "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR потребують явно вибраної самодостатньої інсталяції Calibre ebook-convert. Нова приватна конфігурація виключає користувацькі плагіни й рецепти. Допускаються лише незахищені документи; DjVu потребує наявного текстового шару, без нового OCR.",
+    "A batch keeps already completed file/report pairs if a later input fails or is cancelled.": "Пакет зберігає вже завершені пари файл/звіт, якщо наступний вхідний документ спричиняє помилку або операцію скасовано.",
+    "A report is the completion marker. A publication error is reported even if a moved file remains for inspection.": "Звіт є ознакою завершення. Помилка публікації повідомляється, навіть якщо переміщений файл залишився для перевірки.",
 }
 
 
@@ -103,7 +136,8 @@ def open_completed_documents(frame, results, *, library, active,
     actions = NarrationActions(frame)
 
     def guard():
-        actions._guard(library, active)
+        # A worker's diagnostic is translated only when the UI delivers it.
+        actions._guard(library, active, lambda message: message)
 
     def check_cancelled():
         if frame.cancel_event.is_set():
@@ -143,38 +177,6 @@ def open_completed_documents(frame, results, *, library, active,
         failed(error)
 
 
-_CONVERSION_FORMATS_UK = {
-    **format_help_translations(),
-    "Reading document formats": "Формати документів для читання",
-    "Reading document conversion": "Перетворення документів для читання",
-    "Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.": "Створюється новий текст UTF-8 і звіт про походження з хешем джерела. Оригінали залишаються незмінними.",
-    "Logical positions and physical PDF pages are retained separately from printed pagination.": "Логічні позиції та фізичні сторінки PDF зберігаються окремо від друкованої нумерації.",
-    "OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.": "OCR і перетворений текст потребують перевірки перед цитуванням; наявність залежностей сама по собі не підтверджує точність.",
-    "No model, converter or remote content is downloaded.": "Моделі, конвертери та віддалений вміст не завантажуються.",
-    "Explicit local tool/model selection required": "Потрібно явно вибрати локальний засіб або модель",
-    "Reader dependencies present": "Залежності засобу читання наявні",
-    "Unavailable": "Недоступно",
-    "Required: {packages}": "Потрібно: {packages}",
-    "Strict UTF-8 reading text; a UTF-8 BOM is omitted. Form-feed boundaries and other characters remain.": "Текст для читання у строгому UTF-8; позначку BOM UTF-8 пропущено. Межі розривів сторінок та інші символи зберігаються.",
-    "Physical page order through the existing PDF/OCR reader. OCR is unverified; missing or failed OCR and mixed native/image pages need the existing reviewed import workflow.": "Порядок фізичних сторінок через наявний засіб читання PDF/OCR. OCR не перевірено; відсутній або невдалий OCR та змішані текстові й графічні сторінки потребують наявного процесу імпорту з перевіркою.",
-    "Existing ordered body paragraphs and simple tables. Unsupported structures fail; no printed page numbers are invented.": "Абзаци основного тексту та прості таблиці в початковому порядку. Непідтримувані структури відхиляються; номери друкованих сторінок не вигадуються.",
-    "Existing static XHTML/spine reader. Logical locations remain separate from printed pagination.": "Наявний засіб читання статичного XHTML у порядку spine. Логічні позиції залишаються окремими від друкованої нумерації.",
-    "Select an installed compatible Pandoc executable explicitly. Only fixed RTF-to-plain-text arguments are used; no custom filters, templates, external resources or exact layout.": "Явно виберіть установлений сумісний виконуваний файл Pandoc. Використовуються лише фіксовані аргументи перетворення RTF на простий текст; без власних фільтрів, шаблонів, зовнішніх ресурсів і точного оформлення.",
-    "Explicit OCR language/profile or verified model-pack selection is required. Every bounded image/TIFF frame becomes unverified reading text; printed pagination and exact layout are not invented.": "Потрібно явно вибрати мову або профіль OCR чи перевірений пакет моделей. Кожен кадр зображення/TIFF у межах обмежень стає неперевіреним текстом для читання; друкована нумерація й точне оформлення не вигадуються.",
-    "Unprotected books only, fixed plain UTF-8 output and a private configuration. DjVu requires an existing text layer; PRC requires Mobipocket or PalmDoc. No recipes, custom plugins, DRM removal, new OCR, exact layout or printed pagination are supplied.": "Лише незахищені книжки, фіксований простий текст UTF-8 і приватна конфігурація. DjVu потребує наявного текстового шару; PRC — Mobipocket або PalmDoc. Рецепти, власні плагіни, зняття DRM, новий OCR, точне оформлення та друкована нумерація не надаються.",
-    "Selected binary Word/PowerPoint/Excel, WordPerfect header family or PalmDoc TEXt/REAd PDB only. Fixed verified installed filters create ODF for the existing guarded reader; no macros, external-link updates, exact layout or printed pagination are admitted. Unsupported content remains an explicit error.": "Лише вибрані двійкові Word/PowerPoint/Excel, сімейство заголовків WordPerfect або PalmDoc TEXt/REAd PDB. Фіксовані перевірені встановлені фільтри створюють ODF для наявного захищеного засобу читання; макроси, оновлення зовнішніх посилань, точне оформлення та друкована нумерація не допускаються. Непідтримуваний вміст залишається явною помилкою.",
-    "Use a separately reviewed conversion tool and import the resulting supported copy. No converter, model, decryption or DRM bypass is supplied.": "Скористайтеся окремо перевіреним засобом перетворення та імпортуйте отриману підтримувану копію. Конвертер, модель, розшифрування або обхід DRM не надаються.",
-    "Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.": "Обмеження: 64 MiB вхідних даних, 32 MiB тексту для читання, 10 000 логічних сегментів або 1 000 сторінок PDF/кадрів зображення на файл; 20 мільйонів пікселів на кадр і 80 мільйонів на файл зображення.",
-    "Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.": "Кожен ізольований процес має стандартне обмеження часу 120 секунд. Скасування поточної операції також зупиняє цей процес.",
-    "PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.": "PDF і зображення використовують наявний локальний вибір моделі OCR. OCR зображень потребує явного вибору та зберігає межі кадрів. Нечитабельні або змішані текстові й графічні сторінки PDF потребують процесу імпорту з перевіркою.",
-    "RTF requires explicit selection of an installed Pandoc executable. The worker checks its exact bytes and uses fixed --sandbox RTF-to-plain-text options.": "RTF потребує явного вибору встановленого виконуваного файла Pandoc. Процес перевіряє його точні байти й використовує фіксовані параметри --sandbox для перетворення RTF на простий текст.",
-    "DOC/PPT/XLS, supported WordPerfect and PalmDoc PDB require selection of the actual installed LibreOffice program/soffice executable. Each worker uses a new profile with macros, active content and untrusted links disabled; converted ODF passes the existing reader checks.": "DOC/PPT/XLS, підтримувані WordPerfect і PalmDoc PDB потребують вибору фактично встановленого файла LibreOffice program/soffice. Кожен процес використовує новий профіль із вимкненими макросами, активним вмістом і недовіреними посиланнями; перетворений ODF проходить наявні перевірки читання.",
-    "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR require an explicitly selected self-contained Calibre ebook-convert installation. A fresh private configuration excludes user plugins and recipes. Only unprotected documents are admitted; DjVu needs an existing text layer, with no new OCR.": "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR потребують явно вибраної самодостатньої інсталяції Calibre ebook-convert. Нова приватна конфігурація виключає користувацькі плагіни й рецепти. Допускаються лише незахищені документи; DjVu потребує наявного текстового шару, без нового OCR.",
-    "A batch keeps already completed file/report pairs if a later input fails or is cancelled.": "Пакет зберігає вже завершені пари файл/звіт, якщо наступний вхідний документ спричиняє помилку або операцію скасовано.",
-    "A report is the completion marker. A publication error is reported even if a moved file remains for inspection.": "Звіт є ознакою завершення. Помилка публікації повідомляється, навіть якщо переміщений файл залишився для перевірки.",
-}
-
-
 def formats_text(frame=None):
     tr = dialog_translator(frame, _CONVERSION_FORMATS_UK)
     lines = [
@@ -212,124 +214,173 @@ def show_formats(frame):
     show_text(frame, tr('Reading document formats'), formats_text(frame))
 
 
-def choose_pandoc(frame):
-    """Selecting a document never activates an executable from its contents."""
+def _conversion_scope(frame):
+    library = getattr(frame, 'library', None)
+    return (library, getattr(library, 'root', None), getattr(frame, 'active', None),
+            getattr(frame, 'cancel_event', None))
+
+
+def _owns_conversion_scope(frame, scope):
+    library, private_root, active, cancel_event = scope
+    return (not getattr(frame, '_closing', False)
+            and getattr(frame, 'library', None) is library
+            and getattr(library, 'root', None) == private_root
+            and getattr(frame, 'active', None) == active
+            and getattr(frame, 'cancel_event', None) is cancel_event)
+
+
+def _conversion_ready(frame, scope, tr, *, explain_busy=False):
+    # A successor library or operation owns its own status messages. Only the
+    # initial user action may explain an already-busy frame.
+    if not _owns_conversion_scope(frame, scope):
+        return False
+    if getattr(frame, 'working', False) or getattr(frame, 'busy', False):
+        if explain_busy:
+            frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
+        return False
+    return True
+
+
+def _choose_conversion_executable(frame, title, wildcard):
     import wx
     tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed Pandoc executable for sandboxed RTF reading'),
-        wildcard=tr('Local executable|*.exe;*|All files|*'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    scope = _conversion_scope(frame)
+    if not _conversion_ready(frame, scope, tr, explain_busy=True):
+        return None
+    dialog = wx.FileDialog(frame, tr(title), wildcard=tr(wildcard),
+        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        if not _conversion_ready(frame, scope, tr):
             return None
-        return Path(dialog.GetPath())
+        if dialog.ShowModal() != wx.ID_OK or not _conversion_ready(frame, scope, tr):
+            return None
+        selected = Path(dialog.GetPath())
     finally:
         dialog.Destroy()
+    return selected if _conversion_ready(frame, scope, tr) else None
+
+
+def choose_pandoc(frame):
+    """Selecting a document never activates an executable from its contents."""
+    return _choose_conversion_executable(frame,
+        'Select installed Pandoc executable for sandboxed RTF reading',
+        'Local executable|*.exe;*|All files|*')
 
 
 def choose_office(frame):
-    import wx
-    tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed LibreOffice program/soffice executable'),
-        wildcard=tr('LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*'),
-        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return None
-        return Path(dialog.GetPath())
-    finally:
-        dialog.Destroy()
+    return _choose_conversion_executable(frame,
+        'Select installed LibreOffice program/soffice executable',
+        'LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*')
 
 
 def choose_calibre(frame):
-    import wx
-    tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed Calibre ebook-convert executable'),
-        wildcard=tr('Calibre book converter|ebook-convert.exe;ebook-convert|All files|*'),
-        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return None
-        return Path(dialog.GetPath())
-    finally:
-        dialog.Destroy()
+    return _choose_conversion_executable(frame,
+        'Select installed Calibre ebook-convert executable',
+        'Calibre book converter|ebook-convert.exe;ebook-convert|All files|*')
 
 
 def convert_documents(frame):
+    # A native modal loop can deliver another queued menu or keyboard event.
+    if getattr(frame, '_document_conversion_modal_active', False):
+        return
+    frame._document_conversion_modal_active = True
+    try:
+        return _convert_documents(frame)
+    finally:
+        frame._document_conversion_modal_active = False
+
+
+def _convert_documents(frame):
     import wx
     from .desktop_app import show_text
     from .ocr_options import choose_model_config, choose_ocr_config
 
     tr = dialog_translator(frame, _CONVERSION_UK)
-    if getattr(frame, '_closing', False):
+    scope = _conversion_scope(frame)
+    library, private_root, active, cancel_event = scope
+
+    def current(*, explain_busy=False):
+        return _conversion_ready(frame, scope, tr, explain_busy=explain_busy)
+
+    if not current(explain_busy=True):
         return
-    if getattr(frame, 'working', False):
-        frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
-        return
-    dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
-                           wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
-                                     + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
-                           style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
+                               wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
+                                         + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
+                               style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
+        try:
+            if not current():
+                return
+            if dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            sources = tuple(Path(value) for value in dialog.GetPaths())
+        finally:
+            dialog.Destroy()
+        if not current() or not sources:
             return
-        sources = tuple(Path(value) for value in dialog.GetPaths())
-    finally:
-        dialog.Destroy()
-    if not sources:
-        return
-    if len(sources) > ConversionBudget().max_files:
-        frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
-        return
-    output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
-    try:
-        if output_dialog.ShowModal() != wx.ID_OK:
+        if len(sources) > ConversionBudget().max_files:
+            frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
             return
-        destination = Path(output_dialog.GetPath())
-    finally:
-        output_dialog.Destroy()
-    try:
-        library = getattr(frame, 'library', None)
-        active = getattr(frame, 'active', None)
-        if library is not None and destination.resolve().is_relative_to(Path(library.root).resolve()):
+        output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
+        try:
+            if not current():
+                return
+            if output_dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            destination = Path(output_dialog.GetPath())
+        finally:
+            output_dialog.Destroy()
+        if not current():
+            return
+        if library is not None and destination.resolve().is_relative_to(Path(private_root).resolve()):
             raise ValueError('Choose an output folder outside the research library. Import a finished reading copy explicitly if needed.')
         image_ocr = any(path.suffix.casefold() in IMAGES for path in sources)
-        config = (choose_model_config(frame, preset_root=getattr(library, 'root', None))
+        config = (choose_model_config(frame, preset_root=private_root)
                   if image_ocr else choose_ocr_config(frame, sources))
-        if config is None:
+        if config is None or not current():
             return
         pandoc = None
         if any(path.suffix.casefold() == '.rtf' for path in sources):
             pandoc = choose_pandoc(frame)
-            if pandoc is None:
+            if pandoc is None or not current():
                 return
         office = None
         if any(path.suffix.casefold() in OFFICE_SUFFIXES for path in sources):
             office = choose_office(frame)
-            if office is None:
+            if office is None or not current():
                 return
         calibre = None
         if any(path.suffix.casefold() in CALIBRE_SUFFIXES for path in sources):
             calibre = choose_calibre(frame)
-            if calibre is None:
+            if calibre is None or not current():
                 return
         converter = ConversionService(destination, input_roots=sources, ocr_config=config,
                                       pandoc=pandoc, image_ocr=image_ocr, office=office, calibre=calibre)
     except Exception as error:
-        translate = dialog_translator(frame, _CONVERSION_UK)
-        frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
+        if current():
+            translate = dialog_translator(frame, _CONVERSION_UK)
+            frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
         return
 
     completed = []
 
+    def stopped():
+        return cancel_event.is_set() or not _owns_conversion_scope(frame, scope)
+
     def operation():
+        if not _owns_conversion_scope(frame, scope):
+            raise InterruptedError('Document conversion cancelled; no new completed derivative was published.')
         options = {}
         if library is not None:
             from ..operations import ResourceBroker
-            options['broker'] = ResourceBroker.for_app(library.root, cancelled=frame.cancel_event.is_set)
-        return converter.extract_many(sources, cancelled=frame.cancel_event.is_set,
+            options['broker'] = ResourceBroker.for_app(private_root, cancelled=stopped)
+        return converter.extract_many(sources, cancelled=stopped,
                                       progress=lambda number, result: completed.append(result), **options)
 
     def done(results):
+        if not _owns_conversion_scope(frame, scope):
+            return
         if results and library is not None:
             open_completed_documents(frame, results, library=library, active=active)
             return
@@ -342,6 +393,8 @@ def convert_documents(frame):
         show_text(frame, translate('Document conversion complete'), '\n'.join(lines))
 
     def failed(error):
+        if not _owns_conversion_scope(frame, scope):
+            return
         translate = dialog_translator(frame, _CONVERSION_UK)
         summary = (translate('Already completed: {count} file/report pair(s) in {destination}',
                              count=len(completed), destination=destination) if completed else
@@ -349,7 +402,8 @@ def convert_documents(frame):
         frame.report(translate('Document conversion stopped: {error}', error=translate(str(error))) + '\n' + summary)
 
     # DesktopFrame owns the worker, Cancel event and close-safe callback guards.
-    frame.run_job('Converting reading documents', operation, done=done, failed=failed)
+    if current():
+        frame.run_job('Converting reading documents', operation, done=done, failed=failed)
 
 
 _BRAILLE_UK = {
@@ -370,13 +424,58 @@ _BRAILLE_UK = {
     'Export Unicode Braille as UTF-8 text': 'Експорт шрифту Брайля Unicode як тексту UTF-8',
     'Braille text (*.txt)|*.txt': 'Текст шрифтом Брайля (*.txt)|*.txt',
     'Braille export could not start: {error}': 'Не вдалося розпочати експорт шрифтом Брайля: {error}',
+    'The original source file is immutable. Choose a separate reading-copy or project filename.':
+        'Початковий файл джерела незмінний. Виберіть окреме ім’я файла копії для читання або проєкту.',
+    'Choose an export destination outside the private library folder.':
+        'Виберіть місце експорту поза приватною папкою бібліотеки.',
     'Unicode Braille exported to {path}.': 'Шрифт Брайля Unicode експортовано до {path}.',
+    'Choose a Braille output format': 'Виберіть формат експорту шрифтом Брайля',
+    'Choose Unicode text or six-dot BRF. BRF keeps line breaks and refuses lines wider than the selected page.':
+        'Виберіть текст Unicode або шестикрапковий BRF. BRF зберігає переноси рядків і відхиляє рядки, ширші за вибрану сторінку.',
+    'Unicode Braille (UTF-8 text)': 'Шрифт Брайля Unicode (текст UTF-8)',
+    'Six-dot BRF (North American Braille ASCII)': 'Шестикрапковий BRF (північноамериканський Braille ASCII)',
+    'Choose Unicode Braille or six-dot BRF output.': 'Виберіть шрифт Брайля Unicode або шестикрапковий BRF.',
+    'BRF page layout': 'Розміри сторінки BRF',
+    'Cells per line (1–255; lines are not wrapped)': 'Клітинок у рядку (1–255; рядки не переносяться автоматично)',
+    'Lines per page (1–100)': 'Рядків на сторінці (1–100)',
+    'Enter whole numbers for the BRF page dimensions.': 'Введіть цілі числа для розмірів сторінки BRF.',
+    'BRF cells per line must be an integer from 1 to 255.': 'Кількість клітинок у рядку BRF має бути цілим числом від 1 до 255.',
+    'BRF lines per page must be an integer from 1 to 100.': 'Кількість рядків на сторінці BRF має бути цілим числом від 1 до 100.',
+    'BRF layout settings require BRF output.': 'Параметри сторінки BRF потребують експорту у форматі BRF.',
+    'BRF requires bounded nonempty translated Braille cells.': 'BRF потребує непорожнього перекладеного тексту шрифтом Брайля в межах обмеження розміру.',
+    'BRF accepts only translated Braille cells and LF line breaks.': 'BRF приймає лише перекладені клітинки шрифту Брайля та переноси рядків LF.',
+    'BRF line {line} contains a cell outside six-dot Braille. Choose Unicode Braille.':
+        'Рядок BRF {line} містить клітинку поза шестикрапковим шрифтом Брайля. Виберіть шрифт Брайля Unicode.',
+    'BRF line {line} has {cells} cells; the selected width is {width}. Reflow the source or choose Unicode Braille.':
+        'Рядок BRF {line} містить {cells} клітинок; вибрана ширина — {width}. Змініть переноси в джерелі або виберіть шрифт Брайля Unicode.',
+    'BRF export exceeded its output size limit.': 'Експорт BRF перевищив обмеження розміру результату.',
+    'Export six-dot BRF': 'Експорт шестикрапкового BRF',
+    'BRF files (*.brf)|*.brf': 'Файли BRF (*.brf)|*.brf',
+    'Six-dot BRF exported to {path}: {cells} cells per line, {lines} lines per page.':
+        'Шестикрапковий BRF експортовано до {path}: {cells} клітинок у рядку, {lines} рядків на сторінці.',
+    'Translating reading text to Unicode Braille locally': 'Локальне перетворення тексту читання на шрифт Брайля Unicode',
+    'Translating reading text to six-dot BRF locally': 'Локальне перетворення тексту читання на шестикрапковий BRF',
+    'Braille export failed: {error}': 'Не вдалося експортувати шрифт Брайля: {error}',
 }
 
 
 def export_braille(frame):
+    # Native modal loops can dispatch an already queued menu/shortcut event.
+    if getattr(frame, '_braille_export_modal_active', False):
+        return
+    frame._braille_export_modal_active = True
+    try:
+        return _export_braille(frame)
+    finally:
+        frame._braille_export_modal_active = False
+
+
+def _export_braille(frame):
     import wx
-    from ..reader.braille_export import TABLES, export_reading_file
+    from ..reader.braille_export import (
+        TABLES, BRF_CELLS_PER_LINE, BRF_LINES_PER_PAGE, BrailleFormatError,
+        export_reading_file, validate_brf_layout,
+    )
     from ..reader.narration import protect_original_path
     from .export_destination import approve_export_destination
     from .research_actions import NativeDialogs
@@ -402,18 +501,22 @@ def export_braille(frame):
 
     if not current():
         return
-    source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
-        wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
-        if source_dialog.ShowModal() != wx.ID_OK:
+        source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
+            wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if source_dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            source = Path(source_dialog.GetPath())
+        finally:
+            source_dialog.Destroy()
+        if not current():
             return
-        source = Path(source_dialog.GetPath())
-    finally:
-        source_dialog.Destroy()
-    if not current():
-        return
 
-    try:
         index = NativeDialogs().choose(frame, tr('Choose a Braille translation table'),
             tr('Choose the table for the language and grade of this text.'),
             tuple(tr(label) for _, label in TABLES))
@@ -422,10 +525,39 @@ def export_braille(frame):
         if type(index) is not int or not 0 <= index < len(TABLES):
             raise ValueError(tr('Choose an available Braille translation table.'))
         table = TABLES[index][0]
-        target_dialog = wx.FileDialog(frame, tr('Export Unicode Braille as UTF-8 text'),
-            defaultFile=source.stem + '.braille.txt', wildcard=tr('Braille text (*.txt)|*.txt'), style=wx.FD_SAVE)
+        output_index = NativeDialogs().choose(frame, tr('Choose a Braille output format'),
+            tr('Choose Unicode text or six-dot BRF. BRF keeps line breaks and refuses lines wider than the selected page.'),
+            (tr('Unicode Braille (UTF-8 text)'), tr('Six-dot BRF (North American Braille ASCII)')))
+        if output_index is None or not current():
+            return
+        if type(output_index) is not int or output_index not in (0, 1):
+            raise ValueError(tr('Choose Unicode Braille or six-dot BRF output.'))
+        output_format = ('unicode', 'brf')[output_index]
+        cells, lines = BRF_CELLS_PER_LINE, BRF_LINES_PER_PAGE
+        if output_format == 'brf':
+            dimensions = NativeDialogs().fields(frame, tr('BRF page layout'), (
+                ('cells', tr('Cells per line (1–255; lines are not wrapped)'), str(cells), False),
+                ('lines', tr('Lines per page (1–100)'), str(lines), False),
+            ))
+            if dimensions is None or not current():
+                return
+            try:
+                cells, lines = int(dimensions['cells']), int(dimensions['lines'])
+            except (TypeError, ValueError):
+                raise ValueError(tr('Enter whole numbers for the BRF page dimensions.')) from None
+            validate_brf_layout(cells, lines)
+        title, suffix, wildcard = (
+            ('Export Unicode Braille as UTF-8 text', '.braille.txt', 'Braille text (*.txt)|*.txt')
+            if output_format == 'unicode' else ('Export six-dot BRF', '.brf', 'BRF files (*.brf)|*.brf')
+        )
+        target_dialog = wx.FileDialog(frame, tr(title),
+            defaultFile=source.stem + suffix, wildcard=tr(wildcard), style=wx.FD_SAVE)
         try:
-            if target_dialog.ShowModal() != wx.ID_OK:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if target_dialog.ShowModal() != wx.ID_OK or not current():
                 return
             target = Path(target_dialog.GetPath())
         finally:
@@ -434,9 +566,10 @@ def export_braille(frame):
             return
         protect_original_path(str(source), target)
         approval = approve_export_destination(frame, target, private_root=private_root)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         if current():
-            frame.report(tr('Braille export could not start: {error}', error=exc))
+            detail = tr(exc.message, **exc.values) if isinstance(exc, BrailleFormatError) else tr(str(exc))
+            frame.report(tr('Braille export could not start: {error}', error=detail))
         return
     if approval is None or not current():
         return
@@ -447,13 +580,23 @@ def export_braille(frame):
 
     def operation():
         return export_reading_file(source, target, table=table, private_root=private_root,
-                                   cancelled=stopped, approval=approval)
+            cancelled=stopped, approval=approval, output_format=output_format,
+            cells_per_line=cells, lines_per_page=lines)
 
     def done(result):
-        translate = dialog_translator(frame, _BRAILLE_UK)
-        frame.report(translate('Unicode Braille exported to {path}.', path=result))
+        from ..research.export_file import export_completion
+        message = (tr('Unicode Braille exported to {path}.', path=result.path) if output_format == 'unicode' else
+            tr('Six-dot BRF exported to {path}: {cells} cells per line, {lines} lines per page.',
+               path=result.path, cells=cells, lines=lines))
+        frame.report(export_completion(message, result))
 
-    frame.run_job('Translating reading text to Unicode Braille locally', operation, done=done)
+    def failed(error):
+        detail = tr(error.message, **error.values) if isinstance(error, BrailleFormatError) else str(error)
+        frame.report(tr('Braille export failed: {error}', error=detail))
+
+    title = ('Translating reading text to Unicode Braille locally' if output_format == 'unicode'
+             else 'Translating reading text to six-dot BRF locally')
+    frame.run_job(tr(title), operation, done=done, failed=failed)
 
 
 def install_conversion_actions(frame):

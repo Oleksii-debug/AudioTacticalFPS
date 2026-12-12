@@ -173,4 +173,3 @@ def test_native_buttons_support_space_and_restore_tree_focus(topics, language):
         steps.close()
         frame.Destroy()
         app.ProcessPendingEvents()
-

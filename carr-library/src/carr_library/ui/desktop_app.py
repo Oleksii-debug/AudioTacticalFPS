@@ -49,10 +49,12 @@ from .acquisition_dialog import show_acquisition_dialog
 from .assistant_dialog import install_assistant_actions
 from .portable_sync import install_portable_sync_actions
 from .incremental_backup_dialog import install_incremental_backup
+from .backup_merge_dialog import install_backup_merge
 from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
 from .document_conversion import install_conversion_actions
 from .media_conversion import install_media_actions
+from .media_metadata import install_media_metadata_actions
 from .transcription_dialog import install_transcription_actions
 from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
@@ -75,7 +77,15 @@ def show_text(parent, title, text):
     dialog = wx.Dialog(parent, title=title, size=(800, 600))
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
-        reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        # A visible preceding label supplies the native Windows EDIT Name.
+        # SetName alone is not exposed by every UIA/MSAA text provider.
+        layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        # Standard Windows EDIT accessibility values stop at 4096 UTF-16 units.
+        # A long report must remain a single readable document, not a truncated preview.
+        style = wx.TE_READONLY | wx.TE_MULTILINE
+        if wx.Platform == '__WXMSW__' and len(text.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-16-le', errors='surrogatepass')) // 2 > 4096:
+            style |= wx.TE_RICH2
+        reader = wx.TextCtrl(dialog, value=text, style=style)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
         from .research_actions import close_dialog_button
@@ -175,8 +185,10 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.edition_scope.MoveAfterInTabOrder(previous)
         self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
         self.query.MoveAfterInTabOrder(self.clear_edition)
-        self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
-        self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
+        # Alt+A belongs to the top-level Academic menu. The query builder
+        # remains in Tab order and has the existing Ctrl+Alt+Q menu shortcut.
+        self.advanced_builder = wx.Button(self, label=caption('Build advanced query'))
+        self.advanced_builder.SetName(search_accessible_name(caption('Build advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
@@ -191,8 +203,10 @@ class DesktopSearchPanel(PagedSearchPanel):
                 (self.field_labels['Selected result details'], self.details),
                 (self.field_labels['Search status'], self.status)):
             static_label.MoveBeforeInTabOrder(control)
-        save = wx.Button(self, label=caption('Save selected quotation to &topic'))
-        save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
+        # Alt+T belongs to the top-level Tools menu, not a child button.
+        # Saving remains available through the same named, focusable action.
+        save = wx.Button(self, label=caption('Save selected quotation to topic'))
+        save.SetName(search_accessible_name(caption('Save selected quotation to topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)
         self.GetSizer().Add(save, 0, wx.ALL, 4)
         review = wx.Button(self,label=caption('Record independent review of selected PDF page'))
@@ -830,6 +844,7 @@ class DesktopFrame(WorkspaceFrame):
         install_translation_actions(self)
         install_conversion_actions(self)
         install_media_actions(self)
+        install_media_metadata_actions(self)
         install_transcription_actions(self)
         install_engine_settings_actions(self)
         install_operations_actions(self)
@@ -837,6 +852,7 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+        install_backup_merge(self)
 
     def search_selected_edition(self, event=None):
         from .edition_search import search_selected_edition
@@ -942,7 +958,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 self.book.GetPage(0).refresh_collections()
             except Exception as exc:
-                self.report(f'Search collections unavailable: {exc}')
+                self.report(self._library_text('Search collections unavailable: {error}', error=exc))
 
     def report(self, text):
         self.status.SetValue(text)
@@ -1277,19 +1293,39 @@ class DesktopFrame(WorkspaceFrame):
             self._return_library_focus(context)
 
     def rename_library(self, event):
+        context, renamed = None, False
+        tr = self._library_text
         try:
+            context = self._library_context()
+            library = context[0]
             workspace = self._workspace()
-            current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
-            if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
-                                          current.description, multiline=True)
-                if description is None:
-                    return
-                self.library.rename_workspace(workspace, name, description)
-                self.refresh_scopes()
+            current = next((row for row in library.workspaces() if row.id == workspace), None)
+            if current is None:
+                raise ValueError(tr('The library is no longer active.'))
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
+            if name is None:
+                return
+            self._require_library_context(context)
+            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+            description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
+                                      current.description, multiline=True)
+            if description is None:
+                return
+            self._require_library_context(context)
+            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+            library.rename_workspace(workspace, name, description)
+            renamed = True
+            self._require_library_context(context)
+            self.refresh_scopes()
         except Exception as exc:
-            self.report(str(exc))
+            if not getattr(self, '_closing', False):
+                self.report(tr('Library "{name}" was renamed, but its view could not be refreshed: {error}',
+                               name=name, error=tr(str(exc))) if renamed else
+                            tr('Library was not renamed: {error}', error=tr(str(exc))))
+        finally:
+            self._return_library_focus(context)
 
     def archive_library(self, event):
         context, archived = None, False
@@ -1385,13 +1421,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(str(exc))
 
     def import_books(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator, import_result_summary, document_wildcard
+        tr = desktop_dialog_translator(self)
         try:
             workspace = self._workspace()
         except ValueError as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
             return
-        dialog = wx.FileDialog(self, 'Import locally owned books',
-            wildcard=file_dialog_wildcard(),
+        dialog = wx.FileDialog(self, tr('Import locally owned books'),
+            wildcard=document_wildcard(file_dialog_wildcard(), tr),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -1403,27 +1441,20 @@ class DesktopFrame(WorkspaceFrame):
         try:
             config = choose_ocr_config(self,paths)
         except Exception as exc:
-            self.report(f'Import not started: {exc}')
+            self.report(tr('Import not started: {error}', error=tr(str(exc))))
             return
         if config is None:
-            from .progress_labels import caption
-            self.report(caption(getattr(self, 'ui_language', 'en'), 'Import cancelled.'))
+            self.report(tr('Import cancelled.'))
             return
         def done(rows):
-            completed = sum(r['state'] == 'complete' for r in rows)
-            self.report(f'{completed} of {len(rows)} books imported. ' +
-                ' '.join(f'{r["file"]}: {r["state"].replace("_", " ")}. ' +
-                         (r.get('message') or r.get('error') or '')
-                         for r in rows if r['state'] != 'complete') +
-                (' Choose Library, Review pending imported page to check quarantined OCR text.'
-                 if any(r['state'] == 'quarantined' for r in rows) else ''))
+            self.report(import_result_summary(rows, tr))
             if self.book is not None:
                 self.book.GetPage(1).refresh()
             if any(row.get('warnings') for row in rows):
                 from .import_center import row_details
                 report = '\n\n'.join(row_details(dict(file=row['file'], state=row['state'],
-                    message=row.get('message', ''), result=row)) for row in rows)
-                show_text(self, 'Import details', report)
+                    message=row.get('message', ''), result=row), tr=tr) for row in rows)
+                show_text(self, tr('Import details'), report)
         library = self.library
         def import_selected():
             from ..progress import report_progress
@@ -1433,18 +1464,20 @@ class DesktopFrame(WorkspaceFrame):
         self.run_job('Importing books', import_selected, done, progress_unit='files')
 
     def add_text(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         try:
             workspace = self._workspace()
-            title = text_dialog(self, 'Add original text', 'Source title')
+            title = text_dialog(self, tr('Add original text'), tr('Source title'))
             if title is None:
                 return
-            text = text_dialog(self, 'Original source text', 'Enter the original text exactly. Notes belong in Evidence and Notes.', multiline=True)
+            text = text_dialog(self, tr('Original source text'), tr('Enter the original text exactly. Notes belong in Evidence and Notes.'), multiline=True)
             if text is None:
                 return
             self.run_job('Saving original text', lambda: self.library.add_text(workspace, title, text),
                          lambda r: self.book.GetPage(1).refresh() if self.book else None)
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
 
     def resume_import(self,event):
         try:
@@ -1455,18 +1488,28 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no interrupted imports in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose an import to resume from its retained original.',
-                'Resume import',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}' for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose an import to resume from its retained original.'),
+                tr('Resume import'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Resume import'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             def done(result):
-                state = result['state'].replace('_',' ')
-                self.report(f'Import {state}. ' + (result.get('message') or result.get('error') or '') +
-                    (' Choose Library, Review pending imported page to check this page.'
+                state = import_state_caption(self, result['state'])
+                self.report(tr('Import {state}. ', state=state) + (result.get('message') or result.get('error') or '') +
+                    (tr(' Choose Library, Review pending imported page to check this page.')
                      if result['state'] == 'quarantined' else ''))
                 if self.book is not None:
                     self.book.GetPage(1).refresh()
@@ -1484,13 +1527,22 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no pending imported pages in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose the import whose current page you want to review.',
-                'Review imported page',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}'
-                                        for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose the import whose current page you want to review.'),
+                tr('Review imported page'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Review imported page'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             request_id = selected['request_id']
@@ -1500,16 +1552,16 @@ class DesktopFrame(WorkspaceFrame):
                     from .progress_labels import caption
                     self.report(caption(getattr(self, 'ui_language', 'en'), 'This import has no page awaiting review. Choose Resume interrupted import to continue it.'))
                     return
-                show_text(self,'Imported page to compare with the original',
-                    f'{selected["file"]}\nPhysical PDF page {page["physical"]}\n\n'
-                    'Compare the entire extracted text below with the same physical page of the original PDF.\n\n' +
-                    page['raw_text'])
-                if wx.MessageBox('Have you independently compared all the extracted text with this original PDF page? '
-                        'Confirm only after that comparison. Printed page numbers remain unverified.',
-                        'Confirm independent imported-page review',
+                show_text(self, tr('Imported page to compare with the original'),
+                    selected['file'] + '\n' + tr('Physical PDF page {page}', page=page['physical']) + '\n\n' +
+                    tr('Compare the entire extracted text below with the same physical page of the original PDF.') +
+                    '\n\n' + page['raw_text'])
+                if wx.MessageBox(tr('Have you independently compared all the extracted text with this original PDF page? '
+                        'Confirm only after that comparison. Printed page numbers remain unverified.'),
+                        tr('Confirm independent imported-page review'),
                         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,self) != wx.YES:
                     return
-                reviewer = text_dialog(self,'Independent page review','Reviewer name')
+                reviewer = text_dialog(self, tr('Independent page review'), tr('Reviewer name'))
                 if reviewer is None:
                     return
 
@@ -1521,14 +1573,15 @@ class DesktopFrame(WorkspaceFrame):
 
                 def resumed(result):
                     if result['state'] == 'complete':
-                        message = 'Page review saved. The imported book is ready to search.'
+                        message = tr('Page review saved. The imported book is ready to search.')
                     elif result['state'] == 'quarantined':
-                        message = ('Page review saved. Another page needs independent review. '
-                                   'Choose Library, Review pending imported page again.')
+                        message = tr('Page review saved. Another page needs independent review. '
+                                     'Choose Library, Review pending imported page again.')
                     else:
-                        message = ('Page review saved. Import ' + result['state'].replace('_',' ') + '. ' +
+                        message = (tr('Page review saved. Import {state}. ',
+                                      state=import_state_caption(self, result['state'])) +
                                    (result.get('message') or result.get('error') or '') +
-                                   ' Choose Resume interrupted import when ready.')
+                                   tr(' Choose Resume interrupted import when ready.'))
                     self.report(message)
                     if self.book is not None:
                         self.book.GetPage(1).refresh()
@@ -1539,7 +1592,7 @@ class DesktopFrame(WorkspaceFrame):
                 lambda: self.library.pending_review(workspace,request_id,
                     cancelled=self.cancel_event.is_set),prepared)
         except Exception as exc:
-            self.report(f'Imported page review was not started: {exc}')
+            self.report(self._library_text('Imported page review was not started: {error}', error=exc))
 
     def edit_metadata(self, event):
         edit_selected_book(self)
@@ -1565,13 +1618,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(str(exc))
 
     def export_topic(self, event):
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         try:
             workspace, topic = self._topic()
             library = self.library
             formats = ('markdown', 'text', 'ris', 'bibtex', 'csv', 'docx', 'html')
             extensions = ('.md', '.txt', '.ris', '.bib', '.csv', '.docx', '.html')
-            dialog = wx.FileDialog(self, 'Export topic', defaultFile='research-topic',
-                wildcard='Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html',
+            dialog = wx.FileDialog(self, tr('Export topic'), defaultFile='research-topic',
+                wildcard=tr('Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html'),
                 style=wx.FD_SAVE)
             try:
                 if dialog.ShowModal() != wx.ID_OK:
@@ -1579,7 +1634,7 @@ class DesktopFrame(WorkspaceFrame):
                 path = validate_export_path_syntax(dialog.GetPath())
                 selected = dialog.GetFilterIndex()
                 if not 0 <= selected < len(formats):
-                    raise ValueError('Choose an export format.')
+                    raise ValueError(tr('Choose an export format.'))
                 format, extension = formats[selected], extensions[selected]
             finally:
                 dialog.Destroy()
@@ -1588,12 +1643,12 @@ class DesktopFrame(WorkspaceFrame):
                 # others do not. Capture and confirm the actual target below.
                 path = path.with_suffix(extension)
             elif format in ('docx', 'html') and path.suffix.lower() != extension:
-                raise ValueError(f'The selected format needs a {extension} filename. '
-                                 'Export again with the matching filename or file type.')
+                raise ValueError(tr('The selected format needs a {extension} filename. '
+                                   'Export again with the matching filename or file type.', extension=extension))
 
             def selected_scope():
                 if self.library is not library or self.active != (workspace, topic):
-                    raise ValueError('The selected library or topic changed. Export again from the intended topic.')
+                    raise ValueError(tr('The selected library or topic changed. Export again from the intended topic.'))
 
             selected_scope()
             approval = approve_export_destination(self, path, private_root=library.root)
@@ -1607,7 +1662,7 @@ class DesktopFrame(WorkspaceFrame):
                                                cancelled=self.cancel_event.is_set)
                 selected_scope()
                 if self.cancel_event.is_set():
-                    raise TimeoutError('Export cancelled; the destination was not changed.')
+                    raise TimeoutError(tr('Export cancelled; the destination was not changed.'))
                 writer = write_binary_export if format == 'docx' else write_export
                 return writer(path,content,private_root=library.root,
                               cancelled=self.cancel_event.is_set, approval=approval)
@@ -1620,12 +1675,12 @@ class DesktopFrame(WorkspaceFrame):
                                'and quotations kept separate from research notes.')
                 else:
                     message = 'Topic exported with quotations and research notes kept separate.'
-                self.report(export_completion(message, result))
+                self.report(export_completion(tr(message), result))
 
             self.run_job('Exporting verified topic',export,done,
-                         lambda error: self.report(f'Export not completed: {error}'))
+                         lambda error: self.report(tr('Export not completed: {error}', error=tr(str(error)))))
         except Exception as exc:
-            self.report(f'Export not completed: {exc}')
+            self.report(tr('Export not completed: {error}', error=tr(str(exc))))
 
     def save_query(self, event):
         from .query_manager import QueryActions
@@ -1699,75 +1754,98 @@ class DesktopFrame(WorkspaceFrame):
         except Exception as exc:
             self.report(tr('Saved search command not completed: {error}', error=exc))
 
+    def _backup_directory(self, message):
+        from .backup_dialog_labels import backup_translator
+        title = backup_translator(self)(message)
+        dialog = wx.DirDialog(self, title)
+        try:
+            dialog.SetName(title)
+            return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+
     def backup(self, event):
         from .backup_capacity import choose_backup_capacity
+        from .backup_dialog_labels import backup_translator
+        tr = backup_translator(self)
         library = self.library
         accepted, capacity_profile = choose_backup_capacity(self)
         if not accepted:
             return
         if self.library is not library:
-            raise ValueError('The library folder changed. Choose the backup again.')
-        dialog = wx.DirDialog(self, 'Choose a parent folder for a backup of libraries and retained import jobs')
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            parent = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
+            raise ValueError(tr('The library folder changed. Choose the backup again.'))
+        parent = self._backup_directory('Choose a parent folder for a backup of libraries and retained import jobs')
+        if parent is None:
+            return
         if self.library is not library:
-            raise ValueError('The library folder changed. Choose the backup again.')
+            raise ValueError(tr('The library folder changed. Choose the backup again.'))
         from datetime import datetime
         destination = parent / ('ResearchLibrary-backup-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(checksum):
-            show_text(self, 'Backup complete', f'Backup folder: {destination}\n\n'
-                'All completed libraries, original files, saved evidence, notes, tags, searches, '
+            current = backup_translator(self)
+            show_text(self, current('Backup complete'), current('Backup folder: {path}', path=destination) + '\n\n' +
+                current('All completed libraries, original files, saved evidence, notes, tags, searches, '
                 'reading positions, bookmarks and saved reading-copy projects are included. '
                 'Retained import jobs, required source snapshots and pending reviews are included. '
-                'External model packs and credentials require separate recovery; inspect the manifest.\n\n'
-                f'Keep this checksum separately; it is needed to verify a restore:\n{checksum}')
+                'External model packs and credentials require separate recovery; inspect the manifest.') + '\n\n' +
+                current('Keep this checksum separately; it is needed to verify a restore:') + '\n' + checksum)
         def operation():
             if self.library is not library:
-                raise ValueError('The library folder changed before backup started.')
+                raise ValueError(tr('The library folder changed before backup started.'))
             return library.backup(destination, capacity_profile=capacity_profile,
                                   cancelled=self.cancel_event.is_set)
         self.run_job('Backing up all libraries', operation, done)
 
     def restore_backup(self, event):
-        dialog = wx.DirDialog(self, 'Select the backup folder')
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-        checksum = text_dialog(self, 'Verify backup', 'Paste the manifest checksum saved when this backup was created.')
-        if checksum is None:
+        from .backup_dialog_labels import backup_translator
+        from .research_actions import localize_dialog_buttons
+        tr = backup_translator(self)
+        source = self._backup_directory('Select the backup folder')
+        if source is None:
             return
-        dialog = wx.DirDialog(self, 'Choose a parent folder for the restored libraries')
+        title = tr('Verify backup')
+        dialog = wx.TextEntryDialog(self, tr('Paste the manifest checksum saved when this backup was created.'), title)
         try:
+            dialog.SetName(title)
+            localize_dialog_buttons(dialog, self, wx)
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            parent = Path(dialog.GetPath())
+            checksum = dialog.GetValue()
         finally:
             dialog.Destroy()
+        parent = self._backup_directory('Choose a parent folder for the restored libraries')
+        if parent is None:
+            return
         from datetime import datetime
         from ..library_backup import restore_backup
         destination = parent / ('ResearchLibrary-restored-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(path):
-            if wx.MessageBox('Backup restored successfully. Open the restored libraries now?',
-                'Restore complete',wx.YES_NO | wx.ICON_QUESTION,self) == wx.YES:
+            current = backup_translator(self)
+            confirmation = wx.MessageDialog(self,
+                current('Backup restored successfully. Open the restored libraries now?'),
+                current('Restore complete'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+            try:
+                confirmation.SetName(current('Restore complete'))
+                confirmation.SetYesNoLabels(current('Open restored libraries'), current('Open later'))
+                open_now = confirmation.ShowModal() == wx.ID_YES
+            finally:
+                confirmation.Destroy()
+            if open_now:
                 self._open_data_root(path)
             else:
-                show_text(self,'Restore complete',f'Restored library folder: {path}\n\n'
-                    'You can open it later through Library, Open existing library folder.')
+                show_text(self, current('Restore complete'),
+                    current('Restored library folder: {path}', path=path) + '\n\n' +
+                    current('You can open it later through Library, Open existing library folder.'))
         self.run_job('Restoring backup', lambda: restore_backup(source, destination, expected_manifest_sha256=checksum.strip(),
                 cancelled=self.cancel_event.is_set),
             done)
 
     def check_installation(self, event):
         from ..__main__ import self_test
+        from .desktop_dialog_labels import desktop_dialog_translator
+        tr = desktop_dialog_translator(self)
         self.run_job('Checking this installation', self_test,
-            lambda result: show_text(self, 'Installation check', '\n'.join(result['checks']) + '\n\nAll checks passed.'))
+            lambda result: show_text(self, tr('Installation check'), '\n'.join(tr(check) for check in result['checks']) + '\n\n' + tr('All checks passed.')))
 
     def open_academic_library(self, event):
         from .academic_library_dialog import open_academic_library

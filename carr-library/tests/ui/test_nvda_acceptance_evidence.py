@@ -261,7 +261,7 @@ class FreshSpeechTests(unittest.TestCase):
 class LocalizedSourceSpeechTests(unittest.TestCase):
     def setUp(self):
         self.source = 'First exact source abcdefghijklmnopabcdefghijklmnop. Україна.'
-        self.name = 'Повна сторінка або фрагмент тексту джерела'
+        self.name = 'Повна сторінка джерела або текстовий сегмент'
         self.row = dict(sequence=8, kind='speech', target_pid=17,
                         focus=dict(process_id=17, name=self.name, role='EDITABLETEXT',
                                    states=['READONLY', 'FOCUSED'], value=self.source,
@@ -601,7 +601,7 @@ class VbCablePinTests(unittest.TestCase):
 
 class NativeReaderCheckpointTests(unittest.TestCase):
     def fixture(self, *, queued=True, exact=True, pump_seconds=10):
-        source, name = 'Second exact source abcdefghijklmnop.', 'Повна сторінка або фрагмент тексту джерела'
+        source, name = 'Second exact source abcdefghijklmnop.', 'Повна сторінка джерела або текстовий сегмент'
         row = dict(sequence=8, kind='speech', target_pid=17,
                    focus=dict(process_id=17, name=name, role='EDITABLETEXT', states=['READONLY'],
                               value=source, text_info=source if exact else source + 'changed'), text=[source])
@@ -678,15 +678,45 @@ class NativeReaderCheckpointTests(unittest.TestCase):
         f.action.close.assert_called_once_with(suppress_errors=False)
 
 
+def initial_previous_button_name():
+    """Execute the receiving branch's actual registered-button creation."""
+    path = SCRIPT.parents[1] / 'src/carr_library/ui/reading_desk.py'
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    cls, = [node for node in tree.body if isinstance(node, ast.ClassDef)
+            and node.name == 'ReadingDialog']
+    create, = [node for node in cls.body if isinstance(node, ast.FunctionDef)
+               and node.name == '_button']
+    call, = [node for node in ast.walk(cls) if isinstance(node, ast.Call)
+             and isinstance(node.func, ast.Attribute) and node.func.attr == '_button'
+             and any(kw.arg == 'command_id' and isinstance(kw.value, ast.Constant)
+                     and kw.value.value == 'reader.previous' for kw in node.keywords)]
+    label = ast.literal_eval(call.args[1])
+    state = SimpleNamespace(name=None)
+    button = SimpleNamespace(SetName=lambda name: setattr(state, 'name', name),
+                             Bind=Mock())
+    factory = Mock(return_value=button)
+    from carr_library.ui.reader_labels import reader_translator
+    owner = SimpleNamespace(wx=SimpleNamespace(Button=factory, EVT_BUTTON=1, ALL=2),
+                            dialog=object(), buttons=[], command_buttons={},
+                            _text=reader_translator(SimpleNamespace(ui_language='en')))
+    namespace = {}
+    exec(compile(ast.Module(body=[create], type_ignores=[]), str(path), 'exec'), namespace)
+    handler = Mock()
+    assert namespace['_button'](owner, SimpleNamespace(Add=Mock()), label, handler,
+                                command_id='reader.previous') is button
+    assert owner.command_buttons['reader.previous'] == (button, handler)
+    factory.assert_called_once_with(owner.dialog, label=label)
+    return state.name
+
+
 class RefreshedReaderNavigationNameTests(unittest.TestCase):
     def test_native_previous_oracle_matches_actual_keyboard_adapter_refresh(self):
         from carr_library.ui.builtin_keyboard_commands import builtin_commands
         from carr_library.ui.command_registry import CommandRegistry
         from carr_library.ui.keyboard_labels import command_label, interface_language
-        from carr_library.ui.reader_labels import reader_text
 
         frame = SimpleNamespace(ui_language='uk')
-        original = reader_text(frame, 'Previous source location')
+        original = initial_previous_button_name()
         button_state = SimpleNamespace(name=original, label=original)
         button = SimpleNamespace(GetName=lambda: button_state.name,
             SetName=lambda name: setattr(button_state, 'name', name),
@@ -753,12 +783,11 @@ class NativeNavigationCaptionTests(unittest.TestCase):
         from carr_library.ui.builtin_keyboard_commands import builtin_commands
         from carr_library.ui.command_registry import CommandRegistry
         from carr_library.ui.keyboard_labels import command_label, interface_language
-        from carr_library.ui.reader_labels import reader_text
 
         frame = SimpleNamespace(ui_language='uk')
         command = next(item for item in builtin_commands() if item.command_id == 'reader.previous')
         registry = CommandRegistry((command,))
-        state = SimpleNamespace(name=reader_text(frame, 'Previous source location'), label=None)
+        state = SimpleNamespace(name=initial_previous_button_name(), label=None)
         button = SimpleNamespace(GetName=lambda: state.name,
             SetName=lambda name: setattr(state, 'name', name),
             SetLabel=lambda label: setattr(state, 'label', label))
@@ -840,3 +869,20 @@ class NativeNavigationCaptionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReceivingReaderCaptionTests(unittest.TestCase):
+    def test_exact_native_oracle_names_match_receiving_translation_table(self):
+        """Keep the independent literal oracle aligned with the actual receiver."""
+        from carr_library.ui.reader_labels import reader_translator
+        translate = reader_translator(SimpleNamespace(ui_language='uk'))
+        oracle = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        names = {n.targets[0].id: ast.literal_eval(n.value)
+                 for n in ast.walk(oracle) if isinstance(n, ast.Assign)
+                 and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+                 and n.targets[0].id in ('source_name', 'location_name')
+                 and isinstance(n.value, ast.Constant)}
+        self.assertEqual(names, {
+            'source_name': translate('Full source page or text segment'),
+            'location_name': translate('Current source location and verification status'),
+        })

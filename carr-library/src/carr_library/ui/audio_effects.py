@@ -50,8 +50,11 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     for name, definition in definitions.items():
         unit = definition['unit']
         minimum, maximum = definition['minimum'], definition['maximum']
+        field_name = {'pre_delay_ms': 'Reverb pre-delay', 'damping': 'Reverb damping',
+                      'hold_ms': 'Gate hold'}.get(name, name.replace('_', ' '))
         label = studio_text(language, '{name} ({unit}; {minimum} to {maximum})',
-                            name=name.replace('_', ' '), unit=unit, minimum=minimum, maximum=maximum)
+                            name=studio_text(language, field_name), unit=unit,
+                            minimum=minimum, maximum=maximum)
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.TextCtrl(dialog, value=str(previous.get(name, definition['default'])))
         control.SetName(label)
@@ -109,6 +112,141 @@ def effect_summary(effect, language='en'):
             + (': ' + parameters if parameters else studio_text(language, ': original defaults')))
 
 
+def graphic_equalizer_fields(fields, *, bypass=False, existing=None, name='Graphic equalizer'):
+    """Parse the named numeric fields without reinterpreting a custom preset."""
+    from ..audio.effect_editing import EffectPreset
+    from ..audio.graphic_equalizer import (
+        GRAPHIC_EQ_FREQUENCIES, graphic_equalizer_preset, graphic_equalizer_settings,
+    )
+
+    if (type(fields) is not tuple or len(fields) != len(GRAPHIC_EQ_FREQUENCIES)
+            or any(not isinstance(value, str) for value in fields)):
+        raise ValueError('Enter numeric text for every graphic equalizer band.')
+    if existing is not None and not isinstance(existing, EffectPreset):
+        raise ValueError('Choose a validated effect preset.')
+    try:
+        gains = tuple(float(value) for value in fields)
+    except ValueError as exc:
+        raise ValueError('Every equalizer gain must be a number from -12 to 12 dB.') from exc
+    settings = None if existing is None else graphic_equalizer_settings(existing.effects)
+    recognized = settings is not None
+    candidate = graphic_equalizer_preset(gains, bypass=bypass,
+                                        name=existing.name if recognized else name)
+    return (existing if recognized and (settings == (gains, bypass)
+                                       or candidate.effects == existing.effects) else candidate)
+
+
+def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=None):
+    """Configure an inert preset; only the outer explicit Apply changes a chain."""
+    import wx
+    from ..audio.effect_editing import EffectPreset
+    from ..audio.graphic_equalizer import (
+        GRAPHIC_EQ_FREQUENCIES, GRAPHIC_EQ_MIN_GAIN, GRAPHIC_EQ_MAX_GAIN, GRAPHIC_EQ_STEP,
+        graphic_equalizer_settings,
+    )
+
+    def tr(message, **values):
+        return studio_text(language, message, **values)
+
+    if existing is not None and not isinstance(existing, EffectPreset):
+        raise ValueError('Choose a validated effect preset.')
+    settings = None if existing is None else graphic_equalizer_settings(existing.effects)
+    gains, bypassed = settings if settings is not None else ((0,) * len(GRAPHIC_EQ_FREQUENCIES), False)
+    accepted = None
+    dialog = wx.Dialog(parent, title=tr('Graphic equalizer preset'),
+                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    dialog.SetName(tr('Graphic equalizer preset'))
+    layout = wx.BoxSizer(wx.VERTICAL)
+    description = wx.StaticText(dialog, label=tr(
+        'Ten fixed frequency bands. Up and Down adjust the focused gain by 0.5 dB. Zero gain bypasses that band.\n'
+        'Preview keeps the current chain. Apply loaded preset replaces only the selected pending chain.\n'
+        'An enabled band needs input audio above twice its frequency; unsupported input rates are refused.\n'
+        'Positive gains can increase loudness. Start at zero and preview at a comfortable volume.'))
+    description.Wrap(720)
+    layout.Add(description, 0, wx.ALL | wx.EXPAND, 10)
+    grid = wx.FlexGridSizer(cols=2, vgap=6, hgap=12)
+    grid.AddGrowableCol(1)
+    entries = []
+    for frequency, gain in zip(GRAPHIC_EQ_FREQUENCIES, gains):
+        label = tr('{frequency} Hz gain ({minimum} to {maximum} dB; step {step})',
+                   frequency=f'{frequency:g}', minimum=GRAPHIC_EQ_MIN_GAIN,
+                   maximum=GRAPHIC_EQ_MAX_GAIN, step=GRAPHIC_EQ_STEP)
+        grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+        control = wx.TextCtrl(dialog, value=f'{gain:g}')
+        control.SetName(label)
+        entries.append(control)
+        grid.Add(control, 1, wx.EXPAND)
+    layout.Add(grid, 1, wx.EXPAND | wx.ALL, 10)
+    bypass = wx.CheckBox(dialog, label=tr('Bypass all bands and retain their gains'))
+    bypass.SetName(tr('Bypass all bands and retain their gains'))
+    bypass.SetValue(bypassed)
+    layout.Add(bypass, 0, wx.ALL, 10)
+    status = wx.TextCtrl(dialog, value=tr('Review the gains, then preview this preset.'),
+                         style=wx.TE_READONLY)
+    status.SetName(tr('Graphic equalizer status'))
+    layout.Add(status, 0, wx.EXPAND | wx.ALL, 10)
+
+    def adjust(event, control):
+        key = event.GetKeyCode()
+        if event.GetModifiers() or key not in (wx.WXK_UP, wx.WXK_DOWN):
+            event.Skip()
+            return
+        try:
+            from ..audio.models import number
+            gain = number(float(control.GetValue()), GRAPHIC_EQ_MIN_GAIN,
+                          GRAPHIC_EQ_MAX_GAIN, 'Graphic equalizer gain')
+            gain = min(GRAPHIC_EQ_MAX_GAIN, max(GRAPHIC_EQ_MIN_GAIN,
+                       gain + (GRAPHIC_EQ_STEP if key == wx.WXK_UP else -GRAPHIC_EQ_STEP)))
+            control.ChangeValue(f'{gain:g}')
+            status.ChangeValue(tr('Gain is now {gain} dB.', gain=f'{gain:g}'))
+        except (ValueError, TypeError):
+            status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
+            status.SetFocus()
+
+    for control in entries:
+        control.Bind(wx.EVT_KEY_DOWN, lambda event, field=control: adjust(event, field))
+
+    def reset(event):
+        for control in entries:
+            control.ChangeValue('0')
+        bypass.SetValue(False)
+        status.ChangeValue(tr('All bands are at zero and bypassed.'))
+        entries[0].SetFocus()
+
+    def accept(event):
+        nonlocal accepted
+        try:
+            accepted = graphic_equalizer_fields(tuple(control.GetValue() for control in entries),
+                bypass=bypass.GetValue(), existing=existing, name=tr('Graphic equalizer'))
+            dialog.EndModal(wx.ID_OK)
+        except (ValueError, TypeError) as exc:
+            status.ChangeValue(tr(str(exc)))
+            status.SetFocus()
+
+    row, buttons = wx.BoxSizer(wx.HORIZONTAL), {}
+    for key, identifier, label, handler in (
+            ('reset', wx.ID_ANY, 'Reset all bands to zero', reset),
+            ('preview', wx.ID_OK, 'Preview equalizer preset', accept),
+            ('cancel', wx.ID_CANCEL, 'Cancel', None)):
+        button = wx.Button(dialog, identifier, tr(label))
+        button.SetName(tr(label))
+        if handler is not None:
+            button.Bind(wx.EVT_BUTTON, handler)
+        buttons[key] = button
+        row.Add(button, 0, wx.ALL, 5)
+    layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 5)
+    dialog.SetSizerAndFit(layout)
+    dialog.SetMinSize(dialog.GetSize())
+    dialog.SetEscapeId(wx.ID_CANCEL)
+    entries[0].SetFocus()
+    try:
+        if on_ready is not None:
+            wx.CallAfter(on_ready, dialog, tuple(entries), bypass, buttons, status)
+        return accepted if dialog.ShowModal() == wx.ID_OK else None
+    finally:
+        dialog.Destroy()
+
+
 def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,
                        on_ready=None, language='en'):
     """Keep pending chain edits isolated until the native Apply button is used."""
@@ -116,6 +254,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     from pathlib import Path
     from ..audio.effect_editing import RoleEffectEditor, load_preset, save_preset
     from ..audio.builtin_effect_presets import builtin_effect_presets
+    from ..audio.graphic_equalizer import graphic_equalizer_settings
     from .export_destination import approve_export_destination
 
     def tr(message, **values):
@@ -287,6 +426,14 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                     picker.Destroy()
                 preview_preset(candidates[index])
                 return
+            if action == 'graphic_preset':
+                initial = (loaded if loaded is not None
+                           and graphic_equalizer_settings(loaded.effects) is not None
+                           else editor.preset(role, tr('Graphic equalizer')))
+                candidate = edit_graphic_equalizer(dialog, existing=initial, language=language)
+                if candidate is not None:
+                    preview_preset(candidate)
+                return
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
             picker = wx.FileDialog(dialog,
                 tr('Save a reusable effect preset' if preset else 'Load an effect preset'),
@@ -326,12 +473,15 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         row.Add(button, 0, wx.ALL, 4)
     buttons['apply_preset'].Enable(False)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
-    builtin_label = tr('Preview built-in preset...')
-    builtin_button = wx.Button(dialog, label=builtin_label)
-    builtin_button.SetName(builtin_label)
-    builtin_button.Bind(wx.EVT_BUTTON, lambda event: preset_action('builtin_preset'))
-    buttons['builtin_preset'] = builtin_button
-    layout.Add(builtin_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+    row = wx.BoxSizer(wx.HORIZONTAL)
+    for action, label in (('builtin_preset', 'Preview built-in preset...'),
+                          ('graphic_preset', 'Configure graphic equalizer...')):
+        button = wx.Button(dialog, label=tr(label))
+        button.SetName(tr(label))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))
+        buttons[action] = button
+        row.Add(button, 1, wx.ALL, 4)
+    layout.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
     status_label = wx.StaticText(dialog, label=tr('Effect editing status'))
     status = wx.TextCtrl(dialog, value=tr('Choose a role or master and an effect to edit.'),
                         style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
@@ -381,9 +531,12 @@ def effect_reference(language='en'):
              'Edit, move, bypass or remove steps, then Apply chain changes.',
              'Each role and the master has at most 16 effects; they run in the displayed order.',
              'Preview a built-in voice preset or load a named JSON preset; review it before applying it to one selected target.',
+             'Configure graphic equalizer previews ten fixed bands with numeric gains, Up/Down adjustment, reset and bypass. Apply loaded preset replaces only the selected pending chain.',
+             'Graphic equalizer bands with zero gain are bypassed. Each enabled frequency must be below half the actual input audio rate.',
              'Save named preset writes a separate reusable file after destination approval.',
              'Preset files contain only a name and typed numeric effects, never voices or executable paths.',
-             'Reverb uses four reflections. Pitch and tempo are separate controls.',
+             'Gate hold keeps the linked detector open after its last threshold crossing; release follows the selected interval. Zero uses the original gate.',
+             'Reverb uses four reflections. Pre-delay shifts only reflections; damping reduces their high frequencies. Zero keeps the original response. Pitch and tempo are separate controls.',
              'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',
              'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',
              'Master chapter files are exact frame slices of the processed programme; stems are pre-master.',

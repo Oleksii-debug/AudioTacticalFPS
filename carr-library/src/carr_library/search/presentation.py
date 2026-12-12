@@ -69,7 +69,7 @@ def _reverse_offsets(offsets, length, check):
     return result
 
 
-def _lexical_focus(raw, start, end, query, budget, check):
+def _lexical_focus(raw, start, end, query, budget, check, *, groups_override=None):
     """Smallest observed source interval covering query concepts, when possible.
 
     Alias groups come from the existing thematic query adapter. Stream matching
@@ -88,7 +88,7 @@ def _lexical_focus(raw, start, end, query, budget, check):
             raise ValueError('Unsupported source normalization for excerpts.')
         normalized_starts = _reverse_offsets(normalized_starts, len(normalized), check)
         normalized_ends = _reverse_offsets(normalized_ends, len(normalized), check)
-    groups = _groups(query)
+    groups = _groups(query) if groups_override is None else groups_override
     marker = '\x1eCARR-' + sha256(normalized.encode('utf-8')).hexdigest()
     while marker in normalized:
         check()
@@ -240,7 +240,19 @@ def presentation_span(raw, hit, query, result_mode, *, check=lambda: None):
         if last - first <= budget:
             start, end = first, last
     elif hit.get('matched_terms'):
-        focus = _lexical_focus(raw, start, end, query, budget, check)
+        groups_override = None
+        if hit.get('question_fallback') is True:
+            from .question_terms import question_match
+            alternative = question_match(query, _groups, _quote)
+            if alternative is None:
+                raise ValueError('Inconsistent partial question match.')
+            matched = set(hit['matched_terms'])
+            groups_override = [group for group in alternative[0] if matched.intersection(group)]
+            if len(groups_override) < 2:
+                raise ValueError('Incomplete partial question evidence.')
+        focus = (_lexical_focus(raw, start, end, query, budget, check)
+                 if groups_override is None else
+                 _lexical_focus(raw, start, end, query, budget, check, groups_override=groups_override))
         if focus is not None:
             start, end = focus
     check()

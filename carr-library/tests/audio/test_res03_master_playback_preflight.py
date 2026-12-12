@@ -135,12 +135,13 @@ def test_invalid_studio_navigation_preserves_existing_audio(active, handler, bad
     assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
 
 
-@pytest.mark.parametrize('output', ('wav', 'mp3', 'no-chapters', 'shared-frame', 'last-frame', 'long-title'))
+@pytest.mark.parametrize('output', ('wav', 'mp3', 'no-chapters', 'shared-frame', 'last-frame', 'long-title', 'literal-marker', 'long-marker'))
 @pytest.mark.parametrize('language', ('en', 'uk'))
 def test_valid_studio_navigation_starts_once(active, handler, rate, output, language):
     player, native, target, before, digest = active
     result = result_for(target)
-    expected = ((0.0, 'Розділ'), (1 / rate, 'Marker: Реакція'))
+    prefix = 'Маркер: ' if language == 'uk' else 'Marker: '
+    expected = ((0.0, 'Розділ'), (1 / rate, prefix + 'Реакція'))
     if output == 'mp3':
         result['output'] = str(target.with_suffix('.mp3'))
     elif output == 'no-chapters':
@@ -149,13 +150,19 @@ def test_valid_studio_navigation_starts_once(active, handler, rate, output, lang
     elif output == 'shared-frame':
         result['chapters'].append({'start_frame': 0, 'title': 'Друга глава'})
         result['playback_markers'][0]['frame'] = 0
-        expected = ((0.0, 'Розділ — Друга глава — Marker: Реакція'),)
+        expected = ((0.0, 'Розділ — Друга глава — ' + prefix + 'Реакція'),)
     elif output == 'last-frame':
         result['playback_markers'][0]['frame'] = 63
-        expected = ((0.0, 'Розділ'), (63 / rate, 'Marker: Реакція'))
+        expected = ((0.0, 'Розділ'), (63 / rate, prefix + 'Реакція'))
     elif output == 'long-title':
         result['chapters'][0]['title'] = 'а' * 550
-        expected = ((0.0, 'а' * 500), (1 / rate, 'Marker: Реакція'))
+        expected = ((0.0, 'а' * 500), (1 / rate, prefix + 'Реакція'))
+    elif output == 'literal-marker':
+        result['playback_markers'][0]['label'] = 'Marker: {title} — Реакція'
+        expected = ((0.0, 'Розділ'), (1 / rate, prefix + 'Marker: {title} — Реакція'))
+    elif output == 'long-marker':
+        result['playback_markers'][0]['label'] = 'ї' * 550
+        expected = ((0.0, 'Розділ'), (1 / rate, (prefix + 'ї' * 550)[:500]))
     dialog, events = studio(player, result, language=language)
     handler(dialog)
     assert events == ['choices', 'status', 'message']

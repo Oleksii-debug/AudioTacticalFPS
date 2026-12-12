@@ -256,6 +256,7 @@ def test_sound_cue_same_geometry_collision_never_publishes(tmp_path, ffmpeg, mon
 @pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_musicgen_conversion_refusal_is_not_success(tmp_path, ffmpeg, monkeypatch, rate):
     import sys
+    from tests.audio.musicgen_float_fixture import float_wave
     from types import SimpleNamespace
     root = tmp_path / 'model'
     (root / 'hf-cache').mkdir(parents=True)
@@ -271,10 +272,13 @@ def test_musicgen_conversion_refusal_is_not_success(tmp_path, ffmpeg, monkeypatc
     def run(command, **kwargs):
         if 'data' in kwargs:
             request = json.loads(kwargs['data'])
-            _collision_pcm(Path(request['output']), rate, rate, sample=777)
+            float_wave(Path(request['output']), [777 / 32768] * rate, 1, rate)
             return json.dumps(dict(engine='musicgen', frames=rate,
                                    sample_rate=rate, channels=1)).encode()
-        fired.append(True)
+        # Let the mandatory true-peak measurement run; count only the
+        # final conversion to the pre-existing destination.
+        if Path(command[-1]) == target:
+            fired.append(True)
         return original(command, **kwargs)
 
     monkeypatch.setattr(music, '_run', run)

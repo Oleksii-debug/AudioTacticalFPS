@@ -20,7 +20,7 @@ from ..ingest.writer_guard import exclusive_writer
 from ..providers import (GoogleTranslationRequest, JobApproval, ProviderProfile,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS,
                          LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER,
-                         decode_translation_response,
+                         decode_translation_response, decoded_translation_sha256,
                          google_v3_parent, translation_request)
 
 DIRECTORY = 'state/translation'
@@ -37,18 +37,25 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
-HYMT_SCHEMA = 'carr-translation-job/6'
-# Published writers assigned both /6 and /7 to different providers. Preserve
-# their exact checkpoint formats through the bound provider/model. Both saved
-# Qwen versions keep identifier-only boundaries; new URL-aware jobs use /8.
+# Published /6 and /7 checkpoints keep their approved identifier-only
+# partitions. New URL-aware jobs use the canonical unshared /8 schema.
 QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
 QWEN_IDENTIFIER_SCHEMA = QWEN_SHARED_SCHEMA
-QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, 'carr-translation-job/7')
+QWEN_CANONICAL_SCHEMA = 'carr-translation-job/7'
+QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, QWEN_CANONICAL_SCHEMA)
 QWEN_SCHEMA = 'carr-translation-job/8'
 QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, *QWEN_IDENTIFIER_SCHEMAS, QWEN_SCHEMA)
-HYMT_SCHEMAS = (HYMT_SCHEMA, 'carr-translation-job/7')
-# Keep the published compatibility name; both Hy versions remain readable.
+# Separate development lines used version 6 for Qwen and Hy-MT3. Preserve
+# both historical formats through their exact provider/model binding. /7 is
+# also shared with canonical Qwen; never reinterpret or rewrite old receipts.
 HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
+HYMT_SCHEMA = 'carr-translation-job/7'
+HYMT_SCHEMAS = (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA)
+# Context schemas are separate from historical source-only Hy-MT3 jobs.
+HYMT_CONTEXT_SCHEMA = 'carr-translation-job/10'
+HYMT_NEW_CONTEXT_SCHEMA = 'carr-translation-job/11'
+HYMT_CONTEXT_SCHEMAS = (HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA)
+HYMT_TERMINOLOGY_SCHEMA = 'carr-translation-job/12'
 HYMT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
 HYMT_CHUNK_BYTES = 512
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
@@ -117,8 +124,8 @@ def job_parts(value):
                           splitter=job_splitter(value))
 
 
-def translation_chunk_boundaries(value, *, cancelled=lambda: False):
-    """Identify exact section starts and retained inter-document separators."""
+def job_section_boundaries(value, *, cancelled=lambda: False):
+    """Exact section starts, including literal inter-document separators."""
     from .translation_structure import section_parts
     if cancelled():
         raise InterruptedError('Translation document validation cancelled.')
@@ -138,7 +145,17 @@ def translation_chunk_boundaries(value, *, cancelled=lambda: False):
                     raise InterruptedError('Translation document validation cancelled.')
                 boundaries.add(cursor)
                 cursor += len(section_parts(section, splitter=splitter))
-    return boundaries
+    return frozenset(boundaries)
+
+
+def output_increment(parts, receipts, index, result, boundaries):
+    """Count the same derivative seam as the final renderer, without allocation."""
+    from .translation_structure import missing_chunk_separator
+    size = len(result)
+    if index and index not in boundaries:
+        size += len(missing_chunk_separator(parts[index - 1], parts[index],
+                                           receipts[index - 1]['text'], result))
+    return size
 
 
 def rendered_translation(value, *, cancelled=lambda: False):
@@ -150,13 +167,40 @@ def rendered_translation(value, *, cancelled=lambda: False):
     receipts = value['receipts']
     if len(receipts) > len(parts):
         raise ValueError('The translated chunk inventory does not match its source.')
-    boundaries = translation_chunk_boundaries(value, cancelled=cancelled)
+    boundaries = job_section_boundaries(value, cancelled=cancelled)
     return join_translation_chunks(parts[:len(receipts)], [row['text'] for row in receipts],
                                    boundaries=boundaries, cancelled=cancelled)
 
 
-def _hymt_split_text(value):
-    """Keep the published Hy UTF-8 boundaries and boundary whitespace literal."""
+_HYMT_SENTENCE_END = re.compile(r'[.!?…][»”’"\')\]]*(?=\s)')
+_HYMT_SENTENCE_ABBR = re.compile(r'(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|No|vs|etc|e\.g|i\.e|Fig|Eq|Vol|pp|Rev|Inc|Ltd|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|т\.д|т\.п|ім|вул|проф|р|м|рис|табл|ст|напр|див|обл|тис|млн|грн|ред|акад|доц|ін)|\b[^\W\d_])\.$', re.IGNORECASE)
+_HYMT_SENTENCE_OPENERS = '«“‘"\'(['
+
+
+def _hymt_sentence_end(value, start, end):
+    sample = value[start:min(len(value), end+1)]
+    candidates = []
+    for match in _HYMT_SENTENCE_END.finditer(sample):
+        boundary = start + match.end()
+        if boundary > end or boundary < start+(end-start)//2:
+            continue
+        prefix = sample[:match.end()].rstrip('»”’"\')]')
+        if prefix.endswith('.') and _HYMT_SENTENCE_ABBR.search(prefix):
+            continue
+        # A punctuation mark followed by a lowercase reporting clause or
+        # a dialogue dash/comma is not positive evidence of a sentence seam.
+        # Look past whitespace even when it crosses the 512-byte window.
+        # Bound the lookahead; no full-tail slicing or quadratic scans.
+        following = value[boundary:boundary+64].lstrip()
+        following = following.lstrip(_HYMT_SENTENCE_OPENERS).lstrip()
+        if not following or not following[0].isupper():
+            continue
+        candidates.append(boundary)
+    return candidates[-1] if candidates else None
+
+
+def _hymt_split_text(value, *, sentence_boundaries=False):
+    """Keep historical UTF-8 boundaries unless a new checkpoint opts in."""
     text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
     if not value:
         raise ValueError('Choose nonempty translation text.')
@@ -174,8 +218,10 @@ def _hymt_split_text(value):
             end += 1
         if not whitespace:
             if end < len(value):
-                boundary = max((index for index in range(start + (end - start) // 2, end)
-                                if value[index].isspace()), default=-1)
+                boundary = _hymt_sentence_end(value, start, end) if sentence_boundaries else None
+                if boundary is None:
+                    boundary = max((index for index in range(start + (end - start) // 2, end)
+                                    if value[index].isspace()), default=-1)
                 if boundary > start:
                     end = boundary
             while end > start and value[end - 1].isspace():
@@ -185,7 +231,16 @@ def _hymt_split_text(value):
     return tuple(parts)
 
 
+def _hymt_sentence_split_text(value):
+    return _hymt_split_text(value, sentence_boundaries=True)
+
+
 def profile_splitter(provider, model=None, *, schema=None):
+    if schema in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
+        if provider != LOCAL_TRANSLATION_PROVIDER or model not in (None, HYMT_MODEL):
+            raise ValueError('Explicit context requires the local Hy-MT3 translator.')
+        return (_hymt_sentence_split_text if schema in (HYMT_NEW_CONTEXT_SCHEMA, HYMT_TERMINOLOGY_SCHEMA)
+                else _hymt_split_text)
     if provider == LOCAL_TRANSLATION_PROVIDER and model == HYMT_MODEL:
         if schema not in (None, *HYMT_SCHEMAS):
             raise ValueError('The selected Hy-MT3 checkpoint version is not supported.')
@@ -206,7 +261,8 @@ def profile_splitter(provider, model=None, *, schema=None):
 
 def is_hymt_job(value):
     profile = value.get('profile')
-    return (value.get('schema') in HYMT_SCHEMAS
+    return (value.get('schema') in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
+            or value.get('schema') in HYMT_SCHEMAS
             and type(profile) is dict
             and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
             and profile.get('model') == HYMT_MODEL)
@@ -215,15 +271,16 @@ def is_hymt_job(value):
 def job_splitter(value):
     # The persisted version owns request boundaries. A historical schema4 Hy
     # label must never reinterpret approvals, accepted receipts or exports.
-    profile = value.get('profile')
-    provider = profile.get('provider') if type(profile) is dict else None
-    if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
-        if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
-            raise ValueError('The selected Hy checkpoint must bind its exact local model.')
+    if value.get('schema') in (*HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
+        profile = value.get('profile')
+        if type(profile) is not dict or profile.get('model') != HYMT_MODEL:
+            raise ValueError('Explicit context requires the exact local Hy-MT3 model.')
+        return profile_splitter(profile.get('provider'), profile.get('model'), schema=value['schema'])
+    if is_hymt_job(value):
         return _hymt_split_text
-    # Do not pass a historical local model to profile_splitter: a /4 Hy job
-    # retains the original generic partition alongside the later Hy policies.
-    return profile_splitter(provider, schema=value.get('schema'))
+    profile = value.get('profile')
+    return profile_splitter(profile.get('provider') if type(profile) is dict else None,
+                            schema=value.get('schema'))
 
 
 
@@ -254,12 +311,41 @@ def approval_from_dict(value):
         raise ValueError('Invalid translation approval.') from None
 
 
+def terminology_inventory(parts, mask, inventory):
+    """JSON-shaped reviewed terms, indexed by exact persisted chunk inventory."""
+    if (type(inventory) is not list or len(inventory) != len(parts)
+            or len(mask) != len(parts) or not any(item is not None for item in inventory)):
+        raise ValueError('Choose an exact per-chunk terminology inventory.')
+    result = []
+    for part, remote, item in zip(parts, mask, inventory):
+        if item is None:
+            result.append(None)
+            continue
+        if (not remote or type(item) is not list or not 1 <= len(item) <= 8
+                or any(type(pair) is not list or len(pair) != 2 for pair in item)):
+            raise ValueError('Invalid reviewed terminology chunk.')
+        from ..providers import validate_terminology
+        terms = tuple(tuple(pair) for pair in item)
+        validate_terminology(part, terms)
+        result.append([list(pair) for pair in terms])
+    return result
+
+
+def job_request_options(job, index):
+    if job.get('schema') == HYMT_TERMINOLOGY_SCHEMA:
+        item = job['terminology'][index]
+        return {'terms': None if item is None else tuple(tuple(pair) for pair in item)}
+    return {'background': job.get('background')}
+
+
 def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
+    contextual = value.get('schema') in HYMT_CONTEXT_SCHEMAS
+    terminological = value.get('schema') == HYMT_TERMINOLOGY_SCHEMA
+    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -268,7 +354,11 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
+    if contextual:
+        keys.add('background')
+    if terminological:
+        keys.add('terminology')
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -287,7 +377,11 @@ def validate_translation_job(value, *, identity=None):
     if structured:
         from .translation_structure import validate_structure
         validate_structure(value['structure'], value['source_text'])
-    parts, mask = job_parts(value)
+    # Reuse the exact same partition for receipt and seam validation, rather
+    # than splitting every section a second time on each durable save.
+    from .translation_structure import parts_mask_and_boundaries
+    parts, mask, boundaries = parts_mask_and_boundaries(
+        value['source_text'], value.get('structure'), splitter=job_splitter(value))
     if value['source_sha256'] != text_hash(value['source_text']):
         raise ValueError('The immutable translation source failed its hash check.')
     _hash(value['language_catalog_sha256'])
@@ -295,34 +389,40 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    qwen = (value['schema'] in (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
-            or value['schema'] in QWEN_IDENTIFIER_SCHEMAS
-            and profile.provider == QWEN_TRANSLATION_PROVIDER)
-    expected_provider = (QWEN_TRANSLATION_PROVIDER if qwen else
+    hymt = is_hymt_job(value)
+    expected_provider = (LOCAL_TRANSLATION_PROVIDER if hymt else
+                         QWEN_TRANSLATION_PROVIDER if value['schema'] in QWEN_SCHEMAS else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
     if (profile.provider != expected_provider or (not local and not profile.credential_ref)
-            or value['schema'] in HYMT_SCHEMAS and not qwen and profile.model != HYMT_MODEL):
+            or hymt and profile.model != HYMT_MODEL):
         raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
+    if contextual and type(value['background']) is not str:
+        raise ValueError('A contextual translation must retain its exact explicit background.')
+    if terminological:
+        terminology_inventory(parts, mask, value['terminology'])
     # Reuse only pure request identities inside this fresh validation call.
     # Every ordered part and receipt is still checked, including duplicates.
     # Do not use caller-defined hashing/equality before typed request admission.
     request_hashes_by_text, part_request_hashes = {}, []
-    for part, remote in zip(parts, mask):
+    for index, (part, remote) in enumerate(zip(parts, mask)):
         if not remote:
             part_request_hashes.append(None)
             continue
-        if type(part) is str and part in request_hashes_by_text:
-            fingerprint = request_hashes_by_text[part]
+        options = job_request_options(value, index)
+        # Equal source text can have different explicitly reviewed meanings.
+        cache_key = (part, options.get('terms')) if type(part) is str else None
+        if cache_key is not None and cache_key in request_hashes_by_text:
+            fingerprint = request_hashes_by_text[cache_key]
         else:
             request = translation_request(profile, part, value['source_language'],
-                                          value['target_language'], glossary=glossary)
+                                          value['target_language'], glossary=glossary, **options)
             fingerprint = request.fingerprint(profile)
-            if type(part) is str:
-                request_hashes_by_text[part] = fingerprint
+            if cache_key is not None:
+                request_hashes_by_text[cache_key] = fingerprint
         part_request_hashes.append(fingerprint)
     request_hashes = tuple(digest for digest in part_request_hashes if digest is not None)
     approval = approval_from_dict(value['approval'])
@@ -345,7 +445,9 @@ def validate_translation_job(value, *, identity=None):
     if advanced:
         receipt_keys.update(('reported_model', 'glossary'))
     for index, row in enumerate(receipts):
-        if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
+        if (type(row) is not dict or (set(row) != receipt_keys
+                and (not mask[index] or set(row) != receipt_keys | {'decoded_sha256'}))
+                or type(row['index']) is not int or row['index'] != index):
             raise ValueError('Invalid translation receipt order.')
         # Qwen keeps a contiguous whitespace run as one literal receipt. Its
         # bound is the exact validated source chunk, not the provider output cap.
@@ -357,7 +459,7 @@ def validate_translation_job(value, *, identity=None):
         if (row['source_sha256'] != text_hash(parts[index])
                 or row['translation_sha256'] != text_hash(translated)):
             raise ValueError('An accepted translation chunk failed its content check.')
-        output_size += len(translated)
+        output_size += output_increment(parts, receipts, index, translated, boundaries)
         if output_size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:
@@ -369,6 +471,9 @@ def validate_translation_job(value, *, identity=None):
             if row['detected_source'] is not None and (
                     not isinstance(row['detected_source'], str) or not language_pattern.fullmatch(row['detected_source'])):
                 raise ValueError('Invalid detected source language.')
+            if ('decoded_sha256' in row and row['decoded_sha256'] !=
+                    decoded_translation_sha256(translated, row['detected_source'])):
+                raise ValueError('Invalid decoded translation evidence.')
             if local and ((value['source_language'] == 'auto') != (row['detected_source'] is not None)):
                 raise ValueError('The local receipt must match the explicitly selected detection mode.')
             if local and row['detected_source'] is not None and (
@@ -394,13 +499,6 @@ def validate_translation_job(value, *, identity=None):
         raise ValueError('A complete translation needs every accepted chunk.')
     if value['status'] == 'queued' and (receipts or pending is not None):
         raise ValueError('A queued translation cannot contain previous requests.')
-    # A checkpoint must fit the same derivative budget as resume and export.
-    # Restored artificial seam whitespace is not part of the verbatim receipts.
-    # Each inserted separator comes from disjoint source-edge whitespace, so
-    # the complete source length is a conservative upper bound. Only replay
-    # the shared renderer when that bound cannot prove the prefix fits.
-    if output_size + len(value['source_text']) > MAX_OUTPUT_CHARACTERS:
-        rendered_translation(value)
     return value
 
 
@@ -562,7 +660,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA, *HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
