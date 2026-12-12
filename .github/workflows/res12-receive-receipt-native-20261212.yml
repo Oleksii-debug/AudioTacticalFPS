@@ -72,17 +72,35 @@ jobs:
       - name: Strict received backup receipt contracts
         run: |
           set -euo pipefail
-          # Supplement only the eight portable Windows cases omitted by run 48984533560.
-          python scripts/ci_check.py \
-            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-1]' \
-            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-2]' \
-            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-3]' \
-            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-4]' \
-            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-1]' \
-            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-2]' \
-            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-3]' \
-            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-4]' \
-            2>&1 | tee res12-receipt-native-2959-results/windows-open-supplement.txt
+          # ci_check intentionally accepts function selectors, not parameter IDs.
+          # Reuse the unchanged original assertions for the eight portable cases
+          # in a temporary module; all cases go through the normal strict runner.
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_backup_receipt_open.py)" = '88ce9f4ec0a914a3634eb0d4fc238340c85330fe'
+          test "$(git rev-parse HEAD:carr-library/scripts/ci_check.py)" = '0d3267e16ed12b53297d8c69d26121340dba12fe'
+          probe=tests/assistant/test_res12_receipt_windows_exact_supplement.py
+          test ! -e "$probe"
+          trap 'rm -f -- "$probe"' EXIT
+          cat > "$probe" <<'PY'
+          from pathlib import Path
+          import runpy
+          import pytest
+
+          original = runpy.run_path(str(Path(__file__).with_name('test_backup_receipt_open.py')))
+
+          @pytest.mark.parametrize('phase', [1, 2, 3, 4])
+          def test_regular_substitution(tmp_path, monkeypatch, phase):
+              original['test_replacement_at_each_handle_rejected'](
+                  tmp_path, monkeypatch, phase, 'regular')
+
+          @pytest.mark.parametrize('phase', [1, 2, 3, 4])
+          def test_wrapper_failure(tmp_path, monkeypatch, phase):
+              original['test_failed_handle_admission_closes_descriptor'](
+                  tmp_path, monkeypatch, phase, 'wrapper')
+          PY
+          python scripts/ci_check.py "$probe" 2>&1 | tee res12-receipt-native-2959-results/windows-open-supplement.txt
+          grep -F "PASS: $probe: junit_passed=8, failed=0, skipped=0, pytest_exit=0," res12-receipt-native-2959-results/windows-open-supplement.txt
+          rm -- "$probe"
+          trap - EXIT
       - name: Require unchanged tested source
         if: always()
         run: |
