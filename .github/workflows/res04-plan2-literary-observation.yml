@@ -1,0 +1,32 @@
+name: RES-04 Plan 2 literary source observation
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_plan2_literary_source.py', '.github/workflows/res04-plan2-literary-observation.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: carr-library/src
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Execute pinned source on frozen literary excerpts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "bb1e1b8de941d0ce431cf0f3b0a2a1ac3458b434"
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 2
+          git diff --exit-code HEAD^ HEAD -- carr-library/src
+          python3 -B carr-library/scripts/observe_plan2_literary_source.py "$RUNNER_TEMP/plan2-literary-source-observation.json"
+          git diff --exit-code HEAD^ HEAD -- carr-library/src
