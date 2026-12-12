@@ -729,8 +729,13 @@ class ManagedVoiceEngine:
                 with without_progress_observers():
                     # Cache identity alone need not include the current advertised
                     # language set or availability (e.g. installed SAPI/eSpeak).
-                    self.store._voice(self.registry, binding['voice_id'],
-                                      binding['languages'], lambda: False)
+                    try:
+                        self.store._voice(self.registry, binding['voice_id'],
+                                          binding['languages'], lambda: False)
+                    except ValueError as exc:
+                        # A previously admitted carrier that is no longer valid
+                        # is unavailable at runtime, not an invalid user request.
+                        raise EngineUnavailable('The installed voice catalogue changed during use.') from exc
                     if _identity(self.registry.cache_identity(
                             binding['voice_id'], cancelled=lambda: False)) != binding['engine_sha256']:
                         raise EngineUnavailable('The installed voice changed during use.')
