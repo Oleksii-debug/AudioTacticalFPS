@@ -1111,6 +1111,33 @@
           "updated_utc": "2026-12-12T03:15:29Z",
           "whole_criterion_promoted": false,
           "whole_plan_promoted": false
+        },
+        {
+          "id": "res06-3988-cancellation-contract-carry-20261212",
+          "status": "SCOPED_CONTRACT_CARRY_VERIFIED",
+          "candidate_sha": "75faef5eedd16ddee8819ae0d38356dde7087bfc",
+          "upstream_sha": "2c541401ac2aec359a7131ccfab326dd18866ed7",
+          "verified_scope": "RES06 independently reconciled the newly received #3988 with the Director contract, not a new whole CEU. Exact compare ahead6/behind0 contains only audio/media_conversion.py, ui/media_conversion.py and tests/ui/test_media_conversion.py. The shared cancellation dependency audio/media_conversion.py changed 810afac8bc87c66afd4c84b8eeaa878f67934632→60c0d84dc0980798d9cec0cc83b7be1d2486c805; _cancellation_queries function source is byte-for-byte identical including the pure content cancellation fence. Reviewed #3988 exact patch: only MediaConversionService.run gains optional run-local pause_requested and observes it after matching durable control; no modification to the shared helper or its imports. Assistant production and ordinary renderer both import this exact helper. Six direct Director/Studio blobs equal on both revisions: assistant/llm.py 3cf92c4a7e1f2519438e1fcdd0cfefb6051e9be1, assistant/production.py e5e3454bb5d7c9c0657b130dab80f576c374fd82, audio/production.py 3afa3207d5fac3e051d6635ed8ed08db794ac948, audio/models.py d573de9c8008220dc4d265e300768b65534fb4e1, ui/audio_studio.py 558b0b942d49eeabe65a14bd514d6fe8b7d63eaf, ui/studio_labels.py 724ad8c32492163dad3cedd3f2556c0b7fb9e64d. Carry only the reviewed cancellation contract, not full runtime or installed/native acceptance. Prior 2c541401 parent source gates all terminal SUCCESS (10 success, eight unrelated release routes skipped). Existing RES12 run48923802462 independently read exact primary logs: Windows59 strict receipts/1390 cases, Linux58/1389, zero failed/skipped/nonzero; Windows actual native source Ctrl+S/Save All/deferred close and durable stores EN and UK each98 PASS, physical keyboard/NVDA/installed package NOT_RUN. These results already recorded by D15 owner and are reused, not counted again. Both changed media modules appear in its imported-source inventory; do not claim all native imported blobs identical on successor. #3981 still open non-draft ab6758cad2c02eb49489710968d6bf8305038582; exact four upstream/current preimages match assistant/models.py 93053e296ff8e8d8b73d93ba9a275d691e087170, tests/assistant/test_res06_local_path_prefix.py 078370445129c6970d8e5a952fce81253b43aa9b, audio/jobs.py 3c8054ad601356cc43f740f832744cf480a6fa89, audio/model_manifest.py 56676bf7e0231b16c7f9eae67805960f0fb978b0. #3985 ready open; nine new parent runs active including provider/research/Qwen/Save All. Respect existing no-cancel coordination, no merge or duplicate dispatch. RELEASE elected SHA ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains distinct. No real model rerun, independent quality, physical acceptance, final package or new CEU.",
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3988",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2c541401ac2aec359a7131ccfab326dd18866ed7...75faef5eedd16ddee8819ae0d38356dde7087bfc",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/75faef5eedd16ddee8819ae0d38356dde7087bfc/carr-library/src/carr_library/audio/media_conversion.py",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802462/job/150469218087",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802462/job/150469218355",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3981",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3985",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48929723126",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48929723054",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48929723040",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48929723141"
+          ],
+          "pending_pr": 3981,
+          "pending_run": 48929723126,
+          "blocker": "Current successor qualification active; D06-C still requires independent professional acoustic quality, manual physical/NVDA and common candidate acceptance.",
+          "next_action": "Reuse exact cancellation-contract compatibility and prior terminal source evidence. Coordinate existing #3985 concurrency correction and #3981 receiving when active parent jobs settle; recheck current heads and avoid duplicate CI. D06-C remains BLOCKED.",
+          "updated_utc": "2026-12-12T04:17:55Z",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false
         }
       ],
       "independent_3884_reception": {
