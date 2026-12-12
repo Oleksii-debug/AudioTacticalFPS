@@ -233,6 +233,8 @@ jobs:
               tests/assistant/test_backup_receipt_open.py::test_real_roundtrip_sqlite_and_unicode \
               tests/assistant/test_backup_receipt_open.py::test_budget_and_cancellation_preserve_source \
               tests/assistant/test_backup_receipt_open.py::test_substituted_handle_is_rejected_before_native_metadata \
+              tests/assistant/test_backup_receipt_open.py::test_regular_replacement_at_each_handle_rejected \
+              tests/assistant/test_backup_receipt_open.py::test_wrapper_failure_admission_closes_descriptor \
               2>&1 | tee res12-source-results/receipt-windows-open.txt
           fi
           if [ "$RUNNER_OS" = "Windows" ]; then
