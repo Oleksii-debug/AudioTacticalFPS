@@ -176,3 +176,114 @@ def test_known_error_localizes_and_unknown_error_keeps_diagnostics():
         ('message', 'Виберіть нову назву файла аудіокнижки. Наявні книжки не перезаписуються.', {'focus': True}),
         ('message', 'External {details}&', {'focus': True}),
     ]
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('segments', [False, True])
+@pytest.mark.parametrize('decision', ['apply', 'cancel-review', 'cancel-confirmation'])
+def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_names(
+        monkeypatch, tmp_path, locale, segments, decision):
+    """Portable UI contract: named controls, numbered rejection, focus and cancellation."""
+    from carr_library.ui import research_actions
+    source = ('“Ready?” asked Alice. “Yes!” said Bob.' if segments
+              else '“Ready?” asked Alice.\n“Yes!” said Bob.')
+    controller = audio_studio.StudioController(private_root=tmp_path / 'library')
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert len(proposal.turns) == 2
+    assert (proposal.turns[0].line == proposal.turns[1].line) is segments
+    dialog, events = harness(locale, controller)
+    dialog.busy = False
+    dialog._script_dirty = False
+    dialog._show_text = lambda heading, value: events.append(('preview', heading, value))
+    controls, labels = [], []
+
+    class Control:
+        def __init__(self, parent, *, value, style):
+            self.value, self.style, self.name = value, style, None
+            controls.append(self)
+
+        def SetName(self, value):
+            self.name = value
+
+        def SetFocus(self):
+            events.append(('review-focus', self))
+
+        def GetValue(self):
+            return self.value
+
+    class ReviewDialog:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def CreateStdDialogButtonSizer(self, flags):
+            return object()
+
+        def SetSizer(self, sizer):
+            pass
+
+        def SetEscapeId(self, value):
+            events.append(('escape', value))
+
+        def ShowModal(self):
+            assert ('review-focus', controls[0]) in events
+            assert controls[0].style & 8
+            assert not controls[1].style & 8
+            assert controls[1].value == '\n'.join(
+                f'{index}: {turn.suggested_role}'
+                for index, turn in enumerate(proposal.turns, 1))
+            controls[1].value = '1: Actor A\n2:'
+            return 2 if decision == 'cancel-review' else 1
+
+        def Destroy(self):
+            events.append(('destroy-review',))
+
+    def static_text(parent, *, label):
+        labels.append(label)
+        return object()
+
+    def confirm(*args):
+        events.append(('confirm',))
+        return 1 if decision == 'cancel-confirmation' else 0
+
+    dialog.wx = SimpleNamespace(
+        Dialog=ReviewDialog, BoxSizer=lambda *args: SimpleNamespace(Add=lambda *args: None),
+        StaticText=static_text, TextCtrl=Control,
+        DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VERTICAL=1, ALL=2,
+        EXPAND=4, TE_MULTILINE=16, TE_READONLY=8, OK=1, CANCEL=2,
+        ID_OK=1, ID_CANCEL=2)
+    monkeypatch.setattr(research_actions, 'NativeDialogs',
+                        lambda: SimpleNamespace(choose=confirm))
+    audio_studio.AudioStudioDialog.review_dialogue(dialog)
+
+    if locale == 'en':
+        noun = 'segment' if segments else 'line'
+        expected = [
+            f'Source {noun}s and suggested roles; literary dashes do not identify a speaker.',
+            f'One role per numbered source {noun}. Leave the text after the colon empty to keep its original narration.',
+        ]
+    else:
+        expected = [
+            ('Фрагменти' if segments else 'Рядки') + ' джерела й запропоновані ролі; літературне тире не визначає мовця.',
+            ('Одна роль на пронумерований фрагмент джерела.' if segments
+             else 'Одна роль на пронумерований рядок.') + ' Залиште після двокрапки порожньо, щоб зберегти початкову начитку.',
+        ]
+    assert labels == [control.name for control in controls] == expected
+    assert ('escape', 2) in events and ('destroy-review',) in events
+    assert controller.draft.source_text == source
+    previews = [entry for entry in events if entry[0] == 'preview']
+    if decision == 'cancel-review':
+        assert not previews and ('confirm',) not in events
+    else:
+        assert len(previews) == 1 and ('confirm',) in events
+        assert 'Actor A: Ready?' in previews[0][2]
+        assert 'Narrator: ' + proposal.turns[1].raw.strip() in previews[0][2]
+    if decision == 'apply':
+        assert controller.script == previews[0][2]
+        assert ('refresh',) in events
+        assert any(entry[0] == 'message' and entry[2] == {'focus': True}
+                   for entry in events)
+    else:
+        assert controller.script == source
+        assert ('refresh',) not in events
+        assert not any(entry[0] == 'message' for entry in events)
