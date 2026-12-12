@@ -457,20 +457,26 @@ def show_api_connections(frame):
                 'Local English/Ukrainian translator (Hy-MT3)',
                 'OpenAI-compatible speech recognition (reviewed audio upload)',
                 'ElevenLabs voice cloning (authorized recordings)',
-                'OpenAI-compatible image text extraction (reviewed PNG/JPEG upload)'])
+                'OpenAI-compatible image text extraction (reviewed PNG/JPEG upload)',
+                'Local research (Qwen3)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
                         LOCAL_TRANSLATION_PROVIDER, 'openai-compatible', 'elevenlabs',
-                        'openai-compatible')[provider_index]
+                        'openai-compatible', 'openai-compatible')[provider_index]
             hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             transcription = provider_index == 3 + len(TRANSLATION_PROVIDERS)
             cloning = provider_index == 4 + len(TRANSLATION_PROVIDERS)
             image_text = provider_index == 5 + len(TRANSLATION_PROVIDERS)
+            research = provider_index == 6 + len(TRANSLATION_PROVIDERS)
             fields = {}
             prompts = [('name', 'Friendly account name',
-                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
-            if provider == 'google-translation-v2':
+                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else
+                        t('Local research (Qwen3)') if research else '')]
+            if research:
+                from ..research.local_model_profile import ENDPOINT, MODEL
+                fields.update(endpoint=ENDPOINT, model=MODEL)
+            elif provider == 'google-translation-v2':
                 # This adapter never accepts an arbitrary host, model or API key URL.
                 fields.update(endpoint=GOOGLE_TRANSLATION_ENDPOINT, model='nmt')
             elif provider == 'google-translation-v3':
@@ -528,7 +534,9 @@ def show_api_connections(frame):
                 if value is None:
                     return
                 fields[key] = value.strip()
-            if provider_index == 0 or transcription or image_text:
+            if research:
+                local, capabilities = True, ('llm',)
+            elif provider_index == 0 or transcription or image_text:
                 kind = self.choose('Network location', ['User-installed loopback service', 'Remote HTTPS provider; per-task approval required'])
                 if kind is None:
                     return
@@ -544,7 +552,7 @@ def show_api_connections(frame):
                     return
                 local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
             advanced = provider == 'google-translation-v3'
-            key = '' if provider in LOCAL_TRANSLATION_PROVIDERS else self.prompt('OAuth access token' if advanced else 'API key',
+            key = '' if research or provider in LOCAL_TRANSLATION_PROVIDERS else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
                  'Leave blank only to keep an unchanged profile credential.' if advanced else
                  'API key (masked). Leave blank for local access or to keep an unchanged profile key.'),
@@ -555,7 +563,7 @@ def show_api_connections(frame):
                 profile = ProviderProfile(previous.id if previous else uuid.uuid4().hex,
                     provider=provider, capabilities=capabilities, local=local,
                     credential_ref=(previous.credential_ref if previous and (not key or advanced)
-                                    and provider not in LOCAL_TRANSLATION_PROVIDERS else None), **fields)
+                                    and provider not in LOCAL_TRANSLATION_PROVIDERS and not research else None), **fields)
                 if advanced and key:
                     expires = self.prompt('OAuth token expiry',
                         'Actual expiry with UTC offset, for example 2026-11-27T15:30:00Z. '

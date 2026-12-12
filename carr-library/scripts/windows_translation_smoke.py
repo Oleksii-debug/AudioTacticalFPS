@@ -130,10 +130,12 @@ def check_api_profile_locales(parent, wx, *, controlled_failure=False):
                                 return
                             assert chooser.GetTitle() == label('Provider adapter'), 'Wrong native chooser title'
                             choices = next(w for w in children(chooser) if isinstance(w, wx.ListBox))
-                            # The current product retains the seven original adapters and
-                            # three additional reviewed speech, cloning and OCR adapters.
-                            assert len(choices.GetItems()) == 10, (
-                                'Expected all ten provider choices: ' + repr(choices.GetItems()))
+                            # Retain all ten existing adapters and append the reviewed
+                            # local research adapter without shifting translation indices.
+                            assert len(choices.GetItems()) == 11, (
+                                'Expected all eleven provider choices: ' + repr(choices.GetItems()))
+                            assert choices.GetString(10) == label('Local research (Qwen3)'), (
+                                'Wrong localized research adapter at index 10')
                             assert ('Qwen' if provider_index == 5 else 'Hy-MT3' if provider_index == 6
                                     else 'LibreTranslate') in choices.GetString(provider_index), (
                                 'Wrong adapter at preserved index: ' + str(provider_index))
