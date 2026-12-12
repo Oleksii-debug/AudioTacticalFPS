@@ -32,6 +32,9 @@ on:
       - 'carr-library/tests/operations/test_res12_policy_inventory_admission.py'
       - 'carr-library/src/carr_library/storage/**'
       - 'carr-library/tests/storage/test_res12_*.py'
+      - 'carr-library/src/carr_library/assistant/backup_receipt.py'
+      - 'carr-library/tests/assistant/test_res12_receipt_close_primary.py'
+      - 'carr-library/tests/assistant/test_backup_receipt.py'
       - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
       - 'carr-library/tests/storage/test_voice_backup_catalog_admission.py'
       - 'carr-library/tests/ui/native_save_all_smoke.py'
@@ -198,6 +201,8 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_backup_receipt.py \
+            tests/assistant/test_res12_receipt_close_primary.py \
             tests/storage/test_res12_real_complete_graph.py \
             tests/storage/test_voice_backup_catalog_admission.py \
             tests/storage/test_backup_unified_audio.py \
