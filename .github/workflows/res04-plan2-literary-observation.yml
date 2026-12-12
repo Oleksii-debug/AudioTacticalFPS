@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 17ab716f06dc50c1da0a0030962cb457a24bb1c3
+          ref: 855d298c45b9614edfb707e32d1fd76b059369d4
           path: candidate
           fetch-depth: 2
           persist-credentials: false
@@ -29,15 +29,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C candidate rev-parse HEAD)" = "17ab716f06dc50c1da0a0030962cb457a24bb1c3"
+          test "$(git -C candidate rev-parse HEAD)" = "855d298c45b9614edfb707e32d1fd76b059369d4"
           test "$(git hash-object carr-library/scripts/observe_plan2_literary_source.py)" = "d3473309c0f0f502bfb57c904f120c92c8c6e6cc"
           python3 -B - <<'PY'
           from pathlib import Path
           import os
           source = Path("carr-library/scripts/observe_plan2_literary_source.py").read_text(encoding="utf-8")
           replacements = {
-              "f8abe0f89b1797f65d3bceefde987fc5cb4719a2": "17ab716f06dc50c1da0a0030962cb457a24bb1c3",
-              "02dab14d6f76cff1555ca29d9633b76cab16d168": "9eb7f3a0e11e83fa8e2067fd91a9209433ce0586",
+              "f8abe0f89b1797f65d3bceefde987fc5cb4719a2": "855d298c45b9614edfb707e32d1fd76b059369d4",
+              "02dab14d6f76cff1555ca29d9633b76cab16d168": "d59695ac7b7f888f106de612e14479ffd3561998",
               "assert parent == BASE, parent": "assert head == BASE, head",
               "diagnostic_commit=head": "diagnostic_commit=" + repr(os.environ["GITHUB_SHA"]),
           }
