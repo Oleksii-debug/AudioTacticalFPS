@@ -236,7 +236,9 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
 
     remaining()
     runtime = discover_ocr_runtime(remaining=remaining)
+    remaining()
     runtime = bind_model_pack(runtime, model_pack_path, model_pack_sha256, remaining=remaining)
+    remaining()
     if runtime is None:
         if model_profile != 'installed':
             raise OcrLanguageError('A managed model profile needs an installed local OCR engine.')
@@ -245,11 +247,15 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
         from .managed_ocr import ManagedOcrRuntime
         from .ocr_model_store import OcrModelStore
         store = OcrModelStore()
+        remaining()
         codes = store.available(model_profile)
+        remaining()
         if not codes:
             runtime.assert_unchanged(remaining)
+            remaining()
             return LanguageCatalog((), integrity='verified_managed_profile', model_profile=model_profile)
         selection = store.select(model_profile, '+'.join(codes), remaining=remaining)
+        remaining()
         runtime = ManagedOcrRuntime(runtime, selection)
     try:
         version_lines = _capture(runtime, '--version', remaining).splitlines()
