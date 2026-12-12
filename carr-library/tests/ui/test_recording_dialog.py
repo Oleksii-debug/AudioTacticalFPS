@@ -79,7 +79,7 @@ def handlers(values):
     source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/recording_dialog.py'
     module = ast.parse(source.read_text(encoding='utf-8'))
     window = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'show_recording')
-    names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'refresh',
+    names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'choose_runtime', 'refresh',
              'start', 'close', 'stop_recording', 'cancel_recording', 'refresh_outputs',
              'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'stop_playback', 'use'}
     definitions = [node for node in window.body if isinstance(node, ast.FunctionDef) and node.name in names]
@@ -90,6 +90,7 @@ def handlers(values):
     namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading,
                  'MicrophoneOpenError': windows_recording.MicrophoneOpenError,
                  'DirectShowStartError': DirectShowStartError,
+                 'RecordingService': values['runtime_factory'],
                  'tr': dialog_translator(values['frame'], RECORDING_UK)}
     exec(compile(ast.fix_missing_locations(factory), str(source), 'exec'), namespace)
     return SimpleNamespace(**namespace['build'](**values))
@@ -114,7 +115,7 @@ def view():
     buttons = {name: Control() for name in ('runtime', 'refresh', 'refresh_outputs', 'start', 'pause', 'resume', 'stop', 'cancel', 'preview', 'use', 'stop_preview', 'close')}
     library = SimpleNamespace(root=Path('/synthetic-library'))
     frame = SimpleNamespace(library=library, _closing=False, report=Mock())
-    values = dict(library=library, timers=set(), content_request=None, gauge=Control(), progress_label=Control(), busy=False, verifying_playback=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
+    values = dict(library=library, timers=set(), content_request=None, runtime_choice_active=False, runtime_factory=Mock(), gauge=Control(), progress_label=Control(), busy=False, verifying_playback=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
         cleanup_owner=None, cleanup_future=None, cleanup_retry=None, hold_guard=threading.RLock(), frame=frame,
         outputs=(), recording_state='idle', monitor_enabled=Control(False), monitor_output=Control(selection=-1),
         paused=threading.Event(),
@@ -915,3 +916,220 @@ def test_recording_translation_catalog_and_format_fields():
         assert fields(key) == fields(translation)
     key = 'Windows executable (*.exe)|*.exe|All files|*'
     assert RECORDING_UK[key].split('|')[1::2] == key.split('|')[1::2]
+
+
+@pytest.fixture
+def recording_action(monkeypatch):
+    import sys
+    from carr_library.ui import recording_dialog
+
+    library = SimpleNamespace(root=Path('/synthetic-library'))
+    frame = SimpleNamespace(library=library, _closing=False, busy=False,
+                            working=False, ui_language='en',
+                            cancel_event=threading.Event(), report=Mock(), run_job=Mock())
+    selected = {'id': 'retained', 'title': 'Original take'}
+    picker = Mock(return_value=selected)
+    prompt = Mock()
+    prompt.ShowModal.return_value = 1
+    prompt.GetValue.return_value = 'Editable copy'
+    constructor = Mock(return_value=prompt)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1, TextEntryDialog=constructor))
+    monkeypatch.setattr(recording_dialog, 'show_recording', picker)
+    create = Mock(return_value='controller')
+    monkeypatch.setattr(recording_dialog, 'create_recording_project', create)
+    actions = recording_dialog.RecordingActions(frame)
+    return SimpleNamespace(actions=actions, frame=frame, library=library,
+                           selected=selected, picker=picker, prompt=prompt,
+                           constructor=constructor, create=create)
+
+
+@pytest.mark.parametrize('point', ['selection', 'construct', 'show', 'read', 'destroy'])
+def test_recording_project_modal_reentry_is_not_second_authority(recording_action, point):
+    v = recording_action
+    reentered = False
+
+    def reenter(result):
+        def event(*args, **kwargs):
+            nonlocal reentered
+            if not reentered:
+                reentered = True
+                v.actions.open()
+            return result
+        return event
+
+    control, result = {
+        'selection': (v.picker, v.selected),
+        'construct': (v.constructor, v.prompt),
+        'show': (v.prompt.ShowModal, 1),
+        'read': (v.prompt.GetValue, 'Editable copy'),
+        'destroy': (v.prompt.Destroy, None),
+    }[point]
+    control.side_effect = reenter(result)
+    v.actions.open()
+    assert reentered
+    v.picker.assert_called_once_with(v.frame)
+    v.constructor.assert_called_once()
+    v.prompt.Destroy.assert_called_once()
+    v.frame.run_job.assert_called_once()
+    assert v.frame.run_job.call_args.args[1]() == 'controller'
+    assert v.create.call_args.args == (v.library.root, 'retained')
+    assert v.create.call_args.kwargs['title'] == 'Editable copy'
+
+
+@pytest.mark.parametrize('point', ['selection', 'construct', 'show', 'read', 'destroy'])
+@pytest.mark.parametrize('invalidation', ['library', 'closing', 'working', 'busy'])
+def test_recording_project_modal_rejects_retired_desktop(recording_action, point, invalidation):
+    v = recording_action
+
+    def invalidate(result):
+        def event(*args, **kwargs):
+            if invalidation == 'library':
+                v.frame.library = SimpleNamespace(root=Path('/different-library'))
+            else:
+                setattr(v.frame, '_closing' if invalidation == 'closing' else invalidation, True)
+            return result
+        return event
+
+    control, result = {
+        'selection': (v.picker, v.selected),
+        'construct': (v.constructor, v.prompt),
+        'show': (v.prompt.ShowModal, 1),
+        'read': (v.prompt.GetValue, 'Editable copy'),
+        'destroy': (v.prompt.Destroy, None),
+    }[point]
+    control.side_effect = invalidate(result)
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.create.assert_not_called()
+    if point == 'selection':
+        v.constructor.assert_not_called()
+    else:
+        v.prompt.Destroy.assert_called_once()
+
+
+def test_recording_project_modal_cancel_releases_owner_for_next_selection(recording_action):
+    v = recording_action
+    v.prompt.ShowModal.return_value = 0
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.prompt.Destroy.assert_called_once()
+    v.prompt.ShowModal.return_value = 1
+    v.actions.open()
+    v.frame.run_job.assert_called_once()
+    assert v.picker.call_count == 2 and v.prompt.Destroy.call_count == 2
+
+
+def test_recording_project_modal_error_releases_owner_for_next_selection(recording_action):
+    v = recording_action
+    v.prompt.ShowModal.side_effect = RuntimeError('Native modal failed')
+    v.actions.open()
+    v.frame.run_job.assert_not_called()
+    v.frame.report.assert_called_once()
+    v.prompt.Destroy.assert_called_once()
+    v.prompt.ShowModal.side_effect = None
+    v.actions.open()
+    v.frame.run_job.assert_called_once()
+    assert v.picker.call_count == 2 and v.prompt.Destroy.call_count == 2
+
+
+def runtime_chooser(view, hook=lambda point: None):
+    wx = view.values['wx']
+    wx.FD_OPEN, wx.FD_FILE_MUST_EXIST = 1, 2
+    chooser = Mock()
+    new_service = Mock()
+    new_service.devices.return_value = (SimpleNamespace(id='replacement', name='Replacement microphone'),)
+
+    def invoke(point, value=None):
+        hook(point)
+        return value
+
+    wx.FileDialog = Mock(side_effect=lambda *a, **k: invoke('construct', chooser))
+    chooser.ShowModal.side_effect = lambda: invoke('show', wx.ID_OK)
+    chooser.GetPath.side_effect = lambda: invoke('read', '/local/ffmpeg.exe')
+    chooser.Destroy.side_effect = lambda: invoke('destroy')
+    view.values['runtime_factory'].side_effect = lambda *a, **k: invoke('factory', new_service)
+    new_service._runtime.side_effect = lambda: invoke('validate')
+    return chooser, new_service
+
+
+@pytest.mark.parametrize('point', ['construct', 'show', 'read', 'factory', 'validate', 'destroy'])
+def test_recording_runtime_modal_reentry_is_not_second_authority(view, point):
+    discovered(view)
+    chooser, replacement = runtime_chooser(view, lambda stage: view.handlers.choose_runtime() if stage == point else None)
+    view.handlers.choose_runtime()
+    view.values['wx'].FileDialog.assert_called_once()
+    chooser.Destroy.assert_called_once()
+    view.values['runtime_factory'].assert_called_once_with(view.values['library'].root, ffmpeg='/local/ffmpeg.exe')
+    replacement._runtime.assert_called_once()
+    assert view.values['microphone'].GetSelection() == -1
+    view.handlers.refresh()
+    view.executor.finish()
+    replacement.devices.assert_called_once()
+    assert view.values['microphone'].items == ['Replacement microphone (replacem)']
+
+
+@pytest.mark.parametrize('point', ['construct', 'show', 'read', 'factory', 'validate', 'destroy'])
+@pytest.mark.parametrize('invalidation', ['library', 'close', 'refresh', 'start'])
+def test_recording_runtime_modal_rejects_retired_authority(view, point, invalidation):
+    discovered(view)
+    def invalidate(stage):
+        if stage != point:
+            return
+        if invalidation == 'library':
+            view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+        elif invalidation == 'close':
+            view.handlers.close()
+        elif invalidation == 'refresh':
+            view.handlers.refresh()
+            view.executor.finish()
+        else:
+            view.progress.ready = view.parent.ready = True
+            view.handlers.start()
+
+    chooser, replacement = runtime_chooser(view, invalidate)
+    view.handlers.choose_runtime()
+    chooser.Destroy.assert_called_once()
+    if invalidation == 'start':
+        view.executor.finish()
+        assert len(view.captures) == 1
+        assert view.values['status'].value.startswith('Saved and verified.')
+    elif invalidation == 'refresh':
+        assert view.values['microphone'].items == ['Explicit microphone (selected)']
+        assert view.values['microphone'].GetSelection() == -1
+    else:
+        assert view.values['microphone'].GetSelection() == 0
+    assert not view.values['status'].value.startswith('Local FFmpeg selected.')
+    replacement.devices.assert_not_called()
+    if invalidation == 'close':
+        view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+
+
+def test_recording_runtime_modal_cancel_releases_owner(view):
+    discovered(view)
+    chooser, replacement = runtime_chooser(view)
+    chooser.ShowModal.side_effect = None
+    chooser.ShowModal.return_value = view.values['wx'].ID_CANCEL
+    view.handlers.choose_runtime()
+    view.values['runtime_factory'].assert_not_called()
+    assert view.values['microphone'].GetSelection() == 0
+    chooser.ShowModal.return_value = view.values['wx'].ID_OK
+    view.handlers.choose_runtime()
+    replacement._runtime.assert_called_once()
+    assert view.values['microphone'].GetSelection() == -1
+
+
+def test_recording_runtime_modal_validation_error_preserves_old_service(view):
+    discovered(view)
+    chooser, replacement = runtime_chooser(view)
+    replacement._runtime.side_effect = ValueError('Invalid local FFmpeg')
+    view.handlers.choose_runtime()
+    chooser.Destroy.assert_called_once()
+    assert view.values['microphone'].GetSelection() == 0
+    assert view.values['status'].value == 'Invalid local FFmpeg'
+    view.handlers.refresh()
+    view.executor.finish()
+    assert view.service.devices.call_count == 2
+    replacement.devices.assert_not_called()
+    replacement._runtime.side_effect = None
+    view.handlers.choose_runtime()
+    assert view.values['status'].value.startswith('Local FFmpeg selected.')
