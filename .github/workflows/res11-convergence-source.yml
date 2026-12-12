@@ -11,7 +11,8 @@ permissions:
   contents: read
 concurrency:
   group: res11-source-${{ github.ref }}
-  cancel-in-progress: true
+  # The shared product PR must retain its active Windows/Linux proof while newer heads queue.
+  cancel-in-progress: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2204) }}
 jobs:
   source:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
