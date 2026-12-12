@@ -1908,9 +1908,9 @@ class AudioStudioDialog:
             review.SetName(label)
             layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
             label = _studio_text(self, (
-                'One role per numbered source segment. Leave a row empty to keep its original narration.'
+                'One role per numbered source segment. Leave the text after the colon empty to keep its original narration.'
                 if multiple_segments else
-                'One role per numbered source line. Leave a row empty to keep its original narration.'))
+                'One role per numbered source line. Leave the text after the colon empty to keep its original narration.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.
