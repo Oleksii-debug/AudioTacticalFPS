@@ -152,11 +152,213 @@ def run_native(report):
         del activation
 
 
+def run_busy_native(report):
+    """Actual wx controls, synthetic metadata and deterministic queued callbacks."""
+    from tempfile import TemporaryDirectory
+    import wx
+    from carr_library.ui.language_matrix import (
+        InstalledVoiceInventory, LanguageMatrixController, _native_dialog_type,
+        parse_run_evidence,
+    )
+    gui = wx.App(False)
+    loop = wx.GUIEventLoop()
+    activation = wx.EventLoopActivator(loop)
+    frame = dialog = None
+    jobs = []
+    reading, requested, cancelled, inventory_phase, inventory_done = {
+        'en': ('Reading local language execution evidence',
+               'Cancellation requested for the current local operation.',
+               'Local evidence was not updated. The evidence load was cancelled.',
+               'Enumerating configured local adapters. The canonical language selection is unchanged.',
+               'Local inventory updated:'),
+        'uk': ('Читання локальних доказів виконання для мов',
+               'Запитано скасування поточної локальної операції.',
+               'Локальні докази не оновлено. Завантаження доказів виконання скасовано.',
+               'Перелік налаштованих локальних адаптерів. Канонічний вибір мов не змінено.',
+               'Локальний реєстр оновлено:'),
+    }[report['language']]
+    report.update(fixture='SYNTHETIC_LOCAL_REPORT_AND_CONTROLLED_CALLBACKS',
+                  control_route='REAL_WX_DIALOG_BUTTON_AND_TEXT_EVENTS',
+                  native_file_picker='NOT_RUN', actual_worker_inventory='NOT_RUN',
+                  independent_uia_msaa='NOT_RUN', busy_stages=[])
+
+    def click(control):
+        require(control.IsEnabled(), 'Expected enabled native button.')
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, control.GetId())
+        event.SetEventObject(control)
+        control.GetEventHandler().ProcessEvent(event)
+        gui.Yield()
+
+    def filtered(value):
+        dialog.search.SetFocus()
+        dialog.search.ChangeValue(value)
+        event = wx.CommandEvent(wx.EVT_TEXT.typeId, dialog.search.GetId())
+        event.SetEventObject(dialog.search)
+        control = dialog.search
+        control.GetEventHandler().ProcessEvent(event)
+        gui.Yield()
+        require(wx.Window.FindFocus() is control, 'Filter stole native input focus.')
+
+    def status(phase, expected, pending):
+        require(dialog.status.GetValue() == expected, phase + ': ' + repr(dialog.status.GetValue()))
+        require(dialog.status.IsEnabled() and not dialog.status.IsEditable(),
+                'The status must remain readable and readonly.')
+        require(dialog.pending == pending and dialog.cancel_button.IsEnabled() == pending,
+                'Incorrect pending/Stop state.')
+        require(dialog.refresh_button.IsEnabled() != pending and
+                dialog.evidence_button.IsEnabled() != pending, 'Incorrect operation admission controls.')
+        require(dialog.search.IsEnabled(), 'Filtering must remain available.')
+        report['busy_stages'].append(dict(phase=phase, status='PASS', text=expected, pending=pending))
+
+    def queue(title, work, done, failed):
+        jobs.append((title, work, done, failed))
+        return True
+
+    try:
+        with TemporaryDirectory(prefix='res13-language-status-') as tmp:
+            root = Path(tmp)
+            frame = wx.Frame(None, title='Synthetic language operation qualification')
+            frame.ui_language = report['language']
+            frame.cancel_event = Event()
+            frame.library = object()
+            frame.working = frame.busy = frame._closing = False
+            frame.run_job = queue
+            gui.SetTopWindow(frame)
+            frame.Show()
+            controller = LanguageMatrixController()
+            row = dict(language_id=controller.catalog.search('Українська')[0].id,
+                       capability='asr', locale='uk-UA', engine='Synthetic metadata',
+                       runtime_identity='fixture', source_commit='a' * 40,
+                       proof_sha256='b' * 64, result='failed', detail='Synthetic record.')
+            payload = dict(schema='carr.language-run-evidence/1',
+                           catalog_sha256=controller.catalog.source.sha256, observations=[row])
+            controller.set_evidence(parse_run_evidence(payload, controller.catalog))
+            original = controller.evidence
+            file = root / 'report.json'
+            file.write_text(json.dumps(payload), encoding='utf-8')
+            dialog = _native_dialog_type()(frame, controller)
+            dialog.Show()
+            dialog.Raise()
+            gui.Yield()
+            status_handle = int(dialog.status.GetHandle())
+            class Picker:
+                def __init__(self, *args, **kwargs): pass
+                def ShowModal(self): return wx.ID_OK
+                def GetPath(self): return str(file)
+                def Destroy(self): pass
+            picker = wx.FileDialog
+            try:
+                wx.FileDialog = Picker
+                click(dialog.evidence_button)
+            finally:
+                wx.FileDialog = picker
+            require(len(jobs) == 1 and jobs[0][0] == 'Reading local language execution evidence',
+                    'Expected one real dialog job admission.')
+            status('evidence_admitted', reading, True)
+            filtered('Українська')
+            require(len(dialog.rows) == 1, 'Expected one canonical filtered row.')
+            status('evidence_filtered', reading, True)
+            click(dialog.cancel_button)
+            status('cancel_requested', requested, True)
+            filtered('')
+            status('cancel_filtered', requested, True)
+            title, work, done, failed = jobs.pop()
+            try:
+                work()
+            except InterruptedError as exc:
+                failed(exc)
+            else:
+                raise AssertionError('Cancelled local worker did not refuse execution.')
+            status('evidence_cancelled', cancelled, False)
+            require(controller.evidence is original, 'Cancelled worker replaced retained evidence.')
+            frame.cancel_event.clear()
+            # Admit an actual local JSON file through the changed shared path guard.
+            try:
+                wx.FileDialog = Picker
+                click(dialog.evidence_button)
+            finally:
+                wx.FileDialog = picker
+            require(len(jobs) == 1, 'Expected one ordinary local evidence admission.')
+            title, work, done, failed = jobs.pop()
+            observations = work()
+            done(observations)
+            gui.Yield()
+            loaded = ('Loaded 1 recorded executions.' if report['language'] == 'en'
+                      else 'Завантажено записів виконання: 1.')
+            status('local_file_loaded', loaded, False)
+            require(controller.evidence == observations and controller.evidence is not original,
+                    'Ordinary local admission did not update the evidence.')
+            retained, retained_matrix = controller.evidence, controller.matrix
+            # Actual Windows UI, simulated drive type only, no network share.
+            from unittest.mock import patch
+            from carr_library.audio import jobs as audio_jobs, model_manifest
+            try:
+                wx.FileDialog = Picker
+                click(dialog.evidence_button)
+            finally:
+                wx.FileDialog = picker
+            require(len(jobs) == 1, 'Expected one rejected local evidence admission.')
+            title, work, done, failed = jobs.pop()
+            def forbidden(*args, **kwargs):
+                raise AssertionError('Rejected mapped drive reached filesystem or JSON reading.')
+            failure = None
+            with (patch.object(model_manifest, '_windows_drive_type', return_value=4) as drive,
+                  patch.object(Path, 'lstat', side_effect=forbidden),
+                  patch.object(audio_jobs, 'read_json', side_effect=forbidden)):
+                try:
+                    work()
+                except model_manifest.ModelManifestError as exc:
+                    failure = exc
+                drive.assert_called_once_with(file.anchor)
+            require(failure is not None, 'Mapped drive admission was not rejected.')
+            failed(failure)
+            gui.Yield()
+            refused = ('Local evidence was not updated. Choose a local path, not a mapped network drive.'
+                       if report['language'] == 'en' else
+                       'Локальні докази не оновлено. Виберіть локальний шлях, а не підключений мережевий диск.')
+            status('mapped_drive_refused', refused, False)
+            require(controller.evidence is retained and controller.matrix is retained_matrix,
+                    'Rejected mapped-drive admission changed retained evidence.')
+            report['mapped_drive_type'] = 'SIMULATED_WIN32_NO_NETWORK_IO'
+            click(dialog.refresh_button)
+            require(len(jobs) == 1 and jobs[0][0] == 'Enumerating configured local voices',
+                    'Expected one native refresh admission.')
+            status('inventory_admitted', inventory_phase, True)
+            filtered('Українська')
+            status('inventory_filtered', inventory_phase, True)
+            title, work, done, failed = jobs.pop()
+            synthetic = InstalledVoiceInventory((), ('Synthetic inventory',), 'synthetic')
+            done(synthetic)
+            gui.Yield()
+            require(controller.inventory is synthetic and dialog.status.GetValue().startswith(inventory_done),
+                    'Native inventory completion did not settle.')
+            status('inventory_completed', dialog.status.GetValue(), False)
+            require(controller.matrix.summary()['qualified_entries'] == 0,
+                    'Synthetic metadata must not qualify a language.')
+            require(status_handle == int(dialog.status.GetHandle()), 'Status control was recreated.')
+            dialog.status.SetFocus()
+            deadline = monotonic() + 10
+            while not dialog.status.HasFocus() and monotonic() < deadline:
+                gui.Yield()
+                sleep(.01)
+            require(dialog.status.HasFocus(), 'Native status field focus did not settle.')
+            report.update(native_controls_preserved=True, qualified_languages=0)
+    finally:
+        if dialog is not None:
+            dialog.shutdown()
+            dialog.Destroy()
+        if frame is not None:
+            frame.Destroy()
+        gui.Yield()
+        del activation
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--language', choices=('en', 'uk'), required=True)
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--busy-only', action='store_true', help='Exercise only changed native status controls.')
     args = parser.parse_args(argv)
     report = dict(status='FAIL', language=args.language, source_commit=args.source_commit,
         provider_stages=[], model_execution='NOT_RUN', voice_enumeration='NOT_RUN',
@@ -181,7 +383,10 @@ def main(argv=None):
                     'A native evidence helper differs from its committed bytes: ' + name)
             report['helper_sha256'][name] = sha256(raw).hexdigest()
         sys.path[:0] = [str(ROOT / 'src'), str(ROOT)]
-        run_native(report)
+        if args.busy_only:
+            run_busy_native(report)
+        else:
+            run_native(report)
         require(source_checkout(ROOT / 'src', args.source_commit)['tree'] == context['tree'],
                 'The exact source tree changed during native qualification.')
         report['source_tree'] = context['tree']
