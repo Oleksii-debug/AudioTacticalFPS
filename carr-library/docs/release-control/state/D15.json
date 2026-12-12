@@ -5428,6 +5428,43 @@
       "updated_utc": "2026-12-12T20:15:31Z",
       "new_done_ceu_ids": [],
       "compatibility": "Current product is +749/-0 from elected, +1477/-0 from canonical; handoff diverged +1918/-2094. Complete src path/mode/blob comparisons have zero removed leaves but 81/208/183 changed; no blanket candidate promotion or reopening of historical DONE. Source tree ids current 5e2609fa49f165a27ae891c1a9db6b712e1a1508, elected 2802e1b2548c6e0fbf7d1d31bb9482ebe181f45f, canonical f712ab3d49ed5a0902ad257a6fa5fe1020358337, handoff 1893a3014f410c5ad0dc550e411ac34f0e458483."
+    },
+    "latest_res15_20261212_recovery_trigger_4013_and_dialogue_voice_gate": {
+      "status": "IN_PROGRESS",
+      "candidate_sha": "a4a0d03105c83fd8875d0379dde06fa14ef57424",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "tested_sha": "bcc9ccc5bffb03a1b79b306f22ff7893175c5d56",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4013",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361/job/150784937574",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361/job/150784937991",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a4a0d03105c83fd8875d0379dde06fa14ef57424",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4012",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021603091/job/150784303724",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021603091/job/150784304224",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4014#issuecomment-7659991189",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49022157089/job/150786111711",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49022157089/job/150786112052"
+      ],
+      "verified_scope": "RES15 independently consumed exact #4013 workflow-only terminal gate: Windows 73 pytest summaries/1573 PASS, Linux 67/1584 PASS, 95 subtests each, native Save All 98 checks per EN/UK. Original workflow b213e611 retained line-for-line plus 43 path filters, no runtime/test/threshold/permission change. No changed-path intersection with #4012 or #4014. Squash merged #4013 with expected head into existing #2204 at a4a0d031; exact postimage blob 7f024fafbc228fb116000b674279b512ba359343 read back; compare one ahead/zero behind, exactly one workflow file +43/-0. #4012 exact 285f10c dialogue run 49021603091 both OS 11 summaries/312 PASS +99 subtests; three other exact runs success by metadata. #4012 not merged here (mergeable false after #4013 reception; verify live base and scope). #4014 exact 07976ed OpenVoice run both OS 1898 PASS/1 FAIL in existing removed-cache test: ValueError instead of EngineUnavailable from final catalogue fence. RES02 already recorded precise correction advice in existing PR, no duplicate patch or comment. OmniVoice run success by metadata, not actual inference. No new test dispatch, no product runtime code change, no CEU promotion or common candidate replacement.",
+      "pending_pr": [
+        2204,
+        4012,
+        4014,
+        3991,
+        3961,
+        3956,
+        3933,
+        3942,
+        3668,
+        1944
+      ],
+      "pending_run": [],
+      "blocker": "#4014 exact OpenVoice contract FAIL; #4012 requires fresh mergeability/base proof. Independent quality, authorized resource and rights, physical Windows/NVDA and final signed package remain separate; no formal 203/12 mapping.",
+      "next_action": "Consume #4012 on refreshed base without repeating unchanged primary CI; RES01 correct exception contract in existing #4014 and qualify exact successor. Keep #4013 integrated trigger coverage and existing Plan7/elected candidate. Coordinate actual Plan6 quality and rights/physical routes in existing claims; no final build before D17-B.",
+      "updated_utc": "2026-12-12T21:14:43Z",
+      "new_done_ceu_ids": [],
+      "compatibility": "Only recovery workflow path filters changed from qualified 855d298 to a4a0d031. Earlier exact product receipts retained by unchanged runtime scope; no claim that whole elected-to-product delta is compatible."
     }
   },
   "three_plan_execution": {
@@ -5539,7 +5576,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-12T20:22:05Z",
+  "updated_utc": "2026-12-12T21:14:43Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
