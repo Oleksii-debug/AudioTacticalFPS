@@ -318,7 +318,7 @@ def _native_dialog_type():
                 # Deliberately do not call SetFocus here: typing, region
                 # selection and repeated filter updates keep their input focus.
             except Exception as error:
-                self.status.ChangeValue(self.tr("Could not apply language filters. ") + str(error))
+                self.status.ChangeValue(self.tr("Could not apply language filters. ") + self.tr(str(error)))
 
         def select(self, event=None):
             index = self.languages.GetSelection()
@@ -408,7 +408,7 @@ def _native_dialog_type():
                     self.status.ChangeValue(self.tr("Loaded {count} recorded executions.", count=len(observations)))
                     self.status.SetFocus()
                 except ValueError as exc:
-                    self.status.ChangeValue(str(exc))
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + self.tr(str(exc)))
 
             def work():
                 if frame.cancel_event.is_set():

@@ -73,7 +73,7 @@ class Control:
         self.focused = True
 
 
-def evidence_fixture(tmp_path, monkeypatch, language, *, previous=False):
+def evidence_fixture(tmp_path, monkeypatch, language, *, previous=False, run_worker=True):
     host, jobs = frame(tmp_path)
     controller = module.LanguageMatrixController()
     language_id = controller.catalog.search('Українська')[0].id
@@ -112,7 +112,7 @@ def evidence_fixture(tmp_path, monkeypatch, language, *, previous=False):
     assert dialog.pending and not dialog.evidence_button.enabled and dialog.cancel_button.enabled
     assert len(jobs) == 1
     # Execute ordinary local JSON admission, then leave its GUI result queued.
-    observations = jobs[0][0]()
+    observations = jobs[0][0]() if run_worker else None
     return native, dialog, host, jobs[0], observations
 
 
@@ -230,3 +230,57 @@ def test_pending_inventory_phase_survives_filter(tmp_path, monkeypatch, language
     assert dialog.status.value.startswith('Local inventory updated:' if language == 'en'
                                           else 'Локальний реєстр оновлено:')
     assert controller.matrix.summary()['qualified_entries'] == 0
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'Local evidence was not updated. Choose a local path, not a mapped network drive.'),
+    ('uk', 'Локальні докази не оновлено. Виберіть локальний шлях, а не підключений мережевий диск.'),
+])
+def test_evidence_mapped_drive_rejected_before_io(tmp_path, monkeypatch, language, expected):
+    """Actual shared guard, simulated Win32 drive type; never mount a share."""
+    from pathlib import Path
+    from carr_library.audio import jobs as audio_jobs, model_manifest
+    native, dialog, host, job, _ = evidence_fixture(
+        tmp_path, monkeypatch, language, previous=True, run_worker=False)
+    before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+    queried = []
+    def remote(anchor):
+        queried.append(anchor)
+        return 4
+    def forbidden(*args, **kwargs):
+        pytest.fail('A rejected mapped drive reached filesystem admission or JSON reading.')
+    with monkeypatch.context() as scoped:
+        scoped.setattr(model_manifest, 'sys', SimpleNamespace(platform='win32'))
+        scoped.setattr(model_manifest, '_windows_drive_type', remote)
+        scoped.setattr(Path, 'lstat', forbidden)
+        scoped.setattr(audio_jobs, 'read_json', forbidden)
+        with pytest.raises(model_manifest.ModelManifestError, match='mapped network drive') as caught:
+            job[0]()
+    assert queried == [tmp_path.anchor]
+    job[2](caught.value)
+    assert dialog.status.value == expected
+    assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+    assert not dialog.pending and not dialog.cancel_button.enabled
+    assert dialog.refresh_button.enabled and dialog.evidence_button.enabled
+    assert dialog.controller.matrix.summary()['qualified_entries'] == 0
+
+
+@pytest.mark.parametrize('language, invalid, expected', [
+    ('en', 'unknown', 'Local evidence was not updated. Select a stable language ID from the canonical catalog.'),
+    ('uk', 'unknown', 'Локальні докази не оновлено. Виберіть стабільний ідентифікатор мови з канонічного каталогу.'),
+    ('en', 'duplicate', 'Local evidence was not updated. Supply distinct bounded language execution observations.'),
+    ('uk', 'duplicate', 'Локальні докази не оновлено. Надайте неповторювані записи мовних виконань у межах установлених обмежень.'),
+])
+def test_evidence_catalog_rejection_is_localized_and_atomic(tmp_path, monkeypatch, language, invalid, expected):
+    from dataclasses import replace
+    native, dialog, host, job, observations = evidence_fixture(
+        tmp_path, monkeypatch, language, previous=True)
+    before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+    rejected = ((replace(observations[0], language_id='unknown-selected-id'),)
+                if invalid == 'unknown' else observations + observations)
+    job[1](rejected)
+    assert dialog.status.value == expected
+    assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+    assert not dialog.pending and not dialog.cancel_button.enabled
+    assert dialog.refresh_button.enabled and dialog.evidence_button.enabled
+    assert dialog.controller.matrix.summary()['qualified_entries'] == 0

@@ -1,6 +1,8 @@
 """Automatic voice selection belongs to its still-current reader/catalog."""
+from concurrent.futures import Future
 from threading import Event
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -8,7 +10,8 @@ from carr_library.audio.engines import Voice
 from carr_library.ui.live_reading import LiveReadingDialog
 
 
-def reader(*, selected=(1,), accepted=True, during=lambda view: None, language='en'):
+def reader(*, selected=(1,), accepted=True, during=lambda view: None,
+           on_destroy=lambda view: None, language='en'):
     view = LiveReadingDialog.__new__(LiveReadingDialog)
     view.native_alive = True
     view.parent = SimpleNamespace(ui_language=language)
@@ -48,6 +51,7 @@ def reader(*, selected=(1,), accepted=True, during=lambda view: None, language='
 
         def Destroy(self):
             self.destroyed = True
+            on_destroy(view)
 
     view.wx = SimpleNamespace(MultiChoiceDialog=Choice, ID_OK=1)
     return view, messages, focused, modal
@@ -131,3 +135,85 @@ def test_duplicate_language_keeps_the_existing_explicit_assignment():
     assert view.language_voices == before
     assert messages[-1] == 'Choose only one automatic voice for each language.'
     assert dialogs[0].destroyed
+
+
+@pytest.mark.parametrize('phase', ['during', 'on_destroy'])
+def test_equal_catalog_replacement_is_a_new_voice_inventory(phase):
+    def replace_catalog(view):
+        view.voice_rows = list(view.voice_rows)
+    view, messages, focused, dialogs = reader(**{phase: replace_catalog})
+    before = view.language_voices
+    view.choose_language_voices()
+    assert view.language_voices == before
+    assert messages[-1] == 'The local voice choices changed. Reopen automatic language voices.'
+    assert not focused and dialogs[0].destroyed
+    assert view._language_picker is None
+
+
+@pytest.mark.parametrize('phase', ['during', 'on_destroy'])
+def test_reentrant_language_picker_is_rejected_until_native_teardown(phase):
+    calls = []
+
+    def reenter(view):
+        calls.append(True)
+        if len(calls) == 1:
+            view.choose_language_voices()
+    view, messages, focused, dialogs = reader(**{phase: reenter})
+    view.choose_language_voices()
+    assert len(calls) == len(dialogs) == 1
+    assert view.language_voices == (('fixture:uk', 'uk'),)
+    assert len(messages) == 1 and focused == ['language_voices']
+    assert dialogs[0].destroyed and view._language_picker is None
+    view.choose_language_voices()
+    assert len(dialogs) == 2 and dialogs[1].destroyed
+
+
+@pytest.mark.parametrize('phase', ['during', 'on_destroy'])
+def test_even_a_fully_settled_worker_retires_the_prior_modal(phase):
+    def work(view):
+        future = Future()
+        future.set_result('New operation completed.')
+        view.executor = SimpleNamespace(submit=lambda action: future)
+        view.wx.CallAfter = lambda callback: callback()
+        assert view._work(lambda: None, view._say)
+        assert view.future is None
+    view, messages, focused, dialogs = reader(**{phase: work})
+    before = view.language_voices
+    view.choose_language_voices()
+    assert view.language_voices == before
+    assert messages == ['New operation completed.'] and not focused
+    assert dialogs[0].destroyed and view._language_picker is None
+
+
+def test_stop_retires_modal_even_after_cancel_is_rearmed():
+    def stop(view):
+        view.player = Mock()
+        view.media_request = None
+        view.stop()
+        assert view.cancelled.is_set() and not view.cleanup_pending
+        # A later admission may clear this reusable Event; the old modal
+        # must still be retired, rather than becoming authorized again.
+        view.cancelled.clear()
+    view, messages, focused, dialogs = reader(during=stop)
+    before = view.language_voices
+    view.choose_language_voices()
+    assert view.language_voices == before
+    assert messages[-1] == 'Reading stopped; the current source text is unchanged.'
+    assert not focused and dialogs[0].destroyed
+    assert view._language_picker is None
+
+
+def test_retired_modal_exception_cannot_replace_new_operation_status():
+    def work_then_fail(view):
+        future = Future()
+        future.set_result('New operation completed.')
+        view.executor = SimpleNamespace(submit=lambda action: future)
+        view.wx.CallAfter = lambda callback: callback()
+        assert view._work(lambda: None, view._say)
+        raise RuntimeError('Old native modal failure.')
+    view, messages, focused, dialogs = reader(on_destroy=work_then_fail)
+    before = view.language_voices
+    view.choose_language_voices()
+    assert view.language_voices == before
+    assert messages == ['New operation completed.'] and not focused
+    assert dialogs[0].destroyed and view._language_picker is None

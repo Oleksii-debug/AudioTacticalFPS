@@ -454,6 +454,10 @@ class LiveReadingDialog:
     def _work(self, action, done):
         if self.future is not None or self.closed or not self.native_alive:
             return False
+        # An admitted worker supersedes any automatic-voice picker still in
+        # a nested native event loop, even if the worker settles before it closes.
+        if getattr(self, '_language_picker', None) is not None:
+            self._language_picker = False
         self.future = self.executor.submit(action)
         self._enable()
         def completed(future):
@@ -542,11 +546,14 @@ class LiveReadingDialog:
 
     def choose_language_voices(self, event=None):
         if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
-                or self.future is not None or self.session is not None):
+                or self.future is not None or self.session is not None
+                or getattr(self, '_language_picker', None) is not None):
             return
+        token = self._language_picker = object()
         try:
             self.guard()
-            catalog, previous = tuple(self.voice_rows), self.language_voices
+            catalog_owner = self.voice_rows
+            catalog, previous = tuple(catalog_owner), self.language_voices
             rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
                     for voice in catalog if voice.available for locale in voice.languages]
             if not rows:
@@ -570,14 +577,16 @@ class LiveReadingDialog:
             # A native modal runs a nested event loop. Its result belongs only
             # to the same idle reader, explicit assignments and voice catalog.
             if (self.closed or not self.native_alive or self.close_pending or self.cleanup_pending
-                    or self.future is not None or self.session is not None):
+                    or self.future is not None or self.session is not None
+                    or self._language_picker is not token):
                 return
             self.guard()
             if not accepted or self.cancelled.is_set():
                 self._say('Automatic language voice selection cancelled. Existing language voices were kept.')
                 self.controls['language_voices'].SetFocus()
                 return
-            if tuple(self.voice_rows) != catalog or self.language_voices != previous:
+            if (self.voice_rows is not catalog_owner or tuple(self.voice_rows) != catalog
+                    or self.language_voices != previous):
                 raise ValueError('The local voice choices changed. Reopen automatic language voices.')
             if any(type(index) is not int or not 0 <= index < len(rows) for index in indices):
                 raise ValueError('Choose valid voices from the current list.')
@@ -589,7 +598,12 @@ class LiveReadingDialog:
                       if choices else 'Automatic language switching is off.')
             self.controls['language_voices'].SetFocus()
         except Exception as exc:
-            self._error(exc)
+            if (self._language_picker is token and self.native_alive and not self.closed
+                    and not self.close_pending and not self.cleanup_pending
+                    and self.future is None and self.session is None):
+                self._error(exc)
+        finally:
+            self._language_picker = None
 
     def _playback_settings(self):
         controls = PlaybackControls(float(self.playback_speed.GetValue()),
@@ -910,6 +924,8 @@ class LiveReadingDialog:
             self._retain_native_cleanup()
             return
         self._play_intent = None
+        if getattr(self, '_language_picker', None) is not None:
+            self._language_picker = False
         self.playing = self.through_book = self.auto_advance = self.pause_requested = False
         self.cancelled.set()
         if self.session is not None:

@@ -264,12 +264,49 @@ def view_fixture(tmp_path):
         'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
+    view.session.announce_admission = True
     def finish():
         frame.finish()
         while queue:
             callback, args = queue.popleft()
             callback(*args)
     return view, finish
+
+
+@pytest.mark.parametrize('language, phase, complete', [
+    ('en', 'Reading saved transcription jobs',
+     '0 saved local jobs. Select a job and review its frozen settings.'),
+    ('uk', 'Читання збережених завдань розпізнавання',
+     'Збережених локальних завдань: 0. Виберіть завдання та перегляньте зафіксовані налаштування.'),
+])
+def test_modal_admission_reports_live_phase_before_worker_entry(tmp_path, language, phase, complete):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.t = ui.transcription_translator(view.frame)
+    view.session.t = view.t
+    view.status.value = 'Previous operation failed.'
+    view.service.jobs = Mock(side_effect=[ValueError('Synthetic listing failed.'), ()])
+
+    view.refresh()
+    assert view.status.value == phase
+    assert view.session.busy and view.buttons['stop'].enabled
+    assert not view.buttons['refresh'].enabled
+    view.service.jobs.assert_not_called()
+    stale_success = view.frame.pending[1]
+    stale_failure = view.frame.pending[2]
+    finish()
+    assert view.status.value == 'Synthetic listing failed.'
+    assert not view.session.busy and view.buttons['refresh'].enabled
+
+    view.refresh()
+    assert view.status.value == phase
+    stale_success(())
+    stale_failure(ValueError('Late obsolete failure.'))
+    assert view.status.value == phase and view.session.busy
+    finish()
+    assert view.status.value == complete
+    assert not view.session.busy and not view.buttons['stop'].enabled
+    assert view.service.jobs.call_count == 2
 
 
 def test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action(tmp_path):

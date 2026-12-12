@@ -79,11 +79,31 @@ def scenario(p):
     p.originals[original] = sha256(original.read_bytes()).hexdigest()
     initial_books = p.library.browse(p.workspace)
     active = {}
+    observed_busy = []
+    original_run_job = p.frame.run_job
+    busy_titles = {
+        'en': ('Loading translation source choices', 'Capturing exact ordered translation sources'),
+        'uk': ('Завантаження джерел перекладу', 'Підготовка точних джерел перекладу в заданому порядку'),
+    }[p.language]
+
+    def observe_modal_job(label, operation, **kwargs):
+        if label in busy_titles:
+            view = active['view']
+            p.check('live native readonly modal status at actual worker admission: ' + label,
+                view.busy and view.status.IsEnabled() and not view.status.IsEditable()
+                and view.status.GetValue() == label + '…'
+                and view.buttons['close'].IsEnabled()
+                and not view.filter.IsEnabled() and not view.buttons['prepare'].IsEnabled())
+            observed_busy.append(label)
+        return original_run_job(label, operation, **kwargs)
+
+    p.frame.run_job = observe_modal_job
 
     def launch():
         try:
             view = TranslationSourcesDialog(p.frame, p.frame,
                 on_ready=lambda value: active.update(view=value))
+            active['view'] = view
             active['result'] = view.show()
             active['closed'] = True
         except BaseException:
@@ -218,6 +238,9 @@ def scenario(p):
         active['result'] is None and p.library.browse(p.workspace) == initial_books
         and p.frame.active == (p.workspace, None))
     p.finish(cancellation='BEFORE_CAPTURE', capture_returned=False)
+    p.check('all three actual modal worker admissions expose localized busy status',
+        observed_busy == [busy_titles[0], busy_titles[1], busy_titles[0]])
+    p.frame.run_job = original_run_job
 
 
 def run_probe(p):

@@ -272,6 +272,54 @@ def run_busy_native(report):
             status('evidence_cancelled', cancelled, False)
             require(controller.evidence is original, 'Cancelled worker replaced retained evidence.')
             frame.cancel_event.clear()
+            # Admit an actual local JSON file through the changed shared path guard.
+            try:
+                wx.FileDialog = Picker
+                click(dialog.evidence_button)
+            finally:
+                wx.FileDialog = picker
+            require(len(jobs) == 1, 'Expected one ordinary local evidence admission.')
+            title, work, done, failed = jobs.pop()
+            observations = work()
+            done(observations)
+            gui.Yield()
+            loaded = ('Loaded 1 recorded executions.' if report['language'] == 'en'
+                      else 'Завантажено записів виконання: 1.')
+            status('local_file_loaded', loaded, False)
+            require(controller.evidence == observations and controller.evidence is not original,
+                    'Ordinary local admission did not update the evidence.')
+            retained, retained_matrix = controller.evidence, controller.matrix
+            # Actual Windows UI, simulated drive type only, no network share.
+            from unittest.mock import patch
+            from carr_library.audio import jobs as audio_jobs, model_manifest
+            try:
+                wx.FileDialog = Picker
+                click(dialog.evidence_button)
+            finally:
+                wx.FileDialog = picker
+            require(len(jobs) == 1, 'Expected one rejected local evidence admission.')
+            title, work, done, failed = jobs.pop()
+            def forbidden(*args, **kwargs):
+                raise AssertionError('Rejected mapped drive reached filesystem or JSON reading.')
+            failure = None
+            with (patch.object(model_manifest, '_windows_drive_type', return_value=4) as drive,
+                  patch.object(Path, 'lstat', side_effect=forbidden),
+                  patch.object(audio_jobs, 'read_json', side_effect=forbidden)):
+                try:
+                    work()
+                except model_manifest.ModelManifestError as exc:
+                    failure = exc
+                drive.assert_called_once_with(file.anchor)
+            require(failure is not None, 'Mapped drive admission was not rejected.')
+            failed(failure)
+            gui.Yield()
+            refused = ('Local evidence was not updated. Choose a local path, not a mapped network drive.'
+                       if report['language'] == 'en' else
+                       'Локальні докази не оновлено. Виберіть локальний шлях, а не підключений мережевий диск.')
+            status('mapped_drive_refused', refused, False)
+            require(controller.evidence is retained and controller.matrix is retained_matrix,
+                    'Rejected mapped-drive admission changed retained evidence.')
+            report['mapped_drive_type'] = 'SIMULATED_WIN32_NO_NETWORK_IO'
             click(dialog.refresh_button)
             require(len(jobs) == 1 and jobs[0][0] == 'Enumerating configured local voices',
                     'Expected one native refresh admission.')

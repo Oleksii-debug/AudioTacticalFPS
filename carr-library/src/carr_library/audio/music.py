@@ -819,6 +819,14 @@ def _verify_music_manifest(model, cancelled):
 
 
 
+def _verify_music_manifest_for_publication(model, cancelled):
+    """Keep synchronous progress observers outside checkpoint/WAV authority checks."""
+    from ..progress import without_progress_observers
+    with without_progress_observers():
+        _verify_music_manifest(model, cancelled)
+
+
+
 # The upstream mismatch helper returns [] even if the authoritative variant
 # directory is absent. Pin the selected model-code copies independently of
 # the user-authored inventory; a matching but altered pair is not sufficient.
@@ -2106,7 +2114,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         if cancelled():
                             return True
                         if model is not None:
-                            _verify_music_manifest(model, cancelled)
+                            _verify_music_manifest_for_publication(model, cancelled)
                         check_binary()
                         if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                             raise ValueError('Music chunk changed during checkpoint publication.')
@@ -2284,7 +2292,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # Recheck the reviewed installation before companions and on both
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
-                _verify_music_manifest(model, cancelled)
+                _verify_music_manifest_for_publication(model, cancelled)
             if reuse_midi:
                 check_midi(midi_identity)
             if reuse_metadata:

@@ -1,0 +1,152 @@
+name: RES-13 language evidence local admission and bilingual status qualification (temporary)
+
+on:
+  push:
+    branches: ['res13/language-evidence-live-status-20261211']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res13-language-evidence-status-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  completion:
+    name: ${{ matrix.os }} / strict source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source before installing test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p language-status-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > language-status-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > language-status-results/product-tree.txt
+          python - <<'PY'
+          from hashlib import sha256
+          import json, os
+          from pathlib import Path
+          import subprocess
+          names = subprocess.check_output(['git', 'ls-files', '-z', 'src', 'tests', 'scripts', 'packaging', 'pyproject.toml']).decode().split('\0')
+          snapshot = {name: sha256(Path(name).read_bytes()).hexdigest() for name in names if name}
+          Path('language-status-results/input-sha256.json').write_text(json.dumps(snapshot, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          source = str(Path('src').resolve()) + os.pathsep + str(Path('.').resolve())
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + source + '\n')
+          PY
+      - name: Install pinned Windows native and test dependencies
+        id: windows_dependencies
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Install declared Linux source test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'],
+              'pytest==9.0.2', 'cryptography==50.0.2', 'numpy==2.3.5'])
+          PY
+          python -m pip check
+      - name: Require complete language evidence and cancellation contracts
+        id: source_tests
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python -m pip list --format=json > language-status-results/dependencies.json
+          python -m pytest -q -rs tests/language_qualification --junitxml=language-status-results/source.xml 2>&1 | tee language-status-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('language-status-results/source.xml').iter('testcase'))
+          assert cases and not any(c.find(t) is not None for c in cases for t in ('skipped','failure','error'))
+          for prefix in ('test_pending_evidence_phase_survives_filter_and_cancel[','test_pending_inventory_phase_survives_filter['):
+              names = [c.get('name') for c in cases if c.get('name','').startswith(prefix)]
+              assert len(names) == len(set(names)) == 2, names
+          assert len(cases) == 90, len(cases)
+          for prefix, expected in (('test_evidence_mapped_drive_rejected_before_io[', 2),
+                                   ('test_evidence_catalog_rejection_is_localized_and_atomic[', 4)):
+              names = [c.get('name') for c in cases if c.get('name','').startswith(prefix)]
+              assert len(names) == len(set(names)) == expected, names
+          print('Strict language evidence source cases:', len(cases))
+          PY
+      - name: Qualify changed actual native bilingual status controls
+        if: runner.os == 'Windows'
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          for language in en uk; do
+            python -I -B scripts/windows_language_evidence_text_smoke.py --busy-only --language "$language" --source-commit "$EXPECTED_SOURCE_SHA" --report "language-status-results/native-$language.json"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for language in ('en', 'uk'):
+              report = json.loads(Path(f'language-status-results/native-{language}.json').read_text(encoding='utf-8'))
+              assert report['status'] == 'PASS' and report['language'] == language
+              assert len(report['busy_stages']) == 10 and all(x['status'] == 'PASS' for x in report['busy_stages'])
+              assert report['mapped_drive_type'] == 'SIMULATED_WIN32_NO_NETWORK_IO'
+              assert {'local_file_loaded','mapped_drive_refused'} <= {x['phase'] for x in report['busy_stages']}
+              assert report['qualified_languages'] == 0 and report['nvda'] == 'NOT_RUN'
+              assert report['physical_keyboard'] == 'NOT_RUN' and report['application_install'] == 'NOT_RUN'
+              print('Native busy status:', language, len(report['busy_stages']), 'PASS')
+          PY
+      - name: Verify the tested source files remained unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          snapshot = json.loads(Path('language-status-results/input-sha256.json').read_text(encoding='utf-8'))
+          changed = [name for name, digest in snapshot.items() if not Path(name).is_file() or sha256(Path(name).read_bytes()).hexdigest() != digest]
+          if changed:
+              raise SystemExit('Qualification inputs changed: ' + repr(changed))
+          print('Unchanged qualification inputs:', len(snapshot))
+          PY
+          git diff --exit-code -- src tests scripts packaging pyproject.toml
+      - name: Preserve source results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-language-evidence-status-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/language-status-results/
+          if-no-files-found: error
+          retention-days: 14

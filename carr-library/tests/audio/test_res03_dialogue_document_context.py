@@ -82,6 +82,35 @@ class DocumentContextTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(tuple(t.line for t in suggest(source).turns), (4,))
 
+    def test_explicit_numbered_headings_are_not_speaker_labels(self):
+        for source in (
+            'CHAPTER ONE: The Arrival',
+            'Chapter One: The arrival\nScene Two: A quiet room',
+            'PART IV: Winter\nACT III: The return',
+            'РОЗДІЛ ПЕРШИЙ: Початок',
+            'Глава Перша: Дорога\nСцена Друга: Зустріч',
+            'ЧАСТИНА П’ЯТА: Дорога\nАКТ III: Повернення',
+            'Chapter First: A new day\nMara: Ready?',
+            'Розділ Перший: Початок\nОлена: Готова?',
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(suggest(source).turns, ())
+
+    def test_numbered_headings_preserve_adjacent_real_roles_and_source(self):
+        for source, expected in (
+            ('CHAPTER TWO: A new day\r\nCaptain One: Ready?\r\nScene Painter: Yes!',
+             'Narrator: CHAPTER TWO: A new day\r\nCaptain One: Ready?\r\nScene Painter: Yes!'),
+            ('СЦЕНА ТРЕТЯ: Вечір\nМарко: Чуєш?\nОлена: Так!',
+             'Narrator: СЦЕНА ТРЕТЯ: Вечір\nМарко: Чуєш?\nОлена: Так!'),
+        ):
+            with self.subTest(source=source):
+                p = suggest(source)
+                self.assertEqual(tuple(turn.line for turn in p.turns), (2, 3))
+                for turn in p.turns:
+                    self.assertEqual(source[turn.start:turn.end], turn.raw)
+                self.assertEqual(approved_script(
+                    source, p, tuple(turn.suggested_role for turn in p.turns)), expected)
+
     def test_approval_preserves_suppressed_document_content_as_narration(self):
         source = 'AUTHOR: Dana Reed\r\nPublisher: River Press\r\nRequired items:\r\n— Lamp\r\n— Map\r\nMARA: Are we ready?\r\nJON: Yes!'
         proposal = suggest(source)
