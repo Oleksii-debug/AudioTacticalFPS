@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -72,21 +72,17 @@ jobs:
       - name: Strict received backup receipt contracts
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/assistant/test_backup_receipt.py \
-            tests/assistant/test_res12_receipt_close_primary.py \
-            2>&1 | tee res12-receipt-native-2959-results/strict-source.txt
-          if [ "$RUNNER_OS" = Linux ]; then
-            python scripts/ci_check.py tests/assistant/test_backup_receipt_open.py \
-              2>&1 | tee res12-receipt-native-2959-results/posix-open.txt
-          else
-            python scripts/ci_check.py \
-              tests/assistant/test_backup_receipt_open.py::test_small_file_reads_are_bounded_by_admitted_size \
-              tests/assistant/test_backup_receipt_open.py::test_real_roundtrip_sqlite_and_unicode \
-              tests/assistant/test_backup_receipt_open.py::test_budget_and_cancellation_preserve_source \
-              tests/assistant/test_backup_receipt_open.py::test_substituted_handle_is_rejected_before_native_metadata \
-              2>&1 | tee res12-receipt-native-2959-results/windows-open.txt
-          fi
+          # Supplement only the eight portable Windows cases omitted by run 48984533560.
+          python scripts/ci_check.py \
+            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-1]' \
+            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-2]' \
+            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-3]' \
+            'tests/assistant/test_backup_receipt_open.py::test_replacement_at_each_handle_rejected[regular-4]' \
+            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-1]' \
+            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-2]' \
+            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-3]' \
+            'tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[wrapper-4]' \
+            2>&1 | tee res12-receipt-native-2959-results/windows-open-supplement.txt
       - name: Require unchanged tested source
         if: always()
         run: |
