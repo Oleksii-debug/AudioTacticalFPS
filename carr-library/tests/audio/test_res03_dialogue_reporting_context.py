@@ -82,3 +82,49 @@ def test_controller_save_restore_and_undo_preserve_original():
         assert restored.script == SOURCE
         assert restored.redo_preparation()
         assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source,spoken,before,after', (
+    ('“Are you certain?” asked the Captain.', 'Are you certain?', '', 'asked the Captain.'),
+    ('“Wait here!” the Doctor insisted.', 'Wait here!', '', 'the Doctor insisted.'),
+    ('The Captain said, “Stay.”', 'Stay.', 'The Captain said,', ''),
+    ("'Good evening!' said Nora.", 'Good evening!', '', 'said Nora.'),
+    ("Mara asked, 'Are you ready?'", 'Are you ready?', 'Mara asked,', ''),
+    ("'Don't leave,' said Nora.", "Don't leave,", '', 'said Nora.'),
+    ("O'Neil said, 'Stay here.'", 'Stay here.', "O'Neil said,", ''),
+))
+def test_literary_explicit_quote_boundaries(source, spoken, before, after):
+    p = suggest(source)
+    assert p.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert len(p.turns) == 1
+    t = p.turns[0]
+    assert (t.spoken, t.narration_before, t.narration_after) == (spoken, before, after)
+    assert source[t.start:t.end] == t.raw == source
+    assert t.suggested_role == 'Dialogue'
+    expected = '\n'.join(r + ': ' + v for r, v in (
+        ('Narrator', before), ('Actor', spoken), ('Narrator', after)) if v)
+    assert approved_script(source, p, ('Actor',)) == expected
+
+
+@pytest.mark.parametrize('source', (
+    "'A lone quotation.'",
+    "She read 'The Lantern'.",
+    "She never said, 'Go.'",
+    "Mara said, 'One.' Then 'Two.'",
+    "'A title' appeared in a catalogue.",
+    "Nora said, 'The “title” is strange.'",
+    "Nora said, 'Unclosed.",
+    '“Go!” the never said.',
+    '— Так! — він озирнувся. — Ходімо.',
+    '— Wait! — the lights dimmed. — Now.',
+))
+def test_ambiguous_literary_boundaries_are_not_actor_text(source):
+    assert suggest(source).turns == ()
+
+
+def test_multi_dash_row_remains_literal_narration_in_review():
+    source = '— Так! — він озирнувся. — Ходімо.\r\n— Зачекай!'
+    p = suggest(source)
+    assert tuple(t.line for t in p.turns) == (2,)
+    assert approved_script(source, p, ('Actor',)) == (
+        'Narrator: — Так! — він озирнувся. — Ходімо.\r\nActor: Зачекай!')
