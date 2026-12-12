@@ -109,6 +109,7 @@ def show_recording(frame, *, on_selected=None):
     timers = set()
     content_request = None
     runtime_choice_active = False
+    start_admission_active = False
 
     def current():
         return alive and not getattr(frame, '_closing', False) and frame.library is library
@@ -462,26 +463,64 @@ def show_recording(frame, *, on_selected=None):
         controls()
 
     def start(event=None):
-        nonlocal busy, generation, holds, active_future, recording_state
-        if busy or not current():
+        nonlocal busy, generation, holds, active_future, recording_state, start_admission_active
+        expected_generation = generation
+
+        def authorized():
+            return (current() and not closing and not busy and generation == expected_generation
+                    and not getattr(frame, 'working', False) and not getattr(frame, 'busy', False))
+
+        def read(getter):
+            if not authorized():
+                raise AudioCancelled('Recording start authority retired.')
+            value = getter()
+            if not authorized():
+                raise AudioCancelled('Recording start authority retired.')
+            return value
+
+        if start_admission_active or not authorized():
             return
-        index = microphone.GetSelection()
-        if not 0 <= index < len(devices):
-            status.SetValue(tr('Select a microphone before Start.'))
-            return
+        start_admission_active = True
         try:
-            seconds = minutes.GetValue() * 60
-            rate, channel_count = int(sample_rate.GetStringSelection()), channels.GetSelection() + 1
+            index = read(microphone.GetSelection)
+            if not 0 <= index < len(devices):
+                status.SetValue(tr('Select a microphone before Start.'))
+                return
+            device = devices[index]
+            seconds = read(minutes.GetValue) * 60
+            rate = int(read(sample_rate.GetStringSelection))
+            channel_count = read(channels.GetSelection) + 1
             options = RecordingOptions(max_seconds=seconds, sample_rate=rate, channels=channel_count,
                 max_bytes=min(2 * 1024**3, seconds * rate * channel_count * 2 + 1024**2))
-            requested_title = title.GetValue()
-            device_id = devices[index].id
+            requested_title = read(title.GetValue)
+            device_id = device.id
             selected_monitor = None
-            if monitor_enabled.GetValue():
-                output_index = monitor_output.GetSelection()
+            monitor_requested = read(monitor_enabled.GetValue)
+            if monitor_requested:
+                output_index = read(monitor_output.GetSelection)
                 if not 0 <= output_index < len(outputs):
                     raise ValueError(tr('Explicitly select a currently enumerated monitoring output before Start.'))
                 selected_monitor = outputs[output_index]
+            # Native getters can re-enter handlers. Refuse changed choices
+            # before clearing any Stop/Cancel state or acquiring audio holds.
+            if read(monitor_enabled.GetValue) != monitor_requested:
+                return
+            if monitor_requested and (read(monitor_output.GetSelection) != output_index
+                    or not 0 <= output_index < len(outputs) or outputs[output_index] is not selected_monitor):
+                return
+            if (read(microphone.GetSelection) != index or not 0 <= index < len(devices)
+                    or devices[index] is not device or not authorized()):
+                return
+        except AudioCancelled:
+            return
+        except Exception as exc:
+            if authorized():
+                status.SetValue(tr(str(exc)))
+            return
+        finally:
+            start_admission_active = False
+
+        try:
             cancelled.clear()
             stopped.clear()
             paused.clear()
@@ -619,10 +658,10 @@ def show_recording(frame, *, on_selected=None):
 
     def close(event=None):
         nonlocal closing, generation
+        closing = True
         generation += 1
         cancel_content_request()
         if busy:
-            closing = True
             cancelled.set()
             if cleanup_owner is not None and not cleanup_owner.quiescent:
                 frame.report(tr('Microphone cleanup is still pending. Its capture owner and media quiet reservation are retained.'))
@@ -646,7 +685,10 @@ def show_recording(frame, *, on_selected=None):
         progress.tick()
 
     def stop_recording(event=None):
-        nonlocal cleanup_retry
+        nonlocal cleanup_retry, generation
+        if start_admission_active:
+            generation += 1
+            return
         stopped.set()
         paused.clear()
         if not current():
@@ -667,6 +709,10 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Stop requested. Waiting for WAV finalization and owned process cleanup.'))
 
     def cancel_recording(event=None):
+        nonlocal generation
+        if start_admission_active:
+            generation += 1
+            return
         cancelled.set()
         paused.clear()
         if not current():
@@ -680,9 +726,15 @@ def show_recording(frame, *, on_selected=None):
             ('cancel', cancel_recording), ('preview', preview), ('stop_preview', stop_playback),
             ('use', use), ('close', close)):
         buttons[key].Bind(wx.EVT_BUTTON, callback)
-    microphone.Bind(wx.EVT_CHOICE, lambda event: controls())
-    monitor_enabled.Bind(wx.EVT_CHECKBOX, lambda event: controls())
-    monitor_output.Bind(wx.EVT_CHOICE, lambda event: controls())
+    def capture_selection_changed(event=None):
+        nonlocal generation
+        if start_admission_active:
+            generation += 1
+        controls()
+
+    microphone.Bind(wx.EVT_CHOICE, capture_selection_changed)
+    monitor_enabled.Bind(wx.EVT_CHECKBOX, capture_selection_changed)
+    monitor_output.Bind(wx.EVT_CHOICE, capture_selection_changed)
     saved.Bind(wx.EVT_CHOICE, display_record)
     dialog.Bind(wx.EVT_CLOSE, close)
     try:
