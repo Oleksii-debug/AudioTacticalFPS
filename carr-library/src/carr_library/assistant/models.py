@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import stat
 
+from ..audio.jobs import _windows_drive_type
+
 
 TOOLS = frozenset({
     'library.create', 'library.list', 'library.catalog', 'library.import',
@@ -70,7 +72,11 @@ def local_path(value, *, must_exist=True):
     p = Path(value).expanduser().absolute()
     if is_nonlocal_path(p):
         raise ValueError('Choose a local filesystem path.')
-    for component in (p, *p.parents):
+    if os.name == 'nt' and _windows_drive_type(p.anchor) == 4:
+        raise ValueError('Choose a local filesystem path, not a mapped network drive.')
+    # Inspect ancestors before children: lstat of a descendant can already
+    # traverse a linked or reparse-point parent before that parent is refused.
+    for component in (*reversed(p.parents), p):
         if os.name == 'nt':
             # Inspect each spelling once without following a reparse target.
             # Even a dangling reparse point must be rejected; exists() follows
