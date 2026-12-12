@@ -101,9 +101,9 @@ class Service:
     def definition(self, identity):
         assert identity == self.prepared['id']
         return self.prepared
-    def run(self, identity, *, cancelled, content_cancelled, progress):
+    def run(self, identity, *, cancelled, content_cancelled, progress, pause_requested=lambda: False):
         self.calls.append(('run', identity))
-        if cancelled() or content_cancelled():
+        if cancelled() or content_cancelled() or pause_requested():
             raise InterruptedError('Synthetic acknowledged stop')
         return dict(id=identity, status='complete', completed=1, total=1)
     def verify(self, identity, *, cancelled, content_cancelled):
@@ -267,15 +267,74 @@ def test_ambiguous_native_stream_choice_is_empty_until_explicit_selection(tmp_pa
 
 def test_pause_and_stop_target_only_current_running_media_job(tmp_path):
     view, finish = view_fixture(tmp_path)
-    view.current_job = 'a' * 32
-    view.session.busy, view.session.kind = True, 'prepare'
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    view.service.calls.clear()
     view.pause()
     assert view.service.calls == []
-    view.session.kind = 'run'
+    view.start()
     view.pause()
     view.session.stop()
-    assert view.service.calls == [('control', 'a' * 32, 'pause'), ('control', 'a' * 32, 'cancel')]
+    assert view.service.calls == []  # No durable control lookup on another run.
     assert view.session.cancel.is_set() and not view.buttons['stop'].enabled
+    finish()
+    assert view.service.calls == []
+
+
+@pytest.mark.parametrize('point', ['admission', 'before-worker', 'reentered-start'])
+def test_res08_early_pause_is_owned_and_resume_is_fresh(tmp_path, monkeypatch, point):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness, synthetic_worker, committed_hashes, calls
+
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=1, acknowledged=1, status='paused')
+    view, finish = view_fixture(root)
+    view.service = Harness(job)
+    view.current_job, view.definition = job.name, definition
+    log = tmp_path / 'calls.log'
+    monkeypatch.setattr(conversion.media_worker, 'convert_item', synthetic_worker(log))
+    before = committed_hashes(job)
+    control = (job / 'control.json').read_bytes()
+    if point == 'admission':
+        changed = view.session.changed
+        def during_admission():
+            changed()
+            if view.session.busy and view.session.kind == 'run':
+                view.pause()
+        view.session.changed = during_admission
+    view.start()
+    if point != 'admission':
+        view.pause()
+    if point == 'reentered-start':
+        view.start()
+    finish()
+    assert view.service.verify(job.name)['status'] == 'paused'
+    assert view.service.verify(job.name)['completed'] == 1
+    assert not log.exists() and committed_hashes(job) == before
+    assert (job / 'control.json').read_bytes() == control
+    if point == 'admission':
+        view.session.changed = changed
+    view.start()
+    finish()
+    assert view.summary['completed'] == 3 and view.summary['status'] == 'complete'
+    assert calls(log) == [2, 3]
+    assert all(committed_hashes(job)[key] == value for key, value in before.items())
+
+
+@pytest.mark.parametrize('signal', ['pause', 'stop'])
+def test_res08_no_dialog_control_write_during_postcheck(tmp_path, monkeypatch, signal):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'selected.wav')
+    original_verify = view.service.verify
+    monkeypatch.setattr(view.service, 'control', Mock(side_effect=AssertionError('Foreign run control')))
+    def verifying(*args, **kwargs):
+        getattr(view, 'pause' if signal == 'pause' else '_request_stop')()
+        return original_verify(*args, **kwargs)
+    monkeypatch.setattr(view.service, 'verify', verifying)
+    view.start()
+    finish()
+    view.service.control.assert_not_called()
+    assert view.summary['completed'] == 1
 
 
 def test_modal_close_waits_for_settled_operation_and_discards_late_callbacks(tmp_path):
