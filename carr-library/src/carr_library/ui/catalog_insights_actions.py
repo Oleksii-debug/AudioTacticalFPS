@@ -67,6 +67,7 @@ _UK = _RESEARCH_ACTION_UK | {
         'Цей звіт описує метадані каталогу й збережені зв’язки досліджень. '
         'Записи перевірки PDF не є новою перевіркою справжності джерела, '
         'тексту цитат або друкованих номерів сторінок. Тексти джерел і дослідницькі нотатки не включено.',
+    "{count} stored evidence record(s) could not be linked to a source. Their counts, topics and tags are omitted; inspect Evidence and Notes.": "Збережених записів джерельних свідчень, які не вдалося пов’язати з джерелом: {count}. Їхні кількісні показники, теми й мітки пропущено; перевірте розділ «Джерельні свідчення й нотатки».",
     'Source editions: {count}.': 'Видань джерел: {count}.',
     'Active text units: {active}; indexed text units: {indexed}.': 'Активних текстових одиниць: {active}; проіндексованих: {indexed}.',
     'Physical PDF pages: {physical}; unpaginated logical segments: {logical}.':
