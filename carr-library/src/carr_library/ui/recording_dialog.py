@@ -230,13 +230,16 @@ def show_recording(frame, *, on_selected=None):
         saved.SetSelection(selected)
         display_record()
 
-    def run(operation, complete, phase, *, prepared=False, measured=False, playback=False):
+    def run(operation, complete, phase, *, prepared=False, measured=False, playback=False, admission=None):
         nonlocal busy, active_future, verifying_playback
-        if (busy and not prepared) or not current():
+        if (busy and not prepared) or not current() or (admission is not None and not admission()):
             return
         busy = True
         verifying_playback = playback
         controls()
+        # Native control updates may synchronously deliver Stop/Close or retire the desktop.
+        if admission is not None and not admission():
+            return
         def observe(method, *args, **kwargs):
             try:
                 return getattr(progress, method)(*args, **kwargs)
@@ -244,6 +247,16 @@ def show_recording(frame, *, on_selected=None):
                 progress.reporting_error = tr('Recording progress feedback is unavailable: ') + str(exc)
         event = observe('start', phase, total=None, unit='milliseconds' if measured else 'items')
         token = getattr(event, 'operation_id', event)
+
+        def retired_before_submit():
+            if admission is None or admission():
+                return False
+            if token is not None:
+                observe('cancel', tr('Recording operation cancelled; unfinished audio discarded.'), token=token)
+            return True
+
+        if retired_before_submit():
+            return
         def measured_progress(seconds):
             if token is not None:
                 observe('update', int(seconds * 1000), None,
@@ -254,6 +267,8 @@ def show_recording(frame, *, on_selected=None):
                     progress_label.SetLabel(tr("Recorded {seconds:.1f} seconds; waiting for verified finalization", seconds=seconds))
             wx.CallAfter(display)
         status.SetValue(phase)
+        if retired_before_submit():
+            return
         try:
             future = executor.submit(lambda: operation(measured_progress)) if measured else executor.submit(operation)
             active_future = future
@@ -601,7 +616,7 @@ def show_recording(frame, *, on_selected=None):
                         status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
                     recording_state = 'opening'
                     run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
-                        prepared=True, measured=True)
+                        prepared=True, measured=True, admission=wait_current)
                     if active_future is None:
                         settle_wait(stopped_message)
                     else:

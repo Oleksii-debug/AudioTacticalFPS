@@ -1345,3 +1345,66 @@ def test_recording_deferred_quiet_dispatch_failure_settles_without_capture(view)
     assert view.progress.holds[0].closed and view.parent.holds[0].closed
     assert view.values['buttons']['refresh'].enabled
     assert 'Recording executor unavailable' in view.values['status'].value
+
+
+@pytest.mark.parametrize('stage', ['controls', 'progress', 'status'])
+@pytest.mark.parametrize('invalidation', ['stop', 'cancel', 'close', 'library', 'detach', 'busy', 'working', 'selection'])
+def test_recording_dispatch_refuses_retired_authority(view, stage, invalidation):
+    discovered(view)
+    view.handlers.start()
+    view.progress.ready = view.parent.ready = True
+    hits = []
+
+    def retire():
+        if hits:
+            return
+        hits.append(invalidation)
+        if invalidation == 'stop':
+            view.handlers.stop_recording()
+        elif invalidation == 'cancel':
+            view.handlers.cancel_recording()
+        elif invalidation == 'close':
+            view.handlers.close()
+        elif invalidation == 'library':
+            view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+        elif invalidation == 'detach':
+            view.handlers.detach()
+        elif invalidation == 'selection':
+            view.handlers.display_record(object())
+        else:
+            setattr(view.values['frame'], invalidation, True)
+
+    if stage == 'controls':
+        control = view.values['microphone']
+        original = control.Enable
+        def enable(value):
+            original(value)
+            retire()
+        control.Enable = enable
+    elif stage == 'progress':
+        original = view.progress.start
+        def start(*args, **kwargs):
+            value = original(*args, **kwargs)
+            retire()
+            return value
+        view.progress.start = start
+    else:
+        control = view.values['status']
+        original = control.SetValue
+        def set_value(value):
+            original(value)
+            retire()
+        control.SetValue = set_value
+    view.deferred.pop(0)()
+    assert hits == [invalidation]
+    assert view.executor.pending == [] and view.captures == []
+    assert len(view.progress.holds) == len(view.parent.holds) == 1
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    if stage in ('progress', 'status'):
+        assert view.progress.events == ['cancelled']
+    if invalidation in ('close', 'library'):
+        view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+    elif invalidation == 'detach':
+        view.values['dialog'].EndModal.assert_not_called()
+    else:
+        assert view.values['buttons']['refresh'].enabled
