@@ -531,7 +531,7 @@ class VoiceProfileStore:
             _hash(row['record_sha256']); _hash(row['engine_sha256']); _time(row['reviewed_utc'])
         return deepcopy(value['bindings'])
 
-    def _save_bindings(self, bindings, *, cancelled=lambda: False):
+    def _save_bindings(self, bindings, *, cancelled=lambda: False, before_publish=lambda: None):
         _cancel(cancelled)
         self._root()
         value = dict(schema=1, library_root=str(self.library_root),
@@ -544,6 +544,7 @@ class VoiceProfileStore:
             _regular(self.activation_path)
         self._root()
         _cancel(cancelled)
+        before_publish()
         atomic_json(self.activation_path, value)
 
     @staticmethod
@@ -619,7 +620,20 @@ class VoiceProfileStore:
                     pass
                 return False
 
-            self._save_bindings(bindings, cancelled=publication_cancelled)
+            def final_authority():
+                # The last Stop observer has already run. Revalidate the
+                # carrier without another caller observer, then the reference
+                # and profile authority after the potentially slow review.
+                self._voice(registry, voice_id, targets, lambda: False)
+                if _identity(registry.cache_identity(voice_id, cancelled=lambda: False)) != bindings[identity]['engine_sha256']:
+                    raise ValueError('The installed voice changed during review; review and bind again.')
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                with verified_reader(review.path, expected_identity=review.identity,
+                                     expected_change_time=reference_change_time):
+                    pass
+
+            self._save_bindings(bindings, cancelled=publication_cancelled, before_publish=final_authority)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 
