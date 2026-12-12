@@ -1896,14 +1896,21 @@ class AudioStudioDialog:
             dlg = wx.Dialog(self.dialog, title=heading, size=(780, 580),
                             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             layout = wx.BoxSizer(wx.VERTICAL)
-            label = _studio_text(self, 'Source lines and suggested roles; literary dashes do not identify a speaker.')
+            multiple_segments = len({turn.line for turn in proposal.turns}) < len(proposal.turns)
+            label = _studio_text(self, (
+                'Source segments and suggested roles; literary dashes do not identify a speaker.'
+                if multiple_segments else
+                'Source lines and suggested roles; literary dashes do not identify a speaker.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             review = wx.TextCtrl(dlg, value='\n'.join(
                 f'{index}. {turn.suggested_role}: {turn.raw}'
                 for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
             review.SetName(label)
             layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
-            label = _studio_text(self, 'One role per numbered source line. Leave a row empty to keep its original narration.')
+            label = _studio_text(self, (
+                'One role per numbered source segment. Leave a row empty to keep its original narration.'
+                if multiple_segments else
+                'One role per numbered source line. Leave a row empty to keep its original narration.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.

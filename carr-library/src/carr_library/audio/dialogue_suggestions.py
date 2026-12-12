@@ -4,7 +4,8 @@ This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels (including corroborated period-labelled play blocks),
 paragraph-initial literary dialogue dashes, and a single explicitly attributed
 quotation per line are recognized, plus a complete quotation directly bounded
-by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs. Ambiguous
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs. Multiple turns on one source
+line require complete, explicit reporting clauses for every segment. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
@@ -221,6 +222,64 @@ def _dash_attribution(spoken):
     if dialogue.endswith(('.', '!', '?', '…')):
         return None, ''
     return spoken, ''
+
+
+def _explicit_paragraph_segments(body, *, dash):
+    """Partition only fully attributed adjacent turns; no inferred identities.
+
+    Each returned raw span includes its own delimiters, reporting clause and
+    intervening whitespace. Reject the entire candidate if any boundary is
+    ambiguous. Ordinary single-turn rows use the existing whole-line path.
+    """
+    if dash:
+        marks = tuple(re.finditer(r'(?<!\S)[—–]\s+', body))
+        if (len(marks) < 4 or len(marks) % 2
+                or len(marks) > 2 * MAX_SUGGESTIONS
+                or body[:marks[0].start()].strip()
+                or len({m.group()[0] for m in marks}) != 1):
+            return ()
+        spans = [(marks[i].start(), marks[i].end(), marks[i+1].start(),
+                  marks[i+2].start() if i+2 < len(marks) else len(body))
+                 for i in range(0, len(marks), 2)]
+    else:
+        if any(escape in body for escape in ('\\"', "\\'", '\\‘', '\\’')):
+            return ()
+        boundaries = _LEXICAL_APOSTROPHE.sub('', body)
+        double_count = sum(body.count(c) for c in '“”«»"')
+        single_count = sum(boundaries.count(c) for c in "'‘’")
+        if double_count:
+            if double_count < 4 or single_count:
+                return ()
+            matches = tuple(_QUOTE.finditer(body))
+            count = double_count
+        else:
+            if single_count < 4:
+                return ()
+            if boundaries.count("'") == single_count:
+                matches = tuple(_SINGLE_QUOTE.finditer(body))
+            elif not boundaries.count("'"):
+                matches = tuple(_CURLY_SINGLE_QUOTE.finditer(body))
+            else:
+                return ()
+            count = single_count
+        if (len(matches) < 2 or len(matches) > MAX_SUGGESTIONS
+                or count != 2 * len(matches)
+                or body[:matches[0].start()].strip()
+                or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
+            return ()
+        spans = [(m.start(), m.start()+1, m.end(),
+                  matches[i+1].start() if i+1 < len(matches) else len(body))
+                 for i, m in enumerate(matches)]
+
+    result = []
+    for index, (start, speech_start, speech_end, end) in enumerate(spans):
+        spoken = body[speech_start:speech_end - (0 if dash else 1)].strip()
+        report = body[speech_end:end].strip()
+        if (not spoken or not spoken.endswith(('.', '!', '?', '…', ','))
+                or not _REPORT_AFTER.fullmatch(report)):
+            return ()
+        result.append((0 if index == 0 else start, end, spoken, report))
+    return tuple(result)
 
 
 def _separated_role(value):
@@ -464,8 +523,12 @@ def suggest(source):
         if value:
             turns.append(Turn(index + 1, offset, offset + len(body), body,
                               value[1], value[0], before, after))
-            if len(turns) > MAX_SUGGESTIONS:
-                raise ValueError('Choose a smaller original text for dialogue review.')
+        elif index not in structural and named[index] is None and (not dash or not list_context):
+            for start, end, spoken, report in _explicit_paragraph_segments(body, dash=bool(dash)):
+                turns.append(Turn(index + 1, offset + start, offset + end,
+                                  body[start:end], spoken, 'Dialogue', '', report))
+        if len(turns) > MAX_SUGGESTIONS:
+            raise ValueError('Choose a smaller original text for dialogue review.')
         offset += len(raw)
     return Proposal(text_digest(source), tuple(turns))
 
@@ -490,7 +553,7 @@ def approved_script(source, proposal, roles, *, title='Audio project',
                     or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in role)):
                 raise ValueError('Enter one valid role name per suggestion.')
             Role(role, voice=voice, language=language)
-            selected[turn.line] = (role, turn)
+        selected.setdefault(turn.line, []).append((role, turn))
 
     lines, expected = [], []
     for index, raw in enumerate(_lines(source), 1):
@@ -499,11 +562,16 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         if not content.strip():
             lines.append(raw)
             continue
-        if index in selected:
-            role, turn = selected[index]
-            parts = [(r, t) for r, t in (
-                ('Narrator', turn.narration_before), (role, turn.spoken),
-                ('Narrator', turn.narration_after)) if t]
+        reviewed = selected.get(index, ())
+        if any(role for role, _ in reviewed):
+            parts = []
+            for role, turn in reviewed:
+                if not role:
+                    parts.append(('Narrator', turn.raw.strip()))
+                    continue
+                parts.extend((r, t) for r, t in (
+                    ('Narrator', turn.narration_before), (role, turn.spoken),
+                    ('Narrator', turn.narration_after)) if t)
         else:
             parts = [('Narrator', content.strip())]
         # Prefix every nonempty row: source brackets, headings, colons, URLs
