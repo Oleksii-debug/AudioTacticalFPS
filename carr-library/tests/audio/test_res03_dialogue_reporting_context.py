@@ -130,3 +130,40 @@ def test_multi_dash_row_remains_literal_narration_in_review():
     assert tuple(t.line for t in p.turns) == (2,)
     assert approved_script(source, p, ('Actor',)) == (
         'Narrator: — Так! — він озирнувся. — Ходімо.\r\nActor: Зачекай!')
+
+
+@pytest.mark.parametrize('source,expected', (
+    ('Марко. Зачекай! (Відчиняє двері).\r\nОлена. Хто там?',
+     [('Марко', 'Зачекай!', '(Відчиняє двері).'), ('Олена', 'Хто там?', '')]),
+    ('Мавк а. Добрий день.\nЛука ш. Як ти?\nМавк а. Чудово!',
+     [('Мавк а', 'Добрий день.', ''), ('Лука ш', 'Як ти?', ''), ('Мавк а', 'Чудово!', '')]),
+    ('Alice. Wait! (Opens the door).\nDavid. Who is there?',
+     [('Alice', 'Wait!', '(Opens the door).'), ('David', 'Who is there?', '')]),
+))
+def test_period_play_blocks_require_corroboration_and_retain_stage_text(source, expected):
+    proposal = suggest(source)
+    assert [(t.suggested_role, t.spoken, t.narration_after) for t in proposal.turns] == expected
+    assert proposal.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert all(source[t.start:t.end] == t.raw for t in proposal.turns)
+    script = approved_script(source, proposal, tuple(t.suggested_role for t in proposal.turns))
+    for role, spoken, stage in expected:
+        assert role + ': ' + spoken in script
+        if stage:
+            assert 'Narrator: ' + stage in script
+    rejected = approved_script(source, proposal, ('Actor',) + ('',) * (len(expected) - 1))
+    for t in proposal.turns[1:]:
+        assert 'Narrator: ' + t.raw in rejected
+
+
+@pytest.mark.parametrize('source', (
+    'Олена. Зачекай! (Відчиняє двері).',
+    'Олена. Прийшла додому.\nМарко. Пішов до лісу.',
+    'Author. Book title.\nPublisher. Publishing house. (Second edition).',
+    'Dr. Smith went home. (It was late).\nMrs. Jones stayed.',
+    'Today. It is cold. (Very cold).\nTomorrow. It may be warmer.',
+    'Мавк а. Готова?\nЛука ш. Так.',
+    'Олена. Почекай (ще трохи) тут.\nМарко. Добре.',
+    'Олена. Зачекай! (Відчиняє двері).\n\nМарко. Де він?',
+))
+def test_unconfirmed_period_labels_remain_narration(source):
+    assert suggest(source).turns == ()
