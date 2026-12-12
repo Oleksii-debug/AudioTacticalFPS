@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-12T01:20:00Z",
+  "updated_utc": "2026-12-12T03:18:08Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -77,7 +77,7 @@
   "observed_heads": {
     "resonance/cloud-handoff": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
     "carr-library": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-    "resonance/product-completion-current-20261204": "23e259946536f021e55e2ee0b46478d0e93c790f",
+    "resonance/product-completion-current-20261204": "2c541401ac2aec359a7131ccfab326dd18866ed7",
     "res14/receive-product-privacy-https-20261208": "b0e69056a3a0a50bb96a1da6ee7f71f915f6d2f4"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume current exact parent runs and any newly completed scope. Resolve/recheck #3974 and #3981 mergeability without altering protected branches or cancelling active gates; accept exact prepared heads with normal expected-head merge when compatible. #3979 retains owner scope. Continue #3956/#3933 and #3942 only for real outstanding evidence. Preserve Plan 7, elected common candidate and historical failures.",
+  "next_action": "Receive #3985 first after terminal active parent gates with exact expected head and workflow preimages; then #3981 if compatible. Consume current terminal receipts; preserve all historical FAIL/CANCELLED. Keep #3956/#3933/#3942 owner scope, complete outstanding source/native/authorized model evidence, do not repeat already accepted decline or source diagnostics. Preserve Plan 7, elected common candidate and both historical E2E receipts.",
   "receiver_reconciliation": {
     "receiver_sha": "47ae5e6d5b76a60c046c7b197a1d81c286fb32c4",
     "status": "IN_PROGRESS",
@@ -533,9 +533,23 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48904439484",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48896928348",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/09a9afe343b11bdad89846b6bd80d2b3f6d7b20d...a61aa77c75d31a17e5bd424336b6708ef1500a42",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a61aa77c75d31a17e5bd424336b6708ef1500a42...23e259946536f021e55e2ee0b46478d0e93c790f"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a61aa77c75d31a17e5bd424336b6708ef1500a42...23e259946536f021e55e2ee0b46478d0e93c790f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3974#issuecomment-7641236441",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48912644712",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/adf818bcbcef1a0549063cef0e7d4d63fa8a9ffc...2c541401ac2aec359a7131ccfab326dd18866ed7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3985#issuecomment-7643223489",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917813633",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917819674",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917819698",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3981#issuecomment-7642167040",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923795259",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802373",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802262",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802462",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942"
     ],
-    "blocker": "New parent CI is queued and PRs #3974/#3981 report mergeable=false despite exact preimages; wait for recomputation and recheck actual current base/CI before normal expected-head merge. D17-B independent quality, rights, physical/native remaining requirements and final authorization still open. No full common candidate promotion.",
+    "blocker": "Current parent Windows source/installed, research, provider and durable gates still running; do not cancel by integrating new children. D17-B independent quality, rights, physical/native remaining requirements and final authorization still open.",
     "latest_bounded_owner_delivery": {
       "status": "PASS_EXACT_SCOPE_ONLY",
       "application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
@@ -817,24 +831,27 @@
         149325885070
       ]
     },
-    "candidate_sha": "23e259946536f021e55e2ee0b46478d0e93c790f",
+    "candidate_sha": "2c541401ac2aec359a7131ccfab326dd18866ed7",
     "pending_pr": [
-      3974,
+      3985,
       3981,
-      3979,
       3956,
       3933,
       3942,
       2204
     ],
     "pending_run": [
-      48912072867,
-      48912072994,
-      48912072862,
-      48912072827
+      48923795259,
+      48923802373,
+      48923802262,
+      48923802462,
+      48923802260,
+      48923802457,
+      48923802272,
+      48923802431
     ],
-    "next_action": "Consume current exact parent runs and any newly completed scope. Resolve/recheck #3974 and #3981 mergeability without altering protected branches or cancelling active gates; accept exact prepared heads with normal expected-head merge when compatible. #3979 retains owner scope. Continue #3956/#3933 and #3942 only for real outstanding evidence. Preserve Plan 7, elected common candidate and historical failures.",
-    "updated_utc": "2026-12-12T01:20:00Z",
+    "next_action": "Receive #3985 first after terminal active parent gates with exact expected head and workflow preimages; then #3981 if compatible. Consume current terminal receipts; preserve all historical FAIL/CANCELLED. Keep #3956/#3933/#3942 owner scope, complete outstanding source/native/authorized model evidence, do not repeat already accepted decline or source diagnostics. Preserve Plan 7, elected common candidate and both historical E2E receipts.",
+    "updated_utc": "2026-12-12T03:18:08Z",
     "latest_res15_d12_3921_receiver_composition": {
       "id": "RES15-20261210-1821-D12-3921-receiver-composition",
       "status": "IN_PROGRESS",
@@ -1263,7 +1280,7 @@
       ]
     },
     "receiver_merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
-    "verified_scope": "Independently read six original recording/model-admission job logs plus two music publication and two assistant-path logs. #3980 source 87/OS, #3978 42/OS (1 warning each), #3982 119/OS including prior recording cases, #3983 45/OS (1 warning each) with no unexpected fail/skip. #3982 supersedes the earlier recording blobs; #3983 extends the #3978 test module and retains its exact production manifest blob. Actual #3981 expected baseline red 4/OS; corrected 1580 strict/OS plus vault31/OAuth14 each and Windows native vault29. #3981 and #3974 remain unmerged; their preimages are exact at observed head, but live GitHub reports mergeable=false and new parent CI queued. No actual physical input, mounted share, model inference, listening, final installation or new CEU. Prior incomplete/failed runs preserved.",
+    "verified_scope": "Accepted actual #3974 integration: four permanent source/test/script blobs identical to the exact 90/OS and 10/locale tested successor, no duplicate run. Existing terminal parent adf818bc source/installed/durable/research evidence consumed from independently reviewed RES-10 primary receipt. Current #2204 exact 2c541401, only four language evidence paths differ from that terminal parent. #3985 and #3981 now mergeable, no parent path overlap. #3956 one shared smoke script overlap; inspected exact hunk and retained current context. No new language qualification, physical NVDA, actual mounted share, model quality, final build/install or common candidate promotion.",
     "latest_res15_parent_receiving_and_native_fixture": {
       "status": "IN_PROGRESS",
       "candidate_sha": "a00cac11d7dde3c4dfc1e9021fc9b880d88353d8",
@@ -3074,6 +3091,123 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48896928348",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/09a9afe343b11bdad89846b6bd80d2b3f6d7b20d...a61aa77c75d31a17e5bd424336b6708ef1500a42",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a61aa77c75d31a17e5bd424336b6708ef1500a42...23e259946536f021e55e2ee0b46478d0e93c790f"
+      ]
+    },
+    "latest_res15_20261212_language_reception_ci_continuity": {
+      "id": "res15-20261212-language-status-reception-and-ci-continuity",
+      "status": "IN_PROGRESS",
+      "candidate_sha": "2c541401ac2aec359a7131ccfab326dd18866ed7",
+      "new_done_ceu_ids": [],
+      "integrated": {
+        "pr": 3974,
+        "tested_sha": "08929dfdf0409682b49aa060b81bed6e3e86a801",
+        "prepared_sha": "7babb42bf7d13989ba1efa6bff8ac71230da1b6d",
+        "merge_sha": "2c541401ac2aec359a7131ccfab326dd18866ed7",
+        "run": 48912644712,
+        "jobs": [
+          150431664315,
+          150431664768
+        ],
+        "strict_pass_per_os": 90,
+        "native_wx_per_locale": 10,
+        "postimages": {
+          "carr-library/scripts/windows_language_evidence_text_smoke.py": "fc05156f9c5227884eda83c36c27e4cf3fa59272",
+          "carr-library/src/carr_library/ui/language_matrix.py": "dca3670ff30d0424946557d6da0a8b60662faf1b",
+          "carr-library/src/carr_library/ui/language_matrix_labels.py": "46eb57d5e3d53c865056b275ebbf980b21672e6a",
+          "carr-library/tests/language_qualification/test_late_cancel.py": "dda376565f30f5d9159aaeaa623804d6e6afcc65"
+        },
+        "source_receipt": "Owner primary receipt #3974; RES-15 independently checked four exact postimage blobs and six-commit/four-file parent delta. No new test execution."
+      },
+      "parent_terminal": {
+        "sha": "adf818bcbcef1a0549063cef0e7d4d63fa8a9ffc",
+        "source_research_run": 48917819698,
+        "source_and_installed_run": 48917813633,
+        "durable_run": 48917819674,
+        "provider_run": 48917819634,
+        "source_research_pass_per_os": 4691,
+        "source_and_installed_pass_per_os": 758,
+        "durable_pass_linux": 1389,
+        "durable_pass_windows": 1390,
+        "scope": "Existing independently verified RES-10 receipt #3985, Windows archive bytes rehashed by RES-10, not repeated by RES-15. GitHub run status and exact parent delta checked; scoped only."
+      },
+      "ready_unmerged": [
+        {
+          "pr": 3985,
+          "head": "9fac46551cc551923fdce17332256bc72bd1861e",
+          "mergeable": true,
+          "changed_paths": 2,
+          "parent_delta_paths": 9,
+          "overlap": [],
+          "next": "Receive first at terminal opportunity; preserve currently active parent runs; actual hosted scheduling effect not yet verified."
+        },
+        {
+          "pr": 3981,
+          "head": "ab6758cad2c02eb49489710968d6bf8305038582",
+          "mergeable": true,
+          "changed_paths": 2,
+          "parent_delta_paths": 13,
+          "overlap": [],
+          "next": "Receive after #3985 when current gates and preimage/expected-head checks allow; prior 1580 strict/OS receipt retained."
+        }
+      ],
+      "research_compatibility": [
+        {
+          "pr": 3956,
+          "head": "f2b66abc28e748eac3c6065a1ec657f46f827a5e",
+          "changed_paths": 23,
+          "parent_delta_paths": 60,
+          "overlap": [
+            "carr-library/scripts/windows_translation_smoke.py"
+          ],
+          "detail": "Shared chooser-count hunk still has exact ten-adapter context on current parent, while draft adds eleventh research adapter; compose against current script, not wholesale old file. Preserve newer native smoke stages and original assertions. Owner draft stays open; actual source/native route and independent model quality requirements remain."
+        },
+        {
+          "pr": 3933,
+          "head": "c53e2e667b977bd77dc7c62e07c25c152bba0764",
+          "changed_paths": 18,
+          "parent_delta_paths": 281,
+          "overlap": [],
+          "detail": "Installed decline already independently accepted on exact old scope; no repeated decline. Authorized acquisition and P8/ordinary quality remain separate."
+        }
+      ],
+      "verified_scope": "Accepted actual #3974 integration: four permanent source/test/script blobs identical to the exact 90/OS and 10/locale tested successor, no duplicate run. Existing terminal parent adf818bc source/installed/durable/research evidence consumed from independently reviewed RES-10 primary receipt. Current #2204 exact 2c541401, only four language evidence paths differ from that terminal parent. #3985 and #3981 now mergeable, no parent path overlap. #3956 one shared smoke script overlap; inspected exact hunk and retained current context. No new language qualification, physical NVDA, actual mounted share, model quality, final build/install or common candidate promotion.",
+      "pending_pr": [
+        3985,
+        3981,
+        3956,
+        3933,
+        3942,
+        2204
+      ],
+      "pending_run": [
+        48923795259,
+        48923802373,
+        48923802262,
+        48923802462,
+        48923802260,
+        48923802457,
+        48923802272,
+        48923802431
+      ],
+      "blocker": "Current parent Windows source/installed, research, provider and durable gates still running; do not cancel by integrating new children. D17-B independent quality, rights, physical/native remaining requirements and final authorization still open.",
+      "next_action": "Receive #3985 first after terminal active parent gates with exact expected head and workflow preimages; then #3981 if compatible. Consume current terminal receipts; preserve all historical FAIL/CANCELLED. Keep #3956/#3933/#3942 owner scope, complete outstanding source/native/authorized model evidence, do not repeat already accepted decline or source diagnostics. Preserve Plan 7, elected common candidate and both historical E2E receipts.",
+      "updated_utc": "2026-12-12T03:18:08Z",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3974#issuecomment-7641236441",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48912644712",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/adf818bcbcef1a0549063cef0e7d4d63fa8a9ffc...2c541401ac2aec359a7131ccfab326dd18866ed7",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3985#issuecomment-7643223489",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917813633",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917819674",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48917819698",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3981#issuecomment-7642167040",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923795259",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802373",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802262",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48923802462",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942"
       ]
     }
   },
