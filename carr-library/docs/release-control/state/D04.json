@@ -1537,12 +1537,12 @@
         "updated_utc": "2026-12-12T12:22:00Z"
       },
       "res04_plan2_quote_dash_boundary_20261212": {
-        "status": "IN_PROGRESS",
+        "status": "DONE_SOURCE_RECEIVED",
         "whole_criterion_promoted": false,
         "candidate_sha": "01bef412d484e2bd1034066020478ce0c3e17497",
         "upstream_sha": "2744d6880a47f5c8e409b2aab4cb8031758b3edd",
-        "pending_pr": 4002,
-        "pending_run": 48974028979,
+        "pending_pr": null,
+        "pending_run": null,
         "postimages": {
           "carr-library/src/carr_library/audio/dialogue_suggestions.py": "0c839670086413b0ce153b97fafec1e50eda9353",
           "carr-library/tests/audio/test_res03_dialogue_narrative_context.py": "720934286034407b891f333a292d259cf51637bd",
@@ -1553,12 +1553,15 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48974028979",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48973542851/job/150629606891",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4000#issuecomment-7651549121",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48974028979/job/150631167129"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48974028979/job/150631167129",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48974028979/job/150631166872",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/01bef412d484e2bd1034066020478ce0c3e17497...db539a4c08321830543793a54d7ef6e3ebc23041",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f8774df29b25dcbf147e80d287d963690f77269e"
         ],
-        "verified_scope": "Exact three-path compare and byte readback; existing single-quote lexical counting extended to straight and curly apostrophes with matched quote style, no nested/mixed/escaped boundaries. Unrecognized dash tail following terminal punctuation remains manual, not wholesale actor speech. Explicit attribution and internal nonterminal speech dash preserved. Added 8 positive and 9 negative/rejection original-source/approval regressions in existing narrative-context module; original eight selected suites retained. Actual source tests pending, no integration, no actual synthesis or native/manual/listening proof. #4000 period hunk in same detector disjoint and owner notified, no parallel merge without composed qualification.\nExact Linux primary terminal log: 236 PASS across eight mandatory suites, zero failures/skips, all 17 new cases passed; production suite also reported 19 passing subtests. Windows still running at last observation. No installed/native or independent listening evidence.",
-        "blocker": "Both source jobs must pass; #4000 exact period predicate has observed six false positives requiring separate correction. No blind quality, D04-B actual supported input, D04-C physical/manual/listening remain.",
-        "next_action": "Consume pending Windows job150631166872 before receipt; no duplicate Linux execution. Coordinate exact #4000 correction and compatible detector composition; no unchanged native retry.",
-        "updated_utc": "2026-12-12T12:27:33Z",
+        "verified_scope": "Exact three-path compare and byte readback; existing single-quote lexical counting extended to straight and curly apostrophes with matched quote style, no nested/mixed/escaped boundaries. Unrecognized dash tail following terminal punctuation remains manual, not wholesale actor speech. Explicit attribution and internal nonterminal speech dash preserved. Added 8 positive and 9 negative/rejection original-source/approval regressions in existing narrative-context module; original eight selected suites retained. Actual source tests pending, no integration, no actual synthesis or native/manual/listening proof. #4000 period hunk in same detector disjoint and owner notified, no parallel merge without composed qualification.\nExact Linux primary terminal log: 236 PASS across eight mandatory suites, zero failures/skips, all 17 new cases passed; production suite also reported 19 passing subtests. Windows still running at last observation. No installed/native or independent listening evidence.\nBoth primary terminal logs independently read: 236 PASS across eight mandatory suites per OS, all 17 new cases PASS, zero failures/skips/nonzero exits, 99 reported passing subtests per OS (36+38+6+19). Artifact bytes not independently downloaded. Exact compare shows only temporary workflow removed at db539a4c; both qualified postimages identical. #4002 marked ready and expected-head merged into #2204 at f8774df29b25dcbf147e80d287d963690f77269e, both postimages read back identical. No new whole CEU, no installed/native, independent quality or physical acceptance.",
+        "blocker": "Independent held-out literary quality and exact #4000 composition remain unaccepted; D04-B actual supported input, D04-C physical/manual/listening unchanged.",
+        "next_action": "Coordinate #4000 owner against received detector 0c839670; qualify exact composed successor on both OS, preserve both prior scoped receipts, and complete independent held-out assessment. Consume existing product gates. No unchanged native retry or final package.",
+        "updated_utc": "2026-12-12T13:18:12Z",
         "linux": {
           "job_id": 150631167129,
           "passed": 236,
@@ -1566,7 +1569,22 @@
           "skipped": 0,
           "required_suites": 8,
           "new_cases_passed": 17,
-          "subtests": 19
+          "subtests": 19,
+          "total_subtests": 99,
+          "artifact_id": 16615599774
+        },
+        "qualified_sha": "01bef412d484e2bd1034066020478ce0c3e17497",
+        "prepared_sha": "db539a4c08321830543793a54d7ef6e3ebc23041",
+        "received_sha": "f8774df29b25dcbf147e80d287d963690f77269e",
+        "windows": {
+          "job_id": 150631166872,
+          "passed": 236,
+          "failed": 0,
+          "skipped": 0,
+          "required_suites": 8,
+          "new_cases_passed": 17,
+          "subtests": 99,
+          "artifact_id": 16615824902
         }
       }
     },
