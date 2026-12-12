@@ -1,4 +1,4 @@
-name: RES-11 exact 3956 research job receipt regression
+name: RES-10/11 exact 3956 changed native research job route
 on:
   push:
     branches: ['res11/ci-only-3956-research-17853fa-20261211']
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -51,11 +51,11 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          mkdir res11-3956-research-job-receipts
+          mkdir res11-3956-native-job-receipts
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          git rev-parse HEAD > res11-3956-research-job-receipts/source-commit.txt
-          git rev-parse 'HEAD^{tree}' > res11-3956-research-job-receipts/source-tree.txt
-          printf '%s\n' "$GITHUB_SHA" > res11-3956-research-job-receipts/diagnostic-commit.txt
+          git rev-parse HEAD > res11-3956-native-job-receipts/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > res11-3956-native-job-receipts/source-tree.txt
+          printf '%s\n' "$GITHUB_SHA" > res11-3956-native-job-receipts/diagnostic-commit.txt
           python - <<'PY'
           import importlib.metadata as m
           from pathlib import Path
@@ -71,34 +71,34 @@ jobs:
           assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())
           PY
           python -m pip check
-          python -m pip list --format=json > res11-3956-research-job-receipts/dependencies.json
-      # Only materially changed research job receipts. Never merge this diagnostic branch.
-      - name: Strict complete changed research source module
+          python -m pip list --format=json > res11-3956-native-job-receipts/dependencies.json
+      # Exact changed source suite already passed in 48868173495; locale source suite in 48856763154.
+      # Requalify only the native route affected by changed research job receipts and captions. NEVER MERGE.
+      - name: Actual Windows keyboard and native providers in both locales, synthetic no-network transport
+        if: runner.os == 'Windows'
+        env:
+          PYTHONPATH: 'src;.'
         run: |
-          set -euo pipefail
-          python -B - <<'PY'
-          import json, os, subprocess, sys
-          import xml.etree.ElementTree as ET
+          set -uo pipefail
+          python -B -c "from pathlib import Path; import bootstrap.vendor.cairn_extractors.hasher as h; assert Path(h.__file__).resolve().is_relative_to(Path('bootstrap').resolve())"
+          result=0
+          for language in en uk; do
+            python -B tests/ui/native_local_research_smoke.py --require-windows --language "$language" --report "res11-3956-native-job-receipts/native-$language.json" 2>&1 | tee "res11-3956-native-job-receipts/native-$language.txt" || result=1
+          done
+          test "$result" = 0
+          python - <<'PY'
+          import hashlib, json
           from pathlib import Path
-          suites = [
-              ("tests/research/test_local_answers.py", 185),
-          ]
-          out = Path('res11-3956-research-job-receipts')
-          receipts = []
-          for i, (selector, expected) in enumerate(suites):
-              xml = out / f'{i:02d}.xml'
-              with (out / f'{i:02d}.txt').open('wb') as log:
-                  result = subprocess.run([sys.executable, '-B', '-m', 'pytest', '-q', '-rs',
-                      '-p', 'no:cacheprovider', selector, f'--junitxml={xml}'],
-                      stdout=log, stderr=subprocess.STDOUT, timeout=600)
-              cases = ET.parse(xml).getroot().findall('.//testcase') if xml.is_file() else []
-              failures = sum(any(c.find(tag) is not None for tag in ('failure','error','skipped')) for c in cases)
-              receipt = dict(selector=selector, expected=expected, cases=len(cases), nonpass=failures, exit=result.returncode)
-              print(json.dumps(receipt), flush=True)
-              receipts.append(receipt)
-          (out / 'suite-receipts.json').write_text(json.dumps(receipts, indent=2)+'\n', encoding='utf-8')
-          assert len(receipts) == len(suites)
-          assert all(r['cases'] == r['expected'] and r['nonpass'] == 0 and r['exit'] == 0 for r in receipts), 'Required source scope did not pass'
+          root = Path('res11-3956-native-job-receipts')
+          for language in ('en', 'uk'):
+              report = json.loads((root / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+              assert report['language'] == language and report['status'] == report['windows_native'] == 'PASS'
+              assert report['model_transport'] == 'SYNTHETIC_NO_NETWORK' and report['actual_model'] == 'NOT_RUN_BY_THIS_PROBE'
+              assert report['physical_keyboard'] == report['nvda'] == 'NOT_RUN'
+              assert not report['errors'] and report['checks']
+              for module, digest in report['source_sha256'].items():
+                  path = Path('src') / (module.replace('.', '/') + '.py')
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
           PY
       - name: Verify unchanged source
         if: always() && steps.dependencies.outcome == 'success'
@@ -109,19 +109,22 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          Path('res11-3956-research-job-receipts/boundaries.json').write_text(json.dumps({
+          Path('res11-3956-native-job-receipts/boundaries.json').write_text(json.dumps({
               'source': os.environ['EXPECTED_SOURCE'],
               'diagnostic': os.environ['GITHUB_SHA'],
               'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
               'actual_model': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
               'physical_keyboard': 'NOT_RUN', 'quality_acceptance': 'NOT_RUN',
-              'scope': 'Full research module including six new job receipt cases; synthetic transport only',
+              'prior_exact_changed_source_run': '48868173495',
+              'prior_locale_source_run': '48856763154',
+              'prior_native_source_run': '48753615172',
+              'retake_scope': 'Windows actual native route with changed job receipts and locale captions, both locales, exact source unchanged; synthetic transport only',
           }, indent=2) + '\n', encoding='utf-8')
           PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res11-3956-research-job-${{ matrix.os }}-${{ github.run_id }}
-          path: carr-library/res11-3956-research-job-receipts/
+          name: res10-3956-native-job-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/res11-3956-native-job-receipts/
           if-no-files-found: error
           retention-days: 7
