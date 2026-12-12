@@ -60,6 +60,7 @@ class _WindowsAdmissionComponent:
         self.error = error
         self.probes = []
         self.parents = ()
+        self.anchor = 'C:/'
 
     def __str__(self):
         return 'C:/library/checkpoint'
@@ -99,6 +100,7 @@ def _simulate_windows_admission(monkeypatch, path):
     from types import SimpleNamespace
     monkeypatch.setattr(models, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(models, 'Path', lambda value: path)
+    monkeypatch.setattr(models, '_windows_drive_type', lambda anchor: 3, raising=False)
 
 
 def test_windows_admission_inspects_each_component_once(monkeypatch):
@@ -145,3 +147,49 @@ def test_windows_admission_refuses_metadata_errors_and_symlinks(monkeypatch):
     path.error = PermissionError('synthetic denied metadata')
     with pytest.raises(PermissionError, match='denied metadata'):
         models.local_path('C:/library/checkpoint', must_exist=False)
+
+
+@pytest.mark.parametrize('kind', ['symlink', 'reparse'])
+def test_windows_admission_rejects_ancestor_before_descendant(monkeypatch, kind):
+    import stat
+    child = _WindowsAdmissionComponent(stat.S_IFREG)
+    parent = _WindowsAdmissionComponent(
+        stat.S_IFLNK if kind == 'symlink' else stat.S_IFDIR,
+        0x400 if kind == 'reparse' else 0)
+    child.parents = (parent,)
+    _simulate_windows_admission(monkeypatch, child)
+    with pytest.raises(ValueError, match='Symbolic links|reparse points'):
+        models.local_path('C:/library/checkpoint', must_exist=False)
+    assert parent.probes == ['lstat']
+    assert child.probes == []
+
+
+def test_windows_admission_refuses_mapped_drive_before_metadata(monkeypatch):
+    import stat
+    child = _WindowsAdmissionComponent(stat.S_IFREG)
+    parent = _WindowsAdmissionComponent(stat.S_IFDIR)
+    child.parents = (parent,)
+    _simulate_windows_admission(monkeypatch, child)
+    queries = []
+    def remote(anchor):
+        queries.append(anchor)
+        return 4  # DRIVE_REMOTE: simulated only, no share mounted or opened.
+    monkeypatch.setattr(models, '_windows_drive_type', remote, raising=False)
+    with pytest.raises(ValueError, match='mapped network drive'):
+        models.local_path('C:/library/checkpoint')
+    assert queries == [child.anchor]
+    assert child.probes == parent.probes == []
+
+
+def test_posix_admission_refuses_ancestor_before_descendant(monkeypatch):
+    import stat
+    from types import SimpleNamespace
+    child = _WindowsAdmissionComponent(stat.S_IFREG)
+    parent = _WindowsAdmissionComponent(stat.S_IFLNK)
+    child.parents = (parent,)
+    monkeypatch.setattr(models, 'os', SimpleNamespace(name='posix'))
+    monkeypatch.setattr(models, 'Path', lambda value: child)
+    with pytest.raises(ValueError, match='Symbolic links'):
+        models.local_path('library/checkpoint', must_exist=False)
+    assert parent.probes == ['lstat']
+    assert child.probes == []
