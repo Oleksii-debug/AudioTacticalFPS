@@ -4,7 +4,7 @@ This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels (including corroborated period-labelled play blocks),
 paragraph-initial literary dialogue dashes, and a single explicitly attributed
 quotation per line are recognized, plus a complete quotation directly bounded
-by two explicit reporting clauses with matching quotation typography. Ambiguous
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
@@ -145,12 +145,7 @@ def _attributed_quote(line):
 
 
 
-def _anchored_standalone_quote(lines, index):
-    # A standalone quote is not evidence of speech by itself. Require two
-    # actual attributed quotation paragraphs, one on each side, with the same
-    # typography. Permit one empty separator per side, as in book exports.
-    # This never infers a character or propagates a role across paragraphs.
-    line = lines[index].strip()
+def _standalone_quote(line):
     match = _quote_match(line)
     if match is None or match.start() != 0:
         return None
@@ -160,20 +155,54 @@ def _anchored_standalone_quote(lines, index):
     spoken = next(group for group in match.groups() if group is not None).strip()
     if not spoken or not (spoken + tail).endswith(('.', '!', '?', '…')):
         return None
-    style = (line[match.start()], line[match.end() - 1])
-    for step in (-1, 1):
+    return spoken + tail, (line[match.start()], line[match.end() - 1])
+
+
+def _anchored_quote_runs(lines):
+    # Consecutive standalone quotations can be a conversation. Require both
+    # explicit reporting anchors and matching typography throughout the run.
+    # For multiple rows, require a question/exclamation as further evidence;
+    # all-declarative quoted lists and unanchored runs remain manual review.
+    # Scan each run once, never search arbitrarily far through unrelated prose.
+    quotes = [_standalone_quote(raw.strip()) for raw in lines]
+    result = {}
+    i = 0
+
+    def adjacent(index, step):
         neighbor = index + step
         if 0 <= neighbor < len(lines) and not lines[neighbor].strip():
             neighbor += step
-        if not 0 <= neighbor < len(lines):
-            return None
-        context = lines[neighbor].strip()
-        if _attributed_quote(context) is None:
-            return None
-        boundary = _quote_match(context)
-        if (context[boundary.start()], context[boundary.end() - 1]) != style:
-            return None
-    return spoken + tail
+        return neighbor
+
+    while i < len(lines):
+        if quotes[i] is None:
+            i += 1
+            continue
+        indices = [i]
+        j = adjacent(i, 1)
+        while j < len(lines) and quotes[j] is not None:
+            indices.append(j)
+            j = adjacent(j, 1)
+        left = adjacent(i, -1)
+        i = indices[-1] + 1
+        style = quotes[indices[0]][1]
+        if any(quotes[k][1] != style for k in indices):
+            continue
+        if len(indices) > 1 and not any(
+                quotes[k][0].endswith(('!', '?')) for k in indices):
+            continue
+        for anchor in (left, j):
+            if not 0 <= anchor < len(lines):
+                break
+            context = lines[anchor].strip()
+            if _attributed_quote(context) is None:
+                break
+            boundary = _quote_match(context)
+            if (context[boundary.start()], context[boundary.end() - 1]) != style:
+                break
+        else:
+            result.update((k, quotes[k][0]) for k in indices)
+    return result
 
 
 def _dash_attribution(spoken):
@@ -382,6 +411,7 @@ def suggest(source):
         if value:
             counts[value[0]] = counts.get(value[0], 0) + 1
     period_roles = _period_roles(lines, named)
+    anchored_quotes = _anchored_quote_runs(lines)
     turns, offset = [], 0
     list_context = False
     list_started = False
@@ -428,7 +458,7 @@ def suggest(source):
                 spoken, before, after = quote
                 value = ('Dialogue', spoken)
             else:
-                standalone = _anchored_standalone_quote(lines, index)
+                standalone = anchored_quotes.get(index)
                 if standalone is not None:
                     value = ('Dialogue', standalone)
         if value:
