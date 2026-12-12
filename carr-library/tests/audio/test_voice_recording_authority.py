@@ -193,10 +193,10 @@ def test_late_binding_observer_cannot_publish_changed_reference(tmp_path, monkey
     inside_save = False
     probes = 0
 
-    def observed_save(bindings, *, cancelled):
+    def observed_save(bindings, *, cancelled, before_publish=lambda: None):
         nonlocal inside_save
         inside_save = True
-        return save(bindings, cancelled=cancelled)
+        return save(bindings, cancelled=cancelled, before_publish=before_publish)
 
     def cancelled():
         nonlocal probes
@@ -215,3 +215,49 @@ def test_late_binding_observer_cannot_publish_changed_reference(tmp_path, monkey
     assert probes == stop_probe
     assert not store.activation_path.exists()
     assert reference.is_file()
+
+
+@pytest.mark.parametrize('stop_probe', [1, 2, 3])
+@pytest.mark.parametrize('existing_binding', [False, True])
+@pytest.mark.parametrize('change', ['identity', 'languages'])
+def test_late_binding_observer_cannot_publish_changed_carrier(tmp_path, monkeypatch, stop_probe, existing_binding, change):
+    from carr_library.audio.engines import VoiceRegistry
+    from tests.audio.voice_profile_fixtures import InstalledEngine, prepared
+
+    store, _, saved = prepared(tmp_path)
+    identity = saved['profile']['id']
+    engine = InstalledEngine()
+    registry = VoiceRegistry((engine,))
+    args = dict(expected_revision=saved['revision'], consent_confirmed=True,
+                reference_reviewed=True, listened_languages=['uk', 'en'])
+    if existing_binding:
+        store.bind(identity, registry, 'fixture:installed', **args)
+    original = store.activation_path.read_bytes() if existing_binding else None
+    save = store._save_bindings
+    inside_save = False
+    probes = 0
+
+    def observed_save(bindings, *, cancelled, **kwargs):
+        nonlocal inside_save
+        inside_save = True
+        return save(bindings, cancelled=cancelled, **kwargs)
+
+    def cancelled():
+        nonlocal probes
+        if inside_save:
+            probes += 1
+            if probes == stop_probe:
+                if change == 'identity':
+                    engine.revision = 'fixture-v2'
+                else:
+                    engine.languages = ('en',)
+        return False
+
+    monkeypatch.setattr(store, '_save_bindings', observed_save)
+    with pytest.raises((ValueError, RuntimeError), match='changed|advertise'):
+        store.bind(identity, registry, 'fixture:installed', cancelled=cancelled, **args)
+    assert probes == 3
+    if existing_binding:
+        assert store.activation_path.read_bytes() == original
+    else:
+        assert not store.activation_path.exists()
