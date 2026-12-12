@@ -4325,6 +4325,72 @@
       "next_action": "Consume #3989 exact source-only run; correct any real failures without changing thresholds, delete diagnostic-only workflow before reception, verify exact postimages and current parent/claims. Do not duplicate existing CI or merge before qualification.",
       "updated_utc": "2026-12-12T08:20:00Z",
       "new_done_ceu_ids": []
+    },
+    "latest_res15_20261212_handoff_keyboard_studio_localization": {
+      "status": "IN_PROGRESS_SCOPED_COMPATIBILITY",
+      "candidate_sha": "b43389cff59ab4065742babaf3edbd564465a9cb",
+      "handoff_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "verified_scope": "Bounded reception of #3548/#3520/#3492 UI production postimages: fetched 8 exact handoff/product source pairs. operation_progress.py and publication_labels.py byte-identical. For seven of eight paths every nonblank added donor patch line is present verbatim on product; recording_dialog.py 2/4 verbatim, two remaining translated error paths were reviewed in successor implementation: operation failure diagnostic=tr(str(exc)) at line 318 and preview failure callback tr(str(exc)) guarded by selected_current() at line 675. Runtime chooser error retains tr(str(error)) and start failure tr(str(exc)); #3548 keyboard test file identical to handoff. This establishes finite localization change reception, not complete semantic equivalence, all test preservation or new native execution. No new test or CEU. #3956/#3933/#3942 remain drafts, without fresh required native/independent quality receipts; #3956 only unrelated OpenVoice run on its head. No merge or activation. No candidate election.",
+      "paths": {
+        "ui/keyboard_labels.py": [
+          "0328724130f82a29b4dd655ee2c7a6361c1b30fb",
+          "cfe24349697fd2c3c458214007b6b625e3b59ed0"
+        ],
+        "ui/operation_progress.py": [
+          "8291f2d31cc67b5d8dfc11950889a6c49cd60db3",
+          "8291f2d31cc67b5d8dfc11950889a6c49cd60db3"
+        ],
+        "ui/progress_labels.py": [
+          "753c89f6ea112abe9d8d056c548bc016befa7a99",
+          "0c80d559f11d60893c8df36005708dc0ae19aaa3"
+        ],
+        "ui/publication_labels.py": [
+          "08aef2825d5eb6d787045b98fe5bfe1863344309",
+          "08aef2825d5eb6d787045b98fe5bfe1863344309"
+        ],
+        "ui/recording_dialog.py": [
+          "eaf6768bbf7d6554fc2f1306becedc0e49c527aa",
+          "4bbc1d47f32f3e12757beb99b3344691bff05f11"
+        ],
+        "ui/studio_dialog_language.py": [
+          "af7ceddfefa59c9ce662bf309d0063312dfd256f",
+          "9471ef2375f4fe29f0f92492c98153b1d5830109"
+        ],
+        "ui/audio_studio.py": [
+          "66459257b30c8e243b5904f64b37997d583ab721",
+          "558b0b942d49eeabe65a14bd514d6fe8b7d63eaf"
+        ],
+        "ui/studio_labels.py": [
+          "220b27705a26ac4c5e381c4e157888bec452e4e3",
+          "724ad8c32492163dad3cedd3f2556c0b7fb9e64d"
+        ],
+        "tests/ui/test_keyboard_labels.py": [
+          "e6ccd18f39fcf0616cbac5c8ab70311546dce0c1",
+          "e6ccd18f39fcf0616cbac5c8ab70311546dce0c1"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3548",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3520",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3492",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b43389cff59ab4065742babaf3edbd564465a9cb",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b628da741b6ba0f198e7acfbf5b04898f53b0add"
+      ],
+      "pending_pr": [
+        2204,
+        3956,
+        3933,
+        3942
+      ],
+      "pending_run": null,
+      "blocker": "Remaining whole handoff convergence, independent quality/native receipts and final delivery gates; no full CEU established by this finite source review.",
+      "next_action": "Use existing scoped evidence for localization reception; review outstanding material handoff dependencies and existing authorized native/quality successors, not repeated donor tests. Preserve Plan 7 and both accepted historical E2Es.",
+      "updated_utc": "2026-12-12T08:17:24Z",
+      "new_done_ceu_ids": []
     }
   },
   "three_plan_execution": {
