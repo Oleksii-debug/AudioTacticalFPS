@@ -1,0 +1,53 @@
+name: RES-04 Plan 2 literary source observation
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_plan2_literary_source.py', '.github/workflows/res04-plan2-literary-observation.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d21da0a3e21334e3c9e4bcd9e19d2b861f7f6aa6
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Replay frozen exposed corpus and controls on exact composed candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "d21da0a3e21334e3c9e4bcd9e19d2b861f7f6aa6"
+          test "$(git hash-object carr-library/scripts/observe_plan2_literary_source.py)" = "d3473309c0f0f502bfb57c904f120c92c8c6e6cc"
+          python3 -B - <<'PY'
+          from pathlib import Path
+          import os
+          source = Path("carr-library/scripts/observe_plan2_literary_source.py").read_text(encoding="utf-8")
+          replacements = {
+              "f8abe0f89b1797f65d3bceefde987fc5cb4719a2": "d21da0a3e21334e3c9e4bcd9e19d2b861f7f6aa6",
+              "02dab14d6f76cff1555ca29d9633b76cab16d168": "ae4610bd2150457e0b263796b54a00a5b7c9bffa",
+              "assert parent == BASE, parent": "assert head == BASE, head",
+              "diagnostic_commit=head": "diagnostic_commit=" + repr(os.environ["GITHUB_SHA"]),
+          }
+          for old, new in replacements.items():
+              assert source.count(old) == 1, old
+              source = source.replace(old, new)
+          target = Path("candidate/carr-library/scripts/observe_plan2_literary_source.py")
+          assert not target.exists()
+          target.write_text(source, encoding="utf-8")
+          PY
+          PYTHONPATH="$PWD/candidate/carr-library/src" python3 -B candidate/carr-library/scripts/observe_plan2_literary_source.py "$RUNNER_TEMP/plan2-literary-source-observation.json"
+          git -C candidate diff --exit-code HEAD -- carr-library/src
+          test -z "$(git -C candidate status --porcelain -- carr-library/src)"
