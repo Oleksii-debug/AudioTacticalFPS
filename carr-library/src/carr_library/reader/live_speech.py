@@ -28,6 +28,7 @@ from ..operations import ResourceBroker
 from ..operations.admission import production_request
 from .language_routing import (detect_language, language_base, mixed_language_prefix,
                                resolve_detected_language, resolve_language)
+from .speech_normalization import abbreviation_ranges, MAX_ABBREVIATION_CHARACTERS
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -100,18 +101,24 @@ def _paragraph_ranges(text):
 
 
 def _sentence_ranges(text, pattern):
-    # Coalesce punctuation-based ranges across a period between decimal
-    # digits. Stream matches rather than backtracking over an entire number
-    # or changing the source (dates and version numbers retain their dots).
+    # Preserve finite pronunciation abbreviations and decimal dots without
+    # changing source offsets or materializing an unbounded range list.
+    abbreviations = abbreviation_ranges(text)
+    abbreviation = next(abbreviations, None)
     start = None
     for match in re.finditer(pattern, text):
         if start is None:
             start = match.start()
         end = match.end()
-        if (end < len(text) and end - match.start() >= 2
-                and text[end - 1] == '.' and text[end - 2].isdecimal()
-                and text[end].isdecimal()):
+        while abbreviation is not None and abbreviation[1] <= end:
+            abbreviation = next(abbreviations, None)
+        if abbreviation is not None and abbreviation[0] < end < abbreviation[1]:
             continue
+        if end < len(text) and text[end - 1] == '.' and text[end].isdecimal():
+            before = text[end - 2] if end >= 2 else ''
+            if (not before or before.isdecimal() or before.isspace()
+                    or before in '+-−([{«“‘\"\''):
+                continue
         yield start, end
         start = None
 
@@ -133,7 +140,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
         start, end = cursor, len(text)
     else:
         # Sentence boundaries are an explicit punctuation-based navigation aid,
-        # not a linguistic claim for abbreviations or every supported language.
+        # not a linguistic claim beyond the finite reviewed abbreviation profile.
         # Retain Unicode line boundaries and closing quotation marks.
         line_chars = _LINE_BREAK_CHARS
         closers = r"[»”’\"')\]】」』）]*"
@@ -195,7 +202,13 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # Keep mixed ASCII/CJK terminal marks in one run. ASCII-only marks
     # still require whitespace or the true selected-range end (not the
     # artificial lookahead end); CJK marks and line breaks do not.
-    matches = list(re.finditer(boundary, text[start:min(end, stop + 1)]))
+    # Inspect the finite abbreviation and its next character, but never
+    # read beyond the user's selected range or extend the utterance budget.
+    abbreviation_interiors = {offset
+        for first, last in abbreviation_ranges(text[start:min(end, stop + MAX_ABBREVIATION_CHARACTERS + 1)])
+        for offset in range(first + 1, last)}
+    matches = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
+               if match.end() not in abbreviation_interiors]
     candidates = [match for match in matches if match.end() <= stop - start and (
                       match.group().isspace()
                       or any(char in '。！？' for char in match.group())
@@ -220,7 +233,8 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
-        spaces = list(re.finditer(r'\s+', text[start:stop]))
+        spaces = [match for match in re.finditer(r'\s+', text[start:stop])
+                  if match.start() not in abbreviation_interiors]
         if spaces and spaces[-1].start() > 0:
             stop = start + spaces[-1].start()
     # An automatic split must not separate an explicit stress/combining
