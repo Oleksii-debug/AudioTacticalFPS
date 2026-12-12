@@ -108,6 +108,7 @@ def show_recording(frame, *, on_selected=None):
     hold_guard = threading.RLock()
     timers = set()
     content_request = None
+    runtime_choice_active = False
 
     def current():
         return alive and not getattr(frame, '_closing', False) and frame.library is library
@@ -325,28 +326,58 @@ def show_recording(frame, *, on_selected=None):
         future.add_done_callback(finished)
 
     def choose_runtime(event=None):
-        nonlocal service, devices, generation
-        if busy or not current():
+        nonlocal service, devices, generation, runtime_choice_active
+        expected_generation = generation
+
+        def authorized():
+            return (current() and not closing and not busy and generation == expected_generation
+                    and not getattr(frame, 'working', False) and not getattr(frame, 'busy', False))
+
+        if runtime_choice_active or not authorized():
             return
-        chooser = wx.FileDialog(dialog, tr('Select the installed local FFmpeg executable'),
-            wildcard=tr('Windows executable (*.exe)|*.exe|All files|*'),
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        runtime_choice_active = True
+        chooser = selected = error = None
         try:
-            if chooser.ShowModal() != wx.ID_OK or not current():
-                return
-            selected = RecordingService(library.root, ffmpeg=chooser.GetPath())
-            selected._runtime()  # Local path validation only, no process launch.
+            chooser = wx.FileDialog(dialog, tr('Select the installed local FFmpeg executable'),
+                wildcard=tr('Windows executable (*.exe)|*.exe|All files|*'),
+                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            if authorized() and chooser.ShowModal() == wx.ID_OK and authorized():
+                path = chooser.GetPath()
+                if authorized():
+                    selected = RecordingService(library.root, ffmpeg=path)
+                    if authorized():
+                        selected._runtime()  # Local path validation only, no process launch.
+                    else:
+                        selected = None
+        except Exception as exc:
+            error = exc
+        finally:
+            try:
+                if chooser is not None:
+                    chooser.Destroy()
+            except Exception as exc:
+                if error is None:
+                    error = exc
+            finally:
+                runtime_choice_active = False
+
+        # Native construction, modal result, path read, validation and destruction
+        # can re-enter recording/desktop handlers. Never replace the service or
+        # clear a newer device selection after the original authority is retired.
+        if not authorized():
+            return
+        if error is not None:
+            status.SetValue(tr(str(error)))
+            return
+        if selected is not None:
             service = selected
             devices = ()
             generation += 1
+            cancel_content_request()
             microphone.SetItems([])
             microphone.SetSelection(wx.NOT_FOUND)
             status.SetValue(tr('Local FFmpeg selected. Refresh microphones, then explicitly choose a device.'))
             controls()
-        except Exception as exc:
-            status.SetValue(tr(str(exc)))
-        finally:
-            chooser.Destroy()
 
     def refresh(event=None):
         nonlocal devices, generation
