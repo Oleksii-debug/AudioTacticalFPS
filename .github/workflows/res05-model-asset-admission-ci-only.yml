@@ -36,7 +36,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "dd4c8d6bf2970bb44dc216dbeb512ca0ebbc5ac0"
           mkdir -p res05-model-asset-results
           git rev-parse HEAD > res05-model-asset-results/tested-commit.txt
-          python -m pip install pytest==9.0.2 numpy==2.3.5
+          python -m pip install pytest==9.0.2 numpy==2.3.5 filelock==3.29.0
       - name: Execute manifest and engine-binding regressions
         run: |
           set -euo pipefail
