@@ -1,0 +1,47 @@
+name: RES-07 exact retained regression selectors
+on:
+  pull_request:
+    branches: ['resonance/product-completion-current-20261204']
+    paths: ['.github/workflows/res07-receive-3039-temporary.yml', '.github/workflows/res07-source-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  retained-regressions:
+    if: github.event.pull_request.number == 4004
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source and install declared source-test dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          git rev-parse HEAD
+          python -m pip install pytest==9.0.2
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
+          python -m pip check
+      - name: Verify all retained CLI and global speaker mapping cases
+        run: |
+          python -m pytest -v -rs --junitxml=retained-regressions.xml tests/test_transcription_cli_reprepare_flags.py tests/test_transcription_repeat_stability.py
+          python -c "import xml.etree.ElementTree as E; rows=E.parse('retained-regressions.xml').findall('.//testcase'); assert len(rows)==37, len(rows); assert not any(list(r) and any(c.tag in ('failure','error','skipped') for c in r) for r in rows); print('Retained source cases: 37 PASS; no skips')"
