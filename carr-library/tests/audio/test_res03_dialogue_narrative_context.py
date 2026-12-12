@@ -85,3 +85,45 @@ def test_controller_save_restore_and_undo_preserve_original():
         assert restored.script == SOURCE
         assert restored.redo_preparation()
         assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source,spoken,before,after', (
+    ("'I’m ready,' said Alice.", 'I’m ready,', '', 'said Alice.'),
+    ('‘I am ready,’ said Alice.', 'I am ready,', '', 'said Alice.'),
+    ('‘I’m ready,’ said Alice.', 'I’m ready,', '', 'said Alice.'),
+    ("‘I'm ready,’ said Alice.", "I'm ready,", '', 'said Alice.'),
+    ("O’Neil asked, 'Ready?'", 'Ready?', 'O’Neil asked,', ''),
+    ('Олена сказала: ‘Пам’ятаю’.', 'Пам’ятаю.', 'Олена сказала:', ''),
+    ('— Я — твій друг.', 'Я — твій друг.', '', ''),
+    ('— Зачекай! — сказала Олена.', 'Зачекай!', '', '— сказала Олена.'),
+))
+def test_lexical_apostrophes_and_explicit_dash_attribution(source, spoken, before, after):
+    proposal = suggest(source)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode('utf-8')).hexdigest()
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert (turn.spoken, turn.narration_before, turn.narration_after) == (spoken, before, after)
+    assert source[turn.start:turn.end] == turn.raw == source
+    assert turn.suggested_role == 'Dialogue'
+    expected = '\n'.join(r + ': ' + v for r, v in (
+        ('Narrator', before), ('Actor', spoken), ('Narrator', after)) if v)
+    assert approved_script(source, proposal, ('Actor',)) == expected
+
+
+@pytest.mark.parametrize('source', (
+    '— Так! — він озирнувся.',
+    '— Wait! — the lights dimmed.',
+    '— Ні… — двері зачинилися.',
+    '‘A title’ appeared in a catalogue.',
+    '‘Go.’ She never said.',
+    "‘One.' said Nora.",
+    "Nora said, ‘One.’ Then ‘Two.’",
+    "Nora said, ‘The 'title' is strange.’",
+    "Nora said, 'Unclosed.’",
+))
+def test_uncertain_dash_and_single_quote_boundaries_remain_original_narration(source):
+    text = source + '\r\n— Ready?'
+    proposal = suggest(text)
+    assert tuple(turn.line for turn in proposal.turns) == (2,)
+    assert approved_script(text, proposal, ('Actor',)) == (
+        'Narrator: ' + source + '\r\nActor: Ready?')
