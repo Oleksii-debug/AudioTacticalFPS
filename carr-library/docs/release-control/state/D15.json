@@ -7576,19 +7576,28 @@
     }
   },
   "res12_recovery_trigger_scope_20261212": {
-    "status": "IN_PROGRESS",
-    "candidate_sha": "bcc9ccc5bffb03a1b79b306f22ff7893175c5d56",
+    "status": "DONE",
+    "candidate_sha": "a4a0d03105c83fd8875d0379dde06fa14ef57424",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4013",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49014963041"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49014963041",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361/job/150784937574",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49021800361/job/150784937991",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/855d298c45b9614edfb707e32d1fd76b059369d4...a4a0d03105c83fd8875d0379dde06fa14ef57424",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a4a0d03105c83fd8875d0379dde06fa14ef57424...3f43ac4da10b6dddbc0c19751b98ed74df36add3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4012",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49027236230",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49027393991"
     ],
-    "verified_scope": "Exact existing product #2204 855d298 parent and #4011 terminal recovery gate retained. Direct source-tree comparison with elected ab1f6ea: six backup/operations-related named paths changed (assistant/backup_receipt.py, audio/jobs.py, audio/voice_profile_backup.py, operations/broker.py, facade.py, policy_backup.py); library_backup.py, pending_backup.py, audio/backup.py and ui/save_all.py unchanged by blob. Permanent workflow previously omitted 24 directly relevant source paths and 19 of 67 explicitly selected test/smoke files from pull_request trigger; a change confined to those paths could miss the gate. #4013 adds only 43 exact path filters, one file, zero deletions; readback 7f024fafbc228fb116000b674279b512ba359343, original content intact after removing the added lines. No runtime, job, test assertion, threshold, permissions, base filter or final package changes. Both prior product recovery jobs succeeded; new workflow-only CI queued, not accepted yet. D15-A/B/C historical DONE and elected Plan7 retained; no common-candidate election or new CEU.",
-    "pending_pr": 4013,
-    "pending_run": 49021800361,
-    "blocker": "Exact new workflow gate queued. D17-B also retains independent quality, resource/rights, physical/manual, common candidate and signing authority blockers.",
-    "next_action": "Consume 49021800361 on exact head; confirm both jobs and applicable selector counts, verify current product workflow preimage and overlap, then integrate #4013 only with successful evidence and permitted expected-head merge. No unchanged runtime CI redispatch or final build.",
-    "updated_utc": "2026-12-12T20:22:05Z",
-    "new_done_ceu_ids": []
+    "verified_scope": "Exact existing product #2204 855d298 parent and #4011 terminal recovery gate retained. Direct source-tree comparison with elected ab1f6ea: six backup/operations-related named paths changed (assistant/backup_receipt.py, audio/jobs.py, audio/voice_profile_backup.py, operations/broker.py, facade.py, policy_backup.py); library_backup.py, pending_backup.py, audio/backup.py and ui/save_all.py unchanged by blob. Permanent workflow previously omitted 24 directly relevant source paths and 19 of 67 explicitly selected test/smoke files from pull_request trigger; a change confined to those paths could miss the gate. #4013 adds only 43 exact path filters, one file, zero deletions; readback 7f024fafbc228fb116000b674279b512ba359343, original content intact after removing the added lines. No runtime, job, test assertion, threshold, permissions, base filter or final package changes. Both prior product recovery jobs succeeded; new workflow-only CI queued, not accepted yet. D15-A/B/C historical DONE and elected Plan7 retained; no common-candidate election or new CEU.\n2026-12-12 terminal intake supersedes queued observation: independently read exact primary bcc9ccc logs, Windows 73 strict suites/1573 PASS, Ubuntu 67/1584 PASS; both jobs SUCCESS, source unchanged; Windows source-native EN+UK each 98 checks PASS incl Ctrl+S/Save All/deferred close, installed/NVDA/physical NOT_RUN. #4013 already merged by repository worker a4a0d031, exact parent comparison +1/0 behind only 43 insertions in recovery workflow. Exact postimage 7f024fafbc228fb116000b674279b512ba359343 read back at merge and live #2204 3f43ac4d. Subsequent #4012 five-path delta only dialogue detector, studio UI/labels, new test and dialogue workflow; no changes to recovery workflow or backup engine, no full new candidate acceptance inferred. #4015 owned publication Linux terminal success, Windows still executing after owned-publication step success; owner active. Existing a4a recovery49027236230 Linux success/Windows in progress. Existing #4014, #3933, #3942, #3956 active claims; no duplicate implementation or CI. No new CEU, common election or final package.",
+    "pending_pr": null,
+    "pending_run": null,
+    "blocker": null,
+    "next_action": "Recovery trigger scope closed. Consume already-running applicable parent gate only when terminal; coordinate #4015 and #4014 existing owners, preserve #3933 separate resource authorization, #3942 actual P8 parity, #3956 independent untouched quality, rights, physical/manual, common candidate and signing authority blockers for D17-B. No final package.",
+    "updated_utc": "2026-12-12T21:22:00Z",
+    "new_done_ceu_ids": [],
+    "tested_sha": "bcc9ccc5bffb03a1b79b306f22ff7893175c5d56",
+    "current_product_sha": "3f43ac4da10b6dddbc0c19751b98ed74df36add3"
   }
 }
