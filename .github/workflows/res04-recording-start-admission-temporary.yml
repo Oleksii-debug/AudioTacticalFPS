@@ -1,0 +1,127 @@
+name: RES-04 recording Start admission authority source qualification
+on:
+  push:
+    branches: ['res04/recording-start-admission-authority-20261212']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and paths
+        run: |
+          set -euo pipefail
+          mkdir -p recording-modal-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > recording-modal-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > recording-modal-results/product-tree.txt
+          python - <<'PY'
+          from hashlib import sha256
+          import json, os
+          from pathlib import Path
+          import subprocess
+          names = subprocess.check_output(['git', 'ls-files', '-z', 'src', 'tests', 'scripts', 'packaging', 'pyproject.toml']).decode().split('\0')
+          snapshot = {name: sha256(Path(name).read_bytes()).hexdigest() for name in names if name}
+          Path('recording-modal-results/input-sha256.json').write_text(json.dumps(snapshot, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + str(Path('src').resolve()) + os.pathsep + str(Path('.').resolve()) + '\n')
+          PY
+      - name: Install pinned Windows native and test dependencies
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Install declared Linux source test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'],
+              'pytest==9.0.2', 'cryptography==50.0.2', 'numpy==2.3.5'])
+          PY
+          python -m pip check
+      - name: Require complete changed UI and shared worker/media contracts
+        run: |
+          set -euo pipefail
+          python -m pip list --format=json > recording-modal-results/dependencies.json
+          python -m pytest -q -rs tests/ui/test_recording_dialog.py --junitxml=recording-modal-results/source.xml 2>&1 | tee recording-modal-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('recording-modal-results/source.xml').iter('testcase'))
+          assert cases and not any(c.find(t) is not None for c in cases for t in ('skipped','failure','error'))
+          required = {'test_playback_stop_remains_available_during_saved_take_verification[False]', 'test_playback_stop_remains_available_during_saved_take_verification[True]', 'test_playback_stop_during_recording_cannot_cancel_its_microphone_generation', 'test_playback_stop_during_record_selection_cannot_discard_the_selected_result'}
+          points = ('selection', 'construct', 'show', 'read', 'destroy')
+          required |= {'test_recording_project_modal_reentry_is_not_second_authority[' + p + ']' for p in points}
+          required |= {'test_recording_project_modal_rejects_retired_desktop[' + i + '-' + p + ']' for i in ('library', 'closing', 'working', 'busy') for p in points}
+          required |= {'test_recording_project_modal_cancel_releases_owner_for_next_selection', 'test_recording_project_modal_error_releases_owner_for_next_selection'}
+          runtime_points = ('construct', 'show', 'read', 'factory', 'validate', 'destroy')
+          required |= {'test_recording_runtime_modal_reentry_is_not_second_authority[' + p + ']' for p in runtime_points}
+          required |= {'test_recording_runtime_modal_rejects_retired_authority[' + i + '-' + p + ']' for i in ('library', 'close', 'refresh', 'start') for p in runtime_points}
+          required |= {'test_recording_runtime_modal_cancel_releases_owner', 'test_recording_runtime_modal_validation_error_preserves_old_service'}
+          admission_points = ('microphone', 'minutes', 'rate', 'channels', 'title', 'monitor', 'output', 'final_monitor', 'final_output', 'final_microphone')
+          required |= {'test_recording_start_admission_reentry_is_not_second_capture[' + p + ']' for p in admission_points}
+          required |= {'test_recording_start_admission_refuses_retired_authority[' + i + '-' + p + ']' for i in ('library', 'close', 'refresh', 'stop', 'cancel', 'busy', 'working') for p in admission_points}
+          required |= {'test_recording_start_admission_refuses_changed_native_choice[' + p + ']' for p in ('final_microphone-microphone--1', 'final_output-monitor_output--1', 'final_monitor-monitor_enabled-False')}
+          required |= {'test_recording_start_admission_respects_native_selection_event', 'test_recording_start_after_idle_close_cannot_open_microphone'}
+          assert len(cases) >= 204, len(cases)
+          assert required <= {c.get('name') for c in cases}, required - {c.get('name') for c in cases}
+          print('Strict source cases:', len(cases))
+          PY
+      - name: Verify the tested files remained unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          snapshot = json.loads(Path('recording-modal-results/input-sha256.json').read_text(encoding='utf-8'))
+          changed = [name for name, digest in snapshot.items() if not Path(name).is_file() or sha256(Path(name).read_bytes()).hexdigest() != digest]
+          if changed:
+              raise SystemExit('Qualification inputs changed: ' + repr(changed))
+          print('Unchanged qualification inputs:', len(snapshot))
+          PY
+          git diff --exit-code -- src tests scripts packaging pyproject.toml
+      - name: Preserve source results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: recording-modal-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/recording-modal-results/
+          if-no-files-found: error
+          retention-days: 14
