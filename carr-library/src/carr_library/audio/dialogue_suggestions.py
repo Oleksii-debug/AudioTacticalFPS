@@ -1,8 +1,9 @@
 """Conservative, local dialogue suggestions bound to an immutable text revision.
 
 This is a proposal, not diarization or inferred character identity. Only
-explicit speaker labels, paragraph-initial literary dialogue dashes, and a
-single explicitly attributed quotation per line are recognized. Ambiguous
+explicit speaker labels (including corroborated period-labelled play blocks),
+paragraph-initial literary dialogue dashes, and a single explicitly attributed
+quotation per line are recognized. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
@@ -254,6 +255,76 @@ def _named(line):
     return label, spoken.strip()
 
 
+# Older printed plays use a period after the role, including letter-spaced
+# typography. Unlike a colon this is also ordinary prose punctuation: require
+# a contiguous, corroborated theatrical block before proposing any such row.
+_PERIOD_ROLE = re.compile(r'^([A-ZА-ЯІЇЄҐ][^\W\d_]+(?: [a-zа-яіїєґ])?)\.\s+(.+)$')
+_PERIOD_STAGE = re.compile(r'^(.+[.!?…])\s+(\([A-ZА-ЯІЇЄҐ][^()\r\n]+\)\.?)$')
+# An arbitrary capitalized parenthetical is not theatrical evidence. Accept
+# only bounded conventional stage actions; unknown asides stay manual.
+_PERIOD_ACTION = re.compile(
+    r'\((?:'
+    r'(?:Opens|Closes) the (?:door|window|curtain)|'
+    r'Enters|Exits|Leaves the room|Sits down|Stands up|Rises|Kneels|'
+    r'Laughs|Weeps|Sighs|Shrugs|Bows|'
+    r'(?:Відчиняє|Зачиняє) (?:двері|вікно)|'
+    r'Входить|Виходить|Сідає|Встає|Підводиться|Стає навколішки|'
+    r'Сміється|Плаче|Зітхає|Вклоняється|Роздягається'
+    r')\.?\)\.?$')
+_PERIOD_NON_ROLES = _DOCUMENT_FIELDS | _NON_SPEAKERS | {
+    'act', 'scene', 'part', 'yes', 'no', 'he', 'she', 'they', 'we', 'you',
+    'now', 'then', 'however', 'today', 'tomorrow', 'yesterday', 'mr', 'mrs', 'dr',
+    'акт', 'сцена', 'частина', 'так', 'ні', 'він', 'вона', 'вони', 'ми',
+    'ви', 'тепер', 'тоді', 'сьогодні', 'завтра', 'вчора', 'проте'}
+
+
+def _period_candidate(line):
+    m = _PERIOD_ROLE.fullmatch(line)
+    if not m:
+        return None
+    label, spoken = m.groups()
+    if label.casefold() in _PERIOD_NON_ROLES or not spoken.endswith(('.', '!', '?', '…', ')')):
+        return None
+    stage = _PERIOD_STAGE.fullmatch(spoken)
+    if stage:
+        spoken, after = stage.groups()
+        if not _PERIOD_ACTION.fullmatch(after):
+            return None
+    else:
+        after = ''
+    # Do not silently classify an embedded or unmatched parenthetical aside.
+    if '(' in spoken or ')' in spoken:
+        return None
+    return label, spoken, after
+
+
+def _period_roles(lines, named):
+    candidates = [
+        _period_candidate(raw.strip()) if named[i] is None else None
+        for i, raw in enumerate(lines)]
+    result = {}
+    i = 0
+    while i < len(candidates):
+        if candidates[i] is None:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(candidates) and candidates[j] is not None:
+            j += 1
+        block = candidates[i:j]
+        labels = {row[0] for row in block}
+        # An explicit stage action with speech punctuation, or repeated visibly split
+        # type, is corroboration. Plain isolated period labels stay narration.
+        theatrical = (any(row[2] for row in block)
+                      and any(row[1].endswith(('!', '?')) for row in block)) or (
+            len(block) >= 3 and len(labels) < len(block)
+            and all(' ' in row[0] for row in block))
+        if len(labels) >= 2 and theatrical:
+            result.update((i + k, row) for k, row in enumerate(block))
+        i = j
+    return result
+
+
 def suggest(source):
     lines = _lines(source)
     named = [_named(raw.strip()) for raw in lines]
@@ -271,6 +342,7 @@ def suggest(source):
     for value in named:
         if value:
             counts[value[0]] = counts.get(value[0], 0) + 1
+    period_roles = _period_roles(lines, named)
     turns, offset = [], 0
     list_context = False
     list_started = False
@@ -308,6 +380,9 @@ def suggest(source):
             if not (label.isupper() or counts[label] > 1 or separated or any(
                     other and other[0] != label for other in neighbors)):
                 value = None
+        if not value and not dash and index not in structural and index in period_roles:
+            label, spoken, after = period_roles[index]
+            value = (label, spoken)
         if not value and not dash and index not in structural and named[index] is None:
             quote = _attributed_quote(line)
             if quote:
