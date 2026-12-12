@@ -271,3 +271,54 @@ def test_local_asset_rejects_mapped_drive_before_filesystem_probe(tmp_path, monk
         with pytest.raises(ModelManifestError, match='mapped network drive'):
             local_path(target)
     assert queried == [target.anchor]
+
+
+@pytest.mark.parametrize('engine', ['fluidsynth', 'ace-step', 'musicgen'])
+def test_music_publication_verification_excludes_bound_progress_observer(tmp_path, monkeypatch, engine):
+    """Real file inventory, synthetic assets; no synthesis or native runtime."""
+    from carr_library.audio.music import _verify_music_manifest_for_publication
+    from carr_library.progress import ProgressHub, current_progress
+
+    names = [f'{index:03d}.bin' for index in range(126)]
+    names += ['compression_state_dict.bin', 'state_dict.bin']
+    payload = b'synthetic fixture'
+    for name in names:
+        (tmp_path / name).write_bytes(payload)
+    path = tmp_path / 'manifest.json'
+    path.write_text(json.dumps({
+        'schema_version': 1, 'engine': engine, 'model_id': 'synthetic-only',
+        'revision': 'a' * 40,
+        'license': 'CC-BY-NC-4.0' if engine == 'musicgen' else 'synthetic-only',
+        'license_accepted': True, 'trusted_weights': True,
+        'personal_noncommercial': True,
+        'files': {name: hashlib.sha256(payload).hexdigest() for name in names},
+    }), encoding='utf-8')
+    model = LocalModelManifest.load(path, engine=engine)
+    reporter = ProgressHub().start('Local audio')
+    original_update = reporter.update
+    events = []
+    first = tmp_path / names[0]
+
+    def observe(**values):
+        events.append(values.get('phase'))
+        if values.get('phase') == 'Checking local runtime file 128 of 128':
+            # This asset was already hashed when the final progress update ran.
+            first.write_bytes(b'changed after earlier hash')
+        return original_update(**values)
+
+    monkeypatch.setattr(reporter, 'update', observe)
+    with reporter.bind():
+        _verify_music_manifest_for_publication(model, lambda: False)
+        assert current_progress() is reporter
+        assert first.read_bytes() == payload
+        assert events == []
+        with pytest.raises(InterruptedError, match='verification cancelled'):
+            _verify_music_manifest_for_publication(model, lambda: True)
+        assert current_progress() is reporter
+        # The quiet fence must not disable actual integrity verification.
+        first.write_bytes(b'changed before verification')
+        with pytest.raises(ModelManifestError, match='Checksum'):
+            _verify_music_manifest_for_publication(model, lambda: False)
+        assert current_progress() is reporter
+        assert events == []
+    assert current_progress() is None
