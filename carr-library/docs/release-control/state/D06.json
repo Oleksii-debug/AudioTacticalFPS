@@ -1458,15 +1458,16 @@
           "status": "IN_PROGRESS",
           "candidate_sha": "89129f61be9f251fbf13b3edb48bf495e532fa64",
           "upstream_sha": "d045d4bada05835a663a2a9a9f67e0daa3ef93b3",
-          "verified_scope": "RELEASE.json explicitly identifies remaining permanent recovery product trigger gap. Existing res12 workflow e879a0e only accepts cloud-handoff and carr-library bases, excluding feature PRs into #2204 head branch. Open product PR search found no matching active scope. Created exact one-line base filter addition on existing product branch as draft #4011, blob b213e611df842a9bb005297356949f0d134bea32; readback diff confirms only added product base; preserves same-repository restriction, exact source qualification, all selectors and old routes. No runtime, test or threshold changes. Actual PR-triggered run not yet observed; no integration or CEU claimed.",
+          "verified_scope": "RELEASE.json explicitly identifies remaining permanent recovery product trigger gap. Existing res12 workflow e879a0e only accepts cloud-handoff and carr-library bases, excluding feature PRs into #2204 head branch. Open product PR search found no matching active scope. Created exact one-line base filter addition on existing product branch as draft #4011, blob b213e611df842a9bb005297356949f0d134bea32; readback diff confirms only added product base; preserves same-repository restriction, exact source qualification, all selectors and old routes. No runtime, test or threshold changes. Actual PR-triggered run not yet observed; no integration or CEU claimed. Actual ordinary pull_request route now emitted run49008942525, IN_PROGRESS on exact PR head; no temporary workflow required.",
           "evidence_urls": [
             "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4011",
-            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/89129f61be9f251fbf13b3edb48bf495e532fa64"
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/89129f61be9f251fbf13b3edb48bf495e532fa64",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49008942525"
           ],
           "pending_pr": 4011,
-          "pending_run": null,
-          "blocker": "Actual full permanent gate execution not yet observed. D06-C quality/physical/NVDA/common candidate unchanged.",
-          "next_action": "Check #4011 exact PR workflow run, require terminal two-OS strict receipts and native source evidence before authorized integration; if trigger not emitted, inspect supported event route without bypassing restrictions. Preserve prior evidence.",
+          "pending_run": 49008942525,
+          "blocker": "Full two-OS gate in progress; D06-C quality/physical/NVDA/common candidate unchanged.",
+          "next_action": "Consume run49008942525 terminal strict two-OS and native source receipts, confirm exact head and receiving compatibility, then integrate #4011 if allowed.",
           "updated_utc": "2026-12-12T18:15:29Z",
           "whole_criterion_promoted": false,
           "whole_plan_promoted": false
