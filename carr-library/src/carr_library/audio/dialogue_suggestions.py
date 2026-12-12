@@ -270,20 +270,31 @@ def _explicit_paragraph_segments(body, *, dash):
         # separate from post-attribution: never mix inferred boundaries or
         # accept a partially attributed paragraph.
         if body[:matches[0].start()].strip():
-            if body[matches[-1].end():].strip():
+            # Ukrainian and some book exports place the sentence's
+            # terminal punctuation immediately outside the closing quote.
+            # Bind that punctuation to the preceding speech, not the next
+            # reporting clause. Two competing terminal boundaries stay manual.
+            endings = []
+            for match in matches:
+                terminal = re.match(r'[.!?…]+', body[match.end():])
+                endings.append(match.end() + (terminal.end() if terminal else 0))
+            if body[endings[-1]:].strip():
                 return ()
             result = []
             for index, match in enumerate(matches):
-                start = matches[index-1].end() if index else 0
-                end = match.end() if index+1 < len(matches) else len(body)
+                start = endings[index-1] if index else 0
+                end = endings[index] if index+1 < len(matches) else len(body)
                 prefix = body[start:match.start()]
                 spoken = body[match.start()+1:match.end()-1].strip()
+                terminal = body[match.end():endings[index]]
                 report = prefix.strip()
                 if ((index and (not prefix or not prefix[0].isspace()))
                         or not _REPORT_BEFORE.fullmatch(report)
-                        or not spoken.endswith(('.', '!', '?', '…'))):
+                        or not spoken
+                        or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))
+                        or not (spoken + terminal).endswith(('.', '!', '?', '…'))):
                     return ()
-                result.append((start, end, spoken, report, ''))
+                result.append((start, end, spoken + terminal, report, ''))
             return tuple(result)
         spans = [(m.start(), m.start()+1, m.end(),
                   matches[i+1].start() if i+1 < len(matches) else len(body))
