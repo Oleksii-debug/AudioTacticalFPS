@@ -66,6 +66,8 @@ def _kernel():
     api = ctypes.WinDLL('kernel32', use_last_error=True)
     signatures = {
         'CreateJobObjectW': ([ctypes.c_void_p, ctypes.c_wchar_p], HANDLE),
+        'GetCurrentProcess': ([], HANDLE),
+        'GetProcessAffinityMask': ([HANDLE, ctypes.POINTER(SIZE_T), ctypes.POINTER(SIZE_T)], BOOL),
         'SetInformationJobObject': ([HANDLE, ctypes.c_int, ctypes.c_void_p, DWORD], BOOL),
         'QueryInformationJobObject': ([HANDLE, ctypes.c_int, ctypes.c_void_p, DWORD,
                                        ctypes.POINTER(DWORD)], BOOL),
@@ -111,10 +113,61 @@ def _stream(value, *, input_stream=False):
     return descriptor
 
 
+def _validate_limits(memory_limit_bytes, cpu_count):
+    if memory_limit_bytes is not None and (type(memory_limit_bytes) is not int
+            or not 0 < memory_limit_bytes < 1 << (ctypes.sizeof(SIZE_T) * 8)):
+        raise ValueError('The owned job memory limit must be a positive native byte count.')
+    if cpu_count is not None and (type(cpu_count) is not int or not 1 <= cpu_count <= 64):
+        raise ValueError('The owned job CPU count must be between one and64.')
+
+
+def _job_limits(api, memory_limit_bytes, cpu_count):
+    """Only opt-in callers add limits; default process ownership is unchanged."""
+    _validate_limits(memory_limit_bytes, cpu_count)
+    limits = _ExtendedLimits()
+    limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE
+    if memory_limit_bytes is not None:
+        # JOB_OBJECT_LIMIT_JOB_MEMORY bounds committed memory, not reserved VA.
+        limits.BasicLimitInformation.LimitFlags |= 0x00000200
+        limits.JobMemoryLimit = memory_limit_bytes
+    if cpu_count is not None:
+        available, system = SIZE_T(), SIZE_T()
+        if not api.GetProcessAffinityMask(api.GetCurrentProcess(),
+                ctypes.byref(available), ctypes.byref(system)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        allowed = int(available.value) & int(system.value)
+        bits = [1 << bit for bit in range(ctypes.sizeof(SIZE_T) * 8)
+                if allowed & (1 << bit)]
+        if len(bits) < cpu_count:
+            raise ValueError('The owned job cannot select the requested CPUs from this process affinity.')
+        limits.BasicLimitInformation.LimitFlags |= 0x00000010  # AFFINITY
+        limits.BasicLimitInformation.Affinity = sum(bits[:cpu_count])
+    return limits
+
+
+def _verify_job_limits(api, job, expected):
+    actual = _ExtendedLimits()
+    if not api.QueryInformationJobObject(job, 9, ctypes.byref(actual),
+                                        ctypes.sizeof(actual), None):
+        raise ctypes.WinError(ctypes.get_last_error())
+    if (actual.BasicLimitInformation.LimitFlags != expected.BasicLimitInformation.LimitFlags
+            or actual.JobMemoryLimit != expected.JobMemoryLimit
+            or actual.BasicLimitInformation.Affinity != expected.BasicLimitInformation.Affinity):
+        raise RuntimeError('Windows did not retain the exact requested private job limits.')
+    return {'metric': 'JOB_COMMITTED_MEMORY',
+            'job_memory_limit_bytes': int(actual.JobMemoryLimit),
+            'affinity_mask': int(actual.BasicLimitInformation.Affinity),
+            'cpu_count': int(actual.BasicLimitInformation.Affinity).bit_count(),
+            'limit_flags': int(actual.BasicLimitInformation.LimitFlags),
+            'set_before_process_creation': True}
+
+
 class JobProcess:
     """The small Popen interface used by run_process, with a private job owner."""
     def __init__(self, args, *, cwd=None, env=None, stdin_pipe=False,
-                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin_file=None):
+                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin_file=None,
+                 memory_limit_bytes=None, cpu_count=None):
+        _validate_limits(memory_limit_bytes, cpu_count)
         if (not isinstance(args, (tuple, list)) or not args
                 or any(type(item) is not str or '\x00' in item for item in args)
                 or not os.path.isabs(args[0])
@@ -136,6 +189,7 @@ class JobProcess:
         import msvcrt
         self.args, self.returncode = args, None
         self._api, self._process, self._job = _kernel(), _ProcessInfo(), None
+        self.resource_limits = None
         self._members = {}
         self._verified_members = set()
         self.stdin = self.stdout = self.stderr = None
@@ -146,10 +200,11 @@ class JobProcess:
             self._job = self._api.CreateJobObjectW(None, None)
             if not self._job:
                 raise ctypes.WinError(ctypes.get_last_error())
-            limits = _ExtendedLimits()
-            limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE
+            limits = _job_limits(self._api, memory_limit_bytes, cpu_count)
             if not self._api.SetInformationJobObject(self._job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
                 raise ctypes.WinError(ctypes.get_last_error())
+            if memory_limit_bytes is not None or cpu_count is not None:
+                self.resource_limits = _verify_job_limits(self._api, self._job, limits)
             size = SIZE_T()
             self._api.InitializeProcThreadAttributeList(None, 2, 0, ctypes.byref(size))
             if not 0 < size.value <= 1024 * 1024:

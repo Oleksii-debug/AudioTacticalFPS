@@ -915,7 +915,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                      "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
                      "SetupLocalModel.cmd", "StartLocalModel.cmd",
                      "SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd",
-                     "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
+                     "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
+                     "SetupRetrievalResource.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -963,6 +964,26 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # Preserve the existing producer's fixed source-relative layout. Only
+        # source, pins and notices ship; its owned worker acquires exact resources
+        # into two explicitly chosen external folders under the existing bounds.
+        retrieval_setup = staged / "tools" / "p8-setup"
+        for relative in (
+                "packaging/prepare_p8_windows.py", "packaging/p8-setup/source-lock.json",
+                "src/carr_library/p8_resource_transform.py",
+                "src/carr_library/audio/windows_job.py",
+                "src/carr_library/semantic_p8_registry.py",
+                "src/carr_library/file_publication.py",
+                "scripts/prepare_p8_qwen3_scoring_head.py",
+                "packaging/wheel-notices/flatbuffers-LICENSE.txt",
+                "src/carr_library/__init__.py", "src/carr_library/offline_policy.py",
+                "src/carr_library/audio/__init__.py", "src/carr_library/audio/cleanup.py",
+                "src/carr_library/audio/capture_types.py", "src/carr_library/installation_lease.py"):
+            target = retrieval_setup / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(regular(HERE.parent / relative), target)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt"),
+                        staged / "LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt")
         # Ship the fixed research controller and original support metadata.
         # Model weights and native runtime stay in the explicitly prepared external folder.
         research_setup = staged / "tools" / "research-model-setup"
