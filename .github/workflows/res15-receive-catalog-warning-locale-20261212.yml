@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -76,11 +76,12 @@ jobs:
           trap restore EXIT
           for p in "${paths[@]}"; do git show accc2fb7d06d9bb2b2d709b8f97e17c3c78213de:carr-library/"$p" > "$p"; done
           set +e
-          python scripts/ci_check.py tests/ui/probe_catalog_insights_actions.py::CatalogInsightsActionsTests::test_owned_invalid_evidence_warning_is_bilingual_in_both_reports > res15-catalog-warning-results/predecessor.txt 2>&1
+          python scripts/ci_check.py tests/ui/probe_catalog_insights_actions.py > res15-catalog-warning-results/predecessor.txt 2>&1
           rc=$?
           set -e
           cat res15-catalog-warning-results/predecessor.txt
           test "$rc" -ne 0
+          grep -F 'test_owned_invalid_evidence_warning_is_bilingual_in_both_reports' res15-catalog-warning-results/predecessor.txt
           grep -F 'AssertionError' res15-catalog-warning-results/predecessor.txt
           grep -F '1 stored evidence record(s) could not be linked to a source.' res15-catalog-warning-results/predecessor.txt
           grep -F 'Збережених записів джерельних свідчень' res15-catalog-warning-results/predecessor.txt
