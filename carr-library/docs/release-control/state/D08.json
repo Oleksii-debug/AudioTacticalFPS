@@ -663,22 +663,15 @@
       "pending_pr": [
         2204,
         3956,
-        3933
+        3933,
+        3988
       ],
       "pending_run": [
-        48911434896,
-        48911434910,
-        48911434927,
-        48911434886,
-        48911434976,
-        48911434880,
-        48911434955,
-        48911434940,
-        48911434877
+        48924880636
       ],
       "blocker": "D08-C exact common candidate full import→play→convert→reopen/recovery with actual physical hearing and manual NVDA remains unaccepted; no new final package authorization or build.",
-      "next_action": "Carry exact changed reader resume source/native receipt to RES-02/15. Consume successor automatic source qualifications only where material dependencies changed. D08-C requires agreed compatible candidate and real physical hearing/manual NVDA. No final package.",
-      "updated_utc": "2026-12-12T01:16:29Z",
+      "next_action": "Consume exact 48924880636 primary logs and strict inventory; fix any real failures. If both OS pass, retire temporary workflow, prove three tested postimages identical, compare current #2204 dependencies and merge exact ready head normally when compatible. Do not duplicate source run or claim final acceptance. D08-C needs authorized physical playback and manual NVDA on agreed common candidate. No final package before D17-B and permission.",
+      "updated_utc": "2026-12-12T03:24:16Z",
       "independent_picker_8ea_execution_review": {
         "status": "FAIL",
         "source_commit": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
@@ -2587,6 +2580,33 @@
         "blocker": "D08-C exact common candidate full import→play→convert→reopen/recovery with actual physical hearing and manual NVDA remains unaccepted; no new final package authorization or build.",
         "next_action": "Carry exact changed reader resume source/native receipt to RES-02/15. Consume successor automatic source qualifications only where material dependencies changed. D08-C requires agreed compatible candidate and real physical hearing/manual NVDA. No final package.",
         "updated_utc": "2026-12-12T01:16:29Z"
+      },
+      "native_run_pause_authority_20261212_0324": {
+        "status": "PATCH_WRITTEN_SOURCE_QUALIFICATION_PENDING_NOT_FULL_CEU",
+        "candidate_sha": "2c541401ac2aec359a7131ccfab326dd18866ed7",
+        "patch_sha": "290191a509ae6a6bad6a30b3eaeee56f0d37446f",
+        "verified_scope": "Exact UI previously called service.control(job_id,'pause') before worker job lock and new run_id publication, causing lost Pause or a control write to another invocation. Prepared run-local Event and pure pause query in audio/media_conversion.py and native ui/media_conversion.py; Stop already owns session cancellation and no longer writes a foreign run control. Capture service and run identity; reentered Start cannot replace intent; fresh Resume event; no durable control mutation after service run. Five new deterministic test executions in UI suite for admission callback/before-worker/reentered Start and postcheck; prior Pause/Stop regression adjusted to assert no cross-run writes. Exact patch compare contains three source/test paths and temporary source workflow only. No competing current scoped PR identified. Previous a61aa77c nine recorded source runs terminal: eight success and RES11 48911434880 cancelled; no retry of superseded head. Exact adf818bc→2c541401 six commits / four language UI/smoke paths, no media change. New dedicated push 48924880636 in progress. No source PASS yet, no merge, no physical sound, manual NVDA, installation, final package or new CEU.",
+        "postimages": {
+          "carr-library/src/carr_library/audio/media_conversion.py": "60c0d84dc0980798d9cec0cc83b7be1d2486c805",
+          "carr-library/src/carr_library/ui/media_conversion.py": "1b8b40ec212ce0318526f2c6efefdfbdfd0984fe",
+          "carr-library/tests/ui/test_media_conversion.py": "6fc286361259a8b6436ea9ce2699dc63689a10be"
+        },
+        "pending_pr": [
+          3988,
+          2204
+        ],
+        "pending_run": [
+          48924880636
+        ],
+        "blocker": "D08-C physical hearing/manual NVDA and agreed compatible common candidate; patch qualification pending.",
+        "next_action": "Consume exact 48924880636 primary logs and strict inventory; fix any real failures. If both OS pass, retire temporary workflow, prove three tested postimages identical, compare current #2204 dependencies and merge exact ready head normally when compatible. Do not duplicate source run or claim final acceptance.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3988",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48924880636",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2c541401ac2aec359a7131ccfab326dd18866ed7...290191a509ae6a6bad6a30b3eaeee56f0d37446f",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/adf818bcbcef1a0549063cef0e7d4d63fa8a9ffc...2c541401ac2aec359a7131ccfab326dd18866ed7"
+        ],
+        "updated_utc": "2026-12-12T03:24:16Z"
       }
     }
   ]
