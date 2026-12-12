@@ -1,7 +1,7 @@
 name: RES-03 source-bound dialogue review
 on:
   push:
-    branches: ['resonance/res03-source-dialogue-review-20261210']
+    branches: ['resonance/res03-period-drama-review-20261212']
     paths: ['carr-library/**', '.github/workflows/res03-source-dialogue-review.yml']
 permissions:
   contents: read
@@ -112,6 +112,8 @@ jobs:
           python scripts/ci_check.py --jobs 2 \
             tests/audio/test_res03_dialogue_document_context.py \
             tests/audio/test_res03_dialogue_explicit_prose.py \
+            tests/audio/test_res03_dialogue_reporting_context.py \
+            tests/audio/test_res03_dialogue_narrative_context.py \
             tests/audio/test_res03_source_dialogue_suggestions.py \
             tests/ui/test_audio_studio.py \
             tests/audio/test_production.py \
