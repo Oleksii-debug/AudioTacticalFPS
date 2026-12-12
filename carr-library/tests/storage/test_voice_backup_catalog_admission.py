@@ -6,6 +6,7 @@ renames, hashes and cancellation use the production backup module.
 from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
+import errno
 import json
 from pathlib import Path
 
@@ -187,3 +188,70 @@ def test_empty_namespace_does_not_create_files(tmp_path, monkeypatch):
     assert backup.state_paths(tmp_path) == ()
     backup.validate_state_tree(None, tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('operation', ['inventory', 'validate'])
+@pytest.mark.parametrize('failure', ['read', 'reject', 'stop', 'interrupt', 'close-only'])
+def test_voice_inventory_close_preserves_primary(store, monkeypatch, operation, failure):
+    if failure == 'reject':
+        (store.root / 'foreign.txt').write_bytes(b'foreign')
+    expected_files = {p.name: p.read_bytes() for p in store.root.iterdir()}
+    real_scandir = backup.os.scandir
+    entered = False
+    closed = []
+
+    class Scan:
+        def __init__(self):
+            self.inner = real_scandir(store.root)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            nonlocal entered
+            entered = True
+            if failure == 'read':
+                raise OSError(errno.ENOSPC, 'controlled iteration')
+            if failure == 'interrupt':
+                raise KeyboardInterrupt('controlled interrupt')
+            return next(self.inner)
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            raise OSError(errno.EIO, 'controlled close')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    expected_type = {'read': OSError, 'reject': ValueError,
+                     'stop': InterruptedError, 'interrupt': KeyboardInterrupt,
+                     'close-only': OSError}[failure]
+    with monkeypatch.context() as patch:
+        patch.setattr(backup.os, 'scandir',
+                      lambda path: Scan() if path == store.root else real_scandir(path))
+        def cancelled():
+            return failure == 'stop' and entered
+        with pytest.raises(expected_type) as caught:
+            if operation == 'inventory':
+                backup.state_paths(store.library_root, cancelled=cancelled)
+            else:
+                backup.validate_state_tree(None, store.library_root, cancelled=cancelled)
+    assert closed == [True]
+    assert {p.name: p.read_bytes() for p in store.root.iterdir()} == expected_files
+    if failure == 'read':
+        assert caught.value.errno == errno.ENOSPC
+    elif failure == 'reject':
+        assert 'unsupported or oversized file' in str(caught.value)
+    elif failure == 'stop':
+        assert 'cancelled' in str(caught.value)
+    elif failure == 'interrupt':
+        assert str(caught.value) == 'controlled interrupt'
+    else:
+        assert caught.value.errno == errno.EIO
+    if failure != 'close-only':
+        assert any('Voice profile directory scanner close also failed' in note
+                   for note in getattr(caught.value, '__notes__', ()))
