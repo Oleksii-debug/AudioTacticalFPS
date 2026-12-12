@@ -81,7 +81,7 @@ def handlers(values):
     window = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'show_recording')
     names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'choose_runtime', 'refresh',
              'start', 'close', 'stop_recording', 'cancel_recording', 'refresh_outputs',
-             'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'stop_playback', 'use'}
+             'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'stop_playback', 'use', 'capture_selection_changed'}
     definitions = [node for node in window.body if isinstance(node, ast.FunctionDef) and node.name in names]
     assert {node.name for node in definitions} == names
     result = ', '.join(repr(name) + ': ' + name for name in sorted(names)) + ", 'detach': detach"
@@ -115,7 +115,7 @@ def view():
     buttons = {name: Control() for name in ('runtime', 'refresh', 'refresh_outputs', 'start', 'pause', 'resume', 'stop', 'cancel', 'preview', 'use', 'stop_preview', 'close')}
     library = SimpleNamespace(root=Path('/synthetic-library'))
     frame = SimpleNamespace(library=library, _closing=False, report=Mock())
-    values = dict(library=library, timers=set(), content_request=None, runtime_choice_active=False, runtime_factory=Mock(), gauge=Control(), progress_label=Control(), busy=False, verifying_playback=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
+    values = dict(library=library, timers=set(), content_request=None, runtime_choice_active=False, start_admission_active=False, runtime_factory=Mock(), gauge=Control(), progress_label=Control(), busy=False, verifying_playback=False, alive=True, closing=False, generation=0, active_future=None, devices=(), records=(), holds=[],
         cleanup_owner=None, cleanup_future=None, cleanup_retry=None, hold_guard=threading.RLock(), frame=frame,
         outputs=(), recording_state='idle', monitor_enabled=Control(False), monitor_output=Control(selection=-1),
         paused=threading.Event(),
@@ -1133,3 +1133,126 @@ def test_recording_runtime_modal_validation_error_preserves_old_service(view):
     replacement._runtime.side_effect = None
     view.handlers.choose_runtime()
     assert view.values['status'].value.startswith('Local FFmpeg selected.')
+
+
+START_ADMISSION_POINTS = ('microphone', 'minutes', 'rate', 'channels', 'title', 'monitor',
+                          'output', 'final_monitor', 'final_output', 'final_microphone')
+
+
+def prepare_start_admission(view):
+    discovered(view)
+    view.handlers.refresh_outputs()
+    view.executor.finish()
+    view.values['monitor_enabled'].SetValue(True)
+    view.values['monitor_output'].SetSelection(0)
+    view.progress.ready = view.parent.ready = True
+
+
+def hook_start_admission(view, point, action):
+    control, name, target = {
+        'microphone': ('microphone', 'GetSelection', 1),
+        'minutes': ('minutes', 'GetValue', 1),
+        'rate': ('sample_rate', 'GetStringSelection', 1),
+        'channels': ('channels', 'GetSelection', 1),
+        'title': ('title', 'GetValue', 1),
+        'monitor': ('monitor_enabled', 'GetValue', 1),
+        'output': ('monitor_output', 'GetSelection', 1),
+        'final_monitor': ('monitor_enabled', 'GetValue', 2),
+        'final_output': ('monitor_output', 'GetSelection', 2),
+        'final_microphone': ('microphone', 'GetSelection', 2),
+    }[point]
+    obj = view.values[control]
+    original = getattr(obj, name)
+    hits = []
+    calls = 0
+
+    def getter():
+        nonlocal calls
+        calls += 1
+        if calls == target:
+            hits.append(point)
+            action()
+        return original()
+
+    setattr(obj, name, getter)
+    return hits
+
+
+@pytest.mark.parametrize('point', START_ADMISSION_POINTS)
+def test_recording_start_admission_reentry_is_not_second_capture(view, point):
+    prepare_start_admission(view)
+    hits = hook_start_admission(view, point, view.handlers.start)
+    view.handlers.start()
+    assert hits == [point]
+    assert len(view.progress.holds) == len(view.parent.holds) == 1
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert len(view.captures) == 1 and view.captures[0][0] == 'selected-device'
+    assert view.captures[0][1]['monitor_output'].name == 'Explicit headphones'
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+
+
+@pytest.mark.parametrize('point', START_ADMISSION_POINTS)
+@pytest.mark.parametrize('invalidation', ['library', 'close', 'refresh', 'stop', 'cancel', 'busy', 'working'])
+def test_recording_start_admission_refuses_retired_authority(view, point, invalidation):
+    prepare_start_admission(view)
+
+    def invalidate():
+        if invalidation == 'library':
+            view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+        elif invalidation == 'close':
+            view.handlers.close()
+        elif invalidation == 'refresh':
+            view.handlers.refresh()
+            view.executor.finish()
+        elif invalidation == 'stop':
+            view.handlers.stop_recording()
+        elif invalidation == 'cancel':
+            view.handlers.cancel_recording()
+        else:
+            setattr(view.values['frame'], invalidation, True)
+
+    hits = hook_start_admission(view, point, invalidate)
+    view.handlers.start()
+    assert hits == [point]
+    assert view.captures == [] and view.executor.pending == []
+    assert view.progress.holds == view.parent.holds == []
+    if invalidation == 'close':
+        view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+
+
+@pytest.mark.parametrize('point,control,value', [
+    ('final_microphone', 'microphone', -1),
+    ('final_output', 'monitor_output', -1),
+    ('final_monitor', 'monitor_enabled', False),
+])
+def test_recording_start_admission_refuses_changed_native_choice(view, point, control, value):
+    prepare_start_admission(view)
+    obj = view.values[control]
+    action = (lambda: obj.SetValue(value)) if control == 'monitor_enabled' else (lambda: obj.SetSelection(value))
+    hits = hook_start_admission(view, point, action)
+    view.handlers.start()
+    assert hits == [point]
+    assert view.captures == [] and view.executor.pending == []
+    assert view.progress.holds == view.parent.holds == []
+
+
+def test_recording_start_admission_respects_native_selection_event(view):
+    prepare_start_admission(view)
+    hits = hook_start_admission(view, 'title', view.handlers.capture_selection_changed)
+    view.handlers.start()
+    assert hits == ['title']
+    assert view.captures == [] and view.executor.pending == []
+    assert view.progress.holds == view.parent.holds == []
+    view.handlers.start()
+    view.executor.finish()
+    assert len(view.captures) == 1
+
+
+def test_recording_start_after_idle_close_cannot_open_microphone(view):
+    prepare_start_admission(view)
+    view.handlers.close()
+    view.handlers.start()
+    assert view.captures == [] and view.executor.pending == []
+    assert view.progress.holds == view.parent.holds == []
+    view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
