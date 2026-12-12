@@ -58,9 +58,7 @@ else:
     assert f'rejected {phase}' in result.stdout
 
 
-@pytest.mark.parametrize('phase', [1, 2, 3, 4])
-@pytest.mark.parametrize('kind', ['regular', 'symlink'])
-def test_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind):
+def _replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind):
     root = tmp_path / 'backup'; target, checksum = fixture(root)
     replacement = tmp_path / 'replacement'; replacement.write_bytes(target.read_bytes())
     actual = receipt.open_snapshot_descriptor; visits = 0
@@ -82,6 +80,16 @@ def test_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind)
     with pytest.raises((ValueError, OSError)):
         receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
     assert visits == phase
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+def test_regular_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase):
+    _replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, 'regular')
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+def test_symlink_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase):
+    _replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, 'symlink')
 
 
 def test_small_file_reads_are_bounded_by_admitted_size(tmp_path, monkeypatch):
@@ -156,9 +164,7 @@ def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeyp
     assert substituted
 
 
-@pytest.mark.parametrize('phase', [1, 2, 3, 4])
-@pytest.mark.parametrize('failure', ['directory', 'wrapper'])
-def test_failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, failure):
+def _failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, failure):
     import errno
     root = tmp_path / 'backup'; target, checksum = fixture(root)
     original_open, original_fdopen = receipt.open_snapshot_descriptor, receipt.os.fdopen
@@ -198,3 +204,13 @@ def test_failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase,
     else:
         os.close(opened[0])  # Clean up the intentionally reproduced leak.
         pytest.fail('A rejected receipt leaked its input descriptor')
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+def test_directory_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase):
+    _failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, 'directory')
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+def test_wrapper_failure_admission_closes_descriptor(tmp_path, monkeypatch, phase):
+    _failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, 'wrapper')

@@ -35,6 +35,7 @@ on:
       - 'carr-library/src/carr_library/assistant/backup_receipt.py'
       - 'carr-library/tests/assistant/test_res12_receipt_close_primary.py'
       - 'carr-library/tests/assistant/test_backup_receipt.py'
+      - 'carr-library/tests/assistant/test_backup_receipt_open.py'
       - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
       - 'carr-library/tests/storage/test_voice_backup_catalog_admission.py'
       - 'carr-library/tests/ui/native_save_all_smoke.py'
@@ -223,6 +224,19 @@ jobs:
             tests/audio/test_res12_restore_tree_integrity.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
+          if [ "$RUNNER_OS" = Linux ]; then
+            python scripts/ci_check.py tests/assistant/test_backup_receipt_open.py \
+              2>&1 | tee res12-source-results/receipt-posix-open.txt
+          else
+            python scripts/ci_check.py \
+              tests/assistant/test_backup_receipt_open.py::test_small_file_reads_are_bounded_by_admitted_size \
+              tests/assistant/test_backup_receipt_open.py::test_real_roundtrip_sqlite_and_unicode \
+              tests/assistant/test_backup_receipt_open.py::test_budget_and_cancellation_preserve_source \
+              tests/assistant/test_backup_receipt_open.py::test_substituted_handle_is_rejected_before_native_metadata \
+              tests/assistant/test_backup_receipt_open.py::test_regular_replacement_at_each_handle_rejected \
+              tests/assistant/test_backup_receipt_open.py::test_wrapper_failure_admission_closes_descriptor \
+              2>&1 | tee res12-source-results/receipt-windows-open.txt
+          fi
           if [ "$RUNNER_OS" = "Windows" ]; then
             python scripts/ci_check.py tests/audio/test_res12_cache_final_digest.py::test_windows_lease_blocks_writes_and_releases_after_hit \
               2>&1 | tee res12-source-results/cache-native-lease.txt
