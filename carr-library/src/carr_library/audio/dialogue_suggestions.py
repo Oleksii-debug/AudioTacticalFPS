@@ -48,7 +48,8 @@ _QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»|"([^"“�
 # Straight single quotes are accepted only as a single explicit quotation.
 # Lexical apostrophes inside words do not count as quotation delimiters.
 _SINGLE_QUOTE = re.compile(r"(?<!\w)'((?:[^'\r\n]|(?<=\w)'(?=\w))+)'(?!\w)")
-_LEXICAL_APOSTROPHE = re.compile(r"(?<=\w)'(?=\w)")
+_CURLY_SINGLE_QUOTE = re.compile(r"(?<!\w)‘((?:[^‘’\r\n]|(?<=\w)’(?=\w))+)’(?!\w)")
+_LEXICAL_APOSTROPHE = re.compile(r"(?<=\w)['’](?=\w)")
 _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
 # Multiword reporting subjects must use explicit capitalized EN/UK name tokens.
 # Keep single-word reporting subjects and never infer identity from the name.
@@ -100,10 +101,19 @@ def _attributed_quote(line):
     # nested, repeated or escaped quotation still requires manual review.
     double_delimiters = sum(line.count(c) for c in '“”«»"')
     if not double_delimiters:
-        if ('’' in line or '‘' in line or "\\'" in line
-                or _LEXICAL_APOSTROPHE.sub('', line).count("'") != 2):
+        # Count only boundary punctuation, not straight or typographic
+        # lexical apostrophes. Require one matched typography; mixed, nested
+        # or escaped boundaries still need a manual review.
+        if any(escape in line for escape in ("\\'", '\\‘', '\\’')):
             return None
-        matches = tuple(_SINGLE_QUOTE.finditer(line))
+        delimiters = _LEXICAL_APOSTROPHE.sub('', line)
+        kinds = (delimiters.count("'"), delimiters.count('‘'), delimiters.count('’'))
+        if kinds == (2, 0, 0):
+            matches = tuple(_SINGLE_QUOTE.finditer(line))
+        elif kinds == (0, 1, 1):
+            matches = tuple(_CURLY_SINGLE_QUOTE.finditer(line))
+        else:
+            return None
     elif double_delimiters != 2 or '\\"' in line:
         return None
     if len(matches) != 1:
@@ -128,7 +138,8 @@ def _attributed_quote(line):
 
 def _dash_attribution(spoken):
     # A single terminal reporting clause is narration, not the actor's line.
-    # Preserve the existing generic dialogue proposal for ambiguous dashes.
+    # A non-reporting tail after terminal punctuation may be narrative or
+    # another utterance. Do not assign it to the same actor without review.
     separators = tuple(re.finditer(r'\s+[—–]\s+', spoken))
     if len(separators) != 1:
         return spoken, ''
@@ -138,6 +149,8 @@ def _dash_attribution(spoken):
     dialogue, report = spoken[:boundary].rstrip(), spoken[boundary:].strip()
     if dialogue and _report_after(report):
         return dialogue, report
+    if dialogue.endswith(('.', '!', '?', '…')):
+        return None, ''
     return spoken, ''
 
 
@@ -279,7 +292,7 @@ def suggest(source):
                     value = None
                 else:
                     spoken, after = _dash_attribution(body_spoken)
-                    value = ('Dialogue', spoken)
+                    value = ('Dialogue', spoken) if spoken is not None else None
         elif line or list_started:
             # Blank lines before the first list item are normal in documents.
             # After an item, a blank line still ends the contiguous dash run.
