@@ -1,6 +1,7 @@
 """Native prepared audio conversion and explicit video-soundtrack selection."""
 import os
 from pathlib import Path
+from threading import Event
 
 from ..audio.media_conversion import MediaConversionService
 from ..audio.media_types import (ConversionAllowance, ConversionPreset, MediaChoice,
@@ -842,33 +843,41 @@ class MediaConversionDialog:
     def start(self, event=None):
         if self.current_job is None:
             return
+        if self.session.busy or getattr(self.frame, 'working', False):
+            self.session.report(self.session.t('Finish or stop the current operation before starting another.'))
+            return
         identity = self.current_job
+        service = self.service
+        pause, finished = Event(), Event()
+        # Install the intent before submit enables the native Pause button.
+        # The worker owns these events, not a mutable dialog-wide flag.
+        self._run_pause = (self.session.generation + 1, identity, pause, finished)
         def work():
-            self.service.run(identity, cancelled=self.session.stopped,
-                             content_cancelled=self.session.stopped, progress=self.progress())
+            try:
+                service.run(identity, cancelled=self.session.stopped,
+                            content_cancelled=self.session.stopped, progress=self.progress(),
+                            pause_requested=pause.is_set)
+            finally:
+                finished.set()
             # Completion has been published. A late stop cannot replace that
             # truthful result; final read-only verification still checks bytes.
             current = lambda: not self.session.current()
-            return self.service.verify(identity, cancelled=current, content_cancelled=current)
+            return service.verify(identity, cancelled=current, content_cancelled=current)
         self._submit_output_check(self._t('Converting reviewed local media'), work,
             kind='run', total=len(self.definition['inputs']))
 
     def pause(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
-            try:
-                self.service.control(self.current_job, 'pause')
-                self.report(self._t('Pause requested; completed outputs remain available for Resume.'))
-            except Exception as error:
-                self.report(self._t(_error_text(error, self._t)))
+        intent = getattr(self, '_run_pause', None)
+        if (intent is not None and self.session.busy and self.session.kind == 'run'
+                and not self.session.operation_finished and not self.session.stopped()
+                and intent[0] == self.session.generation and intent[1] == self.current_job
+                and not intent[3].is_set()):
+            intent[2].set()
+            self.report(self._t('Pause requested; completed outputs remain available for Resume.'))
 
     def _request_stop(self):
-        if self.session.kind == 'run' and self.current_job is not None:
-            try:
-                self.service.control(self.current_job, 'cancel')
-            except ValueError:
-                # The operation's own cancellation event is already set. It
-                # may have completed its final publication before this request.
-                pass
+        # The shared session already set its own cancellation event. A job-id
+        # lookup here could instead stop a different process's active run.
         self.controls()
 
     def verify(self, event=None):
