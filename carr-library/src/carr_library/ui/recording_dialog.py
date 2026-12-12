@@ -109,6 +109,7 @@ def show_recording(frame, *, on_selected=None):
     timers = set()
     content_request = None
     runtime_choice_active = False
+    start_admission_active = False
 
     def current():
         return alive and not getattr(frame, '_closing', False) and frame.library is library
@@ -229,13 +230,16 @@ def show_recording(frame, *, on_selected=None):
         saved.SetSelection(selected)
         display_record()
 
-    def run(operation, complete, phase, *, prepared=False, measured=False, playback=False):
+    def run(operation, complete, phase, *, prepared=False, measured=False, playback=False, admission=None):
         nonlocal busy, active_future, verifying_playback
-        if (busy and not prepared) or not current():
+        if (busy and not prepared) or not current() or (admission is not None and not admission()):
             return
         busy = True
         verifying_playback = playback
         controls()
+        # Native control updates may synchronously deliver Stop/Close or retire the desktop.
+        if admission is not None and not admission():
+            return
         def observe(method, *args, **kwargs):
             try:
                 return getattr(progress, method)(*args, **kwargs)
@@ -243,6 +247,16 @@ def show_recording(frame, *, on_selected=None):
                 progress.reporting_error = tr('Recording progress feedback is unavailable: ') + str(exc)
         event = observe('start', phase, total=None, unit='milliseconds' if measured else 'items')
         token = getattr(event, 'operation_id', event)
+
+        def retired_before_submit():
+            if admission is None or admission():
+                return False
+            if token is not None:
+                observe('cancel', tr('Recording operation cancelled; unfinished audio discarded.'), token=token)
+            return True
+
+        if retired_before_submit():
+            return
         def measured_progress(seconds):
             if token is not None:
                 observe('update', int(seconds * 1000), None,
@@ -253,6 +267,8 @@ def show_recording(frame, *, on_selected=None):
                     progress_label.SetLabel(tr("Recorded {seconds:.1f} seconds; waiting for verified finalization", seconds=seconds))
             wx.CallAfter(display)
         status.SetValue(phase)
+        if retired_before_submit():
+            return
         try:
             future = executor.submit(lambda: operation(measured_progress)) if measured else executor.submit(operation)
             active_future = future
@@ -462,26 +478,64 @@ def show_recording(frame, *, on_selected=None):
         controls()
 
     def start(event=None):
-        nonlocal busy, generation, holds, active_future, recording_state
-        if busy or not current():
+        nonlocal busy, generation, holds, active_future, recording_state, start_admission_active
+        expected_generation = generation
+
+        def authorized():
+            return (current() and not closing and not busy and generation == expected_generation
+                    and not getattr(frame, 'working', False) and not getattr(frame, 'busy', False))
+
+        def read(getter):
+            if not authorized():
+                raise AudioCancelled('Recording start authority retired.')
+            value = getter()
+            if not authorized():
+                raise AudioCancelled('Recording start authority retired.')
+            return value
+
+        if start_admission_active or not authorized():
             return
-        index = microphone.GetSelection()
-        if not 0 <= index < len(devices):
-            status.SetValue(tr('Select a microphone before Start.'))
-            return
+        start_admission_active = True
         try:
-            seconds = minutes.GetValue() * 60
-            rate, channel_count = int(sample_rate.GetStringSelection()), channels.GetSelection() + 1
+            index = read(microphone.GetSelection)
+            if not 0 <= index < len(devices):
+                status.SetValue(tr('Select a microphone before Start.'))
+                return
+            device = devices[index]
+            seconds = read(minutes.GetValue) * 60
+            rate = int(read(sample_rate.GetStringSelection))
+            channel_count = read(channels.GetSelection) + 1
             options = RecordingOptions(max_seconds=seconds, sample_rate=rate, channels=channel_count,
                 max_bytes=min(2 * 1024**3, seconds * rate * channel_count * 2 + 1024**2))
-            requested_title = title.GetValue()
-            device_id = devices[index].id
+            requested_title = read(title.GetValue)
+            device_id = device.id
             selected_monitor = None
-            if monitor_enabled.GetValue():
-                output_index = monitor_output.GetSelection()
+            monitor_requested = read(monitor_enabled.GetValue)
+            if monitor_requested:
+                output_index = read(monitor_output.GetSelection)
                 if not 0 <= output_index < len(outputs):
                     raise ValueError(tr('Explicitly select a currently enumerated monitoring output before Start.'))
                 selected_monitor = outputs[output_index]
+            # Native getters can re-enter handlers. Refuse changed choices
+            # before clearing any Stop/Cancel state or acquiring audio holds.
+            if read(monitor_enabled.GetValue) != monitor_requested:
+                return
+            if monitor_requested and (read(monitor_output.GetSelection) != output_index
+                    or not 0 <= output_index < len(outputs) or outputs[output_index] is not selected_monitor):
+                return
+            if (read(microphone.GetSelection) != index or not 0 <= index < len(devices)
+                    or devices[index] is not device or not authorized()):
+                return
+        except AudioCancelled:
+            return
+        except Exception as exc:
+            if authorized():
+                status.SetValue(tr(str(exc)))
+            return
+        finally:
+            start_admission_active = False
+
+        try:
             cancelled.clear()
             stopped.clear()
             paused.clear()
@@ -499,50 +553,83 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Waiting for playback and progress audio to confirm silence before opening the microphone.'))
             deadline = time.monotonic() + 3
 
-            def prepare():
-                nonlocal busy, recording_state
-                if not current():
-                    busy = False
+            waiting = True
+
+            def wait_current():
+                return (current() and not closing and busy and current_generation == generation
+                        and not cancelled.is_set() and not stopped.is_set()
+                        and not getattr(frame, 'working', False) and not getattr(frame, 'busy', False))
+
+            def settle_wait(message):
+                nonlocal waiting, busy, recording_state
+                if not waiting:
+                    return
+                waiting = False
+                # Keep admission exclusive until this attempt's quiet holds are
+                # released. A repeated timer must not release a newer attempt.
+                release_holds()
+                busy = False
+                recording_state = 'idle'
+                if not current() or closing:
                     cancelled.set()
-                    release_holds()
                     if alive:
                         dialog.EndModal(wx.ID_CANCEL)
                     return
-                if cancelled.is_set() or stopped.is_set() or current_generation != generation:
-                    busy = False
-                    release_holds()
-                    controls()
-                    status.SetValue(tr('Stopped before opening the microphone. No recording was created.'))
-                    if closing:
-                        dialog.EndModal(wx.ID_CANCEL)
+                controls()
+                status.SetValue(message)
+
+            def prepare():
+                nonlocal waiting, recording_state
+                if not waiting:
                     return
-                if not all(hold.ready for hold in holds):
-                    if time.monotonic() >= deadline:
-                        busy = False
-                        release_holds()
-                        controls()
-                        status.SetValue(tr('Progress playback has not confirmed silence; no microphone was opened.'))
+                stopped_message = tr('Stopped before opening the microphone. No recording was created.')
+                try:
+                    if not wait_current():
+                        settle_wait(stopped_message)
+                        return
+                    # Quiescence reads native playback state and may re-enter
+                    # the event loop. Recheck authority before dispatch or retry.
+                    ready = bool(holds) and all(hold.ready for hold in tuple(holds))
+                    if not wait_current():
+                        settle_wait(stopped_message)
+                        return
+                    if not ready:
+                        if time.monotonic() >= deadline:
+                            settle_wait(tr('Progress playback has not confirmed silence; no microphone was opened.'))
+                        else:
+                            later(25, prepare)
+                        return
+
+                    def operation(report):
+                        # Confirm output silence without disposing the dialog's
+                        # reusable Windows player. Saved takes use it for preview;
+                        # permanent close belongs to the modal cleanup below.
+                        player.stop()
+                        return service.capture(device_id, title=requested_title, options=options,
+                            cancelled=operation_cancelled, stop_requested=stopped.is_set,
+                            progress=report, pause_requested=paused.is_set,
+                            state_changed=lambda value: capture_notice(value, current_generation),
+                            monitor_output=selected_monitor)
+
+                    def complete(value):
+                        show_records((*records, value), value['id'])
+                        status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
+                    recording_state = 'opening'
+                    run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
+                        prepared=True, measured=True, admission=wait_current)
+                    if active_future is None:
+                        settle_wait(stopped_message)
                     else:
-                        later(25, prepare)
-                    return
-
-                def operation(report):
-                    # Confirm output silence without disposing the dialog's
-                    # reusable Windows player. Saved takes use it for preview;
-                    # permanent close belongs to the modal cleanup below.
-                    player.stop()
-                    return service.capture(device_id, title=requested_title, options=options,
-                        cancelled=operation_cancelled, stop_requested=stopped.is_set,
-                        progress=report, pause_requested=paused.is_set,
-                        state_changed=lambda value: capture_notice(value, current_generation),
-                        monitor_output=selected_monitor)
-
-                def complete(value):
-                    show_records((*records, value), value['id'])
-                    status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
-                recording_state = 'opening'
-                run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
-                    prepared=True, measured=True)
+                        waiting = False
+                except Exception as exc:
+                    # Deferred timer callbacks no longer have Start's enclosing
+                    # exception boundary. Settle only a not-yet-dispatched take.
+                    if active_future is None:
+                        settle_wait(tr(str(exc)))
+                    else:
+                        waiting = False
+                        cancelled.set()
+                        release_when_stopped()
             prepare()
         except Exception as exc:
             busy = False
@@ -619,10 +706,10 @@ def show_recording(frame, *, on_selected=None):
 
     def close(event=None):
         nonlocal closing, generation
+        closing = True
         generation += 1
         cancel_content_request()
         if busy:
-            closing = True
             cancelled.set()
             if cleanup_owner is not None and not cleanup_owner.quiescent:
                 frame.report(tr('Microphone cleanup is still pending. Its capture owner and media quiet reservation are retained.'))
@@ -646,7 +733,10 @@ def show_recording(frame, *, on_selected=None):
         progress.tick()
 
     def stop_recording(event=None):
-        nonlocal cleanup_retry
+        nonlocal cleanup_retry, generation
+        if start_admission_active:
+            generation += 1
+            return
         stopped.set()
         paused.clear()
         if not current():
@@ -667,6 +757,10 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Stop requested. Waiting for WAV finalization and owned process cleanup.'))
 
     def cancel_recording(event=None):
+        nonlocal generation
+        if start_admission_active:
+            generation += 1
+            return
         cancelled.set()
         paused.clear()
         if not current():
@@ -680,9 +774,15 @@ def show_recording(frame, *, on_selected=None):
             ('cancel', cancel_recording), ('preview', preview), ('stop_preview', stop_playback),
             ('use', use), ('close', close)):
         buttons[key].Bind(wx.EVT_BUTTON, callback)
-    microphone.Bind(wx.EVT_CHOICE, lambda event: controls())
-    monitor_enabled.Bind(wx.EVT_CHECKBOX, lambda event: controls())
-    monitor_output.Bind(wx.EVT_CHOICE, lambda event: controls())
+    def capture_selection_changed(event=None):
+        nonlocal generation
+        if start_admission_active:
+            generation += 1
+        controls()
+
+    microphone.Bind(wx.EVT_CHOICE, capture_selection_changed)
+    monitor_enabled.Bind(wx.EVT_CHECKBOX, capture_selection_changed)
+    monitor_output.Bind(wx.EVT_CHOICE, capture_selection_changed)
     saved.Bind(wx.EVT_CHOICE, display_record)
     dialog.Bind(wx.EVT_CLOSE, close)
     try:
