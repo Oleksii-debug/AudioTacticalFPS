@@ -285,12 +285,15 @@ class NamedOpenVoiceEngine:
         manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
-        self._verify_runtime(manifest, toolkit, cancelled)
-        # Runtime hashing can outlast the first carrier review. Refresh the
-        # carrier authority and advertised controls before returning metadata.
-        controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
-                                      for locale, row in carriers.items()))
-        profile = self._final_profile_authority(manifest, self.voice_id)
+        # The first review reports progress and remains cancellable. Do not
+        # reenter synchronous progress observers between the runtime review
+        # and final carrier/profile admission: they can invalidate a reviewed
+        # model or carrier before we advertise its metadata. Keep Stop probes.
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, cancelled)
+            controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
+                                          for locale, row in carriers.items()))
+            profile = self._final_profile_authority(manifest, self.voice_id)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
@@ -298,10 +301,13 @@ class NamedOpenVoiceEngine:
         manifest, toolkit, carriers, _ = self._selected(voice, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
-        self._verify_runtime(manifest, toolkit, cancelled)
-        for locale, row in carriers.items():
-            self._verified_carrier(row, locale, cancelled)
-        self._final_profile_authority(manifest, voice)
+        # Cache admission has the same final authority boundary as voices().
+        # An observer must not revise the model after its digest was reviewed.
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, cancelled)
+            for locale, row in carriers.items():
+                self._verified_carrier(row, locale, cancelled)
+            self._final_profile_authority(manifest, voice)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-8'}
 
