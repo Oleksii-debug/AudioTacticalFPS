@@ -591,6 +591,54 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.assertIn('Додайте імена авторів', checklist)
         self.assertNotIn('PRIVATE SAVED NOTE', checklist)
 
+    def test_owned_invalid_evidence_warning_is_bilingual_in_both_reports(self):
+        # Actual stored corrupt evidence is excluded by the ordinary catalog route.
+        with self.library.write(self.workspace) as db:
+            db.execute('INSERT INTO research_evidence VALUES(?,?,?,?,?,?)',
+                       (self.workspace, self.topic, 'invalid-report-evidence',
+                        '{}', '0' * 64, 'INVALID PRIVATE WARNING NOTE'))
+        with self.library.read() as db:
+            before = tuple(db.iterdump())
+        english = ('1 stored evidence record(s) could not be linked to a source. '
+                   'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+        ukrainian = ('Збережених записів джерельних свідчень, які не вдалося пов’язати '
+                     'з джерелом: 1. Їхні кількісні показники, теми й мітки пропущено; '
+                     'перевірте розділ «Джерельні свідчення й нотатки».')
+        for language, expected in (('en', english), ('uk', ukrainian)):
+            self.frame.ui_language = language
+            for command in ('overview', 'checklist'):
+                with self.subTest(language=language, command=command):
+                    actions, dialogs = self.actions()
+                    getattr(actions, command)()
+                    self.assertEqual(self.frame.errors, [])
+                    self.assertEqual(len(dialogs.shown), 1)
+                    report = dialogs.shown[0][1]
+                    self.assertIn(expected, report)
+                    if language == 'uk':
+                        self.assertNotIn(english, report)
+                    self.assertNotIn('INVALID PRIVATE WARNING NOTE', report)
+                    self.assert_private_content_absent(report)
+                    self.assertTrue(self.frame.origin.focused)
+                    self.assertEqual(self.frame.origin.value, 'UNSAVED PRIVATE DRAFT')
+        with self.library.read() as db:
+            self.assertEqual(tuple(db.iterdump()), before)
+
+    def test_noncanonical_catalog_warnings_stay_literal_and_bounded(self):
+        from carr_library.catalog.insights import analyze_catalog, format_overview, format_checklist
+        from carr_library.ui.studio_dialog_language import dialog_translator
+        tr = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+        analysis = analyze_catalog(self.library, self.workspace)
+        suffix = (' stored evidence record(s) could not be linked to a source. '
+                  'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+        warnings = ('01' + suffix, '50001' + suffix, '1' + suffix + ' {literal}',
+                    'Opaque {literal}\nwarning\u202e')
+        changed = replace(analysis, warnings=warnings)
+        for formatter in (format_overview, format_checklist):
+            value = formatter(changed, translate=tr)
+            for warning in warnings[:3]:
+                self.assertIn(warning, value)
+            self.assertIn('Opaque {literal} warning\\u202e', value)
+
     def test_ukrainian_report_cancel_failure_and_actual_matrix_do_not_translate_data(self):
         self.frame.ui_language = 'uk'
         actions, dialogs = self.actions((None,))
