@@ -1351,6 +1351,7 @@ def test_recording_deferred_quiet_dispatch_failure_settles_without_capture(view)
 @pytest.mark.parametrize('invalidation', ['stop', 'cancel', 'close', 'library', 'detach', 'busy', 'working', 'selection'])
 def test_recording_dispatch_refuses_retired_authority(view, stage, invalidation):
     discovered(view)
+    assert view.progress.events == ['completed']  # Device discovery is a distinct completed operation.
     view.handlers.start()
     view.progress.ready = view.parent.ready = True
     hits = []
@@ -1401,7 +1402,9 @@ def test_recording_dispatch_refuses_retired_authority(view, stage, invalidation)
     assert len(view.progress.holds) == len(view.parent.holds) == 1
     assert view.progress.holds[0].closed and view.parent.holds[0].closed
     if stage in ('progress', 'status'):
-        assert view.progress.events == ['cancelled']
+        assert view.progress.events == ['completed', 'cancelled']
+    else:
+        assert view.progress.events == ['completed']  # No capture progress token was admitted.
     if invalidation in ('close', 'library'):
         view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
     elif invalidation == 'detach':
