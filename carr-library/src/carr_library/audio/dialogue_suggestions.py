@@ -1,8 +1,9 @@
 """Conservative, local dialogue suggestions bound to an immutable text revision.
 
 This is a proposal, not diarization or inferred character identity. Only
-explicit speaker labels, paragraph-initial literary dialogue dashes, and a
-single explicitly attributed quotation per line are recognized. Ambiguous
+explicit speaker labels (including corroborated period-labelled play blocks),
+paragraph-initial literary dialogue dashes, and a single explicitly attributed
+quotation per line are recognized. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
@@ -239,6 +240,310 @@ def _named(line):
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
         return None
     return label, spoken.strip()
+
+
+# Older printed plays use a period after the role, including letter-spaced
+# typography. Unlike a colon this is also ordinary prose punctuation: require
+# a contiguous, corroborated theatrical block before proposing any such row.
+_PERIOD_ROLE = re.compile(r'^([A-ZА-ЯІЇЄҐ][^\W\d_]+(?: [a-zа-яіїєґ])?)\.\s+(.+)
+    lines = _lines(source)
+    named = [_named(raw.strip()) for raw in lines]
+    # A sequence of different metadata/heading fields without sentence-final
+    # dialogue punctuation is structural context. A single field or repeated
+    # dramatic role remains a normal proposal candidate.
+    structural = {index for index, value in enumerate(named) if _numeric_document_field(value)}
+    for index, (left, right) in enumerate(zip(named, named[1:])):
+        if (left and right and left[0].casefold() != right[0].casefold()
+                and all(v[0].casefold() in _DOCUMENT_FIELDS
+                        and not v[1].endswith(('.', '!', '?', '…')) for v in (left, right))):
+            structural.update((index, index + 1))
+    named = [None if index in structural else value for index, value in enumerate(named)]
+    counts = {}
+    for value in named:
+        if value:
+            counts[value[0]] = counts.get(value[0], 0) + 1
+    period_roles = _period_roles(lines, named)
+    turns, offset = [], 0
+    list_context = False
+    list_started = False
+    for index, raw in enumerate(lines):
+        body = raw.rstrip('\r\n')
+        line = body.strip()
+        value = named[index]
+        dash = _DASH.fullmatch(line)
+        before = after = ''
+        if dash:
+            if list_context:
+                value = None
+                list_started = True
+            else:
+                body_spoken = dash.group(2).strip()
+                # The one-turn contract cannot represent interleaved speech
+                # and narration. Never offer the entire ambiguous row as actor text.
+                if len(tuple(re.finditer(r'\s+[—–]\s+', body_spoken))) > 1:
+                    value = None
+                else:
+                    spoken, after = _dash_attribution(body_spoken)
+                    value = ('Dialogue', spoken)
+        elif line or list_started:
+            # Blank lines before the first list item are normal in documents.
+            # After an item, a blank line still ends the contiguous dash run.
+            list_context = _list_intro(line)
+            list_started = False
+        if not dash and value:
+            label = value[0]
+            neighbors = named[max(0, index - 1):index] + named[index + 1:index + 2]
+            separated = _separated_role(value) and any(
+                other and other[0] != label and _separated_role(other)
+                for other in named[max(0, index - 3):index]
+                + named[index + 1:index + 4])
+            if not (label.isupper() or counts[label] > 1 or separated or any(
+                    other and other[0] != label for other in neighbors)):
+                value = None
+        if not value and not dash and index not in structural and index in period_roles:
+            label, spoken, after = period_roles[index]
+            value = (label, spoken)
+        if not value and not dash and index not in structural and named[index] is None:
+            quote = _attributed_quote(line)
+            if quote:
+                spoken, before, after = quote
+                value = ('Dialogue', spoken)
+        if value:
+            turns.append(Turn(index + 1, offset, offset + len(body), body,
+                              value[1], value[0], before, after))
+            if len(turns) > MAX_SUGGESTIONS:
+                raise ValueError('Choose a smaller original text for dialogue review.')
+        offset += len(raw)
+    return Proposal(text_digest(source), tuple(turns))
+
+
+def approved_script(source, proposal, roles, *, title='Audio project',
+                    voice='sapi5:default', language='en'):
+    """Build only from the exact reviewed source; blank roles reject suggestions."""
+    from .models import Role, Line
+    from .production import parse_script
+
+    if type(proposal) is not Proposal or proposal != suggest(source):
+        raise ValueError('The original text or dialogue suggestions changed. Review again.')
+    if (type(roles) is not tuple or len(roles) != len(proposal.turns)
+            or not proposal.turns or not any(roles)):
+        raise ValueError('Choose at least one dialogue suggestion and review every role.')
+    selected = {}
+    for turn, role in zip(proposal.turns, roles, strict=True):
+        if type(role) is not str:
+            raise ValueError('Enter one role name per suggestion.')
+        if role:
+            if (role != role.strip() or any(c in role for c in '/\\')
+                    or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in role)):
+                raise ValueError('Enter one valid role name per suggestion.')
+            Role(role, voice=voice, language=language)
+            selected[turn.line] = (role, turn)
+
+    lines, expected = [], []
+    for index, raw in enumerate(_lines(source), 1):
+        content = raw.rstrip('\r\n')
+        ending = raw[len(content):]
+        if not content.strip():
+            lines.append(raw)
+            continue
+        if index in selected:
+            role, turn = selected[index]
+            parts = [(r, t) for r, t in (
+                ('Narrator', turn.narration_before), (role, turn.spoken),
+                ('Narrator', turn.narration_after)) if t]
+        else:
+            parts = [('Narrator', content.strip())]
+        # Prefix every nonempty row: source brackets, headings, colons, URLs
+        # and rejected proposals can never become executable script directives.
+        # A quotation may split a source row into several events. Use its
+        # original newline style, or a single LF between events at EOF.
+        lines.append((ending or '\n').join(r + ': ' + t for r, t in parts) + ending)
+        expected.extend(parts)
+    script = ''.join(lines)
+    # A source already in canonical speaker-label syntax still needs a
+    # reversible copy edit to bind the approved change of narration mode.
+    # An extra empty line has no production event or spoken payload.
+    if script == source:
+        script += '\n'
+    plan = parse_script(script, title=title, voice=voice, language=language)
+    actual = [(event.role, event.text) for scene in plan.scenes
+              for event in scene.events if isinstance(event, Line)]
+    if actual != expected or sum(len(scene.events) for scene in plan.scenes) != len(expected):
+        raise ValueError('The reviewed dialogue copy could not preserve every spoken line.')
+    return script
+)
+_PERIOD_STAGE = re.compile(r'^(.+[.!?…])\s+(\([A-ZА-ЯІЇЄҐ][^()\r\n]+\)\.?)
+    lines = _lines(source)
+    named = [_named(raw.strip()) for raw in lines]
+    # A sequence of different metadata/heading fields without sentence-final
+    # dialogue punctuation is structural context. A single field or repeated
+    # dramatic role remains a normal proposal candidate.
+    structural = {index for index, value in enumerate(named) if _numeric_document_field(value)}
+    for index, (left, right) in enumerate(zip(named, named[1:])):
+        if (left and right and left[0].casefold() != right[0].casefold()
+                and all(v[0].casefold() in _DOCUMENT_FIELDS
+                        and not v[1].endswith(('.', '!', '?', '…')) for v in (left, right))):
+            structural.update((index, index + 1))
+    named = [None if index in structural else value for index, value in enumerate(named)]
+    counts = {}
+    for value in named:
+        if value:
+            counts[value[0]] = counts.get(value[0], 0) + 1
+    turns, offset = [], 0
+    list_context = False
+    list_started = False
+    for index, raw in enumerate(lines):
+        body = raw.rstrip('\r\n')
+        line = body.strip()
+        value = named[index]
+        dash = _DASH.fullmatch(line)
+        before = after = ''
+        if dash:
+            if list_context:
+                value = None
+                list_started = True
+            else:
+                body_spoken = dash.group(2).strip()
+                # The one-turn contract cannot represent interleaved speech
+                # and narration. Never offer the entire ambiguous row as actor text.
+                if len(tuple(re.finditer(r'\s+[—–]\s+', body_spoken))) > 1:
+                    value = None
+                else:
+                    spoken, after = _dash_attribution(body_spoken)
+                    value = ('Dialogue', spoken)
+        elif line or list_started:
+            # Blank lines before the first list item are normal in documents.
+            # After an item, a blank line still ends the contiguous dash run.
+            list_context = _list_intro(line)
+            list_started = False
+        if not dash and value:
+            label = value[0]
+            neighbors = named[max(0, index - 1):index] + named[index + 1:index + 2]
+            separated = _separated_role(value) and any(
+                other and other[0] != label and _separated_role(other)
+                for other in named[max(0, index - 3):index]
+                + named[index + 1:index + 4])
+            if not (label.isupper() or counts[label] > 1 or separated or any(
+                    other and other[0] != label for other in neighbors)):
+                value = None
+        if not value and not dash and index not in structural and named[index] is None:
+            quote = _attributed_quote(line)
+            if quote:
+                spoken, before, after = quote
+                value = ('Dialogue', spoken)
+        if value:
+            turns.append(Turn(index + 1, offset, offset + len(body), body,
+                              value[1], value[0], before, after))
+            if len(turns) > MAX_SUGGESTIONS:
+                raise ValueError('Choose a smaller original text for dialogue review.')
+        offset += len(raw)
+    return Proposal(text_digest(source), tuple(turns))
+
+
+def approved_script(source, proposal, roles, *, title='Audio project',
+                    voice='sapi5:default', language='en'):
+    """Build only from the exact reviewed source; blank roles reject suggestions."""
+    from .models import Role, Line
+    from .production import parse_script
+
+    if type(proposal) is not Proposal or proposal != suggest(source):
+        raise ValueError('The original text or dialogue suggestions changed. Review again.')
+    if (type(roles) is not tuple or len(roles) != len(proposal.turns)
+            or not proposal.turns or not any(roles)):
+        raise ValueError('Choose at least one dialogue suggestion and review every role.')
+    selected = {}
+    for turn, role in zip(proposal.turns, roles, strict=True):
+        if type(role) is not str:
+            raise ValueError('Enter one role name per suggestion.')
+        if role:
+            if (role != role.strip() or any(c in role for c in '/\\')
+                    or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in role)):
+                raise ValueError('Enter one valid role name per suggestion.')
+            Role(role, voice=voice, language=language)
+            selected[turn.line] = (role, turn)
+
+    lines, expected = [], []
+    for index, raw in enumerate(_lines(source), 1):
+        content = raw.rstrip('\r\n')
+        ending = raw[len(content):]
+        if not content.strip():
+            lines.append(raw)
+            continue
+        if index in selected:
+            role, turn = selected[index]
+            parts = [(r, t) for r, t in (
+                ('Narrator', turn.narration_before), (role, turn.spoken),
+                ('Narrator', turn.narration_after)) if t]
+        else:
+            parts = [('Narrator', content.strip())]
+        # Prefix every nonempty row: source brackets, headings, colons, URLs
+        # and rejected proposals can never become executable script directives.
+        # A quotation may split a source row into several events. Use its
+        # original newline style, or a single LF between events at EOF.
+        lines.append((ending or '\n').join(r + ': ' + t for r, t in parts) + ending)
+        expected.extend(parts)
+    script = ''.join(lines)
+    # A source already in canonical speaker-label syntax still needs a
+    # reversible copy edit to bind the approved change of narration mode.
+    # An extra empty line has no production event or spoken payload.
+    if script == source:
+        script += '\n'
+    plan = parse_script(script, title=title, voice=voice, language=language)
+    actual = [(event.role, event.text) for scene in plan.scenes
+              for event in scene.events if isinstance(event, Line)]
+    if actual != expected or sum(len(scene.events) for scene in plan.scenes) != len(expected):
+        raise ValueError('The reviewed dialogue copy could not preserve every spoken line.')
+    return script
+)
+_PERIOD_NON_ROLES = _DOCUMENT_FIELDS | _NON_SPEAKERS | {
+    'act', 'scene', 'part', 'yes', 'no', 'he', 'she', 'they', 'we', 'you',
+    'now', 'then', 'however', 'today', 'tomorrow', 'yesterday', 'mr', 'mrs', 'dr',
+    'акт', 'сцена', 'частина', 'так', 'ні', 'він', 'вона', 'вони', 'ми',
+    'ви', 'тепер', 'тоді', 'сьогодні', 'завтра', 'вчора', 'проте'}
+
+
+def _period_candidate(line):
+    m = _PERIOD_ROLE.fullmatch(line)
+    if not m:
+        return None
+    label, spoken = m.groups()
+    if label.casefold() in _PERIOD_NON_ROLES or not spoken.endswith(('.', '!', '?', '…', ')')):
+        return None
+    stage = _PERIOD_STAGE.fullmatch(spoken)
+    if stage:
+        spoken, after = stage.groups()
+    else:
+        after = ''
+    # Do not silently classify an embedded or unmatched parenthetical aside.
+    if '(' in spoken or ')' in spoken:
+        return None
+    return label, spoken, after
+
+
+def _period_roles(lines, named):
+    candidates = [
+        _period_candidate(raw.strip()) if named[i] is None else None
+        for i, raw in enumerate(lines)]
+    result = {}
+    i = 0
+    while i < len(candidates):
+        if candidates[i] is None:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(candidates) and candidates[j] is not None:
+            j += 1
+        block = candidates[i:j]
+        labels = {row[0] for row in block}
+        # A terminal capitalized stage direction, or repeated visibly split
+        # type, is corroboration. Plain isolated period labels stay narration.
+        theatrical = any(row[2] for row in block) or (
+            len(block) >= 3 and len(labels) < len(block)
+            and all(' ' in row[0] for row in block))
+        if len(labels) >= 2 and theatrical:
+            result.update((i + k, row) for k, row in enumerate(block))
+        i = j
+    return result
 
 
 def suggest(source):
