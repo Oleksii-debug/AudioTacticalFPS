@@ -198,3 +198,51 @@ def test_complete_backup_refuses_minimal_batch_without_exact_completed_request(t
     with app.read(workspace) as db:
         assert db.execute('SELECT request_id FROM import_publication WHERE revision=?',
                           (full['id'],)).fetchone()[0] == owner
+
+
+def test_complete_backup_rejects_receiptless_completed_request_for_minimal_batch(tmp_path):
+    """An explicit historical revision is not authority for an omitted revision."""
+    from carr_library.ingest.batches import ImportBatchStore
+    from carr_library.ingest.worker import _path as request_path
+
+    app = LibraryApp(tmp_path / 'source')
+    workspace = app.create_workspace('Historical receiptless batch')
+    original = tmp_path / 'historical.txt'
+    original.write_text('A sealed historical document without an attempt receipt.', encoding='utf-8')
+    store = ImportBatchStore(app)
+    record = store.plan(workspace, [original])
+    row = record['rows'][0]
+    request_id = row['request_id']
+    metadata = store._metadata(row, record)
+    config = Config(**record['config'])
+    prepare_request(app.root, workspace, original, metadata, config,
+                    request_id=request_id, expected_manifest=row['manifest'])
+    # An unsupervised direct import is the supported historical receiptless
+    # case; do not delete immutable receipts or modify database triggers.
+    full = app._import_file(workspace, original, **metadata, config=config,
+                            _request_id=request_id, _expected_manifest=row['manifest'])
+    assert full['state'] == 'complete'
+    record_progress(app.root, request_id, state='complete', result=full)
+    with app.read(workspace) as db:
+        assert db.execute('SELECT 1 FROM sealed WHERE revision=?', (full['id'],)).fetchone()
+        assert db.execute('SELECT 1 FROM import_publication WHERE revision=?',
+                          (full['id'],)).fetchone() is None
+    store._result(row, full)
+    store._store(record)
+    # Explicit revision authority remains admissible for historical records.
+    assert create_backup(app, tmp_path / 'explicit-backup')
+    row['result'] = dict(state='complete', edition=row['edition_id'])
+    store._store(record)
+    batch_path = store._path(record['batch_id'])
+    sidecar_path = request_path(app.root, request_id)
+    before = (batch_path.read_bytes(), sidecar_path.read_bytes())
+    destination = tmp_path / 'rejected-backup'
+    with pytest.raises(ValueError, match='no exact request receipt'):
+        create_backup(app, destination)
+    assert not (destination / 'manifest.json').exists()
+    assert (batch_path.read_bytes(), sidecar_path.read_bytes()) == before
+    assert load_request(app.root, request_id)['result'] == full
+    with app.read(workspace) as db:
+        assert db.execute('SELECT 1 FROM sealed WHERE revision=?', (full['id'],)).fetchone()
+        assert db.execute('SELECT 1 FROM import_publication WHERE revision=?',
+                          (full['id'],)).fetchone() is None
