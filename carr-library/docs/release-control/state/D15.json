@@ -8540,5 +8540,36 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
+  },
+  "res12_6cde_combined_source_installed_acceptance_20261213": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "2548f68c3d04d8a73cd6853fe97122a52cf814bf",
+    "tested_sha": "6cde554962ce85bab9711c40503b8edcad0e8aa9",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Combined #4028/#4029 receiver exact 6cde5549: recovery 49092147102 Windows job151010866056 73 pytest summaries/1582 PASS, Linux job151010866265 67/1593 PASS, no adverse summaries; all 11 complete_pending_backup cases including actual TXT foreign receipt rejection and 14 batch result binding cases passed each OS. Windows native source EN/UK JSON: 98 checks each, Ctrl+S, deferred_close, durable_stores, native_events PASS, source tree df9c67bf158de4fe7fbd6e4c2eaa3fa05a00d8c9. Product completion 49092141417 jobs151012303832/151012304054 24 summaries/758 PASS per OS (source and installed development wheel); installed native Windows lifecycle 31 checks per locale PASS; NVDA, physical keyboard and native folder picker NOT_RUN. Two recovery archive upload digests match GitHub metadata; actual archive bytes not independently hashed. #4028 donor a8ab27c5 batches.py postimage 03ad996c823b57e9cf277fe34156e695c098686e equals current head. Specific new test_res10_batch_state.py cases are not present in the RES12 donor or receiver logs; do not claim their execution from these runs. RES10 selector was amended in #4028; separate evidence still needed. Current product #2204 head 2548f68c ahead3/behind0 versus tested 6cde; only recording_dialog.py and its tests changed. This preserves backup and batch runtime paths, but new exact native recovery is already running (Linux terminal success, Windows in progress). #4030 voice metadata review is an existing active non-overlapping owner patch; no duplicate implementation or dispatch. No new CEU or common-candidate election.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866056",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866265",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012303832",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012304054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086239895",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4028",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4029",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/6cde554962ce85bab9711c40503b8edcad0e8aa9...2548f68c3d04d8a73cd6853fe97122a52cf814bf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036461"
+    ],
+    "pending_pr": [
+      2204,
+      4030
+    ],
+    "pending_run": [
+      49097036461
+    ],
+    "blocker": "New exact Windows recovery receipt pending; new RES10 batch-state regression execution not evidenced by RES12 logs. D17-B independent quality, rights, actual parity, resources, physical/manual gates and shared candidate reconciliation; D17-C final package prerequisites not satisfied.",
+    "next_action": "Consume existing exact 2548f68c recovery and coordinate RES10/15 on actual batch-state cases and candidate reconciliation. Preserve historic scoped D15 DONE; no duplicate CI or final package.",
+    "updated_utc": "2026-12-13T10:16:46Z",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "common_candidate_changed": false
   }
 }
