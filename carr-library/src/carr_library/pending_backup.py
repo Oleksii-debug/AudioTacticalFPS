@@ -32,6 +32,7 @@ from .ingest.source_profiles import (profile_from_value, profile_from_config,
                                     inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
 from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
 from .audio.jobs import verified_reader, file_identity, _close_stage_resource
+from .audio.media_conversion import _cancellation_queries
 from .native_file_metadata import identity_timestamp_ns
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
@@ -1274,8 +1275,10 @@ def _needs_final_pending_digest():
 
 
 @contextmanager
-def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False,
+                                content_cancelled=None):
     """Retain the journal lease and settled inventory through an outer commit."""
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     actual = _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths)
     if set(actual) != {item['filename'] for item in records}:
         raise ValueError('Published pending import inventory mismatch.')
@@ -1287,6 +1290,7 @@ def _admitted_published_pending(root, records, *, restored_paths=None, cancelled
         # A Stop callback can dispatch a writer. Settle the inventory only after
         # the last such callback, without invoking it between individual members.
         def settle():
+            _check(content_cancelled)
             # NTFS change times can coincide even for different bytes. The
             # journal remains protected by its native lease; other members
             # need a final content check after the last external callback.
@@ -1294,18 +1298,22 @@ def _admitted_published_pending(root, records, *, restored_paths=None, cancelled
             if _needs_final_pending_digest():
                 for item in records:
                     name = item['filename']
-                    if name != 'imports.sqlite' and _entry(root / name, name, lambda: False) != item:
+                    if name != 'imports.sqlite' and _entry(root / name, name, content_cancelled) != item:
                         raise ValueError('Published pending import changed during verification.')
-            if _component_inventory(root, restored_paths=restored_paths) != actual:
+            if _component_inventory(root, restored_paths=restored_paths,
+                                    cancelled=content_cancelled) != actual:
                 raise ValueError('Published pending import changed during verification.')
+            _check(content_cancelled)
 
         _check(cancelled)
         yield settle
 
 
-def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False,
+                             content_cancelled=None):
     """Check exact final pending bytes before the enclosing commit marker."""
-    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled) as settle:
+    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled,
+                                    content_cancelled=content_cancelled) as settle:
         settle()
 
 

@@ -41,6 +41,7 @@ from . import backup_merge_history
 from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE
 from .audio import jobs as file_jobs, voice_profile_backup
 from .audio.jobs import sha256_file, file_identity, verified_reader
+from .audio.media_conversion import _cancellation_queries
 from .native_file_metadata import identity_timestamp_ns
 from .backup_historical import (
     DIRECTORY as HISTORICAL_DIRECTORY, is_state_path as _historical_path,
@@ -1072,7 +1073,8 @@ def _needs_final_library_digest():
 
 
 def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *,
-                               other_roots=(), output_directories=(), cancelled):
+                               other_roots=(), output_directories=(), cancelled,
+                               content_cancelled=lambda: False):
     """Re-admit the published catalog, originals and sidecars before commit.
 
     Earlier admission of a private stage does not prove that the bytes at the
@@ -1081,6 +1083,10 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     def stopping():
         if cancelled():
             raise InterruptedError('Library final payload verification cancelled.')
+        return False
+
+    def content_stopping():
+        _check_backup_stop(content_cancelled)
         return False
 
     def plain_file(path):
@@ -1157,20 +1163,23 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     # Complete cancellable work first. A Stop callback may dispatch a writer;
     # do not invoke one between the final admission of different members.
     def settle_metadata():
-        """Re-admit the captured namespace and identities without external Stop."""
+        """Re-admit identities without mutation-capable Stop observers."""
+        content_stopping()
         if (directory_identity(root) != root_identity
                 or directory_identity(originals) != originals_identity
-                or original_names(check=lambda: None) != expected_names):
+                or original_names(check=content_stopping) != expected_names):
             raise RestoreError('published library original inventory changed during verification')
         if sidecar_root == root:
             _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
-                                 output_directories=output_directories)
+                                 output_directories=output_directories, cancelled=content_cancelled)
         else:
             _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
-                                 output_directories=output_directories)
-            if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
+                                 output_directories=output_directories, cancelled=content_cancelled)
+            if {path.name for path in _children(root, len(expected_roots) + 1,
+                                                cancelled=content_cancelled)} != expected_roots:
                 raise RestoreError('published library root inventory changed during verification')
         for path, inspect, identity, stamp, expected in checked:
+            content_stopping()
             before = inspect(path)
             if _identity(before) != identity or native_stamp(path, before) != stamp:
                 raise RestoreError('published library payload changed during final verification')
@@ -1186,7 +1195,8 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
                 if _identity(before) != identity:
                     raise RestoreError('published library payload changed during final verification')
                 try:
-                    actual = sha256_file(path, expected_identity=file_identity(before))
+                    actual = sha256_file(path, expected_identity=file_identity(before),
+                                         cancelled=content_stopping)
                 except (ValueError, RuntimeError) as exc:
                     raise RestoreError('published library payload changed during final verification') from exc
                 if actual != expected:
@@ -1533,6 +1543,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             (type(source_schema_version) is not int or source_schema_version != 5
              or CURRENT_SCHEMA_VERSION != 6)):
         raise RestoreError('Only an exact V5 source-preserving snapshot is supported.')
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     selected_schema = CURRENT_SCHEMA_VERSION if source_schema_version is None else source_schema_version
     storage_options = {'require_existing_schema': True} if source_schema_version is not None else {}
     limits = capacity(capacity_profile)
@@ -1683,17 +1694,20 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 # The pending tree has a typed, independent byte inventory.
                 # Check the final on-disk files before exposing the outer manifest.
                 from .pending_backup import verify_published_pending
-                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
+                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled,
+                                         content_cancelled=content_cancelled)
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
             settle_payloads = _verify_published_payloads(destination, manifest['database'], manifest['assets'],
                 sidecars, destination / SIDECARS if managed else destination,
-                other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled)
+                other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled,
+                content_cancelled=content_cancelled)
             # Keep the pending journal lease through the enclosing commit.
             if pending is not None:
                 from .pending_backup import _admitted_published_pending
                 admission = _admitted_published_pending(destination / PENDING, pending['files'],
-                                                        cancelled=cancelled)
+                                                        cancelled=cancelled,
+                                                        content_cancelled=content_cancelled)
             else:
                 admission = nullcontext(lambda: None)
             with admission as settle_pending:
@@ -1708,7 +1722,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 settle_payloads()
                 settle_pending()
                 _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
-                    dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), lambda: False)
+                    dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), content_cancelled)
                 _sync_directory(destination)
                 _sync_directory(destination.parent)
     return sha256(raw).hexdigest()
@@ -2186,6 +2200,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     tree for atomic publication at a separately validated final destination.
     Only pending-import location bindings use that final root.
     """
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     source = local_path(source, exists=True)
     _plain(source, directory=True)
@@ -2248,7 +2263,8 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         if manifest.get('pending') is not None:
             from .pending_backup import verify_published_pending
             verify_published_pending(destination, pending['publication_files'],
-                                     restored_paths=pending['paths'], cancelled=cancelled)
+                                     restored_paths=pending['paths'], cancelled=cancelled,
+                                     content_cancelled=content_cancelled)
         _sync_directory(destination / ORIGINALS)
         _sync_directory(destination)
     # Keep the incomplete marker until the final cancellation boundary.
@@ -2258,11 +2274,12 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     settle_payloads = _verify_published_payloads(destination, manifest['database'],
         _asset_manifest(entries) + pending['assets'], sidecars, destination,
         other_roots=(INCOMPLETE, *pending['paths']), output_directories=output_directories,
-        cancelled=cancelled)
+        cancelled=cancelled, content_cancelled=content_cancelled)
     if manifest.get('pending') is not None:
         from .pending_backup import _admitted_published_pending
         admission = _admitted_published_pending(destination, pending['publication_files'],
-                    restored_paths=pending['paths'], cancelled=cancelled)
+                    restored_paths=pending['paths'], cancelled=cancelled,
+                    content_cancelled=content_cancelled)
     else:
         admission = nullcontext(lambda: None)
     with admission as settle_pending:
@@ -2272,6 +2289,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
             raise InterruptedError('Library restore cancelled before completion.')
         settle_payloads()
         settle_pending()
+        _check_backup_stop(content_cancelled)
         (destination / INCOMPLETE).unlink()
         _sync_directory(destination)
         _sync_directory(destination.parent)
