@@ -420,3 +420,66 @@ def test_dispatch_rechecks_authority_after_native_focus(center, change):
     else:
         assert center.frame.working
         assert 'operation is already running' in center.status.value.lower()
+
+
+@pytest.mark.parametrize('locale,expected', [
+    ('en', 'Operation cancelled before it started.'),
+    ('uk', 'Операцію скасовано до її початку.'),
+])
+@pytest.mark.parametrize('boundary', ['disable', 'focus'])
+@pytest.mark.parametrize('prior_cancel', [False, True])
+def test_stop_before_frame_dispatch_is_not_cleared_or_borrowed(
+        center, locale, expected, boundary, prior_cancel):
+    center.frame.ui_language = locale
+    if prior_cancel:
+        center.frame.cancel_event.set()
+    control = center.mutable[0] if boundary == 'disable' else center.status
+    method = 'Disable' if boundary == 'disable' else 'SetFocus'
+    original = getattr(control, method)
+    entered = False
+
+    def callback():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            center.cancel_operation()
+
+    setattr(control, method, callback)
+    center.run()
+    center.frame.run_job.assert_not_called()
+    center.library.run_import_batch.assert_not_called()
+    assert center.frame.cancel_event.is_set() is prior_cancel
+    assert not center.busy and not center.cancel.enabled
+    assert all(item.enabled for item in center.mutable)
+    assert expected in center.status.value
+    assert center.status.focused
+    setattr(control, method, original)
+    center.run()
+    center.frame.run_job.assert_called_once()
+    assert center.busy and center.cancel.enabled
+    assert not center.frame.cancel_event.is_set()
+    center.cancel_operation()
+    assert center.frame.cancel_event.is_set()
+
+
+def test_admission_stop_never_cancels_another_frame_operation(center):
+    original = center.status.SetFocus
+    entered = False
+
+    def focus():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            center.frame.working = True
+            center.cancel_operation()
+
+    center.status.SetFocus = focus
+    center.run()
+    center.frame.run_job.assert_not_called()
+    center.library.run_import_batch.assert_not_called()
+    assert center.frame.working
+    assert not center.frame.cancel_event.is_set()
+    assert not center.busy and not center.cancel.enabled
+    assert 'Operation cancelled before it started.' in center.status.value
