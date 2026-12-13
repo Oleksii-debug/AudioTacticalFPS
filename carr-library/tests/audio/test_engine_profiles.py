@@ -582,3 +582,57 @@ def test_registered_speech_refuses_relocated_installation_at_operation_boundary(
     assert cwd / command[command.index('--model') + 1] == relocated.parent / 'voice.onnx'
     assert cwd / command[command.index('--config') + 1] == relocated.parent / 'voice.json'
     assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+@pytest.mark.parametrize('operation', ['voices', 'review_voice', 'cache_identity'])
+@pytest.mark.parametrize('fault', ['voice.onnx', 'voice.json', 'piper.exe', 'stop', None])
+def test_registered_speech_rechecks_reviewed_assets_after_adapter_returns(
+        tmp_path, monkeypatch, operation, fault):
+    """The actual registered adapter must not return a stale voice/cache authority."""
+    from carr_library.runtime_settings import _ProfileSpeechEngine
+
+    registry, selected = store(tmp_path), installation(tmp_path)
+    registered = registry.register(selected)
+    adapter = _ProfileSpeechEngine(registry, registered)
+    chosen = adapter.voices()[0]
+    initial = adapter.cache_identity(chosen.id)
+    underlying = getattr(adapter._adapter, operation)
+    reviewed = False
+    observed = False
+
+    def observe_review(*args, **kwargs):
+        nonlocal reviewed
+        result = underlying(*args, **kwargs)
+        reviewed = True
+        return result
+
+    def cancelled():
+        nonlocal observed
+        if not reviewed or observed:
+            return False
+        observed = True
+        if fault == 'stop':
+            return True
+        if fault is not None:
+            asset = selected.parent / fault
+            before = asset.stat()
+            asset.write_bytes(b'x' * before.st_size)
+            os.utime(asset, ns=(before.st_atime_ns, before.st_mtime_ns))
+        return False
+
+    monkeypatch.setattr(adapter._adapter, operation, observe_review)
+    args = () if operation == 'voices' else (chosen.id,)
+    call = getattr(adapter, operation)
+    if fault == 'stop':
+        with pytest.raises(InterruptedError, match='cancelled'):
+            call(*args, cancelled=cancelled)
+    elif fault is not None:
+        with pytest.raises(ModelManifestError, match='Checksum'):
+            call(*args, cancelled=cancelled)
+    else:
+        result = call(*args, cancelled=cancelled)
+        expected = ((chosen,) if operation == 'voices'
+                    else (chosen, initial) if operation == 'review_voice' else initial)
+        assert result == expected
+    assert reviewed and observed
+    assert registry.snapshot().profiles == (registered,)
