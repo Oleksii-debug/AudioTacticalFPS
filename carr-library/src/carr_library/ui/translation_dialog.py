@@ -603,30 +603,41 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         return json.loads(saved[1])
 
     def review_terms(event=None):
-        if busy or current_job is not None or not scope_current():
+        if not alive or busy or current_job is not None or not scope_current():
             return
+        snapshot = source_selection_snapshot()
+        saved = controller.terminology_selection
+        policy = controller.task_policy
         try:
             account, value, first, last, _ = values()
             controller.check_policy(account)
+            key = terminology_key(account, value, first, last, structured_source)
+
+            def review_current():
+                # Neither a terminology edit nor a clear confirmation may
+                # borrow a newer job, preview, policy or terminology review.
+                if (not source_selection_current(snapshot)
+                        or controller.terminology_selection is not saved
+                        or controller.task_policy is not policy):
+                    return False
+                account_now, value_now, first_now, last_now, _ = values()
+                return key == terminology_key(account_now, value_now, first_now, last_now, structured_source)
+
             if not supports_background(account):
-                if controller.terminology_selection is not None and wx.MessageBox(
+                if saved is not None and wx.MessageBox(
                         t('Clear the previous local terminology review?'), t('Local terminology'),
-                        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, dialog) == wx.YES:
+                        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, dialog) == wx.YES and review_current():
+                    controller.check_policy(profile())
                     controller.terminology_selection = controller.reviewed = None
                     report('Local terminology cleared. Preview again.')
                     controls()
                 return
-            key = terminology_key(account, value, first, last, structured_source)
             fragments = terminology_fragments(account, value, structure=structured_source)
-            saved = controller.terminology_selection
             previous = json.loads(saved[1]) if saved is not None and saved[0] == key else None
             accepted, terms = edit_terminology(dialog, t, fragments, previous)
-            if not accepted or busy or current_job is not None or not scope_current():
+            if not accepted or not review_current():
                 return
-            account_now, value_now, first_now, last_now, _ = values()
-            if key != terminology_key(account_now, value_now, first_now, last_now, structured_source):
-                raise ValueError('The terminology source, account or language pair changed. Review or clear terminology.')
-            controller.check_policy(account_now)
+            controller.check_policy(profile())
             controller.terminology_selection = None if terms is None else (key, canonical(terms))
             controller.reviewed = None
             if terms is None:
@@ -636,7 +647,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                          terms=json.dumps(terms, ensure_ascii=False, indent=2)))
             controls()
         except Exception as exc:
-            report(str(exc))
+            if source_selection_current(snapshot):
+                report(str(exc))
 
     def preview(event=None):
         try:
