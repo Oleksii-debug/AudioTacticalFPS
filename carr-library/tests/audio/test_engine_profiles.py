@@ -520,8 +520,8 @@ def test_registered_speech_refuses_relocated_installation_at_operation_boundary(
     output = tmp_path / 'final.wav'
     calls = []
 
-    def synthesize_child(command, *, output, **kwargs):
-        calls.append(tuple(str(part) for part in command))
+    def synthesize_child(command, *, output, cwd, **kwargs):
+        calls.append((cwd, tuple(str(part) for part in command)))
         silence(output, 240, sample_rate=24000)
 
     monkeypatch.setattr(engines, '_run', synthesize_child)
@@ -576,6 +576,9 @@ def test_registered_speech_refuses_relocated_installation_at_operation_boundary(
     fresh.synthesize('Текст', output, voice=chosen.id, language='uk')
     assert output.is_file()
     assert len(calls) == (1 if boundary == 'cached' else 2)
-    assert str(relocated.parent / 'voice.onnx') in calls[-1]
-    assert str(selected.parent / 'voice.onnx') not in calls[-1]
+    cwd, command = calls[-1]
+    assert cwd == relocated.parent
+    assert command[0] == str(relocated.parent / 'piper.exe')
+    assert cwd / command[command.index('--model') + 1] == relocated.parent / 'voice.onnx'
+    assert cwd / command[command.index('--config') + 1] == relocated.parent / 'voice.json'
     assert not list(tmp_path.glob('.registered-speech-*'))

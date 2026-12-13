@@ -372,7 +372,8 @@ class _ProfileSpeechEngine:
     def _admit(self, cancelled):
         if self.engine == 'piper' and self._adapter is not None:
             # Piper's operation validates this registration and its assets once.
-            self._current_registration(self._adapter.manifest.manifest_sha256, lambda: False)
+            self._current_registration(self._adapter.manifest.manifest_sha256, cancelled,
+                                       initial=True)
             return self._adapter
         reviewed = self.store.admit(self.profile_id, engine=self.engine, cancelled=cancelled)
         if str(reviewed.manifest.path) != self._manifest_path:
@@ -408,7 +409,7 @@ class _ProfileSpeechEngine:
         return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
                        name=profile.name + ' — ' + voice.name)
 
-    def _current_registration(self, manifest_sha256, cancelled):
+    def _current_registration(self, manifest_sha256, cancelled, *, initial=False):
         # The underlying operation may take time (including model hashing).
         # Recheck the small registration after it returns, without hashing
         # the same assets again. In particular these voices can be carriers
@@ -417,6 +418,8 @@ class _ProfileSpeechEngine:
         try:
             profile = self.store.snapshot().profile(self.profile_id)
         except ValueError as exc:
+            if initial:
+                raise  # Keep the original missing-registration admission diagnostic.
             raise ModelManifestError('The local speech profile changed during its voice review.') from exc
         if not profile.enabled:
             raise ModelManifestError('The local speech profile changed during its voice review: disabled.')
