@@ -164,3 +164,36 @@ def test_unclassified_comma_dash_tail_never_becomes_actor_text(source):
     assert tuple(t.line for t in proposal.turns) == (2,)
     assert approved_script(text, proposal, ('Actor',)) == (
         'Narrator: ' + source + '\r\nActor: Ready?')
+
+
+@pytest.mark.parametrize('source,spoken,before', (
+    ('The door clicked. Mara asked, “Ready?”', 'Ready?', 'The door clicked. Mara asked,'),
+    ('The bell rang! He whispered, "Stay here."', 'Stay here.', 'The bell rang! He whispered,'),
+    ('Двері зачинилися. Олена сказала: «Зачекай».', 'Зачекай.', 'Двері зачинилися. Олена сказала:'),
+    ('Чути гуркіт? Він запитав: «Що сталося?»', 'Що сталося?', 'Чути гуркіт? Він запитав:'),
+))
+def test_explicit_report_after_complete_narrative_sentence(source, spoken, before):
+    # Authored cases independent of the external observation corpus.
+    proposal = suggest(source)
+    turn, = proposal.turns
+    assert proposal == suggest(source)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    assert (turn.start, turn.end, turn.raw) == (0, len(source), source)
+    assert (turn.suggested_role, turn.spoken, turn.narration_before, turn.narration_after) == (
+        'Dialogue', spoken, before, '')
+    assert approved_script(source, proposal, ('Actor',)) == (
+        'Narrator: ' + before + '\nActor: ' + spoken)
+
+
+@pytest.mark.parametrize('source', (
+    'The door clicked. Mara never said, “Ready?”',
+    'The door clicked. The article discussed what Mara said, “Winter”.',
+    'Двері зачинилися. Олена не сказала: «Зачекай».',
+    'Двері зачинилися. Він записав те, що Олена сказала: «Зима».',
+))
+def test_new_sentence_boundary_does_not_authorize_indirect_or_negated_report(source):
+    text = source + '\r\n— Ready?'
+    proposal = suggest(text)
+    assert tuple(turn.line for turn in proposal.turns) == (2,)
+    assert approved_script(text, proposal, ('Actor',)) == (
+        'Narrator: ' + source + '\r\nActor: Ready?')
