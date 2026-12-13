@@ -281,8 +281,11 @@ class ReadingDialog:
         return button
 
     def _error(self, error):
+        if self.closed:
+            return
         self.status.ChangeValue(self._text(str(error)))
-        self.status.SetFocus()
+        if not self.closed:
+            self.status.SetFocus()
 
     def edit_reading_copy(self, event=None):
         def opened(page):
@@ -326,18 +329,29 @@ class ReadingDialog:
             self._error(exc)
 
     def _operation_controls(self, busy):
+        if self.closed:
+            return
         if busy:
             self.cancel.Enable()
+            if self.closed:
+                return
             if any(button.HasFocus() for button in self.buttons):
                 self.cancel.SetFocus()
             for button in self.buttons:
+                if self.closed:
+                    return
                 button.Disable()
         else:
             for button in self.buttons:
+                if self.closed:
+                    return
                 button.Enable()
+            if self.closed:
+                return
             if self.cancel.HasFocus():
                 self.status.SetFocus()
-            self.cancel.Disable()
+            if not self.closed:
+                self.cancel.Disable()
 
     def _run(self, title, operation, done):
         if self.closed:
@@ -347,8 +361,14 @@ class ReadingDialog:
             return
         self.busy = True
         self.cancelled.clear()
-        self.status.ChangeValue(self._text(title) + '…')
-        self._operation_controls(True)
+
+        def settle():
+            # Native Enable/SetFocus can synchronously reenter reader actions.
+            # Retain this operation's admission until those calls return.
+            try:
+                self._operation_controls(False)
+            finally:
+                self.busy = False
 
         def work():
             self.controller.check()
@@ -358,9 +378,10 @@ class ReadingDialog:
             def apply():
                 if self.closed:
                     return
-                self.busy = False
-                self._operation_controls(False)
                 try:
+                    settle()
+                    if self.closed:
+                        return
                     result = future.result()
                     self.controller.check()
                     done(result)
@@ -369,10 +390,17 @@ class ReadingDialog:
             if not self.closed:
                 self.wx.CallAfter(apply)
         try:
+            self.status.ChangeValue(self._text(title) + '…')
+            self._operation_controls(True)
+            if self.closed:
+                self.busy = False
+                return
+            # A native status/control event may have retired admission before
+            # the worker was submitted. Do not start a retired operation.
+            self.controller.check()
             self.executor.submit(work).add_done_callback(finish)
         except Exception as exc:
-            self.busy = False
-            self._operation_controls(False)
+            settle()
             self._error(exc)
 
     def _page(self, navigation):

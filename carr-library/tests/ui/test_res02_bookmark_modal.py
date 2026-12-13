@@ -148,3 +148,91 @@ def test_empty_bookmark_list_keeps_existing_guidance():
     assert calls == prompts == destroyed == []
     assert 'no page bookmarks yet' in dialog.status.value
     assert dialog.focus == 'status'
+
+
+@pytest.mark.parametrize('point', ['status', 'enable', 'focus'])
+@pytest.mark.parametrize('retirement', ['cancel', 'close'])
+def test_retired_admission_never_submits_worker(point, retirement):
+    dialog, calls, _, _, _ = reader([])
+    submitted = []
+    original_submit = dialog.executor.submit
+    dialog.executor.submit = lambda work: (submitted.append(True), original_submit(work))[1]
+    fired = False
+
+    def retire():
+        nonlocal fired
+        if not fired:
+            fired = True
+            dialog.cancelled.set()
+            if retirement == 'close':
+                dialog.closed = True
+
+    if point == 'status':
+        original = dialog.status.ChangeValue
+        dialog.status.ChangeValue = lambda value: (original(value), retire())
+    elif point == 'enable':
+        original = dialog.cancel.Enable
+        dialog.cancel.Enable = lambda: (original(), retire())
+    else:
+        dialog.focus = 'button'
+        original = dialog.cancel.SetFocus
+        dialog.cancel.SetFocus = lambda: (original(), retire())
+
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('done'))
+    assert fired
+    assert submitted == calls == []
+    assert not dialog.busy
+    if retirement == 'cancel':
+        assert dialog.status.value == 'Reading operation cancelled.'
+        assert not dialog.cancel.enabled and dialog.buttons[0].enabled
+        dialog._run('Retry', lambda: calls.append('retry'), lambda _: calls.append('accepted'))
+        assert calls == ['retry', 'accepted']
+
+
+@pytest.mark.parametrize('retirement', ['cancel', 'close'])
+def test_retired_completion_cannot_be_revived_by_control_reentry(retirement):
+    dialog, calls, _, _, _ = reader([])
+    original = dialog.buttons[0].Enable
+    fired = False
+
+    def enable():
+        nonlocal fired
+        original()
+        if not fired:
+            fired = True
+            dialog.cancelled.set()
+            if retirement == 'close':
+                dialog.closed = True
+            # A queued command must not clear the old cancellation and run
+            # before the previous operation has settled its controls.
+            dialog._run('Competing command', lambda: calls.append('competing'), lambda _: None)
+
+    dialog.buttons[0].Enable = enable
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('old result'))
+    assert fired
+    assert calls == ['work']
+    assert not dialog.busy
+    if retirement == 'cancel':
+        assert dialog.status.value == 'Reading operation cancelled.'
+        dialog._run('Retry', lambda: calls.append('retry'), lambda _: calls.append('accepted'))
+        assert calls == ['work', 'retry', 'accepted']
+
+
+def test_settlement_blocks_competing_command_but_allows_next_explicit_command():
+    dialog, calls, _, _, _ = reader([])
+    original = dialog.buttons[0].Enable
+    fired = False
+
+    def enable():
+        nonlocal fired
+        original()
+        if not fired:
+            fired = True
+            dialog._run('Competing command', lambda: calls.append('competing'), lambda _: None)
+
+    dialog.buttons[0].Enable = enable
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('accepted'))
+    assert calls == ['work', 'accepted']
+    assert not dialog.busy and not dialog.cancel.enabled
+    dialog._run('Next', lambda: calls.append('next'), lambda _: calls.append('accepted next'))
+    assert calls == ['work', 'accepted', 'next', 'accepted next']
