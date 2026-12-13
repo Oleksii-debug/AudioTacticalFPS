@@ -636,3 +636,91 @@ def test_registered_speech_rechecks_reviewed_assets_after_adapter_returns(
         assert result == expected
     assert reviewed and observed
     assert registry.snapshot().profiles == (registered,)
+
+@pytest.mark.parametrize('operation', ['voices', 'review_voice', 'cache_identity'])
+def test_registered_speech_pure_stop_during_final_asset_review(tmp_path, monkeypatch, operation):
+    """Stop arriving during the actual final model hash must not return metadata."""
+    from threading import Event
+    from carr_library.audio import model_manifest
+    from carr_library.runtime_settings import _ProfileSpeechEngine
+
+    registry, selected = store(tmp_path), installation(tmp_path)
+    registered = registry.register(selected)
+    adapter = _ProfileSpeechEngine(registry, registered)
+    chosen = adapter.voices()[0]
+    stop = Event()
+    reviewed = False
+    observed = False
+    underlying = getattr(adapter._adapter, operation)
+    actual_digest = model_manifest._digest_snapshot
+
+    def observe_review(*args, **kwargs):
+        nonlocal reviewed
+        result = underlying(*args, **kwargs)
+        reviewed = True
+        return result
+
+    def stop_inside_final_hash(path, **kwargs):
+        nonlocal observed
+        if reviewed and not observed and path.name == 'voice.onnx':
+            observed = True
+            stop.set()
+        return actual_digest(path, **kwargs)
+
+    monkeypatch.setattr(adapter._adapter, operation, observe_review)
+    monkeypatch.setattr(model_manifest, '_digest_snapshot', stop_inside_final_hash)
+    args = () if operation == 'voices' else (chosen.id,)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        getattr(adapter, operation)(*args, cancelled=stop.is_set)
+    assert reviewed and observed
+    assert registry.snapshot().profiles == (registered,)
+    stop.clear()
+    assert adapter.voices()[0] == chosen
+
+
+def test_registered_speech_pure_stop_during_outer_publication_hash(tmp_path, monkeypatch):
+    """Keep the original output unpublished if Stop arrives during final admission."""
+    from threading import Event
+    from carr_library.audio import jobs, model_manifest
+    from carr_library.audio.ffmpeg import silence
+    from carr_library.runtime_settings import _ProfileSpeechEngine
+
+    registry, selected = store(tmp_path), installation(tmp_path)
+    registered = registry.register(selected)
+    adapter = _ProfileSpeechEngine(registry, registered)
+    chosen = adapter.voices()[0]
+    output = tmp_path / 'final.wav'
+    stop = Event()
+    inside_outer = observed = False
+    actual_publish = jobs.publish_noreplace
+    actual_digest = model_manifest._digest_snapshot
+
+    def observe_outer(source, destination, **kwargs):
+        nonlocal inside_outer
+        if destination != output:
+            return actual_publish(source, destination, **kwargs)
+        inside_outer = True
+        try:
+            return actual_publish(source, destination, **kwargs)
+        finally:
+            inside_outer = False
+
+    def stop_inside_final_hash(path, **kwargs):
+        nonlocal observed
+        if inside_outer and not observed and path.name == 'voice.onnx':
+            observed = True
+            stop.set()
+        return actual_digest(path, **kwargs)
+
+    monkeypatch.setattr(engines, '_run', lambda command, *, output, **kwargs:
+                        silence(output, 240, sample_rate=24000))
+    monkeypatch.setattr(jobs, 'publish_noreplace', observe_outer)
+    monkeypatch.setattr(model_manifest, '_digest_snapshot', stop_inside_final_hash)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        adapter.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=stop.is_set)
+    assert observed and not output.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
+    assert registry.snapshot().profiles == (registered,)
+    stop.clear()
+    adapter.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=stop.is_set)
+    assert output.is_file()
