@@ -969,3 +969,60 @@ def test_managed_voice_rechecks_consent_at_publication(tmp_path, monkeypatch, bo
     assert len(engine.calls) == 1
     assert original.read_bytes() == before
     assert not list(tmp_path.glob('.managed-voice-*'))
+
+
+@pytest.mark.parametrize('target', ['reference', 'output'])
+def test_managed_voice_polls_direct_stop_inside_final_digest(tmp_path, monkeypatch, target):
+    from threading import Event
+    from carr_library.audio import jobs, voice_profiles
+
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    reference = store.root / saved['profile']['versions'][-1]['reference']['filename']
+    output = tmp_path / 'final-stop.wav'
+    stop = Event()
+    inside_publish = False
+    interrupted_digest = []
+    actual_publish = jobs.publish_noreplace
+    actual_digest = voice_profiles.sha256_file
+    before = original.read_bytes()
+
+    def publish(source, destination, **kwargs):
+        nonlocal inside_publish
+        if Path(destination) != output:
+            return actual_publish(source, destination, **kwargs)
+        inside_publish = True
+        try:
+            return actual_publish(source, destination, **kwargs)
+        finally:
+            inside_publish = False
+
+    def digest(path, **kwargs):
+        chosen = (Path(path) == reference if target == 'reference'
+                  else Path(path).name == 'speech.wav')
+        if inside_publish and chosen and not stop.is_set():
+            stop.set()
+            try:
+                return actual_digest(path, **kwargs)
+            except jobs.RenderCancelled:
+                interrupted_digest.append(target)
+                raise
+        return actual_digest(path, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    monkeypatch.setattr(voice_profiles, 'sha256_file', digest)
+    with pytest.raises((jobs.RenderCancelled, InterruptedError)):
+        managed.synthesize('Reviewed.', output, voice=voice, language='en',
+                           cancelled=stop.is_set)
+    assert interrupted_digest == [target]
+    assert not output.exists()
+    assert not list(tmp_path.glob('.managed-voice-*'))
+    assert original.read_bytes() == before
+    stop.clear()
+    # Use the real digest and publisher for an independent retry.
+    monkeypatch.setattr(voice_profiles, 'sha256_file', actual_digest)
+    monkeypatch.setattr(jobs, 'publish_noreplace', actual_publish)
+    assert managed.synthesize('Reviewed.', output, voice=voice, language='en',
+                              cancelled=stop.is_set) == output
+    assert output.read_bytes() == before
