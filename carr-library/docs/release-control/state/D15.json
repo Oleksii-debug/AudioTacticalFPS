@@ -6178,7 +6178,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T15:21:00Z",
+  "updated_utc": "2026-12-13T15:24:13Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -8956,6 +8956,52 @@
     "next_action": "Consume current automatic qualification without repeat of exact six accepted #4036 process controls; reconcile common-candidate voice/recovery dependencies with RES15 and preserve historic Plan7/D15. Reuse earlier qualified receipts where paths and test validity match. No final package before D17-B.",
     "compatibility": "D15-A/B/C and historic Plan7 accepted on elected ab1f6ea retained. #4036 only changes shared CI failure diagnostic and additive tests; exact target runner/test postimages verified, no relaxation. #4037 voice runtime already qualified in narrow source scope, natural successor combined qualification pending. No new CEU.",
     "updated_utc": "2026-12-13T14:17:30Z",
+    "new_done_ceu_ids": []
+  },
+  "res12_final_library_pending_pure_stop_4045_20261213": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "22da92251e7faabd677b05c38972e19150f9cba3",
+    "product_parent_sha": "e56790de936c01e7f5e3ac7f3c7d1dae2afdbd2e",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Accepted pending exact 14ea5cd8 recovery run49120487393 primary jobs151100438764 Windows 73 strict receipts/1587 executions, 151100438491 Linux 67/1598; zero failed/skipped/nonzero; 14/14 complete pending backup per OS including receiptless legacy refusal. Windows source native EN/UK 98 checks each, physical/NVDA NOT_RUN. afb17145 product49120215430 primary 24 strict source/installed receipts/758 each OS, 539 Python files matched; preceding recovery/research/OmniVoice groups terminal SUCCESS by metadata. Exact 14ea product49120481814 and research49120487445 CANCELLED, not accepted; successor current gates pending. Parent 14ea..e567 is 7 ahead/0 behind with exactly seven paths; all seven #4038/#4039/#4040 donor postimages match live product. #4038 primary source run49120438717 344 executions each OS, 292 recording-dialog cases + other controls; #4039 music run49120604693 Windows1910 PASS/21 SKIP, Linux1922 PASS/9 SKIP (optional native resources/tensor etc unavailable; not full music acceptance); #4040 OpenVoice run49120627986 1903 each OS and OmniVoice49120628034 2388 each OS. No duplicate integration or actual model quality claim. Independent source review found material D15 cancellation defect: create_backup/restore_backup accept explicit content_cancelled but final library/pending rehash and commit boundary drop it; direct thread-safe Event can be set after last observer and still admit manifest/remove incomplete marker. Existing _cancellation_queries reused; pure Stop polled during bounded final hashes, metadata inventory and commit, while arbitrary legacy observers remain fenced; journal lease and exact digests unchanged. Added 8 regression cases on real synthetic temporary library/pending graph, forcing Windows final digest path on both hosts, direct Event and explicit pure query for backup and restore, requiring no manifest or retained incomplete marker and intact source archive. Created draft #4045 on exact current #2204, no open claim overlap (4041/4042/4043 checked). Exact compare one commit, three paths only; all postimages verified by content readback: library_backup.py6927c2c70127d5ccd583655b00346f1b6a7165b9, pending_backup.py726a54a0816c18b0ba819198114821d21e45592e, test_res12_library_digest_settlement.py38c08df88af8891a5f04677a1c68948f8403729f. Test execution and integration NOT_RUN at this receipt; no new final package, threshold change, independent archive byte download/hash or new CEU.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120487393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120215430",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120481814",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120487445",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4038",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120438717",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4039",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120604693",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4040",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120627986",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49120628034",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e56790de936c01e7f5e3ac7f3c7d1dae2afdbd2e...22da92251e7faabd677b05c38972e19150f9cba3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49127450949"
+    ],
+    "pending_pr": [
+      4045,
+      2204,
+      4041,
+      4042,
+      4043,
+      3933,
+      3956,
+      3942
+    ],
+    "pending_run": [
+      49127450949,
+      49126773217,
+      49126763704,
+      49126773162,
+      49126932813,
+      49126950079
+    ],
+    "blocker": "New exact #4045 dual-OS source/native qualification queued; do not merge on old product green jobs. Current product successor recovery/product/research qualification not terminal at read; cancelled 14ea product/research retained. D17-B independent quality/rights/physical gates, P8 and common candidate remain; D17-C exact signed package not accepted.",
+    "next_action": "Consume #4045 existing exact run49127450949; check all eight cases and retained strict suite/native gate, repair only actual failure, then receive with expected head and current preimage check. Preserve historical D15-A/B/C and Plan7 on elected candidate; mark the final Stop contract as requiring successor compatibility, no blanket reopening or candidate election. Other open owner PRs retain exact prerequisites; no duplicate implementation/CI. No final package before D17-B.",
+    "compatibility": "Historical D15 registered DONE unchanged on elected SHA. New material final-content cancellation contract has an identified defect on live receiver and proposed tested-scope fix; exact integration and regression acceptance pending. All adverse/skipped/cancelled results preserved.",
+    "updated_utc": "2026-12-13T15:24:13Z",
     "new_done_ceu_ids": []
   }
 }
