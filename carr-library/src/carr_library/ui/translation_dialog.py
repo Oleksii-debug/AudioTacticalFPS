@@ -530,32 +530,54 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                count=len(document['documents'])))
         controls()
 
+    def source_selection_snapshot():
+        return (selected.GetValue(), job_title.GetValue(), structured_source, controller.reviewed)
+
+    def source_selection_current(snapshot):
+        # A nested native dialog can return after the parent has selected a
+        # saved job, closed, switched libraries or reviewed a different source.
+        # Do not replace that newer authority with the retired chooser result.
+        return (alive and not busy and current_job is None and scope_current()
+                and selected.GetValue() == snapshot[0] and job_title.GetValue() == snapshot[1]
+                and structured_source is snapshot[2] and controller.reviewed is snapshot[3])
+
     def choose_documents(event=None):
-        if busy or current_job is not None:
+        if not alive or busy or current_job is not None or not scope_current():
             return
+        snapshot = source_selection_snapshot()
         try:
             from .translation_sources import choose_translation_sources
             document = choose_translation_sources(frame, dialog)
-            if document is not None:
+            if document is not None and source_selection_current(snapshot):
                 captured(document)
         except Exception as exc:
-            report(str(exc))
+            if source_selection_current(snapshot):
+                report(str(exc))
 
     def preserve_structure(event=None):
-        if busy or current_job is not None:
+        if not alive or busy or current_job is not None or not scope_current():
             return
+        snapshot = source_selection_snapshot()
         choice = wx.SingleChoiceDialog(dialog,
             t('Choose a tested text structure profile. Other layout is not reconstructed.'),
             t('Translation structure'), [t('Paragraph boundaries'), t('Markdown ATX headings, paragraphs and literal fenced code')])
         try:
-            if choice.ShowModal() != wx.ID_OK:
+            if choice.ShowModal() != wx.ID_OK or not source_selection_current(snapshot):
                 return
             markdown = choice.GetSelection() == 1
         finally:
             choice.Destroy()
-        value, source_title = selected.GetValue(), job_title.GetValue()
+        if not source_selection_current(snapshot):
+            return
+        value, source_title = snapshot[:2]
+
+        def captured_current(document):
+            if source_selection_current(snapshot):
+                captured(document)
+
         begin('Capturing exact translation text structure',
-              lambda: capture_text(value, title=source_title, markdown=markdown, cancelled=stopped), captured)
+              lambda: capture_text(value, title=source_title, markdown=markdown, cancelled=stopped),
+              captured_current)
 
     def use_editable_text(event=None):
         nonlocal structured_source
