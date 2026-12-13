@@ -711,7 +711,22 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49055260826/artifacts/16651247278",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49055260826/artifacts/16651162989",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/5355a4e013ca31f69620aef81e69ae6d35c6ba77/carr-library/src/carr_library",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ab1f6ea1874a17607c65e241ffc0e7f7f510cce9...5355a4e013ca31f69620aef81e69ae6d35c6ba77"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ab1f6ea1874a17607c65e241ffc0e7f7f510cce9...5355a4e013ca31f69620aef81e69ae6d35c6ba77",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4023",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4025",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2800982ebb60f267d61e048caa089fdc7396300d...971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510125/job/150942739127",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510125/job/150942739247",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510140/job/150942739051",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510140/job/150942739257",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567769/job/150958681203",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567769/job/150958681433",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567673/job/150958681051",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567673/job/150958681309",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747/job/150958681259",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747/job/150958681545",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567682"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
@@ -722,16 +737,14 @@
       "pending_pr": [
         2204,
         3956,
-        3933,
-        4025
+        3933
       ],
       "pending_run": [
-        49070510125,
-        49070510140
+        49075567682
       ],
       "blocker": "D08-C exact common candidate full import→play→convert→reopen/recovery with actual physical hearing and manual NVDA remains unaccepted; no new final package authorization or build.",
-      "next_action": "Consume terminal existing reader and OmniVoice runs only for material runtime/consent delta, and #4025 when integrated and qualified. Retain scoped D08-A/B; D08-C requires actual authorized physical hearing and manual NVDA for full import/play/convert/reopen/recovery on compatible elected candidate. No final package before D17-B and permission.",
-      "updated_utc": "2026-12-13T05:13:36Z",
+      "next_action": "Consume terminal recovery 49075567682 only for changed dependencies; reuse exact 971253d source/native/recording scope, no unchanged rerun. D08-C still requires authorized physical sound and manual NVDA full import→play→convert→reopen/recovery on compatible elected candidate. No final package before D17-B/permission; coordinate #3956/#3933 existing lanes, do not duplicate.",
+      "updated_utc": "2026-12-13T06:21:00Z",
       "independent_picker_8ea_execution_review": {
         "status": "FAIL",
         "source_commit": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
@@ -3383,6 +3396,41 @@
         "next_action": "Consume terminal existing reader and OmniVoice runs only for material runtime/consent delta, and #4025 when integrated and qualified. Retain scoped D08-A/B; D08-C requires actual authorized physical hearing and manual NVDA for full import/play/convert/reopen/recovery on compatible elected candidate. No final package before D17-B and permission.",
         "whole_criterion_promoted": false,
         "updated_utc": "2026-12-13T05:13:36Z"
+      },
+      "carrier_relocation_recording_gate_971253d_20261213": {
+        "status": "INTEGRATED_RELOCATION_AND_RECORDING_GATE_SOURCE_NATIVE_PASS_NO_NEW_CEU",
+        "candidate_sha": "971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+        "elected_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+        "verified_scope": "Consumed pending 49070510125 reader all six jobs and 49070510140 OmniVoice both OS success; original media/native logs at 2800982 report 1266/12 PASS, 0 failures/skips. #4025 merged as 971253d; exact 8-commit ancestry delta from 2800982 has five files, only runtime_settings.py is runtime change: binds cached speech adapter and final publication to registered manifest path, adds three relocation regressions; #4023 OCR fixture+selector and #4026 permanent recording gate merged. Exact 971253d run49075567769 all six jobs successful; parsed original media/native logs: 6 suites/1266 PASS, 3 suites/12 PASS, zero failure/skip/nonzero exit; actual native SAPI5 Microsoft David Desktop en-US prepared PCM 59988 frames/24000Hz, controlled 39992 frames, exact retained cursor; 64 appearance and 48 speech-preparation native checks. Physical playback/keyboard/NVDA NOT_RUN. Run49075567673 actual original pytest summary 2369 PASS per OS; run49075567747 exact recording/progress receipts 299 PASS per OS, 10 subtests per OS separately, no failures/skips. Recovery 49075567682 Linux success, Windows still in progress at observation. No new runtime changes authored, redispatch, final build, original artifact byte rehash, or full transitive dependency compatibility claim. D08-A/B scoped DONE preserved; D08-C exact physical hearing/manual NVDA common candidate still absent. Reviewed residual scopes D01/02/03/04/05/06/07/09/10/12/13/15/16/17/18; external evidence, existing owned repair or quality thresholds remain; #3956/#3933 open active research lanes, no duplicate work. Elected RELEASE ab1f6ea remains distinct.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4023",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4025",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2800982ebb60f267d61e048caa089fdc7396300d...971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510125/job/150942739127",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510125/job/150942739247",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510140/job/150942739051",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070510140/job/150942739257",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567769/job/150958681203",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567769/job/150958681433",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567673/job/150958681051",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567673/job/150958681309",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747/job/150958681259",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747/job/150958681545",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567682"
+        ],
+        "pending_pr": [
+          2204,
+          3956,
+          3933
+        ],
+        "pending_run": [
+          49075567682
+        ],
+        "blocker": "D08-C exact common candidate full import→play→convert→reopen/recovery with actual physical hearing and manual NVDA remains unaccepted; no new final package authorization or build.",
+        "next_action": "Consume terminal recovery 49075567682 only for changed dependencies; reuse exact 971253d source/native/recording scope, no unchanged rerun. D08-C still requires authorized physical sound and manual NVDA full import→play→convert→reopen/recovery on compatible elected candidate. No final package before D17-B/permission; coordinate #3956/#3933 existing lanes, do not duplicate.",
+        "whole_criterion_promoted": false,
+        "updated_utc": "2026-12-13T06:21:00Z"
       }
     }
   ]
