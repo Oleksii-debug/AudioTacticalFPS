@@ -6053,7 +6053,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T12:20:00Z",
+  "updated_utc": "2026-12-13T12:32:39Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -8709,7 +8709,7 @@
     "common_candidate_changed": false
   },
   "res12_4033_received_receiptless_negative_4035_20261213": {
-    "status": "IN_PROGRESS",
+    "status": "DONE_BOUNDED_RECEIPTLESS_REGRESSION_AND_EXACT_RECEPTION",
     "candidate_sha": "29ed8e4dd69c9f605975ce7c442665eea4e0c44a",
     "product_sha": "9b22de49e3a3779fc052ec6026f184d71f30c014",
     "tested_sha": "9b2aab1f469252960061bd0508fb47d98c6f7773",
@@ -8723,19 +8723,45 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108266688",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108732261"
     ],
-    "pending_pr": [
-      4035,
-      2204
-    ],
-    "pending_run": [
-      49108266688,
-      49108732261
-    ],
+    "pending_pr": [],
+    "pending_run": [],
     "blocker": "New receiptless regression test not yet executed/integrated. D17-B independent quality, rights, actual parity, resources, physical/manual gates and shared candidate reconciliation; D17-C final package prerequisites not satisfied.",
-    "next_action": "Consume #4035 exact existing CI when available, repair fixture if needed without weakening assertions, then receive test-only PR when compatible. Accept current receiver terminal recovery. Preserve prior scoped D15 DONE; no final package.",
-    "updated_utc": "2026-12-13T12:20:00Z",
+    "next_action": "Exact terminal receipt and normal product reception recorded in res12_4035_receiptless_regression_integrated_20261213; do not repeat or merge again.",
+    "updated_utc": "2026-12-13T12:32:39Z",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "common_candidate_changed": false
+    "common_candidate_changed": false,
+    "completed_successor_sha": "bb72988e23e725e1eb5ea512bc6bda89cd145077",
+    "completed_run": 49108732261
+  },
+  "res12_4035_receiptless_regression_integrated_20261213": {
+    "status": "DONE_BOUNDED_RECEIPTLESS_REGRESSION_AND_EXACT_RECEPTION",
+    "candidate_sha": "bb72988e23e725e1eb5ea512bc6bda89cd145077",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Accepted terminal run49108732261 at exact 29ed8e4dd69c9f605975ce7c442665eea4e0c44a. Independent primary log parsing: Windows job151063341091 73 strict receipts/1585 test executions, Linux151063340857 67/1596; zero failures/skips. Both explicitly PASS test_complete_backup_rejects_receiptless_completed_request_for_minimal_batch, complete pending-backup module14/14 per OS. New test covers supported historical direct sealed import without immutable receipt: explicit revision backup succeeds, omitted revision refuses with 'no exact request receipt', unchanged journal/sidecar bytes, no committed backup manifest, unchanged sealed and receiptless DB invariants. No deletion of receipts or trigger bypass. Windows native EN/UK 98 checks each, actual native source controls, Ctrl+S/Save All/deferred close; physical keyboard and NVDA NOT_RUN. Marked #4035 ready and merged with expected head on unchanged exact #2204 base9b22de49. Full nontruncated Git trees before/after merge contain 7974 identical blob/path/mode entries, zero differences. Base to tested commit is one file +48/-0; pending_backup.py remains blob216a374b6131b6059882cd7b0bf42c24eae51b85; test blob a1f21e0ec80f9174ea7cbd00b86814237fd42db9. No application changes, no independent archive download/hash, no manual CI dispatch or threshold changes.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4035",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108732261/job/151063340857",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108732261/job/151063341091",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/29ed8e4dd69c9f605975ce7c442665eea4e0c44a...bb72988e23e725e1eb5ea512bc6bda89cd145077",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49109973271"
+    ],
+    "pending_pr": [
+      2204,
+      4034,
+      3956,
+      3933,
+      3942
+    ],
+    "pending_run": [
+      49109973271,
+      49109969070,
+      49109973229
+    ],
+    "blocker": "New automatic parent qualification is queued; no blanket common-candidate election. #4034 has active owner successor 49109747501 and merge conflict against changed parent, not taken over. D17-B independent research/quality, rights and physical/manual acceptance remain; D17-C exact signed package not accepted.",
+    "next_action": "Consume exact current parent automatic qualification without repeat of identical #4035 source scope; preserve prior D15-A/B/C and historic Plan7 on elected candidate; support current #4034 owner after terminal run and compatible composition, no duplicate patch or CI. Coordinate shared candidate with RES15; no final package before D17-B.",
+    "compatibility": "Entire tested tree and actual merged tree are byte-identical by full Git blob/mode inventory; new change is additive test only. Original #4033 production receipt and prior historical D15 evidence retained. No whole new CEU or final package acceptance.",
+    "updated_utc": "2026-12-13T12:32:39Z",
+    "new_done_ceu_ids": []
   }
 }
