@@ -3350,6 +3350,68 @@
           "whole_criterion_promoted": false,
           "whole_plan_promoted": false,
           "updated_utc": "2026-12-13T05:17:00Z"
+        },
+        {
+          "id": "res03-4025-4026-integrated-terminal-source-20261213",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+          "tested_shas": [
+            "ea04ba97c3298146c326c965ee0316f72e9666f8",
+            "a2741f801a9a356bf707c7f8b77033e1d2093dba"
+          ],
+          "verified_scope": "Independent terminal intake of the two prior pending PRs. #4025 exact successor a2741f801, OpenVoice 49070946379 1899 PASS per OS and OmniVoice 49070946372 2369 PASS per OS, all four original JUnit ZIPs hash/CRC match and name exact tested commit; 8536 executions, zero failures/errors/skips. Corrected successor changes only runtime_settings.py and test_engine_profiles.py (compare e836d982...a2741f801). #4025 merged in current #2204 at 971253d1; both donor postimages byte/blob equal current. #4026 merged ea04ba97 and exact workflow postimage retained at 971253d1. Five exact ea04ba97 product archives independently SHA256/CRC validated: chapter 3255 JUnit executions, no failures/errors/skips; two dialogue archives 374 parent +99 subtests per OS, all 11 suites strict PASS; recording archives 299 parent +10 subtests per OS, all 3 strict suites PASS. Dialogue and recording source tree 517e83b8511302e6fe1ba581349fa43e94f0da79. Synthetic 12-chapter/24-line proof: cancel after6, resume12 avoided, one changed text requests1, 23 unchanged; take replacement0/replay0, dialogue PCM exact. Source-only recording, no actual hardware or manual NVDA. #4023 separately integrated by RES10; compare ea04ba97...971253d1 six commits, four paths: runtime_settings, engine profiles, OCR test and its selector; no blanket carry of real model inference on changed runtime. Current exact parent CI in progress; no duplicate dispatch. Existing elected D03 accepted scope remains unchanged. No new CEU, no new listening/synthesis/final package.",
+          "dependencies": [
+            {
+              "path": "carr-library/src/carr_library/runtime_settings.py",
+              "blob": "e2380283955844d34eb6ac86600e1713f3868f74"
+            },
+            {
+              "path": "carr-library/tests/audio/test_engine_profiles.py",
+              "blob": "aaa9ba5d3bf4148cbdec76659e0925860fc28eb6"
+            },
+            {
+              "path": ".github/workflows/res04-recording-preview-source.yml",
+              "blob": "838d21f06d3c33da96c3f9d941ca58eb8165a003"
+            }
+          ],
+          "archive_sha256": {
+            "16658152322": "69ffa0ce52c034fd229d4fc396bb9608c09f9c51ef535fbe68761bb6d8cd6750",
+            "16657627729": "daffd64f0182fae1565c8f7648e5e882cfc0abb3c64466a86dbf20fcf912e719",
+            "16658357331": "ec5ddfc0840e3fdeaadf2cdb37b4a64033595a2f3260310aca50a9216c9da7d4",
+            "16657637810": "50971620b1abdf015ad3baed5a4a6d4ef76faeb0000379e206909f97db971156",
+            "16658062854": "c4bc135d83aad36d4f11e72483206a33910edea41e0ff3eea49cf84725134fd5",
+            "16657882221": "5d4f0ad4051823de53a90bbe34f73f4433f993b4b6e9b2c5adc6e270c4305f6c",
+            "16658197381": "3a7c93d72decd168843a23b152fd540d8f8905be0d22420687c68f9d0b14cd55",
+            "16658033312": "438dca838adc199c75cf5f634aff9e5d1e3709f864976935316958f89939482b",
+            "16657893280": "74efbb557e95f066ff5e08db8abda314c8852f49763c4e5c0287368e71dcfb8c"
+          },
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4025",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4023",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070946379",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070946372",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725877",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725854",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725837",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ea04ba97c3298146c326c965ee0316f72e9666f8...971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/971253d1e5a314bc1d842f7a40e3cc6689c1e9cb"
+          ],
+          "pending_pr": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204"
+          ],
+          "pending_run": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567690",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567687",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567673"
+          ],
+          "blocker": "D04-B authorized actual Windows input, D04-C physical keyboard/NVDA and listening, independent human-labelled held-out dialogue quality and compatible common candidate; no new external prerequisite observed. Current exact product source admission running; no final package permission assumed.",
+          "next_action": "Consume current exact #2204 runs on terminal status, reuse material scope and preserve failed historical runs; notify owner of integrated source receipt. No new model dispatch, no duplicate active work, no election change; continue independent unmet CEU when safe.",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false,
+          "updated_utc": "2026-12-13T06:18:55Z"
         }
       ]
     }
