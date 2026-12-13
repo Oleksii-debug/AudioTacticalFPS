@@ -207,9 +207,15 @@ def show_generation(studio):
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=cancelled) as lease:
                 if lease.cancelled():
                     raise InterruptedError('Local audio generation cancelled.')
+                # The original Event/clock and owned lease state are pure polls;
+                # never reenter an arbitrary lease observer inside final hashes.
+                from ..operations.broker import ResourceLease
+                content_cancelled = (lambda: cancelled() or lease.observed_cancelled()) if type(lease) is ResourceLease else cancelled
                 if sound:
-                    return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
+                    return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled,
+                                            content_cancelled=content_cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,
+                                    content_cancelled=content_cancelled,
                                     on_status=lambda phase: report_progress(phase=phase),
                                     **({'resume_chunks': chunks} if chunks else {}), **settings)
 

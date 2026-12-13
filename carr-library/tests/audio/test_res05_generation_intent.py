@@ -876,3 +876,24 @@ def test_direct_generation_measured_deadline_retains_pcm_and_resumes(tmp_path, m
         assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
                 audio.getsampwidth()) == (720000, 48000, 1, 2)
     assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('sound,engine', DEFERRED_ROUTES)
+@pytest.mark.parametrize('reason', ['event', 'deadline'])
+def test_final_music_query_preserves_original_stop_and_deadline(monkeypatch, sound, engine, reason):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    h.limits = ResourceLimits(production_seconds=5)
+    clock = [100.]
+    monkeypatch.setattr(generation, '_generation_clock', lambda: clock[0])
+    generation.show_generation(h.studio)
+    original_event = h.studio.cancelled
+    h.jobs[0][0]()
+    query = h.renders[0][1]['content_cancelled']
+    assert not query()
+    h.studio.cancelled = Event()
+    if reason == 'event':
+        original_event.set()
+    else:
+        clock[0] = 106.
+    assert query()
+    assert not h.studio.cancelled.is_set()

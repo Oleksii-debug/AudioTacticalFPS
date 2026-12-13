@@ -1664,7 +1664,7 @@ def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None,
-                 resume_chunks=()):
+                 resume_chunks=(), content_cancelled=None):
     """Compose/render/resume a local cue. Refuse overwrite, silent fallback and egress.
 
     Checkpoints use stable bar/chunk identities. A changed score needs a new
@@ -1696,7 +1696,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             tempo=tempo, seed=seed, engine=engine, gain=gain, sample_rate=sample_rate,
             manifest=manifest, cancelled=cancelled, on_status=on_status, description=description,
             direction=direction, direction_options=direction_options, fade_in_frames=fade_in_frames,
-            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes, resume_chunks=resume_chunks)
+            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes, resume_chunks=resume_chunks,
+            content_cancelled=content_cancelled)
 
 
 def _reject_unclaimed_music_workspace(work, cancelled):
@@ -1879,7 +1880,7 @@ def _retained_music_identity(path, expected=None):
 def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
-                        max_output_bytes, resume_chunks=()):
+                        max_output_bytes, resume_chunks=(), content_cancelled=None):
     credited = dict(resume_chunks)
     if credited and sample_rate != 48000:
         raise ValueError('Resume credit is only supported for manual music at 48 kHz.')
@@ -2289,7 +2290,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             raise ValueError('Assembled music changed before publication.')
         # A retained companion may have changed during model verification or staging.
         from .media_conversion import _cancellation_queries
-        _, content_cancelled = _cancellation_queries(cancelled, None)
+        _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
         def verify_retained(query=cancelled):
             # Recheck the reviewed installation before companions and on both
@@ -2308,7 +2309,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled,
                                    expected_sha256=provenance['sha256'],
                                    expected_companions=expected_companions,
-                                   verify_retained=lambda: verify_retained(content_cancelled))
+                                   verify_retained=lambda: verify_retained(content_cancelled),
+                                   content_cancelled=content_cancelled)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
@@ -2375,8 +2377,10 @@ def _reject_other_cue_family(target, *, sound):
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None,
-                 resume_chunks=()):
-    """Serialize writes to one cue while allowing independent cues to render."""
+                 resume_chunks=(), content_cancelled=None):
+    """Serialize cue writes; an explicit pure Stop query remains live during final hashes."""
+    from .media_conversion import _cancellation_queries
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
     target = _output(output)
@@ -2388,7 +2392,7 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
                              max_output_bytes=max_output_bytes, description=description, resume_chunks=resume_chunks,
-                             **_direction_options(direction))
+                             content_cancelled=content_cancelled, **_direction_options(direction))
 
 
 def generate_music(output, **kwargs):
@@ -2398,13 +2402,13 @@ def generate_music(output, **kwargs):
 
 def _publish_wave_and_receipts(source, target, companions, *, cancelled,
                                expected_sha256=None, expected_companions=None,
-                               verify_retained=lambda: None):
+                               verify_retained=lambda: None, content_cancelled=None):
     """Publish the WAV last, validating staged and already moved companions."""
     from .jobs import RenderCancelled, file_identity, sha256_file
     from .media_conversion import _cancellation_queries
     from ..progress import without_progress_observers
 
-    _, content_cancelled = _cancellation_queries(cancelled, None)
+    _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
     def checked_hash(path, identity, *, query=cancelled):
         try:
@@ -2493,8 +2497,11 @@ def _check_sound_cue_capacity(target, frames):
         raise OSError('Insufficient free disk for the sound cue WAV.')
 
 
-def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
-    """Serialize WAV-last sound cue publication with the music renderer."""
+def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False,
+                     content_cancelled=None):
+    """Serialize WAV-last cue publication with a pure final-content Stop query."""
+    from .media_conversion import _cancellation_queries
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     if cancelled():
         raise InterruptedError('Sound cue generation cancelled.')
     target = _output(output)
@@ -2509,10 +2516,11 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
             raise InterruptedError('Sound cue generation cancelled.')
         _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
-                                       ffmpeg=ffmpeg, cancelled=cancelled)
+                                       ffmpeg=ffmpeg, cancelled=cancelled,
+                                       content_cancelled=content_cancelled)
 
 
-def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
+def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled, content_cancelled=None):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
     from .jobs import _json_bytes, file_identity, sha256_file
@@ -2568,7 +2576,7 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
                       'rights': 'Original procedural cue synthesized from numeric settings.'}
         receipt_digest = hashlib.sha256(_json_bytes(provenance)).hexdigest()
         from .media_conversion import _cancellation_queries
-        _, content_cancelled = _cancellation_queries(cancelled, None)
+        _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
         def verify_retained(query=cancelled):
             if retained_identity is not None:
@@ -2601,5 +2609,5 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
         _publish_wave_and_receipts(rendered, target, companions, cancelled=cancelled,
                                    expected_sha256=rendered_digest,
                                    expected_companions={receipt: receipt_digest},
-                                   verify_retained=verify_publication)
+                                   verify_retained=verify_publication, content_cancelled=content_cancelled)
     return {'path': target, 'manifest': metadata, 'provenance': provenance}
