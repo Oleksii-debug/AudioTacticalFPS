@@ -200,6 +200,10 @@ class ImportCenterActions:
         self.busy = True
         token = token if token is not None else object()
         self._job_token = token
+        # A native focus/enable callback can deliver Stop before the frame
+        # owns this job and clears its shared cancellation event.
+        self._admission_token = token
+        self._admission_cancelled = False
         self.planning = planning
         for control in self.mutable:
             control.Disable()
@@ -214,6 +218,7 @@ class ImportCenterActions:
             # refresh() needs busy=False, but no new operation may start until
             # this completion has finished updating its own controls and report.
             self._job_token = None
+            self._admission_token = None
             self._settling = True
             try:
                 self.busy = False
@@ -235,8 +240,12 @@ class ImportCenterActions:
         try:
             # Native status/focus may synchronously change the frame's authority.
             self._bound()
+            if self._admission_cancelled:
+                finish(error=InterruptedError('Operation cancelled before it started.'))
+                return
             if self.frame.working:
                 raise ValueError('An operation is already running. Wait or choose Cancel operation.')
+            self._admission_token = None
             self.frame.run_job(title, operation, lambda value: finish(value),
                                failed=lambda exc: finish(error=exc))
         except Exception as exc:
@@ -560,7 +569,11 @@ class ImportCenterActions:
 
     def cancel_operation(self, event=None):
         if self.busy:
-            self.frame.cancel_event.set()
+            if (getattr(self, '_admission_token', None) is not None
+                    and self._admission_token is self._job_token):
+                self._admission_cancelled = True
+            else:
+                self.frame.cancel_event.set()
             if getattr(self, 'planning', False) and getattr(self, '_paged_planning', False):
                 self.report('Stopping the folder check. Durably saved pages and queued files remain. '
                             'Retry the unchanged page continuation after the operation settles.')
