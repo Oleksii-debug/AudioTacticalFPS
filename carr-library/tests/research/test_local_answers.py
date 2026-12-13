@@ -1202,3 +1202,40 @@ def test_source_labels_are_disclosed_by_the_ordinary_consent_dialog(research, mo
     assert ('Видання:' if language == 'uk' else 'Edition:') in preview['value']
     assert 'PRIVATE NOTE' not in preview['value'] and str(research.app.root) not in preview['value']
     assert destroyed == [True] and not research.calls
+
+@pytest.mark.parametrize('text', [
+    'See pp. 999–1000.',
+    'Див. с. 999.',
+    'Див. сс. 999–1000.',
+    'Page: 999.',
+    'Стор.: 999.',
+])
+def test_generated_page_locator_variants_are_refused_in_wire_and_saved_schema(research, text):
+    research.document['findings'][0]['text'] = text
+    with pytest.raises(ValueError, match='invent page citations'):
+        generate(research)
+    assert len(research.calls) == 1
+    stored = dict(schema='carr-research-draft/1', status='answer', reason='',
+                  claims=[dict(text=text, evidence=[research.selected.sources[0].key])])
+    with pytest.raises(ValueError, match='invent page citations'):
+        _parse_stored_draft(json.dumps(stored), research.selected)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+@pytest.mark.parametrize('text', [
+    'Wait 20 seconds.',
+    'Очікуйте 20 с.',
+    'Compare page layouts before export.',
+    'Use the next page.',
+    'Порівняйте сторінки перед експортом.',
+    'The applied version is 2.',
+])
+def test_ordinary_prose_without_page_locator_remains_accepted(research, text):
+    research.document['findings'][0]['text'] = text
+    draft = generate(research)
+    assert draft.claims[0].text == text
+    stored = dict(schema='carr-research-draft/1', status='answer', reason='',
+                  claims=[dict(text=text, evidence=list(draft.claims[0].evidence))])
+    assert _parse_stored_draft(json.dumps(stored), research.selected)[1][0].text == text
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1

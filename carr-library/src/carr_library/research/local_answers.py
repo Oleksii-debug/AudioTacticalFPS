@@ -424,7 +424,7 @@ def _parse_stored_draft(value, selected):
         # Names may legitimately contain quotation marks. This field is always
         # labelled generated prose; it can never replace an authenticated quote
         # or locator. Invented page locators still fail before persistence.
-        if re.search(r'(?i)\b(?:pages?|p\.|сторін\w*|стор\.)\s*\d', prose):
+        if re.search(r'(?i)\b(?:pages?|pp?\.|сторін\w*|стор\.|с{1,2}\.)\s*:?\s*\d', prose):
             raise ValueError('The model may not invent page citations. Use the original evidence panel.')
         refs = row['evidence']
         if (type(refs) is not list or not refs or len(refs) > MAX_SOURCES
@@ -472,7 +472,7 @@ def _parse(value, selected):
                 or len(set(basis)) != len(basis)):
             raise ValueError('Each finding needs distinct authentic exact source spans.')
         prose = _text(item['text'], 'generated complete research finding', 1800)
-        if re.search(r'(?i)\b(?:pages?|p\.|сторін\w*|стор\.)\s*\d', prose):
+        if re.search(r'(?i)\b(?:pages?|pp?\.|сторін\w*|стор\.|с{1,2}\.)\s*:?\s*\d', prose):
             raise ValueError('The model may not invent page citations. Use the original evidence panel.')
         canonical_basis = tuple(span.key for span in span_table if span.key in basis)
         identity = prose, canonical_basis
