@@ -13,7 +13,8 @@ import tempfile
 import time
 
 from .pinned_tessdata import MODELS, POLICY, stage_pinned_models
-from .ocr_runtime import OcrRuntimeError, bind_model_pack, discover_ocr_runtime
+from .ocr_runtime import (OcrRuntimeError, bind_model_pack, discover_ocr_runtime,
+                          parse_engine_version)
 from .ocr_languages import model_ids, split_languages
 from .ocr_process import run_ocr
 
@@ -340,7 +341,8 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                         budget()
                         return values
 
-                    provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]
+                    provenance['ocr_engine'] = parse_engine_version(
+                        run([exe, '--version']).stdout.decode('utf-8'))
                     raw, tsv = recognize(image, 'baseline')
                     coordinate_frame = ('manual_rotation_pixels_top_left'
                         if config.rotation_clockwise else 'source_render_pixels_top_left')
