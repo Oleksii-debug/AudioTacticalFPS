@@ -1483,6 +1483,8 @@ def test_recording_project_stop_during_final_stage_flush(tmp_path, monkeypatch, 
 @pytest.mark.parametrize('action', ['preview', 'use'])
 @pytest.mark.parametrize('interrupt', ['close', 'choice', 'stop_playback', 'cancel_recording'])
 def test_saved_action_rejects_reentered_initial_native_choice(view, action, interrupt):
+    # The real Stop callback refreshes playback progress; retain its full path.
+    view.progress.tick = Mock()
     second = {**view.result, 'id': 'second', 'title': 'Second recording'}
     view.handlers.show_records((view.result, second), view.result['id'])
     saved = view.values['saved']
@@ -1505,6 +1507,8 @@ def test_saved_action_rejects_reentered_initial_native_choice(view, action, inte
     view.values['on_selected'].assert_not_called()
     view.values['player'].play.assert_not_called()
     assert all(call.args != (1,) for call in view.values['dialog'].EndModal.call_args_list)
+    if interrupt == 'stop_playback':
+        view.progress.tick.assert_called_once_with()
 
 
 @pytest.mark.parametrize('action', ['preview', 'use'])
