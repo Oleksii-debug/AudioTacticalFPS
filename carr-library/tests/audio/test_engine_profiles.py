@@ -500,3 +500,85 @@ def test_registered_speech_rechecks_installation_at_outer_publication(tmp_path, 
     assert output.exists() == (fault is None)
     assert registry.snapshot().profiles == (registered,)
     assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+@pytest.mark.parametrize('boundary', ['cached', 1, 2])
+def test_registered_speech_refuses_relocated_installation_at_operation_boundary(
+        tmp_path, monkeypatch, boundary):
+    """Portable identity may move, but stale adapters must never authorize the old root."""
+    from carr_library.audio import jobs
+    from carr_library.audio.ffmpeg import silence
+    from carr_library.runtime_settings import _ProfileSpeechEngine
+
+    registry, selected = store(tmp_path), installation(tmp_path)
+    registered = registry.register(selected)
+    relocated = tmp_path / 'relocated' / 'manifest.json'
+    shutil.copytree(selected.parent, relocated.parent)
+    assert relocated.read_bytes() == selected.read_bytes()
+    stale = _ProfileSpeechEngine(registry, registered)
+    chosen = stale.voices()[0]
+    output = tmp_path / 'final.wav'
+    calls = []
+
+    def synthesize_child(command, *, output, cwd, **kwargs):
+        calls.append((cwd, tuple(str(part) for part in command)))
+        silence(output, 240, sample_rate=24000)
+
+    monkeypatch.setattr(engines, '_run', synthesize_child)
+    actual_publish = jobs.publish_noreplace
+    inside_outer = False
+    probes = 0
+
+    def relocate():
+        moved = registry.register(relocated)
+        assert moved.id == registered.id
+        assert moved.manifest_sha256 == registered.manifest_sha256
+        assert moved.manifest_path == str(relocated)
+        asset = selected.parent / 'voice.onnx'
+        before = asset.stat()
+        asset.write_bytes(b'x' * before.st_size)
+        os.utime(asset, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+    def observe_outer(source, destination, **kwargs):
+        nonlocal inside_outer
+        if destination != output:
+            return actual_publish(source, destination, **kwargs)
+        inside_outer = True
+        try:
+            return actual_publish(source, destination, **kwargs)
+        finally:
+            inside_outer = False
+
+    def cancelled():
+        nonlocal probes
+        if inside_outer:
+            probes += 1
+            if probes == boundary:
+                relocate()
+        return False
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', observe_outer)
+    if boundary == 'cached':
+        relocate()
+    with pytest.raises(ModelManifestError, match='changed'):
+        stale.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=cancelled)
+    assert len(calls) == (0 if boundary == 'cached' else 1)
+    assert not output.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
+    with pytest.raises(ModelManifestError, match='changed'):
+        stale.voices()
+
+    # A fresh adapter must still use the legitimate relocated installation.
+    current = registry.snapshot().profile(registered.id)
+    assert current.manifest_path == str(relocated)
+    fresh = _ProfileSpeechEngine(registry, current)
+    assert fresh.voices()[0].id == chosen.id
+    fresh.synthesize('Текст', output, voice=chosen.id, language='uk')
+    assert output.is_file()
+    assert len(calls) == (1 if boundary == 'cached' else 2)
+    cwd, command = calls[-1]
+    assert cwd == relocated.parent
+    assert command[0] == str(relocated.parent / 'piper.exe')
+    assert cwd / command[command.index('--model') + 1] == relocated.parent / 'voice.onnx'
+    assert cwd / command[command.index('--config') + 1] == relocated.parent / 'voice.json'
+    assert not list(tmp_path.glob('.registered-speech-*'))
