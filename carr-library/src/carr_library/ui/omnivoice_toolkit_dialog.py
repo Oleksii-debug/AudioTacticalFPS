@@ -35,9 +35,35 @@ _UK = {
 }
 
 
-def show_toolkit_setup(studio):
-    if studio.busy or studio.closed or getattr(studio, 'close_pending', False) or studio.cancelled.is_set():
+def _window_alive(window):
+    try:
+        deleting = getattr(window, 'IsBeingDeleted', None)
+        return bool(window) and (not callable(deleting) or not deleting())
+    except (RuntimeError, ReferenceError):
+        return False
+
+
+def show_toolkit_setup(studio, *, continued=False):
+    """Start an explicit setup or continue the already admitted voice menu."""
+    if (studio.busy or studio.closed or getattr(studio, 'close_pending', False)
+            or getattr(studio, '_omnivoice_setup_active', False)
+            or not _window_alive(studio.dialog)):
         return
+    if continued:
+        # The outer voice command already cleared its old Stop. Never clear
+        # a new Stop between that menu and this sequence of native dialogs.
+        if studio.cancelled.is_set():
+            return
+    else:
+        studio.cancelled.clear()
+    studio._omnivoice_setup_active = True
+    try:
+        return _show_toolkit_setup(studio)
+    finally:
+        studio._omnivoice_setup_active = False
+
+
+def _show_toolkit_setup(studio):
     wx, parent = studio.wx, studio.dialog
     controller = studio.controller
     selected_library = Path(controller.private_root)
@@ -47,7 +73,7 @@ def show_toolkit_setup(studio):
     def abandoned():
         return (studio.busy or studio.closed or getattr(studio, 'close_pending', False)
                 or studio.cancelled.is_set() or studio.dialog is not parent
-                or studio.controller is not controller
+                or not _window_alive(parent) or studio.controller is not controller
                 or getattr(studio, '_job_token', None) is not job_token
                 or Path(controller.private_root) != selected_library)
 

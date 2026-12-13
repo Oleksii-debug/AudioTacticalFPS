@@ -79,8 +79,11 @@ def assert_unpublished(inputs):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_native_route_queues_real_copy_under_one_live_broker_lease(inputs, tmp_path, monkeypatch, language):
+@pytest.mark.parametrize('prior_stop', [False, True])
+def test_native_route_queues_real_copy_under_one_live_broker_lease(inputs, tmp_path, monkeypatch, language, prior_stop):
     view = view_fixture(tmp_path, inputs, monkeypatch, language=language)
+    if prior_stop:
+        view.studio.cancelled.set()
     actual_prepare = ui.setup.prepare
     observations = []
     def prepare(*args, **kwargs):
@@ -138,12 +141,72 @@ def test_each_native_cancel_returns_without_any_background_copy(inputs, tmp_path
         assert view.studio.wx.MessageDialog.call_args.args[-1] & view.studio.wx.NO_DEFAULT
 
 
-@pytest.mark.parametrize('state', ['busy', 'closed'])
+@pytest.mark.parametrize('state', ['busy', 'closed', 'close_pending'])
 def test_busy_or_closed_studio_does_not_open_a_native_picker(inputs, tmp_path, monkeypatch, state):
     view = view_fixture(tmp_path, inputs, monkeypatch)
     setattr(view.studio, state, True)
+    view.studio.cancelled.set()
     ui.show_toolkit_setup(view.studio)
     assert view.dialogs == view.captions == view.queued == []
+    assert view.studio.cancelled.is_set()
+
+
+def test_continued_voice_command_never_clears_a_new_stop(inputs, tmp_path, monkeypatch):
+    view = view_fixture(tmp_path, inputs, monkeypatch)
+    view.studio.cancelled.set()
+    ui.show_toolkit_setup(view.studio, continued=True)
+    assert view.studio.cancelled.is_set()
+    assert view.dialogs == view.captions == view.queued == []
+
+
+@pytest.mark.parametrize('failure', ['deleting', 'destroyed', 'invalid'])
+def test_dead_native_window_cannot_admit_setup_or_clear_stop(inputs, tmp_path, monkeypatch, failure):
+    view = view_fixture(tmp_path, inputs, monkeypatch)
+
+    class Window:
+        def __bool__(self):
+            if failure == 'invalid':
+                raise RuntimeError('Native window no longer exists')
+            return failure != 'destroyed'
+
+        def IsBeingDeleted(self):
+            return failure == 'deleting'
+
+    view.studio.dialog = Window()
+    view.studio.cancelled.set()
+    ui.show_toolkit_setup(view.studio)
+    assert view.studio.cancelled.is_set()
+    assert view.dialogs == view.captions == view.queued == []
+
+
+@pytest.mark.parametrize('entry', ['setup', 'voice-menu'])
+def test_reentrant_command_cannot_clear_current_modal_stop(inputs, tmp_path, monkeypatch, entry):
+    view = view_fixture(tmp_path, inputs, monkeypatch)
+    original_picker = view.studio.wx.FileDialog.side_effect
+
+    def picker(*args, **kwargs):
+        modal = original_picker(*args, **kwargs)
+
+        def stop_and_reenter():
+            view.studio.cancelled.set()
+            if entry == 'setup':
+                ui.show_toolkit_setup(view.studio)
+            else:
+                AudioStudioDialog.kx47_voice(view.studio)
+            assert view.studio.cancelled.is_set()
+            return view.studio.wx.ID_OK
+
+        modal.ShowModal.side_effect = stop_and_reenter
+        return modal
+
+    view.studio.wx.FileDialog.side_effect = picker
+    ui.show_toolkit_setup(view.studio)
+    assert view.studio.cancelled.is_set()
+    assert len(view.dialogs) == 1
+    assert view.queued == view.messages == []
+    assert not view.studio._omnivoice_setup_active
+    assert_unpublished(inputs)
+    assert_closed(view)
 
 
 @pytest.mark.parametrize('change', ['selection', 'directory', 'controller'])
@@ -234,8 +297,10 @@ def test_existing_studio_menu_dispatches_setup_without_an_existing_kx47_root(inp
     monkeypatch.setattr(ui, 'show_toolkit_setup', show)
     monkeypatch.setattr(speech_preparation, 'choose_kx47_installation',
         Mock(side_effect=AssertionError('New setup asked for an already prepared installation.')))
+    view.studio.cancelled.set()  # previously settled Stop
     AudioStudioDialog.kx47_voice(view.studio)
-    show.assert_called_once_with(view.studio)
+    show.assert_called_once_with(view.studio, continued=True)
+    assert not view.studio.cancelled.is_set()
     mode.Destroy.assert_called_once()
     choices = view.studio.wx.SingleChoiceDialog.call_args.args[-1]
     assert len(choices) == 6

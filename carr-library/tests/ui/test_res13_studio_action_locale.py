@@ -416,7 +416,7 @@ def test_stock_chooser_labels_preserve_cancel_and_dispatch(monkeypatch, tmp_path
     monkeypatch.setattr(audio_studio, 'ManagedProjects',
                         lambda root: SimpleNamespace(projects=lambda: [('Project', project_path)]))
     monkeypatch.setattr(omnivoice_toolkit_dialog, 'show_toolkit_setup',
-                        lambda owner: chosen.append(('voice', owner)))
+                        lambda owner, *, continued: chosen.append(('voice', owner, continued)))
     monkeypatch.setattr(speech_preparation, 'choose_kx47_installation',
                         lambda *args: pytest.fail('Unexpected voice runtime selection'))
     monkeypatch.setattr(backup, 'restore_project',
@@ -480,7 +480,7 @@ def test_stock_chooser_labels_preserve_cancel_and_dispatch(monkeypatch, tmp_path
         assert chosen == [('restore', tmp_path / 'snapshot.zip', tmp_path / 'restored'),
                           ('project', project_path)]
     elif route == 'voice':
-        assert chosen == [('voice', dialog)]
+        assert chosen == [('voice', dialog, True)]
     else:
         assert chosen == [('receipt', 'r1', receipt_path)]
 
@@ -571,7 +571,8 @@ def test_omnivoice_toolkit_permission_is_localized_and_decline_never_dispatches(
     'fields', 'parent', 'parent-destroy', 'consent', 'consent-destroy',
 ])
 @pytest.mark.parametrize('signal', [
-    'cancelled', 'close_pending', 'closed', 'busy', 'window', 'controller', 'library', 'job',
+    'cancelled', 'close_pending', 'closed', 'busy', 'window', 'window-deleting',
+    'controller', 'library', 'job',
 ])
 def test_omnivoice_toolkit_abandoned_modal_chain_never_dispatches(
         monkeypatch, tmp_path, locale, stage, signal):
@@ -582,6 +583,8 @@ def test_omnivoice_toolkit_abandoned_modal_chain_never_dispatches(
     dialog, _ = harness(locale, SimpleNamespace(private_root=root))
     dialog.busy = False
     dialog._job_token = object()
+    deleting = [False]
+    dialog.dialog = SimpleNamespace(IsBeingDeleted=lambda: deleting[0])
     visited = []
     selected = iter([tmp_path / 'runtime.zip', tmp_path / 'model.gguf',
                      tmp_path / 'tokenizer.gguf'])
@@ -595,6 +598,8 @@ def test_omnivoice_toolkit_abandoned_modal_chain_never_dispatches(
             dialog.cancelled.set()
         elif signal == 'window':
             dialog.dialog = object()
+        elif signal == 'window-deleting':
+            deleting[0] = True
         elif signal == 'controller':
             # Replacing the controller with the same root also loses authority.
             dialog.controller = SimpleNamespace(private_root=root)
