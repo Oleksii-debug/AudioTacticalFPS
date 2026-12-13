@@ -289,6 +289,7 @@ def _explicit_paragraph_segments(body, *, dash):
                 terminal = body[match.end():endings[index]]
                 report = prefix.strip()
                 if ((index and (not prefix or not prefix[0].isspace()))
+                        or _TEMPORAL_INTRO.match(report)
                         or not _REPORT_BEFORE.fullmatch(report)
                         or not spoken
                         or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))

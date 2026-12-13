@@ -153,6 +153,9 @@ def test_pre_attributed_turns_keep_reporting_clauses_in_order(source, spoken, re
     'Mira asked: “Is it here?” Luka replied: “A ‘title’?”',
     'Mira asked: “Is it here?” Luka did not reply: “Yes!”',
     'Mira asked: “Is it here?” Then Luka replied: “Yes!”',
+    'Later Mira asked: “Is it here?” Luka replied: “Yes!”',
+    'Олена запитала: «Де вокзал?» Потім Петро відповів: «За мостом».',
+    'Згодом Олена запитала: «Де вокзал?» Петро відповів: «За мостом».',
 ))
 def test_partial_or_uncertain_pre_attribution_remains_narration(source):
     assert not suggest(source).turns
