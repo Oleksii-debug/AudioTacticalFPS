@@ -302,7 +302,7 @@ def _metadata(value, db, workspace):
         raise ValueError('Pending edition/work identity differs from the catalog.')
 
 
-def _result(value, workspace, edition, db, *, complete=False, asset=None):
+def _result(value, workspace, edition, db, *, complete=False, asset=None, request_id=None):
     if value is None and not complete:
         return
     if not isinstance(value, dict) or len(canonical(value).encode('utf-8')) > MAX_REQUEST:
@@ -319,6 +319,13 @@ def _result(value, workspace, edition, db, *, complete=False, asset=None):
                       'WHERE revision.id=? AND workspace=? AND edition=? AND asset=?',
                       (revision, workspace, edition, asset)).fetchone() is None:
             raise ValueError('Import completion has no matching sealed source publication.')
+        # V3/V4 predate the immutable receipt table. Receiptless historical
+        # revisions are still admissible, but a recorded request owns its seal.
+        if db.execute('PRAGMA user_version').fetchone()[0] >= 5:
+            receipt = db.execute('SELECT request_id FROM import_publication WHERE revision=?',
+                                 (revision,)).fetchone()
+            if receipt is not None and receipt[0] != request_id:
+                raise ValueError('Import completion has a foreign publication receipt.')
 
 
 def _request(record, request_id, data_dir, db):
@@ -366,7 +373,8 @@ def _request(record, request_id, data_dir, db):
                 or (record.get('job') is not None and candidate['revision'] != record['job'])):
             raise ValueError('Pending publication candidate has a foreign source or journal identity.')
     _result(record.get('result'), record['workspace'], record['metadata']['edition_id'], db,
-            complete=record['state'] == 'complete', asset=record.get('asset_sha256'))
+            complete=record['state'] == 'complete', asset=record.get('asset_sha256'),
+             request_id=request_id)
 
 
 def _batch(record, batch_id, data_dir, db):
@@ -414,7 +422,8 @@ def _batch(record, batch_id, data_dir, db):
                   db, record['workspace'])
         _result(row['result'], record['workspace'], row['edition_id'], db,
                 complete=row['state'] == 'complete',
-                asset=row['manifest']['sha256'] if row['manifest'] is not None else None)
+                asset=row['manifest']['sha256'] if row['manifest'] is not None else None,
+                 request_id=row['request_id'])
     for row in record['rows']:
         duplicate = row['duplicate_of']
         if duplicate is None:
