@@ -3058,22 +3058,36 @@
       },
       "res04_saved_recording_initial_choice_authority_20261213": {
         "status": "IN_PROGRESS",
-        "candidate_sha": "ccd583ee6f45a918d71025d307464b98766e4e8e",
+        "candidate_sha": "c03e95d207de2277c4baf264a6ddcee3b9756aab",
         "upstream_sha": "2548f68c3d04d8a73cd6853fe97122a52cf814bf",
         "pending_pr": 4034,
-        "pending_run": 49102577666,
+        "pending_run": 49108740030,
         "evidence_urls": [
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4034",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666/job/151043851283",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666/job/151043851627",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c03e95d207de2277c4baf264a6ddcee3b9756aab",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108740030"
         ],
-        "verified_scope": "Static review found initial saved-recording GetSelection may reenter Close, Stop or changed choice before existing final-selection fences. Exact two-path source patch snapshots generation and cancellation before initial native read, rejects abandoned reads before scheduling verification, and rechecks after retiring previous media request. Explicit retry after settled cancellation preserved. Eight negative callback cases and two positive admission controls added, no existing tests removed. Both postimages independently read back and PR diff inspected. No source test result yet; no physical/manual/listening proof or whole CEU promotion. Current parent 2548f68 integrated recording301+10/OS already accepted, not repeated. #4032 previous static regression remains in active owner lane; #4030/#4033 separate scopes. Adjacent D03/05/06/08/10/12/15/16/17 reviewed; no eligible new whole CEU evidence established.",
+        "verified_scope": "Static review found initial saved-recording GetSelection may reenter Close, Stop or changed choice before existing final-selection fences. Exact two-path source patch snapshots generation and cancellation before initial native read, rejects abandoned reads before scheduling verification, and rechecks after retiring previous media request. Explicit retry after settled cancellation preserved. Eight negative callback cases and two positive admission controls added, no existing tests removed. Both postimages independently read back and PR diff inspected. No source test result yet; no physical/manual/listening proof or whole CEU promotion. Current parent 2548f68 integrated recording301+10/OS already accepted, not repeated. #4032 previous static regression remains in active owner lane; #4030/#4033 separate scopes. Adjacent D03/05/06/08/10/12/15/16/17 reviewed; no eligible new whole CEU evidence established.\n13 Dec: exact prior CI failed on both OS, 257 recording tests passed, two failed (wrong fixture callback name); primary logs independently reviewed. Corrected only the parameter to actual production binding stop_playback, preserved all cases/assertions and read back exact test blob. New exact run 49108740030 in progress. #4032 received at 9b22de49e3a3779fc052ec6026f184d71f30c014. Adjacent D03/05/06/08/10/12/16/17 state reviewed: no additional eligible whole gate evidenced; outstanding OCR quality, P8 parity, manual/physical/rights and delivery requirements remain. No new package, physical proof or CEU.",
         "postimages": {
           "carr-library/src/carr_library/ui/recording_dialog.py": "78624710a084b6690997270d4fce3b195b4c1bbe",
-          "carr-library/tests/ui/test_recording_dialog.py": "11c345dabc9209726033f17396bbaf9eefdd8d9c"
+          "carr-library/tests/ui/test_recording_dialog.py": "22d0eb1c3fcb60226010e8f6a56f9c99b865c0d3"
         },
-        "blocker": "New source qualification in progress; existing physical supported input, monitoring, manual NVDA and independent listening still required.",
-        "next_action": "Consume exact 49102577666 strict dual-OS source result, preserve failures and correct if needed, then compare live parent preimages and receive exact two paths through #4034 only if qualified. No duplicate CI or unchanged native capture retry.",
-        "updated_utc": "2026-12-13T11:12:25Z"
+        "blocker": "Exact corrected source run pending; physical capture/monitoring and independent manual/NVDA/listening still required.",
+        "next_action": "Consume 49108740030 terminal exact source results, compare current #2204 head and both path preimages; merge #4034 only if all suites pass and compatible. Do not retry unchanged physical input or duplicate other owner lanes.",
+        "updated_utc": "2026-12-13T12:19:25Z",
+        "failed_attempt": {
+          "candidate_sha": "ccd583ee6f45a918d71025d307464b98766e4e8e",
+          "run_id": 49102577666,
+          "windows_job": 151043851283,
+          "linux_job": 151043851627,
+          "status": "FAIL",
+          "recording_passed_per_os": 257,
+          "recording_failed_per_os": 2,
+          "reason": "Two parameterized tests used button key stop_preview instead of actual bound callback stop_playback; both failed AttributeError. Production patch not qualified; no assertions removed."
+        }
       }
     },
     {
