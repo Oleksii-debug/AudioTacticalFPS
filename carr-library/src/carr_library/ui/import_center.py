@@ -192,6 +192,8 @@ class ImportCenterActions:
         self.details.SetValue(row_details(rows[index], tr=self._t) if 0 <= index < len(rows) else '')
 
     def _job(self, title, operation, done, *, token=None, planning=False):
+        if self.closed or getattr(self, '_settling', False):
+            return
         if self.busy or self.frame.working:
             self.report('An operation is already running. Wait or choose Cancel operation.')
             return
@@ -208,21 +210,33 @@ class ImportCenterActions:
         def finish(value=None, error=None):
             if self.closed or self._job_token is not token:
                 return
-            self.busy = False
-            for control in self.mutable:
-                control.Enable()
-            self.cancel.Disable()
-            if error is not None:
-                self.report(f'{title}: {self._t(str(error))}')
-            else:
-                try:
-                    self._bound()
-                    done(value)
-                except Exception as exc:
-                    self.report(str(exc))
-            self._scan_controls()
+            # Retire the terminal callback before any native control can reenter.
+            # refresh() needs busy=False, but no new operation may start until
+            # this completion has finished updating its own controls and report.
+            self._job_token = None
+            self._settling = True
+            try:
+                self.busy = False
+                for control in self.mutable:
+                    control.Enable()
+                self.cancel.Disable()
+                if error is not None:
+                    self.report(f'{title}: {self._t(str(error))}')
+                else:
+                    try:
+                        self._bound()
+                        done(value)
+                    except Exception as exc:
+                        self.report(str(exc))
+                self._scan_controls()
+            finally:
+                self._settling = False
 
         try:
+            # Native status/focus may synchronously change the frame's authority.
+            self._bound()
+            if self.frame.working:
+                raise ValueError('An operation is already running. Wait or choose Cancel operation.')
             self.frame.run_job(title, operation, lambda value: finish(value),
                                failed=lambda exc: finish(error=exc))
         except Exception as exc:
@@ -556,6 +570,10 @@ class ImportCenterActions:
                             'Stopping the current operation. Queued files will remain saved.')
 
     def close(self, event=None):
+        if getattr(self, '_settling', False):
+            if event is not None and hasattr(event, 'CanVeto') and event.CanVeto():
+                event.Veto()
+            return
         if self.busy:
             if event is not None and hasattr(event, 'CanVeto') and event.CanVeto():
                 event.Veto()

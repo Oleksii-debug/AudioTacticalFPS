@@ -352,3 +352,71 @@ def test_import_report_preserves_success_and_cleanup_notice(center, monkeypatch,
     assert 'Import report saved.' in center.status.GetValue()
     assert 'Saved; temporary cleanup needs attention.' in center.status.GetValue()
     chooser.Destroy.assert_called_once()
+
+
+def test_terminal_callback_is_consumed_once_even_without_a_next_job(center):
+    center.run()
+    job = center.jobs[-1]
+    complete(center, job, batch('first', ('complete',)))
+    center.library.import_batches.reset_mock()
+    before = (deepcopy(center.batch), center.status.value)
+    job.failed(RuntimeError('stale failure'))
+    job.done(batch('unexpected'))
+    assert (center.batch, center.status.value) == before
+    center.library.import_batches.assert_not_called()
+
+
+def test_terminal_control_reentry_cannot_start_or_close_another_operation(center):
+    center.run()
+    first = center.jobs[-1]
+    event = SimpleNamespace(CanVeto=lambda: True, Veto=Mock())
+    original = center.mutable[0].Enable
+    entered = False
+
+    def enable():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            first.failed(RuntimeError('stale failure'))
+            center.run()
+            center.close(event)
+
+    center.mutable[0].Enable = enable
+    complete(center, first, batch('first', ('complete',)))
+    assert len(center.jobs) == 1
+    assert not center.busy and not center.cancel.enabled and not center.closed
+    assert all(control.enabled for control in center.mutable)
+    event.Veto.assert_called_once()
+    center.EndModal.assert_not_called()
+    center.mutable[0].Enable = original
+    center.run()
+    assert len(center.jobs) == 2 and center.busy and center.cancel.enabled
+
+
+@pytest.mark.parametrize('change', ['library', 'working'])
+def test_dispatch_rechecks_authority_after_native_focus(center, change):
+    original = center.status.SetFocus
+    changed = False
+
+    def focus():
+        nonlocal changed
+        original()
+        if not changed:
+            changed = True
+            if change == 'library':
+                center.frame.library = SimpleNamespace()
+            else:
+                center.frame.working = True
+
+    center.status.SetFocus = focus
+    center.run()
+    center.frame.run_job.assert_not_called()
+    assert not center.busy and not center.cancel.enabled
+    assert all(control.enabled for control in center.mutable)
+    assert not center.frame.cancel_event.is_set()
+    if change == 'library':
+        assert 'library folder changed' in center.status.value
+    else:
+        assert center.frame.working
+        assert 'operation is already running' in center.status.value.lower()
