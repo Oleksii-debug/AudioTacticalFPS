@@ -415,43 +415,87 @@ def show_recording(frame, *, on_selected=None):
             status.SetValue(tr('Local FFmpeg selected. Refresh microphones, then explicitly choose a device.'))
             controls()
 
-    def refresh(event=None):
-        nonlocal devices, generation
-        if busy or not current():
+    def discover_inventory(*, output=False):
+        nonlocal devices, outputs, generation, busy
+        if busy or closing or not current():
             return
         generation += 1
-        cancel_content_request()
-        devices = ()
-        microphone.SetItems([])
+        expected_generation = generation
+        selected_service = service
         cancelled.clear()
+
+        def authorized():
+            return (current() and not closing and not cancelled.is_set()
+                    and generation == expected_generation and service is selected_service)
+
+        # Native choice and media-request callbacks may deliver a newer
+        # refresh, cancellation, runtime replacement or Close synchronously.
+        # Never clear a newer selection or enumerate a retired runtime.
+        cancel_content_request()
+        if busy or not authorized():
+            return
+        choice = monitor_output if output else microphone
+        if output:
+            outputs = ()
+        else:
+            devices = ()
+        choice.SetItems([])
+        if busy or not authorized():
+            return
+        choice.SetSelection(wx.NOT_FOUND)
+        if busy or not authorized():
+            return
+
+        def operation():
+            if not authorized():
+                raise AudioCancelled('Device discovery cancelled before execution.')
+            discover = selected_service.monitoring_outputs if output else selected_service.devices
+            return discover(cancelled=lambda: not authorized())
+
         def complete(values):
-            nonlocal devices
-            devices = values
-            microphone.SetItems([item.name + ' (' + item.id[:8] + ')' for item in devices])
-            microphone.SetSelection(wx.NOT_FOUND)
-            status.SetValue(tr('Choose a microphone explicitly, then Start. Device discovery did not record audio.'))
-        run(lambda: service.devices(cancelled=operation_cancelled), complete, tr('Listing local microphones'))
+            nonlocal busy, devices, outputs
+            if not authorized():
+                raise AudioCancelled('Device discovery cancelled before publication.')
+            # Keep this publication exclusive while native choice/status
+            # setters can re-enter the dialog. The internal selectable
+            # inventory stays empty until every native step is still current.
+            busy = True
+            try:
+                candidates = (tuple(item for item in values if item.selectable)
+                              if output else tuple(values))
+                labels = ([item.name + ' (' + str(item.index) + ')' for item in candidates]
+                          if output else [item.name + ' (' + item.id[:8] + ')' for item in candidates])
+                choice.SetItems(labels)
+                if not authorized():
+                    raise AudioCancelled('Device discovery cancelled before publication.')
+                choice.SetSelection(wx.NOT_FOUND)
+                if not authorized():
+                    raise AudioCancelled('Device discovery cancelled before publication.')
+                if output:
+                    message = tr('Choose a monitoring output explicitly if monitoring is enabled. '
+                        'Output discovery did not open audio.') if candidates else tr(
+                        'No output with a stable identity is available. Monitoring cannot be enabled; no default was selected.')
+                else:
+                    message = tr('Choose a microphone explicitly, then Start. Device discovery did not record audio.')
+                status.SetValue(message)
+                if not authorized():
+                    raise AudioCancelled('Device discovery cancelled before publication.')
+                if output:
+                    outputs = candidates
+                else:
+                    devices = candidates
+            finally:
+                busy = False
+
+        run(operation, complete,
+            tr('Listing local monitoring outputs' if output else 'Listing local microphones'),
+            admission=authorized)
+
+    def refresh(event=None):
+        discover_inventory()
 
     def refresh_outputs(event=None):
-        nonlocal outputs, generation
-        if busy or not current():
-            return
-        generation += 1
-        cancel_content_request()
-        outputs = ()
-        monitor_output.SetItems([])
-        monitor_output.SetSelection(wx.NOT_FOUND)
-        cancelled.clear()
-        def complete(values):
-            nonlocal outputs
-            outputs = tuple(item for item in values if item.selectable)
-            monitor_output.SetItems([item.name + ' (' + str(item.index) + ')' for item in outputs])
-            monitor_output.SetSelection(wx.NOT_FOUND)
-            status.SetValue(tr('Choose a monitoring output explicitly if monitoring is enabled. '
-                'Output discovery did not open audio.') if outputs else
-                tr('No output with a stable identity is available. Monitoring cannot be enabled; no default was selected.'))
-        run(lambda: service.monitoring_outputs(cancelled=operation_cancelled), complete,
-            tr('Listing local monitoring outputs'))
+        discover_inventory(output=True)
 
     def capture_notice(value, expected_generation):
         if not isinstance(value, RecordingState):
