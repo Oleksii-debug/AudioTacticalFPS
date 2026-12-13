@@ -125,6 +125,8 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
                         carrier=None, language=None, carriers=None, recordings=None,
                         cancelled=lambda: False, progress=None, return_manifest_sha=False):
     """Publish a private profile suitable for the existing local engine manager."""
+    from .media_conversion import _cancellation_queries
+    _, content_cancelled = _cancellation_queries(cancelled, None)
     if type(return_manifest_sha) is not bool:
         raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
@@ -216,16 +218,17 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             with without_progress_observers():
                 # The callback may also replace a model or runtime component.
                 # Hash before the final carrier and private-stage checks.
-                if openvoice_transfer_identity(toolkit, cancelled=lambda: False) != runtime:
+                if openvoice_transfer_identity(toolkit, cancelled=content_cancelled) != runtime:
                     raise EngineUnavailable('The OpenVoice runtime changed during profile preparation.')
                 # A carrier can be removed or revised by that same callback.
                 # Do not reenter it inside this final authority review.
                 for locale, row in reviewed.items():
-                    _, actual = _carrier(registry, row['voice'], locale, lambda: False)
+                    _, actual = _carrier(registry, row['voice'], locale, content_cancelled)
                     if actual != row['sha256']:
                         raise EngineUnavailable('The carrier voice changed during profile preparation.')
                 prepared.verify(require_complete=True, require_unlinked=True,
-                                max_asset_bytes=MAX_PROFILE_BYTES)
+                                max_asset_bytes=MAX_PROFILE_BYTES, cancelled=content_cancelled)
+                _stopped(content_cancelled)
             return False
 
         publish_noreplace(pending, destination, cancelled=publication_cancelled,
@@ -273,15 +276,19 @@ class NamedOpenVoiceEngine:
             raise EngineUnavailable('The local voice registration changed during use.')
         return profile
 
-    def _final_profile_authority(self, manifest, voice):
+    def _final_profile_authority(self, manifest, voice, *, cancelled=lambda: False):
         """Re-admit the bounded manifest/embedding after external observers settle."""
         self._current_registration(manifest)
-        current, _, _, _ = self._selected(voice, lambda: False)
+        current, _, _, _ = self._selected(voice, cancelled)
         if current.manifest_sha256 != manifest.manifest_sha256:
             raise EngineUnavailable('The local voice registration changed during use.')
-        return self._current_registration(manifest)
+        profile = self._current_registration(manifest)
+        _stopped(cancelled)
+        return profile
 
     def voices(self, *, cancelled=lambda: False):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
@@ -293,11 +300,13 @@ class NamedOpenVoiceEngine:
             self._verify_runtime(manifest, toolkit, cancelled)
             controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                           for locale, row in carriers.items()))
-            profile = self._final_profile_authority(manifest, self.voice_id)
+            profile = self._final_profile_authority(manifest, self.voice_id, cancelled=content_cancelled)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         manifest, toolkit, carriers, _ = self._selected(voice, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
@@ -307,11 +316,13 @@ class NamedOpenVoiceEngine:
             self._verify_runtime(manifest, toolkit, cancelled)
             for locale, row in carriers.items():
                 self._verified_carrier(row, locale, cancelled)
-            self._final_profile_authority(manifest, voice)
+            self._final_profile_authority(manifest, voice, cancelled=content_cancelled)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-8'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         _cancelled(cancelled)
         manifest, toolkit, carriers, embedding = self._selected(voice, cancelled)
         requested = _locale(language)
@@ -378,18 +389,20 @@ class NamedOpenVoiceEngine:
                 with without_progress_observers():
                     # Check the model identity after the external callback and
                     # before the final carrier and registration checks.
-                    self._verify_runtime(manifest, toolkit, lambda: False)
+                    self._verify_runtime(manifest, toolkit, content_cancelled)
                     # Re-admit the selected carrier after the external callback,
                     # then check the named registration after carrier review.
-                    self._verified_carrier(carriers[selected_language], selected_language, lambda: False)
+                    self._verified_carrier(carriers[selected_language], selected_language, content_cancelled)
                     if _replacement_identity(regular_file(ready)) != output_identity:
                         raise ValueError('Publication stage changed before admission.')
                     with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                         if stream_change_time(stream) != output_change_time:
                             raise ValueError('OpenVoice output changed after validation.')
-                        if sha256_file(ready, expected_identity=output_identity[:5]) != output_digest:
+                        if sha256_file(ready, expected_identity=output_identity[:5],
+                                       cancelled=content_cancelled) != output_digest:
                             raise ValueError('OpenVoice output digest changed after validation.')
-                    self._final_profile_authority(manifest, voice)
+                    self._final_profile_authority(manifest, voice, cancelled=content_cancelled)
+                    _stopped(content_cancelled)
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,

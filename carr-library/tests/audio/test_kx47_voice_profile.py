@@ -948,3 +948,122 @@ def test_named_voice_revalidates_saved_profile_bytes_at_final_boundary(input_dat
         monkeypatch.setattr(engine, '_verify_runtime', verify)
     assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
 
+
+@pytest.mark.parametrize('operation', ['prepare', 'synthesize', 'voices', 'cache'])
+def test_named_openvoice_pure_stop_during_final_authority(input_data, monkeypatch, operation):
+    """Stop during final model/profile admission must withhold the result."""
+    from carr_library.audio import engines, kx47_named_voice as named, model_manifest
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    destination = embedding.parent / 'named-final-stop'
+    stop = Event()
+
+    def prepare():
+        return named.prepare_named_voice(embedding, root, destination, name='Test clone',
+            registry=registry, authorized=True, carrier='fixture:voice', language='en',
+            cancelled=stop.is_set)
+
+    library = embedding.parent / 'final-stop-library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    output = embedding.parent / 'final-stop.wav'
+    inside_final = observed = False
+    if operation != 'prepare':
+        profile = store.register(prepare())
+        engine = named.NamedOpenVoiceEngine(store, profile, registry)
+        assert engine.voices()[0].id == engine.voice_id
+        if operation in ('voices', 'cache'):
+            final_authority = engine._final_profile_authority
+
+            def observe_authority(*args, **kwargs):
+                nonlocal inside_final
+                inside_final = True
+                try:
+                    return final_authority(*args, **kwargs)
+                finally:
+                    inside_final = False
+
+            monkeypatch.setattr(engine, '_final_profile_authority', observe_authority)
+
+    if operation in ('prepare', 'synthesize'):
+        publish = named.publish_noreplace
+        target = destination if operation == 'prepare' else output
+
+        def observe_publication(source, destination, **kwargs):
+            nonlocal inside_final
+            if destination != target:
+                return publish(source, destination, **kwargs)
+            inside_final = True
+            try:
+                return publish(source, destination, **kwargs)
+            finally:
+                inside_final = False
+
+        monkeypatch.setattr(named, 'publish_noreplace', observe_publication)
+        actual_digest = module._digest_snapshot
+
+        def stop_in_model_hash(path, **kwargs):
+            nonlocal observed
+            if inside_final and not observed and path.name == module._CONVERTERS[0]:
+                observed = True
+                stop.set()
+            return actual_digest(path, **kwargs)
+
+        monkeypatch.setattr(module, '_digest_snapshot', stop_in_model_hash)
+    else:
+        actual_digest = model_manifest._digest_snapshot
+
+        def stop_in_profile_hash(path, **kwargs):
+            nonlocal observed
+            if inside_final and not observed and path.name == 'profile.npz':
+                observed = True
+                stop.set()
+            return actual_digest(path, **kwargs)
+
+        monkeypatch.setattr(model_manifest, '_digest_snapshot', stop_in_profile_hash)
+
+    if operation == 'prepare':
+        invoke = prepare
+    elif operation == 'synthesize':
+        invoke = lambda: engine.synthesize('Words for this profile.', output,
+            voice=engine.voice_id, cancelled=stop.is_set)
+    elif operation == 'voices':
+        invoke = lambda: engine.voices(cancelled=stop.is_set)
+    else:
+        invoke = lambda: engine.cache_identity(engine.voice_id, cancelled=stop.is_set)
+
+    initial = store.snapshot()
+    source_bytes = recording.read_bytes(), embedding.read_bytes()
+    with pytest.raises(InterruptedError, match='cancelled'):
+        invoke()
+    assert observed
+    assert not output.exists()
+    assert destination.exists() == (operation != 'prepare')
+    assert store.snapshot() == initial
+    assert (recording.read_bytes(), embedding.read_bytes()) == source_bytes
+    assert not list(embedding.parent.glob('.kx47-*'))
+    stop.clear()
+    result = invoke()
+    assert result
+    assert destination.exists()
+    assert output.exists() == (operation == 'synthesize')
+    assert store.snapshot() == initial
