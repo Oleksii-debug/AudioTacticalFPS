@@ -157,6 +157,26 @@ class TranscriptionSession:
         self.cancel.clear()
         self.changed()
 
+        def admission_current():
+            return (generation == self.generation and self.busy
+                    and self.current() and not self.cancel.is_set()
+                    and not getattr(self.frame, 'working', False))
+
+        def retire_unstarted():
+            if generation != self.generation or not self.busy or self.closed:
+                return
+            self.busy, self.operation_finished, self.kind = False, True, None
+            self.cancel.set()
+            if self.close_requested or not self.current():
+                self._close()
+                return
+            self.changed()
+            if generation == self.generation and self.current():
+                self.report(self.t('The local operation did not start.'))
+
+        def delivery_active():
+            return generation == self.generation and self.current() and not self.busy
+
         def arrived(result=None, error=None):
             if self.closed or not self.busy or generation != self.generation:
                 return
@@ -165,6 +185,12 @@ class TranscriptionSession:
                 self._close()
                 return
             self.changed()
+            # Native control updates may reenter the dialog and accept another
+            # generation or close this window before the old result is delivered.
+            if not delivery_active():
+                if generation == self.generation and not self.current():
+                    self._close()
+                return
             # Source ownership may expire while this same window/library stays
             # alive. Settle the accepted operation and close first; only its
             # result/error presentation depends on the optional source guard.
@@ -174,14 +200,17 @@ class TranscriptionSession:
             # call this predicate from perform() or the worker close observer.
             if delivery_current is not None and not delivery_current():
                 return
+            if not delivery_active():
+                return
             if error is not None:
                 self.report(_error_text(error, self.t))
                 return
             try:
                 complete(result)
             except Exception as exc:
-                self.report(self.t('The operation returned; its result needs review. {details}',
-                                   details=_error_text(exc, self.t)))
+                if delivery_active():
+                    self.report(self.t('The operation returned; its result needs review. {details}',
+                                       details=_error_text(exc, self.t)))
 
         def perform():
             try:
@@ -203,8 +232,16 @@ class TranscriptionSession:
             # The main frame's progress may be hidden behind its modal. Publish
             # the already localized operation phase before dispatch, so a fast
             # completion or synchronous rejection can still replace it exactly once.
+            if not admission_current():
+                retire_unstarted()
+                return False
             if self.announce_admission:
                 self.report(title)
+            # Publishing the phase can itself deliver a native Stop/Close or
+            # retire the library. Do not start a worker after that boundary.
+            if not admission_current():
+                retire_unstarted()
+                return False
             started = self.frame.run_job(title, perform,
                 done=lambda value: arrived(value), failed=lambda error: arrived(error=error),
                 progress_total=total, progress_unit='files')
@@ -213,10 +250,7 @@ class TranscriptionSession:
             return False
         if started is False or (self.busy and not getattr(self.frame, 'working', False)
                                 and not self.operation_finished):
-            self.busy, self.kind = False, None
-            self.cancel.set()
-            self.changed()
-            self.report(self.t('The local operation did not start.'))
+            retire_unstarted()
             return False
         return True
 
