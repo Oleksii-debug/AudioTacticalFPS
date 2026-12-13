@@ -32,10 +32,14 @@ class Service:
         return {'estimated_cost': None, 'characters': len(text), 'glossary': glossary,
                 'language_catalog_sha256': 'b' * 64}
     def submit(self, profile, text, source, target, *, approval, title, glossary='',
-               expected_language_catalog_sha256):
+               expected_language_catalog_sha256, cancelled=None):
         assert expected_language_catalog_sha256 == 'b' * 64
         self.calls.append(('submit', glossary, approval))
         return approval.job_id
+    def resume(self, identity, *, cancelled, progress):
+        assert callable(cancelled) and not cancelled() and callable(progress)
+        self.calls.append(('resume', identity))
+        return {'job_id': identity}
 
 
 def test_controller_binds_glossary_to_preview_approval_and_submission(tmp_path):
@@ -133,11 +137,15 @@ def factory(controller, values, job_title, rate, glossary, wx, begin, report, co
     background = Mock()
     background.GetValue.return_value = ''
     dialog = object()
+    completed = Mock()
+    frame = SimpleNamespace(operation_progress=None)
+    service = controller.service
+    stopped = lambda: False
     return run
 ''').body[0]
     factory.body[-1:-1] = [helpers['selected_terminology'], run]
     from decimal import Decimal
-    namespace = dict(vars(translation_dialog), Decimal=Decimal, Mock=Mock,
+    namespace = dict(vars(translation_dialog), Decimal=Decimal, Mock=Mock, SimpleNamespace=SimpleNamespace,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']
@@ -249,7 +257,9 @@ def test_exact_approval_cannot_borrow_replacement_job_or_review(tmp_path, phase,
         else:
             controller.task_policy = object()
 
+    approvals = []
     def approve(*args, **kwargs):
+        approvals.append(args)
         if phase == 'modal':
             replace_authority()
         return 1
@@ -258,16 +268,42 @@ def test_exact_approval_cannot_borrow_replacement_job_or_review(tmp_path, phase,
     begin, report, controls = Mock(), Mock(), Mock()
     run = _run_callback()(controller, lambda: current, title, rate, glossary, wx, begin, report, controls)
     run(None)
+    assert len(approvals) == 1
+    assert approvals[0][1] == 'Approve exact text transfer'
     if phase == 'modal':
         begin.assert_not_called()
         assert 'Preview the current exact account' in str(report.call_args.args[0])
     else:
+        report.assert_not_called()
         begin.assert_called_once()
         operation = begin.call_args.args[1]
         replace_authority()
         with pytest.raises(PermissionError, match='Preview the current exact account'):
             operation()
     assert all(call[0] == 'preview' for call in service.calls)
+
+
+def test_unchanged_exact_approval_admits_worker_and_original_job(tmp_path):
+    service = Service(tmp_path)
+    controller = TranslationController(tmp_path, service=service)
+    current = (profile(), 'Original source', 'en', 'uk', '1')
+    title, rate, glossary = Mock(), Mock(), Mock()
+    title.GetValue.return_value, rate.GetValue.return_value, glossary.GetValue.return_value = 'Title', '', GLOSSARY
+    controller.preview(*current, title='Title', glossary=GLOSSARY)
+    approve = Mock(return_value=1)
+    wx = SimpleNamespace(MessageBox=approve, YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8)
+    begin, report, controls = Mock(), Mock(), Mock()
+    run = _run_callback()(controller, lambda: current, title, rate, glossary, wx, begin, report, controls)
+    run(None)
+    approve.assert_called_once()
+    report.assert_not_called()
+    begin.assert_called_once()
+    assert service.calls == [('preview', GLOSSARY)]
+    result = begin.call_args.args[1]()
+    assert [call[0] for call in service.calls] == ['preview', 'submit', 'resume']
+    identity = service.calls[1][2].job_id
+    assert result == {'job_id': identity} and service.calls[2] == ('resume', identity)
+    assert controller.reviewed is None and controller._reviewed_catalog is None
 
 
 def test_native_terminology_editor_has_distinct_access_keys_and_spoken_names():
