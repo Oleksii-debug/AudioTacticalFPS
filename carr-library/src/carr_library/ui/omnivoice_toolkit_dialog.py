@@ -28,6 +28,8 @@ _UK = {
     'Confirm personal, noncommercial use of the selected OmniVoice model files.':
         'Підтвердьте особисте некомерційне використання вибраних файлів моделей OmniVoice.',
     'OmniVoice model permission': 'Дозвіл на використання моделі OmniVoice',
+    '&Yes, I confirm': 'Так, підтверджую (&Y)',
+    '&No, I do not confirm': 'Ні, не підтверджую (&N)',
     'Local OmniVoice files are ready.\n{folder}\nChoose Register a multilingual OmniVoice voice to add your authorized reference.':
         'Локальні файли OmniVoice підготовлено.\n{folder}\nВиберіть реєстрацію багатомовного голосу OmniVoice, щоб додати дозволений голосовий референс.',
 }
@@ -81,6 +83,7 @@ def show_toolkit_setup(studio):
         tr('Confirm personal, noncommercial use of the selected OmniVoice model files.'),
         tr('OmniVoice model permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
     try:
+        question.SetYesNoLabels(tr('&Yes, I confirm'), tr('&No, I do not confirm'))
         if question.ShowModal() != wx.ID_YES:
             return
     finally:
