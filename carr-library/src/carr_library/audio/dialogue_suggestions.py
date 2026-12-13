@@ -206,20 +206,32 @@ def _anchored_quote_runs(lines):
     return result
 
 
+# A bounded delivery adverb after an explicit reporting subject/verb is
+# still narration. Keep this extension specific to one literary dash turn:
+# it does not infer a character or relax adjacent multi-turn admission.
+_DASH_REPORT_AFTER_ADVERB = re.compile(
+    rf"^\s*(?:,\s*)?[—–]\s*(?:{_EXPLICIT_SPEAKER}\s+{_REPORT_VERB}|"
+    rf"{_REPORT_VERB}\s+{_EXPLICIT_SPEAKER})\s+"
+    r"(?:softly|quietly|slowly|loudly|firmly|calmly|sadly|тихо|тихенько|повільно|"
+    r"голосно|твердо|спокійно|сумно)\s*[.!?…]\s*$", re.IGNORECASE)
+
+
 def _dash_attribution(spoken):
     # A single terminal reporting clause is narration, not the actor's line.
-    # A non-reporting tail after terminal punctuation may be narrative or
-    # another utterance. Do not assign it to the same actor without review.
+    # A non-reporting tail after terminal punctuation or a reporting comma
+    # may be narrative or another utterance. Keep the whole row manual if
+    # the boundary cannot be classified; never feed the tail to the actor.
     separators = tuple(re.finditer(r'\s+[—–]\s+', spoken))
     if len(separators) != 1:
         return spoken, ''
     boundary = separators[0].start()
-    if boundary and spoken[boundary - 1] == ',':
+    comma_boundary = bool(boundary and spoken[boundary - 1] == ',')
+    if comma_boundary:
         boundary -= 1
     dialogue, report = spoken[:boundary].rstrip(), spoken[boundary:].strip()
-    if dialogue and _report_after(report):
+    if dialogue and (_report_after(report) or _DASH_REPORT_AFTER_ADVERB.fullmatch(report)):
         return dialogue, report
-    if dialogue.endswith(('.', '!', '?', '…')):
+    if comma_boundary or dialogue.endswith(('.', '!', '?', '…')):
         return None, ''
     return spoken, ''
 
