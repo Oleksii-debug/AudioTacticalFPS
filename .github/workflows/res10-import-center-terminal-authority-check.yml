@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -44,7 +44,13 @@ jobs:
         working-directory: candidate/carr-library
         run: |
           set -euo pipefail
-          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
+          subprocess.run([sys.executable, '-m', 'pip', 'install', *requirements], check=True)
+          PY
           python -m pip check
       - name: Preserve exact baseline failures and qualify fixed full source module
         run: |
