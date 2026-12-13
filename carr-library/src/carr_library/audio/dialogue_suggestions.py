@@ -91,7 +91,9 @@ def _report_before(text):
     if not tail or not tail.start():
         return False
     intro = text[:tail.start()].rstrip()
-    return bool(intro.endswith(',') or _TEMPORAL_INTRO.match(intro))
+    # A complete preceding narrative sentence is also a bounded context.
+    # The explicit reporting subject/verb and quote punctuation remain required.
+    return bool(intro.endswith((',', '.', '!', '?', '…')) or _TEMPORAL_INTRO.match(intro))
 
 
 def _report_after(text):
