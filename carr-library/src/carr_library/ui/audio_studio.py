@@ -1653,6 +1653,8 @@ class AudioStudioDialog:
             return False
 
     def open_library(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         if self.busy or not self._unsaved():
             return
         try:
@@ -1664,6 +1666,7 @@ class AudioStudioDialog:
             chooser = self.wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a saved audio project.'),
                                                 _studio_text(self, 'Library audio projects'), labels)
             try:
+                localize_dialog_buttons(chooser, self.parent, self.wx)
                 if chooser.ShowModal() != self.wx.ID_OK:
                     return
                 selected = chooser.GetSelection()
@@ -1741,6 +1744,8 @@ class AudioStudioDialog:
                 snapshot=result['snapshot'], files=result['files'], bytes=result['bytes']), focus=True))
 
     def restore(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         if self.busy or not self._unsaved():
             return
         wx = self.wx
@@ -1763,6 +1768,7 @@ class AudioStudioDialog:
         name = wx.TextEntryDialog(self.dialog, _studio_text(self, 'Name of a new folder; existing folders cannot be replaced.'),
                                   _studio_text(self, 'Restored audio project folder'), 'restored-audio-project')
         try:
+            localize_dialog_buttons(name, self.parent, wx)
             if name.ShowModal() != wx.ID_OK:
                 return
             basename = name.GetValue()
@@ -2521,6 +2527,7 @@ class AudioStudioDialog:
         from ..operations import ResourceRequest
         from ..progress import report_progress
         from .speech_preparation import choose_kx47_installation
+        from .research_actions import localize_dialog_buttons
         from uuid import uuid4
 
         wx, window = self.wx, self.dialog
@@ -2558,6 +2565,7 @@ class AudioStudioDialog:
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'),
                  _studio_text(self, 'Set up local OmniVoice from supplied files')])
             try:
+                localize_dialog_buttons(mode, self.parent, wx)
                 if mode.ShowModal() != wx.ID_OK or abandoned():
                     return
                 selected = mode.GetSelection()
@@ -2628,6 +2636,8 @@ class AudioStudioDialog:
             self._error(exc)
 
     def verify_book(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         try:
             self._capture()
 
@@ -2640,6 +2650,7 @@ class AudioStudioDialog:
                     _studio_text(self, 'Choose the saved content receipt, then its existing audiobook file.'),
                     _studio_text(self, 'Verify saved audiobook'), [row['id'] + '; ' + row['format'] + '; ' + row['status'] for row in rows])
                 try:
+                    localize_dialog_buttons(picker, self.parent, wx)
                     if picker.ShowModal() != wx.ID_OK:
                         return
                     index = picker.GetSelection()
