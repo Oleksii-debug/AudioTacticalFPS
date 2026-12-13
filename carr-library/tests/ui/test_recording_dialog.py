@@ -1481,7 +1481,7 @@ def test_recording_project_stop_during_final_stage_flush(tmp_path, monkeypatch, 
 
 
 @pytest.mark.parametrize('action', ['preview', 'use'])
-@pytest.mark.parametrize('interrupt', ['close', 'choice', 'stop_preview', 'cancel_recording'])
+@pytest.mark.parametrize('interrupt', ['close', 'choice', 'stop_playback', 'cancel_recording'])
 def test_saved_action_rejects_reentered_initial_native_choice(view, action, interrupt):
     second = {**view.result, 'id': 'second', 'title': 'Second recording'}
     view.handlers.show_records((view.result, second), view.result['id'])
