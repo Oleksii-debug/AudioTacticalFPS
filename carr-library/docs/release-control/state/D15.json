@@ -8571,5 +8571,34 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
+  },
+  "res12_2548_terminal_and_4033_legacy_review_20261213": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "2548f68c3d04d8a73cd6853fe97122a52cf814bf",
+    "reviewed_donor_sha": "59279ecc8c9bc9a5f1fada490d1ff48849b74f0d",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Exact #2204 live head 2548f68c at read; terminal recovery 49097036461 Linux job151026325521 67 strict pytest summaries/1593 PASS, Windows job151026325859 73/1582 PASS, no adverse summary; all 11 complete_pending_backup cases pass on each OS. Windows native EN/UK JSON 98 checks each, Ctrl+S/deferred_close/durable_stores/native_events PASS, source tree b18e352cccb1afdf39fdafeed9b345598edf1e85, installed/NVDA/physical NOT_RUN. Independently read #4028 donor RES10 primary job150992200932: 28 batch-state tests PASS including missing/foreign sealed-publication cases, 56 summaries/1739 total incl native Tesseract source; Windows reading job skipped. D10 state confirms exact two relevant blobs carried to 2548f68c. Do not claim Windows execution of those 28 from RES12. Reviewed existing #4033 distinct legacy minimal-summary backup compatibility: exact donor ahead2/behind0 of current product, only pending_backup.py and test_complete_pending_backup.py. Terminal donor 49097441055 Windows job151027594527 73 summaries/1584 PASS and Linux job151027594695 67/1595 PASS; both new actual TXT backup/restore and foreign-prepared refusal cases PASS each OS. Native source EN/UK 98 each, exact donor tree b31720f8a4983e33098f4af3d4c2f0a8f943987f. Existing RES09 review comment7670430318 identifies missing negative case for completed receiptless request with sealed revision and minimal summary: code explicitly rejects absent immutable receipt, but new foreign-prepared test stops earlier. This is coverage gap, not proven regression. Leave existing RES14 owner to complete that test/receiving; no competing patch, merge or CI. Four artifact digests obtained from API only, bytes not downloaded/rehashed. Elected older ab1f6ea remains separate and lacks material #4028/#4029 guards, as documented; no new common acceptance or CEU. Prior historic D15 DONE preserved.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036461/job/151026325521",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036461/job/151026325859",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086236114/job/150992200932",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097441055/job/151027594527",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097441055/job/151027594695",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033#issuecomment-7670430318",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7670452347"
+    ],
+    "pending_pr": [
+      2204,
+      4033,
+      4030
+    ],
+    "pending_run": null,
+    "blocker": "Existing #4033 owner review/test follow-up and integration; D17-B independent quality, rights, actual parity, resources, physical/manual gates and shared candidate reconciliation; D17-C final package prerequisites not satisfied.",
+    "next_action": "Consume #4033 owner disposition of receiptless completed-request negative case and exact integration/qualification; no duplicate CI or patch. RES15 reconcile material backup/batch scope on shared candidate. No final package.",
+    "updated_utc": "2026-12-13T11:12:02Z",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "common_candidate_changed": false
   }
 }
