@@ -1518,3 +1518,79 @@ def test_saved_action_after_settled_cancel_can_verify_new_explicit_choice(view, 
     getattr(view.handlers, action)()
     assert len(view.executor.pending) == 1
     assert not view.values['cancelled'].is_set()
+
+
+@pytest.mark.parametrize('action, interrupt', [
+    ('preview', 'stop_playback'), ('preview', 'cancel_recording'),
+    ('preview', 'close'), ('preview', 'choice'), ('preview', 'library'), ('preview', 'detach'),
+    ('use', 'cancel_recording'), ('use', 'close'), ('use', 'choice'),
+    ('use', 'library'), ('use', 'detach'),
+])
+@pytest.mark.parametrize('stage', ['controls', 'progress', 'status'])
+def test_saved_action_refuses_retired_dispatch_and_settles(view, action, interrupt, stage):
+    view.progress.tick = Mock()
+    view.progress.media_action = Mock()
+    second = {**view.result, 'id': 'second', 'title': 'Second recording'}
+    view.handlers.show_records((view.result, second), view.result['id'])
+    hits = []
+
+    def retire():
+        if hits:
+            return
+        hits.append(interrupt)
+        if interrupt == 'choice':
+            view.values['saved'].SetSelection(1)
+            view.handlers.display_record(object())
+        elif interrupt == 'library':
+            view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+        else:
+            getattr(view.handlers, interrupt)()
+
+    if stage == 'controls':
+        control = view.values['microphone']
+        original = control.Enable
+
+        def enable(value):
+            original(value)
+            retire()
+
+        control.Enable = enable
+    elif stage == 'progress':
+        original = view.progress.start
+
+        def start(*args, **kwargs):
+            result = original(*args, **kwargs)
+            retire()
+            return result
+
+        view.progress.start = start
+    else:
+        control = view.values['status']
+        original = control.SetValue
+
+        def set_value(value):
+            original(value)
+            retire()
+
+        control.SetValue = set_value
+
+    getattr(view.handlers, action)()
+    assert hits == [interrupt]
+    assert not view.executor.pending
+    view.service.get.assert_not_called()
+    view.values['on_selected'].assert_not_called()
+    view.values['player'].play.assert_not_called()
+    assert view.progress.events == ([] if stage == 'controls' else ['cancelled'])
+    if interrupt in ('close', 'library'):
+        view.values['dialog'].EndModal.assert_called_once_with(view.values['wx'].ID_CANCEL)
+    elif interrupt == 'detach':
+        view.values['dialog'].EndModal.assert_not_called()
+    else:
+        view.values['dialog'].EndModal.assert_not_called()
+        assert view.values['buttons'][action].enabled
+        # The retired dispatch must not strand the modal in busy state.
+        getattr(view.handlers, action)()
+        assert len(view.executor.pending) == 1
+        view.executor.finish()
+        expected = second['id'] if interrupt == 'choice' else view.result['id']
+        assert view.service.get.call_args.args == (expected,)
