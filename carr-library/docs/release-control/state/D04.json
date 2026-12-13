@@ -3536,12 +3536,12 @@
         "whole_criterion_promoted": false
       },
       "res04_device_discovery_authority_20261214": {
-        "status": "IMPLEMENTED_SOURCE_CI_PENDING",
+        "status": "WINDOWS_SOURCE_PASS_LINUX_PENDING",
         "candidate_sha": "f599cbba6d997f2533dd52381a13ed7b1ff0a76a",
         "parent_sha": "2cfce32866367845a81fe46a7336090c1e37aeb3",
         "pull_request": 4067,
         "pending_run": 49178987906,
-        "verified_scope": "Exact two-file readback; input/output inventory discovery binds service and generation before native clearing, submission and worker entry; retains exclusive publication while native selection/status setters may reenter, never admits canceled inventory. Sixteen new authored regression cases; existing permanent three-suite workflow unchanged. Static source defect and implementation only, no new execution or integration yet.",
+        "verified_scope": "Exact two-file readback. Input/output inventory discovery binds service and generation before native clearing, submission and worker entry; retains exclusive publication while native selection/status setters may reenter, never admits canceled inventory. Windows executed all three strict source suites: 360 passed plus 10 subtests, zero failed/skipped, including all 16 new regressions. Downloaded artifact independently verified SHA256, ZIP CRC and exact source commit. Linux queued; not integrated; no physical endpoint acceptance.",
         "postimages": {
           "carr-library/src/carr_library/ui/recording_dialog.py": "eaaa80506039a099c37a51a9675fc1b84aaab0ad",
           "carr-library/tests/ui/test_recording_dialog.py": "77f556567e5d5168d414f6a4f41a458f13c09be8"
@@ -3568,8 +3568,30 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178987906",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49177699214",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49177699214/job/151282936601",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49177699214/job/151282936916"
-        ]
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49177699214/job/151282936916",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178987906/job/151287105912",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178987906/artifacts/16703561671"
+        ],
+        "windows_receipt": {
+          "run": 49178987906,
+          "job": 151287105912,
+          "artifact": 16703561671,
+          "sha256": "f29c91d923b36c7eece86c78edf95589dedbc9bbe4d337e9786c62536ebd1ee9",
+          "bytes": 6686,
+          "source_commit": "f599cbba6d997f2533dd52381a13ed7b1ff0a76a",
+          "source_tree": "b8c0083bb46772008f78d5e52c0c3a26c0fee879",
+          "tests": 360,
+          "subtests": 10,
+          "failed": 0,
+          "skipped": 0,
+          "regressions": 16,
+          "archive_crc": "PASS",
+          "archive_hash": "MATCH"
+        },
+        "linux_job": {
+          "id": 151287106183,
+          "status": "queued"
+        }
       }
     },
     {
