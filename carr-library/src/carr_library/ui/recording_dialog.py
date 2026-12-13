@@ -889,7 +889,9 @@ def create_recording_project(library_root, identity, *, title, cancelled=lambda:
             atomic_json(stage / 'studio' / 'project.json', controller.to_dict())
             if cancelled():
                 raise InterruptedError('Creating the recording project was cancelled before publication.')
-            publish_noreplace(stage, destination)
+            # Stop can arrive while the final stage is flushed. Preserve the
+            # publication helper's last pre-commit cancellation boundary.
+            publish_noreplace(stage, destination, cancelled=cancelled)
             stage = None
         finally:
             if stage is not None and os.path.lexists(stage):
