@@ -1,0 +1,109 @@
+name: RES-10 Import Center terminal authority qualification
+on:
+  push:
+    branches: ['res10/import-center-terminal-authority-check-20261213']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '67b218c9eebe4b5590b7a91fce6b5581a30d0799'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'de191ef0361d66171a8f96d89e86a2971e5b83bf'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install existing pinned source and test dependencies
+        working-directory: candidate/carr-library
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Preserve exact baseline failures and qualify fixed full source module
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, os, shutil, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path.cwd()
+          evidence = root / 'res10-import-results'
+          evidence.mkdir()
+          source = 'carr-library/src/carr_library/ui/import_center.py'
+          tests = 'carr-library/tests/ui/test_import_center.py'
+          identities = {
+              'baseline': ('de191ef0361d66171a8f96d89e86a2971e5b83bf', '2bc070ddf7a5d2ed870f85c38c52621f6120a3cd', '00ac3f7b37971c5a6bd53e8bee730e293c0e687a'),
+              'candidate': ('67b218c9eebe4b5590b7a91fce6b5581a30d0799', 'f19ac24b823308b3beec28a74a24abf1b5e565ac', '9afbe3df078bc0f0061abd450a00ab1613a2fb1b'),
+          }
+          for label, expected in identities.items():
+              checkout = root / label
+              actual = tuple(subprocess.check_output(cmd, cwd=checkout, text=True).strip()
+                  for cmd in (['git','rev-parse','HEAD'],['git','hash-object',source],['git','hash-object',tests]))
+              assert actual == expected, (label, actual, expected)
+          shutil.copyfile(root/'candidate'/tests, root/'baseline'/tests)
+          test_digest = hashlib.sha256((root/'candidate'/tests).read_bytes()).hexdigest()
+          assert hashlib.sha256((root/'baseline'/tests).read_bytes()).hexdigest() == test_digest
+          focus = 'terminal_callback_is_consumed_once or terminal_control_reentry or dispatch_rechecks_authority'
+          observations = {}
+          for label in ('baseline', 'candidate'):
+              cwd = root/label/'carr-library'
+              xml = evidence/(label+'.xml')
+              cmd = [sys.executable,'-B','-m','pytest','-q','-ra','--import-mode=importlib',
+                     '--junitxml='+str(xml),'tests/ui/test_import_center.py']
+              if label == 'baseline':
+                  cmd += ['-k',focus]
+              env = dict(os.environ, PYTHONPATH=str(cwd/'src'))
+              result = subprocess.run(cmd,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240)
+              (evidence/(label+'.txt')).write_bytes(result.stdout)
+              print(result.stdout.decode('utf-8',errors='replace'),flush=True)
+              rows = list(ET.parse(xml).iter('testcase'))
+              failures = [row.attrib['name'] for row in rows if row.find('failure') is not None]
+              errors = [row.attrib['name'] for row in rows if row.find('error') is not None]
+              skipped = [row.attrib['name'] for row in rows if row.find('skipped') is not None]
+              focused = [row.attrib['name'] for row in rows if any(x in row.attrib['name'] for x in
+                         ('terminal_callback_is_consumed_once','terminal_control_reentry','dispatch_rechecks_authority'))]
+              observations[label] = dict(exit_code=result.returncode, cases=len(rows), failures=failures, errors=errors,
+                                         skipped=skipped, focused=focused)
+          receipt = dict(identities=identities, test_sha256=test_digest, observations=observations,
+                         scope='source event regressions only; native/NVDA/OCR quality NOT_RUN')
+          (evidence/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(receipt,indent=2),flush=True)
+          old,new = observations['baseline'],observations['candidate']
+          assert old['exit_code']==1 and old['cases']==4 and len(old['failures'])==4 and not old['errors'] and not old['skipped']
+          assert new['exit_code']==0 and new['cases']>4 and len(new['focused'])==4 and not new['failures'] and not new['errors'] and not new['skipped']
+          assert set(old['focused'])==set(new['focused'])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-import-terminal-${{ matrix.os }}
+          path: res10-import-results
+          if-no-files-found: error
+          retention-days: 7
