@@ -238,3 +238,89 @@ def test_quoted_delivery_clause_does_not_authorize_ambiguous_tail(source):
     assert approved_script(text, proposal, ('Actor',)) == (
         'Narrator: ' + source + '\r\nActor: Ready?')
 
+
+
+# Independently authored soft-wrap cases, not extracted from a quality corpus.
+@pytest.mark.parametrize('source,spoken,before,after', (
+    ('Mara asked, “Will the train\narrive by noon?”',
+     'Will the train arrive by noon?', 'Mara asked,', ''),
+    ('“We must leave\r\n before dusk,” said Nora.',
+     'We must leave before dusk,', '', 'said Nora.'),
+    ('Олена сказала: «Я ще\r\nне готова».',
+     'Я ще не готова.', 'Олена сказала:', ''),
+    ('«Ти мене\nчуєш?» — запитав Марко.',
+     'Ти мене чуєш?', '', '— запитав Марко.'),
+    ('‘I can’t walk\nany farther!’ said Alice.',
+     'I can’t walk any farther!', '', 'said Alice.'),
+    ("Nora asked, 'Will we meet\r again?'",
+     'Will we meet again?', 'Nora asked,', ''),
+))
+def test_explicit_quote_crossing_a_physical_line_wrap(source, spoken, before, after):
+    prefix = 'An ordinary paragraph.\r\n\r\n'
+    suffix = '\r\n\r\n— Ready?'
+    text = prefix + source + suffix
+    proposal = suggest(text)
+    a, b = proposal.turns
+    assert proposal == suggest(text)
+    assert proposal.source_sha256 == hashlib.sha256(text.encode()).hexdigest()
+    assert (a.line, a.start, a.end, a.raw) == (
+        3, len(prefix), len(prefix) + len(source), source)
+    assert (a.suggested_role, a.spoken, a.narration_before, a.narration_after) == (
+        'Dialogue', spoken, before, after)
+    assert text[b.start:b.end] == b.raw == '— Ready?'
+    first = source.splitlines(keepends=True)[0]
+    sep = first[len(first.rstrip('\r\n')):]
+    reviewed = sep.join(role + ': ' + value for role, value in (
+        ('Narrator', before), ('Actor', spoken), ('Narrator', after)) if value)
+    assert approved_script(text, proposal, ('Actor', 'Other')) == (
+        'Narrator: An ordinary paragraph.\r\n\r\n' + reviewed
+        + '\r\n\r\nOther: Ready?')
+    rejected = ''.join('Narrator: ' + row.rstrip('\r\n').strip()
+                       + row[len(row.rstrip('\r\n')):]
+                       for row in source.splitlines(keepends=True))
+    assert approved_script(text, proposal, ('', 'Other')) == (
+        'Narrator: An ordinary paragraph.\r\n\r\n' + rejected
+        + '\r\n\r\nOther: Ready?')
+
+
+@pytest.mark.parametrize('source', (
+    '“The title\nof this book.”',
+    'Mara asked, “Are you\n\nready?”',
+    '“We should leave\nnow,” she never said.',
+    'Mara asked, “Will the train ar-\nrive?”',
+    'Mara said, “The «title»\nis odd.”',
+    'Олена не сказала: «Я ще\nне готова».',
+    '“A heading\nin a catalogue.” appeared in print.',
+    '[role X voice=y]\nMara asked, “Will the train\narrive?”',
+))
+def test_wrapped_ambiguities_are_not_proposed(source):
+    assert not suggest(source).turns
+
+
+def test_wrapped_pass_does_not_absorb_existing_line_or_other_dialogue():
+    source = 'Mara said, “Already recognized.”\nNora asked, “Will we\nleave?”'
+    turn, = suggest(source).turns
+    assert turn.line == 1 and turn.spoken == 'Already recognized.'
+
+
+def test_wrapped_quote_controller_save_reopen_undo_redo(tmp_path):
+    source = 'Mara asked, “Will the train\r\narrive by noon?”'
+    private = tmp_path / 'private'
+    private.mkdir()
+    c = StudioController(private_root=private)
+    c.new(source)
+    proposal = c.dialogue_suggestions()
+    c.approve_dialogue_suggestions(proposal, ('Actor',))
+    script, plan = c.script, c.plan()
+    assert script == 'Narrator: Mara asked,\r\nActor: Will the train arrive by noon?'
+    path = tmp_path / 'studio.json'
+    c.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == plan
+    assert restored.undo_preparation()
+    assert restored.script == source
+    assert restored.redo_preparation()
+    assert restored.script == script
+    assert restored.plan() == plan
