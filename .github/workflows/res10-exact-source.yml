@@ -61,8 +61,12 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res10-qualification-results/dependencies.json
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          # This job uses Ubuntu's signed OCR/font packages only. Unrelated runner
+          # vendor repositories are not needed and must not determine this test.
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          apt_source=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_source[@]}" update
+          sudo apt-get "${apt_source[@]}" install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
           tesseract --version | tee res10-qualification-results/tesseract.txt
           tesseract --list-langs | tee res10-qualification-results/languages.txt
       - name: Require all integrated corrections and current-schema import replay
