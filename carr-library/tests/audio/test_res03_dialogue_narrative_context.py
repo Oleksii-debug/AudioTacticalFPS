@@ -197,3 +197,44 @@ def test_new_sentence_boundary_does_not_authorize_indirect_or_negated_report(sou
     assert tuple(turn.line for turn in proposal.turns) == (2,)
     assert approved_script(text, proposal, ('Actor',)) == (
         'Narrator: ' + source + '\r\nActor: Ready?')
+
+
+@pytest.mark.parametrize('source,spoken,report', (
+    ('“The gate is open,” he said quietly.', 'The gate is open,', 'he said quietly.'),
+    ("'Take the lantern,' said Mara firmly.", 'Take the lantern,', 'said Mara firmly.'),
+    ('‘Are you awake?’ Nora asked softly.', 'Are you awake?', 'Nora asked softly.'),
+    ('"Not yet!" she replied calmly.', 'Not yet!', 'she replied calmly.'),
+    ('«Зачекай!» — сказала Олена тихо.', 'Зачекай!', '— сказала Олена тихо.'),
+    ('«Ти тут?» він запитав тихенько.', 'Ти тут?', 'він запитав тихенько.'),
+))
+def test_quoted_terminal_delivery_clause_preserves_narrator(source, spoken, report):
+    text = 'The lamps went out.\r\n' + source
+    proposal = suggest(text)
+    turn, = proposal.turns
+    assert proposal == suggest(text)
+    assert proposal.source_sha256 == hashlib.sha256(text.encode()).hexdigest()
+    assert (turn.line, turn.start, turn.end, turn.raw) == (
+        2, len('The lamps went out.\r\n'), len(text), source)
+    assert (turn.suggested_role, turn.spoken, turn.narration_before, turn.narration_after) == (
+        'Dialogue', spoken, '', report)
+    assert approved_script(text, proposal, ('Actor',)) == (
+        'Narrator: The lamps went out.\r\nActor: ' + spoken + '\nNarrator: ' + report)
+
+
+@pytest.mark.parametrize('source', (
+    '“The Gate” he said quietly.',
+    '“Stay here,” he never said quietly.',
+    '“Stay here,” he said quietly, was a title.',
+    '“Stay here,” he stepped quietly.',
+    '«Двері» — сказала Олена тихо.',
+    '«Зачекай!» — вона не сказала тихо.',
+    '«Зачекай!» — вона підійшла тихо.',
+    '«Зачекай!» — сказала Олена тихо, а назва залишилася.',
+))
+def test_quoted_delivery_clause_does_not_authorize_ambiguous_tail(source):
+    text = source + '\r\n— Ready?'
+    proposal = suggest(text)
+    assert tuple(turn.line for turn in proposal.turns) == (2,)
+    assert approved_script(text, proposal, ('Actor',)) == (
+        'Narrator: ' + source + '\r\nActor: Ready?')
+

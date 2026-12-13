@@ -136,7 +136,10 @@ def _attributed_quote(line):
         return None
     # A full reporting clause is required on one side. Preserve all remaining
     # prose in its original order, instead of assigning the whole row to a role.
-    if not (_report_before(before.strip()) or _report_after(after.strip())):
+    delivery_report = (spoken.rstrip().endswith((',', '.', '!', '?', '…'))
+                       and _QUOTE_REPORT_AFTER_ADVERB.fullmatch(after.strip()))
+    if not (_report_before(before.strip()) or _report_after(after.strip())
+            or delivery_report):
         return None
     spoken, before, after = spoken.strip(), before.strip(), after.strip()
     # Ukrainian typography commonly puts the terminal period after the closing
@@ -213,6 +216,16 @@ def _anchored_quote_runs(lines):
 # it does not infer a character or relax adjacent multi-turn admission.
 _DASH_REPORT_AFTER_ADVERB = re.compile(
     rf"^\s*(?:,\s*)?[—–]\s*(?:{_EXPLICIT_SPEAKER}\s+{_REPORT_VERB}|"
+    rf"{_REPORT_VERB}\s+{_EXPLICIT_SPEAKER})\s+"
+    r"(?:softly|quietly|slowly|loudly|firmly|calmly|sadly|тихо|тихенько|повільно|"
+    r"голосно|твердо|спокійно|сумно)\s*[.!?…]\s*$", re.IGNORECASE)
+
+
+# Quoted speech can carry the same explicit terminal delivery clause without
+# a literary dash. Require internal speech punctuation at the call site;
+# ordinary quoted titles and unclassified narrative tails remain manual.
+_QUOTE_REPORT_AFTER_ADVERB = re.compile(
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_EXPLICIT_SPEAKER}\s+{_REPORT_VERB}|"
     rf"{_REPORT_VERB}\s+{_EXPLICIT_SPEAKER})\s+"
     r"(?:softly|quietly|slowly|loudly|firmly|calmly|sadly|тихо|тихенько|повільно|"
     r"голосно|твердо|спокійно|сумно)\s*[.!?…]\s*$", re.IGNORECASE)
