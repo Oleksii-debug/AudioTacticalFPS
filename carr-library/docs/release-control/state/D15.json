@@ -941,7 +941,7 @@
   },
   "res15_coordination": {
     "status": "IN_PROGRESS",
-    "candidate_sha": "afb17145e43b709f1aca7aa8e15fc865c3d0b9b0",
+    "candidate_sha": "108a60b61147fbbcee45491010b8dd53888d40fe",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4027",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4028",
@@ -972,14 +972,54 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49113988258",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49113988297",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49113988048",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/7b7de560634df9380479cd5693062d159e45bc0a...a541d5b4b0d265169fdf9a1cd9af9f3856b65448"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/7b7de560634df9380479cd5693062d159e45bc0a...a541d5b4b0d265169fdf9a1cd9af9f3856b65448",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4041",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4042",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4043",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4044",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4046",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4047",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126773217",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126773162",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126763704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49127450949",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126950079",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49127368014",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132768729",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132916626",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49133122256",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132819557",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132819621",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e56790de936c01e7f5e3ac7f3c7d1dae2afdbd2e...108a60b61147fbbcee45491010b8dd53888d40fe"
     ],
-    "verified_scope": "Exact parent 7b7de560634df9380479cd5693062d159e45bc0a: primary job logs 49113988258 record 311 passes + 10 subtests per OS, 49113988297 recovery 1585 Windows/1596 Linux executions, 49113988048 research 4777 per OS, no JUnit failures/skips. All nine additional pending parent run groups completed success by job metadata; their detailed logs not independently consumed in this receipt.\n#4037 reviewed exact two-path diff and existing pure Event.is_set contract. Exact head a541d5b4b0d265169fdf9a1cd9af9f3856b65448 OpenVoice 1899 and OmniVoice 2388 passed on each OS (primary logs, 4 jobs). Squash merged with expected head to afb17145e43b709f1aca7aa8e15fc865c3d0b9b0 into existing #2204 branch; both tested postimages read back identical: runtime_settings.py 041ca8656fdbc0c4921ca25e185cd4c0c8d00823, test_engine_profiles.py bf77107e45eebb363f2f3de00d4da365c9149745. No changed acceptance threshold or arbitrary callback inside content fence. Four new regressions; synthetic model fixture only, not actual inference/quality.\nCanonical c03bda07538abcb40fefd5f7d52c33bffacfab98 ancestor of exact parent (1546 ahead/0 behind); handoff b628da741b6ba0f198e7acfbf5b04898f53b0add diverged (1987/2094), compare capped 300 paths; elected candidate ancestor of parent (818/0). New merge adds two voice paths. Historical Plan7 and both routes remain accepted on elected SHA, not automatically on successor.",
-    "pending_pr": "2204,3933,3956,3942,4036",
-    "pending_run": null,
-    "blocker": "Independent quality, rights, actual P8 parity, physical/manual Windows/NVDA, common candidate and D17-B/C final-package gates outstanding. No formal 203/12 mapping. #4036 draft, dedicated ci_check regressions not independently qualified; do not merge on unrelated green jobs.",
-    "next_action": "Consume remaining primary parent logs (metadata already success), exact successor voice/product runs, and #4036 dedicated gate when available; reconcile common-candidate material voice and recovery contracts without repeating unchanged suites. No final package before D17-B.",
-    "updated_utc": "2026-12-13T14:13:22Z",
+    "verified_scope": [
+      "Exact parent e56790: 13 successful and 8 skipped PR workflow groups. Primary recovery run49126773217 Windows1587/Linux1598 executions, research49126773162 4777 each OS, installed/source product49126763704 758 each OS, zero JUnit failures/skips. Actual native installed EN/UK lifecycle checks pass; physical keyboard and NVDA NOT_RUN.",
+      "Reused RES12 exact #4045 integrated 3a3d21a (run49127450949 Windows1595/Linux1606, all eight final Stop cases PASS) and #4042 integrated de191ef (run49126950079 Windows1958 PASS/21 SKIP, Linux1970 PASS/9 SKIP, actual FluidSynth and optional dependencies unavailable). Both scopes remain in product, no duplicate merge/test. Final cancellation fixes materially affect recovery and scene export contracts; historical Plan7 remains accepted on elected SHA, not automatic transfer.",
+      "#4044 tested donor e730385f83200ec45560e0292c68a585e6b4eb78 run49127368014: primary Windows five source jobs 95 strict suite receipts/7178 JUnit executions, 0 fail/skip (reader1915, media1266, paced2362, book1623, native12); all 29 bookmark modal cases pass; actual installed English SAPI enumerated and native source reader/appearance/preparation checks pass, physical NVDA NOT_RUN. Both donor blobs match live product: reading_desk.py 750be48192cba61a8885f47c61c3854c94dc86ca; test_res02_bookmark_modal.py 1422b8d35819afeb36d56746c033c2d306ee7232. #4041 already merged at f74f65d5, exact cleaned donor8eee28b source/test blobs match current: 6c441544020edd2d20b56c0d7e152dffaea243cf/dd8fcd026cd58fe606dd3b35e1fcbbf8639135d8. Temporary workflow removed; pre-cleanup primary run ID not independently located, no additional PASS inferred from merge.",
+      "Exact e56790..108a60b: 17 ahead/0 behind, fourteen paths only, no temporary CI. Canonical c03bda0 ancestor (+1574/0); handoff b628da74 diverged (+2015/-2094), listing capped 300. Elected ab1f6ea ancestor (+846/0), not full material compatibility. #3307 historically merged; #2204 open and mergeable. Intermediate automatic product runs49132768729 and49132916626 cancelled, not pass. Current run49133122256 and natural source groups queued/pending. #4043 corrected head f7449998 runs49132819557/49132819621 queued, still conflicting; #4046 draft and #4047 open, active owners. No new code/CI dispatch/CEU/final package."
+    ],
+    "pending_pr": [
+      2204,
+      4043,
+      4046,
+      4047,
+      3933,
+      3942,
+      3956
+    ],
+    "pending_run": [
+      49133122256,
+      49133126998,
+      49133127542,
+      49133127006,
+      49133127141,
+      49132819557,
+      49132819621
+    ],
+    "blocker": "Independent professional quality, rights, actual P8 parity, physical/manual Windows/NVDA, common candidate and D17-B/C final-package gates outstanding. No formal 203/12 mapping. #4041 exact pre-cleanup primary run still to locate; #4043 must reconcile current base and pass exact tests.",
+    "next_action": "Consume current natural source/installed qualification and reconcile material cancellation/modal dependencies for both E2E routes. Locate #4041 primary pre-cleanup run without rerunning; receive active owner changes only on exact evidence. Preserve Plan7 and elected candidate until actual compatible successor; no final package.",
+    "updated_utc": "2026-12-13T16:17:54Z",
     "latest_bounded_owner_delivery": {
       "status": "PASS_EXACT_SCOPE_ONLY",
       "candidate_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
@@ -1151,7 +1191,7 @@
         149325885070
       ]
     },
-    "receiver_sha": "afb17145e43b709f1aca7aa8e15fc865c3d0b9b0",
+    "receiver_sha": "108a60b61147fbbcee45491010b8dd53888d40fe",
     "latest_res15_d12_3921_receiver_composition": {
       "id": "RES15-20261210-1821-D12-3921-receiver-composition",
       "status": "IN_PROGRESS",
@@ -6067,6 +6107,64 @@
       "new_done_ceu_ids": [],
       "whole_criterion_promoted": false,
       "common_candidate_changed": false
+    },
+    "latest_res15_20261213_4045_4042_4041_4044_received": {
+      "status": "IN_PROGRESS",
+      "candidate_sha": "108a60b61147fbbcee45491010b8dd53888d40fe",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": [
+        "Exact parent e56790: 13 successful and 8 skipped PR workflow groups. Primary recovery run49126773217 Windows1587/Linux1598 executions, research49126773162 4777 each OS, installed/source product49126763704 758 each OS, zero JUnit failures/skips. Actual native installed EN/UK lifecycle checks pass; physical keyboard and NVDA NOT_RUN.",
+        "Reused RES12 exact #4045 integrated 3a3d21a (run49127450949 Windows1595/Linux1606, all eight final Stop cases PASS) and #4042 integrated de191ef (run49126950079 Windows1958 PASS/21 SKIP, Linux1970 PASS/9 SKIP, actual FluidSynth and optional dependencies unavailable). Both scopes remain in product, no duplicate merge/test. Final cancellation fixes materially affect recovery and scene export contracts; historical Plan7 remains accepted on elected SHA, not automatic transfer.",
+        "#4044 tested donor e730385f83200ec45560e0292c68a585e6b4eb78 run49127368014: primary Windows five source jobs 95 strict suite receipts/7178 JUnit executions, 0 fail/skip (reader1915, media1266, paced2362, book1623, native12); all 29 bookmark modal cases pass; actual installed English SAPI enumerated and native source reader/appearance/preparation checks pass, physical NVDA NOT_RUN. Both donor blobs match live product: reading_desk.py 750be48192cba61a8885f47c61c3854c94dc86ca; test_res02_bookmark_modal.py 1422b8d35819afeb36d56746c033c2d306ee7232. #4041 already merged at f74f65d5, exact cleaned donor8eee28b source/test blobs match current: 6c441544020edd2d20b56c0d7e152dffaea243cf/dd8fcd026cd58fe606dd3b35e1fcbbf8639135d8. Temporary workflow removed; pre-cleanup primary run ID not independently located, no additional PASS inferred from merge.",
+        "Exact e56790..108a60b: 17 ahead/0 behind, fourteen paths only, no temporary CI. Canonical c03bda0 ancestor (+1574/0); handoff b628da74 diverged (+2015/-2094), listing capped 300. Elected ab1f6ea ancestor (+846/0), not full material compatibility. #3307 historically merged; #2204 open and mergeable. Intermediate automatic product runs49132768729 and49132916626 cancelled, not pass. Current run49133122256 and natural source groups queued/pending. #4043 corrected head f7449998 runs49132819557/49132819621 queued, still conflicting; #4046 draft and #4047 open, active owners. No new code/CI dispatch/CEU/final package."
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4041",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4042",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4043",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4044",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4045",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4046",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4047",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126773217",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126773162",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126763704",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49127450949",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49126950079",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49127368014",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132768729",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132916626",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49133122256",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132819557",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49132819621",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e56790de936c01e7f5e3ac7f3c7d1dae2afdbd2e...108a60b61147fbbcee45491010b8dd53888d40fe"
+      ],
+      "pending_pr": [
+        2204,
+        4043,
+        4046,
+        4047,
+        3933,
+        3942,
+        3956
+      ],
+      "pending_run": [
+        49133122256,
+        49133126998,
+        49133127542,
+        49133127006,
+        49133127141,
+        49132819557,
+        49132819621
+      ],
+      "blocker": "Independent professional quality, rights, actual P8 parity, physical/manual Windows/NVDA, common candidate and D17-B/C final-package gates outstanding. No formal 203/12 mapping. #4041 exact pre-cleanup primary run still to locate; #4043 must reconcile current base and pass exact tests.",
+      "next_action": "Consume current natural source/installed qualification and reconcile material cancellation/modal dependencies for both E2E routes. Locate #4041 primary pre-cleanup run without rerunning; receive active owner changes only on exact evidence. Preserve Plan7 and elected candidate until actual compatible successor; no final package.",
+      "updated_utc": "2026-12-13T16:17:54Z",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false,
+      "common_candidate_changed": false
     }
   },
   "three_plan_execution": {
@@ -6178,7 +6276,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T16:14:36Z",
+  "updated_utc": "2026-12-13T16:17:54Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
