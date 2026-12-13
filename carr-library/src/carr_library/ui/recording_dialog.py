@@ -236,9 +236,28 @@ def show_recording(frame, *, on_selected=None):
             return
         busy = True
         verifying_playback = playback
+
+        def settle_retired():
+            nonlocal busy, verifying_playback
+            # The prepared capture caller owns its quiet holds and settlement.
+            # An ordinary saved-take verification has no such caller.
+            if prepared:
+                return
+            if current() and not closing:
+                status.SetValue(tr('Cancelled. Previous saved recordings are preserved.'))
+            busy = False
+            verifying_playback = False
+            if not alive:
+                return
+            if closing or not current():
+                dialog.EndModal(wx.ID_CANCEL)
+            else:
+                controls()
+
         controls()
         # Native control updates may synchronously deliver Stop/Close or retire the desktop.
         if admission is not None and not admission():
+            settle_retired()
             return
         def observe(method, *args, **kwargs):
             try:
@@ -253,6 +272,7 @@ def show_recording(frame, *, on_selected=None):
                 return False
             if token is not None:
                 observe('cancel', tr('Recording operation cancelled; unfinished audio discarded.'), token=token)
+            settle_retired()
             return True
 
         if retired_before_submit():
@@ -685,7 +705,9 @@ def show_recording(frame, *, on_selected=None):
             content_request = progress.media_action(play_selected, alive=selected_current,
                 failed=lambda exc: status.SetValue(tr(str(exc))) if selected_current() else None)
         run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete,
-            tr('Verifying saved recording'), playback=True)
+            tr('Verifying saved recording'), playback=True,
+            admission=lambda: (current() and not closing and not cancelled.is_set()
+                               and generation == current_generation))
 
     def use(event=None):
         nonlocal generation
@@ -724,7 +746,9 @@ def show_recording(frame, *, on_selected=None):
                 on_selected(value)
             selected_result = value
             dialog.EndModal(wx.ID_OK)
-        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete, tr('Verifying selected recording'))
+        run(lambda: service.get(selected_id, cancelled=operation_cancelled), complete, tr('Verifying selected recording'),
+            admission=lambda: (current() and not closing and not cancelled.is_set()
+                               and generation == current_generation))
 
     def close(event=None):
         nonlocal closing, generation
