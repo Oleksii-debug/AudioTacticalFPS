@@ -1,0 +1,125 @@
+name: RES-13 Import Center admission Stop qualification
+on:
+  push:
+    branches: ['resonance/res13-import-center-admission-stop-check-20261213']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'dfa766a46af73ca2195056c43d11f20b5e0f864b'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '986a01f0c6520e3a78c2757736e658cdd8f11796'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install existing pinned Windows dependencies
+        if: runner.os == 'Windows'
+        working-directory: candidate/carr-library
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Install existing pinned source and test dependencies
+        if: runner.os == 'Linux'
+        working-directory: candidate/carr-library
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
+          subprocess.run([sys.executable, '-m', 'pip', 'install', *requirements], check=True)
+          PY
+          python -m pip check
+      - name: Preserve exact baseline failures and qualify fixed full source module
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, os, shutil, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path.cwd()
+          evidence = root / 'res13-import-stop-results'
+          evidence.mkdir()
+          source = 'carr-library/src/carr_library/ui/import_center.py'
+          tests = 'carr-library/tests/ui/test_import_center.py'
+          labels = 'carr-library/src/carr_library/ui/import_center_labels.py'
+          identities = {
+              'baseline': ('986a01f0c6520e3a78c2757736e658cdd8f11796', 'f19ac24b823308b3beec28a74a24abf1b5e565ac', '9afbe3df078bc0f0061abd450a00ab1613a2fb1b'),
+              'candidate': ('dfa766a46af73ca2195056c43d11f20b5e0f864b', 'c1776e0331cac667ff94e53f25bd470e2b08ec7e', 'b7e82d78ab5981b991f70577f05729324b8d17c8'),
+          }
+          for label, expected in identities.items():
+              checkout = root / label
+              actual = tuple(subprocess.check_output(cmd, cwd=checkout, text=True).strip()
+                  for cmd in (['git','rev-parse','HEAD'],['git','hash-object',source],['git','hash-object',tests]))
+              assert actual == expected, (label, actual, expected)
+              expected_labels = {'baseline':'6755539e5044c6bc8af40c7e0315f14f9800828c', 'candidate':'c050b2c50bf25681667e4c60dcf07d1affa25cef'}[label]
+              assert subprocess.check_output(['git','hash-object',labels], cwd=checkout, text=True).strip() == expected_labels
+          shutil.copyfile(root/'candidate'/tests, root/'baseline'/tests)
+          test_digest = hashlib.sha256((root/'candidate'/tests).read_bytes()).hexdigest()
+          assert hashlib.sha256((root/'baseline'/tests).read_bytes()).hexdigest() == test_digest
+          focus = 'stop_before_frame_dispatch or admission_stop_never'
+          observations = {}
+          for label in ('baseline', 'candidate'):
+              cwd = root/label/'carr-library'
+              xml = evidence/(label+'.xml')
+              cmd = [sys.executable,'-B','-m','pytest','-q','-ra','--import-mode=importlib',
+                     '--junitxml='+str(xml),'tests/ui/test_import_center.py']
+              if label == 'baseline':
+                  cmd += ['-k',focus]
+              env = dict(os.environ, PYTHONPATH=str(cwd/'src'))
+              result = subprocess.run(cmd,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240)
+              (evidence/(label+'.txt')).write_bytes(result.stdout)
+              print(result.stdout.decode('utf-8',errors='replace'),flush=True)
+              rows = list(ET.parse(xml).iter('testcase'))
+              failures = [row.attrib['name'] for row in rows if row.find('failure') is not None]
+              errors = [row.attrib['name'] for row in rows if row.find('error') is not None]
+              skipped = [row.attrib['name'] for row in rows if row.find('skipped') is not None]
+              focused = [row.attrib['name'] for row in rows if any(x in row.attrib['name'] for x in
+                         ('stop_before_frame_dispatch','admission_stop_never'))]
+              observations[label] = dict(exit_code=result.returncode, cases=len(rows), failures=failures, errors=errors,
+                                         skipped=skipped, focused=focused)
+          receipt = dict(identities=identities, test_sha256=test_digest, observations=observations,
+                         scope='source event regressions only; native/NVDA/OCR quality NOT_RUN')
+          (evidence/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(receipt,indent=2),flush=True)
+          old,new = observations['baseline'],observations['candidate']
+          assert old['exit_code']==1 and old['cases']==9 and len(old['failures'])==9 and not old['errors'] and not old['skipped']
+          assert new['exit_code']==0 and new['cases']==38 and len(new['focused'])==9 and not new['failures'] and not new['errors'] and not new['skipped']
+          assert set(old['focused'])==set(new['focused'])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res13-import-stop-${{ matrix.os }}
+          path: res13-import-stop-results
+          if-no-files-found: error
+          retention-days: 7
