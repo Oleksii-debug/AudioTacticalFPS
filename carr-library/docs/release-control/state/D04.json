@@ -2835,9 +2835,9 @@
         "upstream_sha": "4ac4b8209e9d523f71fe942d0716f98ea7e7f3fa",
         "verified_scope": "Exact one-workflow diff and readback. Existing recording-preview workflow was branch-only; current product source/wheel selector omits recording dialog/preview/progress, native CARR audio skipped on #2204. Shared broker/facade and Studio dependencies changed since fbc0c48. Preserve existing strict ci_check suites, require minimum 247 recording-dialog cases, add existing repeated-capture preview lifecycle, no skip/fail. Narrow same-repository child/parent PR and exact head checkout. No actual capture/monitoring/listening/NVDA/final package. #4022 merged at4ac4b82 by owner despite material path-binding objection; owner acknowledged successor. No common acceptance.\n2026-12-13: both primary terminal logs exact 3e88647 show three suites 299 PASS each OS (247+2+50), zero FAIL/skips. Artifacts reported uploaded, ZIP bytes not independently downloaded. Parent 2800982 ahead3/behind0 from original base, only OmniVoice toolkit dialog and RES13 action locale test changed. Expected-head merge #4026 into #2204 at ea04ba97, compare ahead2/behind0 exactly one workflow; blob 838d21f06d3c33da96c3f9d941ca58eb8165a003 verified in merged head. No actual capture/monitoring or CEU promotion.\n2026-12-13: independently reviewed both exact ea04ba97 integrated primary terminal logs 49070725877: 247 recording dialog + 2 preview lifecycle + 50 operation progress, 299 PASS + 10 subtests per OS, zero failures/skips. Artifacts uploaded; ZIP bytes not independently downloaded. Observed product #2204 head 66e15a398d1a4ae8813f35df2040ab62fbac4895 ahead2/behind0; exact delta only OCR workflow and OCR test, no material recording dependency changes. No actual capture/monitoring/NVDA/listening evidence and no whole CEU promoted.",
         "pending_pr": null,
-        "pending_run": null,
+        "pending_run": 49075567747,
         "blocker": "Actual supported Windows input endpoint remains unconfirmed; #3846/#3853 retain failures. Native/manual/listening separate.",
-        "next_action": "Preserve qualified recording source gate. Require authorized supported input endpoint or new independent evidence before native retry; physical monitoring/NVDA/listening remain separate. Continue ready independent CEUs without duplicate runs.",
+        "next_action": "Consume naturally queued 49075567747 after received shared speech dependency #4025. Preserve previous exact source receipt. D04-B requires actual supported input endpoint, D04-C physical/manual/listening separate. No duplicate CI.",
         "evidence_urls": [
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026#issuecomment-7665847175",
@@ -2906,6 +2906,27 @@
             ".github/workflows/res10-exact-source.yml",
             "carr-library/tests/extract/test_automatic_ocr_native.py"
           ]
+        },
+        "followup_shared_dependency": {
+          "candidate_sha": "971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+          "qualified_donor_sha": "a2741f801a9a356bf707c7f8b77033e1d2093dba",
+          "pr": 4025,
+          "status": "RECEIVED_SOURCE_ONLY",
+          "verified_scope": "Independent primary log review: both OS OpenVoice source suites 1899 PASS, OmniVoice source suites 2369 PASS (prior four failures resolved without changing original removal assertion; new fixture checks relocated executable, resolved relative model and config at actual child cwd). Both changed donor blobs equal exact observed #2204 head. Compare from 66e15a3 ahead4/behind0 exactly runtime_settings.py and test_engine_profiles.py. This changes shared speech registration authority; do not extend prior recording source receipt to new integrated execution without checking natural parent run. No actual model execution, listening, rights, or full CEU acceptance.",
+          "postimages": {
+            "carr-library/src/carr_library/runtime_settings.py": "e2380283955844d34eb6ac86600e1713f3868f74",
+            "carr-library/tests/audio/test_engine_profiles.py": "aaa9ba5d3bf4148cbdec76659e0925860fc28eb6"
+          },
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4025",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070946379",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070946372",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/66e15a398d1a4ae8813f35df2040ab62fbac4895...971253d1e5a314bc1d842f7a40e3cc6689c1e9cb",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49075567747"
+          ],
+          "pending_run": 49075567747,
+          "next_action": "Consume natural integrated recording selection run; no duplicate dispatch.",
+          "updated_utc": "2026-12-13T06:12:20Z"
         }
       }
     },
