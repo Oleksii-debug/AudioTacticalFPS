@@ -298,7 +298,8 @@ class MediaConversionService:
         return publish_metadata(self, plan, cancelled=cancelled, progress=progress)
 
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
-                progress=None):
+                progress=None, content_cancelled=None):
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         media_worker.check(cancelled)
         if type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS:
             raise ValueError('Inspect and explicitly select a stream for every media input.')
@@ -326,20 +327,43 @@ class MediaConversionService:
                 if len(self.jobs(cancelled=cancelled)) >= MAX_JOBS:
                     raise ValueError('The saved media job count is full.')
                 media_worker.check(cancelled)
-                with self._admission('media:' + job_id, cancelled=cancelled, disk=total,
-                                     disk_path=self.root) as lease:
+                observe_lease = True
+                root_info = regular(self.root, directory=True)
+                root_owner = (root_info.st_dev, root_info.st_ino)
+                with self._admission('media:' + job_id,
+                                     cancelled=lambda: cancelled() if observe_lease else content_cancelled(),
+                                     disk=total, disk_path=self.root) as lease:
                     def check():
                         self._current()
                         lease.checkpoint()
                         return cancelled()
+
+                    def content_check():
+                        # The final streaming verification and publication may
+                        # poll Stop, but never invoke a mutation-capable observer.
+                        nonlocal observe_lease
+                        observe_lease = False
+                        try:
+                            self._current()
+                            lease.checkpoint()
+                            return content_cancelled()
+                        finally:
+                            observe_lease = True
+
                     media_worker.check(check)
                     media_worker.preflight_vorbis_choices(choices, self.ffmpeg, cancelled=check)
                     media_worker.check(check)
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
+                    stage_info = regular(stage, directory=True)
+                    stage_owner = (stage_info.st_dev, stage_info.st_ino)
                     try:
                         (stage / 'inputs').mkdir()
                         (stage / 'results').mkdir()
-                        rows = []
+                        directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
+                        for folder in (stage / 'inputs', stage / 'results'):
+                            info = regular(folder, directory=True)
+                            directories[folder] = ((info.st_dev, info.st_ino), set())
+                        rows, observed = [], []
                         for number, choice in enumerate(choices, 1):
                             media_worker.check(check)
                             selected = choice.source
@@ -350,6 +374,12 @@ class MediaConversionService:
                                     or actual.container != selected.container or actual.has_video != selected.has_video
                                     or actual.streams != selected.streams or actual.processor != selected.processor):
                                 raise ValueError('The copied media differs from the exact reviewed inspection.')
+                            # Bind the inspected copy before notifying progress.
+                            # Its known digest is rechecked once after the last
+                            # observer, without retaining audio bytes in memory.
+                            with verified_reader(target, expected_identity=actual.file_identity) as stream:
+                                observed.append((target, actual.file_identity, stream_change_time(stream), actual.sha256))
+                            directories[stage / 'inputs'][1].add(target.name)
                             rows.append(dict(index=number, name=Path(selected.path).name, origin=selected.path,
                                 retained=f'inputs/{number:06d}.media', bytes=actual.bytes, sha256=actual.sha256,
                                 container=actual.container, has_video=actual.has_video,
@@ -361,14 +391,22 @@ class MediaConversionService:
                             title=title, created=_now(), processor=processor,
                             allowance=allowance.to_dict(), inputs=rows))
                         atomic_json(stage / 'definition.json', definition)
-                        self._save(stage, definition, 'prepared', 0, None, 'Prepared; no conversion has started')
+                        job_state = self._save(stage, definition, 'prepared', 0, None, 'Prepared; no conversion has started')
+                        for name, value in (('definition.json', definition), ('job.json', job_state)):
+                            raw = _json_bytes(value)
+                            _hash(stage / name, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                                  content_check, observed=observed)
                         _sync_directory(stage / 'inputs')
                         _sync_directory(stage / 'results')
                         media_worker.check(check)
-                        publish_noreplace(stage, self.root / job_id, cancelled=check)
+                        _recheck_results(observed, directories, content_cancelled=content_check)
+                        publish_noreplace(stage, self.root / job_id, cancelled=content_check,
+                                          expected_parent_identity=root_owner)
                     finally:
                         if optional_present(stage):
-                            shutil.rmtree(stage)
+                            info = stage.lstat()
+                            if (info.st_dev, info.st_ino) == stage_owner:
+                                shutil.rmtree(stage)
         return job_id
 
     def _save(self, job, definition, status, count, run_id, message):
@@ -376,6 +414,7 @@ class MediaConversionService:
             definition_sha256=digest(definition), status=status, completed=count,
             total=len(definition['inputs']), updated=_now(), run_id=run_id, message=message), definition)
         atomic_json(job / 'job.json', state)
+        return state
 
     def definition(self, job_id):
         return read_definition(self._job(job_id))
