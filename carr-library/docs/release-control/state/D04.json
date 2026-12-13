@@ -2114,25 +2114,56 @@
         }
       },
       "res04_studio_preflight_admission_20261213": {
-        "status": "IN_PROGRESS",
+        "status": "RECEIVED_SCOPED_SOURCE",
         "upstream_sha": "986a01f0c6520e3a78c2757736e658cdd8f11796",
         "candidate_sha": "b870236e0e544630987622ad8d5a0f91d5b1d959",
-        "pending_pr": 4051,
-        "pending_run": 49146227075,
+        "pending_pr": null,
+        "pending_run": 49158305422,
         "evidence_urls": [
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4051",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/986a01f0c6520e3a78c2757736e658cdd8f11796...b870236e0e544630987622ad8d5a0f91d5b1d959",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49146227075"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49146227075",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49146227075/job/151182418201",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49146227075/job/151182418532",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f5e530dc958c37481aab686bdbe91baec1d7e1ca",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b870236e0e544630987622ad8d5a0f91d5b1d959...8f3efcb0fb1e8f8e398001c106036ee5afac969d",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49152309939",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49158305422",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49158305422/job/151220954929"
         ],
-        "verified_scope": "Static review of ordinary Studio _run found preflight queue observation, content-request close and playback Stop may reenter while busy is still false; old operation can overwrite newly admitted job token/controls or dispatch after close. Narrow two-path source fix verifies original job identity and idle/open state after each boundary, suppresses stale error presentation and preserves failed-caller notification. Ten deterministic source cases added, including normal admission/error and already-settled replacement. Exact two changed paths and both postimages read back byte-for-byte; qualification NOT_RUN at inspection. No duplicate active overlapping product PR observed; existing native diagnostic lanes retained. Adjacent D03/05/06/08/10/12/16/17 reviewed; no complete new CEU evidence, existing owner #4050 and active product gates not duplicated. No physical/manual/listening/final package claim.",
+        "verified_scope": "Static review of ordinary Studio _run found preflight queue observation, content-request close and playback Stop may reenter while busy is still false; old operation can overwrite newly admitted job token/controls or dispatch after close. Narrow two-path source fix verifies original job identity and idle/open state after each boundary, suppresses stale error presentation and preserves failed-caller notification. Ten deterministic source cases added, including normal admission/error and already-settled replacement. Exact two changed paths and both postimages read back byte-for-byte; qualification NOT_RUN at inspection. No duplicate active overlapping product PR observed; existing native diagnostic lanes retained. Adjacent D03/05/06/08/10/12/16/17 reviewed; no complete new CEU evidence, existing owner #4050 and active product gates not duplicated. No physical/manual/listening/final package claim.\n2026-12-13: donor 49146227075 primary exact checkout and all 12 strict suites independently reviewed, 632 PASS +99 subtests on each OS, zero FAIL/SKIP. #4051 merged at f5e530dc; both recorded source/test blobs match donor, merge and observed product 8f3efcb0. Compare ahead19/behind0, 11 other paths; dialogue_suggestions changed, so do not equate complete donor suite with current full product. Prior integrated dialogue run49152309939 CANCELLED (no jobs returned), not PASS. Current successor49158305422 Linux primary logs 640 PASS +99 subtests, 12/12 suites including 85 Studio tests, zero FAIL/SKIP; Windows not terminal at inspection. No duplicate dispatch, no physical/manual/listening/package or whole CEU claim.",
         "postimages": {
           "carr-library/src/carr_library/ui/audio_studio.py": "556508f04a1d32113a39734e095c2a2d94a96e68",
           "carr-library/tests/ui/test_audio_studio.py": "f36c73fcfe18a54f7fba8d0bc534f8307a6144bd"
         },
-        "blocker": "Exact dual-OS source qualification and compatible integration pending; actual D04-B/C external prerequisites unchanged.",
-        "next_action": "Consume natural source gate for exact b870236e after it appears; do not merge until terminal PASS and exact preimages are verified. No duplicate CI.",
-        "updated_utc": "2026-12-13T18:18:29Z",
-        "whole_criterion_promoted": false
+        "blocker": "D04-B/C actual supported input/monitoring, physical manual NVDA and independent listening remain; current integrated dialogue Windows job pending.",
+        "next_action": "Consume current exact natural run49158305422 Windows terminal (or materially compatible successor) without redispatch; preserve cancelled earlier run and historical scoped D04-A DONE.",
+        "updated_utc": "2026-12-13T20:17:04Z",
+        "whole_criterion_promoted": false,
+        "qualified_sha": "b870236e0e544630987622ad8d5a0f91d5b1d959",
+        "received_sha": "f5e530dc958c37481aab686bdbe91baec1d7e1ca",
+        "observed_product_sha": "8f3efcb0fb1e8f8e398001c106036ee5afac969d",
+        "qualified_receipt": {
+          "run_id": 49146227075,
+          "windows_job": 151182418201,
+          "linux_job": 151182418532,
+          "passed_per_os": 632,
+          "subtests_per_os": 99,
+          "failed": 0,
+          "skipped": 0,
+          "archive_bytes_checked": false
+        },
+        "integrated_partial_receipt": {
+          "run_id": 49158305422,
+          "candidate_sha": "8f3efcb0fb1e8f8e398001c106036ee5afac969d",
+          "linux_job": 151220954929,
+          "linux_passed": 640,
+          "linux_subtests": 99,
+          "linux_artifact": 16693974073,
+          "windows_job": 151220954494,
+          "windows_status": "IN_PROGRESS",
+          "archive_bytes_checked": false
+        }
       }
     },
     {
@@ -3364,6 +3395,34 @@
         "blocker": "Exact DirectShow successor run48616231600 still exits -5 before PCM with only input_open despite nine extra markers. Earlier WinMM error 1. Root cause/effective host input access unestablished. No unchanged native retry; authorized supported input endpoint or new independent evidence required. D04-C physical/manual/listening separate.",
         "next_action": "Source-only progress accepted; actual supported Windows capture/monitoring, physical/manual NVDA and independent listening still outstanding. Preserve original failures and no unchanged native retry. Consume #4049 source gate and relevant new owner receipts only.",
         "updated_utc": "2026-12-13T16:23:12Z",
+        "whole_criterion_promoted": false
+      },
+      "res04_8f3efcb_integrated_recording_receipt_20261213": {
+        "status": "SOURCE_SCOPED_PASS",
+        "candidate_sha": "8f3efcb0fb1e8f8e398001c106036ee5afac969d",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49158305362",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49158305362/job/151220954037",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49158305362/job/151220954263"
+        ],
+        "verified_scope": "Exact checkout and 3/3 strict recording suites on Windows/Linux, 2+50+292=344 PASS and 10 subtests per OS, zero FAIL/SKIP. Upload log digests agree with API metadata. Archive bytes not independently downloaded. Source callbacks and media handoff only; no physical input evidence or whole CEU promotion.",
+        "artifacts": [
+          {
+            "id": 16695080984,
+            "sha256": "d8c524a930573d093c5e9abca74815a7b20a92bc01aec7a710e6e02d8d168c1c",
+            "bytes": 6431
+          },
+          {
+            "id": 16694837018,
+            "sha256": "9243c79868b5c03edce31ac3d5675b6ed4e62dbbe4eff802b58884c6c0d7678b",
+            "bytes": 6335
+          }
+        ],
+        "pending_pr": null,
+        "pending_run": null,
+        "blocker": "Prior DirectShow run48616231600 exits -5 before PCM; actual supported Windows capture/monitoring, manual NVDA and independent listening remain unaccepted.",
+        "next_action": "No duplicate source CI or unchanged native attempt; obtain authorized working supported input endpoint or new independent evidence.",
+        "updated_utc": "2026-12-13T20:17:04Z",
         "whole_criterion_promoted": false
       }
     },
