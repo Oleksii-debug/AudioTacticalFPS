@@ -95,3 +95,98 @@ def test_same_paragraph_controller_save_reopen_undo_redo(tmp_path):
     assert restored.redo_preparation()
     assert restored.script == script
     assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source, spoken, reports', (
+    ('Mira asked: “Is the train here?” Luka replied: “Not yet.”',
+     ('Is the train here?', 'Not yet.'), ('Mira asked:', 'Luka replied:')),
+    ('  Олена сказала: «Так».  Марко відповів: «Гаразд». ',
+     ('Так.', 'Гаразд.'), ('Олена сказала:', 'Марко відповів:')),
+    ('Ірина запитала: «Де вокзал?» Петро сказав: «За мостом».',
+     ('Де вокзал?', 'За мостом.'), ('Ірина запитала:', 'Петро сказав:')),
+    ("Mira asked, 'Are you there?' Luka replied, 'I'm here!'",
+     ('Are you there?', "I'm here!"), ('Mira asked,', 'Luka replied,')),
+    ('Mira asked, ‘Are you there?’ Luka replied, ‘I’m here!’',
+     ('Are you there?', 'I’m here!'), ('Mira asked,', 'Luka replied,')),
+    ('The Captain asked, "Are we ready?" Mira replied, "We are."',
+     ('Are we ready?', 'We are.'), ('The Captain asked,', 'Mira replied,')),
+    ('Олена сказала: «Пам’ятаю». Марко відповів: «Чудово!»',
+     ('Пам’ятаю.', 'Чудово!'), ('Олена сказала:', 'Марко відповів:')),
+))
+def test_pre_attributed_turns_keep_reporting_clauses_in_order(source, spoken, reports):
+    proposal = suggest(source)
+    assert proposal == suggest(source)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    a, b = proposal.turns
+    assert a.line == b.line == 1
+    assert (a.start, a.end, b.start, b.end) == (0, b.start, a.end, len(source))
+    assert a.raw + b.raw == source
+    assert all(t.raw == source[t.start:t.end] and t.suggested_role == 'Dialogue'
+               and not t.narration_after for t in (a, b))
+    assert (a.spoken, b.spoken) == spoken
+    assert (a.narration_before, b.narration_before) == reports
+    assert approved_script(source, proposal, ('Actor A', 'Actor B')) == '\n'.join((
+        'Narrator: ' + reports[0], 'Actor A: ' + spoken[0],
+        'Narrator: ' + reports[1], 'Actor B: ' + spoken[1]))
+    assert approved_script(source, proposal, ('', 'Actor B')) == '\n'.join((
+        'Narrator: ' + a.raw.strip(), 'Narrator: ' + reports[1],
+        'Actor B: ' + spoken[1]))
+    assert approved_script(source, proposal, ('Actor A', '')) == '\n'.join((
+        'Narrator: ' + reports[0], 'Actor A: ' + spoken[0],
+        'Narrator: ' + b.raw.strip()))
+    forged = replace(proposal, turns=(replace(a, narration_before='Changed:'), b))
+    with pytest.raises(ValueError):
+        approved_script(source, forged, ('Actor A', 'Actor B'))
+
+
+@pytest.mark.parametrize('source', (
+    'Mira asked: “Is it here?” “Yes!”',
+    'Mira asked: “Is it here?” “Yes!” replied Luka.',
+    'Mira asked: “Is it here?”Luka replied: “Yes!”',
+    'Mira asked: “Is it here?” The label read: “Yes!”',
+    'Mira asked: “Is it here?” Luka replied: «Так!»',
+    'Mira asked: “Is it here?” Luka replied: “Yes!” She left.',
+    'Mira asked: “Is it here?” Luka replied: “Yes”',
+    'Mira asked: “Is it here?” Luka replied: “Yes,”',
+    'Mira asked: “Is it here?” Luka replied: “ ”.',
+    'Mira asked: “Is it here?”. Luka replied: “Yes!”',
+    'Mira asked: “Is it here?” Luka replied: “A ‘title’?”',
+    'Mira asked: “Is it here?” Luka did not reply: “Yes!”',
+    'Mira asked: “Is it here?” Then Luka replied: “Yes!”',
+    'Later Mira asked: “Is it here?” Luka replied: “Yes!”',
+    'Олена запитала: «Де вокзал?» Потім Петро відповів: «За мостом».',
+    'Згодом Олена запитала: «Де вокзал?» Петро відповів: «За мостом».',
+))
+def test_partial_or_uncertain_pre_attribution_remains_narration(source):
+    assert not suggest(source).turns
+
+
+def test_three_pre_attributed_turns_round_trip_and_selective_rejection(tmp_path):
+    row = 'Олена сказала: «Зачекай». Марко запитав: «Чому?» Олена відповіла: «Надворі дощ».'
+    source = row + '\r\n— Гаразд!\n[role X voice=y]'
+    private = tmp_path / 'private'
+    private.mkdir()
+    c = StudioController(private_root=private)
+    c.new(source)
+    proposal = c.dialogue_suggestions()
+    assert [t.line for t in proposal.turns] == [1, 1, 1, 2]
+    assert ''.join(t.raw for t in proposal.turns[:3]) == row
+    roles = ('Olena', '', 'Olena', 'Marko')
+    c.approve_dialogue_suggestions(proposal, roles)
+    script, plan = c.script, c.plan()
+    assert script == (
+        'Narrator: Олена сказала:\r\nOlena: Зачекай.\r\n'
+        'Narrator: Марко запитав: «Чому?»\r\n'
+        'Narrator: Олена відповіла:\r\nOlena: Надворі дощ.\r\n'
+        'Marko: Гаразд!\nNarrator: [role X voice=y]')
+    path = tmp_path / 'studio.json'
+    c.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == plan
+    assert restored.undo_preparation()
+    assert restored.script == source
+    assert restored.redo_preparation()
+    assert restored.script == script
+    assert restored.plan() == plan
