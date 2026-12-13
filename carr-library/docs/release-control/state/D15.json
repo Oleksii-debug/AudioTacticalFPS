@@ -6053,7 +6053,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T12:17:27Z",
+  "updated_utc": "2026-12-13T12:20:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -8704,6 +8704,36 @@
     "blocker": "Existing #4033 owner review/test follow-up and integration; D17-B independent quality, rights, actual parity, resources, physical/manual gates and shared candidate reconciliation; D17-C final package prerequisites not satisfied.",
     "next_action": "Consume #4033 owner disposition of receiptless completed-request negative case and exact integration/qualification; no duplicate CI or patch. RES15 reconcile material backup/batch scope on shared candidate. No final package.",
     "updated_utc": "2026-12-13T11:12:02Z",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "common_candidate_changed": false
+  },
+  "res12_4033_received_receiptless_negative_4035_20261213": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "29ed8e4dd69c9f605975ce7c442665eea4e0c44a",
+    "product_sha": "9b22de49e3a3779fc052ec6026f184d71f30c014",
+    "tested_sha": "9b2aab1f469252960061bd0508fb47d98c6f7773",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Merged #4033 readback: exact 9b2aab1f recovery run49102713465 Windows job151044266796 73 pytest summaries/1584 PASS and Linux job151044267067 67/1595 PASS, no adverse summaries; all 13 complete_pending_backup tests passed on both OS including the two new legacy cases. Prior RES09 requested distinct negative case still absent from merged tests. Checked open claims and receiptless search; created test-only draft #4035 on exact #2204 head 9b22de49, using actual unsupervised direct TXT import with prepared request but no attempt receipt, explicit backup positive control and minimal row refusal, no manifest or sidecar modification. No immutable SQL trigger bypass. Compare exact one path 48 additions, blob a1f21e0ec80f9174ea7cbd00b86814237fd42db9 read back exact. New test not yet executed; no new runtime change, no CEU or common acceptance. Existing current receiver run49108266688 Linux success, Windows in progress; no duplicate dispatch. Artifacts not downloaded/rehashed this cycle; no new final package or NVDA/physical assessment.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102713465/job/151044266796",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102713465/job/151044267067",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4035",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108266688",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108732261"
+    ],
+    "pending_pr": [
+      4035,
+      2204
+    ],
+    "pending_run": [
+      49108266688,
+      49108732261
+    ],
+    "blocker": "New receiptless regression test not yet executed/integrated. D17-B independent quality, rights, actual parity, resources, physical/manual gates and shared candidate reconciliation; D17-C final package prerequisites not satisfied.",
+    "next_action": "Consume #4035 exact existing CI when available, repair fixture if needed without weakening assertions, then receive test-only PR when compatible. Accept current receiver terminal recovery. Preserve prior scoped D15 DONE; no final package.",
+    "updated_utc": "2026-12-13T12:20:00Z",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
