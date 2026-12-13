@@ -124,10 +124,13 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip list --format=json > media-picker-results/dependencies.json
-          python -m pytest -q -rs tests/audio/test_media_conversion.py tests/ui/test_media_conversion.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_media_graph.py --junitxml=media-picker-results/source.xml 2>&1 | tee media-picker-results/source.txt
+          # These two modules share a basename; keep their pytest processes isolated.
+          python -m pytest -q -rs tests/audio/test_media_conversion.py --junitxml=media-picker-results/audio.xml 2>&1 | tee media-picker-results/audio.txt
+          python -m pytest -q -rs tests/ui/test_media_conversion.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_media_graph.py --junitxml=media-picker-results/source.xml 2>&1 | tee media-picker-results/source.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          cases = list(ET.parse('media-picker-results/source.xml').iter('testcase'))
+          cases = [case for path in ('media-picker-results/audio.xml', 'media-picker-results/source.xml')
+                   for case in ET.parse(path).iter('testcase')]
           assert cases and not any(c.find(t) is not None for c in cases for t in ('skipped','failure','error'))
           names = {c.get('name') for c in cases}
           expected = {
