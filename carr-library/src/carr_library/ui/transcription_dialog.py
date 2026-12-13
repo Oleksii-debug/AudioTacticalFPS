@@ -1082,30 +1082,70 @@ class TranscriptionDialog:
         return None
 
     def compare_words(self, event=None):
+        session, service, frame, window = self.session, self.service, self.frame, self.dialog
         selected = self._selected_text_for_comparison()
-        if selected is None or self.session.busy:
+        if (selected is None or session.busy or not session.current() or session.close_requested
+                or getattr(frame, 'working', False) or getattr(self, '_compare_request', None) is not None):
             return
         from .research_actions import NativeDialogs
         from ..transcription_quality import review_recognized_text
 
-        identity, dialogs = self.current_job, NativeDialogs()
-        completion_sha = self.summary['completion_sha256']
+        identity, root, generation = self.current_job, self.root, session.generation
+        summary_object, summary = self.summary, deepcopy(self.summary)
+        completion_sha = summary['completion_sha256']
         relative, kind = selected
-        expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
-        if expected is None:
+        request = self._compare_request = object()
+        stop = session.cancel
+        stop.clear()
+
+        def reviewed_current():
+            # Worker-safe: do not read native controls off the UI thread.
+            return (self.session is session and self.service is service and self.frame is frame
+                    and self.dialog is window and self.root == root and session.cancel is stop
+                    and session.current() and not session.close_requested
+                    and self.current_job == identity and self.summary is summary_object
+                    and self.summary == summary)
+
+        def modal_current():
+            return (getattr(self, '_compare_request', None) is request and reviewed_current()
+                    and session.generation == generation and not session.busy
+                    and not getattr(frame, 'working', False) and not stop.is_set()
+                    and self._selected_text_for_comparison() == selected)
+
+        def worker_current():
+            return reviewed_current() and session.generation == generation + 1
+
+        def delivery_current():
+            return (worker_current() and not stop.is_set()
+                    and self._selected_text_for_comparison() == selected)
+
+        try:
+            dialogs = NativeDialogs()
+            if not modal_current():
+                return
+            expected = dialogs.text(window, self._t('Verify the spoken words'),
+                                    self._t('Expected verbatim words'), multiline=True)
+            if not modal_current() or expected is None:
+                return
+        except Exception as exc:
+            if modal_current():
+                self.report(_error_text(exc, self._t))
             return
+        finally:
+            if getattr(self, '_compare_request', None) is request:
+                self._compare_request = None
 
         def compare():
             if kind == 'json':
                 from ..transcription_subtitles import from_verified
-                project = from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
-                                        cancelled=self.session.stopped)
+                project = from_verified(service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=session.stopped)
                 recognized = ' '.join(cue['text'] for cue in project['cues'])
             else:
-                transcript = self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
-                                              cancelled=self.session.stopped)
+                transcript = service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=session.stopped)
                 recognized = transcript.original_text
-            return review_recognized_text(expected, recognized, cancelled=self.session.stopped)
+            return review_recognized_text(expected, recognized, cancelled=session.stopped)
 
         def present(report):
             if 'character_error_rate' in report:
@@ -1131,10 +1171,10 @@ class TranscriptionDialog:
                     self._t('Expected. {text}', text=row['expected'] or self._t(empty_label)),
                     self._t('Recognized. {text}', text=row['recognized'] or self._t(empty_label))))
             lines.extend(('', self._t('Listen to the audio to confirm pronunciation, stress and any apparent missing words.')))
-            dialogs.show(self.dialog, self._t('Word comparison with the verified transcript'), '\n'.join(lines))
+            dialogs.show(window, self._t('Word comparison with the verified transcript'), '\n'.join(lines))
 
-        self.session.submit(self._t('Comparing expected words with the verified local transcript'), compare, present,
-                            kind='compare')
+        session.submit(self._t('Comparing expected words with the verified local transcript'), compare, present,
+                       kind='compare', still_current=worker_current, delivery_current=delivery_current)
 
     def close(self, event=None):
         finished = self.session.request_close()
