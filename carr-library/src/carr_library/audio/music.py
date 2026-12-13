@@ -1060,7 +1060,8 @@ def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg
     return filters
 
 
-def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled):
+def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled,
+                           content_cancelled=None):
     """Guard intersample peaks after joins or fades using uniform attenuation.
 
     Accepted checkpoint PCM and its identities are never rewritten. If correction
@@ -1068,10 +1069,13 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled)
     unpublished assembly. Do not claim musical continuity from this operation.
     """
     from .jobs import RenderCancelled, sha256_file
+    from .media_conversion import _cancellation_queries
+    from ..progress import without_progress_observers
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
-    def bound_digest(path, expected):
+    def bound_digest(path, expected, *, query=cancelled):
         try:
-            return sha256_file(path, cancelled=cancelled, expected_identity=expected)
+            return sha256_file(path, cancelled=query, expected_identity=expected)
         except RenderCancelled as exc:
             raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
 
@@ -1082,14 +1086,20 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled)
     def measure(path):
         return _measure_music_true_peak(path, filters, frame_count=frames,
             sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled, timeout=timeout)
-    def verify_source():
-        if bound_digest(assembled, identity) != source_digest:
+    def verify_source(*, query=cancelled):
+        if bound_digest(assembled, identity, query=query) != source_digest:
             raise ValueError('Assembled neural music changed during peak correction.')
         _retained_music_identity(assembled, identity)
 
     peak = measure(assembled)
     verify_source()
     if peak is None or peak <= -1.2:
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        with without_progress_observers():
+            verify_source(query=content_cancelled)
+            if content_cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
         return None
     if shutil.disk_usage(assembled.parent).free < frames * 2 + 8 * 1024**2:
         raise OSError('Insufficient free disk for neural music peak correction; verified chunks are saved for resume.')
@@ -1115,12 +1125,17 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled)
         corrected = measure(staged)
         if corrected is None or corrected > -1.0:
             raise EngineUnavailable('Corrected neural music assembly still exceeds the true peak ceiling.')
-        if bound_digest(staged, staged_identity) != staged_digest:
-            raise ValueError('Corrected neural music changed before publication.')
-        verify_source()
+        # Poll arbitrary observers before the complete final authority pass.
+        # Otherwise a callback can alter the metered correction after its hash.
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
-        os.replace(staged, assembled)
+        with without_progress_observers():
+            verify_source(query=content_cancelled)
+            if bound_digest(staged, staged_identity, query=content_cancelled) != staged_digest:
+                raise ValueError('Corrected neural music changed before publication.')
+            if content_cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+            os.replace(staged, assembled)
         return {'revision': 1, 'input_dbtp': peak, 'output_dbtp': corrected,
                 'gain_factor': reduction}
     finally:
@@ -2189,11 +2204,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             finally:
                 faded.unlink(missing_ok=True)
         assembly_peak_guard = None
+        metered_assembly_digest = None
         # A fade can raise intersample peaks even for one already-safe chunk.
         if engine in ('musicgen', 'ace-step') and (chunk_count > 1 or fades):
             check_binary()
             assembly_peak_guard = _guard_neural_assembly(assembled, frames=frames,
-                sample_rate=sample_rate, ffmpeg=binary, cancelled=cancelled)
+                sample_rate=sample_rate, ffmpeg=binary, cancelled=cancelled,
+                content_cancelled=content_cancelled)
+            # Bind the measured bytes before any further legacy observer.
+            # The final WAV fence already compares against the receipt digest.
+            from ..progress import without_progress_observers
+            with without_progress_observers():
+                metered_assembly_digest = digest_file(assembled, cancelled=content_cancelled)
             check_binary()
             for number in range(chunk_count):
                 verify_accepted_chunk(number)
@@ -2230,7 +2252,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             assemblies['ace-step'] = 'five-second accepted parent PCM context; right-outpainting; listening and seamless continuity unaccepted'
         provenance = {'schema_version': 1, 'engine': engine, 'settings_sha256': settings_hash,
                       'frames': frames, 'sample_rate': sample_rate, 'channels': 1,
-                      'sha256': digest_file(assembled, cancelled=cancelled), 'chunks': chunk_count,
+                      'sha256': (metered_assembly_digest if metered_assembly_digest is not None
+                                 else digest_file(assembled, cancelled=cancelled)), 'chunks': chunk_count,
                       'reused_chunks': reused, 'mood': mood, 'tempo': tempo, 'seed': seed,
                       'kind': kinds[engine], 'assembly': assemblies[engine],
                       'model': model.cache_identity() if model else None,

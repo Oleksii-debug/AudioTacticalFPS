@@ -147,8 +147,56 @@ def test_cancel_after_conversion_preserves_pcm(tmp_path, ffmpeg, monkeypatch):
     assert not (tmp_path / 'guarded.partial.wav').exists()
 
 
+@pytest.mark.parametrize('pure_stop', [False, True])
+def test_metered_correction_final_content_fence(tmp_path, ffmpeg, monkeypatch, pure_stop):
+    """Actual FFmpeg PCM: a late observer cannot rewrite the metered correction."""
+    from threading import Event
+    from carr_library.audio import jobs
+
+    rate = 48000
+    target, parts = assemble(tmp_path, ffmpeg, rate)
+    staged = tmp_path / 'guarded.partial.wav'
+    before = [digest(p) for p in [target, *parts]]
+    stop = Event()
+    original_hash = jobs.sha256_file
+    stage_hashes = 0
+    mutated = False
+
+    def checked_hash(path, **kwargs):
+        nonlocal stage_hashes
+        value = original_hash(path, **kwargs)
+        if Path(path) == staged:
+            stage_hashes += 1
+            if stage_hashes == 2 and pure_stop:
+                stop.set()
+        return value
+
+    def observer():
+        nonlocal mutated
+        if stage_hashes >= 2 and staged.exists():
+            mutated = True
+            raw = staged.read_bytes()
+            staged.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        return False
+
+    monkeypatch.setattr(jobs, 'sha256_file', checked_hash)
+    options = dict(frames=rate * 2, sample_rate=rate, ffmpeg=ffmpeg,
+                   cancelled=observer, content_cancelled=stop.is_set)
+    if pure_stop:
+        with pytest.raises(InterruptedError):
+            music._guard_neural_assembly(target, **options)
+        assert [digest(p) for p in [target, *parts]] == before
+    else:
+        result = music._guard_neural_assembly(target, **options)
+        assert result['output_dbtp'] <= -1.0 and peak(target, ffmpeg) <= -1.0
+        assert [digest(p) for p in parts] == before[1:]
+        assert digest(target) != before[0]
+    assert stage_hashes == 2 and not mutated and not staged.exists()
+
+
 @pytest.mark.parametrize('engine,seconds', [('ace-step', 10), ('musicgen', 25)])
-def test_render_and_resume_guards_assembly_not_parent_chunks(tmp_path, ffmpeg, monkeypatch, engine, seconds):
+@pytest.mark.parametrize('tamper_after_meter', [False, True])
+def test_render_and_resume_guards_assembly_not_parent_chunks(tmp_path, ffmpeg, monkeypatch, engine, seconds, tamper_after_meter):
     rate = 24000
     root = tmp_path / 'model'
     root.mkdir()
@@ -187,6 +235,32 @@ def test_render_and_resume_guards_assembly_not_parent_chunks(tmp_path, ffmpeg, m
     work = tmp_path / 'music.music-work'
     first = work / 'part-00000000.wav'
     before = digest(first)
+    if tamper_after_meter:
+        guard = music._guard_neural_assembly
+        metered = False
+        mutated = False
+
+        def observe_guard(*args, **kwargs):
+            nonlocal metered
+            result = guard(*args, **kwargs)
+            metered = True
+            return result
+
+        def observer():
+            nonlocal mutated
+            assembled = work / 'assembled.partial.wav'
+            if metered and not mutated and assembled.exists():
+                raw = assembled.read_bytes()
+                assembled.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+                mutated = True
+            return False
+
+        monkeypatch.setattr(music, '_guard_neural_assembly', observe_guard)
+        with pytest.raises(ValueError, match='Assembled music changed before publication'):
+            music.render_music(target, cancelled=observer, **options)
+        assert mutated and not target.exists() and not target.with_suffix('.music.json').exists()
+        assert digest(first) == before
+        return
     result = music.render_music(target, **options)
     assert calls == [seconds * rate, rate]
     assert result['provenance']['reused_chunks'] == 1
