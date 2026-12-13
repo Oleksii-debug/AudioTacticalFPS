@@ -435,13 +435,15 @@ class _ProfileSpeechEngine:
         # alone does not establish that its actual model bytes still match.
         self._current_registration(manifest_sha256, cancelled)
         from .progress import without_progress_observers
+        from .audio.media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         with without_progress_observers():
             reviewed = self.store.admit(self.profile_id, engine=self.engine,
-                                        cancelled=lambda: False)
+                                        cancelled=content_cancelled)
             if (reviewed.manifest.manifest_sha256 != manifest_sha256
                     or str(reviewed.manifest.path) != self._manifest_path):
                 raise ModelManifestError('The local speech profile changed during its voice review.')
-            return self._current_registration(manifest_sha256, lambda: False)
+            return self._current_registration(manifest_sha256, content_cancelled)
 
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
@@ -473,7 +475,10 @@ class _ProfileSpeechEngine:
         from .audio.cleanup import AudioCleanupPending
         from .audio.engines import _output, _wave_info
         from .audio.jobs import _replacement_identity, publish_noreplace, sha256_file
+        from .audio.media_conversion import _cancellation_queries
         from .native_file_metadata import stream_change_time
+
+        _, content_cancelled = _cancellation_queries(cancelled, None)
 
         adapter = self._admit(cancelled)
         original = self._original_voice(voice)
@@ -506,15 +511,17 @@ class _ProfileSpeechEngine:
                 from .progress import without_progress_observers
                 with without_progress_observers():
                     reviewed = self.store.admit(self.profile_id, engine=self.engine,
-                                                cancelled=lambda: False)
+                                                cancelled=content_cancelled)
                     if (reviewed.manifest.manifest_sha256 != manifest_sha256
                             or str(reviewed.manifest.path) != self._manifest_path):
                         raise ModelManifestError('The local speech profile changed during publication.')
-                    self._current_registration(manifest_sha256, lambda: False)
+                    self._current_registration(manifest_sha256, content_cancelled)
                     with verified_reader(ready, expected_identity=identity[:5]) as stream:
                         if (stream_change_time(stream) != change_time
-                                or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
+                                or sha256_file(ready, expected_identity=identity[:5],
+                                               cancelled=content_cancelled) != output_digest):
                             raise ValueError('Registered voice output changed after validation.')
+                    _cancel(content_cancelled)
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,
