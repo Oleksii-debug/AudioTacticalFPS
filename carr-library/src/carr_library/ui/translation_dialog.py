@@ -149,6 +149,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     policy_admission_failed = False
     alive, busy, current_job = True, False, None
     export_request = None
+    history_request = None
     structured_source = None
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
@@ -750,7 +751,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def new(event):
-        nonlocal current_job, export_request
+        nonlocal current_job, export_request, history_request
+        history_request = None
         export_request = None
         current_job = None
         controller.reviewed = None
@@ -765,100 +767,132 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
-        nonlocal current_job, source_codes, target_codes, structured_source, policy_admission_failed, export_request
-        if busy or not alive:
+        nonlocal current_job, source_codes, target_codes, structured_source, policy_admission_failed, export_request, history_request
+        if (busy or not alive or history_request is not None
+                or getattr(frame, 'working', False) or getattr(frame, '_closing', False)):
             return
+        if not scope_current():
+            report('The selected library changed. Reopen translation before selecting saved jobs.')
+            return
+        request = history_request = object()
+        original_job, original_structure = current_job, structured_source
+        original_review, original_policy = controller.reviewed, controller.task_policy
+        original_export, original_profiles = export_request, profiles
+
+        def owns():
+            return (alive and not busy and history_request is request
+                    and current_job == original_job and structured_source is original_structure
+                    and controller.reviewed is original_review and controller.task_policy is original_policy
+                    and export_request is original_export and profiles is original_profiles
+                    and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False))
+
+        def admitted():
+            if not owns():
+                return False
+            if not scope_current():
+                report('The selected library changed. Reopen translation before selecting saved jobs.')
+                return False
+            return True
+
         try:
-            if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
-                raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
             rows = service.list()
+            if not admitted():
+                return
             if not rows:
                 report('No saved translation jobs.')
                 return
             chooser = wx.SingleChoiceDialog(dialog, t('Choose a saved translation with its original binding and budget.'),
                 t('Translation jobs'), [f"{j['title']}; {t(j['status'])}; {j['completed']}/{j['total']}; {j['target']}" for j in rows])
             try:
+                if not admitted():
+                    return
                 decision = chooser.ShowModal()
-                if busy or not alive or decision != wx.ID_OK:
+                if not admitted() or decision != wx.ID_OK:
                     return
                 selection = chooser.GetSelection()
-                if not 0 <= selection < len(rows):
+                if not admitted() or not 0 <= selection < len(rows):
                     return
                 result = rows[selection]
-                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
-                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
-                job = service.jobs.load(result['id'])
-                # Rendering can reject an old oversized derivative even after
-                # checkpoint loading succeeds. Prepare every fallible value
-                # before changing the displayed inputs or the selected job.
-                derivative = rendered_translation(job)
-                reservation = str(Decimal(job['approval']['budget_micros']) / 1000000)
-                provider_index = next((i for i, p in enumerate(profiles)
-                                       if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND)
-                # History selects this job's original account, not the current
-                # default. Bind a fresh policy only if that exact account is
-                # still allowed by the current saved scope and network mode.
-                # Reading an unavailable job remains possible without giving
-                # it the policy of another account or replacing its approval.
-                saved_policy, policy_error = None, None
-                try:
-                    if not 0 <= provider_index < len(profiles):
-                        raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
-                    saved_profile = profiles[provider_index]
-                    snapshot = preference_store.load(preference_project)
-                    if ((not saved_profile.local or snapshot.preferences.allowed)
-                            and ProfileChoice.of(saved_profile) not in snapshot.preferences.allowed):
-                        raise ValueError('This account is outside the reviewed provider task.')
-                    _, saved_policy = preference_store.task('translation',
-                        project=preference_project, override=saved_profile)
-                    if saved_policy.preference_token != snapshot.token:
-                        raise ValueError('Provider preferences changed after review. Review the task again.')
-                    saved_policy.check(preference_store, saved_profile)
-                except Exception as exc:
-                    saved_policy = None
-                    policy_error = str(exc)
-                saved_source, saved_target = job['source_language'], job['target_language']
-                saved_title, saved_text = job['title'], job['source_text']
-                saved_glossary = job.get('glossary', '')
-                saved_background = job.get('background', '')
-                message = json.dumps(result, ensure_ascii=False, indent=2) + t(
-                    '\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
-                    'Resume uses the original account, pair and reservation. '
-                    'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
-                    account=job['profile']['name'], endpoint=job['profile']['endpoint'])
-                if 'terminology' in job:
-                    message += '\n' + t('Saved local terminology (read-only):\n{terms}',
-                                         terms=json.dumps(job['terminology'], ensure_ascii=False, indent=2))
-                if policy_error is not None:
-                    message += '\n' + t(policy_error)
-                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
-                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
-                structured_source = job.get('structure')
-                source_codes, target_codes = [saved_source], [saved_target]
-                source.SetItems(source_codes)
-                source.SetSelection(0)
-                target.SetItems(target_codes)
-                target.SetSelection(0)
-                provider.SetSelection(provider_index)
-                job_title.ChangeValue(saved_title)
-                glossary.ChangeValue(saved_glossary)
-                background.ChangeValue(saved_background)
-                selected.ChangeValue(saved_text)
-                result_view.ChangeValue(derivative)
-                budget.ChangeValue(reservation)
-                rate.ChangeValue('')
-                export_request = None
-                current_job = result['id']
-                controller.reviewed = None
-                controller.terminology_selection = None
-                controller.task_policy = saved_policy
-                policy_admission_failed = saved_policy is None
-                report(message)
-                controls()
             finally:
                 chooser.Destroy()
+            # Native destruction may deliver queued parent commands. Do not
+            # read or publish the retired choice until its modal is gone.
+            if not admitted():
+                return
+            job = service.jobs.load(result['id'])
+            # Rendering can reject an old oversized derivative even after
+            # checkpoint loading succeeds. Prepare every fallible value
+            # before changing the displayed inputs or the selected job.
+            derivative = rendered_translation(job)
+            reservation = str(Decimal(job['approval']['budget_micros']) / 1000000)
+            provider_index = next((i for i, p in enumerate(profiles)
+                                   if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND)
+            # History selects this job's original account, not the current
+            # default. Bind a fresh policy only if that exact account is
+            # still allowed by the current saved scope and network mode.
+            # Reading an unavailable job remains possible without giving
+            # it the policy of another account or replacing its approval.
+            saved_policy, policy_error = None, None
+            try:
+                if not 0 <= provider_index < len(profiles):
+                    raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
+                saved_profile = profiles[provider_index]
+                snapshot = preference_store.load(preference_project)
+                if ((not saved_profile.local or snapshot.preferences.allowed)
+                        and ProfileChoice.of(saved_profile) not in snapshot.preferences.allowed):
+                    raise ValueError('This account is outside the reviewed provider task.')
+                _, saved_policy = preference_store.task('translation',
+                    project=preference_project, override=saved_profile)
+                if saved_policy.preference_token != snapshot.token:
+                    raise ValueError('Provider preferences changed after review. Review the task again.')
+                saved_policy.check(preference_store, saved_profile)
+            except Exception as exc:
+                saved_policy = None
+                policy_error = str(exc)
+            saved_source, saved_target = job['source_language'], job['target_language']
+            saved_title, saved_text = job['title'], job['source_text']
+            saved_glossary = job.get('glossary', '')
+            saved_background = job.get('background', '')
+            message = json.dumps(result, ensure_ascii=False, indent=2) + t(
+                '\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
+                'Resume uses the original account, pair and reservation. '
+                'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
+                account=job['profile']['name'], endpoint=job['profile']['endpoint'])
+            if 'terminology' in job:
+                message += '\n' + t('Saved local terminology (read-only):\n{terms}',
+                                     terms=json.dumps(job['terminology'], ensure_ascii=False, indent=2))
+            if policy_error is not None:
+                message += '\n' + t(policy_error)
+            if not admitted():
+                return
+            structured_source = job.get('structure')
+            source_codes, target_codes = [saved_source], [saved_target]
+            source.SetItems(source_codes)
+            source.SetSelection(0)
+            target.SetItems(target_codes)
+            target.SetSelection(0)
+            provider.SetSelection(provider_index)
+            job_title.ChangeValue(saved_title)
+            glossary.ChangeValue(saved_glossary)
+            background.ChangeValue(saved_background)
+            selected.ChangeValue(saved_text)
+            result_view.ChangeValue(derivative)
+            budget.ChangeValue(reservation)
+            rate.ChangeValue('')
+            export_request = None
+            current_job = result['id']
+            controller.reviewed = None
+            controller.terminology_selection = None
+            controller.task_policy = saved_policy
+            policy_admission_failed = saved_policy is None
+            report(message)
+            controls()
         except Exception as exc:
-            report(str(exc))
+            if owns() and scope_current():
+                report(str(exc))
+        finally:
+            if history_request is request:
+                history_request = None
 
     def charges(event):
         if busy or not alive or current_job is None:

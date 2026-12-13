@@ -27,6 +27,7 @@ def callbacks(frame, service, *, current_job=None):
 def harness(frame, service, current_job):
     alive, busy = True, False
     export_request = None
+    history_request = None
     source_codes, target_codes, structured_source = [], [], None
     # Lifecycle/read-only history checks carry no provider execution authority.
     policy_admission_failed, preference_store, preference_project = False, None, 'library'
@@ -436,3 +437,54 @@ def test_late_structure_worker_does_not_replace_changed_source(scenario):
     callbacks_['done'](result)
     h.selected.ChangeValue.assert_not_called()
     assert h.state()[2] == ('old preview',)
+
+
+@pytest.mark.parametrize('boundary', ['list', 'modal', 'selection', 'destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'closing', 'working'])
+def test_retired_history_chooser_cannot_replace_current_job(scenario, boundary, change):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def changed(value):
+        if change == 'job':
+            h.change_job()
+        elif change == 'review':
+            h.change_review()
+        elif change == 'closing':
+            frame._closing = True
+        else:
+            frame.working = True
+        return value
+
+    if boundary == 'list':
+        service.list.side_effect = lambda: changed([dict(id='new-job', title='Saved',
+            status='paused', completed=1, total=2, target='en')])
+    elif boundary == 'modal':
+        h.chooser.ShowModal.side_effect = lambda: changed(1)
+    elif boundary == 'selection':
+        h.chooser.GetSelection.side_effect = lambda: changed(0)
+    else:
+        h.chooser.Destroy.side_effect = lambda: changed(None)
+    h.jobs(None)
+    service.jobs.load.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+    assert h.state()[1] == ('different-job' if change == 'job' else 'previous-job')
+
+
+def test_history_reentry_keeps_one_native_chooser_and_allows_next_attempt(scenario):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def nested():
+        h.chooser.ShowModal.side_effect = None
+        h.jobs(None)
+        return 1
+
+    h.chooser.ShowModal.side_effect = nested
+    h.jobs(None)
+    service.list.assert_called_once()
+    service.jobs.load.assert_called_once_with('new-job')
+    h.chooser.Destroy.assert_called_once()
+    assert h.state()[1] == 'new-job'
+    h.jobs(None)
+    assert service.jobs.load.call_count == 2
