@@ -46,7 +46,9 @@ def view_fixture(tmp_path, inputs, monkeypatch, *, language='en', stop_at=None):
 
     def question_dialog(parent, question, title, style):
         captions.append(('consent', question, (title, style)))
-        return picker('consent', '', 0 if stop_at == 'consent' else 2)
+        value = picker('consent', '', 0 if stop_at == 'consent' else 2)
+        value.SetYesNoLabels = Mock()
+        return value
 
     wx = SimpleNamespace(ID_OK=1, ID_YES=2, FD_OPEN=4, FD_FILE_MUST_EXIST=8,
         DD_DIR_MUST_EXIST=16, YES_NO=32, NO_DEFAULT=64, ICON_QUESTION=128,
@@ -144,11 +146,14 @@ def test_busy_or_closed_studio_does_not_open_a_native_picker(inputs, tmp_path, m
     assert view.dialogs == view.captions == view.queued == []
 
 
-@pytest.mark.parametrize('change', ['selection', 'directory'])
+@pytest.mark.parametrize('change', ['selection', 'directory', 'controller'])
 def test_queued_job_rechecks_original_library_before_resource_or_copy(inputs, tmp_path, monkeypatch, change):
     view = view_fixture(tmp_path, inputs, monkeypatch)
     ui.show_toolkit_setup(view.studio)
-    if change == 'selection':
+    original_controller = view.studio.controller
+    if change == 'controller':
+        view.studio.controller = SimpleNamespace(private_root=view.root, _resource_broker=Mock())
+    elif change == 'selection':
         other = tmp_path / 'other-library'
         other.mkdir()
         view.studio.controller.private_root = other
@@ -160,6 +165,7 @@ def test_queued_job_rechecks_original_library_before_resource_or_copy(inputs, tm
     with pytest.raises(ValueError, match='library.*changed|library directory changed'):
         view.queued[0].work()
     prepare.assert_not_called()
+    original_controller._resource_broker.assert_not_called()
     view.studio.controller._resource_broker.assert_not_called()
     assert_unpublished(inputs)
     assert_closed(view)

@@ -563,3 +563,82 @@ def test_omnivoice_toolkit_permission_is_localized_and_decline_never_dispatches(
         ['Preparing local OmniVoice files'] if decision == 'yes' else [])
     assert not (tmp_path / 'toolkit').exists()
     assert not list(library.iterdir())
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('stage', [
+    'file0', 'file0-destroy', 'file1', 'file1-destroy', 'file2', 'file2-destroy',
+    'fields', 'parent', 'parent-destroy', 'consent', 'consent-destroy',
+])
+@pytest.mark.parametrize('signal', [
+    'cancelled', 'close_pending', 'closed', 'busy', 'window', 'controller', 'library', 'job',
+])
+def test_omnivoice_toolkit_abandoned_modal_chain_never_dispatches(
+        monkeypatch, tmp_path, locale, stage, signal):
+    from carr_library.ui import omnivoice_toolkit_dialog as toolkit
+
+    root = tmp_path / 'library'
+    root.mkdir()
+    dialog, _ = harness(locale, SimpleNamespace(private_root=root))
+    dialog.busy = False
+    dialog._job_token = object()
+    visited = []
+    selected = iter([tmp_path / 'runtime.zip', tmp_path / 'model.gguf',
+                     tmp_path / 'tokenizer.gguf'])
+    sequence = iter(['file0', 'file1', 'file2'])
+
+    def step(name):
+        visited.append(name)
+        if name != stage:
+            return
+        if signal == 'cancelled':
+            dialog.cancelled.set()
+        elif signal == 'window':
+            dialog.dialog = object()
+        elif signal == 'controller':
+            # Replacing the controller with the same root also loses authority.
+            dialog.controller = SimpleNamespace(private_root=root)
+        elif signal == 'library':
+            dialog.controller.private_root = tmp_path / 'other-library'
+        elif signal == 'job':
+            dialog._job_token = object()
+        else:
+            setattr(dialog, signal, True)
+
+    def modal(name, result, **extra):
+        def show():
+            step(name)
+            return result
+        return SimpleNamespace(ShowModal=show, Destroy=lambda: step(name + '-destroy'),
+                               **extra)
+
+    def file(*args, **kwargs):
+        name, path = next(sequence), next(selected)
+        return modal(name, 1, GetPath=lambda: str(path))
+
+    def fields(*args, **kwargs):
+        step('fields')
+        return {'folder': 'toolkit'}
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=file,
+        DirDialog=lambda *args, **kwargs: modal('parent', 1, GetPath=lambda: str(tmp_path)),
+        MessageDialog=lambda *args, **kwargs: modal(
+            'consent', 2, SetYesNoLabels=lambda yes, no: None),
+        ID_OK=1, ID_YES=2, FD_OPEN=1, FD_FILE_MUST_EXIST=2, DD_DIR_MUST_EXIST=4,
+        YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
+    monkeypatch.setattr(toolkit.NativeDialogs, 'fields', fields)
+    monkeypatch.setattr(toolkit.setup, 'prepare',
+                        lambda *args, **kwargs: pytest.fail('Abandoned selection prepared assets'))
+    dialog._run = lambda *args, **kwargs: pytest.fail('Abandoned selection dispatched a worker')
+    toolkit.show_toolkit_setup(dialog)
+
+    order = ['file0', 'file0-destroy', 'file1', 'file1-destroy',
+             'file2', 'file2-destroy', 'fields', 'parent', 'parent-destroy',
+             'consent', 'consent-destroy']
+    end = order.index(stage)
+    if stage in ('file0', 'file1', 'file2', 'parent', 'consent'):
+        end += 1
+    assert visited == order[:end + 1]
+    assert not (tmp_path / 'toolkit').exists()
+    assert not list(root.iterdir())

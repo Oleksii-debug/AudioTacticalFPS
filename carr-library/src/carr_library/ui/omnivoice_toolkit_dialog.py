@@ -36,20 +36,33 @@ _UK = {
 
 
 def show_toolkit_setup(studio):
-    if studio.busy or studio.closed:
+    if studio.busy or studio.closed or getattr(studio, 'close_pending', False) or studio.cancelled.is_set():
         return
     wx, parent = studio.wx, studio.dialog
+    controller = studio.controller
+    selected_library = Path(controller.private_root)
+    job_token = getattr(studio, '_job_token', None)
     tr = dialog_translator(getattr(studio, 'parent', parent), _UK)
 
+    def abandoned():
+        return (studio.busy or studio.closed or getattr(studio, 'close_pending', False)
+                or studio.cancelled.is_set() or studio.dialog is not parent
+                or studio.controller is not controller
+                or getattr(studio, '_job_token', None) is not job_token
+                or Path(controller.private_root) != selected_library)
+
     def file(title, wildcard):
+        if abandoned():
+            return None
         picker = wx.FileDialog(parent, tr(title), wildcard=tr(wildcard),
                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
-            if picker.ShowModal() != wx.ID_OK:
+            if picker.ShowModal() != wx.ID_OK or abandoned():
                 return None
-            return Path(picker.GetPath())
+            path = Path(picker.GetPath())
         finally:
             picker.Destroy()
+        return None if abandoned() else path
 
     artifact = file('Choose the supplied OmniVoice runtime archive', 'ZIP archive (*.zip)|*.zip')
     if artifact is None:
@@ -63,18 +76,19 @@ def show_toolkit_setup(studio):
     fields = NativeDialogs().fields(parent, tr('Set up local OmniVoice'), (
         ('folder', tr('New folder name'), 'omnivoice-cpu', False),
     ), tr('The selected files will be checked and copied into a new local folder.'))
-    if fields is None:
+    if fields is None or abandoned():
         return
     folder = filename_component(fields['folder'])
     picker = wx.DirDialog(parent, tr('Choose a parent folder for OmniVoice'),
                           style=wx.DD_DIR_MUST_EXIST)
     try:
-        if picker.ShowModal() != wx.ID_OK:
+        if picker.ShowModal() != wx.ID_OK or abandoned():
             return
         destination = local_path(Path(picker.GetPath()) / folder, must_exist=False)
     finally:
         picker.Destroy()
-    selected_library = Path(studio.controller.private_root)
+    if abandoned():
+        return
     store = EngineProfileStore(selected_library)
     if (destination.is_relative_to(store.library_root)
             or store.library_root.is_relative_to(destination)):
@@ -84,20 +98,22 @@ def show_toolkit_setup(studio):
         tr('OmniVoice model permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
     try:
         question.SetYesNoLabels(tr('&Yes, I confirm'), tr('&No, I do not confirm'))
-        if question.ShowModal() != wx.ID_YES:
+        if question.ShowModal() != wx.ID_YES or abandoned():
             return
     finally:
         question.Destroy()
+    if abandoned():
+        return
 
     def check_library():
-        if Path(studio.controller.private_root) != selected_library:
+        if studio.controller is not controller or Path(controller.private_root) != selected_library:
             raise ValueError(tr('The selected library changed. Open OmniVoice setup again.'))
         store._root()
 
     def work():
         check_library()
         stopped = studio.cancelled.is_set
-        broker = studio.controller._resource_broker(cancelled=stopped)
+        broker = controller._resource_broker(cancelled=stopped)
         request = ResourceRequest(cpu_slots=1, memory_bytes=broker.limits.memory_bytes,
             disk_path=destination.parent, disk_bytes=setup.required_disk_bytes())
         with broker.reserve(request, operation_id='setup-omnivoice:' + uuid4().hex,
@@ -110,6 +126,7 @@ def show_toolkit_setup(studio):
                 personal_noncommercial=True, cancelled=cancelled)
 
     def finished(receipt):
+        check_library()
         studio._message(tr(
             'Local OmniVoice files are ready.\n{folder}\nChoose Register a multilingual OmniVoice voice to add your authorized reference.',
             folder=str(Path(receipt['manifest']).parent)), focus=True)
