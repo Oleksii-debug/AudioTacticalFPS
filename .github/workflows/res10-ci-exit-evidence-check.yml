@@ -1,0 +1,66 @@
+name: RES-10 exact child-exit evidence qualification
+on:
+  push:
+    branches: ['resonance/res10-ci-exit-evidence-check-20261213']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '826d3e79fbae81148db03763720c073a7bfcec1d'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact candidate and prepare only pinned test tools
+        run: |
+          set -euo pipefail
+          mkdir -p res10-exit-results
+          git rev-parse HEAD | tee res10-exit-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = '826d3e79fbae81148db03763720c073a7bfcec1d'
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          python -m pip check
+      - name: Execute exact restored real-child regressions and adjacent controls
+        run: |
+          set -euo pipefail
+          python -B - <<'PY' 2>&1 | tee res10-exit-results/strict-child-exit.txt
+          import runpy
+          import unittest
+          import importlib.metadata
+          assert importlib.metadata.version('pytest') == '9.0.2'
+          cls = runpy.run_path('tests/packaging/test_ci_check.py')['CIEntrypointTests']
+          names = ['test_abrupt_exit_keeps_return_code_when_junit_was_not_created',
+                   'test_exit_zero_without_junit_is_failed_with_its_actual_return_code',
+                   'test_failure_not_green', 'test_empty_not_green', 'test_pass',
+                   'test_skipped_not_green']
+          suite = unittest.TestSuite(cls(name) for name in names)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if result.testsRun != len(names) or not result.wasSuccessful() or result.skipped or result.expectedFailures or result.unexpectedSuccesses:
+              raise SystemExit(1)
+          print('Six actual child process cases passed; zero skips or adverse outcomes.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-exit-${{ matrix.os }}
+          path: carr-library/res10-exit-results
+          if-no-files-found: error
+          retention-days: 7
