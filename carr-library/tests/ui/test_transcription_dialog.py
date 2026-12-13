@@ -966,3 +966,84 @@ def test_current_export_preserves_all_formats_originals_and_completion_receipt(e
         assert (Path(h.summary['results_root']) / row['path']).read_bytes() == h.originals[row['path']]
     assert len(h.view.frame.calls) == 1 and not h.view.session.busy
     assert ('Експортовано' if language == 'uk' else 'Exported') in h.view.status.GetValue()
+
+
+def _word_review_owner(tmp_path, monkeypatch):
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'completion_sha256': 'c' * 64, 'outputs': [
+        {'path': 'first.txt', 'format': 'txt', 'bytes': 21},
+        {'path': 'second.txt', 'format': 'txt', 'bytes': 21}]}
+    view.outputs.SetSelection(0)
+    view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='correct words'))
+    dialogs = SimpleNamespace(text=Mock(return_value='correct words'), show=Mock())
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: dialogs)
+    return view, finish, dialogs
+
+
+@pytest.mark.parametrize('change', ['job', 'receipt', 'output', 'generation', 'service', 'stop'])
+def test_retired_word_review_modal_never_starts_old_comparison(tmp_path, monkeypatch, change):
+    view, finish, dialogs = _word_review_owner(tmp_path, monkeypatch)
+    def replace_review(*args, **kwargs):
+        if change == 'job':
+            view.current_job = 'b' * 32
+        elif change == 'receipt':
+            view.summary['completion_sha256'] = 'f' * 64
+        elif change == 'output':
+            view.outputs.SetSelection(1)
+        elif change == 'generation':
+            view.session.generation += 1
+        elif change == 'service':
+            view.service = Service(tmp_path)
+        else:
+            view.session.cancel.set()
+        return 'correct words'
+    dialogs.text.side_effect = replace_review
+    view.compare_words()
+    assert not view.frame.calls
+    assert not view.session.busy
+    dialogs.show.assert_not_called()
+
+
+def test_retired_word_review_nested_prompt_does_not_replace_original(tmp_path, monkeypatch):
+    view, finish, dialogs = _word_review_owner(tmp_path, monkeypatch)
+    def nested(*args, **kwargs):
+        dialogs.text.side_effect = None
+        view.compare_words()
+        return 'correct words'
+    dialogs.text.side_effect = nested
+    view.compare_words()
+    finish()
+    assert dialogs.text.call_count == 1
+    assert len(view.frame.calls) == 1
+    dialogs.show.assert_called_once()
+
+
+def test_retired_word_review_worker_never_reads_replaced_receipt(tmp_path, monkeypatch):
+    view, finish, dialogs = _word_review_owner(tmp_path, monkeypatch)
+    view.compare_words()
+    view.summary = deepcopy(view.summary)
+    view.summary['completion_sha256'] = 'f' * 64
+    finish()
+    view.service.reading_copy.assert_not_called()
+    dialogs.show.assert_not_called()
+
+
+@pytest.mark.parametrize('outcome', ['success', 'error'])
+def test_retired_word_review_delivery_preserves_new_review(tmp_path, monkeypatch, outcome):
+    view, finish, dialogs = _word_review_owner(tmp_path, monkeypatch)
+    if outcome == 'error':
+        view.service.reading_copy.side_effect = ValueError('Old comparison failure')
+    view.compare_words()
+    changed = view.session.changed
+    def replace_after_settlement():
+        changed()
+        if not view.session.busy:
+            view.current_job = 'b' * 32
+            view.report('New review status')
+    view.session.changed = replace_after_settlement
+    finish()
+    dialogs.show.assert_not_called()
+    assert view.status.GetValue() == 'New review status'
