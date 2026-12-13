@@ -868,3 +868,84 @@ def test_studio_terminal_delivery_does_not_overwrite_reentrant_job(boundary, old
         assert errors == old_failed and progress_errors == ['fail']
     else:
         assert old_done == ['old'] and old_failed == [] and errors == []
+
+
+@pytest.mark.parametrize('boundary,mode', [
+    ('observe', 'replace'), ('content_close', 'replace'), ('stop', 'replace'),
+    ('observe', 'closed'), ('content_close', 'closed'), ('stop', 'closed'),
+    ('stop', 'replace_then_raise'), ('stop', 'settled'), ('stop', 'ordinary'),
+    ('stop', 'ordinary_error'),
+])
+def test_studio_playback_preflight_preserves_new_operation_authority(boundary, mode):
+    from concurrent.futures import Future
+    import threading
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    calls, queued, old_done, old_failed, new_done, errors = ([] for _ in range(6))
+    enabled = {'work': True, 'cancel': False}
+    def submit(action):
+        future = Future()
+        queued.append((action, future))
+        return future
+
+    def settle(index):
+        action, future = queued[index]
+        future.set_result(action())
+
+    def control(name):
+        return SimpleNamespace(
+            Enable=lambda value=True: enabled.__setitem__(name, value),
+            Disable=lambda: enabled.__setitem__(name, False))
+
+    def preflight(name):
+        calls.append(name)
+        if name != boundary:
+            return
+        if mode == 'closed':
+            view.closed = True
+            return
+        if mode == 'ordinary_error':
+            raise ValueError('ordinary playback failure')
+        if mode == 'ordinary':
+            return
+        assert AudioStudioDialog._run(view, 'Replacement', lambda: 'new',
+                                     new_done.append, stop_playback=False, quiet=True)
+        if mode == 'settled':
+            settle(0)
+        if mode == 'replace_then_raise':
+            raise ValueError('abandoned playback failure')
+
+    view = SimpleNamespace(
+        busy=False, closed=False, close_pending=False, cancelled=threading.Event(),
+        controls=[control('work')], cancel_button=control('cancel'),
+        windows_playback_controls=(), queue_state=SimpleNamespace(
+            observe=lambda: preflight('observe')),
+        playback=SimpleNamespace(native=object(), stop=lambda: preflight('stop')),
+        _cancel_content_request=lambda: preflight('content_close'),
+        executor=SimpleNamespace(submit=submit), wx=SimpleNamespace(CallAfter=lambda f: f()),
+        _message=lambda *a, **k: None, _error=errors.append)
+    admitted = AudioStudioDialog._run(view, 'Original', lambda: 'old', old_done.append,
+                                     failed=old_failed.append, quiet=True)
+    order = ['observe', 'content_close', 'stop']
+    assert calls == order[:order.index(boundary) + 1]
+    if mode == 'ordinary':
+        assert admitted and len(queued) == 1 and not old_failed
+        settle(0)
+        assert old_done == ['old'] and not view.busy and not errors
+    else:
+        assert not admitted and not old_done and len(old_failed) == 1
+        if mode == 'ordinary_error':
+            assert errors == old_failed and not queued and not view.busy
+        else:
+            assert not errors
+            if mode != 'replace_then_raise':
+                assert isinstance(old_failed[0], InterruptedError)
+            if mode == 'closed':
+                assert view.closed and not queued and not view.busy
+            elif mode == 'settled':
+                assert len(queued) == 1 and new_done == ['new'] and not view.busy
+            else:
+                assert len(queued) == 1 and view.busy
+                assert enabled == {'work': False, 'cancel': True}
+                settle(0)
+                assert new_done == ['new'] and not view.busy
