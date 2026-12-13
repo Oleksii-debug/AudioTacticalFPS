@@ -46,6 +46,8 @@ def harness(frame, service, current_job):
     LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
     from carr_library.ui.translation_dialog import supports_background
     rendered_translation = Mock(return_value='Porch 123')
+    source_text = Mock(return_value='Retained document')
+    capture_text = Mock(return_value={'documents': [{}]})
     def profile():
         return profiles[0]
     source, target, provider, job_title, glossary, selected, result_view, budget, rate, background = [Mock() for _ in range(10)]
@@ -58,6 +60,11 @@ def harness(frame, service, current_job):
     def change_job():
         nonlocal current_job
         current_job = 'different-job'
+    def change_review():
+        controller.reviewed = object()
+    def change_structure():
+        nonlocal structured_source
+        structured_source = {'documents': [{'new': True}]}
     def stopped():
         return cancel.is_set()
     def close():
@@ -68,11 +75,18 @@ def harness(frame, service, current_job):
         report=report, controls=controls, chooser=chooser, selected=selected, rate=rate, change_job=change_job,
         rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
         source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
-        result_view=result_view, budget=budget)
+        result_view=result_view, budget=budget, choose_documents=choose_documents,
+        preserve_structure=preserve_structure, change_review=change_review,
+        change_structure=change_structure, capture_text=capture_text)
 ''').body[0]
     factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
-                            'charges', 'export', 'scope_current') if name in helpers]
+                            'charges', 'export', 'scope_current', 'captured',
+                            'choose_documents', 'preserve_structure',
+                            'source_selection_snapshot', 'source_selection_current') if name in helpers]
     namespace = dict(globals())
+    # The extracted closures still perform production-relative imports. Resolve
+    # those imports from their real package, not the test module's package.
+    namespace['__package__'] = 'carr_library.ui'
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(path), 'exec'), namespace)
     return namespace['harness'](frame, service, current_job)
 
@@ -341,3 +355,84 @@ def test_changed_job_during_export_modal_is_not_admitted(scenario):
     h.export(None)
     frame.run_job.assert_not_called()
     service.export.assert_not_called()
+
+
+@pytest.mark.parametrize('route', ['documents', 'structure'])
+@pytest.mark.parametrize('change', ['saved_job', 'close', 'library', 'text', 'title', 'review', 'structure'])
+def test_retired_source_chooser_cannot_replace_newer_selection(scenario, monkeypatch, route, change):
+    from carr_library.ui import translation_sources
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+
+    def retired(*args):
+        if change == 'saved_job':
+            h.change_job()
+        elif change == 'close':
+            h.close()
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=service.root)
+        elif change == 'text':
+            h.selected.GetValue.return_value = 'New text'
+        elif change == 'title':
+            h.job_title.GetValue.return_value = 'New title'
+        elif change == 'review':
+            h.change_review()
+        else:
+            h.change_structure()
+        return {'documents': [{}]} if route == 'documents' else 1
+
+    if route == 'documents':
+        monkeypatch.setattr(translation_sources, 'choose_translation_sources', retired)
+        h.choose_documents()
+    else:
+        h.chooser.ShowModal.side_effect = retired
+        h.preserve_structure()
+        h.chooser.Destroy.assert_called_once()
+    assert not submitted
+    h.capture_text.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+
+
+@pytest.mark.parametrize('route', ['documents', 'structure'])
+def test_current_source_chooser_retains_exact_selected_input(scenario, monkeypatch, route):
+    from carr_library.ui import translation_sources
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    if route == 'documents':
+        monkeypatch.setattr(translation_sources, 'choose_translation_sources',
+                            lambda *args: {'documents': [{}]})
+        h.choose_documents()
+        assert not submitted
+    else:
+        h.chooser.GetSelection.return_value = 1
+        h.preserve_structure()
+        assert len(submitted) == 1
+        operation, callbacks_ = submitted[0]
+        result = operation()
+        frame.working = False
+        callbacks_['done'](result)
+        assert h.capture_text.call_args.args == ('Original text',)
+        assert h.capture_text.call_args.kwargs['title'] == 'Original title'
+        assert h.capture_text.call_args.kwargs['markdown'] is True
+    h.selected.ChangeValue.assert_called_once_with('Retained document')
+    assert h.state()[2] is None
+
+
+def test_late_structure_worker_does_not_replace_changed_source(scenario):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    h.preserve_structure()
+    assert len(submitted) == 1
+    operation, callbacks_ = submitted[0]
+    result = operation()
+    h.selected.GetValue.return_value = 'Replacement source'
+    frame.working = False
+    callbacks_['done'](result)
+    h.selected.ChangeValue.assert_not_called()
+    assert h.state()[2] == ('old preview',)
