@@ -79,7 +79,7 @@ def handlers(values):
     source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/recording_dialog.py'
     module = ast.parse(source.read_text(encoding='utf-8'))
     window = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'show_recording')
-    names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'choose_runtime', 'refresh',
+    names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'choose_runtime', 'discover_inventory', 'refresh',
              'start', 'close', 'stop_recording', 'cancel_recording', 'refresh_outputs',
              'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'stop_playback', 'use', 'capture_selection_changed'}
     definitions = [node for node in window.body if isinstance(node, ast.FunctionDef) and node.name in names]
@@ -1594,3 +1594,70 @@ def test_saved_action_refuses_retired_dispatch_and_settles(view, action, interru
         view.executor.finish()
         expected = second['id'] if interrupt == 'choice' else view.result['id']
         assert view.service.get.call_args.args == (expected,)
+
+
+# Device discovery must not acquire or publish a selection after a native
+# callback retires its authority. Test both input and output independently.
+_DISCOVERY_TARGETS = (
+    ('refresh', 'microphone', 'devices'),
+    ('refresh_outputs', 'monitor_output', 'monitoring_outputs'),
+)
+
+
+@pytest.mark.parametrize('action,control,method', _DISCOVERY_TARGETS)
+@pytest.mark.parametrize('interrupt', ('close', 'cancel_recording', 'detach', 'library'))
+def test_device_discovery_refuses_retirement_during_native_clear(view, action, control, method, interrupt):
+    choice = view.values[control]
+    original = choice.SetItems
+
+    def clear(items):
+        original(items)
+        if interrupt == 'library':
+            view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+        else:
+            getattr(view.handlers, interrupt)()
+
+    choice.SetItems = clear
+    getattr(view.handlers, action)()
+    assert view.executor.pending == []
+    assert getattr(view.service, method).call_count == 0
+    assert view.captures == []
+
+
+@pytest.mark.parametrize('action,control,method', _DISCOVERY_TARGETS)
+@pytest.mark.parametrize('interrupt', ('close', 'cancel_recording', 'library'))
+def test_device_discovery_refuses_retirement_before_worker_entry(view, action, control, method, interrupt):
+    getattr(view.handlers, action)()
+    assert len(view.executor.pending) == 1
+    if interrupt == 'library':
+        view.values['frame'].library = SimpleNamespace(root=Path('/other-library'))
+    else:
+        getattr(view.handlers, interrupt)()
+    view.executor.finish()
+    assert getattr(view.service, method).call_count == 0
+    assert view.values[control].items == []
+    assert view.captures == []
+
+
+@pytest.mark.parametrize('action,control,method', _DISCOVERY_TARGETS)
+def test_cancel_during_native_discovery_publication_keeps_inventory_unselectable(view, action, control, method):
+    if control == 'monitor_output':
+        discovered(view)
+        view.values['monitor_enabled'].SetValue(True)
+    choice = view.values[control]
+    original = choice.SetItems
+
+    def publish(items):
+        original(items)
+        if items:
+            view.handlers.cancel_recording()
+
+    choice.SetItems = publish
+    getattr(view.handlers, action)()
+    view.executor.finish()
+    assert getattr(view.service, method).call_count == 1
+    choice.SetSelection(0)
+    view.handlers.capture_selection_changed()
+    assert not view.values['buttons']['start'].enabled
+    view.handlers.start()
+    assert view.executor.pending == [] and view.captures == []
