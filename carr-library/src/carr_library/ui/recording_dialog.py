@@ -639,8 +639,16 @@ def show_recording(frame, *, on_selected=None):
 
     def preview(event=None):
         nonlocal generation
+        if busy or closing or not current():
+            return
+        entry_generation = generation
+        was_cancelled = cancelled.is_set()
         index = saved.GetSelection()
-        if busy or not current() or not 0 <= index < len(records):
+        # Native choice reads may synchronously deliver Close, Stop or a
+        # different selection. Never turn an abandoned read into a new job.
+        if (busy or closing or not current() or generation != entry_generation
+                or (cancelled.is_set() and not was_cancelled)
+                or not 0 <= index < len(records)):
             return
         selected = records[index]
         selected_id = selected['id']
@@ -648,6 +656,9 @@ def show_recording(frame, *, on_selected=None):
         cancelled.clear()
         current_generation = generation
         cancel_content_request()
+        if (busy or closing or not current() or cancelled.is_set()
+                or generation != current_generation):
+            return
 
         def selected_current():
             if not current() or closing or busy:
@@ -678,15 +689,26 @@ def show_recording(frame, *, on_selected=None):
 
     def use(event=None):
         nonlocal generation
+        if busy or closing or not current():
+            return
+        entry_generation = generation
+        was_cancelled = cancelled.is_set()
         index = saved.GetSelection()
-        if busy or not current() or not 0 <= index < len(records):
+        # Native choice reads may synchronously deliver Close, Stop or a
+        # different selection. Never turn an abandoned read into a new job.
+        if (busy or closing or not current() or generation != entry_generation
+                or (cancelled.is_set() and not was_cancelled)
+                or not 0 <= index < len(records)):
             return
         selected = records[index]
         selected_id = selected['id']
         generation += 1
         current_generation = generation
-        cancel_content_request()
         cancelled.clear()
+        cancel_content_request()
+        if (busy or closing or not current() or cancelled.is_set()
+                or generation != current_generation):
+            return
         def complete(value):
             nonlocal selected_result
             if operation_cancelled() or closing or generation != current_generation:
