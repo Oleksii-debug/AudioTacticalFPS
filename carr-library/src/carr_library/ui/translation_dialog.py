@@ -641,13 +641,17 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             if controller.preferences is not None:
                 controller.check_policy(profile())
-            chosen = exact = document = None
-            if current_job is None:
+            identity = current_job
+            reviewed_policy = controller.task_policy
+            chosen = exact = document = reviewed_selection = reviewed_catalog = None
+            if identity is None:
                 chosen = values()
                 exact = controller.selection(*chosen, job_title.GetValue(), rate.GetValue().strip(),
                     glossary.GetValue().strip(), structured_source, background.GetValue() or None, selected_terminology())
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
+                reviewed_selection = controller.reviewed
+                reviewed_catalog = controller._reviewed_catalog
                 policy_notice = ('' if controller.task_policy is None else t(
                     'Task policy: {mode}. Only the selected account is allowed; preview and approval are still required.',
                     mode=controller.task_policy.mode) + '\n')
@@ -679,12 +683,23 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     if current_exact[9] != exact[9]:
                         raise ValueError('The translation background changed during approval. Preview it again.')
                     raise ValueError('The selected text, account or glossary changed during approval. Preview it again.')
+                # The modal can process another saved-job selection or preview
+                # even if every visible text/account field remains identical.
+                # Never turn the approval of a new request into a resume of
+                # that other job, or borrow a newer preview/catalog/policy.
+                if (current_job != identity or controller.reviewed is not reviewed_selection
+                        or controller._reviewed_catalog != reviewed_catalog
+                        or controller.task_policy is not reviewed_policy):
+                    raise ValueError('Preview the current exact account, text, language pair and budget first.')
                 # Capture the approved immutable values before entering the
                 # shared worker. Source validation can hash a large original.
                 document = structured_source
-            identity = current_job
             def translate():
                 nonlocal current_job
+                if (current_job != identity or controller.task_policy is not reviewed_policy
+                        or (identity is None and (controller.reviewed is not reviewed_selection
+                            or controller._reviewed_catalog != reviewed_catalog))):
+                    raise PermissionError('Preview the current exact account, text, language pair and budget first.')
                 controller.check_policy()
                 selected_identity = identity
                 if selected_identity is None:
