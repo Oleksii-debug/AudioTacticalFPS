@@ -1676,6 +1676,63 @@ def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_
             raise EngineUnavailable('Local music assembly reported an error.')
 
 
+def _verify_music_assembly(assembled, work, records, *, frames, sample_rate, cancelled):
+    """Match the unpublished concat PCM to the exact accepted checkpoints.
+
+    RIFF/RF64 metadata may differ between FFmpeg versions. Compare data bytes,
+    not containers; use bounded reads and preserve the original chunk hashes.
+    Only the pure Stop query is admitted during this authority pass.
+    """
+    from .ffmpeg import wav_info
+    from .jobs import RenderCancelled, sha256_file, verified_reader
+
+    def stop():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+
+    def checked_digest(path, identity):
+        try:
+            return sha256_file(path, cancelled=cancelled, expected_identity=identity)
+        except RenderCancelled as exc:
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
+
+    stop()
+    assembled_identity = _retained_music_identity(assembled)
+    info = wav_info(assembled, expected_identity=assembled_identity)
+    if (info.frames, info.rate, info.channels) != (frames, sample_rate, 1):
+        raise ValueError('Final music duration does not match the requested sample count.')
+    remaining = info.data_size
+    with verified_reader(assembled, expected_identity=assembled_identity) as output:
+        output.seek(info.data_offset)
+        for number in range(len(records)):
+            stop()
+            record = records[str(number)]
+            chunk = local_path(work / f'part-{number:08d}.wav')
+            identity = _retained_music_identity(chunk)
+            if checked_digest(chunk, identity) != record['sha256']:
+                raise ValueError(f'Accepted music chunk {number + 1} changed; retry to resume.')
+            part = wav_info(chunk, expected_identity=identity)
+            if (part.frames, part.rate, part.channels) != (record['frames'], sample_rate, 1) or part.data_size > remaining:
+                raise ValueError('Accepted music chunk geometry changed during assembly.')
+            with verified_reader(chunk, expected_identity=identity) as source:
+                source.seek(part.data_offset)
+                left = part.data_size
+                while left:
+                    stop()
+                    size = min(left, 1024 * 1024)
+                    block = source.read(size)
+                    if len(block) != size or output.read(size) != block:
+                        raise ValueError('Assembled music PCM differs from accepted chunks.')
+                    left -= size
+                    remaining -= size
+        if remaining:
+            raise ValueError('Assembled music PCM differs from accepted chunks.')
+    digest = checked_digest(assembled, assembled_identity)
+    _retained_music_identity(assembled, assembled_identity)
+    stop()
+    return digest
+
+
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None,
@@ -2176,6 +2233,15 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         info = _wave_frames(assembled)
         if info['frames'] != frames or info['sample_rate'] != sample_rate:
             raise ValueError('Final music duration does not match the requested sample count.')
+        # Rechecking inputs and geometry alone does not establish that the
+        # concat result contains their exact PCM in order.
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        from ..progress import without_progress_observers
+        with without_progress_observers():
+            verified_assembly_digest = _verify_music_assembly(
+                assembled, work, {str(n): state['chunks'][str(n)] for n in range(chunk_count)},
+                frames=frames, sample_rate=sample_rate, cancelled=content_cancelled)
         if fades:
             faded = local_path(work / 'faded.partial.wav', must_exist=False)
             faded.unlink(missing_ok=True)
@@ -2204,7 +2270,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             finally:
                 faded.unlink(missing_ok=True)
         assembly_peak_guard = None
-        metered_assembly_digest = None
+        metered_assembly_digest = None if fades else verified_assembly_digest
         # A fade can raise intersample peaks even for one already-safe chunk.
         if engine in ('musicgen', 'ace-step') and (chunk_count > 1 or fades):
             check_binary()
