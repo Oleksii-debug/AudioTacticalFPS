@@ -1684,7 +1684,7 @@ def _verify_music_assembly(assembled, work, records, *, frames, sample_rate, can
     Only the pure Stop query is admitted during this authority pass.
     """
     from .ffmpeg import wav_info
-    from .jobs import RenderCancelled, file_identity, sha256_file, verified_reader
+    from .jobs import RenderCancelled, sha256_file, verified_reader
 
     def stop():
         if cancelled():
