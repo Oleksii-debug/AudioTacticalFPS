@@ -2833,11 +2833,11 @@
         "whole_criterion_promoted": false,
         "candidate_sha": "3e88647c5ff5fefe2229059cfc999ec844c74c56",
         "upstream_sha": "4ac4b8209e9d523f71fe942d0716f98ea7e7f3fa",
-        "verified_scope": "Exact one-workflow diff and readback. Existing recording-preview workflow was branch-only; current product source/wheel selector omits recording dialog/preview/progress, native CARR audio skipped on #2204. Shared broker/facade and Studio dependencies changed since fbc0c48. Preserve existing strict ci_check suites, require minimum 247 recording-dialog cases, add existing repeated-capture preview lifecycle, no skip/fail. Narrow same-repository child/parent PR and exact head checkout. No actual capture/monitoring/listening/NVDA/final package. #4022 merged at4ac4b82 by owner despite material path-binding objection; owner acknowledged successor. No common acceptance.\n2026-12-13: both primary terminal logs exact 3e88647 show three suites 299 PASS each OS (247+2+50), zero FAIL/skips. Artifacts reported uploaded, ZIP bytes not independently downloaded. Parent 2800982 ahead3/behind0 from original base, only OmniVoice toolkit dialog and RES13 action locale test changed. Expected-head merge #4026 into #2204 at ea04ba97, compare ahead2/behind0 exactly one workflow; blob 838d21f06d3c33da96c3f9d941ca58eb8165a003 verified in merged head. No actual capture/monitoring or CEU promotion.",
+        "verified_scope": "Exact one-workflow diff and readback. Existing recording-preview workflow was branch-only; current product source/wheel selector omits recording dialog/preview/progress, native CARR audio skipped on #2204. Shared broker/facade and Studio dependencies changed since fbc0c48. Preserve existing strict ci_check suites, require minimum 247 recording-dialog cases, add existing repeated-capture preview lifecycle, no skip/fail. Narrow same-repository child/parent PR and exact head checkout. No actual capture/monitoring/listening/NVDA/final package. #4022 merged at4ac4b82 by owner despite material path-binding objection; owner acknowledged successor. No common acceptance.\n2026-12-13: both primary terminal logs exact 3e88647 show three suites 299 PASS each OS (247+2+50), zero FAIL/skips. Artifacts reported uploaded, ZIP bytes not independently downloaded. Parent 2800982 ahead3/behind0 from original base, only OmniVoice toolkit dialog and RES13 action locale test changed. Expected-head merge #4026 into #2204 at ea04ba97, compare ahead2/behind0 exactly one workflow; blob 838d21f06d3c33da96c3f9d941ca58eb8165a003 verified in merged head. No actual capture/monitoring or CEU promotion.\n2026-12-13: independently reviewed both exact ea04ba97 integrated primary terminal logs 49070725877: 247 recording dialog + 2 preview lifecycle + 50 operation progress, 299 PASS + 10 subtests per OS, zero failures/skips. Artifacts uploaded; ZIP bytes not independently downloaded. Observed product #2204 head 66e15a398d1a4ae8813f35df2040ab62fbac4895 ahead2/behind0; exact delta only OCR workflow and OCR test, no material recording dependency changes. No actual capture/monitoring/NVDA/listening evidence and no whole CEU promoted.",
         "pending_pr": null,
-        "pending_run": 49070725877,
-        "blocker": "Actual supported Windows input endpoint remains unconfirmed; unchanged #3846/#3853 retain failures. Native/manual/listening separate. Current gate unqualified.",
-        "next_action": "Consume natural integrated product recording source run49070725877 when terminal; no duplicate dispatch. Real input endpoint / monitoring / physical NVDA / listening remain independent blockers.",
+        "pending_run": null,
+        "blocker": "Actual supported Windows input endpoint remains unconfirmed; #3846/#3853 retain failures. Native/manual/listening separate.",
+        "next_action": "Preserve qualified recording source gate. Require authorized supported input endpoint or new independent evidence before native retry; physical monitoring/NVDA/listening remain separate. Continue ready independent CEUs without duplicate runs.",
         "evidence_urls": [
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4026#issuecomment-7665847175",
@@ -2849,12 +2849,15 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4ac4b8209e9d523f71fe942d0716f98ea7e7f3fa...2800982ebb60f267d61e048caa089fdc7396300d",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2800982ebb60f267d61e048caa089fdc7396300d...ea04ba97c3298146c326c965ee0316f72e9666f8",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ea04ba97c3298146c326c965ee0316f72e9666f8",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725877"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725877",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725877/job/150943409680",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49070725877/job/150943410114",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ea04ba97c3298146c326c965ee0316f72e9666f8...66e15a398d1a4ae8813f35df2040ab62fbac4895"
         ],
         "postimage": {
           ".github/workflows/res04-recording-preview-source.yml": "838d21f06d3c33da96c3f9d941ca58eb8165a003"
         },
-        "updated_utc": "2026-12-13T05:15:00Z",
+        "updated_utc": "2026-12-13T06:12:20Z",
         "qualified_sha": "3e88647c5ff5fefe2229059cfc999ec844c74c56",
         "received_sha": "ea04ba97c3298146c326c965ee0316f72e9666f8",
         "parent_before_receive": "2800982ebb60f267d61e048caa089fdc7396300d",
@@ -2879,9 +2882,30 @@
         "integrated_gate": {
           "candidate_sha": "ea04ba97c3298146c326c965ee0316f72e9666f8",
           "run_id": 49070725877,
-          "status": "QUEUED",
+          "status": "SUCCESS_SOURCE_ONLY",
           "native_audio_run": 49070726438,
-          "native_audio_status": "SKIPPED"
+          "native_audio_status": "SKIPPED",
+          "observed_product_sha": "66e15a398d1a4ae8813f35df2040ab62fbac4895",
+          "windows": {
+            "job_id": 150943409680,
+            "passed": 299,
+            "subtests": 10,
+            "failed": 0,
+            "skipped": 0,
+            "artifact_id": 16657882221
+          },
+          "linux": {
+            "job_id": 150943410114,
+            "passed": 299,
+            "subtests": 10,
+            "failed": 0,
+            "skipped": 0,
+            "artifact_id": 16658062854
+          },
+          "compatible_delta": [
+            ".github/workflows/res10-exact-source.yml",
+            "carr-library/tests/extract/test_automatic_ocr_native.py"
+          ]
         }
       }
     },
