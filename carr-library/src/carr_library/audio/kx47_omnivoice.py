@@ -568,6 +568,8 @@ def portable_binding(manifest):
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
                     cancelled=lambda: False, return_manifest_sha=False, runtime_sha=None):
     """Prepare a private profile; optionally return its exact intended manifest SHA."""
+    from .media_conversion import _cancellation_queries
+    _, content_cancelled = _cancellation_queries(cancelled, None)
     _cancelled(cancelled)
     if type(return_manifest_sha) is not bool:
         raise ValueError('Choose an explicit manifest receipt mode.')
@@ -643,7 +645,8 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             _cancelled(cancelled)
             with without_progress_observers():
                 prepared.verify(require_complete=True, require_unlinked=True,
-                                max_asset_bytes=_REF_BYTES + 16000)
+                                max_asset_bytes=_REF_BYTES + 16000, cancelled=content_cancelled)
+                _cancelled(content_cancelled)
             return False
 
         publish_noreplace(stage, destination, cancelled=publication_cancelled,
@@ -734,6 +737,8 @@ class OmniVoiceEngine:
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False, resource_lease=None):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         _cancelled(cancelled)
         _request(text, language, rate, pitch, volume)
         if rate or pitch:
@@ -851,18 +856,20 @@ class OmniVoiceEngine:
                             if stream_change_time(stream) != change_time:
                                 raise ModelManifestError('OmniVoice output changed after validation.')
                             streams.append((stream, change_time))
-                        with _runtime(cfg['toolkit_root'], lambda: False,
+                        with _runtime(cfg['toolkit_root'], content_cancelled,
                                       interpreter_sha=cfg['interpreter_sha256'],
                                       device=device, runtime=cfg['runtime']) as (_, _, _, codes):
                             _languages(languages, codes)
                         manifest.verify(require_complete=True, require_unlinked=True,
-                                        max_asset_bytes=_REF_BYTES + 16000)
+                                        max_asset_bytes=_REF_BYTES + 16000, cancelled=content_cancelled)
                         self._current_registration(manifest)
                         if any(stream_change_time(stream) != change_time
                                for stream, change_time in streams):
                             raise ModelManifestError('OmniVoice output changed after validation.')
-                        if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
+                        if sha256_file(ready, expected_identity=output_identity[:5],
+                                       cancelled=lambda: _cancelled(content_cancelled)) != output_sha256:
                             raise ModelManifestError('OmniVoice output changed after validation.')
+                        _cancelled(content_cancelled)
                 return False
 
             publication_cancelled()
