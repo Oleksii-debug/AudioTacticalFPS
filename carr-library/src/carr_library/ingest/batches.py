@@ -428,26 +428,39 @@ class ImportBatchStore:
         return self._reconcile(record)
 
     def _check_completed_publications(self, record, rows=None):
-        """Check explicit revision claims against one authorized catalog snapshot.
+        """Check completed claims against one authorized catalog snapshot.
 
-        Old minimal journal results have no revision claim to check. Historical
-        revisions remain valid even after the active revision changes. A
-        publication receipt, when present, must also belong to this request.
+        Minimal historical results may omit a revision ID, but must still
+        identify a sealed revision of the same workspace, edition and asset.
+        If any such revision has a publication receipt, require a matching
+        request; an unrelated receiptless revision must not mask a mismatch.
+        Explicit historical revision IDs remain valid after active changes.
         """
         claimed = [row for row in (record['rows'] if rows is None else rows)
-                   if row['state'] == 'complete' and 'id' in row['result']]
+                   if row['state'] == 'complete']
         if not claimed:
             return
         with self.app.read(record['workspace']) as db:
             for row in claimed:
-                found = db.execute(
-                    'SELECT r.workspace,r.edition,r.asset,p.request_id FROM revision r '
-                    'JOIN sealed s ON s.revision=r.id '
-                    'LEFT JOIN import_publication p ON p.revision=r.id WHERE r.id=?',
-                    (row['result']['id'],)).fetchone()
                 expected = (record['workspace'], row['edition_id'], row['manifest']['sha256'])
-                if (found is None or tuple(found[:3]) != expected
-                        or (found[3] is not None and found[3] != row['request_id'])):
+                if 'id' in row['result']:
+                    found = db.execute(
+                        'SELECT r.workspace,r.edition,r.asset,p.request_id FROM revision r '
+                        'JOIN sealed s ON s.revision=r.id '
+                        'LEFT JOIN import_publication p ON p.revision=r.id WHERE r.id=?',
+                        (row['result']['id'],)).fetchone()
+                    valid = (found is not None and tuple(found[:3]) == expected
+                             and (found[3] is None or found[3] == row['request_id']))
+                else:
+                    sealed_count, receipt_count, matching_count = db.execute(
+                        'SELECT count(*), count(p.request_id), '
+                        'count(CASE WHEN p.request_id=? THEN 1 END) FROM revision r '
+                        'JOIN sealed s ON s.revision=r.id '
+                        'LEFT JOIN import_publication p ON p.revision=r.id '
+                        'WHERE r.workspace=? AND r.edition=? AND r.asset=?',
+                        (row['request_id'], *expected)).fetchone()
+                    valid = sealed_count > 0 and (receipt_count == 0 or matching_count > 0)
+                if not valid:
                     raise ValueError('Completed import batch result differs from its sealed publication.')
 
     def _reconcile(self, record):
