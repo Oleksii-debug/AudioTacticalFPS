@@ -223,6 +223,53 @@ def test_exact_local_terminology_cannot_change_during_modal_approval(tmp_path, c
 
 
 
+
+@pytest.mark.parametrize('phase', ['modal', 'deferred-worker'])
+@pytest.mark.parametrize('change', ['saved-job', 'review-cleared', 'new-preview', 'catalog', 'policy'])
+def test_exact_approval_cannot_borrow_replacement_job_or_review(tmp_path, phase, change):
+    selected = profile()
+    service = Service(tmp_path)
+    controller = TranslationController(tmp_path, service=service)
+    current = (selected, 'Original source', 'en', 'uk', '1')
+    title, rate, glossary = Mock(), Mock(), Mock()
+    title.GetValue.return_value, rate.GetValue.return_value, glossary.GetValue.return_value = 'Title', '', GLOSSARY
+    controller.preview(*current, title='Title', glossary=GLOSSARY)
+
+    def replace_authority():
+        if change == 'saved-job':
+            # Exercise the actual callback's enclosing saved-job selection.
+            cells = dict(zip(run.__code__.co_freevars, run.__closure__))
+            cells['current_job'].cell_contents = 'saved-other-job'
+        elif change == 'review-cleared':
+            controller.reviewed = None
+        elif change == 'new-preview':
+            controller.preview(*current, title='Title', glossary=GLOSSARY)
+        elif change == 'catalog':
+            controller._reviewed_catalog = 'c' * 64
+        else:
+            controller.task_policy = object()
+
+    def approve(*args, **kwargs):
+        if phase == 'modal':
+            replace_authority()
+        return 1
+
+    wx = SimpleNamespace(MessageBox=approve, YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8)
+    begin, report, controls = Mock(), Mock(), Mock()
+    run = _run_callback()(controller, lambda: current, title, rate, glossary, wx, begin, report, controls)
+    run(None)
+    if phase == 'modal':
+        begin.assert_not_called()
+        assert 'Preview the current exact account' in str(report.call_args.args[0])
+    else:
+        begin.assert_called_once()
+        operation = begin.call_args.args[1]
+        replace_authority()
+        with pytest.raises(PermissionError, match='Preview the current exact account'):
+            operation()
+    assert all(call[0] == 'preview' for call in service.calls)
+
+
 def test_native_terminology_editor_has_distinct_access_keys_and_spoken_names():
     import ast
     import inspect
