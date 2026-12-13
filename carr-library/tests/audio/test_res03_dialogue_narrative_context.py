@@ -127,3 +127,40 @@ def test_uncertain_dash_and_single_quote_boundaries_remain_original_narration(so
     assert tuple(turn.line for turn in proposal.turns) == (2,)
     assert approved_script(text, proposal, ('Actor',)) == (
         'Narrator: ' + source + '\r\nActor: Ready?')
+
+
+@pytest.mark.parametrize('source,spoken,report', (
+    ('— Wait, — said Alice softly.', 'Wait', ', — said Alice softly.'),
+    ('— Так, — сказала вона тихо.', 'Так', ', — сказала вона тихо.'),
+    ('— Stop! — Nina replied firmly.', 'Stop!', '— Nina replied firmly.'),
+    ('— Ні! — Іван відповів спокійно.', 'Ні!', '— Іван відповів спокійно.'),
+    ('— Wait! — exclaimed Nina Cole, and the crowd stopped.',
+     'Wait!', '— exclaimed Nina Cole, and the crowd stopped.'),
+    ('— Ні, — відповів він і зачинив вікно.', 'Ні', ', — відповів він і зачинив вікно.'),
+    ('— Я — твій друг.', 'Я — твій друг.', ''),
+    ('— Так — але не зараз.', 'Так — але не зараз.', ''),
+))
+def test_single_dash_delivery_boundary_keeps_narration_separate(source, spoken, report):
+    proposal = suggest(source)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    assert proposal == suggest(source)
+    turn, = proposal.turns
+    assert (turn.start, turn.end, turn.raw) == (0, len(source), source)
+    assert (turn.spoken, turn.narration_before, turn.narration_after) == (spoken, '', report)
+    assert turn.suggested_role == 'Dialogue'
+    expected = 'Actor: ' + spoken + ('\nNarrator: ' + report if report else '')
+    assert approved_script(source, proposal, ('Actor',)) == expected
+
+
+@pytest.mark.parametrize('source', (
+    '— Wait, — she closed the door.',
+    '— Так, — він озирнувся.',
+    '— Yes, — not before noon.',
+    '— Ні, — але ще не зараз.',
+))
+def test_unclassified_comma_dash_tail_never_becomes_actor_text(source):
+    text = source + '\r\n— Ready?'
+    proposal = suggest(text)
+    assert tuple(t.line for t in proposal.turns) == (2,)
+    assert approved_script(text, proposal, ('Actor',)) == (
+        'Narrator: ' + source + '\r\nActor: Ready?')

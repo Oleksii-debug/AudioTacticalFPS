@@ -302,7 +302,7 @@ def _metadata(value, db, workspace):
         raise ValueError('Pending edition/work identity differs from the catalog.')
 
 
-def _result(value, workspace, edition, db, *, complete=False, asset=None):
+def _result(value, workspace, edition, db, *, complete=False, asset=None, request_id=None):
     if value is None and not complete:
         return
     if not isinstance(value, dict) or len(canonical(value).encode('utf-8')) > MAX_REQUEST:
@@ -319,6 +319,13 @@ def _result(value, workspace, edition, db, *, complete=False, asset=None):
                       'WHERE revision.id=? AND workspace=? AND edition=? AND asset=?',
                       (revision, workspace, edition, asset)).fetchone() is None:
             raise ValueError('Import completion has no matching sealed source publication.')
+        # V3/V4 predate the immutable receipt table. Receiptless historical
+        # revisions are still admissible, but a recorded request owns its seal.
+        if db.execute('PRAGMA user_version').fetchone()[0] >= 5:
+            receipt = db.execute('SELECT request_id FROM import_publication WHERE revision=?',
+                                 (revision,)).fetchone()
+            if receipt is not None and receipt[0] != request_id:
+                raise ValueError('Import completion has a foreign publication receipt.')
 
 
 def _request(record, request_id, data_dir, db):
@@ -366,10 +373,11 @@ def _request(record, request_id, data_dir, db):
                 or (record.get('job') is not None and candidate['revision'] != record['job'])):
             raise ValueError('Pending publication candidate has a foreign source or journal identity.')
     _result(record.get('result'), record['workspace'], record['metadata']['edition_id'], db,
-            complete=record['state'] == 'complete', asset=record.get('asset_sha256'))
+            complete=record['state'] == 'complete', asset=record.get('asset_sha256'),
+             request_id=request_id)
 
 
-def _batch(record, batch_id, data_dir, db):
+def _batch(record, batch_id, data_dir, db, *, requests=None):
     if (not isinstance(record, dict)
             or set(record) != (_BATCH_KEYS if record.get('version') == 1 else _BATCH_V2_KEYS)
             or type(record['version']) is not int or record['version'] not in (1, 2)
@@ -412,9 +420,28 @@ def _batch(record, batch_id, data_dir, db):
         _metadata(dict(title=row['title'], authors=[], language=None, edition=None, volume=None,
                        collections=record['collections'], work_id=row['work_id'], edition_id=row['edition_id']),
                   db, record['workspace'])
-        _result(row['result'], record['workspace'], row['edition_id'], db,
+        result = row['result']
+        if row['state'] == 'complete' and isinstance(result, dict) and 'id' not in result:
+            # Older batch summaries may omit the revision. Do not select an
+            # arbitrary sealed publication or rewrite the historical row.
+            # Only the exact separately validated completed request, with its
+            # immutable receipt, can supply the missing revision authority.
+            request = (requests or {}).get(row['request_id'])
+            authority = request.get('result') if isinstance(request, dict) else None
+            if (not isinstance(authority, dict) or request.get('state') != 'complete'
+                    or authority.get('state') != 'complete' or not _hash(authority.get('id'))
+                    or request.get('workspace') != record['workspace']
+                    or request.get('metadata', {}).get('edition_id') != row['edition_id']
+                    or request.get('asset_sha256') != row['manifest']['sha256']
+                    or db.execute('PRAGMA user_version').fetchone()[0] < 5
+                    or db.execute('SELECT 1 FROM import_publication WHERE revision=? AND request_id=?',
+                                  (authority['id'], row['request_id'])).fetchone() is None):
+                raise ValueError('Minimal completed batch result has no exact request receipt.')
+            result = dict(result, id=authority['id'])
+        _result(result, record['workspace'], row['edition_id'], db,
                 complete=row['state'] == 'complete',
-                asset=row['manifest']['sha256'] if row['manifest'] is not None else None)
+                asset=row['manifest']['sha256'] if row['manifest'] is not None else None,
+                request_id=row['request_id'])
     for row in record['rows']:
         duplicate = row['duplicate_of']
         if duplicate is None:
@@ -679,7 +706,9 @@ def _scan_inventory(root, *, cancelled):
 
 def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_files=None):
     requests, batches, reviews = {}, {}, {}
-    for name in sorted(names):
+    # Validate the request sidecars before their dependent batch summaries.
+    # All records still undergo the same manifest-bound read and validation.
+    for name in sorted(names, key=lambda item: (item.startswith('import-batches/'), item)):
         _check(cancelled)
         if name == 'imports.sqlite' or name.startswith('originals/'):
             continue
@@ -699,7 +728,7 @@ def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_fil
         value = _decode(raw)
         _check(cancelled)
         if batch:
-            _batch(value, path.stem, data_dir, db)
+            _batch(value, path.stem, data_dir, db, requests=requests)
             batches[path.stem] = value
         elif review:
             reviews[path.stem] = value

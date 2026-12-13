@@ -429,11 +429,25 @@ class _ProfileSpeechEngine:
             raise ModelManifestError('The local speech profile changed during its voice review.')
         return profile
 
+    def _final_voice_review(self, manifest_sha256, cancelled):
+        # A registered adapter can return its reviewed identity before the
+        # last external Stop observer runs. A matching registration digest
+        # alone does not establish that its actual model bytes still match.
+        self._current_registration(manifest_sha256, cancelled)
+        from .progress import without_progress_observers
+        with without_progress_observers():
+            reviewed = self.store.admit(self.profile_id, engine=self.engine,
+                                        cancelled=lambda: False)
+            if (reviewed.manifest.manifest_sha256 != manifest_sha256
+                    or str(reviewed.manifest.path) != self._manifest_path):
+                raise ModelManifestError('The local speech profile changed during its voice review.')
+            return self._current_registration(manifest_sha256, lambda: False)
+
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
         manifest_sha256 = adapter.manifest.manifest_sha256
         rows = adapter.voices(cancelled=cancelled)
-        profile = self._current_registration(manifest_sha256, cancelled)
+        profile = self._final_voice_review(manifest_sha256, cancelled)
         return tuple(self._describe(row, profile) for row in rows)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
@@ -444,14 +458,14 @@ class _ProfileSpeechEngine:
         reviewed, identity = adapter.review_voice(self._original_voice(voice), cancelled=cancelled)
         if identity['manifest_sha256'] != manifest_sha256:
             raise ModelManifestError('The local speech profile changed during its voice review.')
-        profile = self._current_registration(manifest_sha256, cancelled)
+        profile = self._final_voice_review(manifest_sha256, cancelled)
         return self._describe(reviewed, profile), {**identity, 'local_profile_id': self.profile_id}
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
         manifest_sha256 = adapter.manifest.manifest_sha256
         identity = adapter.cache_identity(self._original_voice(voice), cancelled=cancelled)
-        self._current_registration(manifest_sha256, cancelled)
+        self._final_voice_review(manifest_sha256, cancelled)
         return {**identity, 'local_profile_id': self.profile_id}
 
     def synthesize(self, text, output, *, voice, cancelled=lambda: False, **settings):

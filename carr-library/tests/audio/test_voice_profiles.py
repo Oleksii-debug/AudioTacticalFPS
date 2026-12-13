@@ -518,16 +518,12 @@ def test_registered_carrier_rechecks_authority_after_delegate(tmp_path, monkeypa
     from dataclasses import replace
     from types import SimpleNamespace
     from carr_library.audio.engines import Voice
-    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.runtime_settings import _ProfileSpeechEngine
     from carr_library.audio.model_manifest import ModelManifestError
 
-    library = tmp_path / 'library'
-    library.mkdir()
-    store = EngineProfileStore(library)
-    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
-                            str(tmp_path / 'manifest.json'), '2' * 64, True)
-    with store._writer():
-        store._save(store.snapshot(), (profile,))
+    # Exercise the real complete manifest/inventory admission on the unchanged
+    # positive path, not a row pointing at a nonexistent installation.
+    store, profile = _publication_carrier_fixture(tmp_path, monkeypatch, carrier_engine)
     engine = _ProfileSpeechEngine(store, profile)
     voice = Voice(carrier_engine + ':carrier', 'Carrier', ('uk',), carrier_engine)
     manifest = SimpleNamespace(manifest_sha256=profile.manifest_sha256)

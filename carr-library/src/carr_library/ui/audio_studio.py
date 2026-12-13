@@ -2521,7 +2521,8 @@ class AudioStudioDialog:
                 retire()
 
     def kx47_voice(self, event=None):
-        if self.busy or self.closed or getattr(self, 'close_pending', False):
+        if (self.busy or self.closed or getattr(self, 'close_pending', False)
+                or getattr(self, '_omnivoice_setup_active', False)):
             return
         from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
         from ..operations import ResourceRequest
@@ -2575,7 +2576,7 @@ class AudioStudioDialog:
                 return
             if selected == 5:
                 from .omnivoice_toolkit_dialog import show_toolkit_setup
-                show_toolkit_setup(self)
+                show_toolkit_setup(self, continued=True)
                 return
             enroll = selected == 0
             root = choose_kx47_installation(window, wx)
