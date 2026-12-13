@@ -73,6 +73,7 @@ IMPORT_UK = {
     'Choose between 1 and 5000 supported files per scan page.': 'Укажіть від 1 до 5000 підтримуваних файлів на сторінку перевірки.',
     'Choose between 1 and 3600 seconds per scan page.': 'Укажіть від 1 до 3600 секунд на сторінку перевірки.',
     'Checking the first folder scan page': 'Перевірка першої сторінки папки',
+    'Operation cancelled before it started.': 'Операцію скасовано до її початку.',
     'Checking files and duplicates': 'Перевірка файлів і дублікатів',
     'Wait for the current operation before changing recognition models.': 'Дочекайтеся завершення поточної операції, перш ніж змінювати моделі розпізнавання.',
     'The OCR model selection did not return valid import settings.': 'Вибір моделей OCR не повернув коректних налаштувань імпорту.',
