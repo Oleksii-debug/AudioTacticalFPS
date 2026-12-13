@@ -5894,6 +5894,54 @@
         "carr-library/tests/audio/test_engine_profiles.py": "9a1f73783aadce5be5e4703b876c6d2d3dcf848f",
         "carr-library/tests/audio/test_voice_profiles.py": "990f390cf2c4237768d2d9b2b059515ea2e4cc1f"
       }
+    },
+    "latest_res15_20261213_4032_4033_received_4034_failure": {
+      "status": "IN_PROGRESS",
+      "candidate_sha": "9b22de49e3a3779fc052ec6026f184d71f30c014",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": [
+        "#4032 merged exact 57f40b7e3ff7d1544a0d30fa8742443ca4497fb4 -> 9b22de49; all five changed blobs identical at current product. Primary run 49102986405 jobs 151045120916/151045121212: 12 suites, 612 passed per OS, including 259 locale and 28 toolkit setup checks, zero failures/skips. Stop/modal owner source qualification, not physical NVDA.",
+        "#4033 merged exact 59279ecc8c9bc9a5f1fada490d1ff48849b74f0d -> 9b2aab1f469252960061bd0508fb47d98c6f7773; both blobs identical at current product. Primary run 49097441055 jobs 151027594527/151027594695: 1584 Windows/1595 Linux JUnit test executions, 13 backup tests per OS including legacy minimal restore and refusal of foreign prepared request; source/native scope only. Explicit receiptless completed minimal case not separately established by the new negative fixture.",
+        "#2204 open mergeable canonical base c03bda07538abcb40fefd5f7d52c33bffacfab98; #3307 historically merged 2abdcd14a42d121d225e89a04004b5db51e67819. Product delta from d0c37e55248d8ec2d8a9039a160c7ae54380cfc8: seven commits/seven paths, all exactly received #4032/#4033. Handoff b628da741b6ba0f198e7acfbf5b04898f53b0add diverged (1980 ahead/2094 behind, 300-file compare cap); no whole-tree equivalence inferred.",
+        "Current product recording run 49108266849: 301 tests each OS, 10 subtests; not #4034 fix. #4034 exact ccd583ee6f45a918d71025d307464b98766e4e8e run49102577666 FAIL two fixture cases per OS, nonexistent stop_preview handler; existing RES-03 comment 7671214467 already specifies stop_playback and progress.tick fixture correction, retain coverage. No duplicate patch/CI."
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4032",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102986405",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097441055",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49108266849",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4034#issuecomment-7671214467",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307"
+      ],
+      "pending_pr": [
+        2204,
+        4034,
+        3933,
+        3956,
+        3942
+      ],
+      "pending_run": [
+        49108266688,
+        49108266622,
+        49108266643,
+        49108266624,
+        49108266616,
+        49108266821,
+        49108266602,
+        49108266606,
+        49108266598,
+        49108266601,
+        49108266747
+      ],
+      "blocker": "Independent quality/rights, P8, physical NVDA, candidate compatibility and D17-B/C remain unqualified. #4034 fixture failure under active owner; no formal 203/12 mapping.",
+      "next_action": "Consume current exact product runs and existing owner #4034 successor only after terminal PASS and exact integration; preserve historic Plan7 and E2E evidence, reassess affected backup and voice UI contracts before any new candidate election. No final package before D17-B.",
+      "updated_utc": "2026-12-13T12:17:27Z",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false,
+      "common_candidate_changed": false
     }
   },
   "three_plan_execution": {
@@ -6005,7 +6053,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T11:13:48Z",
+  "updated_utc": "2026-12-13T12:17:27Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
