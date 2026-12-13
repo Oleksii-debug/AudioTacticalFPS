@@ -386,6 +386,14 @@ class MediaConversionService:
                                 streams=[stream.to_dict() for stream in actual.streams],
                                 stream_index=choice.stream_index, preset=choice.preset.to_dict()))
                             _notify(progress, number, len(choices), 'Retained the reviewed original')
+                            # A progress callback may revoke preparation. Do not
+                            # write the next input or manifests into a directory
+                            # that no longer belongs to this preparation.
+                            media_worker.check(check)
+                            for folder, (owner, _) in directories.items():
+                                info = regular(folder, directory=True)
+                                if (info.st_dev, info.st_ino) != owner:
+                                    raise ValueError('The preparation directory changed after review.')
                         processor = dict(zip(('ffmpeg_sha256', 'ffprobe_sha256'), choices[0].source.processor))
                         definition = validate_definition(dict(schema='carr-media-conversion/1', id=job_id,
                             title=title, created=_now(), processor=processor,
