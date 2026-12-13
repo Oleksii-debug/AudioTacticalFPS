@@ -1,7 +1,7 @@
 name: RES-07 word review exact qualification (temporary)
 on:
   pull_request:
-    branches: ['resonance/product-completion-current-20261004']
+    branches: ['resonance/product-completion-current-20261204']
     paths:
       - '.github/workflows/res07-word-review-temporary.yml'
       - 'carr-library/src/carr_library/ui/transcription_dialog.py'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   modal:
-    if: github.head_ref == 'resonance/res07-word-review-ownership-20261013'
+    if: github.head_ref == 'resonance/res07-word-review-ownership-20261213'
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181073ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 4
+          fetch-depth: 8
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
