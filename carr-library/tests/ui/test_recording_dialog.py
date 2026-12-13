@@ -1411,3 +1411,70 @@ def test_recording_dispatch_refuses_retired_authority(view, stage, invalidation)
         view.values['dialog'].EndModal.assert_not_called()
     else:
         assert view.values['buttons']['refresh'].enabled
+
+
+@pytest.mark.parametrize('stop_at_flush', (False, True))
+def test_recording_project_stop_during_final_stage_flush(tmp_path, monkeypatch, stop_at_flush):
+    """Actual local WAV, receipt and publication, no physical capture claim."""
+    from dataclasses import asdict
+    from hashlib import sha256
+    import json
+    import wave
+    from carr_library.application import LibraryApp
+    from carr_library.audio import jobs
+    from carr_library.audio.recording import RecordingService
+    from carr_library.ui.recording_dialog import create_recording_project
+
+    app = LibraryApp(tmp_path / 'library')
+    service = RecordingService(app.root)
+    identity = 'a' * 32
+    options = RecordingOptions(max_seconds=1, sample_rate=24000)
+    original = service.root / (identity + '.wav')
+    with wave.open(str(original), 'wb') as stream:
+        stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x01\x00' * 2400)
+    audio = original.read_bytes()
+    receipt = {
+        'schema': 'carr-recording/1', 'id': identity, 'filename': original.name,
+        'title': 'Saved synthetic test input', 'created': '2026-01-01T00:00:00+00:00',
+        'source': {'kind': 'microphone', 'backend': 'dshow',
+                   'device_id': 'b' * 64, 'name': 'Synthetic fixture'},
+        'ffmpeg_sha256': 'c' * 64, 'limits': asdict(options), 'completion': 'stopped',
+        'audio': {'sha256': sha256(audio).hexdigest(), 'size_bytes': len(audio),
+                  'sample_rate': 24000, 'channels': 1, 'frames': 2400,
+                  'sample_width': 2, 'duration_seconds': 0.1},
+    }
+    receipt_path = service.root / (identity + '.json')
+    receipt_path.write_text(json.dumps(receipt), encoding='utf-8')
+    receipt_bytes = receipt_path.read_bytes()
+    assert service.get(identity)['audio'] == receipt['audio']
+    stopped = threading.Event()
+    real_sync = jobs._sync_directory
+    observed = []
+
+    def sync(path):
+        real_sync(path)
+        # Only the final top-level Studio stage, not the inner asset or JSON
+        # flushes. The real no-replace helper still performs the publication.
+        if Path(path).name.startswith('.recording-project-'):
+            observed.append(Path(path))
+            if stop_at_flush:
+                stopped.set()
+
+    monkeypatch.setattr(jobs, '_sync_directory', sync)
+    if stop_at_flush:
+        with pytest.raises(jobs.RenderCancelled):
+            create_recording_project(app.root, identity, title='New Studio input',
+                                     cancelled=stopped.is_set)
+        assert not list((app.root / 'audio-projects').iterdir())
+    else:
+        controller = create_recording_project(app.root, identity, title='New Studio input',
+                                              cancelled=stopped.is_set)
+        assert controller.project_path.is_file()
+        asset = controller.output_dir / 'assets' / ('recording-' + identity + '.wav')
+        assert asset.read_bytes() == audio
+    assert len(observed) == 1
+    assert not observed[0].exists()
+    assert original.read_bytes() == audio
+    assert receipt_path.read_bytes() == receipt_bytes
+    assert service.get(identity)['audio'] == receipt['audio']
