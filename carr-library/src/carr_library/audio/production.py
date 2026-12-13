@@ -2194,6 +2194,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 mood=cue.mood, tempo=cue.tempo, seed=cue.seed, engine=cue.engine,
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
+                                content_cancelled=content_cancelled,
                                 max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
                                 **direction_options, **description_options)
                         publish_new(generated, path, cancelled=cancelled)
