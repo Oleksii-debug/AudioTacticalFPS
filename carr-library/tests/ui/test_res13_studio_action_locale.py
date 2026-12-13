@@ -389,3 +389,97 @@ def test_output_format_stock_buttons_follow_selected_ui_and_preserve_modal_resul
         assert ('changed',) in events and ('plan', '') in events
     else:
         assert not changes and ('changed',) not in events
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('route', ['project', 'restore', 'voice', 'receipt'])
+@pytest.mark.parametrize('accept', [False, True])
+def test_stock_chooser_labels_preserve_cancel_and_dispatch(monkeypatch, tmp_path, locale, route, accept):
+    from carr_library.ui import speech_preparation
+    from carr_library.ui import omnivoice_toolkit_dialog
+    from carr_library.audio import backup
+    chosen, destroyed = [], []
+    project_path = tmp_path / 'project.json'
+    receipt_path = tmp_path / 'book.epub'
+    private_root = tmp_path / 'private'
+    controller = SimpleNamespace(
+        private_root=private_root,
+        open=lambda path: chosen.append(('project', path)),
+        publication_receipts=lambda **kw: [{'id': 'r1', 'format': 'epub', 'status': 'complete'}],
+        verify_publication=lambda identity, path, **kw: (
+            chosen.append(('receipt', identity, path)) or {'id': identity, 'output': str(path)}))
+    dialog, events = harness(locale, controller)
+    dialog.busy = False
+    dialog._unsaved = lambda: True
+    dialog._stop_for_project_change = lambda: True
+    dialog.plan_text = SimpleNamespace(ChangeValue=lambda text: None)
+    monkeypatch.setattr(audio_studio, 'ManagedProjects',
+                        lambda root: SimpleNamespace(projects=lambda: [('Project', project_path)]))
+    monkeypatch.setattr(omnivoice_toolkit_dialog, 'show_toolkit_setup',
+                        lambda owner: chosen.append(('voice', owner)))
+    monkeypatch.setattr(speech_preparation, 'choose_kx47_installation',
+                        lambda *args: pytest.fail('Unexpected voice runtime selection'))
+    monkeypatch.setattr(backup, 'restore_project',
+                        lambda snapshot, destination, **kw: (
+                            chosen.append(('restore', snapshot, destination))
+                            or {'project_file': project_path, 'directory': destination}))
+
+    class StockChooser:
+        def __init__(self, *args, **kwargs):
+            self.buttons = {i: _StockButton() for i in (1, 2)}
+
+        def FindWindow(self, identity):
+            return self.buttons.get(identity)
+
+        def ShowModal(self):
+            _assert_stock_buttons(self.buttons, locale)
+            return 1 if accept else 2
+
+        def GetSelection(self):
+            assert accept
+            return 5 if route == 'voice' else 0
+
+        def GetValue(self):
+            assert accept
+            return 'restored'
+
+        def Destroy(self):
+            destroyed.append('stock')
+
+    class FilePicker:
+        def __init__(self, *args, **kwargs):
+            assert route == 'restore' or (route == 'receipt' and accept)
+
+        def ShowModal(self):
+            return 1
+
+        def GetPath(self):
+            return str(tmp_path / 'snapshot.zip' if route == 'restore' else receipt_path)
+
+        def Destroy(self):
+            destroyed.append('file')
+
+    class DirectoryPicker(FilePicker):
+        def GetPath(self):
+            return str(tmp_path)
+
+    dialog.wx = SimpleNamespace(
+        SingleChoiceDialog=StockChooser, TextEntryDialog=StockChooser,
+        FileDialog=FilePicker, DirDialog=DirectoryPicker,
+        ID_OK=1, ID_CANCEL=2, FD_OPEN=4, FD_FILE_MUST_EXIST=8,
+        DD_DEFAULT_STYLE=16, DD_DIR_MUST_EXIST=32)
+    method = {'project': 'open_library', 'restore': 'restore',
+              'voice': 'kx47_voice', 'receipt': 'verify_book'}[route]
+    getattr(audio_studio.AudioStudioDialog, method)(dialog)
+    assert destroyed.count('stock') == 1
+    if not accept:
+        assert not chosen
+    elif route == 'project':
+        assert chosen == [('project', project_path)]
+    elif route == 'restore':
+        assert chosen == [('restore', tmp_path / 'snapshot.zip', tmp_path / 'restored'),
+                          ('project', project_path)]
+    elif route == 'voice':
+        assert chosen == [('voice', dialog)]
+    else:
+        assert chosen == [('receipt', 'r1', receipt_path)]
