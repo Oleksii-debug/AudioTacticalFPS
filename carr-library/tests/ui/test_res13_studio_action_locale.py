@@ -483,3 +483,83 @@ def test_stock_chooser_labels_preserve_cancel_and_dispatch(monkeypatch, tmp_path
         assert chosen == [('voice', dialog)]
     else:
         assert chosen == [('receipt', 'r1', receipt_path)]
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('decision', ['yes', 'no', 'cancel'])
+def test_omnivoice_toolkit_permission_is_localized_and_decline_never_dispatches(
+        monkeypatch, tmp_path, locale, decision):
+    from carr_library.ui import omnivoice_toolkit_dialog as toolkit
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    dialog, events = harness(locale, SimpleNamespace(private_root=library))
+    dialog.busy = False
+    # Source contract only: no model assets, setup execution or native GUI.
+    selected = iter([tmp_path / 'runtime.zip', tmp_path / 'model.gguf',
+                     tmp_path / 'tokenizer.gguf'])
+    destroyed = []
+    queued = []
+    monkeypatch.setattr(toolkit.NativeDialogs, 'fields',
+                        lambda *args, **kw: {'folder': 'toolkit'})
+    monkeypatch.setattr(toolkit.setup, 'prepare',
+                        lambda *args, **kw: pytest.fail('No asset preparation in this test'))
+    dialog._run = lambda label, work, done: queued.append((label, work, done))
+
+    class Picker:
+        def __init__(self, *args, **kwargs):
+            self.path = next(selected)
+
+        def ShowModal(self):
+            return 1
+
+        def GetPath(self):
+            return str(self.path)
+
+        def Destroy(self):
+            destroyed.append('file')
+
+    class ParentPicker(Picker):
+        def __init__(self, *args, **kwargs):
+            self.path = tmp_path
+
+        def Destroy(self):
+            destroyed.append('parent')
+
+    class Consent:
+        def __init__(self, parent, message, caption, style):
+            assert parent is dialog.dialog
+            assert style == (8 | 16 | 32)
+            assert message == (
+                'Confirm personal, noncommercial use of the selected OmniVoice model files.'
+                if locale == 'en' else
+                'Підтвердьте особисте некомерційне використання вибраних файлів моделей OmniVoice.')
+            assert caption == (
+                'OmniVoice model permission' if locale == 'en' else
+                'Дозвіл на використання моделі OmniVoice')
+            self.labels = None
+
+        def SetYesNoLabels(self, yes, no):
+            self.labels = (yes, no)
+
+        def ShowModal(self):
+            assert self.labels == (
+                ('&Yes, I confirm', '&No, I do not confirm') if locale == 'en' else
+                ('Так, підтверджую (&Y)', 'Ні, не підтверджую (&N)'))
+            return {'yes': 2, 'no': 3, 'cancel': 4}[decision]
+
+        def Destroy(self):
+            destroyed.append('consent')
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=Picker, DirDialog=ParentPicker, MessageDialog=Consent,
+        ID_OK=1, ID_YES=2, ID_NO=3, ID_CANCEL=4, FD_OPEN=1,
+        FD_FILE_MUST_EXIST=2, DD_DIR_MUST_EXIST=4,
+        YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
+    toolkit.show_toolkit_setup(dialog)
+
+    assert destroyed == ['file', 'file', 'file', 'parent', 'consent']
+    assert [entry[0] for entry in queued] == (
+        ['Preparing local OmniVoice files'] if decision == 'yes' else [])
+    assert not (tmp_path / 'toolkit').exists()
+    assert not list(library.iterdir())
