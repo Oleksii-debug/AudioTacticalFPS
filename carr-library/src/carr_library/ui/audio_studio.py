@@ -1396,14 +1396,30 @@ class AudioStudioDialog:
             if failed is not None:
                 failed(RuntimeError('Audio Studio is busy or closed.'))
             return False
+        # Playback preflight may synchronously reenter Studio. Even an
+        # already settled replacement job invalidates the old admission.
+        previous_job = getattr(self, '_job_token', None)
+
+        def admission_current():
+            return (not self.closed and not self.busy
+                    and getattr(self, '_job_token', None) is previous_job)
+
+        def require_admission():
+            if not admission_current():
+                raise InterruptedError('The Audio Studio changed before worker admission.')
+
         try:
             if stop_playback:
                 if getattr(self, 'queue_state', None) is not None:
                     self.queue_state.observe()
+                    require_admission()
                 self._cancel_content_request()
+                require_admission()
                 self.playback.stop()
+                require_admission()
         except Exception as exc:
-            self._error(exc)
+            if admission_current():
+                self._error(exc)
             if failed is not None:
                 failed(exc)
             return False
