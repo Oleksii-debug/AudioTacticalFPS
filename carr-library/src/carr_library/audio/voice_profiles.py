@@ -702,6 +702,8 @@ class ManagedVoiceEngine:
     @contextmanager
     def _admitted(self, voice_id, cancelled, *, publish=None):
         from .engines import EngineUnavailable
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         pieces = voice_id.split(':') if type(voice_id) is str else ()
         if (len(pieces) != 3 or pieces[0] != self.id or not _ID.fullmatch(pieces[1])
                 or not 1 <= len(pieces[2]) <= 7
@@ -727,23 +729,26 @@ class ManagedVoiceEngine:
                 # and the publication fence. Revalidate actual reference bytes
                 # as well as the current installed carrier and consent records.
                 with without_progress_observers():
+                    _cancel(content_cancelled)
                     # Cache identity alone need not include the current advertised
                     # language set or availability (e.g. installed SAPI/eSpeak).
                     try:
                         self.store._voice(self.registry, binding['voice_id'],
-                                          binding['languages'], lambda: False)
+                                          binding['languages'], content_cancelled)
                     except ValueError as exc:
                         # A previously admitted carrier that is no longer valid
                         # is unavailable at runtime, not an invalid user request.
                         raise EngineUnavailable('The installed voice catalogue changed during use.') from exc
                     if _identity(self.registry.cache_identity(
-                            binding['voice_id'], cancelled=lambda: False)) != binding['engine_sha256']:
+                            binding['voice_id'], cancelled=content_cancelled)) != binding['engine_sha256']:
                         raise EngineUnavailable('The installed voice changed during use.')
-                    if sha256_file(review.path, expected_identity=review.identity) != review.sha256:
+                    if sha256_file(review.path, expected_identity=review.identity,
+                                   cancelled=content_cancelled) != review.sha256:
                         raise EngineUnavailable('The managed voice reference changed during use.')
                     if (self.store.snapshot().sha256 != snapshot.sha256
                             or self.store._bindings().get(profile['id']) != binding):
                         raise EngineUnavailable('The managed voice authority changed during use.')
+                    _cancel(content_cancelled)
 
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
@@ -805,6 +810,8 @@ class ManagedVoiceEngine:
         normalized = _languages([language], output=True)[0]
         from .engines import _output, _wave_info, synthesize_with_resources
         from .jobs import _replacement_identity, publish_noreplace
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         from ..native_file_metadata import stream_change_time
         from tempfile import TemporaryDirectory
 
@@ -828,8 +835,10 @@ class ManagedVoiceEngine:
                     # Check output last: carrier review may itself do work.
                     with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                         if (stream_change_time(stream) != output_change_time
-                                or sha256_file(ready, expected_identity=output_identity[:5]) != output_digest):
+                                or sha256_file(ready, expected_identity=output_identity[:5],
+                                               cancelled=content_cancelled) != output_digest):
                             raise ValueError('Managed voice output changed after validation.')
+                    _cancel(content_cancelled)
                     return False
 
                 # Publish only the exact stage admitted by the PCM check,
