@@ -1482,27 +1482,63 @@ class AudioStudioDialog:
                     return
                 self.busy = False
                 self._discovery_edit_token = None
+
+                def delivery_active():
+                    # Enabling native controls and announcing completion may
+                    # reenter Studio, close it or admit a replacement job.
+                    if (self.closed or self.busy
+                            or getattr(self, '_job_token', None) is not job_token):
+                        return False
+                    window = getattr(self, 'dialog', None)
+                    try:
+                        deleted = getattr(window, 'IsBeingDeleted', None)
+                        alive = window is None or (bool(window) and
+                            (not callable(deleted) or not deleted()))
+                    except (RuntimeError, ReferenceError):
+                        return False
+                    return (alive and not self.closed and not self.busy
+                            and getattr(self, '_job_token', None) is job_token)
+
+                def require_delivery(*, scope=False):
+                    if (not delivery_active()
+                            or scope and still_current is not None and not still_current()
+                            or not delivery_active()):
+                        raise InterruptedError('The Audio Studio window changed before the worker result '
+                                               'could be accepted. The worker has finished; reopen the '
+                                               'saved project to review any committed changes.')
+
                 try:
                     for control in self.controls:
                         control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
+                        require_delivery()
                     self.cancel_button.Disable()
+                    require_delivery(scope=True)
                     result = completed.result()
                     if progress is not None:
                         progress.finish_result(result, cancelled=self.cancelled.is_set(), token=token)
+                        require_delivery()
                         progress.tick()
+                    require_delivery(scope=True)
                     done(result)
                 except Exception as exc:
                     try:
-                        if progress is not None:
-                            if isinstance(exc, InterruptedError):
-                                progress.cancel(str(exc), token=token)
-                            else:
-                                progress.fail(exc, token=token)
-                        self._error(exc)
+                        # The accepted Future still settles its caller (Save
+                        # All included), but must not overwrite a newer job's
+                        # controls, progress or visible error.
+                        if (delivery_active() and (still_current is None or still_current())
+                                and delivery_active()):
+                            if progress is not None:
+                                if isinstance(exc, InterruptedError):
+                                    progress.cancel(str(exc), token=token)
+                                else:
+                                    progress.fail(exc, token=token)
+                            if delivery_active():
+                                self._error(exc)
                     finally:
                         if failed is not None:
                             failed(exc)
-                if self.close_pending:
+                if (self.close_pending and not self.closed and not self.busy
+                        and getattr(self, '_job_token', None) is job_token):
                     self.close_pending = False
                     self.close()
             self.wx.CallAfter(apply)

@@ -750,3 +750,121 @@ def test_res03_file_import_rejects_malformed_unicode(controller, tmp_path, paylo
     assert calls == ['unsaved', 'file']
     assert len(errors) == 1 and str(errors[0]) == 'Choose valid UTF-8, UTF-16 or UTF-32 text.'
     assert controller.to_dict() == before
+
+
+@pytest.mark.parametrize('boundary,old_fails', [
+    ('enable', False), ('enable', True), ('cancel_disable', False),
+    ('progress_finish', False), ('progress_tick', False), ('close', False),
+    ('ordinary', False), ('ordinary', True), ('chain', False),
+])
+def test_studio_terminal_delivery_does_not_overwrite_reentrant_job(boundary, old_fails):
+    from concurrent.futures import Future
+    from contextlib import nullcontext
+    import threading
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    queued, old_done, old_failed, new_done, errors, progress_errors, closes = ([] for _ in range(7))
+    armed, fired = [False], [False]
+    enabled = {'first': True, 'second': True, 'cancel': False}
+
+    def submit(action):
+        future = Future()
+        queued.append((action, future))
+        return future
+
+    def settle(index):
+        action, future = queued[index]
+        try:
+            value = action()
+        except Exception as exc:
+            future.set_exception(exc)
+        else:
+            future.set_result(value)
+
+    def replace_job():
+        if not armed[0] or fired[0]:
+            return
+        fired[0] = True
+        assert AudioStudioDialog._run(view, 'Replacement', lambda: 'new',
+                                     new_done.append, stop_playback=False, quiet=True)
+
+    def enable(name, value=True):
+        enabled[name] = value
+        if name == 'first' and boundary == 'enable':
+            replace_job()
+        if name == 'first' and boundary == 'close' and armed[0]:
+            view.closed = True
+            view.cancelled.set()
+
+    def control(name):
+        def disable():
+            enabled[name] = False
+            if name == 'cancel' and boundary == 'cancel_disable':
+                replace_job()
+        return SimpleNamespace(Enable=lambda value=True: enable(name, value), Disable=disable)
+
+    def finish_progress(*args, **kwargs):
+        if boundary == 'progress_finish':
+            replace_job()
+
+    def tick():
+        if boundary == 'progress_tick':
+            replace_job()
+
+    def close():
+        closes.append(True)
+        view.closed = True
+
+    progress = SimpleNamespace(
+        start=lambda *a, **k: SimpleNamespace(token='old-progress'),
+        bind=lambda *a: nullcontext(), finish_result=finish_progress, tick=tick,
+        fail=lambda *a, **k: progress_errors.append('fail'),
+        cancel=lambda *a, **k: progress_errors.append('cancel'))
+    view = SimpleNamespace(
+        busy=False, closed=False, close_pending=False, cancelled=threading.Event(),
+        controls=[control('first'), control('second')], cancel_button=control('cancel'),
+        windows_playback_controls=(), playback=SimpleNamespace(native=object()),
+        executor=SimpleNamespace(submit=submit), wx=SimpleNamespace(CallAfter=lambda f: f()),
+        operation_progress=progress, _message=lambda *a, **k: None,
+        _error=errors.append, close=close)
+
+    def action():
+        if old_fails:
+            raise ValueError('old worker failure')
+        return 'old'
+
+    def done(value):
+        old_done.append(value)
+        if boundary == 'chain':
+            replace_job()
+            # A pending close of the newer job belongs to its own settlement.
+            view.close_pending = True
+
+    assert AudioStudioDialog._run(view, 'Original', action, done,
+                                 failed=old_failed.append, stop_playback=False)
+    armed[0] = True
+    settle(0)
+
+    if boundary in {'enable', 'cancel_disable', 'progress_finish', 'progress_tick'}:
+        assert old_done == []
+        assert len(old_failed) == 1 and isinstance(old_failed[0], InterruptedError)
+        assert errors == [] and progress_errors == []
+        assert len(queued) == 2 and view.busy
+        assert enabled == {'first': False, 'second': False, 'cancel': True}
+        settle(1)
+        assert new_done == ['new'] and not view.busy
+    elif boundary == 'close':
+        assert view.closed and old_done == [] and len(old_failed) == 1
+        assert isinstance(old_failed[0], InterruptedError)
+        assert errors == [] and progress_errors == []
+    elif boundary == 'chain':
+        assert old_done == ['old'] and old_failed == []
+        assert view.busy and view.close_pending and closes == []
+        settle(1)
+        assert new_done == ['new'] and closes == [True]
+    elif old_fails:
+        assert old_done == [] and len(old_failed) == 1
+        assert isinstance(old_failed[0], ValueError)
+        assert errors == old_failed and progress_errors == ['fail']
+    else:
+        assert old_done == ['old'] and old_failed == [] and errors == []
