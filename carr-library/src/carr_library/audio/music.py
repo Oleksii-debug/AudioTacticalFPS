@@ -2192,9 +2192,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         midi = None
         reuse_midi = False
         midi_identity = None
-        def check_midi(expected=None):
+        def check_midi(expected=None, *, query=cancelled):
             identity = _retained_music_identity(midi, expected)
-            if digest_file(midi, cancelled=cancelled) != midi_digest:
+            if digest_file(midi, cancelled=query) != midi_digest:
                 raise FileExistsError(midi)
             return _retained_music_identity(midi, identity)
 
@@ -2239,8 +2239,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
         reuse_metadata = False
         metadata_identity = None
-        def check_metadata(expected=None):
-            if cancelled():
+        def check_metadata(expected=None, *, query=cancelled):
+            if query():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
             try:
                 identity = _retained_music_identity(metadata, expected)
@@ -2259,7 +2259,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 raise
             except (ValueError, OSError, AttributeError, TypeError) as exc:
                 raise FileExistsError(metadata) from exc
-            if cancelled():
+            if query():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
 
             return identity
@@ -2288,16 +2288,19 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         if digest_file(assembled, cancelled=cancelled) != provenance['sha256']:
             raise ValueError('Assembled music changed before publication.')
         # A retained companion may have changed during model verification or staging.
-        def verify_retained():
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+
+        def verify_retained(query=cancelled):
             # Recheck the reviewed installation before companions and on both
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
-                _verify_music_manifest_for_publication(model, cancelled)
+                _verify_music_manifest_for_publication(model, query)
             if reuse_midi:
-                check_midi(midi_identity)
+                check_midi(midi_identity, query=query)
             if reuse_metadata:
-                check_metadata(metadata_identity)
-            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+                check_metadata(metadata_identity, query=query)
+            if sha256_file(binary, cancelled=query, expected_identity=binary_identity) != binary_digest:
                 raise ValueError('Music FFmpeg executable changed before publication.')
         verify_retained()
         if cancelled():
@@ -2305,7 +2308,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled,
                                    expected_sha256=provenance['sha256'],
                                    expected_companions=expected_companions,
-                                   verify_retained=verify_retained)
+                                   verify_retained=lambda: verify_retained(content_cancelled))
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
@@ -2398,10 +2401,14 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled,
                                verify_retained=lambda: None):
     """Publish the WAV last, validating staged and already moved companions."""
     from .jobs import RenderCancelled, file_identity, sha256_file
+    from .media_conversion import _cancellation_queries
+    from ..progress import without_progress_observers
 
-    def checked_hash(path, identity):
+    _, content_cancelled = _cancellation_queries(cancelled, None)
+
+    def checked_hash(path, identity, *, query=cancelled):
         try:
-            return sha256_file(path, cancelled=cancelled, expected_identity=file_identity(identity))
+            return sha256_file(path, cancelled=query, expected_identity=file_identity(identity))
         except RenderCancelled as exc:
             raise InterruptedError('Audio publication cancelled.') from exc
 
@@ -2439,17 +2446,25 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled,
         # bytes using a fresh verified reader rather than their old ctime.
         if cancelled():
             raise InterruptedError('Audio publication cancelled.')
-        if retained:
-            verify_retained()
-        for stage, destination, identity, digest in published:
-            current = regular_file(destination)
-            if not os.path.samestat(current, identity) or checked_hash(destination, current) != digest:
-                raise ValueError('Published audio companion changed before WAV publication.')
-        stage, _, identity, digest = entry
-        if checked_hash(stage, identity) != digest:
-            raise ValueError('Staged audio changed before publication.')
-        if cancelled():
-            raise InterruptedError('Audio publication cancelled.')
+        # A legacy observer can mutate a previously checked companion or
+        # runtime. Run it before the complete authority pass, never between
+        # its reads or after them. A pure Event query remains live throughout.
+        try:
+            with without_progress_observers():
+                if retained:
+                    verify_retained()
+                for stage, destination, identity, digest in published:
+                    current = regular_file(destination)
+                    if (not os.path.samestat(current, identity)
+                            or checked_hash(destination, current, query=content_cancelled) != digest):
+                        raise ValueError('Published audio companion changed before WAV publication.')
+                stage, _, identity, digest = entry
+                if checked_hash(stage, identity, query=content_cancelled) != digest:
+                    raise ValueError('Staged audio changed before publication.')
+                if content_cancelled():
+                    raise InterruptedError('Audio publication cancelled.')
+        except RenderCancelled as exc:
+            raise InterruptedError('Audio publication cancelled.') from exc
         return False
 
     try:
@@ -2552,11 +2567,14 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
                       'ffmpeg_sha256': binary_digest,
                       'rights': 'Original procedural cue synthesized from numeric settings.'}
         receipt_digest = hashlib.sha256(_json_bytes(provenance)).hexdigest()
-        def verify_retained():
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+
+        def verify_retained(query=cancelled):
             if retained_identity is not None:
                 current = regular_file(metadata)
                 if (current.st_nlink != 1 or file_identity(current) != retained_identity
-                        or sha256_file(metadata, cancelled=cancelled,
+                        or sha256_file(metadata, cancelled=query,
                                        expected_identity=retained_identity) != receipt_digest):
                     raise FileExistsError(metadata)
 
@@ -2566,14 +2584,14 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
             _atomic_json(receipt, provenance)
         # Recheck both identities after preparing the receipt. These are
         # persistent-change boundary checks, not immutable process-launch pins.
-        def verify_runtime():
-            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+        def verify_runtime(query=cancelled):
+            if sha256_file(binary, cancelled=query, expected_identity=binary_identity) != binary_digest:
                 raise RuntimeError('The local FFmpeg executable changed during sound cue generation.')
 
         def verify_publication():
-            verify_retained()
+            verify_retained(content_cancelled)
             # The WAV-last helper repeats this after flushing the staged WAV.
-            verify_runtime()
+            verify_runtime(content_cancelled)
 
         verify_runtime()
         if sha256_file(rendered, cancelled=cancelled, expected_identity=rendered_identity) != rendered_digest:
