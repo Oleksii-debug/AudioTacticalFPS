@@ -238,3 +238,33 @@ def test_wav_last_pure_event_stop_remains_live_during_content_pass(tmp_path, mon
         music._publish_wave_and_receipts(source, target, pairs, cancelled=stop.is_set)
     assert stop.is_set() and not target.exists()
     assert all(not d.exists() for s, d in pairs)
+
+
+@pytest.mark.parametrize('sound', [False, True])
+def test_public_generation_pure_stop_during_final_companion_hash(tmp_path, monkeypatch, sound):
+    from threading import Event
+
+    binary = resolve_ffmpeg()
+    if not binary:
+        pytest.skip('Requires installed local FFmpeg.')
+    target = tmp_path / 'final.wav'
+    companion = target.with_suffix('.sfx.json' if sound else '.mid')
+    stop = Event()
+    original_hash = jobs.sha256_file
+    entered = []
+
+    def digest(path, **kw):
+        if Path(path) == companion:
+            entered.append(path)
+            stop.set()
+        return original_hash(path, **kw)
+
+    monkeypatch.setattr(jobs, 'sha256_file', digest)
+    renderer = music.render_sound_cue if sound else music.render_music
+    settings = {'cue': 'click'} if sound else {'sample_rate': 8000, 'tempo': 120}
+    with pytest.raises(InterruptedError):
+        renderer(target, ffmpeg=Path(binary).resolve(), duration=.2, seed=3,
+                 cancelled=lambda: False, content_cancelled=stop.is_set, **settings)
+    assert entered and stop.is_set() and not target.exists()
+    assert not companion.exists()
+    assert not target.with_suffix('.music.json').exists()
