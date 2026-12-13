@@ -573,5 +573,28 @@ class ProductionRenderTests(unittest.TestCase):
         self.assertEqual(result['frames'], 80000)
 
 
+    def test_scene_music_forwards_pure_stop_to_renderer(self):
+        from threading import Event
+        from carr_library.audio import music
+        plan = parse_script('[output sample_rate=8000 stems=false]\n[music mood=calm tempo=120]\n[pause 0.3]')
+        stop = Event()
+        original = music.generate_music
+        calls = []
+
+        def observe(path, **kwargs):
+            query = kwargs['content_cancelled']
+            self.assertFalse(query())
+            stop.set()
+            self.assertTrue(query())
+            calls.append(path)
+            return original(path, **kwargs)
+
+        with patch.object(music, 'generate_music', side_effect=observe):
+            with self.assertRaises((InterruptedError, RenderCancelled)):
+                self.run_plan(plan, cancelled=lambda: False, content_cancelled=stop.is_set)
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(calls[0].exists())
+
+
 if __name__ == '__main__':
     unittest.main()
