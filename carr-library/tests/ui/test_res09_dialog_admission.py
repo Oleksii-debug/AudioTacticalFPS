@@ -84,6 +84,9 @@ def harness(frame, service, current_job):
                             'choose_documents', 'preserve_structure',
                             'source_selection_snapshot', 'source_selection_current') if name in helpers]
     namespace = dict(globals())
+    # The extracted closures still perform production-relative imports. Resolve
+    # those imports from their real package, not the test module's package.
+    namespace['__package__'] = 'carr_library.ui'
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(path), 'exec'), namespace)
     return namespace['harness'](frame, service, current_job)
 
