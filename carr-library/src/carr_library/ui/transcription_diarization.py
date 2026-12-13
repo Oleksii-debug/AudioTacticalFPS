@@ -216,10 +216,22 @@ class DiarizationDialog:
         self.controls()
 
     def choose(self, key):
-        if self.session.busy:
+        session = self.session
+        if session.busy or not session.current():
             return
+        generation = session.generation
+        field = self.fields[key]
+        previous = field.GetValue()
+
+        def selection_current():
+            return (session.current() and not session.busy
+                    and session.generation == generation
+                    and field.GetValue() == previous)
+
         try:
             self.guard()
+            if not selection_current():
+                return
             wx = self.wx
             title, wildcard = {
                 'media': ('Choose the original recording',
@@ -235,13 +247,20 @@ class DiarizationDialog:
                 path = picker.GetPath() if picker.ShowModal() == wx.ID_OK else None
             finally:
                 picker.Destroy()
-            if path is not None:
-                self.fields[key].SetValue(path)
+            if path is not None and selection_current():
+                # A nested native picker can dispatch Close, a library switch,
+                # another operation or a newer selection before returning.
+                # Never apply the old picker result to that new owner.
+                self.guard()
+                if not selection_current():
+                    return
+                field.SetValue(path)
                 if key == 'manifest':
                     self.model_changed()
                 self.controls()
         except Exception as error:
-            self.report(_speaker_error(error, self.t))
+            if selection_current():
+                self.report(_speaker_error(error, self.t))
 
     def review(self, event=None):
         if self.session.busy:
