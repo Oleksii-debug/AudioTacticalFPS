@@ -665,6 +665,31 @@ def test_managed_voice_segment_limit_refuses_carrier_changed_by_delegate(tmp_pat
     assert original.read_bytes() == before
 
 
+def _publication_carrier_fixture(tmp_path, monkeypatch, carrier_engine='piper'):
+    """Keep actual local manifest/inventory admission in the portable wrapper matrices."""
+    from carr_library.runtime_settings import EngineProfileStore
+    from tests.audio.test_engine_profiles import installation
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    selected = installation(tmp_path, name='carrier-pack', engine=carrier_engine)
+    if carrier_engine == 'sapi4':
+        # The wrapper tests intentionally simulate the native carrier. Keep
+        # manifest bytes, complete inventory and registration authority real;
+        # only the Windows-specific COM/host admission is a portable fixture.
+        from carr_library.audio import sapi4
+
+        def reviewed_native_fixture(manifest, *, cancelled):
+            assert manifest.engine == 'sapi4'
+            assert manifest.path == selected
+            assert not cancelled()
+
+        monkeypatch.setattr(sapi4, 'review_profile', reviewed_native_fixture)
+    profile = store.register(selected, name='Carrier')
+    return store, profile
+
+
 @pytest.mark.parametrize('carrier_engine', ['piper', 'dordiai-voices', 'sapi4'])
 @pytest.mark.parametrize('phase', ['delegate', 'publication-first', 'publication-commit'])
 @pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
@@ -674,15 +699,9 @@ def test_registered_carrier_pcm_publication_authority(
     from types import SimpleNamespace
     from carr_library.audio import jobs
     from carr_library.audio.model_manifest import ModelManifestError
-    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.runtime_settings import _ProfileSpeechEngine
 
-    library = tmp_path / 'library'
-    library.mkdir()
-    store = EngineProfileStore(library)
-    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
-                            str(tmp_path / 'manifest.json'), '2' * 64, True)
-    with store._writer():
-        store._save(store.snapshot(), (profile,))
+    store, profile = _publication_carrier_fixture(tmp_path, monkeypatch, carrier_engine)
     engine = _ProfileSpeechEngine(store, profile)
     output = tmp_path / 'registered-carrier.wav'
     stopped = False
@@ -751,15 +770,9 @@ def test_registered_carrier_pcm_stage_is_validated_or_retained(tmp_path, monkeyp
     from types import SimpleNamespace
     from carr_library.audio import jobs
     from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
-    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.runtime_settings import _ProfileSpeechEngine
 
-    library = tmp_path / 'library'
-    library.mkdir()
-    store = EngineProfileStore(library)
-    profile = EngineProfile('1' * 32, 'Carrier', 'piper',
-                            str(tmp_path / 'manifest.json'), '2' * 64, True)
-    with store._writer():
-        store._save(store.snapshot(), (profile,))
+    store, profile = _publication_carrier_fixture(tmp_path, monkeypatch)
     engine = _ProfileSpeechEngine(store, profile)
     output = tmp_path / 'registered-carrier.wav'
     quiet = [False]
@@ -812,7 +825,7 @@ def test_voice_wrapper_pcm_digest_survives_writable_publication(tmp_path, monkey
     from types import SimpleNamespace
     from carr_library import native_file_metadata
     from carr_library.audio import jobs
-    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.runtime_settings import _ProfileSpeechEngine
 
     output = tmp_path / 'take.wav'
     mutations = []
@@ -823,13 +836,7 @@ def test_voice_wrapper_pcm_digest_survives_writable_publication(tmp_path, monkey
         expected = original.read_bytes()
         invoke = lambda: registry.synthesize('Reviewed.', output, voice=voice, language='en')
     else:
-        library = tmp_path / 'library'
-        library.mkdir()
-        store = EngineProfileStore(library)
-        profile = EngineProfile('1' * 32, 'Carrier', 'piper',
-                                str(tmp_path / 'manifest.json'), '2' * 64, True)
-        with store._writer():
-            store._save(store.snapshot(), (profile,))
+        store, profile = _publication_carrier_fixture(tmp_path, monkeypatch)
         engine = _ProfileSpeechEngine(store, profile)
         expected = wav(tmp_path / 'expected.wav').read_bytes()
 

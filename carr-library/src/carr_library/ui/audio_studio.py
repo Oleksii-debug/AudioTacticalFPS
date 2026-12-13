@@ -1653,6 +1653,8 @@ class AudioStudioDialog:
             return False
 
     def open_library(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         if self.busy or not self._unsaved():
             return
         try:
@@ -1664,6 +1666,7 @@ class AudioStudioDialog:
             chooser = self.wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a saved audio project.'),
                                                 _studio_text(self, 'Library audio projects'), labels)
             try:
+                localize_dialog_buttons(chooser, self.parent, self.wx)
                 if chooser.ShowModal() != self.wx.ID_OK:
                     return
                 selected = chooser.GetSelection()
@@ -1741,6 +1744,8 @@ class AudioStudioDialog:
                 snapshot=result['snapshot'], files=result['files'], bytes=result['bytes']), focus=True))
 
     def restore(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         if self.busy or not self._unsaved():
             return
         wx = self.wx
@@ -1763,6 +1768,7 @@ class AudioStudioDialog:
         name = wx.TextEntryDialog(self.dialog, _studio_text(self, 'Name of a new folder; existing folders cannot be replaced.'),
                                   _studio_text(self, 'Restored audio project folder'), 'restored-audio-project')
         try:
+            localize_dialog_buttons(name, self.parent, wx)
             if name.ShowModal() != wx.ID_OK:
                 return
             basename = name.GetValue()
@@ -1870,7 +1876,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def review_dialogue(self, event=None):
-        from .research_actions import NativeDialogs
+        from .research_actions import NativeDialogs, localize_dialog_buttons
         from ..audio.dialogue_suggestions import approved_script
         try:
             self._capture()
@@ -1896,14 +1902,21 @@ class AudioStudioDialog:
             dlg = wx.Dialog(self.dialog, title=heading, size=(780, 580),
                             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             layout = wx.BoxSizer(wx.VERTICAL)
-            label = _studio_text(self, 'Source lines and suggested roles; literary dashes do not identify a speaker.')
+            multiple_segments = len({turn.line for turn in proposal.turns}) < len(proposal.turns)
+            label = _studio_text(self, (
+                'Source segments and suggested roles; literary dashes do not identify a speaker.'
+                if multiple_segments else
+                'Source lines and suggested roles; literary dashes do not identify a speaker.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             review = wx.TextCtrl(dlg, value='\n'.join(
                 f'{index}. {turn.suggested_role}: {turn.raw}'
                 for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
             review.SetName(label)
             layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
-            label = _studio_text(self, 'One role per numbered source line. Leave a row empty to keep its original narration.')
+            label = _studio_text(self, (
+                'One role per numbered source segment. Leave the text after the colon empty to keep its original narration.'
+                if multiple_segments else
+                'One role per numbered source line. Leave the text after the colon empty to keep its original narration.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.
@@ -1913,6 +1926,7 @@ class AudioStudioDialog:
             field.SetName(label)
             layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
             layout.Add(dlg.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+            localize_dialog_buttons(dlg, self.parent, wx)
             dlg.SetSizer(layout)
             dlg.SetEscapeId(wx.ID_CANCEL)
             review.SetFocus()
@@ -2149,6 +2163,7 @@ class AudioStudioDialog:
 
     def choose_audio_output(self, event=None):
         from ..audio.models import FORMATS
+        from .research_actions import localize_dialog_buttons
 
         try:
             self._capture()
@@ -2179,6 +2194,7 @@ class AudioStudioDialog:
             layout.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
             controls.append(choice)
         layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        localize_dialog_buttons(dialog, self.parent, wx)
         dialog.SetSizerAndFit(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
         controls[0].SetFocus()
@@ -2511,6 +2527,7 @@ class AudioStudioDialog:
         from ..operations import ResourceRequest
         from ..progress import report_progress
         from .speech_preparation import choose_kx47_installation
+        from .research_actions import localize_dialog_buttons
         from uuid import uuid4
 
         wx, window = self.wx, self.dialog
@@ -2548,6 +2565,7 @@ class AudioStudioDialog:
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'),
                  _studio_text(self, 'Set up local OmniVoice from supplied files')])
             try:
+                localize_dialog_buttons(mode, self.parent, wx)
                 if mode.ShowModal() != wx.ID_OK or abandoned():
                     return
                 selected = mode.GetSelection()
@@ -2618,6 +2636,8 @@ class AudioStudioDialog:
             self._error(exc)
 
     def verify_book(self, event=None):
+        from .research_actions import localize_dialog_buttons
+
         try:
             self._capture()
 
@@ -2630,6 +2650,7 @@ class AudioStudioDialog:
                     _studio_text(self, 'Choose the saved content receipt, then its existing audiobook file.'),
                     _studio_text(self, 'Verify saved audiobook'), [row['id'] + '; ' + row['format'] + '; ' + row['status'] for row in rows])
                 try:
+                    localize_dialog_buttons(picker, self.parent, wx)
                     if picker.ShowModal() != wx.ID_OK:
                         return
                     index = picker.GetSelection()

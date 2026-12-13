@@ -192,6 +192,13 @@ def test_received_omnivoice_matrix_is_selected(module):
     assert required in paths & tests
 
 
+def test_managed_voice_publication_matrix_is_selected():
+    _, paths, tests = workflow_paths("openvoice-pcm")
+    required = PRODUCT + "tests/audio/test_managed_voice_publication.py"
+    assert required in paths & tests
+    assert PRODUCT + "tests/audio/voice_profile_fixtures.py" in paths
+
+
 def test_voice_registration_dialog_matrix_is_selected():
     _, paths, tests = workflow_paths("openvoice-pcm")
     required = PRODUCT + "tests/ui/test_res13_kx47_registration_locale.py"

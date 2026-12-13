@@ -21,6 +21,7 @@ from uuid import uuid4
 from filelock import FileLock, Timeout
 
 from ..backup_files import optional_present
+from ..progress import without_progress_observers
 from .cleanup import AudioCleanupPending
 from .ffmpeg import measure_peak
 from .jobs import (_json_bytes, atomic_json, checked_directory, file_identity,
@@ -531,7 +532,7 @@ class VoiceProfileStore:
             _hash(row['record_sha256']); _hash(row['engine_sha256']); _time(row['reviewed_utc'])
         return deepcopy(value['bindings'])
 
-    def _save_bindings(self, bindings, *, cancelled=lambda: False):
+    def _save_bindings(self, bindings, *, cancelled=lambda: False, before_publish=lambda: None):
         _cancel(cancelled)
         self._root()
         value = dict(schema=1, library_root=str(self.library_root),
@@ -544,6 +545,7 @@ class VoiceProfileStore:
             _regular(self.activation_path)
         self._root()
         _cancel(cancelled)
+        before_publish()
         atomic_json(self.activation_path, value)
 
     @staticmethod
@@ -619,7 +621,20 @@ class VoiceProfileStore:
                     pass
                 return False
 
-            self._save_bindings(bindings, cancelled=publication_cancelled)
+            def final_authority():
+                # The last Stop observer has already run. Revalidate the
+                # carrier without another caller observer, then the reference
+                # and profile authority after the potentially slow review.
+                self._voice(registry, voice_id, targets, lambda: False)
+                if _identity(registry.cache_identity(voice_id, cancelled=lambda: False)) != bindings[identity]['engine_sha256']:
+                    raise ValueError('The installed voice changed during review; review and bind again.')
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                with verified_reader(review.path, expected_identity=review.identity,
+                                     expected_change_time=reference_change_time):
+                    pass
+
+            self._save_bindings(bindings, cancelled=publication_cancelled, before_publish=final_authority)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 
@@ -711,14 +726,24 @@ class ManagedVoiceEngine:
                 # No caller-supplied observer may run between these checks
                 # and the publication fence. Revalidate actual reference bytes
                 # as well as the current installed carrier and consent records.
-                if _identity(self.registry.cache_identity(
-                        binding['voice_id'], cancelled=lambda: False)) != binding['engine_sha256']:
-                    raise EngineUnavailable('The installed voice changed during use.')
-                if sha256_file(review.path, expected_identity=review.identity) != review.sha256:
-                    raise EngineUnavailable('The managed voice reference changed during use.')
-                if (self.store.snapshot().sha256 != snapshot.sha256
-                        or self.store._bindings().get(profile['id']) != binding):
-                    raise EngineUnavailable('The managed voice authority changed during use.')
+                with without_progress_observers():
+                    # Cache identity alone need not include the current advertised
+                    # language set or availability (e.g. installed SAPI/eSpeak).
+                    try:
+                        self.store._voice(self.registry, binding['voice_id'],
+                                          binding['languages'], lambda: False)
+                    except ValueError as exc:
+                        # A previously admitted carrier that is no longer valid
+                        # is unavailable at runtime, not an invalid user request.
+                        raise EngineUnavailable('The installed voice catalogue changed during use.') from exc
+                    if _identity(self.registry.cache_identity(
+                            binding['voice_id'], cancelled=lambda: False)) != binding['engine_sha256']:
+                        raise EngineUnavailable('The installed voice changed during use.')
+                    if sha256_file(review.path, expected_identity=review.identity) != review.sha256:
+                        raise EngineUnavailable('The managed voice reference changed during use.')
+                    if (self.store.snapshot().sha256 != snapshot.sha256
+                            or self.store._bindings().get(profile['id']) != binding):
+                        raise EngineUnavailable('The managed voice authority changed during use.')
 
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)

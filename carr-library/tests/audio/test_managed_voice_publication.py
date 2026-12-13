@@ -23,6 +23,7 @@ def _change_authority(store, saved, kind):
 
 @pytest.mark.parametrize('fault', [
     'catalog', 'binding', 'engine', 'reference', 'cancel', 'collision', 'invalid_pcm',
+    'language_removed', 'voice_withdrawn',
 ])
 def test_unsettled_installed_voice_output_never_publishes(tmp_path, monkeypatch, fault):
     store, original, saved = prepared(tmp_path)
@@ -38,6 +39,10 @@ def test_unsettled_installed_voice_output_never_publishes(tmp_path, monkeypatch,
             _change_authority(store, saved, fault)
         elif fault == 'engine':
             engine.revision = 'different-installed-model'
+        elif fault == 'language_removed':
+            engine.languages = ('en',)
+        elif fault == 'voice_withdrawn':
+            monkeypatch.setattr(engine, 'voices', lambda **kwargs: ())
         elif fault == 'reference':
             reference = store.root / saved['profile']['versions'][-1]['reference']['filename']
             # Windows may refuse this write while the verified reference is held.
@@ -120,3 +125,30 @@ def test_pending_engine_retains_private_stage_and_profile_lock(tmp_path, monkeyp
     assert not list(tmp_path.glob('.managed-voice-*'))
     store.revoke(saved['profile']['id'], expected_revision=saved['revision'], reason='Finished.')
     assert not target.exists()
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache_identity', 'segment_limit'])
+@pytest.mark.parametrize('fault', ['language_removed', 'voice_withdrawn'])
+def test_final_admission_requires_current_carrier_catalogue(tmp_path, monkeypatch, operation, fault):
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    native = engine.cache_identity
+
+    def mutate(*args, **kwargs):
+        identity = native(*args, **kwargs)
+        # Keep the cache identity unchanged: installed adapters can expose a
+        # changed catalogue without changing their executable or voice ID.
+        if fault == 'language_removed':
+            engine.languages = ('en',)
+        else:
+            monkeypatch.setattr(engine, 'voices', lambda **kwargs: ())
+        return identity
+
+    monkeypatch.setattr(engine, 'cache_identity', mutate)
+    if operation == 'voices':
+        assert managed.voices() == ()
+    else:
+        with pytest.raises((EngineUnavailable, ValueError)):
+            getattr(managed, operation)(voice)
+    assert not list(tmp_path.glob('.managed-voice-*'))

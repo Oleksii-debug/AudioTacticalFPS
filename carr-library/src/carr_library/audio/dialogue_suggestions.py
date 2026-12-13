@@ -1,8 +1,11 @@
 """Conservative, local dialogue suggestions bound to an immutable text revision.
 
 This is a proposal, not diarization or inferred character identity. Only
-explicit speaker labels, paragraph-initial literary dialogue dashes, and a
-single explicitly attributed quotation per line are recognized. Ambiguous
+explicit speaker labels (including corroborated period-labelled play blocks),
+paragraph-initial literary dialogue dashes, and a single explicitly attributed
+quotation per line are recognized, plus a complete quotation directly bounded
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs. Multiple turns on one source
+line require complete, explicit reporting clauses for every segment. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
@@ -95,7 +98,7 @@ def _report_after(text):
     return bool(_REPORT_AFTER.fullmatch(text) or _REPORT_AFTER_CONT.fullmatch(text))
 
 
-def _attributed_quote(line):
+def _quote_match(line):
     matches = tuple(_QUOTE.finditer(line))
     # A straight double quote is common in plain-text book exports. A mixed,
     # nested, repeated or escaped quotation still requires manual review.
@@ -118,7 +121,13 @@ def _attributed_quote(line):
         return None
     if len(matches) != 1:
         return None
-    match = matches[0]
+    return matches[0]
+
+
+def _attributed_quote(line):
+    match = _quote_match(line)
+    if match is None:
+        return None
     before, after = line[:match.start()], line[match.end():]
     spoken = next(group for group in match.groups() if group is not None)
     if not spoken.strip():
@@ -134,6 +143,67 @@ def _attributed_quote(line):
         spoken += after
         after = ''
     return spoken, before, after
+
+
+
+def _standalone_quote(line):
+    match = _quote_match(line)
+    if match is None or match.start() != 0:
+        return None
+    tail = line[match.end():]
+    if tail and not all(c in '.!?…' for c in tail):
+        return None
+    spoken = next(group for group in match.groups() if group is not None).strip()
+    if not spoken or not (spoken + tail).endswith(('.', '!', '?', '…')):
+        return None
+    return spoken + tail, (line[match.start()], line[match.end() - 1])
+
+
+def _anchored_quote_runs(lines):
+    # Consecutive standalone quotations can be a conversation. Require both
+    # explicit reporting anchors and matching typography throughout the run.
+    # For multiple rows, require a question/exclamation as further evidence;
+    # all-declarative quoted lists and unanchored runs remain manual review.
+    # Scan each run once, never search arbitrarily far through unrelated prose.
+    quotes = [_standalone_quote(raw.strip()) for raw in lines]
+    result = {}
+    i = 0
+
+    def adjacent(index, step):
+        neighbor = index + step
+        if 0 <= neighbor < len(lines) and not lines[neighbor].strip():
+            neighbor += step
+        return neighbor
+
+    while i < len(lines):
+        if quotes[i] is None:
+            i += 1
+            continue
+        indices = [i]
+        j = adjacent(i, 1)
+        while j < len(lines) and quotes[j] is not None:
+            indices.append(j)
+            j = adjacent(j, 1)
+        left = adjacent(i, -1)
+        i = indices[-1] + 1
+        style = quotes[indices[0]][1]
+        if any(quotes[k][1] != style for k in indices):
+            continue
+        if len(indices) > 1 and not any(
+                quotes[k][0].endswith(('!', '?')) for k in indices):
+            continue
+        for anchor in (left, j):
+            if not 0 <= anchor < len(lines):
+                break
+            context = lines[anchor].strip()
+            if _attributed_quote(context) is None:
+                break
+            boundary = _quote_match(context)
+            if (context[boundary.start()], context[boundary.end() - 1]) != style:
+                break
+        else:
+            result.update((k, quotes[k][0]) for k in indices)
+    return result
 
 
 def _dash_attribution(spoken):
@@ -152,6 +222,94 @@ def _dash_attribution(spoken):
     if dialogue.endswith(('.', '!', '?', '…')):
         return None, ''
     return spoken, ''
+
+
+def _explicit_paragraph_segments(body, *, dash):
+    """Partition only fully attributed adjacent turns; no inferred identities.
+
+    Each returned raw span includes its own delimiters, reporting clause and
+    intervening whitespace. Reject the entire candidate if any boundary is
+    ambiguous. Ordinary single-turn rows use the existing whole-line path.
+    """
+    if dash:
+        marks = tuple(re.finditer(r'(?<!\S)[—–]\s+', body))
+        if (len(marks) < 4 or len(marks) % 2
+                or len(marks) > 2 * MAX_SUGGESTIONS
+                or body[:marks[0].start()].strip()
+                or len({m.group()[0] for m in marks}) != 1):
+            return ()
+        spans = [(marks[i].start(), marks[i].end(), marks[i+1].start(),
+                  marks[i+2].start() if i+2 < len(marks) else len(body))
+                 for i in range(0, len(marks), 2)]
+    else:
+        if any(escape in body for escape in ('\\"', "\\'", '\\‘', '\\’')):
+            return ()
+        boundaries = _LEXICAL_APOSTROPHE.sub('', body)
+        double_count = sum(body.count(c) for c in '“”«»"')
+        single_count = sum(boundaries.count(c) for c in "'‘’")
+        if double_count:
+            if double_count < 4 or single_count:
+                return ()
+            matches = tuple(_QUOTE.finditer(body))
+            count = double_count
+        else:
+            if single_count < 4:
+                return ()
+            if boundaries.count("'") == single_count:
+                matches = tuple(_SINGLE_QUOTE.finditer(body))
+            elif not boundaries.count("'"):
+                matches = tuple(_CURLY_SINGLE_QUOTE.finditer(body))
+            else:
+                return ()
+            count = single_count
+        if (len(matches) < 2 or len(matches) > MAX_SUGGESTIONS
+                or count != 2 * len(matches)
+                or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
+            return ()
+        # A nonempty prefix can instead introduce every quote. Keep this
+        # separate from post-attribution: never mix inferred boundaries or
+        # accept a partially attributed paragraph.
+        if body[:matches[0].start()].strip():
+            # Ukrainian and some book exports place the sentence's
+            # terminal punctuation immediately outside the closing quote.
+            # Bind that punctuation to the preceding speech, not the next
+            # reporting clause. Two competing terminal boundaries stay manual.
+            endings = []
+            for match in matches:
+                terminal = re.match(r'[.!?…]+', body[match.end():])
+                endings.append(match.end() + (terminal.end() if terminal else 0))
+            if body[endings[-1]:].strip():
+                return ()
+            result = []
+            for index, match in enumerate(matches):
+                start = endings[index-1] if index else 0
+                end = endings[index] if index+1 < len(matches) else len(body)
+                prefix = body[start:match.start()]
+                spoken = body[match.start()+1:match.end()-1].strip()
+                terminal = body[match.end():endings[index]]
+                report = prefix.strip()
+                if ((index and (not prefix or not prefix[0].isspace()))
+                        or _TEMPORAL_INTRO.match(report)
+                        or not _REPORT_BEFORE.fullmatch(report)
+                        or not spoken
+                        or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))
+                        or not (spoken + terminal).endswith(('.', '!', '?', '…'))):
+                    return ()
+                result.append((start, end, spoken + terminal, report, ''))
+            return tuple(result)
+        spans = [(m.start(), m.start()+1, m.end(),
+                  matches[i+1].start() if i+1 < len(matches) else len(body))
+                 for i, m in enumerate(matches)]
+
+    result = []
+    for index, (start, speech_start, speech_end, end) in enumerate(spans):
+        spoken = body[speech_start:speech_end - (0 if dash else 1)].strip()
+        report = body[speech_end:end].strip()
+        if (not spoken or not spoken.endswith(('.', '!', '?', '…', ','))
+                or not _REPORT_AFTER.fullmatch(report)):
+            return ()
+        result.append((0 if index == 0 else start, end, spoken, '', report))
+    return tuple(result)
 
 
 def _separated_role(value):
@@ -254,6 +412,76 @@ def _named(line):
     return label, spoken.strip()
 
 
+# Older printed plays use a period after the role, including letter-spaced
+# typography. Unlike a colon this is also ordinary prose punctuation: require
+# a contiguous, corroborated theatrical block before proposing any such row.
+_PERIOD_ROLE = re.compile(r'^([A-ZА-ЯІЇЄҐ][^\W\d_]+(?: [a-zа-яіїєґ])?)\.\s+(.+)$')
+_PERIOD_STAGE = re.compile(r'^(.+[.!?…])\s+(\([A-ZА-ЯІЇЄҐ][^()\r\n]+\)\.?)$')
+# An arbitrary capitalized parenthetical is not theatrical evidence. Accept
+# only bounded conventional stage actions; unknown asides stay manual.
+_PERIOD_ACTION = re.compile(
+    r'\((?:'
+    r'(?:Opens|Closes) the (?:door|window|curtain)|'
+    r'Enters|Exits|Leaves the room|Sits down|Stands up|Rises|Kneels|'
+    r'Laughs|Weeps|Sighs|Shrugs|Bows|'
+    r'(?:Відчиняє|Зачиняє) (?:двері|вікно)|'
+    r'Входить|Виходить|Сідає|Встає|Підводиться|Стає навколішки|'
+    r'Сміється|Плаче|Зітхає|Вклоняється|Роздягається'
+    r')\.?\)\.?$')
+_PERIOD_NON_ROLES = _DOCUMENT_FIELDS | _NON_SPEAKERS | {
+    'act', 'scene', 'part', 'yes', 'no', 'he', 'she', 'they', 'we', 'you',
+    'now', 'then', 'however', 'today', 'tomorrow', 'yesterday', 'mr', 'mrs', 'dr',
+    'акт', 'сцена', 'частина', 'так', 'ні', 'він', 'вона', 'вони', 'ми',
+    'ви', 'тепер', 'тоді', 'сьогодні', 'завтра', 'вчора', 'проте'}
+
+
+def _period_candidate(line):
+    m = _PERIOD_ROLE.fullmatch(line)
+    if not m:
+        return None
+    label, spoken = m.groups()
+    if label.casefold() in _PERIOD_NON_ROLES or not spoken.endswith(('.', '!', '?', '…', ')')):
+        return None
+    stage = _PERIOD_STAGE.fullmatch(spoken)
+    if stage:
+        spoken, after = stage.groups()
+        if not _PERIOD_ACTION.fullmatch(after):
+            return None
+    else:
+        after = ''
+    # Do not silently classify an embedded or unmatched parenthetical aside.
+    if '(' in spoken or ')' in spoken:
+        return None
+    return label, spoken, after
+
+
+def _period_roles(lines, named):
+    candidates = [
+        _period_candidate(raw.strip()) if named[i] is None else None
+        for i, raw in enumerate(lines)]
+    result = {}
+    i = 0
+    while i < len(candidates):
+        if candidates[i] is None:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(candidates) and candidates[j] is not None:
+            j += 1
+        block = candidates[i:j]
+        labels = {row[0] for row in block}
+        # An explicit stage action with speech punctuation, or repeated visibly split
+        # type, is corroboration. Plain isolated period labels stay narration.
+        theatrical = (any(row[2] for row in block)
+                      and any(row[1].endswith(('!', '?')) for row in block)) or (
+            len(block) >= 3 and len(labels) < len(block)
+            and all(' ' in row[0] for row in block))
+        if len(labels) >= 2 and theatrical:
+            result.update((i + k, row) for k, row in enumerate(block))
+        i = j
+    return result
+
+
 def suggest(source):
     lines = _lines(source)
     named = [_named(raw.strip()) for raw in lines]
@@ -271,6 +499,8 @@ def suggest(source):
     for value in named:
         if value:
             counts[value[0]] = counts.get(value[0], 0) + 1
+    period_roles = _period_roles(lines, named)
+    anchored_quotes = _anchored_quote_runs(lines)
     turns, offset = [], 0
     list_context = False
     list_started = False
@@ -308,16 +538,27 @@ def suggest(source):
             if not (label.isupper() or counts[label] > 1 or separated or any(
                     other and other[0] != label for other in neighbors)):
                 value = None
+        if not value and not dash and index not in structural and index in period_roles:
+            label, spoken, after = period_roles[index]
+            value = (label, spoken)
         if not value and not dash and index not in structural and named[index] is None:
             quote = _attributed_quote(line)
             if quote:
                 spoken, before, after = quote
                 value = ('Dialogue', spoken)
+            else:
+                standalone = anchored_quotes.get(index)
+                if standalone is not None:
+                    value = ('Dialogue', standalone)
         if value:
             turns.append(Turn(index + 1, offset, offset + len(body), body,
                               value[1], value[0], before, after))
-            if len(turns) > MAX_SUGGESTIONS:
-                raise ValueError('Choose a smaller original text for dialogue review.')
+        elif index not in structural and named[index] is None and (not dash or not list_context):
+            for start, end, spoken, prior, following in _explicit_paragraph_segments(body, dash=bool(dash)):
+                turns.append(Turn(index + 1, offset + start, offset + end,
+                                  body[start:end], spoken, 'Dialogue', prior, following))
+        if len(turns) > MAX_SUGGESTIONS:
+            raise ValueError('Choose a smaller original text for dialogue review.')
         offset += len(raw)
     return Proposal(text_digest(source), tuple(turns))
 
@@ -342,7 +583,7 @@ def approved_script(source, proposal, roles, *, title='Audio project',
                     or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in role)):
                 raise ValueError('Enter one valid role name per suggestion.')
             Role(role, voice=voice, language=language)
-            selected[turn.line] = (role, turn)
+        selected.setdefault(turn.line, []).append((role, turn))
 
     lines, expected = [], []
     for index, raw in enumerate(_lines(source), 1):
@@ -351,11 +592,16 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         if not content.strip():
             lines.append(raw)
             continue
-        if index in selected:
-            role, turn = selected[index]
-            parts = [(r, t) for r, t in (
-                ('Narrator', turn.narration_before), (role, turn.spoken),
-                ('Narrator', turn.narration_after)) if t]
+        reviewed = selected.get(index, ())
+        if any(role for role, _ in reviewed):
+            parts = []
+            for role, turn in reviewed:
+                if not role:
+                    parts.append(('Narrator', turn.raw.strip()))
+                    continue
+                parts.extend((r, t) for r, t in (
+                    ('Narrator', turn.narration_before), (role, turn.spoken),
+                    ('Narrator', turn.narration_after)) if t)
         else:
             parts = [('Narrator', content.strip())]
         # Prefix every nonempty row: source brackets, headings, colons, URLs

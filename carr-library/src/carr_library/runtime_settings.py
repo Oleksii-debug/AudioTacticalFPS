@@ -364,13 +364,20 @@ class _ProfileSpeechEngine:
     def __init__(self, store, profile):
         self.store, self.profile_id, self.engine = store, profile.id, profile.engine
         self.id = 'local-' + profile.id
+        # A portable profile ID can survive relocation. An existing adapter
+        # cannot: it resolves assets relative to its original manifest path.
+        self._manifest_path = profile.manifest_path
         self._adapter = None
 
     def _admit(self, cancelled):
         if self.engine == 'piper' and self._adapter is not None:
             # Piper's operation validates this registration and its assets once.
+            self._current_registration(self._adapter.manifest.manifest_sha256, cancelled,
+                                       initial=True)
             return self._adapter
         reviewed = self.store.admit(self.profile_id, engine=self.engine, cancelled=cancelled)
+        if str(reviewed.manifest.path) != self._manifest_path:
+            raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         if self._adapter is None:
             from .audio.engines import DordiaiVoicesEngine, PiperEngine
             manifest = reviewed.manifest
@@ -381,13 +388,16 @@ class _ProfileSpeechEngine:
                 self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
                                             verify_assets=self._verify_registered_piper)
                                  if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
-        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+        if (self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256
+                or str(self._adapter.manifest.path) != self._manifest_path):
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         return self._adapter
 
     def _verify_registered_piper(self, *, cancelled):
         reviewed = self.store.admit(self.profile_id, engine='piper', cancelled=cancelled)
-        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+        if (self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256
+                or str(reviewed.manifest.path) != self._manifest_path
+                or str(self._adapter.manifest.path) != self._manifest_path):
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
 
     def _original_voice(self, voice):
@@ -399,7 +409,7 @@ class _ProfileSpeechEngine:
         return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
                        name=profile.name + ' — ' + voice.name)
 
-    def _current_registration(self, manifest_sha256, cancelled):
+    def _current_registration(self, manifest_sha256, cancelled, *, initial=False):
         # The underlying operation may take time (including model hashing).
         # Recheck the small registration after it returns, without hashing
         # the same assets again. In particular these voices can be carriers
@@ -408,11 +418,14 @@ class _ProfileSpeechEngine:
         try:
             profile = self.store.snapshot().profile(self.profile_id)
         except ValueError as exc:
+            if initial:
+                raise  # Keep the original missing-registration admission diagnostic.
             raise ModelManifestError('The local speech profile changed during its voice review.') from exc
         if not profile.enabled:
             raise ModelManifestError('The local speech profile changed during its voice review: disabled.')
         if (profile.engine != self.engine
-                or profile.manifest_sha256 != manifest_sha256):
+                or profile.manifest_sha256 != manifest_sha256
+                or profile.manifest_path != self._manifest_path):
             raise ModelManifestError('The local speech profile changed during its voice review.')
         return profile
 
@@ -470,10 +483,24 @@ class _ProfileSpeechEngine:
                 # Stop callbacks may revoke a registered carrier even after
                 # inference or while the shared publisher flushes the take.
                 self._current_registration(manifest_sha256, cancelled)
-                with verified_reader(ready, expected_identity=identity[:5]) as stream:
-                    if (stream_change_time(stream) != change_time
-                            or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
-                        raise ValueError('Registered voice output changed after validation.')
+                # The adapter's own publication is only into our private stage.
+                # Stop can replace a reviewed model/config/executable afterwards
+                # without changing the registered manifest digest. Re-admit the
+                # complete installation after each outer publication callback;
+                # no external progress observer may run between that admission
+                # and the final PCM authority check.
+                from .progress import without_progress_observers
+                with without_progress_observers():
+                    reviewed = self.store.admit(self.profile_id, engine=self.engine,
+                                                cancelled=lambda: False)
+                    if (reviewed.manifest.manifest_sha256 != manifest_sha256
+                            or str(reviewed.manifest.path) != self._manifest_path):
+                        raise ModelManifestError('The local speech profile changed during publication.')
+                    self._current_registration(manifest_sha256, lambda: False)
+                    with verified_reader(ready, expected_identity=identity[:5]) as stream:
+                        if (stream_change_time(stream) != change_time
+                                or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
+                            raise ValueError('Registered voice output changed after validation.')
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,
