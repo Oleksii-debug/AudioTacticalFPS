@@ -5835,6 +5835,65 @@
       "new_done_ceu_ids": [],
       "whole_criterion_promoted": false,
       "common_candidate_changed": false
+    },
+    "latest_res15_20261213_4030_received_4032_4033_review": {
+      "status": "IN_PROGRESS",
+      "candidate_sha": "d0c37e55248d8ec2d8a9039a160c7ae54380cfc8",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": "Exact #4030 corrected tested head 8db90bc131fed6b4e9ff7d1214d2fb3b22d2d3c6 merged at current product d0c37e55; primary OpenVoice logs 49097370203 each OS 1899 PASS, OmniVoice 49097370204 each OS 2384 PASS; all three changed postimages match exact integrated SHA. Prior seven OpenVoice failures resolved in corrected qualification, no actual inference or rights claim. Parent 2548f68c run49097036461: Windows1582/Linux1593 PASS, 73/67 suites zero failures/skips; research run49097036552 4774 PASS per OS/114 suites; integrated desktop run49097036445 all three jobs skipped, not PASS. #4032 head b061210d7ba4910298e2cf08c41c16ba8dc14902 581 PASS/12 suites each OS; existing independent review documents fresh explicit setup after settled Stop regression (comment7670383216), do not merge unchanged. #4033 head59279ecc8c9bc9a5f1fada490d1ff48849b74f0d 1584 Windows/1595 Linux PASS, 73/67 suites; receiptless completed request negative gap already identified by independent review comment7670430318; no merge or duplicate patch. #4034 existing owner run49102577666 pending. From prior product 2548f68c to d0c37e55 exactly three runtime_settings/source test paths. Canonical ancestor c03bda0 +1532/-0; handoff diverges +1973/-2094, capped comparison not complete compatibility. #3307 historically merged; #2204 open. Historical Plan7 and both routes retain exact prior scope. No whole candidate election, no new CEU, no final build/install.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4030",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4032",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4034",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097370203",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097370204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036461",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036552",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097036445",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092521174",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49097441055",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49102577666",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4032#issuecomment-7670383216",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4033#issuecomment-7670430318",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2548f68c3d04d8a73cd6853fe97122a52cf814bf...d0c37e55248d8ec2d8a9039a160c7ae54380cfc8"
+      ],
+      "pending_pr": [
+        2204,
+        4032,
+        4033,
+        4034,
+        3933,
+        3956,
+        3942
+      ],
+      "pending_run": [
+        49102577666,
+        49102584804,
+        49102584836,
+        49102584869,
+        49102584853,
+        49102584807,
+        49102584774,
+        49102584980,
+        49102584821,
+        49102584837,
+        49102584813,
+        49102584796
+      ],
+      "blocker": "#4032 settled Stop regression; #4033 exact receiptless negative coverage pending owner review; independent quality, rights, actual P8 parity, physical/manual Windows/NVDA, common candidate and D17-B/C final-package gates outstanding. No formal 203/12 mapping.",
+      "next_action": "Consume current exact product runs; receive #4032 only after explicit retry fix, #4033 after receiptless negative acceptance, #4034 when terminal and compatible. Do not duplicate existing owners or prior qualified CI. Preserve Plan7 and historical E2Es; no final package before D17-B.",
+      "updated_utc": "2026-12-13T11:13:48Z",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false,
+      "common_candidate_changed": false,
+      "postimages": {
+        "carr-library/src/carr_library/runtime_settings.py": "b1ce47e33fe08e41c0d0f0a8fd82a55b738bd3fa",
+        "carr-library/tests/audio/test_engine_profiles.py": "9a1f73783aadce5be5e4703b876c6d2d3dcf848f",
+        "carr-library/tests/audio/test_voice_profiles.py": "990f390cf2c4237768d2d9b2b059515ea2e4cc1f"
+      }
     }
   },
   "three_plan_execution": {
@@ -5946,7 +6005,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-13T10:14:00Z",
+  "updated_utc": "2026-12-13T11:13:48Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
