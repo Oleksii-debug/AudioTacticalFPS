@@ -1,0 +1,58 @@
+name: RES-03 LitBank independent annotation pilot
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_res03_litbank_pilot.py', '.github/workflows/res03-litbank-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe8efddabbf03b5dbfbd08368ca2398f41c24c3c
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dbamman/litbank
+          ref: 3e50db0ffc033d7ccbb94f4d88f6b99210328ed8
+          path: litbank
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            quotations/README.md
+            original/41_the_legend_of_sleepy_hollow.txt
+            original/969_the_tenant_of_wildfell_hall.txt
+            quotations/tsv/41_the_legend_of_sleepy_hollow_brat.txt
+            quotations/tsv/41_the_legend_of_sleepy_hollow_brat.ann
+            quotations/tsv/969_the_tenant_of_wildfell_hall_brat.txt
+            quotations/tsv/969_the_tenant_of_wildfell_hall_brat.ann
+      - name: Exact source and frozen corpus pilot (no synthesis)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "fe8efddabbf03b5dbfbd08368ca2398f41c24c3c"
+          test "$(git -C litbank rev-parse HEAD)" = "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8"
+          test "$(git -C candidate hash-object carr-library/src/carr_library/audio/dialogue_suggestions.py)" = "c2298008706ae11b410caed05f7f604790a95a97"
+          PYTHONPATH="$PWD/candidate/carr-library/src" python3 -B carr-library/scripts/observe_res03_litbank_pilot.py litbank "$RUNNER_TEMP/litbank-pilot.json"
+          git -C candidate diff --exit-code HEAD -- carr-library/src
+          test -z "$(git -C candidate status --porcelain -- carr-library/src)"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-litbank-pilot-${{ github.sha }}
+          path: ${{ runner.temp }}/litbank-pilot.json
+          if-no-files-found: error
