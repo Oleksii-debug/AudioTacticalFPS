@@ -1,0 +1,58 @@
+name: RES-03 LitBank after4058 independent annotation diagnostic
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_res03_litbank_after4058.py', '.github/workflows/res03-litbank-after4058.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fc5375385b9c1f3ded56da09cb830a37d4d3914f
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dbamman/litbank
+          ref: 3e50db0ffc033d7ccbb94f4d88f6b99210328ed8
+          path: litbank
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            quotations/README.md
+            original/514_little_women.txt
+            original/1661_the_adventures_of_sherlock_holmes.txt
+            quotations/tsv/514_little_women_brat.txt
+            quotations/tsv/514_little_women_brat.ann
+            quotations/tsv/1661_the_adventures_of_sherlock_holmes_brat.txt
+            quotations/tsv/1661_the_adventures_of_sherlock_holmes_brat.ann
+      - name: Exact source and frozen corpus pilot (no synthesis)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "fc5375385b9c1f3ded56da09cb830a37d4d3914f"
+          test "$(git -C litbank rev-parse HEAD)" = "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8"
+          test "$(git -C candidate hash-object carr-library/src/carr_library/audio/dialogue_suggestions.py)" = "a186adc52c4326455e675ab3137ac3b28ee4a510"
+          PYTHONPATH="$PWD/candidate/carr-library/src" python3 -B carr-library/scripts/observe_res03_litbank_after4058.py litbank "$RUNNER_TEMP/litbank-after4058.json"
+          git -C candidate diff --exit-code HEAD -- carr-library/src
+          test -z "$(git -C candidate status --porcelain -- carr-library/src)"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-litbank-after4058-${{ github.sha }}
+          path: ${{ runner.temp }}/litbank-after4058.json
+          if-no-files-found: error
