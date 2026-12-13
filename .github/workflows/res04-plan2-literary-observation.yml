@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3f43ac4da10b6dddbc0c19751b98ed74df36add3
+          ref: 5355a4e013ca31f69620aef81e69ae6d35c6ba77
           path: candidate
           fetch-depth: 2
           persist-credentials: false
@@ -29,15 +29,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C candidate rev-parse HEAD)" = "3f43ac4da10b6dddbc0c19751b98ed74df36add3"
+          test "$(git -C candidate rev-parse HEAD)" = "5355a4e013ca31f69620aef81e69ae6d35c6ba77"
           test "$(git hash-object carr-library/scripts/observe_plan2_literary_source.py)" = "d3473309c0f0f502bfb57c904f120c92c8c6e6cc"
           python3 -B - <<'PY'
           from pathlib import Path
           import os
           source = Path("carr-library/scripts/observe_plan2_literary_source.py").read_text(encoding="utf-8")
           replacements = {
-              "f8abe0f89b1797f65d3bceefde987fc5cb4719a2": "3f43ac4da10b6dddbc0c19751b98ed74df36add3",
-              "02dab14d6f76cff1555ca29d9633b76cab16d168": "11197b4ded474fbf20c0b178948c4b3bd82e979a",
+              "f8abe0f89b1797f65d3bceefde987fc5cb4719a2": "5355a4e013ca31f69620aef81e69ae6d35c6ba77",
+              "02dab14d6f76cff1555ca29d9633b76cab16d168": "c22f55cecb65e7c44c20fb86b9589326107a41d0",
               "assert parent == BASE, parent": "assert head == BASE, head",
               "diagnostic_commit=head": "diagnostic_commit=" + repr(os.environ["GITHUB_SHA"]),
               "assert len({t.line for t in p.turns}) == len(p.turns)\n        actual = {t.line: t for t in p.turns}": "assert all(a.end <= b.start for a, b in zip(p.turns, p.turns[1:]))\n        actual = {}\n        for turn in p.turns:\n            actual.setdefault(turn.line, []).append(turn)",
