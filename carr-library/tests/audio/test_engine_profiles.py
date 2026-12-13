@@ -433,3 +433,70 @@ def test_legacy_archive_failure_preserves_source_and_retries_without_partial_fin
     profile = registry.register(selected)
     assert target.read_bytes() == raw
     assert registry.snapshot().profiles == (profile,)
+
+
+@pytest.mark.parametrize('boundary', [1, 2])
+@pytest.mark.parametrize('fault', ['voice.onnx', 'voice.json', 'piper.exe', 'stop', None])
+def test_registered_speech_rechecks_installation_at_outer_publication(tmp_path, monkeypatch, boundary, fault):
+    """Use actual registry/manifest and outer publisher; only the child is synthetic."""
+    from carr_library.audio import jobs
+    from carr_library.audio.ffmpeg import silence
+
+    registry, selected = store(tmp_path), installation(tmp_path)
+    registered = registry.register(selected)
+    monkeypatch.setattr(engines, 'default_registry', lambda **options: engines.VoiceRegistry())
+    calls = []
+
+    def synthesize_child(command, *, output, **kwargs):
+        calls.append(command)
+        silence(output, 240, sample_rate=24000)
+
+    monkeypatch.setattr(engines, '_run', synthesize_child)
+    voices = configured_voice_registry(registry.library_root)
+    chosen = next(row for row in voices.voices() if row.engine == 'local-' + registered.id)
+    output = tmp_path / 'final.wav'
+    actual_publish = jobs.publish_noreplace
+    inside_outer = False
+    probes = 0
+
+    def observe_outer(source, destination, **kwargs):
+        nonlocal inside_outer
+        if destination != output:
+            return actual_publish(source, destination, **kwargs)
+        inside_outer = True
+        try:
+            return actual_publish(source, destination, **kwargs)
+        finally:
+            inside_outer = False
+
+    def cancelled():
+        nonlocal probes
+        if not inside_outer:
+            return False
+        probes += 1
+        if probes != boundary:
+            return False
+        if fault == 'stop':
+            return True
+        if fault is not None:
+            asset = selected.parent / fault
+            before = asset.stat()
+            original = asset.read_bytes()
+            asset.write_bytes(b'x' * len(original))
+            os.utime(asset, ns=(before.st_atime_ns, before.st_mtime_ns))
+        return False
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', observe_outer)
+    if fault == 'stop':
+        with pytest.raises(InterruptedError, match='cancelled'):
+            voices.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=cancelled)
+    elif fault is not None:
+        with pytest.raises(ModelManifestError, match='Checksum'):
+            voices.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=cancelled)
+    else:
+        voices.synthesize('Текст', output, voice=chosen.id, language='uk', cancelled=cancelled)
+    assert len(calls) == 1
+    assert probes >= boundary
+    assert output.exists() == (fault is None)
+    assert registry.snapshot().profiles == (registered,)
+    assert not list(tmp_path.glob('.registered-speech-*'))

@@ -470,10 +470,23 @@ class _ProfileSpeechEngine:
                 # Stop callbacks may revoke a registered carrier even after
                 # inference or while the shared publisher flushes the take.
                 self._current_registration(manifest_sha256, cancelled)
-                with verified_reader(ready, expected_identity=identity[:5]) as stream:
-                    if (stream_change_time(stream) != change_time
-                            or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
-                        raise ValueError('Registered voice output changed after validation.')
+                # The adapter's own publication is only into our private stage.
+                # Stop can replace a reviewed model/config/executable afterwards
+                # without changing the registered manifest digest. Re-admit the
+                # complete installation after each outer publication callback;
+                # no external progress observer may run between that admission
+                # and the final PCM authority check.
+                from .progress import without_progress_observers
+                with without_progress_observers():
+                    reviewed = self.store.admit(self.profile_id, engine=self.engine,
+                                                cancelled=lambda: False)
+                    if reviewed.manifest.manifest_sha256 != manifest_sha256:
+                        raise ModelManifestError('The local speech profile changed during publication.')
+                    self._current_registration(manifest_sha256, lambda: False)
+                    with verified_reader(ready, expected_identity=identity[:5]) as stream:
+                        if (stream_change_time(stream) != change_time
+                                or sha256_file(ready, expected_identity=identity[:5]) != output_digest):
+                            raise ValueError('Registered voice output changed after validation.')
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,
