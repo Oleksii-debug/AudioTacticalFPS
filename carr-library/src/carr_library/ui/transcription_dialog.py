@@ -1082,11 +1082,12 @@ class TranscriptionDialog:
         return None
 
     def compare_words(self, event=None):
-        session, service, frame, window = self.session, self.service, self.frame, self.dialog
+        session, service, frame = self.session, self.service, self.frame
         selected = self._selected_text_for_comparison()
         if (selected is None or session.busy or not session.current() or session.close_requested
                 or getattr(frame, 'working', False) or getattr(self, '_compare_request', None) is not None):
             return
+        window = self.dialog
         from .research_actions import NativeDialogs
         from ..transcription_quality import review_recognized_text
 
