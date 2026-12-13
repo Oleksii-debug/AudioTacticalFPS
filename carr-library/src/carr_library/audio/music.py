@@ -1881,6 +1881,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
                         max_output_bytes, resume_chunks=(), content_cancelled=None):
+    from .media_conversion import _cancellation_queries
+    _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     credited = dict(resume_chunks)
     if credited and sample_rate != 48000:
         raise ValueError('Resume credit is only supported for manual music at 48 kHz.')
@@ -2114,12 +2116,19 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                     def publication_cancelled():
                         if cancelled():
                             return True
-                        if model is not None:
-                            _verify_music_manifest_for_publication(model, cancelled)
-                        check_binary()
-                        if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
-                            raise ValueError('Music chunk changed during checkpoint publication.')
-                        return cancelled()
+                        # Legacy Stop/progress observers may mutate an already
+                        # reviewed asset or PCM stage. Run them before each
+                        # complete authority pass, including the post-flush
+                        # pass; only the pure Stop query may interrupt it.
+                        from ..progress import without_progress_observers
+                        with without_progress_observers():
+                            if model is not None:
+                                _verify_music_manifest_for_publication(model, content_cancelled)
+                            check_binary(query=content_cancelled)
+                            if sha256_file(partial, cancelled=content_cancelled,
+                                           expected_identity=partial_identity) != digest:
+                                raise ValueError('Music chunk changed during checkpoint publication.')
+                            return content_cancelled()
 
                     _publish(partial, chunk, cancelled=publication_cancelled)
                 except RenderCancelled as exc:
@@ -2289,8 +2298,6 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         if digest_file(assembled, cancelled=cancelled) != provenance['sha256']:
             raise ValueError('Assembled music changed before publication.')
         # A retained companion may have changed during model verification or staging.
-        from .media_conversion import _cancellation_queries
-        _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
         def verify_retained(query=cancelled):
             # Recheck the reviewed installation before companions and on both

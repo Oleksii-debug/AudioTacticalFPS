@@ -17,17 +17,17 @@ def _windows_lease_enabled():
 
 @contextmanager
 def music_binary_guard(binary, *, cancelled):
-    def stop():
-        if cancelled():
+    def stop(query=cancelled):
+        if query():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
 
     stop()
     identity = jobs.file_identity(jobs.regular_file(binary))
 
-    def full_read():
-        stop()
+    def full_read(query=cancelled):
+        stop(query)
         try:
-            return jobs.sha256_file(binary, cancelled=cancelled, expected_identity=identity)
+            return jobs.sha256_file(binary, cancelled=query, expected_identity=identity)
         except jobs.RenderCancelled as exc:
             raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
 
@@ -46,19 +46,19 @@ def music_binary_guard(binary, *, cancelled):
         def changed():
             raise RuntimeError('The selected FFmpeg executable changed during music generation.')
 
-        def check(*, final=False):
+        def check(*, final=False, query=cancelled):
             if finished:
                 raise RuntimeError('The music executable guard is already closed.')
-            stop()
+            stop(query)
             if stream is not None:
                 if (jobs.file_identity(jobs.regular_file(binary)) != identity
                         or jobs.file_identity(os.fstat(stream.fileno())) != identity
                         or stream_change_time(stream) != native_time):
                     changed()
             if stream is None or final:
-                if full_read() != digest:
+                if full_read(query) != digest:
                     changed()
-            stop()
+            stop(query)
 
         def finish():
             nonlocal finished
