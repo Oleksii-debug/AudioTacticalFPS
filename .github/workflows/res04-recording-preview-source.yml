@@ -3,12 +3,40 @@ name: RES-04 recording preview selection
 on:
   push:
     branches: [res04/recording-preview-selection-20261209]
+  pull_request:
+    branches:
+      - resonance/product-completion-current-20261204
+      - carr-library
+    paths:
+      - '.github/workflows/res04-recording-preview-source.yml'
+      - 'carr-library/src/carr_library/ui/recording*.py'
+      - 'carr-library/src/carr_library/ui/operation_progress.py'
+      - 'carr-library/src/carr_library/ui/studio_dialog_language.py'
+      - 'carr-library/src/carr_library/audio/*recording*.py'
+      - 'carr-library/src/carr_library/audio/capture_types.py'
+      - 'carr-library/src/carr_library/audio/playback*.py'
+      - 'carr-library/src/carr_library/audio/player.py'
+      - 'carr-library/src/carr_library/progress*.py'
+      - 'carr-library/src/carr_library/operations/broker.py'
+      - 'carr-library/src/carr_library/operations/facade.py'
+      - 'carr-library/tests/ui/test_recording_dialog.py'
+      - 'carr-library/tests/ui/test_recording_preview_lifecycle.py'
+      - 'carr-library/tests/ui/test_operation_progress.py'
+      - 'carr-library/tests/audio/test_playback.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/packaging/windows*-cp311.lock'
+      - 'carr-library/pyproject.toml'
 
 permissions:
   contents: read
 
 jobs:
   source:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       (github.base_ref == 'resonance/product-completion-current-20261204' ||
+        github.head_ref == 'resonance/product-completion-current-20261204'))
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -20,7 +48,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -31,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -74,13 +102,28 @@ jobs:
       - name: Require recording callbacks and shared media handoff
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_recording_dialog.py tests/ui/test_operation_progress.py 2>&1 | tee recording-preview-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/ui/test_recording_dialog.py \
+            tests/ui/test_recording_preview_lifecycle.py \
+            tests/ui/test_operation_progress.py \
+            2>&1 | tee recording-preview-results/source-tests.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('recording-preview-results/source-tests.txt').read_text(encoding='utf-8')
+          for suite, minimum in (('test_recording_dialog', 247),
+                                 ('test_recording_preview_lifecycle', 2),
+                                 ('test_operation_progress', 1)):
+              rows = re.findall(r'^PASS: tests/ui/' + suite + r'\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+              if len(rows) != 1 or int(rows[0]) < minimum:
+                  raise SystemExit('Missing complete recording source receipt: ' + suite)
+          PY
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: recording-preview-${{ matrix.os }}-${{ github.sha }}
+          name: recording-preview-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/recording-preview-results/
           if-no-files-found: error
           retention-days: 7
