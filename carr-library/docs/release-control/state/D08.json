@@ -747,7 +747,11 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086185061/job/150992044467",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086236114/job/150992200932",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086929392/job/150994445328",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086929392/job/150994445558"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49086929392/job/150994445558",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012303832",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012304054",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866056",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866265"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
@@ -761,13 +765,10 @@
         3956,
         4030
       ],
-      "pending_run": [
-        49092141417,
-        49092147102
-      ],
+      "pending_run": [],
       "blocker": "D08-C exact common candidate full import→play→convert→reopen/recovery with actual physical hearing and manual NVDA remains unaccepted; no new final package authorization or build.",
-      "next_action": "Accept combined current recovery/product runs 49092147102/49092141417 when terminal; retain donor source results and exact 7 postimages. No duplicate CI. D08-C still requires authorized physical hearing and manual NVDA full import/play/convert/reopen/recovery on compatible elected candidate. No final package before D17-B and permission.",
-      "updated_utc": "2026-12-13T09:21:02Z",
+      "next_action": "Retain combined 49092141417/49092147102 terminal scoped acceptance; no unchanged rerun. D08-C still requires authorized physical hearing and manual NVDA full import/play/convert/reopen/recovery on compatible elected candidate. Follow material changes in #2204 and active #3933/#3956/#4030; no competing CI or final package before D17-B and permission.",
+      "updated_utc": "2026-12-13T10:12:07Z",
       "independent_picker_8ea_execution_review": {
         "status": "FAIL",
         "source_commit": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
@@ -3580,6 +3581,87 @@
         ],
         "whole_criterion_promoted": false,
         "updated_utc": "2026-12-13T09:21:02Z"
+      },
+      "terminal_combined_product_recovery_6cde_20261213": {
+        "status": "SCOPED_COMBINED_PRIMARY_PASS",
+        "observed_product_sha": "6cde554962ce85bab9711c40503b8edcad0e8aa9",
+        "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+        "primary_log_review": [
+          {
+            "run": 49092141417,
+            "job": 151012303832,
+            "os": "Linux",
+            "suites": 24,
+            "distinct_suites": 12,
+            "passed": 758,
+            "failed": 0,
+            "skipped": 0,
+            "installed_inventory_matches": 12,
+            "installed_python_files": 539,
+            "artifact": 16667386285,
+            "digest": "1def6f52f205ebdc2fbb0d3d8a6830233c4906f6b1ad38de09d11305196fcc7e"
+          },
+          {
+            "run": 49092141417,
+            "job": 151012304054,
+            "os": "Windows",
+            "suites": 24,
+            "distinct_suites": 12,
+            "passed": 758,
+            "failed": 0,
+            "skipped": 0,
+            "installed_inventory_matches": 12,
+            "installed_python_files": 539,
+            "native": {
+              "en": 31,
+              "uk": 31,
+              "nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "native_folder_picker": "NOT_RUN"
+            },
+            "artifact": 16666738804,
+            "digest": "3584a03464d195fce92ac47b2f4ce5046a0fbfcee5733284a9b0f5c676360ab3"
+          },
+          {
+            "run": 49092147102,
+            "job": 151010866056,
+            "os": "Windows",
+            "suites": 73,
+            "passed": 1582,
+            "failed": 0,
+            "skipped": 0,
+            "native": {
+              "en": 98,
+              "uk": 98,
+              "nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN"
+            },
+            "artifact": 16667426648,
+            "digest": "68a9963eee80f620e4a83c6ec23e175723e1964a15c90ef1f159d724be9a95fc"
+          },
+          {
+            "run": 49092147102,
+            "job": 151010866265,
+            "os": "Linux",
+            "suites": 67,
+            "passed": 1593,
+            "failed": 0,
+            "skipped": 0,
+            "artifact": 16667162639,
+            "digest": "2299abf97f5a0f3bb7910e6d56422cbd593294dc747593a23eb08aed71692cb3"
+          }
+        ],
+        "verified_scope": "Combined exact current product/recovery primary logs independently reviewed: all four jobs SUCCESS, all 188 JUnit suite executions strict PASS, 4691 passed, 0 failed/skipped/nonzero pytest exits. Product source and installed 12 suites each on each OS, 758 combined per OS, 12 installed checks match 539 declared Python files each OS. Windows native library lifecycle 31 checks per EN/UK and native Save All/Ctrl+S/deferred-close 98 per EN/UK; NVDA and physical keyboard NOT_RUN, Linux Windows-only step skipped by design. Both workflows verified unchanged exact source. Artifact digest metadata recorded, original ZIP bytes not independently downloaded. This closes pending combined #4027/#4028/#4029 recovery/product evidence only; not full D08-C media journey, physical audio, or all transitive dependency compatibility on elected ab1f6ea. D08-A/B scoped DONE remain unchanged. Adjacent D02/04/07/09/10/12/15/16/17/18 reviewed: remaining external human/quality/resources or active owner CI, D15 done; no independent complete CEU identified. #3933/#3956/#4030 active, #2204 open, #3307 merged; no competing patch, CI dispatch, final package or new DONE.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012303832",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092141417/job/151012304054",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866056",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49092147102/job/151010866265"
+        ],
+        "whole_criterion_promoted": false,
+        "updated_utc": "2026-12-13T10:12:07Z"
       }
     }
   ]
