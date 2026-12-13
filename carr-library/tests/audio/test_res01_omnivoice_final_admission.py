@@ -220,3 +220,86 @@ def test_parent_peak_scan_cancellation_never_publishes(voice, tmp_path, monkeypa
                           language='pl', cancelled=lambda: stopped)
     assert not target.exists()
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('phase', ['runtime', 'manifest', 'output'])
+def test_legacy_final_validation_observes_pure_stop(voice, tmp_path, monkeypatch, phase):
+    from contextlib import contextmanager
+    from threading import Event
+    engine, _, reference = voice
+    original = reference.read_bytes()
+    stop = Event()
+    seen = []
+    actual_runtime = omni._runtime
+    actual_verify = LocalModelManifest.verify
+    actual_hash = omni.sha256_file
+    counts = {'runtime': 0, 'output': 0}
+
+    @contextmanager
+    def runtime(root, cancelled, **kwargs):
+        counts['runtime'] += 1
+        if phase == 'runtime' and counts['runtime'] == 2:
+            seen.append(phase)
+            stop.set()
+            with actual_runtime(root, cancelled, **kwargs):
+                pytest.fail('Final runtime verification ignored pure Stop')
+            return
+        with actual_runtime(root, cancelled, **kwargs) as result:
+            yield result
+
+    def verify(self, **kwargs):
+        if phase == 'manifest':
+            seen.append(phase)
+            stop.set()
+            actual_verify(self, **kwargs)
+            pytest.fail('Final profile verification ignored pure Stop')
+        return actual_verify(self, **kwargs)
+
+    def hash_output(path, **kwargs):
+        counts['output'] += 1
+        if phase == 'output' and counts['output'] == 2:
+            seen.append(phase)
+            stop.set()
+            actual_hash(path, **kwargs)
+            pytest.fail('Final output verification ignored pure Stop')
+        return actual_hash(path, **kwargs)
+
+    monkeypatch.setattr(omni, '_runtime', runtime)
+    monkeypatch.setattr(LocalModelManifest, 'verify', verify)
+    monkeypatch.setattr(omni, 'sha256_file', hash_output)
+    target = tmp_path / 'final-stop.wav'
+    with pytest.raises(InterruptedError, match='cancelled'):
+        engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                          language='pl', cancelled=stop.is_set)
+    assert seen == [phase]
+    assert not target.exists()
+    assert reference.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+def test_legacy_profile_publication_observes_pure_stop(voice, tmp_path, monkeypatch):
+    from threading import Event
+    _, root, reference = voice
+    stop = Event()
+    actual_verify = LocalModelManifest.verify
+    checks = []
+
+    def verify(self, **kwargs):
+        if kwargs.get('require_unlinked'):
+            checks.append(self.path)
+            if len(checks) == 2:
+                stop.set()
+                actual_verify(self, **kwargs)
+                pytest.fail('Final private profile verification ignored pure Stop')
+        return actual_verify(self, **kwargs)
+
+    monkeypatch.setattr(LocalModelManifest, 'verify', verify)
+    target = tmp_path / 'stopped-profile'
+    original = reference.read_bytes()
+    with pytest.raises(InterruptedError, match='cancelled'):
+        omni.prepare_profile(reference, 'Synthetic text.', root, target, name='Synthetic',
+                             languages=['pl'], device='CPU', authorized=True, cancelled=stop.is_set)
+    assert len(checks) == 2
+    assert not target.exists()
+    assert reference.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
