@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "apstep11-d02-clipboard-capture-primary-20261214",
+  "pr": 4166,
+  "base_sha": "e9a5fa15c5b10e795ff68c7efec5a53369c5d8aa",
+  "head_sha": "6a06bfc42e8e64c37c324638bb17c40ee0fede6a",
+  "git_tree": "14f9c63e7e6c4d4d23f20461ff827ea7928e3f4d",
+  "run_id": 49206327985,
+  "scope": "Local exact-source fault replay and ordinary consumer extraction. Synthetic native clipboard, localization, narration/storage/editor collaborators; full product and native NVDA not executed locally.",
+  "original_source_blob": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
+  "corrected_source_blob": "733705535e56ebe4c9f3981fce1ca3ac3b760c8e",
+  "test_blob": "ecef5c65482b124074b7c33112f5d6972d258546",
+  "workflow_blob": "40cab01d26f5e42baccb6a793fe3ce660cf3533b",
+  "consumer": {
+    "path": "carr-library/src/carr_library/ui/productivity.py",
+    "blob": "93df440fadfd617576999f3ff85520675272e9fb",
+    "exact_extraction": "class NarrationActions: to immediately before the two-newline delimiter preceding def install_productivity_actions; 3864 ASCII characters, FNV-1a ce9703c7",
+    "extracted_sha256": "9c2d468f10f3282895abc47751c7fcbb9d6d73da5c4b32ae17435ea6f98725e5"
+  },
+  "local_environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "os": "Linux",
+    "flags": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1"
+  },
+  "tests": [
+    {
+      "scope": "full clipboard adapter fault-boundary replay",
+      "baseline": {
+        "passed": 1,
+        "failed": 5,
+        "exit": 1,
+        "log_sha256": "18c060cf81cb758069cce130c30e1a96ec652a91ecfe1e3e5725f0842455e067"
+      },
+      "corrected": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "log_sha256": "4729102e59db75b5820273a0249979ca622611e03b653c221e4dadacd7a4b70d",
+        "junit_sha256": "87fa006dd80cea44d2f051ca7007772e377e01249624baebe9d4672e542e2f0e"
+      },
+      "harness_sha256": "7393cfe3d61de10c9fdf8f2d7d669af99403d8040b71757b49dd0c9fdf3ca5e3",
+      "observed": "OSError, KeyboardInterrupt, SystemExit, unsupported Unicode format and capture refusal were masked by secondary native Close failure. After fix, original type/identity and fixed note retained; successful transfer with failed close still raises. Explicit retry after close capability returns exact CRLF and Ukrainian text."
+    },
+    {
+      "scope": "ordinary NarrationActions.clipboard source class extraction, EN/UK",
+      "baseline": {
+        "passed": 0,
+        "failed": 2,
+        "exit": 1,
+        "log_sha256": "8d9e8cd96678a9ad12f00eb287cbddd1c2be8aa801b008a1b052ea2b2846974e"
+      },
+      "corrected": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "log_sha256": "149e983c325e1215d8fe411fd58fb9c0fa38bc5dfa119c4a6a92d44ee61e3e10",
+        "junit_sha256": "e3e487164ac644de696a770b0deadf534fc34c3bada98a25009e6d3ad3618af1"
+      },
+      "harness_sha256": "ba9f1edc80690ed537528f5c87f421d6fb1dcc06dfcc6f0bb83432fd74d7ce8e",
+      "observed": "Both locales originally report the close error instead of primary format refusal. Corrected source consumer reports original refusal; zero editor opens before explicit retry. After synthetic clipboard close recovers, exactly one unsaved editor copy, byte-preserving original text, absent source location/path, no project directory created."
+    }
+  ],
+  "repository_reproduction": {
+    "command": "From carr-library on the exact candidate with declared test dependencies: python -B scripts/ci_check.py tests/ui/test_clipboard_reading.py",
+    "note": "Seven new regression executions appended to existing module; the exact published full module has not yet been executed in this session. Local extracted consumer is not installed application qualification. Raw local harness/log hashes are recorded; no claim that raw local artifacts are uploaded."
+  },
+  "next_action": "Consume existing source-only Windows gate 49206327985, verify full cohort and test_clipboard_reading.py result; reconcile current #2204 preimages and workflow union, preserve all original cases and integrate only with adequate evidence. No repeat CI, no new CEU or final release promotion."
+}
