@@ -1630,14 +1630,16 @@
     "pending_run": [
       49363431168,
       49363431400,
-      49363431457
+      49363431457,
+      49369257300,
+      49369257292
     ],
     "changed_blobs": {
       "carr-library/tests/search/test_res11_model_free_evaluation.py": "dfa296049ed718c52a1c6cb97f5266ffba0ff3ba"
     },
     "verified_scope": "The model-free LibraryApp adapter now accepts optional edition=None and retains edition metadata. The test ID literals use the same one-backslash Python NUL separator as the fixture's existing SHA-256 assertions; readback confirmed both work_id and edition_id lines and the retained edition assertion. Exact preimage matched #4380 base; the one-file postimage was read back on the 89-selector candidate. The existing selector already contains this test file, so no duplicate selector was added.",
-    "next_action": "Consume #4386 exact-head runs 49363431168/49363431400/49363431457 and inspect whether the edition-metadata assertion executes. Do not promote D11 CEU status; D11 A/B/C were already DONE and remain unchanged.",
-    "candidate_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "next_action": "Consume exact #4393 product runs49369257300/49369257292 and #4386 runs49363431168/49363431400/49363431457; confirm edition-metadata assertion executes. D11 A/B/C were already DONE and remain unchanged; this is a fixture/integration regression receipt, not a new CEU.",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
     "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
     "parent_sha": "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
     "composite_parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
@@ -1654,8 +1656,15 @@
     "verified_compare": "8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937: ahead 4 / behind 0 / 15 changed paths; complete tree non-truncated; 89/89 unique selectors resolve.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937"
-    ]
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e132fcb063536272b631565e39a6ce0c99b0630d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292"
+    ],
+    "selector_total_including_windows_only": 90,
+    "integrated_exact_runs": [
+      49369257300,
+      49369257292
+    ],
+    "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
   }
 }
