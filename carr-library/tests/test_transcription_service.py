@@ -801,6 +801,84 @@ def test_resources_are_released_after_success_or_worker_failure(prepared_environ
             assert mode == 'nonzero'
         assert ResourceBroker.for_app(app.library_root).snapshot()['leases'] == []
 
+
+@pytest.mark.parametrize('phase', ['prelaunch', 'running', 'finalizing'])
+def test_resource_safety_stop_prevents_launch_or_acceptance(
+        prepared_environment, real_protocol_child, monkeypatch, phase):
+    """Inject a latched telemetry fault into the real lease, not actual GPU telemetry."""
+    from contextlib import contextmanager
+    from carr_library.operations import ResourceBroker
+
+    app, manifest, source, settings = prepared_environment(
+        'wait' if phase == 'running' else 'success')
+    identity = app.prepare([source], manifest, settings)
+    job = app._job(identity)
+    definition = (job / 'job.json').read_bytes()
+    broker = ResourceBroker.for_app(app.library_root)
+    app._broker = broker
+    reached = threading.Event()
+    closed = []
+
+    class InjectedMonitor:
+        def fault(self):
+            return 'Synthetic latched thermal fault' if reached.is_set() else None
+
+        def close(self):
+            closed.append(True)
+
+    reserve = broker.reserve
+
+    @contextmanager
+    def with_fault(request, **options):
+        with reserve(request, **options) as lease:
+            assert options['operation_id'] == 'asr:' + identity
+            assert lease._thermal_monitor is None
+            lease._thermal_monitor = InjectedMonitor()
+            yield lease
+
+    monkeypatch.setattr(broker, 'reserve', with_fault)
+    if phase == 'prelaunch':
+        review = service.review_runtime
+
+        def after_review(*args, **kwargs):
+            result = review(*args, **kwargs)
+            reached.set()
+            return result
+
+        monkeypatch.setattr(service, 'review_runtime', after_review)
+    elif phase == 'finalizing':
+        verify = service.verify_completion
+
+        def after_verify(*args, **kwargs):
+            result = verify(*args, **kwargs)
+            reached.set()
+            return result
+
+        monkeypatch.setattr(service, 'verify_completion', after_verify)
+
+    def advanced(done, total, state):
+        if phase == 'running' and state == 'processing':
+            reached.set()
+
+    with pytest.raises(InterruptedError, match='resource safety stop'):
+        app.run(identity, manifest, progress=advanced, timeout=5)
+
+    assert reached.is_set() and closed == [True]
+    assert broker.snapshot()['leases'] == []
+    assert (job / 'job.json').read_bytes() == definition
+    assert read_definition(job)['inputs'][0]['sha256'] == checksum(source.read_bytes())
+    if phase == 'prelaunch':
+        assert not (job / 'job_config.json').exists()
+        assert not (job / 'job_status.json').exists()
+    else:
+        state = read_json(job / 'execution.json')
+        assert state['state'] == 'cancelled'
+        assert state['termination']['phase'] == phase
+        assert state['termination']['reason'] == 'cancel_requested'
+    with pytest.raises((ValueError, FileNotFoundError)):
+        app.completed(identity)
+
+
 def test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission(
         prepared_environment, tmp_path, monkeypatch):
     import subprocess
