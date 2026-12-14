@@ -22,15 +22,26 @@ def _retained_stage(*, prefix, directory):
     """Keep private scratch until its existing native owner confirms shutdown."""
     stage = TemporaryDirectory(prefix=prefix, dir=directory)
     retained = False
+    primary = None
     try:
         yield stage.name
     except AudioCleanupPending as exc:
         retained = True
         exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
         raise
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
         if not retained:
-            stage.cleanup()
+            try:
+                stage.cleanup()
+            except Exception:
+                if primary is None:
+                    raise
+                # Never turn a failed or cancelled voice operation into a
+                # different failure merely because private scratch remains.
+                primary.add_note('KX-47 private scratch cleanup failed; local cleanup is still required.')
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
