@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T17:31:39.912Z",
+  "updated_utc": "2026-12-14T17:41:26.101Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2704,5 +2704,68 @@
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res15_apstep26_ocr_public_discovery_close_retry_consumer_test_20261214": {
+    "recorded_utc": "2026-12-14T17:41:26.101Z",
+    "status": "CONSUMER_RETRY_REGRESSION_PREPARED_ON_ISOLATED_SCRATCH_NOT_RUN",
+    "direction": "D10-A",
+    "pr": 4377,
+    "pr_head": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+    "donor_run": {
+      "id": 49347325603,
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "status": "queued",
+      "jobs": {
+        "windows": {
+          "id": 151858677391,
+          "status": "queued"
+        },
+        "ubuntu": {
+          "id": 151858677999,
+          "status": "queued"
+        }
+      }
+    },
+    "preferred_source_successor": {
+      "branch": "scratch/res10-ocr-tempfile-creation-cleanup-20261214",
+      "commit": "55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "parent": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e"
+    },
+    "consumer_test_successor": {
+      "branch": "scratch/res10-ocr-discovery-consumer-retry-20261214",
+      "commit": "ca287b1408c004e0f501217d347e92a10c09925d",
+      "parent": "55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "compare_from_pr_head": {
+        "ahead_by": 2,
+        "behind_by": 0,
+        "changed_paths": [
+          "carr-library/src/carr_library/extract/ocr_languages.py",
+          "carr-library/tests/extract/test_ocr_languages.py"
+        ]
+      },
+      "test": "test_discover_languages_close_failure_preserves_saved_preset_and_allows_retry",
+      "scenarios": [
+        "public discover_languages: version capture succeeds; list-languages child exits 7",
+        "stdout close raises OSError during second capture",
+        "CalledProcessError remains primary cause and carries cleanup note",
+        "all four file-backed capture descriptors close",
+        "saved automatic-language preset bytes and SHA256 remain unchanged",
+        "same-runtime retry returns eng and ukr and closes all new descriptors"
+      ]
+    },
+    "verified_scope": "The prepared source successor 55cb is an isolated ExitStack cleanup correction with its own direct helper tests. The further consumer-test successor ca287 adds a public discover_languages close-failure/retry regression and saved-preset byte/hash invariant. The exact commit comparison from PR head is two commits ahead, zero behind, with only the OCR source and its existing test module changed. Test code was read back and reviewed, but NOT executed; this is not OCR recognition, CER, typography, rights, installed-wheel, native Windows, keyboard or NVDA evidence.",
+    "test_command": "NOT_RUN. Existing exact PR run 49347325603 is queued on old head 58f6f4d; it cannot validate successor 55cb or ca287.",
+    "blocker": "Existing PR #4377 dual-OS Source+Installed run remains queued. The new consumer test is scratch-only and has no CI result. D10-B independent human/right-cleared reference, rights, CER and typography thresholds remain open.",
+    "next_action": "Keep #4377 head frozen until run 49347325603 is terminal; inspect both primary logs/JUnit and installed-origin receipts. Then re-read current receiver, advance the existing #4377 branch with expected-head protection to the reviewed successor including ca287 only if the test is compatible, and run fresh exact-head Windows/Ubuntu Source+Installed. Preserve tests/extract/test_ocr_languages.py exactly once in the next shared selector. Do not claim D10-B quality/rights/human acceptance or D10-C native/manual acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ca287b1408c004e0f501217d347e92a10c09925d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7708100000"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
