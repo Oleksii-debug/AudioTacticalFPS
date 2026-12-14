@@ -155,6 +155,7 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                     raise ValueError('The selected export destination changed before copying.')
                 stage = Path(tempfile.mkdtemp(prefix='.transcription-export-', dir=parent))
                 stage_identity = _directory_identity(stage)
+                primary = None
                 try:
                     staged_identities = {}
                     originals = jobs.checked_directory(summary['results_root'])
@@ -230,17 +231,23 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                     result = dict(status='complete', path=str(destination), job_id=identity,
                         completion_sha256=summary['completion_sha256'], files=len(rows),
                         historical=True, runtime_current_verified=False)
+                except BaseException as error:
+                    primary = error
+                    raise
                 finally:
-                    if stage is not None and optional_present(stage):
-                        try:
+                    try:
+                        if stage is not None and optional_present(stage):
                             if _directory_identity(stage) != stage_identity:
                                 raise ValueError('The owned export stage was replaced; preserve it for inspection.')
                             shutil.rmtree(stage)
-                        except OSError:
-                            if published:
-                                warning = 'The export is complete; an owned temporary directory needs cleanup.'
-                            else:
-                                raise
+                    except Exception as cleanup_error:
+                        if primary is not None:
+                            primary.add_note('The transcript export stage cleanup also failed; '
+                                             'preserve it for inspection (' + type(cleanup_error).__name__ + ').')
+                        elif published:
+                            warning = 'The export is complete; an owned temporary directory needs cleanup.'
+                        else:
+                            raise
     except BaseException:
         if result is None:
             raise
