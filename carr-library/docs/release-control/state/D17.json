@@ -1490,7 +1490,7 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
       "blocker": "The selector composition has moved to candidate PR #4364 (base live receiver 852a53a, head 54a73024166f59b1471406f9efe6ffb80e26dd5e). Its exact Source+Installed run 49335737022 is pending with Ubuntu 151816939914 and Windows 151816940498 queued. Independent review found a truthful-receipt defect: CPU-only limits are accepted and applied, but _verify_job_limits still reports JOB_COMMITTED_MEMORY with job_memory_limit_bytes=0. Do not mark ready or merge even if this current run passes; fix the receipt and add a CPU-only regression after the queued run terminates, then run the new exact head. Donor runs remain queued: #4355 49321549959; #4356 49321784903, 49321784489, 49321784622; #3933 49289548082; #4324 49330755094. Historical #4324 run 49263650054 remains terminal Ubuntu FAILURE/Windows PASS. #4357 run 49328842140 remains a draft with an incomplete fixture. P8 parity and V3-08 independent quality remain FAIL; D17-C signed/manual/update/rollback acceptance remains separate.",
-      "next_action": "Do not create another selector-composition branch: PR #4364 already adds the four receiver suite selectors, both provider fixtures, publication regression, and Windows JobProcess resource-limit API on the current receiver. First consume exact Source+Installed run 49335737022 (Ubuntu 151816939914; Windows 151816940498) and inspect primary logs, JUnit and installed-origin receipt. After that run terminates, fix the CPU-only receipt defect in _verify_job_limits: either reject CPU-only mode explicitly or report the actually applied limit(s), and add a CPU-only regression proving the affinity flag/mask, zero memory limit and truthful metric. Keep #4364 DRAFT; run the new exact head Source+Installed after the fix. Separately consume donor gates #4355 run 49321549959, #4356 runs 49321784903/49321784489/49321784622, #3933 run 49289548082, and #4324 exact-head run 49330755094. Preserve #4324 historical failure 49263650054 and keep #4357 incomplete-fixture draft 49328842140 unmerged. Once exact donor and candidate gates PASS, re-read live #2204 head and all preimages, then perform the five-path P8 staged source-lock reseal atomically. P8 native trace remains blocked until the already-recorded original report artifact and both presealed model bundles are present locally and an authorized isolated native Linux executor has OS-level egress denial; use only the exact command in apstep16_p8_external_trace_execution_contract. No model downloads, no retry of original P8 FAIL, no D17-B/D17-C or CEU promotion.",
+      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.",
       "updated_utc": "2026-12-14T16:40:17Z",
       "component_completions": [
         {
@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:54:14Z",
+  "updated_utc": "2026-12-14T16:59:20.365Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8894,5 +8894,49 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339970227",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4366"
     ]
+  },
+  "res15_apstep40_receiver_refresh_20261214": {
+    "recorded_utc": "2026-12-14T16:59:20.365Z",
+    "status": "RECEIVER_ADVANCED_AFTER_SCRATCH_SUCCESSOR_REVIEW",
+    "current_receiver": {
+      "pr": 2204,
+      "head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "tree": "67a90bc415958838a86bfa575272571e52c34d9c",
+      "base": "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+    },
+    "candidate": {
+      "pr": 4364,
+      "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "run": 49335737022,
+      "status": "pending",
+      "jobs": "Ubuntu and Windows queued"
+    },
+    "scratch_successor": {
+      "branch": "scratch/res15-cpu-only-receipt-20261214",
+      "commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+      "parent": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "helper_replay": "15 assertion groups PASS; full module/native Windows NOT_RUN"
+    },
+    "receiver_delta_from_last_verified_226510": {
+      "ahead_by": 2,
+      "behind_by": 0,
+      "paths": [
+        "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "carr-library/src/carr_library/extract/ocr_languages.py",
+        "carr-library/tests/audio/test_res04_consolidation_settlement.py",
+        "carr-library/tests/extract/test_ocr_languages.py"
+      ]
+    },
+    "overlap_with_d17b_candidate_paths": 0,
+    "verified_scope": "The current receiver advanced by two commits/four paths after 22651034; none overlaps the six paths in #4364. The scratch CPU-only receipt correction remains valid as a two-file successor to frozen #4364 head, but must be recomposed onto 7d68011 after the active exact run is terminal and receiver preimages are re-read.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7757d10b36f97ee2fc9181ace6cc57a70f839347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED."
   }
 }
