@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "scope": "Finite D08 ordinary conversion consumer, combined #4234 and #4197; no whole CEU promotion.",
+  "base_sha": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "base_tree": "b22b5f8e2814ad5e1771db749db3e8d4f28a7780",
+  "product_runtime_tree": "1e5a6652ce360e3764ed1bab9f422d07ebfbf337",
+  "donors": [
+    {
+      "pr": 4234,
+      "sha": "660d5dd1778c1680de23ac35504e55051db5f6c8",
+      "path": "audio/media_worker.py",
+      "blob": "98ecdd13707a9c94bd9fc9ff329d8cd18d37fd0c",
+      "base_blob": "94169e828d4f7b1cd222bd462fee111861009703",
+      "run": 49220186912
+    },
+    {
+      "pr": 4197,
+      "sha": "20720c02c09e2c7184c0754fcba4c48099212a4d",
+      "path": "audio/media_conversion.py",
+      "blob": "70e3b4da47afdf4ef5d8b09c7c0648c0bdb83c4b",
+      "base_blob": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "run": 49215251337
+    }
+  ],
+  "local_runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "ffmpeg": "7.1.5",
+    "original_wheel_run": 49184318344,
+    "original_wheel_artifact": 16704924446,
+    "original_wheel_source": "79e70963f1e12f287707791ee52891fddee29cf5",
+    "archive_sha256": "fbe068ee54960c1f5337fda3ae3b3e88d17253ab7610731c60253daf105d37ac",
+    "crc": "Outer archive and wheel passed",
+    "method": "Historical unpacked wheel plus exact Git-blob verified base and donor source overlays; not a new installed artifact. First runs retained original five non-media dependencies; final run overlaid all five exact changed current dependencies and checked non-truncated live package tree."
+  },
+  "test": {
+    "path": "test_consumer.py",
+    "blob": "010843902323ab386995f27ee4d4a5882cfc2b07",
+    "sha256": "15a09cdc133cd6346acf158ad09779e25ca5d38a4825faf8bff8bb904206291d",
+    "command": "PYTHONPATH=<composed-package-root> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -s test_consumer.py",
+    "cases": 6,
+    "scenario": "Real LibraryApp, resource broker, two original Unicode WAVs, real FFmpeg, fault injection only at retained second-item extent reader and private stage removal. Actual repeated verify/reopen, Resume, export. Assertions after recovery inspect exact primary cause chain including ResourceCancelled."
+  },
+  "runs": [
+    {
+      "variant": "initial union fixture (incorrect one-level cause expectation)",
+      "pass": 2,
+      "fail": 4,
+      "log_sha256": "b13236abd1198d47e0167d7962d4a9cb0a600339d138cb8144567b0cd16c4c00"
+    },
+    {
+      "variant": "base runtime with corrected fixture",
+      "pass": 0,
+      "fail": 6,
+      "log_sha256": "60ea9ed23d82ace55cbc00b83cb9c973f2b142e0a5f351d1d566b4b4280d256e"
+    },
+    {
+      "variant": "only #4234",
+      "pass": 3,
+      "fail": 3,
+      "log_sha256": "0e0462b36e8244f2dea00fe912003e87b01aa08979f739af0b1a91fdc6fd0320"
+    },
+    {
+      "variant": "both fixes",
+      "pass": 6,
+      "fail": 0,
+      "log_sha256": "d5061a5c47790b2e3e6317f8d6e4dcf551c7234fb59209b7367d7e7ffd1a6b7f"
+    },
+    {
+      "variant": "both fixes plus loaded dependency inventory",
+      "pass": 6,
+      "fail": 0,
+      "log_sha256": "26d48fa9f16f48a00e254c09b51bdf189a6dfaf8237cb51cdfd661a73ea40203"
+    },
+    {
+      "variant": "both fixes plus five exact current dependency postimages",
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 7.91,
+      "log_sha256": "fc20283cf8a6f274189480c48da3c4b9b6118025401db6598d71bd01a4c9ec04"
+    }
+  ],
+  "loaded_modules": {
+    "count": 68,
+    "exact_current": 66,
+    "exact_donors": 2,
+    "other_drift": 0,
+    "manifest_blob": "d06a301ec880cd5ff5834a8588d5a32580f5cec6",
+    "manifest_sha256": "b05817111bc0716ceb1c83d42c1481af3e8f2652ed9c305f209edc2f9c8e5eed"
+  },
+  "final_observations": {
+    "all_cases": {
+      "second_unpublished": true,
+      "first_verified": true,
+      "first_audio_sha256": "b8cb3f2fc0cf53331978addd65e0295de6f02fe974d6f7fa9fd224a5bff498cc",
+      "first_audio_and_receipt_unchanged": true,
+      "originals_and_retained_copies_unchanged": true,
+      "definition_unchanged": true,
+      "post_stop_recipe_calls": 0,
+      "post_stop_processor_calls": 0,
+      "resume_indices": [
+        2
+      ],
+      "final_verified_count": 2,
+      "export_hashes_match": true,
+      "leases": 0
+    },
+    "cases": [
+      [
+        "restore-stop",
+        "normal",
+        "ResourceCancelled",
+        "cancelled",
+        []
+      ],
+      [
+        "read-stop",
+        "normal",
+        "ResourceCancelled",
+        "cancelled",
+        [
+          "reader restoration OSError"
+        ]
+      ],
+      [
+        "read-failure",
+        "normal",
+        "original OSError",
+        "failed",
+        [
+          "reader restoration OSError"
+        ]
+      ],
+      [
+        "restore-stop",
+        "remove-error",
+        "ResourceCancelled",
+        "cancelled",
+        [
+          "stage cleanup errno13"
+        ]
+      ],
+      [
+        "read-stop",
+        "remove-error",
+        "ResourceCancelled",
+        "cancelled",
+        [
+          "reader restoration OSError",
+          "stage cleanup errno13"
+        ]
+      ],
+      [
+        "read-failure",
+        "remove-error",
+        "original OSError",
+        "failed",
+        [
+          "reader restoration OSError",
+          "stage cleanup errno13"
+        ]
+      ]
+    ]
+  },
+  "limits": "Original full local git clone unavailable due DNS; source projection all 68 loaded product files matched current tree plus donors, but other files, pinned dependencies, fresh installed wheel, actual native Windows, manual NVDA, physical audio, final release and CEU not accepted. Existing CI queued; no duplicate CI. Both fixes needed, preserve independent scopes and reconcile concurrent media hunks before normal merge. Raw local log hashes recorded, not full raw logs uploaded.",
+  "next_action": "Consume exact #4234 run49220186912 and #4197 run49215251337. Verify fresh parent postimages and current source gates, receive both compatible fixes and run this six-case cross-regression on resulting product source/installed candidate. Keep D08-C physical/manual separate.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:18]"
+}
