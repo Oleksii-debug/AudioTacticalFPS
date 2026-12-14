@@ -324,3 +324,59 @@ def test_wrapped_quote_controller_save_reopen_undo_redo(tmp_path):
     assert restored.redo_preparation()
     assert restored.script == script
     assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source,expected', (
+    ('“Bring the lamp,” said Mara. The room was dark.',
+     [('Bring the lamp,', '', 'said Mara. The room was dark.')]),
+    ('«Зачекай!» — сказала Олена. За вікном було темно.',
+     [('Зачекай!', '', '— сказала Олена. За вікном було темно.')]),
+    ('The door opened. Mara asked, “Ready?” “Yes,” said Nora. The lamp flickered.',
+     [('Ready?', 'The door opened. Mara asked,', ''),
+      ('Yes,', '', 'said Nora. The lamp flickered.')]),
+    ('“I can walk,” said Mara. The room fell silent. Nora asked, “How far?”',
+     [('I can walk,', '', 'said Mara.'),
+      ('How far?', 'The room fell silent. Nora asked,', '')]),
+    ('«Я готова», — сказала Олена. Марко запитав: «Куди?»',
+     [('Я готова', '', ', — сказала Олена.'),
+      ('Куди?', 'Марко запитав:', '')]),
+))
+def test_segmented_reporting_boundaries_preserve_raw_partition(source, expected):
+    proposal = suggest(source)
+    assert [(t.spoken, t.narration_before, t.narration_after)
+            for t in proposal.turns] == expected
+    assert all(t.suggested_role == 'Dialogue' for t in proposal.turns)
+    assert ''.join(t.raw for t in proposal.turns) == source
+    assert all(source[t.start:t.end] == t.raw for t in proposal.turns)
+    assert proposal == suggest(source)
+    roles = tuple('Actor' for _ in expected)
+    script = approved_script(source, proposal, roles)
+    parts = [(r, s) for spoken, before, after in expected for r, s in
+             (('Narrator', before), ('Actor', spoken), ('Narrator', after)) if s]
+    assert script == '\n'.join(r + ': ' + s for r, s in parts)
+
+
+@pytest.mark.parametrize('source', (
+    '“The Lamp,” she said, was a title. The room was dark.',
+    '“Bring the lamp,” Mara never said. Nora asked, “Ready?”',
+    'Mara asked, “Ready?” Then “Unknown.”',
+    '“Unknown.” The room was dark. Nora asked, “Ready?”',
+    '“Bring the lamp,” Mara walked out. She said nothing.',
+    '“Unknown.” She said, “Ready?”',
+    '“A title” appeared. Nora asked, “Ready?”',
+    '«Назва», — сказала вона, була заголовком. Марко запитав: «Куди?»',
+))
+def test_segmented_partial_or_indirect_attribution_abstains(source):
+    assert not suggest(source).turns
+
+
+def test_segmented_mixed_review_keeps_rejected_raw_and_exact_original():
+    source = '“I can walk,” said Mara. The room fell silent. Nora asked, “How far?”'
+    proposal = suggest(source)
+    first, second = proposal.turns
+    assert first.end == second.start
+    assert approved_script(source, proposal, ('', 'Nora')) == (
+        'Narrator: ' + first.raw.strip()
+        + '\nNarrator: The room fell silent. Nora asked,\nNora: How far?')
+    assert approved_script(source, proposal, ('Mara', '')) == (
+        'Mara: I can walk,\nNarrator: said Mara.\nNarrator: ' + second.raw.strip())
