@@ -891,6 +891,15 @@ def check_mp3_extent(stream, *, cancelled):
             stream.seek(position)
         except Exception as cleanup:
             if primary is None:
+                try:
+                    check(cancelled)
+                except BaseException as cancellation:
+                    if cancellation is not cleanup:
+                        cancellation.add_note(
+                            'MP3 reader position restoration also failed: '
+                            + type(cleanup).__name__
+                        )
+                    raise
                 raise
             if cleanup is not primary:
                 primary.add_note(
