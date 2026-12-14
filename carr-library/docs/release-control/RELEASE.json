@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:10:38.910Z",
+  "updated_utc": "2026-12-14T14:11:00Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "2026-12-14 APSTEP17 current receiver: #2204 HEAD 1043895efd83b8c880a00e5285942c4e4692e077; PR #4346 merged CI-only, extending the established RES-04 Windows/Linux pull_request gate. PR #4343 current head4af9913d333d51d3376d95a09e77b77c6e9db954 is based on current receiver, compare 9 ahead/0 behind and exactly two productive paths. The current implementation suppresses retained terminal/pause/resume cues for immediate settings round trips, but independent review found a remaining delayed Resume replay: unknown-total running Resume events bypass duplicate suppression after the 0.25s boundary interval. Exact run49304740128 is queued on this pre-finding head and cannot establish the delayed case. Fix the repeating exception and add a mutable-clock 1.0s regression before any merge; require a new exact-head dual-OS run. Local bounded replay 0/16→16/16 covers only the original matrix; four immediate Resume cases are not locally replayed, and the delayed case is not yet fixed. Product run49296993642 remains stale on SHA379e38d. D16-A/C remain DONE; D16-B remains BLOCKED.\n\nPrevious detailed receiver-owner queues and D17-B restrictions follow; refresh live refs before any dispatch or reception.\n\nD17-B coupled reception: corrected #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 exact dual-OS run49289548082 QUEUED; #4324 embedded-NUL publication head da4069177a307a67f5e945e047b25af37e491a89 run49263650054 QUEUED. Only after both exact source gates PASS: recheck current #2204 preimages and dependent selectors, then perform coupled P8/publication reception atomically. Do not download, acquire, or publish model resources. P8 remains DEVELOPMENT_ONLY_NOT_QUALITY; original P8 parity FAIL and V3-08 quality FAIL remain.\n\nCurrent exact owner gates to consume without duplicate dispatch:\n- #4341 receiver-anchored RES-11 catalog Stop composition, base 379e, head af6d8fdcf8f30fd3167b5ad67af6ce47d918d656: product Source+Installed run49297390830, RES-11 source run49297399692, RES-12 durable-import run49297399731 (all queued/pending).\n- #4340 RES-04 process-control cleanup, head 0c50f54fc07565db6f6771ca89a909ed9fe88b6a: Windows/Linux source run49295522865 queued.\n- #4339 Ogg/Matroska/MOV cursor restore head 01a733ddba77a9f9958b1f9465419a356eaab1cf: run49293438801 Windows/Linux queued.\n- #4333 declared extent restore head 900a589f9bf891100a092db7e4af58552699669c: run49293614441 Windows/Linux queued.\n- #4284 ADTS/ASF restore head 5bbd505939617e1db10aeff2bcee2dcf0796446d: run49293843354 Windows/Linux queued.\n- #4331 MP3 restore head a8e895134a0879b657e208dbb394ff3d7c805650: run49293935183 Windows/Linux queued; compose with #4306 MP3 header/extent scope, never overwrite shared media_worker.py wholesale.\n- #4318 retained merge history Stop head bb57271da0ebe4329e5f82c7fdca091e09ffce16: runs49286328086/49286328120 queued; current 379e receiver preimages still match. #4308 SQLite preview head 5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf: five exact runs49287003062/49287003160/49287003055/49287003051/49287003236 queued; close-only expected-owner test defect is recorded in D15 and must be fixed only after those jobs terminate.\n- #4334 local translation first-checkpoint Stop head 0de990e9318582e224c6bc6ac6bd773da8d3c700: wire49285748719 and framing49285748655 Windows/Linux queued.\n- #4337 keymap picker cleanup head fd63fb72a0b417e207a8e1f71a7aed2e07651185: Windows source/native run49293246294 queued.\n- #4335 keyboard dialog reentry tests head63fb0f49ddd4cac3413417082878be1212bdc141: Windows source/native run49289660771 queued.\n- #4330 bookmark discovery Stop head42d777487172e597f7697b95e31bb1fcfa95099f: dual-OS run49273995497 queued.\nConsume exact terminal jobs and primary logs, then re-read live receiver preimages before expected-head reception. Preserve historical CEU DONE statuses, independent rights/quality/physical/manual gates and original candidate ab1f6ea; no premature merge, no CEU promotion, no final package.\n\nSelector debt: the live 55-selector workflow still lacks 13 distinct modules owned by active source/test PRs. Add only already-existing qualified test paths after source/test PRs are received and only after the current product run is terminal. Whole release remains IN_PROGRESS; D17-B IN_PROGRESS and D17-C BLOCKED.",
+  "next_action": "2026-12-14 APSTEP18 superseding audit:\n- Canonical HEAD `34f3299ec880fcd076fa4d595ccf82587cf466c2`; product receiver #2204 HEAD `1043895efd83b8c880a00e5285942c4e4692e077`. Receiver is 2,099 commits ahead / canonical 4 ahead; compare listing capped at 300. The four canonical-only commits affect five packaging/installer paths whose canonical and receiver blobs are all identical. No transplant.\n- Elected common candidate remains `ab1f6ea1874a17607c65e241ffc0e7f7f510cce9`; accepted directions 11, 3, 14, 15; release IN_PROGRESS.\n- #4343 exact base `1043895efd83b8c880a00e5285942c4e4692e077`, current head `0e2710975f34cadc65d013b5abbae1c2a448c774`, draft OPEN; effective diff exactly `progress_audio.py` and `test_shared_progress.py`.\n- Additional audit found delayed Resume replay after the 250ms throttle for unknown-total running events. Fixed the repeating rule so pause/resume are one-shot and added four delayed-window regressions. The total is 24 new parameter cases (16 original + 4 immediate Resume + 4 delayed Resume), plus five prior settlement cases. Bounded replay reproduces the delayed stale cue before the fix and no second cue after it in all four suppression modes.\n- Exact dual-OS source run [49305402902](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902) is QUEUED on current head: Windows 151708390578; Ubuntu 151708391419. No source PASS yet.\n- Product run49296993642 remains PENDING with zero jobs on superseded SHA379e38d; no full product qualification exists yet on current receiver1043895. D16-A/C remain historical DONE; D16-B BLOCKED. D17-B IN_PROGRESS, D17-C BLOCKED. **0 new CEUs accepted.**\n\nNext actions:\n1. Consume run49305402902, inspect both primary logs and JUnit artifacts; require all 24 new cases, five settlement cases, complete module, zero failures/errors/skips.\n2. On exact PASS, re-read #2204 head and both preimages; merge only the two productive paths of #4343 after a fresh non-overlap check.\n3. Consume the exact post-merge full product Source+Installed run; keep physical/NVDA and signed-package acceptance separate.\n\nPrevious detailed receiver-owner queues and D17-B restrictions follow; refresh live refs before any dispatch or reception.\n\nD17-B coupled reception: corrected #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 exact dual-OS run49289548082 QUEUED; #4324 embedded-NUL publication head da4069177a307a67f5e945e047b25af37e491a89 run49263650054 QUEUED. Only after both exact source gates PASS: recheck current #2204 preimages and dependent selectors, then perform coupled P8/publication reception atomically. Do not download, acquire, or publish model resources. P8 remains DEVELOPMENT_ONLY_NOT_QUALITY; original P8 parity FAIL and V3-08 quality FAIL remain.\n\nCurrent exact owner gates to consume without duplicate dispatch:\n- #4341 receiver-anchored RES-11 catalog Stop composition, base 379e, head af6d8fdcf8f30fd3167b5ad67af6ce47d918d656: product Source+Installed run49297390830, RES-11 source run49297399692, RES-12 durable-import run49297399731 (all queued/pending).\n- #4340 RES-04 process-control cleanup, head 0c50f54fc07565db6f6771ca89a909ed9fe88b6a: Windows/Linux source run49295522865 queued.\n- #4339 Ogg/Matroska/MOV cursor restore head 01a733ddba77a9f9958b1f9465419a356eaab1cf: run49293438801 Windows/Linux queued.\n- #4333 declared extent restore head 900a589f9bf891100a092db7e4af58552699669c: run49293614441 Windows/Linux queued.\n- #4284 ADTS/ASF restore head 5bbd505939617e1db10aeff2bcee2dcf0796446d: run49293843354 Windows/Linux queued.\n- #4331 MP3 restore head a8e895134a0879b657e208dbb394ff3d7c805650: run49293935183 Windows/Linux queued; compose with #4306 MP3 header/extent scope, never overwrite shared media_worker.py wholesale.\n- #4318 retained merge history Stop head bb57271da0ebe4329e5f82c7fdca091e09ffce16: runs49286328086/49286328120 queued; current 379e receiver preimages still match. #4308 SQLite preview head 5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf: five exact runs49287003062/49287003160/49287003055/49287003051/49287003236 queued; close-only expected-owner test defect is recorded in D15 and must be fixed only after those jobs terminate.\n- #4334 local translation first-checkpoint Stop head 0de990e9318582e224c6bc6ac6bd773da8d3c700: wire49285748719 and framing49285748655 Windows/Linux queued.\n- #4337 keymap picker cleanup head fd63fb72a0b417e207a8e1f71a7aed2e07651185: Windows source/native run49293246294 queued.\n- #4335 keyboard dialog reentry tests head63fb0f49ddd4cac3413417082878be1212bdc141: Windows source/native run49289660771 queued.\n- #4330 bookmark discovery Stop head42d777487172e597f7697b95e31bb1fcfa95099f: dual-OS run49273995497 queued.\nConsume exact terminal jobs and primary logs, then re-read live receiver preimages before expected-head reception. Preserve historical CEU DONE statuses, independent rights/quality/physical/manual gates and original candidate ab1f6ea; no premature merge, no CEU promotion, no final package.\n\nSelector debt: the live 55-selector workflow still lacks 13 distinct modules owned by active source/test PRs. Add only already-existing qualified test paths after source/test PRs are received and only after the current product run is terminal. Whole release remains IN_PROGRESS; D17-B IN_PROGRESS and D17-C BLOCKED.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8404,8 +8404,8 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "status": "RECEIVER_HEAD_1043895_PRODUCT_QUALIFICATION_NOT_CURRENT",
-    "observed_utc": "2026-12-14T14:05:00Z",
+    "status": "RECEIVER_HEAD_1043895_NOTIFICATION_SOURCE_GATE_QUEUED",
+    "observed_utc": "2026-12-14T14:11:00Z",
     "pr": 2204,
     "branch": "resonance/product-completion-current-20261204",
     "live_receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
@@ -8416,13 +8416,8 @@
       "files_returned": 300,
       "listing_capped": true
     },
-    "canonical_only_commit_paths": {
-      "carr-library/packaging/windows_installer/maintenance.py": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
-      "carr-library/packaging/windows_installer/managed_update.py": "d28816c3078c88388d6861456b075ec4c7ad53ac",
-      "carr-library/tests/packaging/test_managed_maintenance_host.py": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6",
-      "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py": "9e20428fd5d3bda3c3622837dd1267f3a389277a",
-      "carr-library/tests/packaging/test_standard_installer.py": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
-    },
+    "canonical_only_postimages_identical": true,
+    "canonical_only_path_count": 5,
     "product_workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
     "product_selector_union": {
       "selectors": 55,
@@ -8438,13 +8433,13 @@
     "notification_pr": {
       "number": 4343,
       "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-      "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
+      "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
       "draft": true,
       "changed_paths": [
         "carr-library/src/carr_library/progress_audio.py",
         "carr-library/tests/ui/test_shared_progress.py"
       ],
-      "exact_source_run": 49304126017
+      "exact_source_run": 49305402902
     }
   },
   "latest_apstep16_receiver_work": {
@@ -8586,7 +8581,7 @@
     }
   },
   "latest_apstep18_notification_integration": {
-    "recorded_utc": "2026-12-14T14:05:00Z",
+    "recorded_utc": "2026-12-14T14:11:00Z",
     "accepted_new_ceus": 0,
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
     "accepted_directions": [
@@ -8598,36 +8593,60 @@
     "notification_suppression": {
       "pr": 4343,
       "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-      "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
+      "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+      "tree_sha": "4a2f28db12342a457fd097e71ce0310a8db19ff5",
       "effective_changed_paths": [
         "carr-library/src/carr_library/progress_audio.py",
         "carr-library/tests/ui/test_shared_progress.py"
       ],
+      "source_blobs": {
+        "progress_audio": "5c1e7abdb1da683ad72be5d1bf748675ab354750",
+        "test_shared_progress": "7b7bd9972d903b578e4ccf9d21bd6e818aed6aa6"
+      },
       "source_workflow": ".github/workflows/res04-recording-preview-source.yml",
       "source_workflow_blob": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c",
+      "regression_matrix": {
+        "original_boundary": 16,
+        "resume_before_worker_wakes": 4,
+        "resume_after_250ms_window": 4,
+        "total_new": 24,
+        "prior_settlement": 5
+      },
       "exact_run": {
-        "id": 49304126017,
+        "id": 49305402902,
         "status": "QUEUED",
-        "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
+        "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
         "jobs": [
-          151703908021,
-          151703908502
+          151708390578,
+          151708391419
         ]
       },
       "bounded_replay": {
-        "baseline": "0/16 PASS; 16/16 FAIL",
-        "candidate": "16/16 PASS; 0/16 FAIL"
+        "original_boundary": {
+          "baseline": "0/16 PASS",
+          "candidate": "16/16 PASS"
+        },
+        "delayed_resume": {
+          "before_fix": "stale Resume replayed at t=100.3 after current cue",
+          "after_fix": "no second cue",
+          "suppression_modes": 4,
+          "pass": "4/4"
+        }
       },
       "full_source_ci": "NOT_RUN_PENDING",
       "native_audio": "NOT_RUN",
       "installed": "NOT_RUN",
       "nvda": "NOT_RUN"
     },
+    "superseded_runs": [
+      49304126017,
+      49304740128
+    ],
     "temporary_workflow": {
-      "issue": "invalid YAML plain scalar in pip install run command; push attempts had zero jobs",
-      "receiver_cleanup": "removed by receiver owner; exact source/test module selector added to existing RES-04 workflow",
+      "issue": "invalid YAML plain scalar caused zero-job failures",
+      "receiver_cleanup": "temporary workflow removed; existing RES-04 workflow now runs full shared-progress module",
       "pr4347": "closed unmerged as redundant"
     },
-    "next_action": "Consume exact dual-OS source run49304126017; after PASS, fresh preimage/overlap check and receive PR4343 into #2204; then consume the exact full product Source+Installed run."
+    "next_action": "Consume exact dual-OS run49305402902 on head0e2710975f34cadc65d013b5abbae1c2a448c774. Require full shared-progress module PASS, 16 original boundary cases, four immediate Resume cases, four delayed Resume cases, five prior settlement cases, zero failures/errors/skips. Recheck current receiver and two preimages before merging PR4343. Then consume exact full product Source+Installed run on the merged receiver SHA."
   }
 }
