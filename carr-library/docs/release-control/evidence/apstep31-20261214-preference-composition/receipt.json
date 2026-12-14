@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "criterion": "D16-A",
+  "related": "D17-B",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:31",
+  "status": "PREPARED_COMPOSITION_LOCAL_PASS_ORIGINAL_GATES_QUEUED",
+  "whole_criterion_promoted": false,
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "existing_prs": [
+    {
+      "pr": 4259,
+      "head": "e08f45affba1886bc5edb7724683b5ea600afa0c",
+      "run": 49229930193,
+      "job": 151451219092,
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4263,
+      "head": "9832a23ea5e3342b365e64c7912aae3ffad8cfc6",
+      "run": 49229007822,
+      "jobs": [
+        151448243842,
+        151448244201
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4245,
+      "head": "1e7d9add9d53f0dee2045a4b5ce847dd59001487",
+      "run": 49224350256,
+      "jobs": [
+        151433056663,
+        151433057087
+      ],
+      "status": "QUEUED_AT_INITIAL_OBSERVATION"
+    }
+  ],
+  "prepared_sha": "8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+  "prepared_tree": "8a85265a3ffb97ebe5446a9181d49d343feb593d",
+  "parent": "e08f45affba1886bc5edb7724683b5ea600afa0c",
+  "branch_advanced": false,
+  "merge_performed": false,
+  "new_ci_dispatched": false,
+  "reason": "#4263 overlaps #4259 _read and storage test file. Preserve #4259 explicit descriptor owner (closefd=False), write and live-controller settlement, take independent progress.py donor verbatim, append all twelve #4263 donor cases with closefd-aware test wrapper. Original fixture did not accept closefd and counted buffered stream close as descriptor close, so naive composition failed six keymap cases. The new fixture separately asserts exactly one descriptor closure and one stream close when constructed; checks exact primary identity, secondary type-only note, old bytes and successful retry. No production keymap delta and no duplicate runtime implementation.",
+  "prepared_changed_paths": {
+    "carr-library/src/carr_library/progress.py": {
+      "preimage": "4dfb724d84fc00787f8723e6638f2381ae18b953",
+      "postimage": "c9196cab5669037b9f7a7af0fd23dac284c2ebe6",
+      "origin": "9832a23ea5e3342b365e64c7912aae3ffad8cfc6"
+    },
+    "carr-library/tests/storage/test_keyboard_preferences.py": {
+      "preimage": "96f77328eedba30aa9f5f42d957afab9550a13fc",
+      "postimage": "7dc0b7962e810cd1296731779850ab8913c36292"
+    },
+    ".github/workflows/res13-keyboard-modal-lifetime.yml": {
+      "preimage": "d856e3dc6f168a6ca67215782f3769a1ea9376c6",
+      "postimage": "14b6f22ab631f6eacb161aedf064b530c1ea9924",
+      "change": "Add progress.py and test_shared_progress.py triggers and one existing test_shared_progress.py selector; retain all ten previous source selectors and native selector; no new workflow."
+    }
+  },
+  "local_execution": {
+    "environment": "Linux CPython 3.13.5, pytest 9.0.2, filelock 3.29.0, actual first-party wheel extracted from historical archive, only the two exact material modules overlaid. Test harness contains the original #4263 test suffix plus imports; uses real KeymapStore, ProgressPreferences and load_preferences, real OS files/descriptors and controlled faults.",
+    "artifact_id": 16715140965,
+    "artifact_run": 49199833949,
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "exact_material_blob_ids": {
+      "keymap_base": "ec1ca85f2e79845be90021c2252bebb546524644",
+      "keymap_4259": "619443b8805aa4ad0a22c65b0c9729870e65f5a0",
+      "keymap_4263": "afaf7c3022d7f517bd01719efab602d90ab84da2",
+      "progress_base": "4dfb724d84fc00787f8723e6638f2381ae18b953",
+      "progress_donor": "c9196cab5669037b9f7a7af0fd23dac284c2ebe6",
+      "command_registry": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+      "writer_guard": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "native_file_metadata": "9fd5fa4519c85595672588deab59225f607615d8"
+    },
+    "original_test_suffix": {
+      "fnv64": "a638152df03e78f9",
+      "sha256": "e2720dca6b202439175091cc177d40e45efec883bb1db4aa600b8091839bda89",
+      "bytes": 3290
+    },
+    "adapted_test_suffix": {
+      "fnv64": "179b8e510c81278b",
+      "sha256": "d9576bba2e3971001645bf2115c7b408a5065417051d79674c1a288487e6a908",
+      "bytes": 4020
+    },
+    "runs": [
+      {
+        "scope": "naive composition, exact original donor test suffix",
+        "keymap": "4259",
+        "progress": "4263",
+        "pass": 6,
+        "fail": 6,
+        "summary": "All six keymap cases failed TypeError: unexpected keyword argument 'closefd'; six progress cases passed.",
+        "log_sha256": "0ca0bc31a9404de6cf4a0d2139b427c288090ebb01215f2bbf3fcfaf0bd73216",
+        "junit_sha256": "ddcf3f8aed480467517b7f0af54eb2cf62f16674c08a27b0810d46c7b6610b1f"
+      },
+      {
+        "scope": "adapted fixture on prior progress source, retain 4259 keymap",
+        "pass": 9,
+        "fail": 3,
+        "summary": "Progress fdopen leak, missing cleanup note, masked primary read failure reproduced.",
+        "log_sha256": "e34a4d21a56f7d040d6532d9d03d34fb11efe13005d407e594e5bc54a5020dbf",
+        "junit_sha256": "bd4a688e8b99bce61fbfbc1e43f4a7ddf32255f6b32c2b1efde05301ac1671f4"
+      },
+      {
+        "scope": "adapted fixture on exact composed keymap 4259 + progress donor",
+        "pass": 12,
+        "fail": 0,
+        "log_sha256": "185fee9ff5fe0f86ce14ba73a8a6f0801271e441c85f8c36f5c8d80abd930bab",
+        "junit_sha256": "8768d48214ff56aa373e79120803ebefbfaf845f4b5f8a43f63d99db3e3a95f1"
+      },
+      {
+        "scope": "adapted fixture on both exact 4263 donor modules",
+        "pass": 12,
+        "fail": 0,
+        "log_sha256": "7a31e66378c8cfe7c15128f94cc1506ce059a413da978d80115e1e55e5e976e5",
+        "junit_sha256": "253531a1488bdd2014a8b203c4ab0a45fb81e83783637f9cdb4cdf3d17896d6d"
+      }
+    ],
+    "note": "Counts are separate executions, not additive. No full current source, installed, Windows, NVDA or spontaneous hardware failure claim."
+  },
+  "reconstruction": {
+    "instructions": "Starting from exact #4259 head e08f45aff, take progress.py blob c9196cab from #4263; append two newline characters then adapted_test_suffix_python to original test file (preimage96f77328). Existing keyboard_preferences.py must remain exact619443b8. Add progress.py and tests/ui/test_shared_progress.py trigger paths after keyboard_preferences.py; add tests/ui/test_shared_progress.py selector after tests/storage/test_keyboard_preferences.py. Do not copy donor temporary workflow. Prepared Git commit is not on a live PR branch; this recipe survives if unreferenced commit becomes unavailable.",
+    "adapted_test_suffix_python": "@pytest.mark.parametrize('route', ['keymap', 'progress'])\n@pytest.mark.parametrize('phase', ['fdopen', 'fdopen-close', 'read', 'read-close', 'close', 'normal'])\ndef test_preference_reader_settles_owned_descriptor_without_losing_primary(tmp_path, monkeypatch, route, phase):\n    from carr_library import progress\n\n    root = tmp_path / 'Налаштування'\n    root.mkdir()\n    if route == 'keymap':\n        path = root / 'keyboard-shortcuts.json'\n        expected = {'library.import': 'Ctrl+K'}\n        raw = json.dumps({'version': 1, 'bindings': expected}).encode('utf-8')\n        store = KeymapStore(path)\n        read = lambda: store.load(require_existing=True)\n        error_type = KeymapError\n    else:\n        path = root / progress.FILENAME\n        expected = progress.ProgressPreferences(mode='beep', interval_seconds=7)\n        raw = progress.encode_preferences(expected)\n        read = lambda: progress.load_preferences(root)\n        error_type = OSError\n    path.write_bytes(raw)\n    primary = OSError('Synthetic primary preference read failure')\n    secondary = OSError('Synthetic cleanup failure after release')\n    actual_fdopen, actual_close = os.fdopen, os.close\n    opened, closed, streams_closed, ownership = [], [], [], []\n\n    class Reader:\n        def __init__(self, stream, owns_descriptor):\n            self.stream = stream\n            self.owns_descriptor = owns_descriptor\n\n        def __enter__(self):\n            return self\n\n        def __exit__(self, *exc):\n            self.close()\n\n        def fileno(self):\n            return self.stream.fileno()\n\n        def read(self, size):\n            if phase.startswith('read'):\n                raise primary\n            return self.stream.read(size)\n\n        def close(self):\n            fd = self.stream.fileno()\n            streams_closed.append(fd)\n            self.stream.close()\n            if self.owns_descriptor:\n                closed.append(fd)\n            if phase in ('read-close', 'close'):\n                raise secondary\n\n    def fdopen(fd, mode, *, closefd=True):\n        opened.append(fd)\n        ownership.append(closefd)\n        if phase.startswith('fdopen'):\n            raise primary\n        return Reader(actual_fdopen(fd, mode, closefd=closefd), closefd)\n\n    def close(fd):\n        closed.append(fd)\n        actual_close(fd)\n        if phase == 'fdopen-close':\n            raise secondary\n\n    try:\n        with monkeypatch.context() as m:\n            m.setattr(os, 'fdopen', fdopen)\n            m.setattr(os, 'close', close)\n            if phase == 'normal':\n                assert read() == expected\n            else:\n                with pytest.raises(error_type) as caught:\n                    read()\n                observed = caught.value.__cause__ if route == 'keymap' else caught.value\n                assert observed is (secondary if phase == 'close' else primary)\n                if phase in ('fdopen-close', 'read-close'):\n                    resource = 'descriptor' if phase == 'fdopen-close' else 'stream'\n                    if route == 'keymap' and ownership == [False]:\n                        note = f'Keyboard settings {resource} close also failed: OSError'\n                    else:\n                        prefix = 'Keyboard' if route == 'keymap' else 'Progress'\n                        note = f'{prefix} settings {resource} cleanup failure: OSError'\n                    assert note in getattr(observed, '__notes__', ())\n        assert len(opened) == 1 and opened == closed\n        assert streams_closed == ([] if phase.startswith('fdopen') else opened)\n        with pytest.raises(OSError):\n            os.fstat(opened[0])\n    finally:\n        # Keep the failing baseline runnable without leaving an open descriptor.\n        for fd in opened:\n            try:\n                os.fstat(fd)\n            except OSError:\n                pass\n            else:\n                actual_close(fd)\n    assert path.read_bytes() == raw\n    assert read() == expected\n    assert list(root.iterdir()) == [path]\n",
+    "command": "From carr-library on exact composed source, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src python -B -m pytest -q tests/storage/test_keyboard_preferences.py -k test_preference_reader_settles_owned_descriptor_without_losing_primary; then require complete existing source/native suites, including tests/ui/test_shared_progress.py and original #4263 both-OS gates."
+  },
+  "limits": "No new CEU. Prepared composition only, not merged. Actual test execution was Linux material overlays; no full source/installed/native/manual qualification. Original both PR gates still queued; no duplicate workflow. Resolve overlap with both owners rather than overwriting either implementation. #4248 changes adjacent shared progress notification tests; preserve its separately reviewed changes if integrated before reception.",
+  "next_action": "Consume exact #4259 run49229930193 and #4263 run49229007822, review compatible current parent including adjacent #4248, then receive one composition retaining both accepted scopes. Use prepared commit or reconstruct from receipt, no premature branch advance or automatic CEU promotion. D16-A historical DONE unchanged; D16-B BLOCKED; D17-B IN_PROGRESS and D17-C BLOCKED.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4259",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4263",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49229930193",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49229007822",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49199833949/artifacts/16715140965"
+  ]
+}
