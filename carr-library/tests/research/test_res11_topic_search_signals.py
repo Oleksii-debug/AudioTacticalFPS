@@ -200,3 +200,68 @@ def test_no_cross_page_phrase_or_cross_workspace(make_store):
     store, _ = make_store([evidence('a', 'alpha beta', workspace='other')])
     with pytest.raises(ValueError, match='cross-scope'):
         ts.search_topic(store, 'w', 't', 'alpha beta')
+
+
+@pytest.mark.parametrize('boundary', ['source', 'index'])
+@pytest.mark.parametrize('signal', ['stop', 'deadline'])
+def test_final_cleanup_observes_stop_or_deadline(make_store, monkeypatch, boundary, signal):
+    item = evidence('e', 'точний текст')
+    state = {'stop': False, 'time': 100.0}
+
+    def run(armed):
+        store, stream = make_store([item])
+        with monkeypatch.context() as patch:
+            patch.setattr(ts, 'monotonic', lambda: state['time'])
+            index = attach(patch, state)
+            target = stream if boundary == 'source' else index
+            close = target.close
+
+            def final_close():
+                close()
+                if armed:
+                    if signal == 'stop':
+                        state['stop'] = True
+                    else:
+                        state['time'] += 10.0
+
+            target.close = final_close
+            try:
+                return ts.search_topic(store, 'w', 't', 'текст', timeout=5.0,
+                                       cancelled=lambda: state['stop'])
+            finally:
+                assert stream.closed == index.closed == 1
+                assert store.db.execute('SELECT count(*) FROM research_evidence').fetchone() == (2,)
+
+    with pytest.raises(TimeoutError, match='cancelled or timed out'):
+        run(True)
+    state['stop'] = False
+    hits = run(False)
+    assert len(hits) == 1 and hits[0].evidence is item
+
+
+@pytest.mark.parametrize('primary', ['search', 'cleanup'])
+def test_primary_error_is_not_reclassified_after_final_cleanup(make_store, monkeypatch, primary):
+    store, stream = make_store([evidence('e', 'текст')])
+    state = {'stop': False, 'late_polls': 0}
+    error = OSError('original failure')
+    index = attach(monkeypatch, state, sql_error=error if primary == 'search' else None)
+    close = stream.close
+
+    def close_source():
+        close()
+        state['stop'] = True
+        if primary == 'cleanup':
+            raise error
+
+    stream.close = close_source
+
+    def cancelled():
+        if state['stop']:
+            state['late_polls'] += 1
+        return state['stop']
+
+    with pytest.raises(OSError) as exc:
+        ts.search_topic(store, 'w', 't', 'текст', cancelled=cancelled)
+    assert exc.value is error
+    assert state['late_polls'] == 0
+    assert stream.closed == index.closed == 1
