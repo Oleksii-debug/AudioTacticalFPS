@@ -4575,7 +4575,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T16:46:04.622Z",
+  "updated_utc": "2026-12-14T16:58:56.712Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5028,5 +5028,82 @@
     "d04_b_status_unchanged": "IN_PROGRESS",
     "d04_c_status_unchanged": "BLOCKED",
     "next_action": "Consume exact dual-OS run49333514236 and inspect both primary logs/JUnit for all 43 inventory cases. Then re-read current receiver preimages and merge only on exact expected head. Physical/native input, monitoring, playback, manual keyboard/NVDA and independent listening remain separate."
+  },
+  "res04_consolidation_source_admission_apstep26_20261214": {
+    "recorded_utc": "2026-12-14T16:58:56.712Z",
+    "status": "MERGED_RECEIVER_WINDOWS_SOURCE_QUALIFIED_PRODUCT_RECEIVER_GATE_PENDING",
+    "direction": "D04-B source prerequisite",
+    "pr": 4229,
+    "base_branch": "resonance/product-completion-current-20261204",
+    "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+    "candidate_head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+    "merge_commit": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_head_at_recording": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "carr-library/tests/audio/test_res04_consolidation_settlement.py"
+    ],
+    "blobs": {
+      "source": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+      "tests": "74454d2280b1aa851eca12f6e54d8a186861ff35"
+    },
+    "qualification": {
+      "run_id": 49219093126,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
+      "run_head_sha": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+      "job_id": 151416315066,
+      "job_name": "Windows / pinned FFmpeg / actual native Studio controls",
+      "job_conclusion": "success",
+      "platform": "Windows 2022 / CPython 3.11.9 / pytest 9.0.2",
+      "focused_module": "tests/audio/test_res04_consolidation_settlement.py",
+      "passed": 374,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 35.92,
+      "workflow_job_artifact_id": 16734236010,
+      "workflow_artifact_sha256": "d0ea09f075918081d55a0ceb350a90d31fc68f25ff688eb706d6869cd63680f5",
+      "adjacent_native_controls": [
+        "Exercise actual native clip and effect dialogs",
+        "Exercise actual native recording keys and synthetic capture"
+      ],
+      "linux_job": "SKIPPED",
+      "scope": "Exact Windows source qualification of the consolidation settlement module plus adjacent native Studio source controls. Not installed-wheel qualification, physical microphone, independent listening, manual NVDA, or D04-C acceptance."
+    },
+    "old_data_and_boundary": {
+      "retained_input": "real WAV/PCM files and an existing consolidation receipt from the test fixture",
+      "stop_boundaries": [
+        "source entry",
+        "verified reader enter",
+        "WAV inspection",
+        "hash completion",
+        "verified reader close",
+        "first source close",
+        "second source close",
+        "processor close",
+        "inventory scan close"
+      ],
+      "invariants": [
+        "original receipt and PCM bytes remain unchanged",
+        "Stop before the next source/processor/cache admission",
+        "no cache directory is created when Stop occurs before render admission",
+        "explicit retry reuses the previously saved verified receipt and PCM"
+      ],
+      "observed": "all 374 module tests passed; the Stop and retry boundary tests are included in that exact module"
+    },
+    "ceu": {
+      "D04-A": "DONE unchanged",
+      "D04-B": "IN_PROGRESS unchanged",
+      "D04-C": "BLOCKED unchanged",
+      "promoted": []
+    },
+    "receiver_product_run": {
+      "id": 49340321269,
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "status": "pending",
+      "conclusion": null,
+      "jobs_materialized": null,
+      "disposition": "Current receiver product qualification is separate from the accepted donor source run; do not infer PASS from pending status."
+    },
+    "next_action": "Consume the exact current receiver product Source+Installed run when jobs materialize; inspect Windows/Ubuntu logs and installed-wheel receipts. Then retain the physical/native microphone, output, independent listening and manual NVDA evidence as separate D04-B/D04-C prerequisites."
   }
 }

@@ -1523,7 +1523,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T16:55:30Z",
+  "updated_utc": "2026-12-14T16:54:14Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2448,19 +2448,6 @@
     "receiver_mutated": false,
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "next_action": "Consume exact run 49340790383. Require Windows job 151835176360 and Ubuntu job 151835176803 PASS; inspect primary logs/JUnit and installed-origin receipts to confirm tests/extract/test_ocr_languages.py executed against the installed wheel. Then re-read current #2204 receiver head and PR #4369 preimages before expected-head integration. Keep D10 acceptance and native Windows OCR/keyboard/NVDA requirements separate.",
-    "receiver_runtime_replay": {
-      "status": "PASS",
-      "environment": "CPython/Linux isolated local replay",
-      "source_blob": "225f009d5b807de336e0852dc10b89352df95d64",
-      "test_blob": "59c8748da35361033afddad18333052fd0dfec92",
-      "scope": "Exact file-backed _capture fragment with real subprocess child. Stop was raised after both TemporaryFile streams closed; the same InterruptedError propagated; a fresh retry returned the complete OCR inventory and closed both new streams.",
-      "result": "PASS",
-      "limitations": [
-        "Not the full repository pytest module.",
-        "No Windows native OCR engine.",
-        "No installed-wheel CI receipt."
-      ]
-    }
+    "next_action": "Consume exact run 49340790383. Require Windows job 151835176360 and Ubuntu job 151835176803 PASS; inspect primary logs/JUnit and installed-origin receipts to confirm tests/extract/test_ocr_languages.py executed against the installed wheel. Then re-read current #2204 receiver head and PR #4369 preimages before expected-head integration. Keep D10 acceptance and native Windows OCR/keyboard/NVDA requirements separate."
   }
 }

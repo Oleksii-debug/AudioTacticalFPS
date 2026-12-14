@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:55:30Z",
+  "updated_utc": "2026-12-14T16:58:56.712Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -11690,5 +11690,49 @@
       "test_blob": "59c8748da35361033afddad18333052fd0dfec92",
       "limitation": "Not full pytest, Windows OCR engine or installed-wheel CI."
     }
+  },
+  "latest_apstep43_execution": {
+    "recorded_utc": "2026-12-14T16:58:56.712Z",
+    "status": "RES04_CONSOLIDATION_STOP_FIX_MERGED_WINDOWS_SOURCE_374_PASS_PRODUCT_RECEIVER_QUALIFICATION_PENDING",
+    "direction": "D04-B",
+    "pr": 4229,
+    "merge_commit": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "donor_head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+    "windows_run": 49219093126,
+    "windows_job": 151416315066,
+    "exact_module": "tests/audio/test_res04_consolidation_settlement.py",
+    "counts": {
+      "passed": 374,
+      "failed": 0,
+      "skipped": 0
+    },
+    "source_blobs": {
+      "production": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+      "tests": "74454d2280b1aa851eca12f6e54d8a186861ff35"
+    },
+    "receiver_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_product_run": {
+      "id": 49340321269,
+      "status": "pending",
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf"
+    },
+    "ceu": {
+      "D04_A": "DONE",
+      "D04_B": "IN_PROGRESS",
+      "D04_C": "BLOCKED"
+    },
+    "whole_criterion_promoted": false,
+    "limitations": [
+      "Windows source only; Linux job skipped",
+      "No installed-wheel qualification in donor run",
+      "No physical microphone, independent listening or manual NVDA acceptance"
+    ],
+    "next_action": "Consume the exact current receiver product Source+Installed run when jobs materialize; inspect Windows/Ubuntu logs and installed-wheel receipts. Then retain the physical/native microphone, output, independent listening and manual NVDA evidence as separate D04-B/D04-C prerequisites.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4229",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269"
+    ]
   }
 }
