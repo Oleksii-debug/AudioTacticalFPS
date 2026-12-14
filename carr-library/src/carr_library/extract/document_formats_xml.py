@@ -770,7 +770,10 @@ def _xlsx(archive, budget):
 def _reject_fiction_clipped(element, ns):
     # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
     # Character references can leave tabs/newlines after the XML parser.
-    clipped = element.get('clipped', '').strip(' \t\r\n')
+    raw = element.get('clipped')
+    clipped = raw.strip(' \t\r\n') if raw is not None else None
+    if ns == FB3 and raw is not None and clipped not in ('0', 'false', '1', 'true'):
+        raise ValueError('Invalid FictionBook clipped boolean requires review.')
     if element.tag == ns + 'clipped' or clipped in ('1', 'true'):
         raise ValueError('Incomplete FictionBook fragments require review.')
 

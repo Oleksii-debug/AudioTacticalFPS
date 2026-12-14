@@ -675,3 +675,24 @@ def test_fb2_complete_root_retains_metadata_and_authored_second_body():
     assert texts(result) == ['One', 'Two']
     assert [r['logical_locator']['body'] for r in result['records']] == [1, 2]
 
+
+@pytest.mark.parametrize('clipped', ['', ' ', 'TRUE', 'False', 'yes', '2', '0 1', '&#xA;'])
+@pytest.mark.parametrize('fragment', [
+    '<section clipped="{flag}"><p>Incomplete</p></section>',
+    '<p>before<emphasis clipped="{flag}">Incomplete</emphasis>after</p>',
+    '<image clipped="{flag}"/>',
+])
+def test_fb3_invalid_clipped_boolean_requires_review(clipped, fragment):
+    body = '<section><p>Complete prefix</p>' + fragment.format(flag=clipped) + '</section>'
+    source = fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Invalid FictionBook clipped boolean'):
+        extract_xml_document(source, '.fb3')
+    assert sha256(source).hexdigest() == original
+
+
+def test_fb3_absent_clipped_attribute_keeps_literal_unicode():
+    source = fb3('<section><p>Ґанок kôň e&#x301;</p></section>')
+    result = extract_xml_document(source, '.fb3')
+    assert texts(result) == ['Ґанок kôň e\u0301']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
