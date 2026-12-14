@@ -254,10 +254,13 @@ class ReadingState:
             raise ValueError('Reading-state file could not be opened safely.') from exc
         try:
             stream = os.fdopen(descriptor, 'rb')
-        except BaseException:
-            os.close(descriptor)
+        except BaseException as primary:
+            try:
+                os.close(descriptor)
+            except BaseException as cleanup:
+                primary.add_note('Reading-state descriptor cleanup failure: ' + type(cleanup).__name__)
             raise
-        with stream:
+        try:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
                     or getattr(opened, 'st_file_attributes', 0) & 0x400
@@ -268,6 +271,14 @@ class ReadingState:
             if (stream_change_time(stream) != native_before
                     or _file_identity(os.fstat(stream.fileno())) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while reading.')
+        except BaseException as primary:
+            try:
+                stream.close()
+            except BaseException as cleanup:
+                primary.add_note('Reading-state stream cleanup failure: ' + type(cleanup).__name__)
+            raise
+        else:
+            stream.close()
         if len(raw) != before.st_size or _file_identity(self.path.lstat()) != _file_identity(before):
             raise ValueError('Reading-state file changed while reading.')
         return raw, _file_identity(before)
