@@ -507,7 +507,9 @@ def test_res13_appearance_outer_cleanup_preserves_old_state_and_explicit_retry(v
             if fault[0] == 'primary-destroy':
                 raise ValueError('Primary modal failed.')
             return view.wx.ID_CANCEL
-        monkeypatch.setattr(dialog, 'ShowModal', modal)
+        # The existing native stand-in does not implement a modal event loop.
+        # Supply it only for this test; the real dialog lifecycle is unchanged.
+        monkeypatch.setattr(dialog, 'ShowModal', modal, raising=False)
         if len(created) == 1 and fault[0] == 'dispose':
             original_dispose = dialog.dispose
             calls = []
