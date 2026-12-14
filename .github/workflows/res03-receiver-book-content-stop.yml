@@ -100,8 +100,22 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
-          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            # The Ubuntu FFmpeg package does not require unrelated vendor feeds.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            if [[ ! -f "$ubuntu_sources" || ! -s "$ubuntu_sources" ]]; then
+              echo 'Official Ubuntu APT source list is missing or empty.' >&2
+              exit 1
+            fi
+            apt=(sudo apt-get -o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+            "${apt[@]}" -o APT::Update::Error-Mode=any update -q
+            "${apt[@]}" install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg_path=$(command -v ffmpeg)
+          ffprobe_path=$(command -v ffprobe)
+          [[ -f "$ffmpeg_path" && -x "$ffmpeg_path" ]]
+          [[ -f "$ffprobe_path" && -x "$ffprobe_path" ]]
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
       - name: Record actual decoder identities
         run: |
           set -euo pipefail
