@@ -387,16 +387,21 @@ def _segmented_quote_turns(body):
             or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
         return ()
 
-    speech, quote_ends = [], []
+    speech, quote_ends, needs_post = [], [], []
     for match in matches:
         spoken = body[match.start()+1:match.end()-1].strip()
         outside = re.match(r'[.!?…]+', body[match.end():])
         terminal = outside.group() if outside else ''
+        # An exterior comma in Ukrainian typography belongs to narration.
+        # Admit a non-terminal utterance only with a proven following report.
+        report_comma = not terminal and body[match.end():].startswith(',')
+        needs_report = not (spoken + terminal).endswith(('.', '!', '?', '…', ','))
         if (not spoken or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))
-                or not (spoken + terminal).endswith(('.', '!', '?', '…', ','))):
+                or (needs_report and not report_comma)):
             return ()
         speech.append(spoken + terminal)
         quote_ends.append(match.end() + len(terminal))
+        needs_post.append(needs_report)
 
     cuts = [0]
     anchored = [_report_before(body[:matches[0].start()].strip())]
@@ -405,6 +410,8 @@ def _segmented_quote_turns(body):
         start, end = quote_ends[index], right.start()
         gap = body[start:end]
         report_end = _first_report_sentence_end(gap, speech[index])
+        if needs_post[index] and report_end is None:
+            return ()
         if report_end is not None:
             anchored[index] = True
             if _report_before(gap[report_end:].strip()):
@@ -420,7 +427,10 @@ def _segmented_quote_turns(body):
         else:
             cuts.append(end)
     tail = body[quote_ends[-1]:]
-    if _first_report_sentence_end(tail, speech[-1]) is not None:
+    final_report = _first_report_sentence_end(tail, speech[-1])
+    if needs_post[-1] and final_report is None:
+        return ()
+    if final_report is not None:
         anchored[-1] = True
     if not all(anchored):
         return ()
