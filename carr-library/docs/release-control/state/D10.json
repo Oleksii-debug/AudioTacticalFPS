@@ -2767,5 +2767,65 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  },
+  "res10_second_series_capture_close_review_20261214": {
+    "recorded_utc": "2026-12-14T17:45:27.336Z",
+    "status": "SOURCE_REVIEW_COMPLETE_EXACT_PARENT_AND_CHILD_CI_QUEUED",
+    "direction": "D10 OCR installed-runtime capture and cleanup",
+    "receiver_head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "parent_pr": 4369,
+    "parent_head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+    "parent_run": {
+      "id": 49340790383,
+      "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151835176360,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "queued"
+        },
+        {
+          "id": 151835176803,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "queued"
+        }
+      ]
+    },
+    "child_pr": 4377,
+    "child_head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+    "child_run": {
+      "id": 49347325603,
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151858677391,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "queued"
+        },
+        {
+          "id": 151858677999,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_blobs": {
+      "carr-library/src/carr_library/extract/ocr_languages.py": "021e07b1336edf32a8aa27f22c1dd24679b5258f",
+      "carr-library/tests/extract/test_ocr_languages.py": "708b73a7185206b6004074f147d119fdc8eb7c13",
+      "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89"
+    },
+    "verified_scope": {
+      "helper_contract": "_close_stage_resource preserves an earlier primary failure when cleanup raises ordinary OSError, attaching a note; cleanup-only OSError remains visible; process-control exceptions are not swallowed.",
+      "regression_matrix": "Real synthetic child and file-backed stdout/stderr captures; 16/16 cases cover both streams, child exit 0/7 and OSError/KeyboardInterrupt/SystemExit/GeneratorExit. Both streams close; primary exit-7 survives ordinary close error; same-runtime retry succeeds.",
+      "normal_consumer": "discover_languages -> _capture(--version) -> _capture(--list-langs). Existing Stop/retry consumer test still substitutes _capture, so no full consumer-level injected close-fault/retry case yet.",
+      "old_data": "The selected module retains test_automatic_preset_survives_real_backup_without_enabling_execution, which verifies saved preset bytes, language ordering, automatic flag and original source bytes across backup/restore. This is separate from the injected close-failure test."
+    },
+    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7708047601",
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact parent run 49340790383 and child run 49347325603; require Windows and Ubuntu source+installed jobs terminal SUCCESS and inspect complete primary logs/JUnit plus installed-wheel receipts. Keep both PRs Draft. After terminal results, add a consumer-level discover_languages close-failure/retry test that also asserts the saved preset remains byte-identical, then qualify that new exact head. Re-read current #2204 preimages before any receiver integration. Do not count queued runs as acceptance."
   }
 }
