@@ -502,3 +502,74 @@ def test_export_process_control_after_publish_before_result_marks_destination_co
         assert hashlib.sha256(exported.read_bytes()).hexdigest() == row['sha256']
     with pytest.raises(FileExistsError):
         export_results(service, identity, target)
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_export_process_control_between_publish_return_and_flag_uses_stage_identity(
+        prepared_environment, real_protocol_child, tmp_path):
+    """Exercise the exact post-rename/pre-published-flag bytecode boundary."""
+    import inspect
+    import sys
+    import carr_library.transcription_exports as exports
+
+    service, _, _, identity, _ = complete(prepared_environment)
+    summary = service.completed(identity)
+    target = tmp_path / 'Транскрипт identity fallback'
+    injected = signal('Synthetic process-control between publish return and flag')
+
+    source_lines, first_line = inspect.getsourcelines(exports.export_results)
+    publish_index = next(
+        index for index, line in enumerate(source_lines)
+        if 'jobs.publish_noreplace(stage, destination' in line
+    )
+    published_lines = [
+        first_line + index for index, line in enumerate(source_lines)
+        if index > publish_index and line.strip() == 'published = True'
+    ]
+    # The first assignment is the documented post-move error path; the
+    # second is the assignment immediately after a successful publisher return.
+    assert len(published_lines) == 2
+    interruption_line = published_lines[-1]
+    observations = []
+    previous_trace = sys.gettrace()
+
+    def interrupt_at_commit_gap(frame, event, arg):
+        if (frame.f_code is exports.export_results.__code__
+                and event == 'line' and frame.f_lineno == interruption_line):
+            local = frame.f_locals
+            stage = Path(local['stage'])
+            destination = Path(local['destination'])
+            assert local['published'] is False
+            assert local['result'] is None
+            assert not stage.exists()
+            assert destination.is_dir()
+            assert exports._directory_identity(destination) == local['stage_identity']
+            observations.append((stage, destination))
+            raise injected
+        return interrupt_at_commit_gap if frame.f_code is exports.export_results.__code__ else None
+
+    sys.settrace(interrupt_at_commit_gap)
+    try:
+        with pytest.raises(signal) as caught:
+            export_results(service, identity, target)
+    finally:
+        sys.settrace(previous_trace)
+
+    assert caught.value is injected
+    assert len(observations) == 1
+    assert any('already published' in note for note in injected.__notes__)
+    assert not list(tmp_path.glob('.transcription-export-*'))
+
+    receipt = jobs.read_json(target / 'transcription-export.json')
+    assert receipt['completion_sha256'] == summary['completion_sha256']
+    for row in receipt['outputs']:
+        original = Path(summary['results_root']) / row['path']
+        exported = target / 'files' / row['path']
+        assert exported.read_bytes() == original.read_bytes()
+        assert hashlib.sha256(exported.read_bytes()).hexdigest() == row['sha256']
+
+    receipt_bytes = (target / 'transcription-export.json').read_bytes()
+    with pytest.raises(FileExistsError):
+        export_results(service, identity, target)
+    retry = tmp_path / 'explicit-new-export'
+    assert export_results(service, identity, retry)['status'] == 'complete'
+    assert (target / 'transcription-export.json').read_bytes() == receipt_bytes
