@@ -125,3 +125,110 @@ def test_oversized_corrupt_numeric_field_not_transferred(db, field):
     with pytest.raises(ValueError):
         tree.list_topics(include_archived=True)
     assert all(size <= 2048 for size in sizes)
+
+
+class _TopicCloseFaultCursor(sqlite3.Cursor):
+    def close(self):
+        self.connection.topic_close_count += 1
+        super().close()
+        raise sqlite3.OperationalError('injected topic cursor close fault')
+
+
+class _TopicCloseFaultConnection(sqlite3.Connection):
+    topic_close_fault = False
+    topic_restore_fault = False
+    topic_close_count = 0
+
+    def execute(self, sql, parameters=(), /):
+        if ((self.topic_close_fault and 'ORDER BY parent IS NOT NULL,parent,position,id' in sql)
+                or (self.topic_restore_fault and sql.startswith('SELECT ')
+                    and ' FROM research_topic WHERE workspace=? AND id=?' in sql)):
+            return self.cursor(factory=_TopicCloseFaultCursor).execute(sql, parameters)
+        return super().execute(sql, parameters)
+
+
+@pytest.mark.parametrize('include_archived', [False, True])
+@pytest.mark.parametrize('bad_row', [False, True])
+def test_topic_inventory_close_settles_before_return(tmp_path, include_archived, bad_row):
+    path = tmp_path / 'Теми Ž.sqlite'
+    db = sqlite3.connect(path, isolation_level=None, factory=_TopicCloseFaultConnection)
+    try:
+        db.execute('PRAGMA foreign_keys=ON')
+        db.execute('CREATE TABLE workspace(id TEXT PRIMARY KEY)')
+        db.executemany('INSERT INTO workspace VALUES(?)', [('a',), ('b',)])
+        db.executescript(Path(__file__).with_name('topic_tree_candidate.sql').read_text())
+        db.execute('BEGIN IMMEDIATE')
+        a, b = TopicTree(db, 'a'), TopicTree(db, 'b')
+        a.create('root', 'Історія')
+        a.create('later', 'Інша тема')
+        b.create('root', 'Інша бібліотека')
+        if bad_row:
+            db.execute('UPDATE research_topic SET name=? WHERE workspace=? AND id=?', (' ', 'a', 'later'))
+        db.commit()
+        db.execute('BEGIN IMMEDIATE')
+        db.topic_close_fault = True
+        if bad_row:
+            with pytest.raises(ValueError, match='invalid topic name') as caught:
+                a.list_topics(include_archived=include_archived)
+            assert 'Topic inventory cursor cleanup also failed.' in caught.value.__notes__
+        else:
+            with pytest.raises(sqlite3.OperationalError, match='injected topic cursor close fault'):
+                a.list_topics(include_archived=include_archived)
+        assert db.topic_close_count == 1
+        assert db.in_transaction
+        db.rollback()
+        db.topic_close_fault = False
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('UPDATE research_topic SET name=? WHERE workspace=? AND id=?', ('Відновлено', 'a', 'later'))
+        db.commit()
+        db.execute('BEGIN')
+        assert a.list_topics(include_archived=include_archived) == (
+            Topic('later', None, 'Відновлено', 0, False),
+            Topic('root', None, 'Історія', 0, False))
+        assert b.list_topics(include_archived=include_archived) == (Topic('root', None, 'Інша бібліотека', 0, False),)
+        db.rollback()
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize('bad_row', [False, True])
+def test_topic_restore_requires_settled_read_before_mutating(tmp_path, bad_row):
+    path = tmp_path / 'Архів Ž.sqlite'
+    db = sqlite3.connect(path, isolation_level=None, factory=_TopicCloseFaultConnection)
+    try:
+        db.execute('PRAGMA foreign_keys=ON')
+        db.execute('CREATE TABLE workspace(id TEXT PRIMARY KEY)')
+        db.executemany('INSERT INTO workspace VALUES(?)', [('a',), ('b',)])
+        db.executescript(Path(__file__).with_name('topic_tree_candidate.sql').read_text())
+        db.execute('BEGIN IMMEDIATE')
+        a, b = TopicTree(db, 'a'), TopicTree(db, 'b')
+        for tree in (a, b):
+            tree.create('root', 'Тема ' + tree.workspace)
+            tree.archive('root')
+        selected = a.list_topics(include_archived=True)[0]
+        if bad_row:
+            db.execute('UPDATE research_topic SET name=? WHERE workspace=? AND id=?', (' ', 'a', 'root'))
+        db.commit()
+        db.execute('BEGIN IMMEDIATE')
+        db.topic_restore_fault = True
+        if bad_row:
+            with pytest.raises(ValueError, match='invalid topic name') as caught:
+                a.restore('root', expected=selected)
+            assert 'Topic restore cursor cleanup also failed.' in caught.value.__notes__
+        else:
+            with pytest.raises(sqlite3.OperationalError, match='injected topic cursor close fault'):
+                a.restore('root', expected=selected)
+        assert db.topic_close_count == 1
+        assert db.execute('SELECT archived FROM research_topic ORDER BY workspace').fetchall() == [(1,), (1,)]
+        db.rollback()
+        db.topic_restore_fault = False
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('UPDATE research_topic SET name=? WHERE workspace=? AND id=?', (selected.name, 'a', 'root'))
+        a.restore('root', expected=selected)
+        db.commit()
+        db.execute('BEGIN')
+        assert a.list_topics() == (Topic('root', None, selected.name, 0, False),)
+        assert b.list_topics(include_archived=True)[0].archived
+        db.rollback()
+    finally:
+        db.close()
