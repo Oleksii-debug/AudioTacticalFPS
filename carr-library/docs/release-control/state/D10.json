@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T17:25:13Z",
+  "updated_utc": "2026-12-14T17:31:39.912Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2648,5 +2648,61 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T17:25:13Z"
+  },
+  "res10_apstep25_ocr_capture_allocation_failure_20261214": {
+    "recorded_utc": "2026-12-14T17:31:39.912Z",
+    "status": "SCRATCH_SUCCESSOR_PREPARED_ALLOCATION_FAILURE_REPRODUCED_HELPER_REPLAY_PASS_CI_PENDING",
+    "direction": "D10-A",
+    "active_pr": 4377,
+    "active_head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+    "active_product_run": {
+      "id": 49347325603,
+      "status": "queued",
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "jobs": [
+        {
+          "id": 151858677391,
+          "os": "windows-2022",
+          "status": "queued"
+        },
+        {
+          "id": 151858677999,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        }
+      ]
+    },
+    "defect": {
+      "reproduction": "In parenthesized multi-context with, Python evaluates both context-manager expressions before entering either. If the second tempfile.TemporaryFile() raises, the first _close_stage_resource generator has not been entered, so its finally never closes the already-created stdout file.",
+      "current_observation": "Using real TemporaryFile and the exact shared audio.jobs._close_stage_resource helper, tuple-style form leaves first resource open on second-allocation OSError.",
+      "corrected_observation": "Sequential ExitStack.enter_context enters stdout close owner before allocating stderr; second-allocation OSError propagates and first real file is closed. Normal two-stream path closes both."
+    },
+    "preferred_successor": {
+      "branch": "scratch/res10-ocr-tempfile-creation-cleanup-20261214",
+      "commit": "55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "parent": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "tree": "fb421a81a2aa1f907fe8ff30e70b683cdc396e6d",
+      "source_blob": "a568ce3e5c542c35ca4097e30935a6654c034304",
+      "test_blob": "d39dafcab3ef75c43bb95f9679cf5ecac758d0ae",
+      "changed_paths": [
+        "carr-library/src/carr_library/extract/ocr_languages.py",
+        "carr-library/tests/extract/test_ocr_languages.py"
+      ],
+      "change": "Imports ExitStack; sequentially enters stdout then stderr _close_stage_resource managers; adds test_inventory_second_capture_file_creation_failure_closes_first using real TemporaryFile and second-allocation OSError."
+    },
+    "verified_scope": "Exact source/test blob readback PASS; compare is one commit ahead, zero behind, two changed paths only. CPython helper replay with exact _close_stage_resource behavior: second allocation failure propagated, first file closed; normal path closed both. No full repository pytest, Windows native OCR, installed wheel, or model-quality evaluation run.",
+    "blocker": "Active PR #4377 exact product run 49347325603 is queued on the frozen head 58f6f4d. Parent selector #4369 and combined selector PR #4376 also have queued exact runs. Do not move #4377 until 49347325603 is terminal.",
+    "next_action": "Wait for exact run 49347325603 to become terminal; inspect both OS primary logs, JUnit and installed origins. Then advance existing #4377 branch fast-forward from expected head 58f6f4d to preferred successor 55cb795 (do not create duplicate PR), verify source/test postimages and trigger fresh exact-head Windows/Ubuntu Source+Installed. After donor/selector evidence is terminal, re-read current #2204 receiver and compose on the then-live receiver. Keep D10-A/B/C acceptance separate; no CER/typography/rights/manual/native claim.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7707956393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4369",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
