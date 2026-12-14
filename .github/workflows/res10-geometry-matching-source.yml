@@ -55,7 +55,24 @@ jobs:
               *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
           PY
           fi
+          # The retained regional tests require the actual pinned offline detector.
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = project['optional-dependencies']['ocr-language-detection']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', *requirements])
+          PY
           python -m pip check
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('src').resolve()))
+          from carr_library.extract.language_detection import detector_identity
+          identity = detector_identity()
+          Path('geometry-matching-results/detector-identity.json').write_text(
+              json.dumps(identity, indent=2) + '\n', encoding='utf-8')
+          PY
           python -m pip list --format=json > geometry-matching-results/dependencies.json
       - name: Require existing geometry and regional controller regressions
         run: |
