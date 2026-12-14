@@ -4762,5 +4762,32 @@
         }
       ]
     }
-  ]
+  ],
+  "res03_bookmark_discovery_consumer_review_apstep16": {
+    "status": "CONSUMER_WIRING_VERIFIED_SOURCE_CI_PENDING",
+    "recorded_utc": "2026-12-14T13:26:06.515Z",
+    "receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr": 4330,
+    "head_sha": "42d777487172e597f7697b95e31bb1fcfa95099f",
+    "paths": {
+      "carr-library/src/carr_library/audio/book_landmarks.py": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+      "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1",
+      "carr-library/src/carr_library/ui/book_batch_dialog.py": "783b8838bc4ccf98bbfe74bd4113feade8e5e7f0",
+      "carr-library/src/carr_library/reader/reading_desk.py": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+      "carr-library/src/carr_library/reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b"
+    },
+    "verified_scope": "Normal BookBatchDialog.capture consumer calls available_bookmarks with cancelled=self.stopped inside the existing begin worker. begin checks stopped before operation and before result callback. ReadingDesk.__init__ binds the callback to its cancellable search budget. ReadingState.__init__ only resolves root/path; retained sidecar I/O starts later in bookmarks() via _read(cancelled=...), with checks during decode and selection. Thus the new _check after ReadingDesk construction and after ReadingState construction guard the exact next-read boundaries; a late Stop prevents bookmarks() and preserves the old sidecar. Prior APSTEP11 real v1 sidecar replay: 2 baseline failures -> 2 fixed passes, byte-identical old sidecar, correct ordering/stale classification, successful retry, no temp publication. This consumer-path review is static; no physical dialog/NVDA claim.",
+    "exact_run": {
+      "id": 49273995497,
+      "head_sha": "42d777487172e597f7697b95e31bb1fcfa95099f",
+      "status": "QUEUED"
+    },
+    "next_action": "Consume natural exact dual-OS run49273995497 and inspect complete logs on exact head. If terminal PASS, re-read receiver preimages, retire only temporary branch selector, add the already-qualified test module to the live product selector union, then qualify the receiver-anchored successor. Do not edit the live selector while current #2204 product checks are queued. Preserve D03-A historical DONE and D03-C separate original manual/physical/whole candidate gates.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700420188",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49273995497"
+    ]
+  },
+  "updated_utc": "2026-12-14T13:26:06.515Z"
 }
