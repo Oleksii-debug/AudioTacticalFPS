@@ -1,0 +1,79 @@
+{
+  "schema": "resonance.actual-recording-archive-stop-reopen.v1",
+  "scope": "D15-A/D04 bounded retained recording backup/restore Stop and retry; no whole CEU or final release promotion",
+  "status": "PASS_BOUNDED",
+  "wheel": {
+    "commit": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "root_tree": "e859c7b2f3ce13390fd43280eaa18e8ebf19bddc",
+    "src_tree": "90d0259527a4ac6e40dab529f511313811abf84d",
+    "package_tree": "c37cc1422212e4135e684d39a0274fb964fad1b2",
+    "package_files": 594,
+    "run": 49197373574,
+    "artifact": 16713782749,
+    "zip_bytes": 3281652,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "wheel_bytes": 3309240,
+    "wheel_sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "record_rows": 628,
+    "verified": "Both archives CRC clean, all hashed wheel RECORD rows matched digest and size; independently reconstructed full 594-file package Git tree equals original."
+  },
+  "receiver": {
+    "commit": "ca3234786fb43be5d14ced9e5967c15b9adc2376",
+    "root_tree": "5615449e3e9e1a3cbfb2b08ff8580bec39464126",
+    "src_tree": "5a050cf1e34ab1994d14052691005693aad665f6",
+    "later_observed_commit": "534dae62ce89316f0f0f68cae6003910e3d0714c",
+    "later_delta": "2 ahead/0 behind/3 paths: recording_monitor.py, its test and reserve workflow; none of 152 loaded product modules changed."
+  },
+  "candidate": {
+    "pr": 4169,
+    "original_commit": "2a105fcbf55ecca240b1496b7466b14f19fef8f5",
+    "original_root_tree": "16b2beec4ad5f6d3ae9293fe026f06d6ad89c40c",
+    "src_tree": "87b46064d344221489cfbd3bcff15ce163f34219",
+    "successor": "1448a244362794a23166912a3c018fd1d29c6c22",
+    "successor_root_tree": "5340ba396b3c870d7b761def4f1f4f535794d135",
+    "runtime_delta": "recording_backup.py 2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040 → 505dbf3c312f1d1d4f22b8911fd124c963cea384",
+    "common_dependency_overlay": "recording.py 8e471c54015e239ca88100da3bb6ae1d1f840db7 → 438c5f6f5c42a54a5fcb7a388a32e4004f36817c on both copies; exact Git hash-object verified; this is unrelated device parser change and no microphone enumeration is executed.",
+    "verified": "Complete nontruncated Git src inventories confirm 150 other loaded product files unchanged. All152 actual loaded module identities match receiver baseline and original/successor candidate after exact overlays. Not full current installed package equality.",
+    "test_preimage": "d357dd365df3c54717db27c7d0a2ccb71de29207",
+    "test_postimage": "3a9aab66db79a29b5f27c1410e81c4c72f5ed744",
+    "append_git_blob": "7a5cffa7f69967fa105ec9150d09167826e8f727",
+    "append_sha256": "2bb598e8a2b5c448e007005a9ed7263effd175b8e3b500e36e10b266eecc8667",
+    "delta": "Exactly one test file +110/-0, original content exact prefix; production/selector unchanged, appended bytes independently read back."
+  },
+  "execution": {
+    "environment": "Linux Python3.13.5 pytest9.0.2; actual SQLite, ordinary LibraryApp, RecordingService, synthetic WAV 24kHz mono and typed receipt. Injection only after real receipt read / actual PCM measurement. No physical capture/device enumeration, model or network.",
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_replay.py <exact isolated wheel+overlays> <loaded.json> -q --disable-warnings -p no:cacheprovider test_recording_append_local.py --basetemp=<disposable> --junitxml=<result.xml>",
+    "independent_test_sha256": "63444498bb25b40c9d6e8164efb27092063639fc7165e1f0aa862b2d7b62d1fb",
+    "adapted_local_test_sha256": "18f7856adfd6fb15efb7446df9709e81607e42cd4cbda71a58df0269aa2d0cb3",
+    "runner_sha256": "7d29f68c8f4e79169b20417c2828db32abaedf9c37ac207c67762d4312357505",
+    "baseline": {
+      "pass": 4,
+      "fail": 4,
+      "skip": 0,
+      "log": "01ad0a01c2df4a235a8894972e8fe5bfcefd34e306c6426a6e97b184e197dec0",
+      "junit": "0b0f4858a9dbc572ea3eddb4ef04ac9406440fdb975e189cb0626a1d77dc0181",
+      "module_manifest": "666e60a2f8264a034f61a43a3baf3736ebd9c4c2198709dc3ff707aac8a474c1"
+    },
+    "fixed": {
+      "pass": 8,
+      "fail": 0,
+      "skip": 0,
+      "log": "af5ca7599a741b5acbf7553b5b1d4256a0f58e461b6f608161c0dca9653a9848",
+      "junit": "8f4614cff04862df22490c88fe6b540592dd55dd84cb0db26a731d0b99c80d07",
+      "module_manifest": "ea71beb83234ea29b57aa6d43839a798ae671c11a957e0e7bee5f8de4b6566fa"
+    },
+    "verified_scope": "Two ordinary public routes backup/restore × receipt/PCM observation × stopped/nonstopped mismatch. Original four mismatches still rejected, four Stop scenarios no longer misclassified as ValueError; no further segment validation. No incomplete manifest or restore target, stage cleanup, exact source/archive bytes and SQLite dump/foreign-key/integrity. Actual deleted source root, same-destination retry, reopen and RecordingService.get exact retained PCM/receipt, rebackup verified. Existing retained fixture copied exactly in independent adapted local test; full repository module not executed locally. Preserve original failures and 4688/7584 deprecation warnings. Repeated same eight cases not additive."
+  },
+  "gates": {
+    "historical_pending_runs": [
+      49207111978,
+      49207111961
+    ],
+    "successor_natural_runs": [
+      49208725469,
+      49208725505
+    ],
+    "current_product_run": 49208449071,
+    "remaining": "Consume exact terminal Windows/Linux source receipts, preserve original queued run identities (not proof of additional tests), reconcile live parent. No duplicate explicit dispatch, no premature merge, no new CEU. Current whole native/installed/manual/physical/model/signing gates separate."
+  }
+}
