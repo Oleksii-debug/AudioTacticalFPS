@@ -6046,7 +6046,8 @@
       "current_receiver_source_preimage": "c08da684b619d5bee0499eff69302ce7135b3eca",
       "current_receiver_test_preimage": "e715dd913e366300c06df552b37a1a3dd3d14bf7",
       "preimages_match": true
-    }
+    },
+    "current_receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
   },
   "res08_mp3_and_declared_extent_joint_composition_20261214": {
     "status": "THREE_WAY_SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
@@ -6101,7 +6102,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T14:16:28.417Z",
+  "updated_utc": "2026-12-14T14:22:15Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6160,7 +6161,7 @@
   "res08_late_stop_primary_failure_reconciliation_20261214": {
     "status": "SOURCE_CI_PENDING_CROSS_READER_LATE_STOP_FIX",
     "recorded_utc": "2026-12-14T13:12:00Z",
-    "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "shared_source_path": "carr-library/src/carr_library/audio/media_worker.py",
     "receiver_source_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
     "root_cause": "All four cursor-restoration implementations checked late cancellation only when no primary exception was active. An ordinary parser/read failure already in flight could hide a Stop arriving during a successful or failed cursor restoration.",
@@ -6263,7 +6264,7 @@
     ],
     "compatibility": "All four correction PRs and #4306 are based on the exact live receiver ffb36bacaaf106f31879945262a114e3b6523487. media_worker.py is a shared path; never receive whole-file postimages independently. Compose at function/hunk level only after all exact Windows/Linux runs pass and current receiver preimages are re-read.",
     "quality_boundary": "The strict exact-head workflows are still queued. This source-level coverage map does not establish CI PASS, installed Windows, physical playback, listening quality, manual NVDA or D08-C.",
-    "next_action": "Consume exact runs 49293438801 (#4339), 49306194898 (#4333 corrected fixture), 49293843354 (#4284), 49293935183 (#4331), and 49284968235 (#4306). Require both Windows/Linux jobs terminal SUCCESS for each current exact head, inspect full logs/JUnit and tested SHAs. Before composition re-read current #2204 preimages; compose only function-level changes and distinct tests, never whole-file postimages. #4333 run 49293614441 is superseded by fixture-corrected head 7d76b19c. D08-A/B historical DONE unchanged; D08-C physical hearing, actual native playback and manual NVDA remain BLOCKED.",
+    "next_action": "Consume exact runs 49293438801 (#4339), 49306194898 (#4333 corrected fixture), 49293843354 (#4284), 49293935183 (#4331), and 49284968235 (#4306). Require both Windows/Linux jobs terminal SUCCESS for every current exact head, inspect full logs/JUnit and tested SHAs. Current receiver 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 retains exact shared source and declared-extent test preimages; re-read all paths before composition. Compose only function-level changes and distinct tests, never whole-file postimages. #4333 run49293614441 is superseded by 7d76b19c. D08-A/B historical DONE unchanged; D08-C physical hearing, actual native playback and manual NVDA remain BLOCKED.",
     "receiver_audit": {
       "receiver_source_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
       "cursor_restoration_sites_found": 7,
@@ -6499,7 +6500,7 @@
     "pr": 4333,
     "previous_head": "900a589f9bf891100a092db7e4af58552699669c",
     "head_sha": "7d76b19c50cb6283332e89c88b30f98afc6424df",
-    "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "source_blob": "4ae6fd6462b54a4e3858a9e085bfe050e302c235",
     "test_preimage": "837b1027508a75d267c7368d07aac8a1f43b1317",
     "test_blob": "fcab8cb756851cd915107818415c7aa329ebbce0",
@@ -6526,7 +6527,16 @@
       "match": true
     },
     "acceptance": "No CI PASS claimed; source-only and fixture correction only. No D08 CEU promotion; D08-C physical/manual remains blocked.",
-    "next_action": "Consume exact run 49306194898, inspect Windows/Linux primary logs and JUnit; then re-read current receiver and compose the seven cursor-restoration function scopes without overwriting the shared media_worker.py."
+    "next_action": "Consume exact run49306194898 on head7d76b19c50cb6283332e89c88b30f98afc6424df; require Windows151711179406 and Linux151711180063 SUCCESS and inspect primary logs/JUnit. Current receiver advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; media_worker.py/test_res08_declared_extent.py preimages remain exact. Run49293614441 on old head900a589f is superseded. Before composition, require all sibling RES-08 cursor-restoration gates; compose function-level changes only. D08-C physical listening/NVDA remains BLOCKED.",
+    "receiver_advance_since_candidate_base": {
+      "from": "1043895efd83b8c880a00e5285942c4e4692e077",
+      "commits": 6,
+      "paths": [
+        ".github/workflows/res14-update-path-publication-source.yml",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "overlap": false
+    }
   },
   "res15_d08_declared_extent_fixture_correction_apstep17_20261214": {
     "status": "SOURCE_FIX_CURRENT_HEAD_CONFIRMED_EXACT_DUAL_OS_CI_QUEUED",
