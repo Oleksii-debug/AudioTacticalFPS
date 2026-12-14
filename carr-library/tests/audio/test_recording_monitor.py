@@ -465,3 +465,66 @@ def test_monitor_open_preserves_primary_error_and_retries_exact_owner(native, mo
         owner.close()
     assert not native.headers and not playback._UNRELEASED_DEVICES
 
+
+
+@pytest.mark.parametrize('control', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_monitor_open_propagates_process_control_from_cleanup(native, monkeypatch, control):
+    owner = monitor.DryMonitor()
+    resolutions = []
+
+    def resolve(device, **kwargs):
+        resolutions.append(device)
+        if len(resolutions) == 2:
+            return replace(device, index=3)
+        return device
+
+    monkeypatch.setattr(monitor, 'resolve_output', resolve)
+    with monkeypatch.context() as patch:
+        def interrupted_close(backend):
+            raise control('injected process-control during native cleanup')
+
+        patch.setattr(playback._WinMMBackend, 'close', interrupted_close)
+        with pytest.raises(control, match='injected process-control'):
+            owner.open(24000, 1, DEVICE)
+
+    backend = owner.backend
+    assert backend is not None and backend.handle.value == 1234
+    assert playback._UNRELEASED_DEVICES == [backend]
+    owner.close()
+    assert owner.backend is None and not playback._UNRELEASED_DEVICES
+
+
+@pytest.mark.parametrize('control', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_monitor_tap_propagates_process_control_from_reader_cleanup(tmp_path, monkeypatch, control):
+    path, sink = tmp_path / 'capture.wav', Sink()
+    with wave.open(str(path), 'wb') as writer:
+        writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
+        writer.writeframes(b'\\x01\\x02' * 100)
+    original = path.read_bytes()
+
+    class Reader:
+        def __init__(self):
+            self.closed = False
+
+        def fileno(self):
+            raise OSError('injected descriptor failure')
+
+        def close(self):
+            if not self.closed:
+                self.closed = True
+                raise control('injected process-control during reader cleanup')
+
+    reader = Reader()
+    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
+    monkeypatch.setattr(monitor, '_open_json_file', lambda selected: reader)
+    try:
+        with pytest.raises(control, match='injected process-control'):
+            tap.poll()
+        assert tap.stream is reader and reader.closed
+        assert tap.identity is None
+        assert sink.blocks == []
+        assert path.read_bytes() == original
+    finally:
+        tap.close()
+    assert tap.stream is None
+    assert path.read_bytes() == original
