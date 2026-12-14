@@ -1,0 +1,123 @@
+{
+  "scope": "D08-C / D17-B component service admission, not final CEU; local Linux exact loaded application modules with synthetic fault injection",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-1:2]",
+  "product_base": "4ccdc565828ac36aa274257464fdfda80e0f1edb",
+  "pr_original_base": "0c251d02af04b3551607ec8f3f70b5e93f85f5c6",
+  "pr_head": "04cded54103589791acce470de65b7d706549b35",
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4301",
+  "product_runtime_tree": "5efe1364f4136fa6009aefe2860ab07028c9cb40",
+  "successor": {
+    "sha": "6d2e8590f77ab5e014227b75d5f97627748adc08",
+    "ahead": 5,
+    "behind": 0,
+    "changed_paths": [
+      "catalog/ris_apply.py",
+      "catalog/ris_preview.py",
+      "research/bibliography_file.py",
+      "tests/catalog/test_res11_ris_admission.py",
+      "tests/catalog/test_res11_ris_stop_boundaries.py"
+    ],
+    "loaded_module_intersection": []
+  },
+  "artifact": {
+    "run": 49194582904,
+    "id": 16712115607,
+    "source": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "archive_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "crc": "PASS"
+  },
+  "environment": {
+    "platform": "Linux x86_64",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "filelock": "3.29.0",
+    "pypdf": "5.9.0",
+    "python_docx": "1.2.0",
+    "platformdirs": "4.10.0",
+    "defusedxml": "0.7.1",
+    "Pillow": "12.3.0",
+    "cryptography": "46.0.4",
+    "qualification_lock": "not exact; no whole-product installed qualification"
+  },
+  "overlay_paths": [
+    "audio/managed.py",
+    "audio/playback_processing.py",
+    "audio/player.py",
+    "audio/playlist.py",
+    "research/topic_search.py",
+    "ui/audio_studio.py",
+    "ui/export_destination.py"
+  ],
+  "loaded_identity": {
+    "baseline": {
+      "count": 83,
+      "exact": 83,
+      "manifest_blob": "6929aae752f2f2b81a3e4a012d0071be7307498c"
+    },
+    "fixed": {
+      "count": 83,
+      "exact": 83,
+      "manifest_blob": "2cea51aeafe58d53f3b017bfcd5b91fda8f584f9"
+    },
+    "restart": {
+      "count": 83,
+      "exact": 83
+    }
+  },
+  "test": {
+    "remote_module": "carr-library/tests/audio/test_res08_queue_replace_guard.py",
+    "blob": "5456f5e6b21538b80cd2ee6ac547f5f2fd530df4",
+    "exact_fixture_suffix_bytes": 5762,
+    "fnv1a32": "43d40ab0",
+    "command": "python -B -m pytest -q test_consumer.py",
+    "baseline": {
+      "pass": 2,
+      "fail": 8,
+      "skip": 0,
+      "stdout_sha256": "aba9953932d041844c75f24f3814b3bb63cdd29ccd528347d378509070a46cfc",
+      "junit_sha256": "2d5aa1057cfe788d434a93cf0cafe13bc764d804ba8175c58e5daa509f60e870"
+    },
+    "fixed": {
+      "pass": 10,
+      "fail": 0,
+      "skip": 0,
+      "stdout_sha256": "d92be2d84b9155c7be3fe030f25f3419238e4c1b2ea3c2acd325641dd5cc4708",
+      "junit_sha256": "dfd4cde23d3f42d8b3aa4487aea6f292a70ead80179231347a6859ae65440250"
+    }
+  },
+  "restart": {
+    "scenarios": [
+      "create",
+      "append",
+      "committed"
+    ],
+    "phases": [
+      "prepare",
+      "retry",
+      "verify"
+    ],
+    "independent_processes": 9,
+    "pass": 9,
+    "fail": 0,
+    "command": "For each scenario, run PYTHONPATH=/absolute/current-fixed python -B restart.py prepare|retry|verify scenario fresh-synthetic-dir in three separate processes.",
+    "verified": "LibraryApp and ordinary open_existing_library, actual PCM and immutable project file, old queue bytes/digest, bookmarks/cursor, primary exception identity, committed receipt, explicit retry, no duplicate queue entries. No physical playback.",
+    "script_blob": "1d202b8aa07cf80980092e374d982861d9c9cb64",
+    "stdout_blob": "a18ed9fa82c6e035eea7df707cce76e653f06794"
+  },
+  "ci": {
+    "run": 49245113084,
+    "windows_job": 151500966061,
+    "linux_job": 151500966509,
+    "state": "QUEUED at review"
+  },
+  "not_run": [
+    "full strict dual-OS gate",
+    "fresh full current wheel installation",
+    "native Windows manual NVDA",
+    "actual physical listening",
+    "common candidate election",
+    "signed release"
+  ],
+  "next_action": "Consume existing exact natural CI; no redispatch. Independent review of #4301, refresh exact source/test preimages and dependency compatibility; normal expected-head reception into #2204 only. No new CEU."
+}
