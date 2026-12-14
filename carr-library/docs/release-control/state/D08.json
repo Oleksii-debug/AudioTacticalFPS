@@ -8137,34 +8137,37 @@
   },
   "res15_d08_audio_studio_single_inventory_live_receiver_composition_20261214": {
     "id": "res15-d08-audio-studio-single-inventory-live-receiver-composition",
-    "status": "PLAYER_UI_FIX_COMPOSED_WITH_D17_PLATFORM_FIX_EXACT_HEAD_CI_PENDING",
+    "status": "FULL_FIVE_CASE_UI_SUCCESSOR_PREPARED_DONOR_CI_PENDING",
     "candidate_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
-    "successor_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
-    "parent_sha": "f2f1a959597107e6860f42edfec7d180deafa8ad",
-    "branch": "resonance/res15-d17b-d08-composite-successor-20261214",
-    "source_branch": "scratch/res08-single-inventory-ui-20261214",
+    "successor_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+    "parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+    "branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+    "donor_pr": 4385,
+    "donor_sha": "7a333087261960798ac609b13f12fa86efab888b",
+    "donor_run": 49362182314,
     "pending_pr": [
       4380,
+      4385,
       4359,
       4368
     ],
     "pending_run": [
       49361073977,
       49361074496,
+      49362182314,
       49333691539,
       49337162277
     ],
-    "blocker": "The current #4380 exact-head Source+Installed run49361073977 is pending and RES-08 integrated run49361074496 is queued on head8256b5df. D08 donor runs #4359 49333691539 and #4368 49337162277 remain queued on their own exact heads. The player UI successor has not been CI-qualified or installed-qualified; D08-C physical playback/listening/manual NVDA remains separate.",
-    "next_action": "Consume the current #4380 and D08 donor runs without moving their frozen heads; inspect complete primary logs/JUnit and installed/native receipts. Re-read live receiver and current #4380 preimages after terminal results. If the source donor and current candidate gates pass, advance the existing #4380 branch with expected-head protection to c9c7154 and require fresh exact-head Windows/Linux Source+Installed plus RES-08 qualification. Do not merge or promote D08-C without actual Windows output, playback/stop/retry, physical listening and manual NVDA evidence.",
-    "verified_scope": "Compared live #4380 candidate head8256b5df with scratch player successor95491e8. Exactly two tree blobs differ: carr-library/src/carr_library/ui/audio_studio.py (1489882b→e18e8f54) and carr-library/tests/ui/test_playback_controls.py (5f0274b1→0c730f22); the other 17 paths are byte-identical. Source reload_playback_devices now uses one output_devices() identity inventory on Windows to derive availability and selectable bindings; playback_capabilities() remains on non-Windows. UI test inventory increases from 24 to 26, adds exactly two tests (Windows empty inventory and non-Windows capability path), and removes none. Carried the exact two postimages into c9c7154 along with D17 platform split. Compare 8256b5df→c9c7154: ahead2/behind0, exactly five files total. No full pytest, exact-head CI, installed-wheel, actual Windows device, physical playback/listening or NVDA run on c9c7154.",
+    "blocker": "The five-case D08 UI donor #4385 run49362182314 is still QUEUED on its exact donor head7a333. Current #4380 product run49361073977 is PENDING and RES-08 integrated run49361074496 is QUEUED on 8256b5df. The composite v2 d1d4404 has not run CI or installed-wheel qualification. D08-C physical Windows output, playback/Stop/retry, listening and manual NVDA remain blocked.",
+    "next_action": "Consume exact #4385 run49362182314 and current #4380 runs49361073977/49361074496, plus backend donors #4359/#4368 when terminal. Inspect both OS primary logs/JUnit and installed/native receipts. Re-read #2204/#4380 preimages after terminal results. Advance existing #4380 only with expected-head protection to d1d4404 if donor and candidate evidence pass, then run fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep physical hearing/manual NVDA separate; no D08-C promotion.",
+    "verified_scope": "Current #4380 head8256b5df test_playback_controls.py had 24 functions. Composite v1 c9c7154 used scratch test blob0c730f22 with only two added tests; this was incomplete relative to active PR #4385. PR #4385 source blob e18e8f54 is byte-identical to composite source; donor test blob c572dfceeff8d56ea345e07442e9f4e306c88678 contains all five additions (one-inventory Windows path, non-Windows path, timeout, OSError, identity-validation failure), 29 functions total and no removed tests. Replaced only the test file in v2 d1d4404. Compare 8256b5df→d1d4404: 3 commits ahead/0 behind, exactly five paths; 83 shared +1 Windows-only selectors retained. PR #4385 exact source run49362182314 is still queued; v2 has not run CI, installed wheel or native Windows.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709566994",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49337162277"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496"
     ]
   },
   "res15_apstep55_res08_exact_head_requalification_20261214": {
