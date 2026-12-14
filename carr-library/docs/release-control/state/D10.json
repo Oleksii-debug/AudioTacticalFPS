@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T17:52:05.614Z",
+  "updated_utc": "2026-12-14T17:58:27.100Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2900,5 +2900,54 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  },
+  "res15_apstep27_ocr_public_allocation_retry_consumer_20261214": {
+    "recorded_utc": "2026-12-14T17:58:27.100Z",
+    "status": "PUBLIC_CONSUMER_SECOND_ALLOCATION_FAILURE_REGRESSION_PREPARED_SCRATCH_NOT_RUN",
+    "direction": "D10-A",
+    "donor_pr": 4377,
+    "donor_head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+    "donor_run": {
+      "id": 49347325603,
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "status": "queued",
+      "jobs": {
+        "windows": 151858677391,
+        "ubuntu": 151858677999
+      }
+    },
+    "preferred_exitstack_successor": "55cb795599c47374d885c7b577925c1c10ef2c1c",
+    "consumer_close_retry_successor": "ca287b1408c004e0f501217d347e92a10c09925d",
+    "scratch_successor": {
+      "branch": "scratch/res10-ocr-discovery-public-allocation-retry-20261214",
+      "commit": "62aa48f5ee0a5f6c455c204a2a5eb84482e4ad37",
+      "parent": "85319c8c79832e4de98e6f01d73fa9a428027abd",
+      "source_blob": "a568ce3e5c542c35ca4097e30935a6654c034304",
+      "test_blob": "d0662c2d58afe18044618cedc8e8b4daba301e09",
+      "compare_from_pr_head": {
+        "status": "ahead",
+        "ahead_by": 4,
+        "behind_by": 0,
+        "changed_paths": [
+          "carr-library/src/carr_library/extract/ocr_languages.py",
+          "carr-library/tests/extract/test_ocr_languages.py"
+        ]
+      }
+    },
+    "new_test": "test_discover_languages_second_capture_allocation_failure_preserves_preset_and_allows_retry",
+    "verified_scope": "Extends the existing public discover_languages() close-failure/retry regression with the distinct second TemporaryFile allocation failure boundary. Version capture first allocates and closes stdout/stderr; inventory capture then allocates stdout and fails allocating stderr. The test asserts ExitStack closes the already-entered inventory stdout resource, OcrLanguageError retains the injected OSError cause, the existing automatic-language preset bytes/hash remain unchanged, runtime integrity check is not called on failure, and a fresh retry succeeds with eng/ukr and all seven allocated streams closed. Exact source/test changes are isolated to the two OCR files. Product Source+Installed selector in current 83-suite candidate contains tests/extract/test_ocr_languages.py exactly once.",
+    "test_command": "NOT_RUN. Exact PR #4377 run 49347325603 remains queued on old head 58f6f4d; this scratch successor has no Actions result. The test fixture was read back and its version string escape verified as one literal backslash+n (Python newline), not a literal backslash sequence.",
+    "blocker": "Exact donor run 49347325603 and current composite #4380 product/RES-08 runs 49350451540/49350451297 remain queued. The public allocation-retry successor is scratch-only, not executed.",
+    "next_action": "Keep #4377 head frozen until 49347325603 is terminal; inspect both primary logs/JUnit and installed-origin receipts. Then re-read current receiver and compose the source ExitStack fix plus both public consumer retry tests onto a fresh receiver. Require exact-head Windows/Ubuntu Source+Installed and retain tests/extract/test_ocr_languages.py exactly once in the shared selector. Do not claim OCR recognition quality, CER, rights, native Windows, keyboard or NVDA acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ca287b1408c004e0f501217d347e92a10c09925d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/62aa48f5ee0a5f6c455c204a2a5eb84482e4ad37",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7708104112"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
