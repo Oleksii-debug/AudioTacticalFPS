@@ -4890,7 +4890,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T13:37:54.095Z",
+  "updated_utc": "2026-12-14T13:39:35.700Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5295,5 +5295,69 @@
     "jobs": [],
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
     "note": "Do not count as PASS or test failure; zero jobs were created."
+  },
+  "apstep16_p8_external_trace_execution_contract": {
+    "status": "BLOCKED_UNTIL_AUTHORIZED_NATIVE_LINUX_EXECUTOR_AND_BOTH_PRESEALED_BUNDLES_EXIST",
+    "recorded_utc": "2026-12-14T13:39:35.700Z",
+    "scope": "DEVELOPMENT_ONLY_NOT_QUALITY",
+    "diagnostic_commit": "e8a968fd492c541def634ad41496ef48cbad771b",
+    "diagnostic_files": {
+      "carr-library/scripts/run_p8_stage_trace.py": "2df9bf5272a7a88d3df523c1fafdb42dfc108a95",
+      "carr-library/scripts/observe_p8_ordinary_stages.py": "0aaa49212551efc9bd01df351de16a63c5a0833d",
+      "carr-library/scripts/test_p8_stage_trace.py": "369a00bd362df409e5f231b65c49e899b58281cc"
+    },
+    "original_ordinary_fail": {
+      "run_id": 48499847329,
+      "source_sha": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "job_id": 148993198049,
+      "conclusion": "FAILURE",
+      "ordinary_scopes": 384,
+      "prediction_mismatches": 23,
+      "artifact_id": 16381300840,
+      "artifact_name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "artifact_zip_bytes": 545122,
+      "artifact_zip_sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+      "report_path": "res11-model-results/selected-product-replay.json",
+      "report_bytes": 518183,
+      "report_sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "artifact_expires_at": "2026-12-24T08:12:52Z"
+    },
+    "presealed_embedding_model": {
+      "repository": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+      "license": "Apache-2.0",
+      "required_verifier": "semantic.verify_model_bundle",
+      "model_optimized_onnx_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99"
+    },
+    "presealed_pair_model": {
+      "official_repository": "Qwen/Qwen3-Reranker-0.6B",
+      "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "publisher_repository": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+      "publisher_revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+      "sealed_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+      "bundle_bytes": 1075455672,
+      "model_no_yes_onnx_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604",
+      "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "required_verifier": "semantic_p8.verify_bundle"
+    },
+    "execution_preconditions": [
+      "Checkout carr-library exactly at diagnostic source e8a968fd492c541def634ad41496ef48cbad771b; do not substitute original ordinary source 2e855b2d8e508af237b3d2542f870d8b8510292a or earlier diagnostic 43cfa.",
+      "Obtain only original report artifact 16381300840 from run 48499847329; extract res11-model-results/selected-product-replay.json and verify exactly 518183 bytes and SHA256 c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c.",
+      "Both embedding and pair-model directories must already exist locally, be private/quiescent/unlinked, and pass the exact pinned verification functions. No network acquisition, model transformation, model selection or replacement during this trace.",
+      "Use an explicitly authorized isolated native Linux executor with OS/firewall/network-namespace egress denial. The script blocks common Python socket paths only; native egress is explicitly NOT_MEASURED by the script.",
+      "Preserve the original ordinary FAIL and write a separate report to a previously nonexistent output path. No retry, production activation, threshold change, or quality decision."
+    ],
+    "exact_command": "python -B scripts/run_p8_stage_trace.py --expected-source e8a968fd492c541def634ad41496ef48cbad771b --original-report \"$ORIGINAL_FAIL_REPORT\" --model-dir \"$SEALED_EMBEDDING_DIR\" --pair-model-dir \"$SEALED_PAIR_DIR\" --output \"$NEW_TRACE_REPORT\"",
+    "bounded_contract": {
+      "total_seconds": 1200,
+      "per_scope_seconds": 60,
+      "ordered_completed_scopes": 384,
+      "original_mismatch_count": 23,
+      "required_result": "COMPLETE_DEVELOPMENT_TRACE",
+      "quality_acceptance": "NOT_ASSESSED",
+      "production_activation": false,
+      "native_egress": "NOT_MEASURED"
+    },
+    "next_action": "Only an authorized operator with both already-sealed local model bundles and OS-isolated native Linux execution may run the one-time command. If any precondition is absent, do not download/acquire resources or run; keep D17-B IN_PROGRESS. After a completed trace, preserve original ordinary FAIL and evaluate independently under the original frozen quality/parity gates; this diagnostic is not quality acceptance."
   }
 }
