@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T20:15:14.648Z",
+  "updated_utc": "2026-12-14T20:23:06Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -14503,5 +14503,39 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/30578a57285887598aa795c9c6ae0b74405bd99e",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391"
     ]
+  },
+  "res15_d12_saved_query_location_delivery_20261214": {
+    "status": "SOURCE_FIX_DRAFT_EXACT_CI_QUEUED",
+    "updated_utc": "2026-12-14T20:23:06Z",
+    "candidate_sha": "2b878eb516851ffc08dfc3192ca2c39e655cd655",
+    "candidate_tree": "fd9d233e0d120c0056ad2cd924e4df17bdac26a4",
+    "parent_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+    "live_receiver_sha": "fd71566dd81fbb29442ac6eb2bc04769968c1b59",
+    "pending_pr": 4406,
+    "pending_run": 49384097454,
+    "job_ids": [
+      151990345056,
+      151990345532
+    ],
+    "live_product_run": 49384098058,
+    "verified_scope": "Exact UI QueryActions._run guard now binds original root and database as well as host object/topic; one atomic commit, two exact file postimages read back. Controlled local extracted-method replay with actual SQLite query and synthetic host/dialogs: baseline 2 PASS/6 FAIL, fixed 8 PASS/0 FAIL. Two baseline final-read cases showed stale results; four first-read/format cases raised a scope error. New 12 EN/UK ordinary LibraryApp regression parameter cases cover root/database change during both definition reads and format, duplicate callback suppression, retry and retained evidence. Full application pytest/native/installed NOT_RUN. Receiver advanced four commits in disjoint operations-dialog paths; both donor preimages remain exact.",
+    "preimages": {
+      "carr-library/src/carr_library/ui/query_manager.py": "e1038f7751ed2830ad600637bb5c66143fbc334c",
+      "carr-library/tests/ui/test_query_manager_actions.py": "1078890c9c649e630253733c6de1b348a37b1611"
+    },
+    "postimages": {
+      "carr-library/src/carr_library/ui/query_manager.py": "cfadf5e59b7d1dc23cee70688da35b669dec0c70",
+      "carr-library/tests/ui/test_query_manager_actions.py": "907a40a64817d5bfd798bf931d172e940f9d14e6"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4406",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2b878eb516851ffc08dfc3192ca2c39e655cd655",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384097454",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5...fd71566dd81fbb29442ac6eb2bc04769968c1b59",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384098058"
+    ],
+    "blocker": "Both exact donor source jobs queued; full installed qualification and actual Windows/NVDA remain separate. Do not equate synthetic host location mutation with demonstrated failure in ordinary released navigation; no CEU reopening/promotion.",
+    "next_action": "Consume 49384097454 only once terminal; inspect checkout and both source logs/JUnit including all added parameter cases. Re-read current receiver's two preimages and existing workflow selector union; if compatible receive through #4406 into #2204, ensure test_query_manager_actions.py retained in integrated source and installed qualification. Preserve #4204 and other active branches. Current receiver product run 49384098058 pending; no duplicate dispatch.",
+    "new_done_ceu_ids": []
   }
 }
