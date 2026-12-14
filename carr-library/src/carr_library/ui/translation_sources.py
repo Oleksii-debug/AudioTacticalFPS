@@ -7,6 +7,8 @@ from .translation_labels import UK
 
 
 class TranslationSourcesDialog:
+    _dismissing = False
+
     def __init__(self, frame, parent, *, on_ready=None):
         t = dialog_translator(frame, UK)
         if (frame.active is None or getattr(frame, 'working', False)
@@ -240,6 +242,8 @@ class TranslationSourcesDialog:
             self.refresh_selected(other)
 
     def capture(self, event=None):
+        if not self.alive or self._dismissing:
+            return
         try:
             self.guard()
             selected = tuple(dict(row) for row in self.selections)
@@ -250,20 +254,32 @@ class TranslationSourcesDialog:
                 self.guard()
                 return result
             def captured(result):
-                # A failed native dismissal must leave the selection available
-                # for retry; captured bytes alone do not authorize a result.
-                self.dialog.EndModal(self.wx.ID_OK)
-                self.result = result
-                self.alive = False
+                self._finish_modal(self.wx.ID_OK, result)
             self.work('Capturing exact ordered translation sources', prepare, captured)
         except Exception as exc:
             self.say(exc)
 
-    def close(self, event=None):
-        if self.alive:
+    def _finish_modal(self, code, result=None):
+        if not self.alive or self._dismissing:
+            return
+        # Native dismissal may raise or dispatch another terminal callback.
+        # Only a successfully dismissed modal may commit the chosen outcome.
+        self._dismissing = True
+        try:
+            self.dialog.EndModal(code)
+        except Exception as exc:
+            self._dismissing = False
+            self.say(exc)
+            self.enable()
+            return
+        if code == self.wx.ID_OK:
+            self.result = result
+        else:
             self.cancel.set()
-            self.alive = False
-            self.dialog.EndModal(self.wx.ID_CLOSE)
+        self.alive = False
+
+    def close(self, event=None):
+        self._finish_modal(self.wx.ID_CLOSE)
 
     def show(self):
         try:

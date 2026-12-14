@@ -370,3 +370,108 @@ def test_source_picker_returns_only_native_confirmed_capture(picker, accept):
     else:
         assert result is None
     assert destroyed == [True] and view.cancel.is_set() and not view.alive
+
+
+def _source_modal_retained_selection(picker, language):
+    view, app, workspace, drain, disposed = picker
+    original = 'Exact retained source.' if language == 'en' else 'Точний збережений текст.'
+    book = app.add_text(workspace, 'Retained exact source', original)
+    asset, = app.assets_dir.glob(book['asset'] + '.*')
+    before = asset.read_bytes()
+    view.library = view.frame.library = LibraryApp(app.root)
+    view.frame.ui_language = language
+    view.t = dialog_translator(view.frame, UK)
+    view.load(None, [])
+    drain()
+    view.add()
+    return view, drain, asset, before, original, deepcopy(view.selections)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('retry', ['close', 'accept'])
+def test_source_modal_failed_close_retains_selection_for_retry(picker, language, retry):
+    view, drain, asset, before, original, selections = _source_modal_retained_selection(picker, language)
+    calls = []
+
+    def end(code):
+        calls.append(code)
+        if len(calls) == 1:
+            raise RuntimeError('Synthetic native close failure')
+
+    view.dialog.EndModal = end
+    view.close()
+    assert view.alive and not view.cancel.is_set() and view.result is None
+    assert view.status.value == 'Synthetic native close failure'
+    assert view.buttons['prepare'].enabled and view.selections == selections
+    assert asset.read_bytes() == before
+    if retry == 'close':
+        view.close()
+        assert calls == [view.wx.ID_CLOSE, view.wx.ID_CLOSE]
+        assert view.cancel.is_set() and not view.alive and view.result is None
+    else:
+        view.capture()
+        drain()
+        assert calls == [view.wx.ID_CLOSE, view.wx.ID_OK]
+        assert not view.cancel.is_set() and not view.alive
+        assert source_text(view.result) == original
+    assert asset.read_bytes() == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_source_modal_accept_cannot_be_reentered_by_close(picker, language):
+    view, drain, asset, before, original, selections = _source_modal_retained_selection(picker, language)
+    calls = []
+
+    def end(code):
+        calls.append(code)
+        if code == view.wx.ID_OK:
+            view.close()
+
+    view.dialog.EndModal = end
+    view.capture()
+    drain()
+    assert calls == [view.wx.ID_OK] and not view.alive and not view.cancel.is_set()
+    assert source_text(view.result) == original and view.selections == selections
+    view.close()
+    assert calls == [view.wx.ID_OK] and asset.read_bytes() == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('fail', [False, True])
+def test_source_modal_close_owns_reentrant_capture_completion(picker, language, fail):
+    view, drain, asset, before, original, selections = _source_modal_retained_selection(picker, language)
+    calls, prepared = [], []
+
+    def defer_done(label, operation, *, done, failed):
+        prepared.append((done, operation()))
+        return True
+
+    view.frame.run_job = defer_done
+    view.capture()
+    assert view.busy and len(prepared) == 1
+    done, result = prepared.pop()
+    assert source_text(result) == original
+
+    def end(code):
+        calls.append(code)
+        if len(calls) == 1:
+            done(result)
+            if fail:
+                raise RuntimeError('Synthetic native close failure')
+
+    view.dialog.EndModal = end
+    view.close()
+    assert calls == [view.wx.ID_CLOSE] and view.result is None
+    assert asset.read_bytes() == before
+    if fail:
+        assert view.alive and not view.busy and not view.cancel.is_set()
+        assert view.status.value == 'Synthetic native close failure'
+        assert view.selections == selections and view.buttons['prepare'].enabled
+        view.capture()
+        done2, result2 = prepared.pop()
+        done2(result2)
+        assert calls == [view.wx.ID_CLOSE, view.wx.ID_OK] and not view.alive
+        assert source_text(view.result) == original and not view.cancel.is_set()
+    else:
+        assert view.cancel.is_set() and not view.alive
+    assert asset.read_bytes() == before
