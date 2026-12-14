@@ -10808,5 +10808,29 @@
     "compatibility": "D15-A/B/C historical 3/3 and elected ab1f6ea Plan7 retained. Exact direct runtime and test preimages verified, not whole current candidate acceptance.",
     "updated_utc": "2026-12-14T09:12:23Z",
     "new_done_ceu_ids": []
+  },
+  "res12_4156_terminal_success_and_product_reception_20261214": {
+    "status": "DONE_BOUNDED_4156_DUAL_OS_AND_PRODUCT_RECEPTION",
+    "sha": "c7bddf832c4f3f16050b7e8169ce74c348edd2d6",
+    "tree": "64a9b1cb61882e5a5ae1188b6e46fd373b2dde47",
+    "base_sha": "26c23338e7237e87535824cac50020abf0c6a997",
+    "tested_sha": "be08702fbed46b2c8e127518a982082416f8a15b",
+    "tested_tree": "069bc16bfd57c069974b57942249699fc333023f",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4156",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49222741468/job/151427900434",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49222741468/job/151427900934",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c7bddf832c4f3f16050b7e8169ce74c348edd2d6"
+    ],
+    "verified_scope": "Two existing storage regression modules; 43 restored parameter-expanded cases (59 total targeted cases per OS, not doubled unique counts); exact additive 69+275 lines; dual OS primary source receipts SUCCESS, Windows native Save All EN/UK source gate SUCCESS on tested head only. Current preimages verified; changed media_conversion.prepare contract is separate from pending-restore tests. Ordinary expected-head merge and both exact blob postimages read back. No whole new product/installed/physical/NVDA/final release or new CEU acceptance.",
+    "postimages": {
+      "tests/storage/test_res12_pending_restore_route.py": "7007a22beba71648693805c3c35115fbc927c029",
+      "tests/storage/test_res12_restore_final_stop.py": "9f7f7650372afa2c68fd2eb07781824eec580626"
+    },
+    "pending_run": [
+      49255697349,
+      49234232175
+    ],
+    "next_action": "Do not repeat #4156. Consume natural product recovery49255697349 and existing #4127 exact successor49234232175 after terminal receipt; preserve all existing selectors and D15 historical acceptance. No final package before D17-B and permission."
   }
 }
