@@ -8674,5 +8674,56 @@
     "next_action": "Keep #4398 head and runs frozen until 49375662409/49375662414 are terminal. Inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. Add a committed two-dialog integration regression (first native-like call blocked; close first dialog; second dialog receives retry-later without entering native enumeration; release first; third request succeeds; peak concurrency one) in a successor after the exact runs terminate. Then reconcile parent #4397/#4393 with the live #2204 receiver, re-read exact preimages, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Do not mark D08-C DONE from source CI or isolated replay.",
     "whole_criterion_promoted": false,
     "updated_utc": "2026-12-14T19:50:58.859Z"
+  },
+  "scenario_mxmzo6r0_y7mxlb9_apstep27_d08_async_inventory_successor_review_20261214": {
+    "status": "PREPARED_SUCCESSOR_STATIC_REVIEWED_EXACT_CI_QUEUED",
+    "updated_utc": "2026-12-14T19:42:00Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-2:27]",
+    "active_pr": {
+      "number": 4397,
+      "branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+      "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+    },
+    "exact_runs": [
+      {
+        "run": 49371979226,
+        "status": "queued",
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "jobs": [
+          151946962173,
+          151946962765
+        ]
+      },
+      {
+        "run": 49371979244,
+        "status": "queued",
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "jobs": [
+          151946962225,
+          151946962931
+        ]
+      }
+    ],
+    "prepared_successor": {
+      "sha": "d18553620d08872d4208fd271c3655f8777ce01a",
+      "comparison_to_active_head": {
+        "status": "ahead",
+        "ahead_by": 2,
+        "behind_by": 0,
+        "changed_paths": 4
+      },
+      "prior_commit": "542663b0775cb3b9e32903595ed75482603a126d"
+    },
+    "static_review_findings": [
+      "A process-wide nonblocking inventory lock is acquired before WinMM enumeration and released in finally, preventing concurrent driver enumeration across dialog-specific executors.",
+      "Completion closure uses a weak dialog reference and captures the CallAfter function rather than self, allowing a closed dialog to be collected while an uninterruptible native call remains in flight.",
+      "Prepared tests cover lock contention, no-device asynchronous settlement, weak-reference collection and two-dialog non-overlap."
+    ],
+    "residuals": [
+      "Synchronous WinMM calls still cannot be interrupted; a stuck call holds the process-wide lock until the OS call returns.",
+      "No supported physical Windows output device, actual play/stop/retry, physical listening, keyboard or manual NVDA acceptance is present."
+    ],
+    "next_action": "Keep #4397 head aaa891 frozen until both exact runs are terminal; inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. If both pass, advance the existing branch to d18553620d08872d4208fd271c3655f8777ce01a using expected-head protection, then require fresh exact-head Windows/Ubuntu Source+Installed and RES-08 runs. Re-read the current #2204 receiver and #4393 parent before composing only qualified D08 deltas; never merge the divergent owner-union branch wholesale. D08-C remains BLOCKED pending supported Windows output device, actual playback/Stop/retry, physical hearing, keyboard and manual NVDA."
   }
 }
