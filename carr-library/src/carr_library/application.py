@@ -225,7 +225,7 @@ class LibraryApp:
             raise
         finally:
             # Attempt every teardown step. A rollback failure must not prevent
-            # close, and cleanup must not replace the active operation failure.
+            # close; ordinary cleanup is noted, while new process-control remains authoritative.
             # Never let one failed teardown step skip the final connection close.
             cleanup_failures = []
             if budget is not None:
@@ -240,7 +240,7 @@ class LibraryApp:
             try:
                 db.close()
             except BaseException as failure:
-                cleanup_failures.append(('connection close', failure))
+                cleanup_failures.append(('close', failure))
 
             process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
             cleanup = None
@@ -257,7 +257,7 @@ class LibraryApp:
                     cleanup, cleanup_name = failure, name
                 elif failure is not cleanup:
                     cleanup.add_note(
-                        'Database read ' + name + ' also failed: ' + type(failure).__name__
+                        'Database read ' + name + ' cleanup also failed: ' + type(failure).__name__
                     )
 
             if cleanup is not None:
@@ -274,6 +274,9 @@ class LibraryApp:
                         'Database read ' + cleanup_name + ' cleanup also failed: '
                         + type(cleanup).__name__
                     )
+                    for note in getattr(cleanup, '__notes__', ()):
+                        if note not in getattr(primary, '__notes__', ()):
+                            primary.add_note(note)
 
     @contextmanager
     def write(self, workspace=None):

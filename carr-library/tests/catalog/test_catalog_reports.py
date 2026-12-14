@@ -484,9 +484,20 @@ def test_primary_report_failure_survives_progress_handler_cleanup_failure(librar
         assert db.execute('SELECT 11').fetchone()[0] == 11
 
 
-@pytest.mark.parametrize('cleanup_stage', ['rollback', 'close'])
+@pytest.mark.parametrize('cleanup_stage', ['rollback', 'close', 'both'])
+@pytest.mark.parametrize(
+    ('primary_type', 'cleanup_type', 'cleanup_wins'),
+    [
+        (ValueError, OSError, False),
+        (ValueError, KeyboardInterrupt, True),
+        (KeyboardInterrupt, SystemExit, False),
+    ],
+    ids=['ordinary-primary-ordinary-cleanup',
+         'ordinary-primary-process-control-cleanup',
+         'process-control-primary-process-control-cleanup'],
+)
 def test_application_read_preserves_primary_report_failure_when_teardown_fails(
-        tmp_path, monkeypatch, cleanup_stage):
+        tmp_path, monkeypatch, cleanup_stage, primary_type, cleanup_type, cleanup_wins):
     app = LibraryApp(tmp_path / 'application-data')
     with closing(Storage(app.database, schema_version=3)) as storage:
         with storage.transaction():
@@ -495,8 +506,9 @@ def test_application_read_preserves_primary_report_failure_when_teardown_fails(
                                ('a', 'Main library'))
             add_edition(storage, 'a', 'e1', title='Retained source', authors=('Author',))
 
-    primary = ValueError('primary catalog report failure')
-    cleanup = OSError(cleanup_stage + ' cleanup failure')
+    primary = primary_type('primary catalog report failure')
+    rollback_cleanup = cleanup_type('rollback cleanup failure')
+    close_cleanup = cleanup_type('close cleanup failure')
     real_connect = application_module.sqlite3.connect
     observed = {}
 
@@ -517,14 +529,14 @@ def test_application_read_preserves_primary_report_failure_when_teardown_fails(
         def rollback(self):
             self.calls.append('rollback')
             self._inner.rollback()
-            if cleanup_stage == 'rollback':
-                raise cleanup
+            if cleanup_stage in ('rollback', 'both'):
+                raise rollback_cleanup
 
         def close(self):
             self.calls.append('close')
             self._inner.close()
-            if cleanup_stage == 'close':
-                raise cleanup
+            if cleanup_stage in ('close', 'both'):
+                raise close_cleanup
 
     def connect(*args, **kwargs):
         connection = FailingConnection(real_connect(*args, **kwargs))
@@ -537,16 +549,32 @@ def test_application_read_preserves_primary_report_failure_when_teardown_fails(
     with monkeypatch.context() as scoped:
         scoped.setattr(application_module.sqlite3, 'connect', connect)
         scoped.setattr(catalog_reports, 'catalog_report', fail_report)
-        with pytest.raises(ValueError) as caught:
+        expected_cleanup = (rollback_cleanup if cleanup_stage in ('rollback', 'both')
+                            else close_cleanup)
+        expected = expected_cleanup if cleanup_wins else primary
+        with pytest.raises(type(expected)) as caught:
             app.catalog_report('a')
 
-    assert caught.value is primary
-    assert any('Database read ' + cleanup_stage + ' cleanup also failed: OSError' in note
-               for note in primary.__notes__)
+    assert caught.value is expected
     connection = observed['connection']
     assert connection.calls == ['rollback', 'close']
     with pytest.raises(sqlite3.ProgrammingError):
         connection._inner.execute('SELECT 1')
+
+    if cleanup_wins:
+        assert any('Database read operation also failed: ValueError' in note
+                   for note in expected.__notes__)
+        if cleanup_stage == 'both':
+            assert any('Database read close cleanup also failed: ' + type(close_cleanup).__name__ in note
+                       for note in expected.__notes__)
+    else:
+        notes = tuple(primary.__notes__)
+        if cleanup_stage in ('rollback', 'both'):
+            assert any('Database read rollback cleanup also failed: ' + type(rollback_cleanup).__name__ in note
+                       for note in notes)
+        if cleanup_stage in ('close', 'both'):
+            assert any('Database read close cleanup also failed: ' + type(close_cleanup).__name__ in note
+                       for note in notes)
 
     # A failed read snapshot must not poison the next ordinary catalog read.
     assert 'Registered editions: 1.' in app.catalog_report('a')
