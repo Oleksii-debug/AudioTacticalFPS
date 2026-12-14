@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:34:09.247Z",
+  "updated_utc": "2026-12-14T15:50:50.542Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1927,7 +1927,7 @@
     }
   },
   "res10_office_profile_consumer_path_replay_apstep18_20261214": {
-    "status": "CONSUMER_PATH_REGRESSION_ADDED_EXACT_DUAL_OS_CI_QUEUED",
+    "status": "SUPERSEDED_BY_APSTEP19_SETUP_BOUNDARY_FIX_HEAD_6EEA",
     "pr": 4353,
     "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
@@ -1993,7 +1993,7 @@
     ],
     "verified_scope": "Static review confirms ConversionService.extract enters separate_profile through its ordinary OFFICE_SUFFIXES route and the selected LibreOffice worker calls admit_profile. Added a consumer-boundary regression using an OLE-signature .doc input and a controlled _invoke: the worker admission contract is exercised; an InterruptedError primary plus KeyboardInterrupt cleanup must surface the process-control signal with the primary noted; no derivative is published; source bytes remain identical; explicit retry gets a different profile and publishes a source-hash-bound reading result. The test uses a synthetic OfficeSelection inventory and controlled worker; it is not actual LibreOffice execution. Existing test_office_native.py separately exercises real selected LibreOffice with generated legacy binary formats and original-byte/provenance checks.",
     "blocker": "PR #4353 exact-head run 49320569852 remains QUEUED on candidate 51b3f6b; duplicate push run 49320556949 is also queued and must not be counted twice. Live receiver has advanced to 45d5af1, so PR base 9161bd3 is stale by 11 commits (4 changed paths, no overlap in the two existing source/test preimages; workflow path is absent). Product run 49307245062 is CANCELLED with zero jobs on old head 9161bd3. New product run 49321064000 is PENDING with zero jobs on first parent 277857a, not current receiver 45d5af1. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. P8 prerequisites 49289548082 and 49263650054 remain QUEUED. No CEU promotion. Native runtime proof remains explicitly NOT_RUN: the current candidate branch does not satisfy the exact-source workflow condition for the Windows actual-worker job; its run 49320556925 job 151762323499 is SKIPPED.",
-    "next_action": "Wait for exact PR #4353 source run 49320569852 on head 51b3f6b671a7412419278dc1df63b770f5fbd460; require Windows job 151762366009 and Ubuntu job 151762366157 terminal SUCCESS and inspect full logs/JUnit. Do not count duplicate push run 49320556949 twice. After PASS, re-read live #2204 receiver head (currently 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa) and the two unchanged preimages again, then compose the three PR paths on the then-current receiver with preserved two-parent ancestry and rerun exact source qualification. Do not receive or merge while product run 49321064000 is pending (even though its SHA is the receiver's first parent, not current head), while P8 runs 49289548082/49263650054 are queued, or before current-head product/native evidence exists. Parent admission 49321095437 on 45d5af1 is source-only; final build/install NOT_RUN. D10-B OCR references, rights and CER/typography quality remain human/model evidence, not satisfied by this PR. After the exact source unit gate passes, obtain the authorized Windows LibreOffice executor, set CARR_SOFFICE to the real program/soffice.exe, and run `python -m pytest -q tests/conversion/test_office_native.py` from carr-library. Require no skips and inspect the legacy-format source hashes/provenance. The controlled consumer replay does not replace this actual-worker proof.",
+    "next_action": "Do not count any queued run on head 51b3f6b as qualification for the current PR head. Follow res10_office_profile_resource_acquisition_apstep19_20261214; consume only exact run 49324807764 on head 6eea7de14c1815125c9c81b0ee84034ea7a5c6e0.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/51b3f6b671a7412419278dc1df63b770f5fbd460",
@@ -2050,6 +2050,118 @@
       "workflow_gate": "The Windows reading-text publication/actual-worker job in .github/workflows/res10-exact-source.yml runs only when github.ref_name starts with 'resonance/res10-reading-publication-' or on workflow_dispatch. This candidate branch does not match that prefix; job 151762323499 in run 49320556925 is SKIPPED.",
       "expected": "Require all native tests to execute without skips; inspect exact worker logs and source/provenance assertions. This validates actual LibreOffice legacy conversion, but not OCR CER/typography or physical NVDA.",
       "evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/51b3f6b671a7412419278dc1df63b770f5fbd460/carr-library/tests/conversion/test_office_native.py"
+    },
+    "superseded_by": {
+      "head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+      "run_id": 49324807764
     }
+  },
+  "res10_office_profile_resource_acquisition_apstep19_20261214": {
+    "status": "RESOURCE_ACQUISITION_GUARD_ADDED_EXACT_DUAL_OS_CI_QUEUED",
+    "pr": 4353,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "previous_head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+    "head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+    "parent_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+    "changed_paths": [
+      ".github/workflows/res10-office-profile-settlement-source.yml",
+      "carr-library/src/carr_library/conversion/office_profile.py",
+      "carr-library/tests/conversion/test_office_profile.py"
+    ],
+    "blobs": {
+      "source_preimage_on_live_receiver": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+      "test_preimage_on_live_receiver": "dbe4b26edaee79b9e4516ed46e514a2b6b9619da",
+      "source_candidate_postimage": "8f7ab9bb905e5281a378d79c2a32e49c2292d97b",
+      "test_candidate_postimage": "5ad7f88758655d704d068e55e634d305db86a016",
+      "workflow_candidate": "2bf079ab1a169a42e8afcc54f908bbe5fbedcad0"
+    },
+    "verified_scope": "The new candidate moves tempfile.mkdtemp and _identity(path) inside the protected try/finally. Before this change, a process-control interruption after the private directory identity had been captured but before try/finally was entered could leave the owned profile directory behind. Added test_profile_cleanup_runs_when_interrupted_after_identity_capture: deterministic trace interruption immediately after identity capture, asserts the operation is not yielded and the owned directory is removed. Existing exception-precedence matrix and ConversionService.extract consumer regression remain in the candidate. If identity is never established, the code intentionally does not recursively delete an unverified/replaced path; it preserves the primary exception with an explicit note.",
+    "receiver_observation": {
+      "pr": 2204,
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "compare_from_candidate_base": {
+        "ahead_by": 11,
+        "behind_by": 0,
+        "changed_paths": 4
+      },
+      "preimage_check": "Both current receiver source/test blobs equal PR base preimages exactly; no overlap. The scoped workflow path is absent from the live receiver."
+    },
+    "exact_runs": [
+      {
+        "id": 49324807764,
+        "event": "pull_request",
+        "head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151777622131,
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
+          },
+          {
+            "id": 151777622946,
+            "name": "source (windows-2022)",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49324788499,
+        "event": "push",
+        "head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+        "status": "queued",
+        "duplicate_of": 49324807764,
+        "jobs": [
+          {
+            "id": 151777564257,
+            "name": "source (windows-2022)",
+            "status": "queued"
+          },
+          {
+            "id": 151777564416,
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49324788507,
+        "event": "push",
+        "head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151777566419,
+            "name": "source",
+            "status": "queued"
+          },
+          {
+            "id": 151777601738,
+            "name": "Windows reading-text publication and actual worker handoff",
+            "status": "skipped"
+          }
+        ]
+      }
+    ],
+    "blocker": "No exact-head PASS yet. Duplicate push run 49324788499 must not be counted twice. Actual Windows LibreOffice worker is NOT_RUN: the candidate branch does not satisfy the res10-reading-publication branch selector, and job 151777601738 is SKIPPED. Live receiver product run 49321064000 is pending with zero jobs on first parent 277857a, not current receiver 45d5af1. Current-head parent admission 49321095437 is source-only and queued; final build/install NOT_RUN. D10-B independent OCR reference, rights, glyph coverage and CER/typography quality remain IN_PROGRESS.",
+    "next_action": "Consume exact PR run 49324807764 on head 6eea7de14c1815125c9c81b0ee84034ea7a5c6e0; require Ubuntu job 151777622131 and Windows job 151777622946 terminal SUCCESS and inspect complete primary logs/JUnit for all 75 cases (prior 30 + 15 precedence + consumer regression + setup-boundary case), zero failures/errors/skips. Do not count duplicate push run 49324788499 twice. After PASS, re-read live #2204 head and both changed-file preimages; compose only the three scoped paths on the then-current receiver with preserved two-parent ancestry and rerun exact source qualification. Do not receive while current receiver full product qualification is absent, while P8 gates 49289548082/49263650054 remain queued, or before installed/native evidence. On authorized Windows 2022 with actual LibreOffice, set CARR_SOFFICE to the absolute program/soffice.exe and run `python -m pytest -q tests/conversion/test_office_native.py` from carr-library; require no skips. No CEU promotion.",
+    "native_worker_replay": {
+      "status": "NOT_RUN_ON_CANDIDATE_BRANCH",
+      "precondition": "Windows 2022 executor, installed LibreOffice, CARR_SOFFICE absolute path to program/soffice.exe, project dependencies installed.",
+      "command": "From carr-library in Windows PowerShell: $env:CARR_SOFFICE = '<absolute path to installed LibreOffice program/soffice.exe>'; python -m pytest -q tests/conversion/test_office_native.py",
+      "note": "Existing native tests generate synthetic .doc/.ppt/.xls/.wpd/.pdb files; the cleanup-failure consumer test uses controlled _invoke and is not real LibreOffice execution."
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49324807764",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49324788499",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49324788507"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T15:50:50.542Z"
   }
 }
