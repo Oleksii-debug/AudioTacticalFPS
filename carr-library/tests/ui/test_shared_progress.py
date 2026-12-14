@@ -867,3 +867,63 @@ def test_worker_restarts_after_process_control_terminates_notification_output(
         if thread is not None:
             thread.join(3)
             assert not thread.is_alive()
+
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_worker_restarts_when_new_event_arrives_during_process_control_unwind(
+        monkeypatch, signal):
+    hub = ProgressHub()
+    first = hub.start('First notification')
+    entered, release, reported, recovered = (
+        threading.Event(), threading.Event(), threading.Event(), threading.Event())
+    calls, thread_errors = [], []
+    interrupted = signal('Synthetic process-control during output shutdown')
+
+    def thread_exception(args):
+        thread_errors.append(args.exc_value)
+        reported.set()
+
+    monkeypatch.setattr(threading, 'excepthook', thread_exception)
+
+    class Output:
+        quiescent = True
+
+        def beep(self, raw, *, cancelled):
+            calls.append(threading.get_ident())
+            if len(calls) == 1:
+                entered.set()
+                assert release.wait(3), 'The test must release the first output.'
+                raise interrupted
+            recovered.set()
+
+        def speak(self, *args, **kwargs):
+            raise AssertionError('Speech was not selected.')
+
+    worker = NotificationWorker(ProgressPreferences(mode='beep'), output=Output())
+    old_thread = None
+    try:
+        worker.offer((first.event,))
+        old_thread = worker._thread
+        assert entered.wait(3)
+
+        # This offer arrives while the failed worker is still registered.
+        # It must be handed to a successor when the old worker unwinds.
+        second = hub.start('Second notification')
+        second.complete(verified=True)
+        worker.offer((second.event,))
+        release.set()
+
+        assert reported.wait(3), 'The original process-control signal must escape.'
+        assert recovered.wait(3), 'The successor must emit the newer event.'
+        assert len(calls) == 2
+        assert calls[0] != calls[1]
+        assert thread_errors == [interrupted]
+        assert worker.error == ''
+    finally:
+        release.set()
+        current_thread = worker._thread
+        worker.close()
+        for thread in (old_thread, current_thread):
+            if thread is not None:
+                thread.join(3)
+                assert not thread.is_alive()

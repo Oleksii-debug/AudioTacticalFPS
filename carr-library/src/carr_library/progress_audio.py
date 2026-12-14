@@ -330,6 +330,7 @@ class NotificationWorker:
         self._schedule = NotificationSchedule()
         self._error = ''
         self._active_output = False
+        self._restart_requested = False
         self._thread = None  # Off means no audio thread, device or subprocess.
 
     @property
@@ -386,6 +387,10 @@ class NotificationWorker:
         with self._condition:
             if self._closed:
                 return
+            if self._thread is not None:
+                # If this worker exits during process-control unwinding, the
+                # newest snapshot must be handled by its successor.
+                self._restart_requested = True
             self._events = {event.operation_id: event for event in values}
             if not self._schedule.allowed(self._preferences,
                     foreground=self._foreground, media_active=self._media_active):
@@ -409,6 +414,10 @@ class NotificationWorker:
                 with self._condition:
                     if self._closed:
                         return
+                    # The live worker has observed every offer received before
+                    # this iteration. A later offer requests a successor only
+                    # if this worker exits before consuming it.
+                    self._restart_requested = False
                     preferences = self._preferences
                     event = self._schedule.choose(tuple(self._events.values()), preferences,
                         now=self._clock(), foreground=self._foreground, media_active=self._media_active)
@@ -445,14 +454,26 @@ class NotificationWorker:
             # a later progress event can start a fresh worker. Normal close keeps
             # the thread reference available for its caller to join.
             with self._condition:
-                if not self._closed and self._thread is threading.current_thread():
-                    self._thread = None
+                if self._thread is threading.current_thread():
+                    if not self._closed:
+                        restart = (self._restart_requested
+                                   and self._preferences.mode != 'off'
+                                   and bool(self._events))
+                        self._restart_requested = False
+                        self._thread = None
+                        if restart:
+                            self._thread = threading.Thread(
+                                target=self._run, name='progress-notifications', daemon=True)
+                            self._thread.start()
+                    else:
+                        self._restart_requested = False
                 self._condition.notify_all()
 
     def close(self):
         with self._condition:
             self._closed = True
             self._events.clear()
+            self._restart_requested = False
             self._revision += 1
             self._condition.notify_all()
         # Never join or wait for an OS audio/speech device from the UI thread.
