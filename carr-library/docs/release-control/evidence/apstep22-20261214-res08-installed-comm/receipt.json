@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "scope": "APSTEP22 actual historical installed two-process media route and current prospective COMM Stop compatibility; no new CEU",
+  "product_base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "product_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "prior_composition": "0a8a7d7c4fcd32e9600eee01aa5c4396fa35c925",
+  "prior_product_delta": [
+    ".github/workflows/res15-receiver-research-interchange.yml",
+    "carr-library/docs/acceptance/res15-ris-reviewed-selection-20261214/local-replay.json",
+    "carr-library/src/carr_library/ui/bibliography_import.py",
+    "carr-library/tests/ui/test_bibliography_import.py"
+  ],
+  "new_prospective_commit": "0be8e95e2b120044e2818d99a887dd147f4fbacf",
+  "new_prospective_tree": "574b7f8fe494ada6f84731f2e6a49893e0fd09ad",
+  "patch_blob": "bfc7d9f03c56ca7666624cbc39a2b7b2a6884399",
+  "composition_blob": "3899c423c8075e77155b6bf0cb46ca3bd37fdfa9",
+  "ci": {
+    "historical_product_run": 49199833949,
+    "historical_windows_job": 151356110205,
+    "historical_linux_job": 151356110436,
+    "historical_jobs": "SUCCESS",
+    "current_product_run": 49225697599,
+    "current_product_status": "PENDING",
+    "current_parent_admission": 49225705194,
+    "original_pending": [
+      49220186912,
+      49215251337,
+      49223079816,
+      49224091650
+    ],
+    "comm_pending": {
+      "pr": 4247,
+      "head": "ee0bbc4986aef5629897e25809970985b29ad09e",
+      "run": 49224834376,
+      "jobs": [
+        151434639852,
+        151434640465
+      ],
+      "status": "QUEUED"
+    }
+  },
+  "historical_installed": {
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "tree": "55012f3065306be0b99fb57219e7b426909f646a",
+    "linux_artifact": 16715140965,
+    "archive_bytes": 3278921,
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "outer_and_wheel_crc": "PASS",
+    "original_linux_source": {
+      "suites": 13,
+      "passed": 418,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "original_linux_installed": {
+      "suites": 13,
+      "passed": 418,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "wheel_source_proof": {
+      "payload_files": 611,
+      "required_runtime_files": 539,
+      "wheel_members": 628
+    },
+    "local_install": {
+      "runtime": "Linux CPython 3.13.5, FFmpeg 7.1.5, filelock 3.29.0",
+      "method": "New venv, pip install --no-deps --no-index exact wheel; initial missing filelock import failure retained; explicit .pth inherited host dependency directory /opt/pyvenv/lib/python3.13/site-packages, then two isolated -I -B processes. No runtime source edits. Different environment than original Python 3.11.18 CI; not a new fully pinned install qualification.",
+      "probe_blob": "ab2868e9a4a40126228ce308f97616da01ef397c",
+      "probe_sha256": "636f4070eda4ac8ecdcb9073d00e1e911cca85517ef97188fd814e232d645534",
+      "prepare": "PASS: actual first WAV published then Stop, status cancelled, one output",
+      "resume": "PASS: independent Python process reopened LibraryApp, actual AIFF second only encoded, verified both and exported. First receipt, source/retained originals and definition unchanged; zero leases.",
+      "package_payload_files": 594,
+      "payload_manifest_sha256": "6ee082a32ea95828c6548ba53965c752600437f9d0c944a60747953d44a8358a",
+      "package_bytes_unchanged": true,
+      "loaded_manifest_blob": "3408cc1ffe45662e5a8abe48d3d435828d66b5c2",
+      "loaded_count": 68,
+      "historical_source_blob_matches": 68,
+      "current_source_blob_matches": 67,
+      "current_drift": [
+        [
+          "audio/media_worker.py",
+          "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+          "1df8f97a49c785133a68bdac2c219592949c7688"
+        ]
+      ],
+      "prepare_log_sha256": "83eba263354f6f29768b5ea2372f3d98af4dbf03850728199d2a2c75561850b8",
+      "resume_log_sha256": "216757db0450ef59d626b76f05b879c9e6125a60c56b678313265930bac3f818",
+      "output_sha256": [
+        "b8cb3f2fc0cf53331978addd65e0295de6f02fe974d6f7fa9fd224a5bff498cc",
+        "8012e3aff78f3208ddc56f5dda61a034d86e7b4fb127fe5a43ac59cd348fd7a0"
+      ]
+    }
+  },
+  "current_source_composition": {
+    "new_pr": 4247,
+    "merged_prior": 4157,
+    "pending_prior": [
+      4234,
+      4197,
+      4242,
+      4246
+    ],
+    "source_worker_blob": "ab2563e611861089871ca1b8ec29372d72365d52",
+    "source_service_blob": "fcaae4e7e3ad89c71e17a11d1a2c9caceff92371",
+    "loaded_manifest_blob": "0e0797c3371a3224fc81a615705d4fa5b9b1b77b",
+    "loaded_count": 68,
+    "exact_current": 66,
+    "exact_composed": 2,
+    "test_blob": "f2d507f567ed918e8d565dec3200683e7e91e970",
+    "test_sha256": "b94cba494eb2f89183fa5daaaf5bf65c619c4797a5f0d913ab0075521ab6e4ba",
+    "local_runs": [
+      {
+        "variant": "prior composition without COMM checkpoint",
+        "pass": 0,
+        "fail": 4,
+        "exit": 1,
+        "seconds": 8.56,
+        "log_sha256": "6213e109795fcb69d0be0c419d1b8f2cbd5c7a7361d8a1cf4e2ff22144a1621c",
+        "failure": "Both AIFF/AIFC attempted a forward seek after Stop, losing primary cancellation; true status failed. Real first result and ordinary recovery observed before assertions."
+      },
+      {
+        "variant": "with COMM checkpoint",
+        "pass": 4,
+        "fail": 0,
+        "exit": 0,
+        "seconds": 7.22,
+        "log_sha256": "dc9a037d23e0892e756e36957aca2e2ff35b3ed1828ea65cc2e46c64f8903e21"
+      },
+      {
+        "variant": "with checkpoint and loaded inventory",
+        "pass": 4,
+        "fail": 0,
+        "exit": 0,
+        "seconds": 6.89,
+        "log_sha256": "53cdea1879a2c0c2092e44d5054414a39d82d6f7810b38f8608f75c58af1f538",
+        "log": "comm-composed.log"
+      },
+      {
+        "variant": "retained affected six header scenarios",
+        "pass": 6,
+        "fail": 0,
+        "exit": 0,
+        "seconds": 8.88,
+        "log_sha256": "aef9af320d9963b56a74c8fe11377bca89b975e95686333544363da82d7d2aa3",
+        "log": "retained-header.log"
+      }
+    ],
+    "distinct_current_pass_cases": 10,
+    "observations": "Actual FFmpeg-created AIFF and AIFC (FORM type confirmed), controlled Stop at COMM prefix, forward seek and restoration fault, optional removal error. No additional read/forward seek/process after Stop on fixed route, primary ResourceCancelled with secondary notes, cancelled checkpoint, first result/receipt and input bytes intact, reopened ordinary service resumes index2 only, both exports verify, zero leases. Prior 22 unaffected APSTEP21 grouped tests not rerun here. Eight-path prospective patch includes both standalone consumer modules in existing dual-OS source gate. No new PR or dispatch, no product ref move."
+  },
+  "limits": "Installed route only for original 698ea5e3 wheel with different local dependency environment; no PASS transfer to current HEAD. Current composition uses historical unpacked wheel and exact source overlays; not a fresh installed package or full source module/Windows/native/manual/physical/model qualification. Current product and five original pending gates not terminal. D12-B #3942 still requires actual authorized isolated P8 resources and untouched V3-08; no repeated exposed trace. D08-C and D17 final remain separate; no CEU promotion.",
+  "next_action": "Consume exact original five CI runs and current product natural source/installed run or material successor, reconcile current preimages including separately prepared parser union, integrate through existing qualified PRs and select exact combined source/installed candidate, preserve new COMM consumer; no duplicate CI.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:22]"
+}
