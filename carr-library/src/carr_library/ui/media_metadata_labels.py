@@ -38,6 +38,10 @@ UK = {
     'Choose an existing export parent folder': 'Виберіть наявну папку для експорту',
     'Choose original audio': 'Виберіть оригінальний аудіофайл',
     'Choose replacement cover': 'Виберіть нову обкладинку',
+    'The metadata file picker did not confirm closure.':
+        'Закриття діалогу вибору файла для тегів не підтверджено.',
+    'Metadata file picker cleanup also failed: {error}':
+        'Також не вдалося закрити діалог вибору файла для тегів: {error}',
     'Review cancelled; no export was authorized.': 'Перегляд скасовано. Експорт не запускався.',
     'Inputs changed while the worker was reviewing them. Review again.':
         'Параметри змінилися під час перевірки. Перегляньте зміни повторно.',

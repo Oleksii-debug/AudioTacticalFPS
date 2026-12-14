@@ -252,35 +252,59 @@ class MediaMetadataDialog:
             event.Skip()
 
     def choose(self, kind):
-        if not self._alive() or self.session.busy:
+        if (not self._alive() or self.session.busy or getattr(self.frame, 'working', False)
+                or getattr(self, '_picker_active', False)):
             return
-        wx = self.wx
-        if kind == 'parent':
-            peer = wx.DirDialog(self.dialog, self._t('Choose an existing export parent folder'),
-                style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
-        else:
-            wildcard = ('MP3, FLAC, M4A or M4B|*.mp3;*.flac;*.m4a;*.m4b'
-                        if kind == 'source' else 'PNG or JPEG|*.png;*.jpg;*.jpeg')
-            peer = wx.FileDialog(self.dialog, self._t('Choose original audio' if kind == 'source'
-                else 'Choose replacement cover'), wildcard=wildcard,
-                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        native_id, alive = peer.GetId(), [True]
-        def destroyed(event):
-            if event.GetId() == native_id:
-                alive[0] = False
-            event.Skip()
-        peer.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+        session, generation = self.session, self.session.generation
+        field = self.fields[kind]
+        before = field.GetValue()
+        def current():
+            return (self._alive() and self.session is session and session.generation == generation
+                    and not session.busy and not getattr(self.frame, 'working', False)
+                    and self.fields.get(kind) is field and field.GetValue() == before)
+        self._picker_active = True
         try:
-            answer = peer.ShowModal()
-            if not alive[0] or not self._alive() or answer != wx.ID_OK:
-                return
-            self.fields[kind].SetValue(peer.GetPath())
-            self.edited()
+            wx = self.wx
+            if kind == 'parent':
+                peer = wx.DirDialog(self.dialog, self._t('Choose an existing export parent folder'),
+                    style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
+            else:
+                wildcard = ('MP3, FLAC, M4A or M4B|*.mp3;*.flac;*.m4a;*.m4b'
+                            if kind == 'source' else 'PNG or JPEG|*.png;*.jpg;*.jpeg')
+                peer = wx.FileDialog(self.dialog, self._t('Choose original audio' if kind == 'source'
+                    else 'Choose replacement cover'), wildcard=wildcard,
+                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            alive = [True]
+            def destroy():
+                if alive[0] and peer.Destroy() is False:
+                    raise RuntimeError(self._t('The metadata file picker did not confirm closure.'))
+            try:
+                native_id = peer.GetId()
+                def destroyed(event):
+                    if event.GetId() == native_id:
+                        alive[0] = False
+                    event.Skip()
+                peer.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+                selected = None
+                if peer.ShowModal() == wx.ID_OK and alive[0] and current():
+                    path = peer.GetPath()
+                    if alive[0] and current():
+                        selected = path
+            except BaseException as error:
+                try:
+                    destroy()
+                except BaseException as cleanup:
+                    error.add_note(self._t('Metadata file picker cleanup also failed: {error}', error=cleanup))
+                raise
+            else:
+                destroy()
+            if selected is not None and current():
+                field.SetValue(selected)
+                self.edited()
         except Exception as error:
             self.report(_error_text(error, self._t))
         finally:
-            if alive[0]:
-                peer.Destroy()
+            self._picker_active = False
 
     def _submit(self, title, operation, complete, kind):
         token = object()
