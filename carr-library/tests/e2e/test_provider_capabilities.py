@@ -136,7 +136,7 @@ def test_general_inventory_lists_admitted_routes_without_user_accounts_or_unknow
 ROUTES = [(item, operation) for item in PROFILES for operation in (
     ('languages', 'text', 'text-with-background') if item.model == providers.HYMT_CONTEXT_MODEL else
     ('languages', 'text') if item.provider in providers.TRANSLATION_PROVIDERS else
-    ('generate', 'plan-json') if item.local and item.provider == 'openai-compatible' else ('generate',))]
+    ('generate', 'plan-json', 'research-json') if item.local and item.provider == 'openai-compatible' else ('generate',))]
 
 
 @pytest.mark.parametrize('selected,operation', ROUTES,
@@ -152,6 +152,9 @@ def test_declared_route_matches_real_typed_gateway_before_reservation(monkeypatc
                 **({'background': 'Scientific prose.'} if operation == 'text-with-background' else {}))
     elif operation == 'plan-json':
         request = providers.LocalPlanRequest('llm', 'A short public example.')
+    elif operation == 'research-json':
+        request = providers.LocalResearchRequest('llm', '{"question":"A public example?"}',
+            system_text='Use the supplied sources only.', response_schema='{"type":"object"}')
     else:
         request = providers.ProviderRequest(capability, 'A short public example.',
             voice='selected-voice' if capability == 'tts' else None,
@@ -177,6 +180,10 @@ def test_declared_route_matches_real_typed_gateway_before_reservation(monkeypatc
     assert declaration['request_schema']['validator'] == type(request).__module__ + '.' + type(request).__qualname__
     if operation == 'plan-json':
         assert calls[0][3]['response_format'] == {'type': 'json_object'}
+    elif operation == 'research-json':
+        assert calls[0][3]['response_format'] == {'type': 'json_object', 'schema': {'type': 'object'}}
+        assert calls[0][3]['messages'] == [{'role': 'system', 'content': request.system_text},
+                                         {'role': 'user', 'content': request.text}]
     if capability == 'music':
         assert calls[0][3]['force_instrumental'] is True and calls[0][3]['music_length_ms'] == 3000
 
@@ -248,6 +255,15 @@ def test_manifest_modes_do_not_remove_local_only_or_exact_task_guards():
     plan = next(row for row in local['operations'] if row['operation'] == 'plan-json')
     assert plan['request_schema']['constraints']['allowed_modes'] == ['LOCAL_ONLY']
     assert plan['request_schema']['constraints']['budget_micros'] == 0
+    research = next(row for row in local['operations'] if row['operation'] == 'research-json')
+    constraints = research['request_schema']['constraints']
+    assert constraints['allowed_modes'] == ['LOCAL_ONLY'] and constraints['maximum_calls'] == 1
+    assert constraints['canonical_schema'] is True and constraints['schema_references_allowed'] is False
+    assert constraints['schema_utf8_bytes'] == providers.MAX_LOCAL_RESEARCH_SCHEMA
+    assert constraints['system_utf8_bytes'] == providers.MAX_LOCAL_RESEARCH_SYSTEM
+    required = {field['name'] for field in research['request_schema']['fields'] if field['required']}
+    assert {'system_text', 'response_schema'} <= required
+    assert 'research-json' not in {row['operation'] for row in remote['operations']}
     for provider in providers.LOCAL_TRANSLATION_PROVIDERS:
         record = catalog.manifest_for(profile(provider, 'translation'), 'translation')
         assert record['authorization']['allowed_modes'] == ['LOCAL_ONLY']

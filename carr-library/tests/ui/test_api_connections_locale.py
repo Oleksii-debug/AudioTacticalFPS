@@ -588,3 +588,64 @@ def test_import_rejection_is_localized_and_keeps_settings(settings, language):
         assert not view.controller.store.path.exists()
         assert not view.questions and not view.transport.calls and not view.frame.jobs
     settings(language, inspect)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_research_preset_uses_fixed_local_route_with_only_a_name_prompt(settings, language):
+    from carr_library.research.local_model_profile import ENDPOINT, MODEL as RESEARCH_MODEL, matches_profile
+    def inspect(view):
+        assert not view.controller.store.path.exists()
+        view.click('Add profile' if language == 'en' else 'Додати профіль')
+        saved, = view.controller.store.profiles()
+        assert (saved.name, saved.endpoint, saved.model) == (NAME, ENDPOINT, RESEARCH_MODEL)
+        assert matches_profile(saved) and saved.credential_ref is None
+        assert saved.provider == 'openai-compatible' and saved.capabilities == ('llm',)
+        assert len(view.forms) == 2
+        choice, name = view.forms
+        assert choice[0] == 'choice' and len(choice[3]) == 11
+        expected = 'Local research (Qwen3)' if language == 'en' else 'Локальні дослідження (Qwen3)'
+        assert choice[3][10] == expected
+        assert name[0] == 'text' and name[3] == expected and not (name[4].get('style', 0) & view.wx.TE_PASSWORD)
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+        assert view.controller.preferences.load().preferences.mode == 'LOCAL_ONLY'
+    settings(language, inspect, choices=[10], answers=[NAME])
+
+
+def test_cancelled_research_preset_preserves_existing_profile_bytes(settings):
+    original = ProviderProfile('retained', NAME, 'openai-compatible', 'http://127.0.0.1:8080/v1',
+                               MODEL, ('llm',), local=True)
+    def inspect(view):
+        before = view.controller.store.path.read_bytes()
+        view.click('Додати профіль')
+        assert view.controller.store.path.read_bytes() == before
+        assert view.controller.store.profiles() == (original,)
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+    settings('uk', inspect, profile=original, choices=[10], answers=[None])
+
+
+def test_explicit_research_preset_edit_clears_a_previous_remote_credential(settings):
+    from carr_library.research.local_model_profile import ENDPOINT, MODEL as RESEARCH_MODEL, matches_profile
+    original = ProviderProfile('retained', NAME, 'openai-compatible', 'https://api.example.com/v1',
+                               'old-remote-model', ('llm',), local=False)
+    previous_reference = 'url-api-' + 'a' * 32
+    removed = []
+    def inspect(view):
+        # Represent an already saved credential without ever acquiring a secret.
+        path = view.controller.store.path
+        document = json.loads(path.read_bytes())
+        document['profiles'][0]['credential_ref'] = previous_reference
+        path.write_text(json.dumps(document), encoding='utf-8')
+        view.controller.store.vault = N(
+            get=lambda *args: pytest.fail('Editing this preset must not read a credential.'),
+            put=lambda *args: pytest.fail('Editing this preset must not write a credential.'),
+            delete=lambda *args: removed.append(args))
+        view.dialog.refresh(original.id)
+        view.click('Edit profile')
+        saved, = view.controller.store.profiles()
+        assert saved.id == original.id and saved.name == NAME
+        assert (saved.endpoint, saved.model) == (ENDPOINT, RESEARCH_MODEL)
+        assert matches_profile(saved) and saved.credential_ref is None
+        assert len(removed) == 1 and removed[0][0] == previous_reference
+        assert [row[0] for row in view.forms] == ['choice', 'text']
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+    settings('en', inspect, profile=original, choices=[10], answers=[NAME])
