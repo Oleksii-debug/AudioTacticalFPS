@@ -338,7 +338,7 @@ def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
 
 
 def test_temporal_review_prefill_does_not_mutate_saved_project(tmp_path):
-    source = 'Знову сказав: «Відчини ворота.»\\r\\n— Чому?'
+    source = 'Знову сказав: «Відчини ворота.»\r\n— Чому?'
     private = tmp_path / 'private'
     private.mkdir()
     controller = StudioController(private_root=private)
