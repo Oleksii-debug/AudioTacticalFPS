@@ -532,7 +532,7 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'at', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'someone', 'somebody',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -550,7 +550,7 @@ def _review_name(match):
         return None
     words = match.group('name').split()
     name = ' '.join(words)
-    if len(name) > 80 or any(
+    if len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES or any(
             word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
             for word in words):
