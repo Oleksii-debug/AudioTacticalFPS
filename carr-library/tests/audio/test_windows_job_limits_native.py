@@ -66,7 +66,7 @@ print(json.dumps({"affinity_mask": available.value, "cpu_count": available.value
                     self.assertEqual(owner.resource_limits["applied_limits"], ["CPU_AFFINITY"])
                     self.assertIsNone(owner.resource_limits["job_memory_limit_bytes"])
                     self.assertIsNotNone(owner.resource_limits["affinity_mask"])
-                    self.assertEqual(owner.resource_limits["limit_flags"] & 0x00000200, 0)
+                    self.assertEqual(owner.resource_limits["limit_flags"] & 0x00000300, 0)
                     self.assertTrue(owner.resource_limits["set_before_process_creation"])
                     self.assertEqual(owner.wait(timeout=20), 0)
                 finally:
