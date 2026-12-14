@@ -113,15 +113,38 @@ def _selection(value, *, cancelled=lambda: False):
     return value['title'], tuple(result)
 
 
-def _summary(plan):
+def _checked_list(items, transform, check):
+    """Stop before consuming the next item and after each potentially costly read."""
+    check()
+    result = []
+    iterator = iter(items)
+    while True:
+        check()
+        try:
+            item = next(iterator)
+        except StopIteration:
+            check()
+            return result
+        check()
+        result.append(transform(item))
+        check()
+
+
+def _summary(plan, *, check=lambda: None):
+    check()
     source = plan.source
-    return {'id': plan.id, 'sha256': plan.fingerprint, 'title': source['title'],
+    check()
+    fingerprint = plan.fingerprint
+    check()
+    parts = _checked_list(enumerate(plan.parts, 1), lambda pair: {
+        'index': pair[0], 'start': pair[1].start, 'end': pair[1].end,
+        'label': pair[1].label, 'project': plan.job_id(pair[0])}, check)
+    return {'id': plan.id, 'sha256': fingerprint, 'title': source['title'],
         'workspace': source['source_anchor']['workspace'], 'edition': source['source_anchor']['edition'],
         'revision': source['source_anchor']['revision'], 'topic': source['source_topic'],
         'voice': plan.role.voice, 'language': plan.role.language, 'format': plan.format,
         'sample_rate': plan.sample_rate, 'characters': len(source['text']), 'split': plan.options.mode,
-        'parts': [{'index': i, 'start': part.start, 'end': part.end, 'label': part.label,
-                   'project': plan.job_id(i)} for i, part in enumerate(plan.parts, 1)],
+        'parts': parts,
         'warnings': source['warnings'], 'quotation_authority': False}
 
 
@@ -211,12 +234,16 @@ def main(argv=None):
     candidate_plans, candidate_batch = [], None
     try:
         with _cancellation() as cancelled:
-            library = open_existing_library(args.data_dir, cancelled=cancelled)
-            books = BookAudioService(library, args.workspace, ffmpeg=args.ffmpeg)
-            groups = BookBatchService(books)
             def check():
                 if cancelled():
                     raise InterruptedError('The Book command was interrupted.')
+            check()
+            library = open_existing_library(args.data_dir, cancelled=cancelled)
+            check()
+            books = BookAudioService(library, args.workspace, ffmpeg=args.ffmpeg)
+            check()
+            groups = BookBatchService(books)
+            check()
             def progress(message):
                 _write({'progress': str(message)}, stream=sys.stderr)
             if args.command == 'capture':
@@ -251,9 +278,9 @@ def main(argv=None):
                         guard=lambda: [books._validate(plan, lease.cancelled, check) for plan in plans])
                     committed_batch = batch.id
                 result = {'status': 'captured', 'batch': batch.id, 'batch_sha256': batch.fingerprint,
-                          'books': [_summary(plan) for plan in plans], 'executed': False}
+                          'books': _checked_list(plans, lambda plan: _summary(plan, check=check), check), 'executed': False}
             elif args.command == 'batch':
-                plans = tuple(books.load(identity) for identity in args.plans)
+                plans = tuple(_checked_list(args.plans, books.load, check))
                 batch = select_books(plans, title=args.title)
                 candidate_batch = batch.id
                 for plan in plans:
@@ -262,19 +289,25 @@ def main(argv=None):
                     guard=lambda: [books._validate(plan, cancelled, check) for plan in plans])
                 committed_batch = batch.id
                 result = {'status': 'saved', 'batch': batch.id, 'batch_sha256': batch.fingerprint,
-                          'books': [_summary(plan) for plan in plans], 'executed': False}
+                          'books': _checked_list(plans, lambda plan: _summary(plan, check=check), check), 'executed': False}
             elif args.command == 'list':
                 values = groups.saved(cancelled=cancelled) if args.batches else books.saved(cancelled=cancelled)
+                def summarize_batch(item):
+                    fingerprint = item.fingerprint
+                    check()
+                    return {'id': item.id, 'sha256': fingerprint, 'title': item.title,
+                            'plans': _checked_list(item.items, lambda row: row.plan_id, check)}
+                summarize = summarize_batch if args.batches else lambda item: _summary(item, check=check)
                 result = {'batches' if args.batches else 'plans':
-                    [{'id': item.id, 'sha256': item.fingerprint, 'title': item.title,
-                      'plans': [row.plan_id for row in item.items]} for item in values]
-                    if args.batches else [_summary(item) for item in values], 'executed': False}
+                    _checked_list(values, summarize, check), 'executed': False}
             elif args.command == 'show':
-                result = _summary(books.load(args.identity))
+                result = _summary(books.load(args.identity), check=check)
+                check()
             elif args.command == 'status':
                 result = groups.status(args.identity, cancelled=cancelled)
             elif args.command in ('review', 'prepare', 'run'):
                 batch = groups.load(args.identity)
+                check()
                 if args.command == 'review':
                     result = _review(batch, groups.review(batch, tuple(args.outputs), cancelled=cancelled))
                 elif args.command == 'prepare':
@@ -293,7 +326,8 @@ def main(argv=None):
                     result = books.publish_duration(args.identity, args.part, args.output,
                                                     review_sha256=args.reviewed_sha256, **options)
             elif args.command == 'publications':
-                result = {'receipts': list(books.duration_publications(args.identity, args.part)),
+                result = {'receipts': _checked_list(books.duration_publications(args.identity, args.part, cancelled=cancelled),
+                                                   lambda item: item, check),
                           'verified_outputs': False}
             else:
                 result = books.verify_duration(args.identity, args.part, args.receipt,
