@@ -499,7 +499,7 @@ def test_primary_report_failure_survives_progress_handler_cleanup_failure(librar
 def test_application_read_preserves_primary_report_failure_when_teardown_fails(
         tmp_path, monkeypatch, cleanup_stage, primary_type, cleanup_type, cleanup_wins):
     app = LibraryApp(tmp_path / 'application-data')
-    with closing(Storage(app.database, schema_version=3)) as storage:
+    with closing(Storage(app.database, schema_version=application_module.CURRENT_SCHEMA_VERSION)) as storage:
         with storage.transaction():
             storage.db.execute('INSERT INTO workspace VALUES(?)', ('a',))
             storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)',
