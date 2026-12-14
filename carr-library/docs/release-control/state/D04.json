@@ -5542,7 +5542,9 @@
     "donor_pr": 4179,
     "donor_head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
     "pending_run": [
-      49361069685
+      49361069685,
+      49369257300,
+      49369257292
     ],
     "changed_blobs": {
       "carr-library/src/carr_library/ui/legacy_studio_import.py": "89df00cc56410429b09451f81702ea59ad0d8eb9",
@@ -5550,8 +5552,8 @@
       "carr-library/docs/acceptance/res04-canonical-import-stop-20261214/local-replay.json": "6b046ff47860a5bbb5ac22dcf18102c48aac6960"
     },
     "verified_scope": "Exact D04 source/test/receipt postimages from #4179 were carried because current receiver and #4380 preimages for legacy_studio_import.py were byte-identical to donor base; test and receipt paths were absent. Explicit import now clears prior Stop only at the new command boundary and rechecks current idle/uncancelled project identity after each modal/native boundary, before review and before commit. Test includes Stop injections and explicit retry/reopen verification; local receipt records baseline 22 FAIL/2 PASS -> fixed 24 PASS/0 FAIL/0 SKIP with synthetic native callbacks. Product selector contains the new Stop regression exactly once. No current integrated CI/Windows NVDA/physical acceptance.",
-    "next_action": "Consume exact #4179 run49361069685 and inspect both primary OS logs/JUnit; the older 49234275512 PASS is donor-scope evidence only. Keep D04-A/B/C statuses unchanged; D04-C physical microphone, monitoring, listening and NVDA remain separate.",
-    "candidate_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "next_action": "Consume exact #4393 runs49369257300/49369257292 and #4179 run49361069685; inspect both OS primary logs/JUnit and installed origins. Keep D04-A/B/C statuses unchanged; D04-C physical microphone, monitoring, listening and NVDA remain separate.",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
     "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
     "parent_sha": "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
     "composite_parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
@@ -5568,9 +5570,16 @@
     "verified_compare": "8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937: ahead 4 / behind 0 / 15 changed paths; complete tree non-truncated; 89/89 unique selectors resolve.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937"
-    ]
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e132fcb063536272b631565e39a6ce0c99b0630d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292"
+    ],
+    "selector_total_including_windows_only": 90,
+    "integrated_exact_runs": [
+      49369257300,
+      49369257292
+    ],
+    "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
   },
   "res04_apstep29_canonical_import_stop_live_receiver_20261214": {
     "recorded_utc": "2026-12-14T19:04:18.357Z",
