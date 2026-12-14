@@ -5528,5 +5528,41 @@
     "blocker": "Fresh exact-current-receiver dual-OS source run 49361069685 is queued. Existing donor PASS is on earlier base; no current receiver qualification yet. Native Windows/physical microphone, keyboard/NVDA and independent listening remain separate.",
     "next_action": "Consume exact run 49361069685 on head f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd (both Windows and Ubuntu PASS; inspect logs/JUnit). In parallel, consume the overlapping #4380 product Source+Installed run 49361073977 and RES-08 run 49361074496, plus the required selector donors. Keep #4179 Draft and do not merge it ahead of #4380 because both change resonance-product-completion.yml. Once the consolidated product candidate is accepted and receiver advances, re-read current receiver and recompose the source/test/receipt plus selector as an additive successor, then qualify that exact receiver head and consume the natural product Source+Installed run. D04-A remains DONE; D04-B remains IN_PROGRESS; D04-C remains BLOCKED pending native input/monitoring and physical/manual NVDA/listening.",
     "coordination_constraint": "PR #4380 also modifies .github/workflows/resonance-product-completion.yml from the same receiver base 07ea1ff. PR #4361 and other selector candidates also touch this workflow. Do not merge #4179 independently while the 83-suite #4380 candidate and overlapping selector donors are still in flight. Preserve current exact-head run 49361069685 as source evidence only; after the product candidate reaches terminal and the actual receiver moves, re-read the live workflow and source preimages, reapply this single selector additively to the accepted receiver, and run a fresh exact-head Source+Installed qualification before merging."
+  },
+  "res15_apstep27_d04_stop_composed_20261214": {
+    "id": "res15-apstep27-d04-import-stop-composed",
+    "status": "D04_CANONICAL_IMPORT_STOP_SOURCE_TEST_RECEIPT_COMPOSED_UNQUALIFIED_IN_89_SELECTOR_CANDIDATE",
+    "donor_pr": 4179,
+    "donor_head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+    "pending_run": [
+      49361069685
+    ],
+    "changed_blobs": {
+      "carr-library/src/carr_library/ui/legacy_studio_import.py": "89df00cc56410429b09451f81702ea59ad0d8eb9",
+      "carr-library/tests/ui/test_legacy_studio_import_stop.py": "c3930b111d241b12c1d133370c01d18b1384b947",
+      "carr-library/docs/acceptance/res04-canonical-import-stop-20261214/local-replay.json": "6b046ff47860a5bbb5ac22dcf18102c48aac6960"
+    },
+    "verified_scope": "Exact D04 source/test/receipt postimages from #4179 were carried because current receiver and #4380 preimages for legacy_studio_import.py were byte-identical to donor base; test and receipt paths were absent. Explicit import now clears prior Stop only at the new command boundary and rechecks current idle/uncancelled project identity after each modal/native boundary, before review and before commit. Test includes Stop injections and explicit retry/reopen verification; local receipt records baseline 22 FAIL/2 PASS -> fixed 24 PASS/0 FAIL/0 SKIP with synthetic native callbacks. Product selector contains the new Stop regression exactly once. No current integrated CI/Windows NVDA/physical acceptance.",
+    "next_action": "Consume exact #4179 run49361069685 and inspect both primary OS logs/JUnit; the older 49234275512 PASS is donor-scope evidence only. Keep D04-A/B/C statuses unchanged; D04-C physical microphone, monitoring, listening and NVDA remain separate.",
+    "candidate_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "parent_sha": "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
+    "composite_parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+    "candidate_branch": "resonance/product-completion-owner-union-89-20261214",
+    "stacked_pr": 4393,
+    "selector_count": 89,
+    "selector_unique_count": 89,
+    "selector_duplicates": 0,
+    "selector_missing_paths": 0,
+    "windows_only_selectors": [
+      "tests/audio/test_windows_job_limits_native.py"
+    ],
+    "exact_head_source_installed_status": "NOT_OBSERVED_NO_ACTIONS_RUN_FOR_THIS_HEAD_AT_CHECKPOINT",
+    "verified_compare": "8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937: ahead 4 / behind 0 / 15 changed paths; complete tree non-truncated; 89/89 unique selectors resolve.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937"
+    ]
   }
 }
