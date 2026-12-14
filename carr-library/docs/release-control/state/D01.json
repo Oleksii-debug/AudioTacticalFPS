@@ -976,5 +976,106 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T13:50:11.217Z"
+  "updated_utc": "2026-12-14T14:13:24.632Z",
+  "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
+    "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
+    "pr": 4299,
+    "donor_head_sha": "68cd879d7e527dbe775204817aea1c1390975b25",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "merge_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "recorded_pr_base_sha": "615e279a75beff9849664130ccd8a6c4c6493952",
+    "compare": {
+      "status": "diverged",
+      "ahead_by": 7,
+      "behind_by": 4,
+      "changed_paths": 8
+    },
+    "path_blobs": {
+      ".github/workflows/res01-openvoice-pcm-source.yml": {
+        "receiver": "c2a27123a44f67acbc57bf723579fcb4446a71b6",
+        "donor": "d90fbbe73095db4f0de12ba1649abc29faeea43b"
+      },
+      "carr-library/src/carr_library/audio/cleanup.py": {
+        "receiver": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "donor": "ce4f95fc7e694bcdd1e9d79f4a634869a73e5151"
+      },
+      "carr-library/src/carr_library/audio/kx47_voice_profile.py": {
+        "receiver": "56aa0d1a57e5881d62f8e7aea9572a1bc02b03a1",
+        "donor": "e96c9f6088400fc350dac6577da9464fbe6cd4be"
+      },
+      "carr-library/src/carr_library/ui/audio_studio.py": {
+        "receiver": "ab4721814ed35f308d94e3c7b19d646f4f058553",
+        "donor": "af0a55b89a88fda58daaabec1a5e982aaeb087b4"
+      },
+      "carr-library/src/carr_library/ui/studio_labels.py": {
+        "receiver": "1923588ca85285433c2f3da583956827d782e81d",
+        "donor": "ff17fe942c174433e085bcb0c89a0c39bac2632d"
+      },
+      "carr-library/tests/audio/test_kx47_voice_profile.py": {
+        "receiver": "bc170593f32a064e3dff4406a85715eb2c784165",
+        "donor": "3fd07853b5c4cda069ffcf9b9f2a723c6ce9ea7c"
+      },
+      "carr-library/tests/audio/test_res01_direct_stage_authority.py": {
+        "receiver": "e9ad6cbfb6939f0b5fadee4654a44da229ed917b",
+        "donor": "1374f68ad03d76e54c7b988d3ef4ab5a8c2520c2"
+      },
+      "carr-library/tests/ui/test_audio_studio.py": {
+        "receiver": "f36c73fcfe18a54f7fba8d0bc534f8307a6144bd",
+        "donor": "b3cb3b7bec7bafaee4f7e4bd2f813e824c1e1adc"
+      }
+    },
+    "exact_head_runs": [
+      {
+        "id": 49301026614,
+        "scope": "OpenVoice PCM",
+        "jobs": [
+          151693052613,
+          151693053470
+        ],
+        "status": "QUEUED"
+      },
+      {
+        "id": 49301026666,
+        "scope": "OmniVoice",
+        "jobs": [
+          151693053821,
+          151693054338
+        ],
+        "status": "QUEUED"
+      },
+      {
+        "id": 49301026687,
+        "scope": "VoiceWorkshop PCM",
+        "jobs": [
+          151693053069,
+          151693053867
+        ],
+        "status": "QUEUED"
+      },
+      {
+        "id": 49301026714,
+        "scope": "RES12 import/recovery",
+        "jobs": [
+          151693053379,
+          151693054079
+        ],
+        "status": "QUEUED"
+      },
+      {
+        "id": 49301026692,
+        "scope": "RES03 dialogue",
+        "jobs": [],
+        "status": "PENDING_ZERO_JOBS"
+      }
+    ],
+    "verified_scope": "Live receiver compare reduces the donor's historical 162-file PR diff to exactly eight paths. The eight current receiver preimages and donor postimages were read back. Source review confirms explicit private scratch ownership, descendant-safe cleanup, retry independent of native quiescence, and an accessible Audio Studio retry entrypoint. No exact-head CI job has passed; the donor is four commits behind the current receiver and must not be merged wholesale. D01-A remains BLOCKED on authorized assets/reference/output rights, real inference and independent human bilingual quality.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/68cd879d7e527dbe775204817aea1c1390975b25",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1043895efd83b8c880a00e5285942c4e4692e077...68cd879d7e527dbe775204817aea1c1390975b25",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026614",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026666"
+    ],
+    "next_action": "Wait for all exact current-head source gates 49301026614, 49301026666, 49301026687 and 49301026714 to become terminal PASS; inspect primary logs and artifacts. Re-read the eight receiver preimages at the then-current #2204 head and receive only the eight verified scoped paths, never the historical 162-file diff. Keep D01-A BLOCKED until authorized local assets/reference/output rights, actual bilingual inference and independent human quality are evidenced."
+  }
 }
