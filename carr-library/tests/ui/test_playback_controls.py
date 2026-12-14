@@ -1426,7 +1426,7 @@ def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
             self.callbacks.append(callback)
             self.scheduled.set()
 
-    def make_dialog():
+    def make_dialog(label):
         callbacks, messages = CallbackQueue(), []
         dialog = object.__new__(AudioStudioDialog)
         dialog.playback_device = Choice()
@@ -1434,7 +1434,8 @@ def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
         dialog.playback_device_ids = [None]
         dialog.wx = SimpleNamespace(CallAfter=callbacks.call_after)
         dialog._message = lambda message, focus=False: messages.append((message, focus))
-        dialog._playback_inventory_executor = _DaemonSingleWorkerExecutor()
+        dialog._playback_inventory_executor = _DaemonSingleWorkerExecutor(
+            thread_name_prefix=f"test-playback-inventory-{label}")
         dialog._playback_device_generation = 0
         dialog._playback_inventory_future = None
         dialog.closed = False
@@ -1448,6 +1449,9 @@ def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
                         lambda _studio, message, **values: message.format(**values))
     monkeypatch.setattr(devices_module, "_INVENTORY_LOCK", threading.Lock())
     monkeypatch.setattr(devices_module, "_winmm", lambda: object())
+    # Keep the two-second production deadline deterministic while the first
+    # native-like call is held long enough to exercise a second dialog.
+    monkeypatch.setattr(devices_module, "time", SimpleNamespace(monotonic=lambda: 0.0))
 
     started, release = threading.Event(), threading.Event()
     calls, active, peak = [0], [0], [0]
@@ -1462,40 +1466,58 @@ def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
         try:
             if call_number == 1:
                 started.set()
-                assert release.wait(timeout=1.5)
+                assert release.wait(timeout=5)
             return ()
         finally:
             with state_lock:
                 active[0] -= 1
 
     monkeypatch.setattr(devices_module, "_inventory", inventory)
-    first, first_callbacks, first_messages = make_dialog()
-    second, second_callbacks, second_messages = make_dialog()
+    first, first_callbacks, first_messages = make_dialog("first")
+    second, second_callbacks, second_messages = make_dialog("second")
+    third, third_callbacks, third_messages = make_dialog("third")
+    dialogs = (first, second, third)
+
     try:
         first.reload_playback_devices(event=object())
-        assert started.wait(timeout=1.5)
+        assert started.wait(timeout=2)
+
+        # Closing the first dialog must not release the process-wide lock while
+        # its synchronous WinMM-like call is still in flight.
+        first.closed = True
+        first._shutdown_playback_inventory()
 
         second.reload_playback_devices(event=object())
-        assert second_callbacks.scheduled.wait(timeout=1.5)
+        assert second_callbacks.scheduled.wait(timeout=2)
         second_callbacks.callbacks.pop(0)()
         assert second.playback_device_bindings == [None]
         assert second.playback_device_ids == [None]
+        assert second.playback_device.items == ["Windows default output"]
         assert "already running" in second_messages[-1][0]
 
+        release.set()
+        assert first_callbacks.scheduled.wait(timeout=2)
+        first_callbacks.callbacks.pop(0)()
+        # The late completion must not mutate the closed first dialog.
+        assert first.playback_device_bindings == [None]
+        assert first.playback_device.items == ["Windows default output"]
+
+        # Once the first native call releases the shared lock, a fresh dialog
+        # must be able to enumerate normally.
+        third.reload_playback_devices(event=object())
+        assert third_callbacks.scheduled.wait(timeout=2)
+        third_callbacks.callbacks.pop(0)()
+        assert calls[0] == 4  # two passes for first and two for third; none for second
+        assert peak[0] == 1
+        assert third.playback_device_bindings == [None]
+        assert third.playback_device.items == ["Windows default output"]
+        assert third_messages[-1] == ("Windows reports no audio output device.", True)
     finally:
         release.set()
-
-    assert first_callbacks.scheduled.wait(timeout=1.5)
-    first_callbacks.callbacks.pop(0)()
-    assert calls[0] == 2  # both passes belong to the first dialog only
-    assert peak[0] == 1
-    assert first.playback_device_bindings == [None]
-    assert first.playback_device.items == ["Windows default output"]
-    assert first_messages[-1] == ("Windows reports no audio output device.", True)
-
-    for dialog in (first, second):
-        dialog._shutdown_playback_inventory()
-        worker = dialog._playback_inventory_executor._thread
-        if worker is not None:
-            worker.join(timeout=1)
-            assert not worker.is_alive()
+        for dialog in dialogs:
+            dialog.closed = True
+            dialog._shutdown_playback_inventory()
+            worker = dialog._playback_inventory_executor._thread
+            if worker is not None:
+                worker.join(timeout=2)
+                assert not worker.is_alive()
