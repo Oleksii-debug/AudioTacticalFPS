@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:43:34Z",
+  "updated_utc": "2026-12-14T16:12:24Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2204,6 +2204,58 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49324807764"
     ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
+  },
+  "res10_office_profile_native_windows_route_apstep22_20261214": {
+    "status": "STACKED_WORKFLOW_PR_OPEN_CI_QUEUED",
+    "recorded_utc": "2026-12-14T16:12:24Z",
+    "candidate_pr": 4353,
+    "workflow_pr": 4360,
+    "workflow_pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4360",
+    "base_branch": "resonance/res10-qualification-office-profile-settlement-20261214",
+    "base_sha": "5c57b814f0123464174e07db442e72d37e1e5e79",
+    "head_branch": "resonance/res10-qualification-office-profile-settlement-native-worker-route-20261214",
+    "head_sha": "562687aca3599209541f73dba8bca150b83b1b3d",
+    "workflow_path": ".github/workflows/res10-exact-source.yml",
+    "workflow_blob_sha": "65d98133f79680f644e4d40fde7b995bc6c698b4",
+    "changes": [
+      "Windows job condition now admits the RES-10 office-profile qualification branch family.",
+      "CPython pinned to 3.11.18 for the supported Windows private-mkdir ACL baseline.",
+      "Official LibreOffice 26.8.3 x64 MSI downloaded from The Document Foundation stable URL.",
+      "Installer SHA-256 pinned to 0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94.",
+      "Windows Authenticode signature must be Valid and signer subject must identify The Document Foundation.",
+      "CARR_SOFFICE set to the verified soffice.exe; version receipt saved as office-runtime.json.",
+      "tests/conversion/test_office_native.py added to strict Windows qualification suite."
+    ],
+    "actions_run": {
+      "run_id": 49331539020,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49331539020",
+      "status": "queued",
+      "jobs": [
+        {
+          "job_id": 151801772023,
+          "name": "Windows LibreOffice native, publication and worker handoff",
+          "status": "queued"
+        },
+        {
+          "job_id": 151801773145,
+          "name": "source",
+          "status": "queued"
+        }
+      ]
+    },
+    "limitations": {
+      "windows_native_execution": "QUEUED",
+      "libreoffice_installer_hash_and_signature": "NOT_RUN",
+      "soffice_version_receipt": "NOT_RUN",
+      "office_native_tests": "NOT_RUN",
+      "source_job": "QUEUED",
+      "installed_application": "NOT_RUN",
+      "manual_nvda": "NOT_RUN"
+    },
+    "next_action": "Inspect run 49331539020, especially Windows job 151801772023. On terminal PASS, verify office-runtime.json and all test results; then merge #4360 into the candidate branch, not the receiver. Re-run #4353 on its new head and keep Windows/native, installed-package and manual acceptance separate.",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
