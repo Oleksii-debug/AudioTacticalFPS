@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.\n\nAPSTEP46 shared selector convergence: the live 55-suite product selector has four D17 additions in #4364, one RES-05 addition in #4366, one OCR addition in #4369 and one D04 consolidation addition in #4370. After all exact donor gates pass, recompose once on the then-current #2204 head and add the six missing modules (three D08, one D03, one D04 DirectShow, one D10 office profile) for 68 unique suites. Do not merge stale selector snapshots independently. Preserve D08 MOV-restore workflow additions and #4368 Linux playback hunk; preserve D03 shared-file disjoint deltas; for D10 receive only the two office-profile paths because four carried RES-05/RES-07 postimages already match receiver. Current product run49340321269 is pending with zero jobs and source admission49340338471 is queued/source-only; no current receiver acceptance yet. Exact run inventory and comments are in latest_apstep46_shared_selector_union_20261214. No CEU promotion.\n2026-12-14T17:15:14Z RES-15: #4216 received on d51f87e; add missing book_source selector to #4364 composed sub-union 68→69. Current product run49345141653 pending/no jobs; current source admission49345161879 queued. Preserve elected candidate, accepted directions/routes and Plan 7. https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.",
+  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.\n\nAPSTEP46 shared selector convergence: the live 55-suite product selector has four D17 additions in #4364, one RES-05 addition in #4366, one OCR addition in #4369 and one D04 consolidation addition in #4370. After all exact donor gates pass, recompose once on the then-current #2204 head and add the six missing modules (three D08, one D03, one D04 DirectShow, one D10 office profile) for 68 unique suites. Do not merge stale selector snapshots independently. Preserve D08 MOV-restore workflow additions and #4368 Linux playback hunk; preserve D03 shared-file disjoint deltas; for D10 receive only the two office-profile paths because four carried RES-05/RES-07 postimages already match receiver. Superseded by APSTEP48: product run 49340321269 is CANCELLED (no jobs); current receiver d51f87 product run 49345141653 is PENDING with no jobs and source admission 49345161879 is QUEUED/source-only; no current receiver acceptance yet. Exact run inventory and comments are in latest_apstep46_shared_selector_union_20261214. No CEU promotion.\n2026-12-14T17:15:14Z RES-15: #4216 received on d51f87e; add missing book_source selector to #4364 composed sub-union 68→69. Current product run49345141653 pending/no jobs; current source admission49345161879 queued. Preserve elected candidate, accepted directions/routes and Plan 7. https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.\n\nAPSTEP48 A01 current receiver refresh (2026-12-14T17:19:43Z): #2204 receiver is d51f87eebcf2406aea7341f38c6686ce32a051da (tree 39b322dfc4b758a1ab0e2e3167f9a167f2ac1766; carr-library subtree cee8dfdfd0a8ec5816018f5cc18ce56b591e925d), one commit beyond 7d68011 only in reader/_capture_original.py and tests/reader/test_book_source.py. Fresh three-tree check on d51f87: #3006 18 paths, 10 exact/8 evolved/0 missing; #3045 5/5 exact. Product run 49345141653 is PENDING with zero jobs; source-only admission 49345161879 is QUEUED (job 151850880070, final build/install NOT_RUN); previous run 49340321269 is CANCELLED; stale same-workflow run 49339015948 remains QUEUED on superseded head 22651034. No test FAIL is inferred. Current selector convergence is 69 unique suites after APSTEP47's book_source addition; do not merge stale #4370/#4369/#4366 selector snapshots independently. Recompose once on the then-live receiver after all exact donor gates pass. PR #4371 D03 successor is still based on 7d68011 (head 2b41743, run 49344956936 queued); preserve its head while queued and recompose on d51f87 after exact source PASS. No CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -12112,5 +12112,132 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
     ]
+  },
+  "latest_apstep48_execution": {
+    "recorded_utc": "2026-12-14T17:19:43.386Z",
+    "status": "CURRENT_RECEIVER_D51F87_RECHECKED_PRODUCT_GATE_PENDING_NO_JOBS",
+    "gate": "A01",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "root_tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+      "product_tree_sha": "cee8dfdfd0a8ec5816018f5cc18ce56b591e925d",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "parent_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "delta_paths": [
+        "carr-library/src/carr_library/reader/_capture_original.py",
+        "carr-library/tests/reader/test_book_source.py"
+      ]
+    },
+    "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "application": {
+      "sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+      "receiver_ahead_by": 1125,
+      "receiver_behind_by": 0,
+      "source_native_runs": [
+        48504721558,
+        48504721609
+      ],
+      "owner_controller_run": 48505173815,
+      "owner_sha": "c1208b826de7639ef22d0102aaa0e7ba627e3b95"
+    },
+    "accepted_C12": {
+      "pr": 2227,
+      "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+      "archive_sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f",
+      "receiver_ahead_by": 2126,
+      "receiver_behind_by": 0
+    },
+    "donor_reconciliation": {
+      "pr3006": {
+        "base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+        "donor": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+        "receiver": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "paths": 18,
+        "exact": 10,
+        "evolved": 8,
+        "missing": 0,
+        "media_worker_receiver_evolved_functions": 13,
+        "audio_studio_receiver_evolved_functions": 46,
+        "all_donor_test_function_names_present": true
+      },
+      "pr3045": {
+        "merged": true,
+        "paths": 5,
+        "exact": 5,
+        "evolved": 0,
+        "missing": 0
+      }
+    },
+    "runs": {
+      "current_product": {
+        "id": 49345141653,
+        "status": "pending",
+        "head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "jobs_materialized": false
+      },
+      "source_admission": {
+        "id": 49345161879,
+        "status": "queued",
+        "head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "job": 151850880070,
+        "scope": "source only; final build/install NOT_RUN"
+      },
+      "superseded_product": {
+        "id": 49340321269,
+        "status": "cancelled",
+        "head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "jobs_materialized": false
+      },
+      "stale_queued": {
+        "id": 49339015948,
+        "status": "queued",
+        "head": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "jobs": [
+          151830754501,
+          151830755366
+        ]
+      }
+    },
+    "selector_convergence": {
+      "base_unique_suites": 55,
+      "target_unique_suites": 69,
+      "required_union_paths": [
+        "tests/audio/test_playback.py",
+        "tests/audio/test_playback_devices.py",
+        "tests/audio/test_media_conversion.py",
+        "tests/audio/test_res03_dialogue_reporting_context.py",
+        "tests/audio/test_res04_dshow_inventory_authority.py",
+        "tests/conversion/test_office_profile.py",
+        "tests/reader/test_book_source.py"
+      ],
+      "do_not_merge_individual_selector_snapshots": true,
+      "donor_runs_pending": [
+        49335737022,
+        49335280548,
+        49340790383,
+        49342567763,
+        49333514236,
+        49320721252,
+        49336551538,
+        49333691539,
+        49337162277,
+        49331539020
+      ]
+    },
+    "d03_successor": {
+      "pr": 4371,
+      "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+      "run": 49344956936,
+      "status": "queued",
+      "current_receiver_advance": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "mergeable": true,
+      "do_not_mutate_pending_head": true
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "verified_scope": "Fresh receiver identity and ancestry; exact recursive-tree reconciliation of all 18 #3006 paths and all 5 #3045 paths; historical application/C12 identity remains distinct from current installed/native acceptance; current exact receiver product and source-admission runs inspected with job materialization state."
   }
 }
