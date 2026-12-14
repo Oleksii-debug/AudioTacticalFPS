@@ -1157,6 +1157,49 @@ def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_pat
     assert not list(tmp_path.iterdir())
 
 
+@pytest.mark.parametrize('signal_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('with_primary', [False, True])
+def test_openvoice_retains_private_scratch_when_cleanup_interrupted(tmp_path, monkeypatch, signal_type, with_primary):
+    from carr_library.audio import cleanup
+
+    signal = signal_type('Synthetic cleanup interruption.')
+    primary = ValueError('Synthetic original voice failure.') if with_primary else None
+    stages = []
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def interrupted(stage):
+        stages.append(stage)
+        raise signal
+
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', interrupted)
+            with pytest.raises(signal_type) as caught:
+                with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                    marker = Path(stage) / 'private.bin'
+                    marker.write_bytes(b'local synthetic scratch')
+                    if primary is not None:
+                        raise primary
+            assert caught.value is signal
+            if primary is not None:
+                assert caught.value.__context__ is primary
+            assert marker.read_bytes() == b'local synthetic scratch'
+            assert stages[0] in cleanup._PRIVATE_STAGE_OWNERS
+            with pytest.raises(signal_type) as retried:
+                cleanup.retry_retained_private_cleanup()
+            assert retried.value is signal
+            assert marker.read_bytes() == b'local synthetic scratch'
+        assert cleanup.retry_retained_private_cleanup() == 0
+        assert not marker.exists()
+        assert stages[0] not in cleanup._PRIVATE_STAGES
+        assert stages[0] not in cleanup._PRIVATE_STAGE_OWNERS
+    finally:
+        # Isolate a failing regression without weakening the assertions above.
+        for owned in stages:
+            original_cleanup(owned)
+        cleanup.retry_retained_private_cleanup()
+
+
 @pytest.mark.parametrize('timing', ['deferred', 'already-quiet'])
 @pytest.mark.parametrize('fault', ['none', 'transient', 'permanent'])
 def test_openvoice_private_scratch_settlement_is_separate_from_native_quiescence(tmp_path, monkeypatch, timing, fault):

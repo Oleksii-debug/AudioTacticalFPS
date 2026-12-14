@@ -35,9 +35,9 @@ def _retained_stage(*, prefix, directory):
         if not retained:
             try:
                 stage.cleanup()
-            except Exception:
+            except BaseException as cleanup_error:
                 retain_failed_private_stage(stage)
-                if primary is None:
+                if not isinstance(cleanup_error, Exception) or primary is None:
                     raise
                 # Never turn a failed or cancelled voice operation into a
                 # different failure merely because private scratch remains.
