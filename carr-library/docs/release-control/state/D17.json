@@ -1496,8 +1496,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
-      "blocker": "The selector composition has moved to candidate PR #4364 (base live receiver 852a53a, head 54a73024166f59b1471406f9efe6ffb80e26dd5e). Its exact Source+Installed run 49335737022 is pending with Ubuntu 151816939914 and Windows 151816940498 queued. Independent review found a truthful-receipt defect: CPU-only limits are accepted and applied, but _verify_job_limits still reports JOB_COMMITTED_MEMORY with job_memory_limit_bytes=0. Do not mark ready or merge even if this current run passes; fix the receipt and add a CPU-only regression after the queued run terminates, then run the new exact head. Donor runs remain queued: #4355 49321549959; #4356 49321784903, 49321784489, 49321784622; #3933 49289548082; #4324 49330755094. Historical #4324 run 49263650054 remains terminal Ubuntu FAILURE/Windows PASS. #4357 run 49328842140 remains a draft with an incomplete fixture. P8 parity and V3-08 independent quality remain FAIL; D17-C signed/manual/update/rollback acceptance remains separate.",
-      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.\n2026-12-14T17:15:14Z: After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged. See https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.\nRES-14: conditional two-row P8 lock/controller reseal for 4dde2cc plus #4324 calculated and recorded at https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460; re-read all pins and stage paths before applying; old one-row recipe must not be used for that successor.\n\nAPSTEP49 2026-12-14T17:18Z live receiver refresh: current #2204 HEAD is d51f87eebcf2406aea7341f38c6686ce32a051da/tree39b322dfc4b758a1ab0e2e3167f9a167f2ac1766, not the older 7d68011/852a53 snapshots in prior notes. Current product run49345141653 is PENDING with zero jobs behind stale same-branch run49339015948 QUEUED on 22651034 (Ubuntu151830754501, Windows151830755366); cancel-in-progress=false and connector exposes no cancel action. See RELEASE.json APSTEP49 and #2204 comment7707569837. Keep #4364 head54a73024166f59b1471406f9efe6ffb80e26dd5e frozen while exact run49335737022 remains PENDING with both jobs QUEUED. After that run and donor gates terminate, re-read all preimages on the then-current receiver (d51f87 or newer), compose the CPU-only receipt fix from scratch commit7757d10b36f97ee2fc9181ace6cc57a70f839347 plus selector union without dropping intervening RES04/RES10/reader changes, then run fresh exact Windows+Ubuntu Source+Installed and inspect installed origin. CPU-only helper replay 15 assertion groups is a focused prerequisite only; full pytest/native Windows Job Object remain NOT_RUN. D17-B IN_PROGRESS, D17-C BLOCKED; no CEU promotion.",
+      "blocker": "Current direct receiver candidate #4380 has the CPU-only receipt correction, but exact dual-OS Source+Installed and RES-08 source jobs are queued, not PASS. Native Windows Job Object/child execution and authorized P8 trace with sealed inputs remain NOT_RUN. D17-C signed-product route remains blocked.",
+      "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and the five exact source workflows listed above. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity. Do not count duplicate run 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS, then re-read #2204 and all changed-path preimages and use expected-head protection. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route.",
       "updated_utc": "2026-12-14T17:21:21Z",
       "component_completions": [
         {
@@ -4992,7 +4992,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:39:14.634Z",
+  "updated_utc": "2026-12-14T17:53:51.871Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9603,5 +9603,155 @@
       "pytest_nodeid_selectors": 4,
       "note": "All 83 selectors resolve to files in the branch tree after stripping pytest ::nodeid suffixes; the four node selectors are valid test targets, not missing files."
     }
+  },
+  "res15_apstep44_d17b_83_selector_receiver_reconcile_20261214": {
+    "recorded_utc": "2026-12-14T17:53:51.871Z",
+    "status": "D17B_CPU_ONLY_RECEIPT_FIX_IN_CURRENT_RECEIVER_CANDIDATE_CI_QUEUED_NOT_ACCEPTED",
+    "direction": "D17-B",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+    },
+    "candidate": {
+      "pr": 4380,
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "selector_count": 83,
+      "unique_selector_count": 83,
+      "added_over_parent_4379": 14,
+      "removed": 0,
+      "duplicates": 0
+    },
+    "exact_d17_postimages": {
+      "carr-library/src/carr_library/audio/windows_job.py": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "carr-library/tests/audio/test_windows_job_limits.py": "5398601cc0f1b3c95f68a0cda61b1a6267a18f56"
+    },
+    "cpu_only_receipt": {
+      "source_review": "_verify_job_limits reports metric CPU_AFFINITY, applied_limits [CPU_AFFINITY], job_memory_limit_bytes null, and truthful affinity mask/count when no memory limit is requested.",
+      "regression": "test_cpu_only_limit_reports_affinity_without_memory_claim",
+      "helper_replay": "8/8 PASS from APSTEP42",
+      "exact_ci": "NOT_RUN; current candidate Source+Installed jobs remain queued"
+    },
+    "standard_handle_allowlist_preflight": {
+      "receiver_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "candidate_blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "finding": "The live receiver already builds input_fd, stdout_write, stderr_write for all three STARTUPINFO standard handles and places all three in PROC_THREAD_ATTRIBUTE_HANDLE_LIST. No new allow-list correction is required in this candidate.",
+      "limitation": "Static source preflight only; native Windows child-process acceptance remains NOT_RUN."
+    },
+    "exact_head_runs": {
+      "product_source_installed": {
+        "id": 49350451540,
+        "status": "queued",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "jobs": [
+          {
+            "id": 151869985549,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151869985974,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ]
+      },
+      "res08_source_push": {
+        "id": 49350451297,
+        "status": "queued",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "jobs": [
+          {
+            "id": 151869983811,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151869984450,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      "duplicate_res08_pull_request": {
+        "id": 49350468376,
+        "status": "pending",
+        "jobs": [],
+        "note": "Same head and workflow as push run; not independent evidence; do not rerun."
+      },
+      "donor_source_workflows": [
+        {
+          "id": 49350468259,
+          "name": "RES-01 OmniVoice receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870047455,
+            151870048285
+          ]
+        },
+        {
+          "id": 49350468864,
+          "name": "RES-12 durable import and Save All source acceptance",
+          "status": "queued",
+          "jobs": [
+            151870053161,
+            151870054518
+          ]
+        },
+        {
+          "id": 49350468285,
+          "name": "RES-03 source-bound dialogue review",
+          "status": "queued",
+          "jobs": [
+            151870049601,
+            151870052246
+          ]
+        },
+        {
+          "id": 49350468255,
+          "name": "RES-01 OpenVoice PCM receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870056393,
+            151870056492
+          ]
+        },
+        {
+          "id": 49350468450,
+          "name": "RES-04 recording preview selection",
+          "status": "queued",
+          "jobs": [
+            151870048536,
+            151870049335
+          ]
+        }
+      ]
+    },
+    "superseded_work": {
+      "closed_candidate_pr": 4376,
+      "closed_candidate_head": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "old_candidate_run": {
+        "id": 49347099770,
+        "status": "queued",
+        "note": "Superseded by direct receiver candidate #4380; not acceptance."
+      },
+      "frozen_donor_pr": 4364,
+      "frozen_donor_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "frozen_donor_run": {
+        "id": 49335737022,
+        "status": "pending",
+        "jobs": [
+          151816939914,
+          151816940498
+        ]
+      },
+      "instruction": "Keep #4364 frozen; do not merge or count its pending run as acceptance."
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and the five exact source workflows listed above. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity. Do not count duplicate run 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS, then re-read #2204 and all changed-path preimages and use expected-head protection. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route."
   }
 }
