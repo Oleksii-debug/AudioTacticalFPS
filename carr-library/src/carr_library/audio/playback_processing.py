@@ -106,6 +106,8 @@ class PreparedPlayback:
             raise InterruptedError('Playback preparation cancelled.')
         if self._reader is not None:
             self.ready()
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
             return self
         owner = verified_reader(self.audio, expected_identity=self.audio_identity)
         stream = owner.__enter__()
@@ -128,8 +130,17 @@ class PreparedPlayback:
                     or file_identity(os.fstat(stream.fileno())) != self.audio_identity
                     or file_identity(regular_file(self.audio)) != self.audio_identity):
                 raise ValueError('Prepared playback PCM changed; prepare it again.')
-        except BaseException:
-            owner.__exit__(None, None, None)
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
+        except BaseException as error:
+            # Settle the verified reader as a failed operation, not a
+            # successful read requiring another final identity observation.
+            try:
+                owner.__exit__(type(error), error, error.__traceback__)
+            except BaseException as cleanup:
+                if cleanup is error:
+                    raise
+                raise error from cleanup
             raise
         self._reader, self._stream, self._native_change = owner, stream, native
         return self
@@ -327,6 +338,7 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
                 leases.clear()
         check()
         result.ready()
+        check()
         return result
     except BaseException:
         if result is not None:

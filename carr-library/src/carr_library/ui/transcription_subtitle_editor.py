@@ -492,23 +492,92 @@ class SubtitleDialog:
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self.dialog) == wx.YES
 
     def open(self, event=None):
-        if self.session.busy:
+        session, controller, frame, window = self.session, self.controller, self.frame, self.dialog
+        if (session.busy or not session.current() or session.close_requested
+                or getattr(frame, 'working', False) or getattr(self, '_open_request', None) is not None):
             return
+        request = self._open_request = object()
+        generation, stop, guard = session.generation, session.cancel, self.guard
+        private_root, project_object = controller.private_root, controller.project
+        saved = (controller.path, controller.saved_sha256, controller.saved_project_sha256)
+        selection = (self.index, self.page_start)
+        project = draft = None
+        stop.clear()  # A new explicit Open may follow an acknowledged Stop.
+
+        def same_review(*, reviewed=True):
+            return (self.session is session and self.controller is controller and self.frame is frame
+                    and self.dialog is window and self.guard is guard and session.cancel is stop
+                    and controller.private_root == private_root and session.current()
+                    and not session.close_requested and controller.project is project_object
+                    and (not reviewed or project is None or controller.project == project)
+                    and (controller.path, controller.saved_sha256, controller.saved_project_sha256) == saved)
+
+        def reviewed_current(*, reviewed=True):
+            if not same_review(reviewed=reviewed):
+                return False
+            try:
+                guard()
+            except Exception:
+                return False
+            return same_review(reviewed=reviewed)
+
+        def visible_current():
+            if not reviewed_current():
+                return False
+            try:
+                deleted = getattr(window, 'IsBeingDeleted', None)
+                if not window or (callable(deleted) and deleted()):
+                    return False
+                fields = tuple(self.fields[key].GetValue() for key in ('start', 'end', 'speakers', 'text'))
+                return ((self.index, self.page_start) == selection and (draft is None or fields == draft)
+                        and reviewed_current())
+            except (RuntimeError, ReferenceError):
+                return False
+
+        def modal_current():
+            return (getattr(self, '_open_request', None) is request and visible_current()
+                    and not session.busy and not getattr(frame, 'working', False)
+                    and not stop.is_set() and session.generation == generation)
+
+        # The worker polls frequently while parsing/validating a large project.
+        # Full snapshot comparison belongs at admission and GUI delivery, not
+        # on every decoded chunk or cue. No native controls are read by the worker.
+        def worker_current(*, reviewed=True):
+            return session.generation == generation + 1 and reviewed_current(reviewed=reviewed)
+
+        def delivery_current():
+            return (worker_current() and visible_current() and not getattr(frame, 'working', False)
+                    and worker_current())
+
         try:
-            self.guard()
-            if not self._discard():
+            project = deepcopy(project_object)
+            draft = tuple(self.fields[key].GetValue() for key in ('start', 'end', 'speakers', 'text'))
+            if not modal_current() or not self._discard() or not modal_current():
                 return
             path = self._file('Open subtitle project')
-            if path is None:
+            if path is None or not modal_current():
                 return
+
             def opened(result):
-                self.controller.accept_open(path, result)
+                if not delivery_current():
+                    return
+                if session.stopped():
+                    self.report(_error_text(InterruptedError(), session.t))
+                    return
+                controller.accept_open(path, result)
                 self.refresh()
                 self.report(self.t('Opened saved project. Source identities are retained; no engine was started.'))
-            self.session.submit(self.t('Opening subtitle project'),
-                lambda: subtitles.load_project(path, cancelled=self.session.stopped), opened, kind='open')
+
+            session.submit(self.t('Opening subtitle project'),
+                lambda: subtitles.load_project(path, cancelled=lambda: session.stopped()
+                                               or not worker_current(reviewed=False)),
+                opened, kind='open', still_current=worker_current, delivery_current=delivery_current)
         except Exception as exc:
-            self.report(_error_text(exc))
+            if modal_current():
+                self.report(_error_text(exc))
+        finally:
+            if getattr(self, '_open_request', None) is request:
+                self._open_request = None
 
     def import_speakers(self, event=None):
         if self.session.busy:

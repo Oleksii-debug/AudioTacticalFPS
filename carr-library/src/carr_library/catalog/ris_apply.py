@@ -34,10 +34,11 @@ def read_ris_file(path, *, cancelled=lambda: False):
     _check(cancelled)
     data = read_local_metadata_file(
         path, max_bytes=MAX_BYTES, label='RIS',
-        size_message='RIS import files must be at most 4 MiB. Split this bibliography.')
+        size_message='RIS import files must be at most 4 MiB. Split this bibliography.',
+        check_cancelled=lambda: _check(cancelled))
     _check(cancelled)
     try:
-        records = preview_ris(data)
+        records = preview_ris(data, check_cancelled=lambda: _check(cancelled))
     except UnicodeError as exc:
         raise ValueError('RIS must be a UTF-8 text file. No metadata was applied.') from exc
     _check(cancelled)

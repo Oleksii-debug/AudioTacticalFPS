@@ -209,3 +209,37 @@ def test_heading_capture_preserves_valid_metadata(monkeypatch):
     result = landmarks.capture(None, source, 'headings')
     assert result == snapshot and contents == before
     assert landmarks.entries(source, result)[-1]['start'] == 245
+
+
+@pytest.mark.parametrize('kind', ['headings', 'bookmarks'])
+@pytest.mark.parametrize('stop', [False, True])
+def test_split_parts_propagates_stop_to_retained_landmark_walk(monkeypatch, kind, stop):
+    from carr_library.audio.book_plan import SplitOptions, split_parts
+
+    source, snapshot = fixture(kind)
+    source['text'] = 'Ж' * 300
+    before = deepcopy(snapshot)
+    visited = []
+    member = 'sha256' if kind == 'headings' else 'Bookmark'
+    original = getattr(landmarks, member)
+
+    def visit(*args, **kwargs):
+        result = original(*args, **kwargs)
+        visited.append(True)
+        return result
+
+    monkeypatch.setattr(landmarks, member, visit)
+    cancelled = lambda: stop and bool(visited)
+    if stop:
+        with pytest.raises(InterruptedError, match='cancelled'):
+            split_parts(source, SplitOptions(mode=kind), landmarks=snapshot,
+                        cancelled=cancelled)
+        assert len(visited) == 1
+    else:
+        parts = split_parts(source, SplitOptions(mode=kind), landmarks=snapshot,
+                            cancelled=cancelled)
+        assert len(parts) == (30 if kind == 'headings' else 3)
+        assert len(visited) == len(parts)
+        assert parts[0].start == 0 and parts[-1].end == 300
+        assert all(left.end == right.start for left, right in zip(parts, parts[1:]))
+    assert snapshot == before
