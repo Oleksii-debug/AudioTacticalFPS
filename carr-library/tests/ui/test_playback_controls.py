@@ -1313,3 +1313,77 @@ def test_audio_studio_windows_inventory_coalesces_reloads_while_worker_is_pendin
     assert dialog.playback_device.items == ["Windows default output", "Output 3: Headphones"]
     assert calls == ["inventory"]
     assert not lock.locked()
+
+
+
+def test_audio_studio_windows_inventory_lock_busy_keeps_default_and_does_not_spawn_worker(monkeypatch):
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    callbacks, messages = [], []
+    callback_ready = threading.Event()
+    dialog = _async_inventory_dialog(callbacks, callback_ready, messages)
+    lock = threading.Lock()
+    lock.acquire()
+    monkeypatch.setattr(studio_module, "_PLAYBACK_DEVICE_INVENTORY_LOCK", lock)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+    monkeypatch.setattr(devices_module, "output_devices",
+                        lambda: pytest.fail("A busy global inventory lock must not start another WinMM call"))
+
+    class UnexpectedThread:
+        def __init__(self, *args, **kwargs):
+            pytest.fail("A busy global inventory lock must not create another worker")
+
+    monkeypatch.setattr(studio_module.threading, "Thread", UnexpectedThread)
+    try:
+        dialog.reload_playback_devices(event=object())
+        assert dialog.playback_device.items == ["Windows default output"]
+        assert dialog.playback_device.selection == 0
+        assert dialog.playback_device_bindings == [None]
+        assert dialog.playback_device_ids == [None]
+        assert messages[-1] == (
+            "Playback output discovery is already running. Windows default output remains available.",
+            True,
+        )
+        assert getattr(dialog, "_playback_device_inventory_pending", False) is False
+    finally:
+        if lock.locked():
+            lock.release()
+
+
+def test_audio_studio_windows_inventory_thread_start_failure_releases_lock(monkeypatch):
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    callbacks, messages = [], []
+    callback_ready = threading.Event()
+    dialog = _async_inventory_dialog(callbacks, callback_ready, messages)
+    lock = threading.Lock()
+    monkeypatch.setattr(studio_module, "_PLAYBACK_DEVICE_INVENTORY_LOCK", lock)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+    monkeypatch.setattr(devices_module, "output_devices",
+                        lambda: pytest.fail("A failed worker start must not invoke WinMM"))
+
+    class FailedThread:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def start(self):
+            raise RuntimeError("thread unavailable")
+
+    monkeypatch.setattr(studio_module.threading, "Thread", FailedThread)
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog._playback_device_inventory_pending is False
+    assert not lock.locked()
+    assert messages[-1] == (
+        "Playback output discovery could not start. Windows default output remains available. thread unavailable",
+        True,
+    )
