@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T19:57:48.853Z",
+  "updated_utc": "2026-12-14T19:58:33.815Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6712,5 +6712,76 @@
     "next_action": "On the prepared successor after its current source runs terminate, add before/after attribution regressions for `In June`, `On January`, `During May`, `Early Monday`, and `Late Friday`; extend the bounded temporal fullmatch without rejecting genuine one-word names `May`, `Dawn`, `Spring`. Run exact source tests and full product/RES-08 workflow on the resulting head. Keep #4391's queued head unchanged and do not claim D03-B DONE until the broader speaker/temporal evaluation passes.",
     "whole_criterion_promoted": false,
     "updated_utc": "2026-12-14T19:57:48.853Z"
+  },
+  "res15_apstep33_d03_article_label_fixture_repair_20261214": {
+    "recorded_utc": "2026-12-14T19:58:33.815Z",
+    "status": "PREPARED_TWO_COMMIT_SOURCE_AND_FIXTURE_SUCCESSOR_STATICALLY_REVIEWED_EXACT_CI_FROZEN",
+    "pr": 4391,
+    "frozen_pr_head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "frozen_pr_base": "f227a841ddcdc852e57181098d9ce1322c39097c",
+    "prepared_chain": [
+      {
+        "commit": "e7fe2d2b601f01f5f8df8011c951efd3facf35de",
+        "parent": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "scope": "Narrow _REVIEW_NON_NAMES rejection so valid article-led explicit names such as The King are retained; keep temporal/reporting-prefill rejection."
+      },
+      {
+        "commit": "6d2023ed2227064efc31228bb3c70a9c92ccd338",
+        "parent": "e7fe2d2b601f01f5f8df8011c951efd3facf35de",
+        "scope": "Correct The King / Lena / The King regression fixture to contain real line breaks instead of literal backslash-n text."
+      }
+    ],
+    "compare_from_frozen_head": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "changed_paths": [
+        "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+      ]
+    },
+    "observed_defects": [
+      "The previous explicit-label filter rejected any token in _REVIEW_NON_NAMES, including the article The in a valid label The King.",
+      "The added three-speaker regression fixture used escaped backslash-n sequences, so suggest() received one physical line rather than three intended lines."
+    ],
+    "verification": {
+      "exact_commit_chain_readback": true,
+      "source_and_test_blobs_readback": true,
+      "static_source_review": "PASS",
+      "fixture_review": "PASS",
+      "full_pytest": "NOT_RUN",
+      "product_source_installed_ci": "NOT_RUN_ON_PREPARED_HEAD",
+      "res08_ci": "NOT_RUN_ON_PREPARED_HEAD",
+      "frozen_runs": [
+        {
+          "id": 49371512488,
+          "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+          "status": "QUEUED",
+          "purpose": "Product Source+Installed"
+        },
+        {
+          "id": 49371512714,
+          "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+          "status": "QUEUED",
+          "purpose": "RES-08"
+        }
+      ],
+      "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7712054964"
+    },
+    "live_receiver": {
+      "pr": 2204,
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head": "resonance/product-completion-current-20261204",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "pr_state": {
+      "state": "open",
+      "draft": true,
+      "base": "resonance/product-completion-d01-d18-donor-union-20261214",
+      "head": "resonance/product-completion-d03-temporal-guard-20261214",
+      "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429"
+    },
+    "next_action": "Keep #4391 head f2cc6f79 frozen until exact runs 49371512488 and 49371512714 are terminal; inspect primary Windows/Ubuntu logs, JUnit, checkout SHA and installed-wheel origin. Then re-read #2204, #4393, #4391 and exact source/test preimages. Advance the existing D03 branch by the prepared two-commit chain only with expected-head protection; because #4391 base f227a841 is stale relative to the live receiver, re-anchor only after parent gates settle and preserve current receiver changes. Require fresh exact-head Windows/Ubuntu Source+Installed and RES-08. D03-B remains IN_PROGRESS pending independent real-episode/listening/quality evidence; D03-C remains a separate native/manual acceptance gate."
   }
 }
