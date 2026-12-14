@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:50:50.542Z",
+  "updated_utc": "2026-12-14T15:43:34Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2163,5 +2163,49 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T15:50:50.542Z"
+  },
+  "res10_office_profile_cleanup_local_replay_apstep21_20261214": {
+    "status": "INDEPENDENT_EXACT_SOURCE_BLOB_LIFECYCLE_REPLAY_PASS",
+    "recorded_utc": "2026-12-14T15:43:34Z",
+    "pr": 4353,
+    "candidate_head_sha": "6eea7de14c1815125c9c81b0ee84034ea7a5c6e0",
+    "source_blob_sha": "8f7ab9bb905e5281a378d79c2a32e49c2292d97b",
+    "replay": {
+      "environment": "Linux x86_64, CPython 3.13.5, pytest 9.0.2",
+      "command": "python -m pytest -q test_office_profile_replay.py",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "harness_sha256": "79f3ae3dffe283e2c755cb3beef278183e32a3f8aa79c7b0fa0b905f6b96d048",
+      "harness_bytes": 4731,
+      "cases": [
+        "normal profile admission, cleanup and independent retry",
+        "ordinary primary exception preserved when rmtree fails",
+        "cleanup KeyboardInterrupt supersedes ordinary primary with note",
+        "original KeyboardInterrupt preserved over later SystemExit",
+        "replacement directory is never recursively deleted",
+        "standalone cleanup failure remains visible",
+        "interruption after identity capture still cleans owned path",
+        "interruption before identity capture preserves unverified path and annotates primary"
+      ],
+      "harness_boundary": "Exact production office_profile.py blob; minimal package stubs only for checked_directory, guard_data_directory and ConversionError. This is not the repository test module."
+    },
+    "limitations": {
+      "windows_private_mkdir_acl": "NOT_RUN",
+      "actual_libreoffice": "NOT_RUN",
+      "installed_package": "NOT_RUN",
+      "full_repository_ci": "QUEUED",
+      "actual_ocr_quality": "NOT_RUN",
+      "rights_reference_quality": "OPEN",
+      "nvda_physical": "NOT_RUN"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49324807764"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
