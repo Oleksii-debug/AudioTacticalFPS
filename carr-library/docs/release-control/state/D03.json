@@ -6316,5 +6316,55 @@
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false,
     "ceu_promoted": false
+  },
+  "res15_apstep36_extended_relative_calendar_guard_on_existing_successor_20261214": {
+    "status": "RECEIVER_SUCCESSOR_EXTENDED_RELATIVE_CALENDAR_GUARD_FRAGMENT_REPLAY_PASS",
+    "gate_id": "D03-B",
+    "successor_branch": "resonance/res03-temporal-followup-83-successor-20261214",
+    "parent_sha": "24e8ac7b4682c4ade696effab426e7344edc54fc",
+    "successor_head": "456c82f690bf662331ab5903043899051e156edc",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "postimages": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "sha": "4d7515b1b9207b05171ea77c7bb794fd836a6a02"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+        "sha": "588681510a5c63b28c3d56a1bbe7cba0f5286160"
+      }
+    ],
+    "verified_scope": "Extended the existing full-phrase calendar guard to cover relative prefixes following/coming/past/upcoming, weekend/month/season units and three-word weekday+time phrases. Added before/after reporting-clause negatives and normal suggest() consumer regressions. Single-word and multiword character names remain outside the temporal guard.",
+    "fragment_replay": {
+      "runtime": "CPython 3.13.5 / Linux",
+      "new_negative_phrases": 7,
+      "negative_rejected": 7,
+      "positive_name_controls": 11,
+      "positive_retained": 11,
+      "result": "PASS"
+    },
+    "prepared_tests": {
+      "direct_review_negative_cases_added": 14,
+      "normal_consumer_regressions_added": 6,
+      "full_module_pytest": "NOT_RUN",
+      "exact_dual_os_source_installed": "NOT_RUN",
+      "real_episode_listening_quality": "NOT_RUN"
+    },
+    "superseded_scratch_branch": {
+      "branch": "scratch/res03-prefill-temporal-extended-20261214",
+      "head": "806ab07591b36b2fb13042c6bf47f0bdbba94ec5",
+      "disposition": "Do not integrate. This branch descends from closed PR #4382 and is superseded by the existing receiver-anchored successor."
+    },
+    "whole_criterion_promoted": false,
+    "ceu_promoted": false,
+    "next_action": "Keep the existing receiver-anchored successor as the only D03 temporal follow-up lane. Do not merge it into #4380 while exact-head workflows are queued. After current #4380 product/RES-08/D03/owner runs are terminal, re-read live #2204 receiver and both successor preimages, compose this successor once onto the current receiver/candidate without overwriting #4354 multi-turn changes, run the full dialogue-reporting module and exact dual-OS Source+Installed. D03-B remains IN_PROGRESS until real episode/listening/quality evidence passes; D03-C native/NVDA/manual remains separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/456c82f690bf662331ab5903043899051e156edc",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/res03-temporal-followup-83-successor-20261214",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/806ab07591b36b2fb13042c6bf47f0bdbba94ec5"
+    ]
   }
 }
