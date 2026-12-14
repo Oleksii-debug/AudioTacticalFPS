@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T17:58:27.100Z",
+  "updated_utc": "2026-12-14T18:20:36Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2949,5 +2949,48 @@
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res10_public_consumer_fixture_corrected_20261214": {
+    "status": "SCRATCH_TEST_ONLY_CORRECTION_READBACK_BOUNDED_REPLAY_PASS_EXACT_CI_PENDING",
+    "candidate_sha": "ef20bf1cc295b71fa6d74515ed9f26a65322fe5b",
+    "updated_utc": "2026-12-14T18:20:36Z",
+    "direction": "D10-A",
+    "parent_scratch": "62aa48f5ee0a5f6c455c204a2a5eb84482e4ad37",
+    "scratch_branch": "scratch/res10-ocr-discovery-public-allocation-retry-20261214",
+    "candidate_tree": "803ffe37c027108603bcd086a305fb3c7aaa7d8d",
+    "verified_scope": {
+      "source_blob": "021e07b1336edf32a8aa27f22c1dd24679b5258f",
+      "test_blob": "e125e8aff22c7e5ef82921ad02abd9a61b19de02",
+      "delta_from_pr_head": "Only existing test_ocr_languages.py +183 lines; source restored exactly to #4377, redundant ExitStack rewrite dropped. Expected scratch ref fast-forward, both blobs byte-identical on readback.",
+      "local_replay": "Python 3.13.5 actual subprocesses and file-backed captures using copied cleanup/capture and installed consumer flow; controlled runtime and inventory parser, precreated synthetic preset. Original literal backslash+n fixture fails version validation before inventory; corrected close/retry passes with exit 7 primary and cleanup note, 8/8 files closed; allocation/retry passes with injected OSError cause and 7/7 closed. Existing preset SHA256 unchanged: 38fda51f6d6f5a5416aaf4c8e552289e9d7a5ef27ebe81887c8b51c1b2bcb0d8. Not full repo pytest or recognition/native/installed acceptance."
+    },
+    "pending_pr": [
+      4377,
+      4369,
+      4380
+    ],
+    "pending_run": [
+      49347325603,
+      49340790383,
+      49350451540
+    ],
+    "receiver_preflight": {
+      "sha": "7ffa77094f09be8dec8c2479a9806fdce512c44f",
+      "source_preimage": "225f009d5b807de336e0852dc10b89352df95d64",
+      "test_preimage": "59c8748da35361033afddad18333052fd0dfec92",
+      "cleanup_helper": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "selector_occurrences": 0,
+      "composite_4380_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "composite_selector_occurrences": 1
+    },
+    "blocker": "Both existing exact #4377/#4369 Source+Installed runs queued; scratch test-only successor not full CI qualified. D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "Consume existing exact runs without redispatch or moving frozen PR heads. Re-read live receiver; compose #4377 source fix and corrected scratch test blob only, preserve helper and selector union (add module exactly once if absent), then qualify exact receiver on Windows/Ubuntu Source+Installed. Supersede any advice to carry 55cb795 ExitStack source rewrite. No CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ef20bf1cc295b71fa6d74515ed9f26a65322fe5b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7709464070",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380"
+    ],
+    "new_done_ceu_ids": []
   }
 }
