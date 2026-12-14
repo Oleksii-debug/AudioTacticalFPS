@@ -2559,5 +2559,45 @@
     "static_review": "Spot-checked new _play exception-precedence branch and the four-case regression matrix. Logic preserves the original primary when cleanup is ordinary or both failures are process-control, and lets process-control cleanup supersede ordinary playback failure. The current exact-head test has not run; no PASS is claimed.",
     "verified_scope": "Exact current PR head, two changed paths, source/test blob SHA, updated PR body and exact dual-OS queued run. No CEU promotion.",
     "next_action": "Consume only run 49315603495 on exact head 01a69f7bb293d941391c2145eb56ccf1a3537573; inspect both job logs and JUnit after terminal. Do not count runs 49313636859/49313797406 from superseded head. Installed application, physical Windows keyboard/audio and audible NVDA remain NOT_RUN; keep D16-B BLOCKED."
-  }
+  },
+  "res15_d16_model_binding_after_synthesis_apstep21_20261214": {
+  "recorded_utc": "2026-12-14T15:10:30Z",
+  "status": "MODEL_BINDING_POST_SYNTHESIS_GAP_CONFIRMED_FRAGMENT_REPLAY_CI_QUEUED",
+  "pr": 4349,
+  "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+  "receiver": {
+    "branch": "resonance/product-completion-current-20261204",
+    "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+  },
+  "exact_primary_run": {
+    "id": 49315603495,
+    "status": "queued",
+    "jobs": [
+      {
+        "id": 151744670455,
+        "os": "ubuntu-24.04",
+        "status": "queued"
+      },
+      {
+        "id": 151744671580,
+        "os": "windows-2022",
+        "status": "queued"
+      }
+    ]
+  },
+  "boundary": {
+    "kind": "selected voice/runtime identity changes after preflight but during synthesis",
+    "code_path": "carr-library/src/carr_library/progress_audio.py::LocalNotificationOutput.speak",
+    "finding": "The current path computes voice_fingerprint once before registry.synthesize, then checks only the generated WAV size before _temporary reaches _play. It does not re-check the selected voice/runtime identity after synthesis and before playback.",
+    "adapter_context": "The default registry admits Windows SAPI 5 and may admit eSpeak NG/Flite. Their synthesize paths do not all revalidate cache identity after rendering; Piper and dordiai have post-render identity checks.",
+    "replay": "Isolated preflight→synthesize→playback replay with a fake registry changed cache identity A→B during synthesis while writing a WAV; current sequence still reached playback. Before/after fingerprints differed. Fragment replay only; not a repository test.",
+    "coverage_gap": "Current test_shared_progress.py has no LocalNotificationOutput.speak voice-registry identity-race test.",
+    "proposed_guard": "After registry.synthesize returns and before accepting the file for playback, recompute voice_fingerprint(registry, voice_id, language, cancelled=stopped); reject if it differs from expected. Add a fake-registry regression asserting no player is created or played. Prefer a registry resource lease if available.",
+    "physical_acceptance": "NOT_RUN; no Windows audio device or NVDA acceptance claimed."
+  },
+  "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7703893972",
+  "verified_scope": "Exact PR head and changed paths were re-read. The finding is a separate model-binding acceptance gap in the same progress_audio.py file, not a claim that the current worker cleanup/restart patch is incorrect. No code or PR head was changed; exact dual-OS run remains queued.",
+  "next_action": "Do not invalidate run 49315603495. After its terminal result and full Windows/Ubuntu logs/JUnit are inspected, decide whether to include the post-synthesis fingerprint guard and its deterministic regression on the same candidate successor. If included, rerun exact dual-OS source qualification. Then re-read receiver preimages, qualify exact receiver Source+Installed, and keep D16-B BLOCKED until physical Windows keyboard/audio and manual NVDA evidence are recorded.",
+  "new_done_ceu_ids": []
+}
 }
