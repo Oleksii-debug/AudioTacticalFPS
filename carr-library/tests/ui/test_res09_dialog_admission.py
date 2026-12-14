@@ -34,18 +34,24 @@ def harness(frame, service, current_job):
     scoped_library = frame.library
     cancel = Event()
     report, controls = Mock(), Mock()
-    controller = SimpleNamespace(reviewed=('old preview',), task_policy=None)
+    controller = SimpleNamespace(reviewed=('old preview',), task_policy=None,
+                                 terminology_selection=None, check_policy=Mock())
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
     wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
-                         DirDialog=Mock(return_value=chooser))
+                         DirDialog=Mock(return_value=chooser), YES=1, YES_NO=2,
+                         NO_DEFAULT=4, ICON_QUESTION=8, MessageBox=Mock(return_value=1))
     dialog = Mock()
     profiles = [SimpleNamespace(fingerprint='fp', provider='qwen-translation-local')]
     t = lambda message, **kwargs: message.format(**kwargs)
     QWEN_TRANSLATION_PROVIDER = 'qwen-translation-local'
     LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
     from carr_library.ui.translation_dialog import supports_background
+    from carr_library.ui.translation_terminology import terminology_key
+    from carr_library.assistant.models import canonical
+    edit_terminology = Mock(return_value=(True, [[['Original', 'Оригінал']]]))
+    terminology_fragments = Mock(return_value=[{'text': 'Original text', 'translatable': True}])
     rendered_translation = Mock(return_value='Porch 123')
     source_text = Mock(return_value='Retained document')
     capture_text = Mock(return_value={'documents': [{}]})
@@ -54,6 +60,10 @@ def harness(frame, service, current_job):
     source, target, provider, job_title, glossary, selected, result_view, budget, rate, background = [Mock() for _ in range(10)]
     background.GetValue.return_value = ''
     provider.GetSelection.return_value = 0
+    source.GetValue.return_value = 'en'
+    target.GetValue.return_value = 'uk'
+    def values():
+        return profile(), selected.GetValue(), source.GetValue(), target.GetValue(), '0'
     def state():
         return busy, current_job, controller.reviewed
     def languages_state():
@@ -78,12 +88,14 @@ def harness(frame, service, current_job):
         source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
         result_view=result_view, budget=budget, choose_documents=choose_documents,
         preserve_structure=preserve_structure, change_review=change_review,
-        change_structure=change_structure, capture_text=capture_text)
+        change_structure=change_structure, capture_text=capture_text,
+        review_terms=review_terms, controller=controller, editor=edit_terminology,
+        terms_message=wx.MessageBox, active_profile=profiles[0])
 ''').body[0]
     factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
                             'charges', 'export', 'scope_current', 'captured',
                             'choose_documents', 'preserve_structure',
-                            'source_selection_snapshot', 'source_selection_current') if name in helpers]
+                            'source_selection_snapshot', 'source_selection_current', 'review_terms') if name in helpers]
     namespace = dict(globals())
     # The extracted closures still perform production-relative imports. Resolve
     # those imports from their real package, not the test module's package.
@@ -488,3 +500,91 @@ def test_history_reentry_keeps_one_native_chooser_and_allows_next_attempt(scenar
     assert h.state()[1] == 'new-job'
     h.jobs(None)
     assert service.jobs.load.call_count == 2
+
+
+def configure_terminology(h, route):
+    from carr_library.providers import LOCAL_TRANSLATION_PROVIDER, HYMT_CONTEXT_MODEL
+    from carr_library.ui.translation_terminology import terminology_key
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    if route == 'local':
+        h.active_profile.provider = LOCAL_TRANSLATION_PROVIDER
+        h.active_profile.model = HYMT_CONTEXT_MODEL
+        h.active_profile.local = True
+        h.active_profile.credential_ref = None
+    key = terminology_key(h.active_profile, 'Original text', 'en', 'uk', None)
+    h.controller.terminology_selection = (key, '[[["Original","Старий"]]]')
+    return key
+
+
+@pytest.mark.parametrize('route', ['local', 'clear'])
+@pytest.mark.parametrize('change', ['saved_job', 'close', 'library', 'text', 'review',
+                                    'terminology', 'policy', 'account', 'pair', 'structure'])
+def test_retired_terminology_modal_preserves_current_authority(scenario, route, change):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    configure_terminology(h, route)
+    observed = []
+
+    def retired(*args):
+        if change == 'saved_job':
+            h.change_job()
+        elif change == 'close':
+            h.close()
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=service.root)
+        elif change == 'text':
+            h.selected.GetValue.return_value = 'New text'
+        elif change == 'review':
+            h.change_review()
+        elif change == 'terminology':
+            h.controller.terminology_selection = object()
+        elif change == 'policy':
+            h.controller.task_policy = object()
+        elif change == 'account':
+            h.active_profile.fingerprint = 'replacement'
+        elif change == 'pair':
+            h.target.GetValue.return_value = 'de'
+        else:
+            h.change_structure()
+        observed.append((h.controller.terminology_selection, h.controller.reviewed))
+        return (True, [[['Original', 'Оригінал']]]) if route == 'local' else 1
+
+    modal = h.editor if route == 'local' else h.terms_message
+    modal.side_effect = retired
+    h.review_terms()
+    modal.assert_called_once()
+    assert len(observed) == 1
+    assert h.controller.terminology_selection is observed[0][0]
+    assert h.controller.reviewed is observed[0][1]
+    h.controls.assert_not_called()
+    assert not submitted
+
+
+@pytest.mark.parametrize('route', ['local', 'clear'])
+@pytest.mark.parametrize('accepted', [True, False])
+def test_current_terminology_modal_changes_only_on_acceptance(scenario, route, accepted):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    key = configure_terminology(h, route)
+    old = h.controller.terminology_selection
+    preview = h.controller.reviewed
+    if route == 'local':
+        h.editor.return_value = (accepted, [[['Original', 'Оригінал']]])
+    else:
+        h.terms_message.return_value = 1 if accepted else 0
+    h.review_terms()
+    (h.editor if route == 'local' else h.terms_message).assert_called_once()
+    if accepted:
+        assert h.controller.reviewed is None
+        if route == 'local':
+            assert h.controller.terminology_selection[0] == key
+            assert json.loads(h.controller.terminology_selection[1]) == [[['Original', 'Оригінал']]]
+        else:
+            assert h.controller.terminology_selection is None
+        h.controls.assert_called_once()
+    else:
+        assert h.controller.terminology_selection is old
+        assert h.controller.reviewed is preview
+        h.controls.assert_not_called()
+    assert not submitted

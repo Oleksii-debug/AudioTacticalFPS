@@ -89,7 +89,7 @@ class Service:
         assert not cancelled()
         self.calls.append(('inspect', tuple(paths)))
         return tuple(inspected(Path(path).parent, name=Path(path).name) for path in paths)
-    def prepare(self, choices, *, allowance, title, cancelled, progress):
+    def prepare(self, choices, *, allowance, title, cancelled, progress, content_cancelled=None):
         assert not cancelled()
         self.calls.append(('prepare', tuple(choices), allowance))
         self.prepared = dict(id='a' * 32, title=title,

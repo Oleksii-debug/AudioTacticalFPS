@@ -4,7 +4,8 @@ This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels (including corroborated period-labelled play blocks),
 paragraph-initial literary dialogue dashes, and a single explicitly attributed
 quotation per line are recognized, plus a complete quotation directly bounded
-by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs. Multiple turns on one source
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs and explicit single quotations
+crossing a physical soft line wrap within one paragraph. Multiple turns on one source
 line require complete, explicit reporting clauses for every segment. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
@@ -509,6 +510,56 @@ def _period_roles(lines, named):
     return result
 
 
+
+def _wrapped_quote_turns(lines, occupied, named, structural):
+    """Recognize a single explicitly reported quote crossing a soft line wrap.
+
+    The raw span is the complete contiguous paragraph, with its original
+    physical line endings. Only the approved reading copy joins soft wraps.
+    Never cross a blank paragraph boundary, consume an existing suggestion,
+    or infer how an end-of-line hyphen should be repaired.
+    """
+    start = offset = 0
+    while start < len(lines):
+        if not lines[start].strip():
+            offset += len(lines[start])
+            start += 1
+            continue
+        end = start + 1
+        while end < len(lines) and lines[end].strip():
+            end += 1
+        block = lines[start:end]
+        parts = [raw.strip() for raw in block]
+        if (len(block) > 1
+                and not any(k + 1 in occupied or k in structural
+                            or named[k] is not None for k in range(start, end))
+                and not any(_DASH.fullmatch(part) or part.startswith('[')
+                            for part in parts)
+                and not any(part.endswith(('-', '‐', '‑', '\u00ad'))
+                            for part in parts[:-1])):
+            paragraph = ' '.join(parts)
+            boundary = _quote_match(paragraph)
+            if boundary is not None:
+                # Require a physical line break strictly inside the quote,
+                # not merely another narrative line beside an ordinary quote.
+                position = 0
+                crosses_wrap = False
+                for part in parts[:-1]:
+                    position += len(part)
+                    if boundary.start() < position < boundary.end() - 1:
+                        crosses_wrap = True
+                        break
+                    position += 1
+                quote = _attributed_quote(paragraph) if crosses_wrap else None
+                if quote is not None and quote[0].endswith(('.', '!', '?', '…', ',')):
+                    spoken, before, after = quote
+                    raw = ''.join(block).rstrip('\r\n')
+                    yield Turn(start + 1, offset, offset + len(raw), raw,
+                               spoken, 'Dialogue', before, after)
+        offset += sum(map(len, block))
+        start = end
+
+
 def suggest(source):
     lines = _lines(source)
     named = [_named(raw.strip()) for raw in lines]
@@ -587,6 +638,12 @@ def suggest(source):
         if len(turns) > MAX_SUGGESTIONS:
             raise ValueError('Choose a smaller original text for dialogue review.')
         offset += len(raw)
+    occupied = {turn.line for turn in turns}
+    for turn in _wrapped_quote_turns(lines, occupied, named, structural):
+        turns.append(turn)
+        if len(turns) > MAX_SUGGESTIONS:
+            raise ValueError('Choose a smaller original text for dialogue review.')
+    turns.sort(key=lambda turn: turn.start)
     return Proposal(text_digest(source), tuple(turns))
 
 
@@ -613,14 +670,29 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         selected.setdefault(turn.line, []).append((role, turn))
 
     lines, expected = [], []
-    for index, raw in enumerate(_lines(source), 1):
+    source_lines = _lines(source)
+    consumed_through = 0
+    for index, raw in enumerate(source_lines, 1):
+        if index <= consumed_through:
+            continue
         content = raw.rstrip('\r\n')
         ending = raw[len(content):]
+        separator = ending or '\n'
         if not content.strip():
             lines.append(raw)
             continue
         reviewed = selected.get(index, ())
         if any(role for role, _ in reviewed):
+            # A wrapped proposal is exclusive over its complete paragraph.
+            # When approved, emit the joined reading copy and consume only
+            # those exact physical source rows. Rejected wraps fall through
+            # to ordinary per-line narration, including their original breaks.
+            if len(reviewed) == 1:
+                role, turn = reviewed[0]
+                if role and ('\r' in turn.raw or '\n' in turn.raw):
+                    consumed_through = index + len(turn.raw.splitlines()) - 1
+                    final_raw = source_lines[consumed_through - 1]
+                    ending = final_raw[len(final_raw.rstrip('\r\n')):]
             parts = []
             for role, turn in reviewed:
                 if not role:
@@ -635,7 +707,7 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         # and rejected proposals can never become executable script directives.
         # A quotation may split a source row into several events. Use its
         # original newline style, or a single LF between events at EOF.
-        lines.append((ending or '\n').join(r + ': ' + t for r, t in parts) + ending)
+        lines.append(separator.join(r + ': ' + t for r, t in parts) + ending)
         expected.extend(parts)
     script = ''.join(lines)
     # A source already in canonical speaker-label syntax still needs a

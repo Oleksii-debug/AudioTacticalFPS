@@ -807,7 +807,8 @@ class MediaConversionDialog:
             title = text(self.title.GetValue(), 'Job title', 200)
             def work():
                 identity = self.service.prepare(choices, allowance=allowance, title=title,
-                    cancelled=self.session.stopped, progress=self.progress())
+                    cancelled=self.session.stopped, content_cancelled=self.session.stopped,
+                    progress=self.progress())
                 return identity, self.service.definition(identity)
             self.session.submit(self._t('Retaining reviewed media originals'), work,
                 lambda result: self._selected(*result), kind='prepare', total=len(choices))
