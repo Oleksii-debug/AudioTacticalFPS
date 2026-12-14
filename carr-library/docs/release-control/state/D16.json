@@ -2093,7 +2093,7 @@
     "next_action": "Consume the two jobs in run 49303490795; inspect exact source/test selector, logs, JUnit and identity artifact. If both PASS, retain it as bounded evidence for the unchanged source/test blobs but still obtain an exact-current-head qualification on 61feb0. Diagnose why the current-head PR event does not schedule RES-13 source job; do not add another branch-only workflow. Keep D16-B BLOCKED until physical keyboard/audio/NVDA manual evidence."
   },
   "res13_notification_resume_boundary_apstep17_20261214": {
-    "status": "SUPERSEDED_BY_LONG_QUIET_RESUME_REPLAY_FINDING",
+    "status": "SUPERSEDED_BY_DELAYED_RESUME_FIX_HEAD_0e271",
     "pr": 4343,
     "branch": "res13/notification-suppression-apstep16-20261214",
     "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
@@ -2142,7 +2142,7 @@
       ]
     },
     "blocker": "Exact-head Windows/Ubuntu source CI pending. Separately, D16-B remains BLOCKED until the documented RES13_NATIVE_ROUTE.md physical Windows/NVDA route is run on an agreed common candidate with isolated profile/library, physical keyboard, actual audio output, NVDA and the recorded synthetic inputs; no owner NVDA settings may be changed.",
-    "next_action": "Consume only exact run49304740128 on head4af9913d333d51d3376d95a09e77b77c6e9db954; require both OS jobs terminal PASS and inspect full logs/JUnit for 16 original suppression races, four Resume cases, five settlement cases and full module. Separately schedule the physical Windows route in RES13_NATIVE_ROUTE.md using the exact prerequisites, inputs and two commands recorded in external_gate_prerequisites. Then re-read live #2204 head/preimages before any integration. Keep D16-B BLOCKED until actual physical keyboard/audio/NVDA evidence.",
+    "next_action": "Immediate Resume suppression was insufficient; delayed unknown-total Resume replay was found and corrected in head0e271. Use the current exact gate record res13_notification_resume_long_quiet_gap_apstep17_20261214.",
     "external_gate_prerequisites": {
       "approved_candidate": "Exact agreed/common candidate SHA and dependency inventory at execution time; do not transfer an earlier installed-build result. Use an existing approved Windows test environment; do not build/install the final product solely to execute this route.",
       "isolation": "Separate Windows test user/profile, disposable synthetic library, separate empty --data-dir. Do not edit/copy/restart/stop/reconfigure the owner's NVDA profile, synthesizer, private voice references, library paths or recordings.",
@@ -2158,14 +2158,14 @@
     }
   },
   "res13_notification_resume_long_quiet_gap_apstep17_20261214": {
-    "status": "OPEN_REVIEW_FINDING_LONG_QUIET_RESUME_REPLAY",
-    "recorded_utc": "2026-12-14T14:10:05.881Z",
+    "status": "FIXED_IN_HEAD_0e271_EXACT_DUAL_OS_CI_PENDING",
+    "recorded_utc": "2026-12-14T14:12:01.204Z",
     "pr": 4343,
     "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-    "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
-    "exact_run": 49304740128,
-    "source_blob": "4ea4a157fd0bb3bc955a3f6dfb58e30fda4f529c",
-    "test_blob": "4289f356414e105f4615cb4b9081727dcdf57ca0",
+    "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+    "exact_run": 49305402902,
+    "source_blob": "5c1e7abdb1da683ad72be5d1bf748675ab354750",
+    "test_blob": "7b7bd9972d903b578e4ccf9d21bd6e818aed6aa6",
     "edge_case": {
       "input": "Retained ProgressEvent after pause() then resume(); state=running, transition=resume, percent=None (unknown total).",
       "mechanism": "Current NotificationSchedule.suppress records the resume signature. But NotificationSchedule.choose sets repeating=True for every running unknown-total event; the duplicate-signature check is bypassed while repeating. A retained Resume cue can therefore be emitted again once the quiet interval exceeds the .25-second boundary throttle.",
@@ -2180,11 +2180,26 @@
     },
     "proposed_fix": "In NotificationSchedule.choose, exclude pause/resume transitions from the unknown-total repeating exception, e.g. repeating = event.state == 'running' and event.percent is None and event.transition not in ('pause', 'resume'). Add a mutable-clock regression: suppress Resume at t=0, restore active preferences at t=1.0, assert no retained Resume output and current running operation still notifies.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701693308",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304740128",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4af9913d333d51d3376d95a09e77b77c6e9db954"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0e2710975f34cadc65d013b5abbae1c2a448c774",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701723685"
     ],
-    "blocker": "Current head's four retained-Resume tests cover only immediate wake. Exact dual-OS run49304740128 is queued and will not prove the >0.25s replay gap unless the mutable-clock case and scheduler fix are added. Do not merge current head.",
-    "next_action": "Fix the repeating exception for pause/resume, add a deterministic >0.25s quiet interval test with mutable clock, update PR4343 in place, then require a new exact-head Windows/Ubuntu RES-04 run and inspect JUnit for all 16 original + four immediate Resume + new delayed Resume cases. Keep D16-B physical keyboard/audio/NVDA blockers separate."
+    "blocker": "Exact Ubuntu/Windows source and consumer run49305402902 is queued, not PASS. Need inspect JUnit for 16 original, four immediate Resume and four delayed Resume cases, five settlement cases and complete module with zero failures/errors/skips. No native audio/physical keyboard/NVDA or CEU acceptance.",
+    "next_action": "Consume run49305402902 on exact head0e2710975f34cadc65d013b5abbae1c2a448c774; require Ubuntu151708391419 and Windows151708390578 PASS. Inspect primary logs and JUnit for all 24 suppression cases, five NotificationSettlementTests, and test_operation_progress consumer. If both pass, re-read #2204 receiver head and two exact preimages, then merge PR4343 by expected head. After merge, run current product Source+Installed qualification. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA.",
+    "exact_jobs": {
+      "windows": 151708390578,
+      "ubuntu": 151708391419
+    },
+    "compare_from_receiver": {
+      "ahead": 10,
+      "behind": 0,
+      "changed_paths": [
+        "carr-library/src/carr_library/progress_audio.py",
+        "carr-library/tests/ui/test_shared_progress.py"
+      ]
+    },
+    "change_applied": "NotificationSchedule.choose now sets repeating only for running unknown-total events whose transition is not pause/resume. Four delayed Resume regressions use clock values 100.0, 100.0, 100.3 and assert no stale Resume after the 250ms throttle.",
+    "verified_scope": "Original 16-case matrix bounded local real-thread replay: 0/16 baseline, 16/16 candidate. Four immediate Resume cases and four delayed Resume cases are in the exact product test module. A bounded exact-scheduler replay reported old-resume selected at t=1.0 before the delayed fix and current-running selected after the fix; this is not full module CI. Exact dual-OS run49305402902 is queued on head0e271; no result yet. Complete shared progress module includes five prior settlement cases and the normal consumer test_operation_progress runs in the same RES-04 workflow."
   }
 }
