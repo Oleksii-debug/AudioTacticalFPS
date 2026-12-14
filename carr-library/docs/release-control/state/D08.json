@@ -8137,11 +8137,11 @@
   },
   "res15_d08_audio_studio_single_inventory_live_receiver_composition_20261214": {
     "id": "res15-d08-audio-studio-single-inventory-live-receiver-composition",
-    "status": "FULL_FIVE_CASE_UI_SUCCESSOR_PREPARED_DONOR_CI_PENDING",
-    "candidate_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
-    "successor_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
-    "parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
-    "branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+    "status": "D08_SINGLE_INVENTORY_UI_FIX_AND_D17_PLATFORM_SPLIT_PLUS_OWNER_UNION_COMPOSED_UNQUALIFIED",
+    "candidate_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "successor_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "parent_sha": "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
+    "branch": "resonance/product-completion-owner-union-89-20261214",
     "donor_pr": 4385,
     "donor_sha": "7a333087261960798ac609b13f12fa86efab888b",
     "donor_run": 49362182314,
@@ -8149,26 +8149,43 @@
       4380,
       4385,
       4359,
-      4368
+      4368,
+      4372,
+      4393
     ],
     "pending_run": [
       49361073977,
       49361074496,
       49362182314,
       49333691539,
-      49337162277
+      49337162277,
+      49345888948
     ],
-    "blocker": "The five-case D08 UI donor #4385 run49362182314 is still QUEUED on its exact donor head7a333. Current #4380 product run49361073977 is PENDING and RES-08 integrated run49361074496 is QUEUED on 8256b5df. The composite v2 d1d4404 has not run CI or installed-wheel qualification. D08-C physical Windows output, playback/Stop/retry, listening and manual NVDA remain blocked.",
-    "next_action": "Consume exact #4385 run49362182314 and current #4380 runs49361073977/49361074496, plus backend donors #4359/#4368 when terminal. Inspect both OS primary logs/JUnit and installed/native receipts. Re-read #2204/#4380 preimages after terminal results. Advance existing #4380 only with expected-head protection to d1d4404 if donor and candidate evidence pass, then run fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep physical hearing/manual NVDA separate; no D08-C promotion.",
-    "verified_scope": "Current #4380 head8256b5df test_playback_controls.py had 24 functions. Composite v1 c9c7154 used scratch test blob0c730f22 with only two added tests; this was incomplete relative to active PR #4385. PR #4385 source blob e18e8f54 is byte-identical to composite source; donor test blob c572dfceeff8d56ea345e07442e9f4e306c88678 contains all five additions (one-inventory Windows path, non-Windows path, timeout, OSError, identity-validation failure), 29 functions total and no removed tests. Replaced only the test file in v2 d1d4404. Compare 8256b5df→d1d4404: 3 commits ahead/0 behind, exactly five paths; 83 shared +1 Windows-only selectors retained. PR #4385 exact source run49362182314 is still queued; v2 has not run CI, installed wheel or native Windows.",
+    "blocker": "New 89-selector successor has not been run. Existing exact parent/donor runs remain queued/pending. D08-C physical playback/listening/manual NVDA remains unaccepted.",
+    "next_action": "Consume exact parent and donor runs; then qualify this exact 1e6 head on Windows/Ubuntu Source+Installed and RES-08. Require actual Windows output device, play/stop/retry, physical listening and manual NVDA before D08-C acceptance.",
+    "verified_scope": "Current #4380 head8256b5df test_playback_controls.py had 24 functions. Composite v1 c9c7154 used scratch test blob0c730f22 with only two added tests; this was incomplete relative to active PR #4385. PR #4385 source blob e18e8f54 is byte-identical to composite source; donor test blob c572dfceeff8d56ea345e07442e9f4e306c88678 contains all five additions (one-inventory Windows path, non-Windows path, timeout, OSError, identity-validation failure), 29 functions total and no removed tests. Replaced only the test file in v2 d1d4404. Compare 8256b5df→d1d4404: 3 commits ahead/0 behind, exactly five paths; 83 shared +1 Windows-only selectors retained. PR #4385 exact source run49362182314 is still queued; v2 has not run CI, installed wheel or native Windows. The current owner-union candidate 1e6 inherits the exact D17/D08 parent fixes and adds the D04/D01/D18/D11/D12 scopes; it has 89 unique, path-resolving selectors and no Actions run yet.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d1d4404840ccc78ea5d590d958cbb523fa606cb7",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496"
-    ]
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937"
+    ],
+    "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "composite_parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+    "candidate_branch": "resonance/product-completion-owner-union-89-20261214",
+    "stacked_pr": 4393,
+    "selector_count": 89,
+    "selector_unique_count": 89,
+    "selector_duplicates": 0,
+    "selector_missing_paths": 0,
+    "windows_only_selectors": [
+      "tests/audio/test_windows_job_limits_native.py"
+    ],
+    "exact_head_source_installed_status": "NOT_OBSERVED_NO_ACTIONS_RUN_FOR_THIS_HEAD_AT_CHECKPOINT",
+    "verified_compare": "8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937: ahead 4 / behind 0 / 15 changed paths; complete tree non-truncated; 89/89 unique selectors resolve.",
+    "changed_blobs": {
+      "carr-library/src/carr_library/ui/audio_studio.py": "e18e8f54a3ffeb9dfd30bb3df71cb3e23a974675",
+      "carr-library/tests/ui/test_playback_controls.py": "0c730f22545ef2aafeb359e36b6e7ba524c49a49"
+    }
   },
   "res15_apstep55_res08_exact_head_requalification_20261214": {
     "recorded_date": "2026-12-14",
