@@ -1406,7 +1406,13 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970/job/151409070187",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
@@ -1490,8 +1496,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
       "blocker": "The selector composition has moved to candidate PR #4364 (base live receiver 852a53a, head 54a73024166f59b1471406f9efe6ffb80e26dd5e). Its exact Source+Installed run 49335737022 is pending with Ubuntu 151816939914 and Windows 151816940498 queued. Independent review found a truthful-receipt defect: CPU-only limits are accepted and applied, but _verify_job_limits still reports JOB_COMMITTED_MEMORY with job_memory_limit_bytes=0. Do not mark ready or merge even if this current run passes; fix the receipt and add a CPU-only regression after the queued run terminates, then run the new exact head. Donor runs remain queued: #4355 49321549959; #4356 49321784903, 49321784489, 49321784622; #3933 49289548082; #4324 49330755094. Historical #4324 run 49263650054 remains terminal Ubuntu FAILURE/Windows PASS. #4357 run 49328842140 remains a draft with an incomplete fixture. P8 parity and V3-08 independent quality remain FAIL; D17-C signed/manual/update/rollback acceptance remains separate.",
-      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.",
-      "updated_utc": "2026-12-14T16:40:17Z",
+      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.\n2026-12-14T17:15:14Z: After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged. See https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.",
+      "updated_utc": "2026-12-14T17:15:14Z",
       "component_completions": [
         {
           "id": "pr3850-source-archive-native-inputs-20261210",
@@ -4985,7 +4991,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:02:40.102Z",
+  "updated_utc": "2026-12-14T17:15:14Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8976,6 +8982,99 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4dde2cc8be07d3e93297954c29ff2f8773ee1279",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ]
+  },
+  "res15_reader_capture_selector_reception_20261214": {
+    "recorded_utc": "2026-12-14T17:15:14Z",
+    "status": "SCOPED_DONOR_ACCEPTED_AND_RECEIVED_MISSING_INSTALLED_SELECTOR",
+    "pr": 4216,
+    "donor_sha": "f06b14986ce03f149bbf15e4a69cdc8de26f95b7",
+    "live_receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "previous_receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "canonical": {
+      "ahead": 2119,
+      "behind": 0
+    },
+    "merged_3307": {
+      "ahead": 899,
+      "behind": 0
+    },
+    "cloud_handoff": {
+      "ahead": 2564,
+      "behind": 2094,
+      "bulk_merge_unsafe": true
+    },
+    "scope": {
+      "primary_reader_job": 151409070187,
+      "run": 49216820970,
+      "required_reader_suites": 52,
+      "book_source_pass": 28,
+      "failed": 0,
+      "skipped": 0,
+      "new_cases_pass": 6,
+      "source_blob": "1c0290e4fdb9d0e6a9dbae297ca95537f5095f79",
+      "test_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+      "direct_dependency_blobs_equal": 6,
+      "application_delta_only": "_search_read",
+      "artifact_bytes_redownloaded": false
+    },
+    "selector": {
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "live_unique": 55,
+      "add": "tests/reader/test_book_source.py",
+      "insert_after": "tests/reader/test_publication_state.py",
+      "composition_pr": 4364,
+      "prior_conditional_sub_union": 68,
+      "updated_conditional_sub_union": 69,
+      "applied": false
+    },
+    "pending_runs": [
+      {
+        "id": 49345141653,
+        "status": "pending",
+        "jobs": 0
+      },
+      {
+        "id": 49345161879,
+        "status": "queued",
+        "scope": "source admission only"
+      },
+      {
+        "id": 49345161949,
+        "status": "queued",
+        "scope": "reader/source/native cohorts"
+      },
+      {
+        "id": 49335737022,
+        "status": "queued",
+        "scope": "frozen #4364; CPU-only receipt correction required"
+      }
+    ],
+    "stale_runs": [
+      {
+        "id": 49339015948,
+        "status": "queued",
+        "jobs": [
+          151830754501,
+          151830755366
+        ]
+      },
+      {
+        "id": 49340321269,
+        "status": "pending",
+        "jobs": 0
+      }
+    ],
+    "blocker": "Current product gate has no jobs. Superseded queued run still exists; available connector does not expose cancellation. Cancellation of stale run by authorized maintainer may unblock concurrency; not proof of capacity or PASS.",
+    "next_action": "After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970/job/151409070187",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
     ]
   }
 }
