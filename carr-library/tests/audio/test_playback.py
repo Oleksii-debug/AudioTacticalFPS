@@ -690,6 +690,7 @@ def test_native_backend_stop_during_identity_verification_closes_open_handle(tmp
 
 
 def test_native_backend_stop_after_open_before_identity_check_closes_handle(tmp_path, monkeypatch):
+    """Process control at the post-open boundary must still release the native handle."""
     from dataclasses import replace
     import carr_library.audio.playback as playback
 
