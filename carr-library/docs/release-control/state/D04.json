@@ -4573,7 +4573,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T14:21:45Z",
+  "updated_utc": "2026-12-14T15:18:40Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4840,5 +4840,38 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169#issuecomment-7702331326"
     ],
     "updated_utc": "2026-12-14T14:21:45Z"
+  },
+  "res04_canonical_import_stop_live_reception_20261214": {
+    "status": "PR_HEAD_UPDATED_SOURCE_SUCCESSOR_PENDING_NEW_EXACT_CI",
+    "candidate_sha": "e93af4b56817837f4f92a512ecd86a5efe06a40b",
+    "tree_sha": "201a21004ec535bb9f16cf7285c847fd1bd7f0b4",
+    "receiver_base_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "prior_qualified_sha": "29a4da328a69651aba1a630644b4cfcd61130d6b",
+    "verified_scope": "Primary Windows/Linux logs for 49234275512: exact checkout, legacy UI 12 + canonical import 38 + Stop/retry 24 = 74 PASS each OS, no failure/skip. Old source/workflow preimages unchanged and two additions absent on receiver; exactly four postimages carried, four Git blob readbacks PASS; non-force expected old PR ref update and final ref/PR readback PASS. No new whole gate.",
+    "pending_pr": [
+      4179
+    ],
+    "pending_run": [],
+    "blocker": "New natural exact-head source CI not yet listed; independent physical microphone/monitoring, keyboard/NVDA and listening remain unaccepted. Existing six recording source/native runs queued.",
+    "next_action": "Consume natural #4179 exact-head dual-OS source CI when listed; verify live receiver preimages/dependencies and receive via #2204 if qualified. Preserve frozen #4169/#4316/#4340 runs and previously accepted D04-A; no new final build or CEU promotion.",
+    "updated_utc": "2026-12-14T15:18:40Z",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4179#issuecomment-7704107132",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234275512",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234275512/job/151465290124",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234275512/job/151465290496",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e93af4b56817837f4f92a512ecd86a5efe06a40b"
+    ],
+    "postimages": {
+      ".github/workflows/res04-receiver-retained-authority-stop.yml": "0919ce77a8762f2c1220d1df1bcf6b47ace82762",
+      "carr-library/src/carr_library/ui/legacy_studio_import.py": "89df00cc56410429b09451f81702ea59ad0d8eb9",
+      "carr-library/tests/ui/test_legacy_studio_import_stop.py": "c3930b111d241b12c1d133370c01d18b1384b947",
+      "carr-library/docs/acceptance/res04-canonical-import-stop-20261214/local-replay.json": "6b046ff47860a5bbb5ac22dcf18102c48aac6960"
+    },
+    "limitations": [
+      "Prior candidate only source qualification; new candidate CI not yet observed",
+      "Artifact digests from GitHub metadata, not independently rehashed",
+      "No integrated merge or physical/manual acceptance"
+    ]
   }
 }
