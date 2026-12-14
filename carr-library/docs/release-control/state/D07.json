@@ -1697,7 +1697,13 @@
       "workflow_requires_cli_cases": 9,
       "workflow_requires_tokenization_cases": 6
     },
-    "next_action": "Wait for exact run 49290720238; inspect all five jobs and primary logs/artifacts on terminal PASS. Then re-read the five live #2204 receiver preimages and use ordinary expected-head reception only if all remain exact. Do not duplicate dispatch. D07-A remains IN_PROGRESS; D07-B/C ASR model, actual audio, linguistic/acoustic and manual acceptance remain separate."
+    "next_action": "Wait for exact run 49290720238; inspect all five jobs and primary logs/artifacts on terminal PASS. Then re-read the five live #2204 receiver preimages and use ordinary expected-head reception only if all remain exact. Do not duplicate dispatch. D07-A remains IN_PROGRESS; D07-B/C ASR model, actual audio, linguistic/acoustic and manual acceptance remain separate.",
+    "consumer_wiring": {
+      "tokenization_api": "review_recognized_words is the public comparison consumer; its normal path calls _words and _characters. The six strict tokenization cases invoke this public function, including both reference/recognized stop, long token, budget boundary, and attached combining marks.",
+      "cli_normal_path": "transcription_cli.main save-edit branch calls _edit_text before NarrationStore.save; subtitle-update calls _edit_text before subtitles.save_project. The new Stop checks therefore guard the actual file-reading helper used by both normal CLI write paths.",
+      "old_saved_result_test": "The same exact tests/test_transcription_cli.py blob retains test_separate_reading_edit_and_export_preserve_accepted_transcript. It runs the real prepared environment and protocol child, checks the saved reading project, exports it, and asserts the accepted transcription outputs remain byte/logically unchanged. The strict workflow runs the entire module.",
+      "stop_edge_test": "test_reading_edit_stop_before_size_diagnostic is a 9-case parametrized helper-level regression covering pre-stop, metadata stop, stale-size/growth stop, post-reader stop, reader-settlement failure, oversize, growth, invalid UTF-8, and normal BOM input; it asserts the edit input SHA-256 is unchanged. This is not represented as a full end-to-end Stop-in-main replay."
+    }
   },
   "updated_utc": "2026-12-14T12:53:39Z"
 }
