@@ -94,7 +94,7 @@ def test_complete_publication_inventory(layout):
 @pytest.mark.parametrize('kind', ['file', 'directory'])
 @pytest.mark.parametrize('field', ['stage', 'destination'])
 @pytest.mark.parametrize('representation', ['path', 'bytes'])
-def test_embedded_nul_never_publishes_truncated_path(tmp_path, kind, field, representation):
+def test_embedded_nul_never_publishes_truncated_path(tmp_path, monkeypatch, kind, field, representation):
     import os
 
     source = Path(__file__).resolve().parents[2] / 'src/carr_library/file_publication.py'
@@ -113,9 +113,17 @@ def test_embedded_nul_never_publishes_truncated_path(tmp_path, kind, field, repr
     malformed = (Path(str(malformed) + '\x00suffix') if representation == 'path'
                  else os.fsencode(malformed) + b'\x00suffix')
     operation = getattr(publication, 'publish_' + kind + '_no_replace')
-    with pytest.raises(ValueError):
-        operation(malformed if field == 'stage' else stage,
-                  malformed if field == 'destination' else destination)
+    def forbidden_publish(*args, **kwargs):
+        raise AssertionError('native publication reached before NUL validation')
+
+    with monkeypatch.context() as guard:
+        if os.name == 'nt':
+            guard.setattr(publication.os, 'rename', forbidden_publish)
+        else:
+            guard.setattr(publication.ctypes, 'CDLL', forbidden_publish)
+        with pytest.raises(ValueError, match='embedded null byte'):
+            operation(malformed if field == 'stage' else stage,
+                      malformed if field == 'destination' else destination)
     assert stage.exists()
     assert not destination.exists()
     assert (stage / 'payload' if kind == 'directory' else stage).read_bytes() == data
