@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:36:25.947Z",
+  "updated_utc": "2026-12-14T13:53:55.182Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1856,5 +1856,59 @@
     ],
     "verified_scope": "Actual extracted NotificationSchedule and NotificationWorker classes with GitHub snippet FNV-1a checked, real Python threading and reduced event/preferences/output fixtures: base 0/16, corrected 16/16. Quiet/mute/off/zero-volume settings round trip with retained complete/failed/cancelled/paused operation; current running cue first. Full permanent 16-case ProgressHub/cue_wav/worker regression authored, not locally executed. Exact 3-path readback. First run49300051587 failure with zero jobs; distinct exact PR run49300145471 queued both OS (Ubuntu151689994808, Windows151689995536). No physical device, NVDA, installed or CEU acceptance.",
     "next_action": "Consume exact PR run49300145471 primary logs and artifacts on both OS, require all 16 new + five previous settlement cases and complete suite. Check fresh receiver preimages and prior source gate policy; retire only temporary branch-only workflow before normal reception. Do not edit live product workflow, repeat unchanged CI or promote D16 gates. Preserve original D16-B physical blockers."
+  },
+  "res13_notification_suppression_exact_head_audit_20261214": {
+    "status": "SOURCE_GATE_FAILED_BEFORE_JOB_CREATION_NOT_QUALIFYING",
+    "recorded_utc": "2026-12-14T13:53:55.182Z",
+    "pr": 4343,
+    "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "head_sha": "a6ab78d80ad1206f30db63368d7cdb7e66efef63",
+    "workflow_path": ".github/workflows/res13-progress-notification-settlement.yml",
+    "workflow_blob_sha": "7e333ae096a9ea6dc67ee53045231d1e3b4582f2",
+    "workflow_id": 453068558,
+    "runs": [
+      {
+        "id": 49300051587,
+        "head_sha": "c1a6cdeb66f632bf18883cd156c8d282f3eb4f55",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "failure",
+        "job_count": 0
+      },
+      {
+        "id": 49301236069,
+        "head_sha": "a6ab78d80ad1206f30db63368d7cdb7e66efef63",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "failure",
+        "job_count": 0
+      },
+      {
+        "id": 49300145471,
+        "head_sha": "c1a6cdeb66f632bf18883cd156c8d282f3eb4f55",
+        "event": "pull_request",
+        "workflow": "RES-04 recording preview selection",
+        "status": "queued",
+        "relevance": "unrelated; not a progress-notification source gate"
+      },
+      {
+        "id": 49301248942,
+        "head_sha": "a6ab78d80ad1206f30db63368d7cdb7e66efef63",
+        "event": "pull_request",
+        "workflow": "RES-04 recording preview selection",
+        "status": "queued",
+        "relevance": "unrelated; not a progress-notification source gate"
+      }
+    ],
+    "verified_scope": "Current PR head and tree read back. The only commit after c1a6 changes the workflow file (shell: python to shell: bash); production and test blobs are unchanged. Both push runs for the branch-only workflow fail immediately with zero jobs, so no source tests ran. The current-head pull_request run is the unrelated RES-04 recording preview selection workflow. The branch-only workflow is absent from the receiver base and default branch main. Static code review is not CI acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49300051587",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301236069",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301248942",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701205103"
+    ],
+    "blocker": "No valid exact-head source qualification route: branch-only workflow push runs fail before job creation (0 jobs); the queued PR run is an unrelated workflow. No PASS/FAIL test result is claimed because no test job executed. D16-B physical keyboard/audio/NVDA/manual acceptance remains separately BLOCKED.",
+    "next_action": "Move the strict shared-progress test selector into an existing workflow available on the PR base/default branch (or establish an equivalent valid trigger); dispatch/observe a new run on exact head a6ab78d80ad1206f30db63368d7cdb7e66efef63; require Ubuntu and Windows jobs to complete PASS; inspect complete logs and identity/JUnit artifacts; then re-read receiver preimages before integration. Keep D16-B BLOCKED until physical keyboard/audio/NVDA evidence."
   }
 }
