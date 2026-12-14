@@ -304,3 +304,69 @@ def test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identi
         frame.cancel_event.set()
         executor.shutdown(wait=True, cancel_futures=True)
         close()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_source_capture_keeps_retained_selection_until_native_accept_succeeds(picker, language):
+    view, app, workspace, drain, disposed = picker
+    original = 'First.\fДругий & second.\fТретій {last}.'
+    book = app.add_text(workspace, 'Retained exact source', original)
+    asset, = app.assets_dir.glob(book['asset'] + '.*')
+    before = asset.read_bytes()
+    # Reopen the persisted library instead of relying on an in-memory selection.
+    view.library = view.frame.library = LibraryApp(app.root)
+    view.frame.ui_language = language
+    view.t = dialog_translator(view.frame, UK)
+    view.load(None, [])
+    drain()
+    view.kind.selection = 1
+    view.first.value, view.last.value = '2', '3'
+    view.add()
+    selections = deepcopy(view.selections)
+    calls = []
+    def fail_once(code):
+        calls.append(code)
+        if len(calls) == 1:
+            raise RuntimeError('Synthetic native accept failure')
+        disposed.append(code)
+    view.dialog.EndModal = fail_once
+    view.capture()
+    drain()
+    assert view.alive and not view.busy and view.result is None
+    assert view.status.value == 'Synthetic native accept failure'
+    assert view.buttons['prepare'].enabled and view.selections == selections
+    assert not disposed and asset.read_bytes() == before
+    view.capture()
+    drain()
+    assert calls == [view.wx.ID_OK, view.wx.ID_OK]
+    assert disposed == [view.wx.ID_OK] and not view.alive
+    assert source_text(view.result) == 'Другий & second.\n\nТретій {last}.'
+    doc, = view.result['documents']
+    assert doc['title'] == 'Retained exact source' and doc['kind'] == 'range'
+    assert [row['ordinal'] for row in doc['context']['source_anchor']['positions']] == [2, 3]
+    assert asset.read_bytes() == before
+
+
+@pytest.mark.parametrize('accept', [False, True])
+def test_source_picker_returns_only_native_confirmed_capture(picker, accept):
+    view, app, workspace, drain, disposed = picker
+    app.add_text(workspace, 'Retained source', 'Exact retained text.')
+    view.load(None, [])
+    drain()
+    view.add()
+    view.on_ready = None
+    view.wx.CallAfter = lambda *args: None
+    def native_modal():
+        view.capture()
+        drain()
+        assert view.result is not None
+        return view.wx.ID_OK if accept else view.wx.ID_CLOSE
+    view.dialog.ShowModal = native_modal
+    destroyed = []
+    view.dialog.Destroy = lambda: destroyed.append(True)
+    result = view.show()
+    if accept:
+        assert source_text(result) == 'Exact retained text.'
+    else:
+        assert result is None
+    assert destroyed == [True] and view.cancel.is_set() and not view.alive

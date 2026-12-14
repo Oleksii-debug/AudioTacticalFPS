@@ -1,0 +1,43 @@
+{
+  "scope": "D09-A finite source picker acceptance; controlled native widget boundary, real LibraryApp import, reopened SQLite library and capture_library worker; no actual wx/NVDA/model/full product claim",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-1:8",
+  "tested_product_parent": "4a92c454596b3cb0b9237d54782dfe59bb4ef742",
+  "receiving_parent": "f7f5327e5c35af716d027152ca84913878508af3",
+  "production_before": "f2e1e8eb859f2aea47383e6ccde8a56cbff5a1c8",
+  "production_after": "87c0c3c67330df17f10f055d9498960ced0f3e2f",
+  "archive": {
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "source_commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "reported_wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e"
+  },
+  "byte_equal_current_git_blobs": {
+    "ui/translation_sources.py": "f2e1e8eb859f2aea47383e6ccde8a56cbff5a1c8",
+    "assistant/translation_structure.py": "dbe551ee8d4973764f9f2346bc6e961e7fd743e7",
+    "assistant/translation_state.py": "dae2f42b1cc26ac751550f34243f5b0a09a044ac",
+    "ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+    "ui/translation_labels.py": "d6b88c3b73a610cd13da3bbcd1b300fa29be7b95",
+    "application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+  },
+  "local_command": "PYTHONPATH=wheel python -m pytest -q test_picker.py",
+  "local_harness_sha256": "40f94a246fc2a514b5273edd4a03edaa1ce93762a35d8d95d2086f0fbdfe8929",
+  "baseline": {
+    "exit": 1,
+    "pass": 1,
+    "fail": 3,
+    "seconds": 0.67,
+    "log_sha256": "70e5bde36e8e270e657b0fa57e5617170816cd93e7d978377587836c9b8c3544",
+    "failure": "EN/UK dismissal raises after capture: alive false and premature result; cancellation return leaks captured result"
+  },
+  "corrected": {
+    "exit": 0,
+    "pass": 4,
+    "fail": 0,
+    "seconds": 0.74,
+    "log_sha256": "7eb3878804a36e397b690b06959940424d4b86de20af5b47bb0c6c60a9b2f3a3",
+    "checks": "reopened persisted library, range ordinals 2/3, exact Unicode retained source, original asset bytes, readable error, retry, modal cancellation and acceptance control"
+  },
+  "repository_replay": "cd carr-library && PYTHONPATH=src python -m pytest -q tests/ui/test_translation_structure.py -k 'source_capture_keeps_retained_selection_until_native_accept_succeeds or source_picker_returns_only_native_confirmed_capture'",
+  "limitation": "Local standalone replay reused the existing picker fixture with controlled native controls; the archived wheel is historical and only the six named runtime blobs were compared to the tested and receiving parents. Full dual-OS source gate and integrated native qualification remain pending."
+}

@@ -250,9 +250,11 @@ class TranslationSourcesDialog:
                 self.guard()
                 return result
             def captured(result):
+                # A failed native dismissal must leave the selection available
+                # for retry; captured bytes alone do not authorize a result.
+                self.dialog.EndModal(self.wx.ID_OK)
                 self.result = result
                 self.alive = False
-                self.dialog.EndModal(self.wx.ID_OK)
             self.work('Capturing exact ordered translation sources', prepare, captured)
         except Exception as exc:
             self.say(exc)
@@ -268,7 +270,8 @@ class TranslationSourcesDialog:
             self.wx.CallAfter(self.load, None, [])
             if self.on_ready is not None:
                 self.wx.CallAfter(self.on_ready, self)
-            self.dialog.ShowModal()
+            if self.dialog.ShowModal() != self.wx.ID_OK:
+                return None
             return self.result
         finally:
             self.alive = False
