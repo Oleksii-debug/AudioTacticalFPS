@@ -34,8 +34,9 @@ jobs:
       - name: Prepare source test dependencies
         run: python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
       - name: Run shared progress suite and require all sixteen suppression races
-        shell: python
+        shell: bash
         run: |
+          python - <<'PY'
           import hashlib, json, os, pathlib, subprocess, sys
           from xml.etree import ElementTree
           root = pathlib.Path.cwd().resolve()
@@ -60,6 +61,7 @@ jobs:
           assert all(not list(case.findall('failure')+case.findall('error')+case.findall('skipped')) for case in cases)
           assert identity['source']=={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}
           print('All sixteen suppression races and five existing settlement cases passed; complete shared-progress module executed.')
+          PY
       - name: Preserve source evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
