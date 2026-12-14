@@ -560,7 +560,17 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                 approval = approve_export_destination(dialog, path, private_root=private_root)
                 if approval is None or not dialog.IsModal():
                     return
-                save_preset(path, preset, private_root=private_root, approval=approval)
+                def publication_cancelled():
+                    # Confirming a filename is not authority to write a preset
+                    # from a retired Studio review. Revalidate at the existing
+                    # export checkpoints, including immediately before publication.
+                    if not dialog.IsModal():
+                        return True
+                    protect_destination(path)
+                    return not dialog.IsModal()
+
+                save_preset(path, preset, private_root=private_root, approval=approval,
+                            cancelled=publication_cancelled)
                 if dialog.IsModal():
                     report(tr('Preset "{name}" saved separately. The project draft is not yet changed.', name=preset.name))
             else:

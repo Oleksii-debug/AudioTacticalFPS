@@ -837,7 +837,8 @@ def test_preset_save_requires_live_parent_and_settled_picker(
     assert audio_effects.show_effect_editor(None, editor, private_root=root,
                                             protect_destination=protect, on_ready=ready,
                                             language=language) is None
-    assert observed == ['protect', 'approval', 'confirm']
+    assert observed[:3] == ['protect', 'approval', 'confirm']
+    assert observed[3:] and all(event == 'protect' for event in observed[3:])
     restored = load_preset(target)
     assert restored.name == 'Replacement' and restored.effects == editor.effects('Narrator')
     assert editor.script() == source
@@ -1072,3 +1073,84 @@ def test_effect_kind_selection_refusal_never_opens_numeric_child(outer_wx_peer, 
 
     assert audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
                                               on_ready=ready, language=language) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['approval', 'stage', 'modal-stage'])
+def test_preset_writer_revalidates_review_at_publication_checkpoints(
+        preset_file_peer, tmp_path, monkeypatch, language, boundary):
+    from carr_library.audio.effect_editing import load_preset, save_preset
+    from carr_library.research import export_file
+    from carr_library.ui import export_destination
+
+    wx, _, selection = preset_file_peer
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'saved.json'
+    old = graphic_equalizer_preset((2,) + (0,) * 9, name='Original')
+    save_preset(target, old, private_root=root,
+                approval=export_file.capture_export_destination(target, private_root=root))
+    before = target.read_bytes()
+    selection.path = target
+    source = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(source)
+    parent = {}
+    failing, retired = True, False
+    settlements = []
+    original_approval = export_destination.approve_export_destination
+    original_stage = export_file.NamedTemporaryFile
+    error = 'Retired preset review.'
+
+    def retire():
+        nonlocal retired
+        retired = True
+        if boundary == 'modal-stage':
+            parent['dialog'].EndModal(wx.ID_CANCEL)
+
+    def protect(path):
+        assert path == target
+        if retired:
+            raise ValueError(error)
+
+    def approve(dialog, path, *, private_root):
+        def confirm(owner, destination):
+            assert owner is dialog and destination == target
+            if failing and boundary == 'approval':
+                retire()
+            return True
+        return original_approval(dialog, path, private_root=private_root, confirm=confirm)
+
+    def stage(*args, **kwargs):
+        result = original_stage(*args, **kwargs)
+        if failing and boundary in ('stage', 'modal-stage'):
+            retire()
+        return result
+
+    monkeypatch.setattr(export_destination, 'approve_export_destination', approve)
+    monkeypatch.setattr(export_file, 'NamedTemporaryFile', stage)
+
+    def ready(dialog, controls, buttons, status):
+        parent['dialog'] = dialog
+        controls['preset_name'].ChangeValue('Replacement')
+        _click_outer(wx, buttons, 'save_preset')
+        settlements.append(status.GetValue())
+        if dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+
+    assert audio_effects.show_effect_editor(None, editor, private_root=root,
+                                            protect_destination=protect, on_ready=ready,
+                                            language=language) is None
+    assert retired and target.read_bytes() == before and load_preset(target) == old
+    assert not list(tmp_path.glob('.research-export-*')) and editor.script() == source
+    if boundary != 'modal-stage':
+        assert settlements[-1] == error
+    else:
+        assert settlements[-1] == studio_text(language, 'Choose a role or master and an effect to edit.')
+
+    failing, retired = False, False
+    assert audio_effects.show_effect_editor(None, editor, private_root=root,
+                                            protect_destination=protect, on_ready=ready,
+                                            language=language) is None
+    reopened = load_preset(target)
+    assert reopened.name == 'Replacement' and reopened.effects == editor.effects('Narrator')
+    assert not list(tmp_path.glob('.research-export-*')) and editor.script() == source
