@@ -2,7 +2,7 @@ name: RES-07 source qualification
 
 on:
   pull_request:
-    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'carr-library']
+    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'resonance/product-completion-current-20261204', 'carr-library']
     paths:
       - 'carr-library/scripts/qualification/res07/**'
       - 'carr-library/scripts/supplied_asr_v43_bridge.py'
@@ -86,7 +86,22 @@ jobs:
           python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
+          mkdir -p ci-results/res07-source
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch' --junitxml=ci-results/res07-source/tokenization-stop.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          rows = list(ET.parse('ci-results/res07-source/tokenization-stop.xml').iter('testcase'))
+          prefixes = (
+              'test_word_tokenization_stops_after_normalization_before_limit',
+              'test_word_tokenization_stops_inside_one_long_word',
+              'test_word_tokenization_stop_at_limit_precedes_budget_error',
+              'test_character_tokenization_stop_at_limit_precedes_budget_error',
+              'test_character_tokenization_stops_inside_attached_marks',
+          )
+          selected = [row for row in rows if row.get('name', '').startswith(prefixes)]
+          if len(selected) != 6 or any(row.find(kind) is not None for row in selected for kind in ('failure', 'error', 'skipped')):
+              raise SystemExit('Expected all six tokenization Stop regressions to pass.')
+          PY
       - name: Test speaker repeatability contracts
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py tests/test_transcription_repeat_stability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
@@ -196,6 +211,13 @@ jobs:
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
           python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_numeric_admission.py tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_cli_reprepare_flags.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          rows = list(ET.parse('ci-results/res07-source/regressions.xml').iter('testcase'))
+          selected = [row for row in rows if row.get('name', '').startswith('test_reading_edit_stop_before_size_diagnostic')]
+          if len(selected) != 9 or any(row.find(kind) is not None for row in selected for kind in ('failure', 'error', 'skipped')):
+              raise SystemExit('Expected all nine CLI reading-edit Stop regressions to pass.')
+          PY
       - name: Verify smoke fixture and prepared definition authority (no inference)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |

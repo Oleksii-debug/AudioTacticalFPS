@@ -15,6 +15,7 @@ _UNSEGMENTED_SCRIPT = re.compile(
     r'\U0001aff0-\U0001b16f\U00020000-\U0003347f]')
 _SCRIPT_LIMIT = 24_000
 _WORD_LIMIT = 2_000
+_TOKEN_POLL = 256
 
 
 def _check_cancelled(cancelled):
@@ -44,11 +45,15 @@ def _normalized(text):
     return _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
 
 
-def _words(text):
+def _words(text, *, cancelled=lambda: False):
     normalized = _normalized(text)
+    _check_cancelled(cancelled)
     words = []
-    pos = 0
+    pos = next_poll = 0
     while pos < len(normalized):
+        if pos >= next_poll:
+            _check_cancelled(cancelled)
+            next_poll = pos + _TOKEN_POLL
         number = _NUMBER.match(normalized, pos)
         if number:
             words.append(number.group())
@@ -57,6 +62,9 @@ def _words(text):
             start = pos
             pos += 1
             while pos < len(normalized):
+                if pos >= next_poll:
+                    _check_cancelled(cancelled)
+                    next_poll = pos + _TOKEN_POLL
                 char = normalized[pos]
                 if _LETTER.match(normalized, pos) or unicodedata.category(char).startswith('M'):
                     pos += 1
@@ -69,16 +77,20 @@ def _words(text):
         else:
             pos += 1
         if len(words) > _WORD_LIMIT:
+            _check_cancelled(cancelled)
             raise ValueError('Choose an excerpt of at most 2,000 words for review.')
+    _check_cancelled(cancelled)
     return tuple(words)
 
 
-def _characters(normalized):
+def _characters(normalized, *, cancelled=lambda: False):
     # Keep letters, numbers and their marks. Spaces and punctuation are
     # editorial in this comparison. Marks alone are not reviewable content.
     units = []
     attached = False
-    for character in normalized:
+    for index, character in enumerate(normalized):
+        if index % _TOKEN_POLL == 0:
+            _check_cancelled(cancelled)
         category = unicodedata.category(character)[0]
         if category in 'LN':
             units.append(character)
@@ -88,7 +100,9 @@ def _characters(normalized):
         else:
             attached = False
         if len(units) > _WORD_LIMIT:
+            _check_cancelled(cancelled)
             raise ValueError('Choose an excerpt of at most 2,000 characters for this comparison.')
+    _check_cancelled(cancelled)
     return tuple(units)
 
 
@@ -154,9 +168,9 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
     Neither report is a timestamp alignment or acoustic-quality certification.
     """
     _check_cancelled(cancelled)
-    reference = _words(expected)
+    reference = _words(expected, cancelled=cancelled)
     _check_cancelled(cancelled)
-    transcript = _words(recognized)
+    transcript = _words(recognized, cancelled=cancelled)
     _check_cancelled(cancelled)
     if not reference and not (allow_empty_reference is True and expected == ''):
         raise ValueError('Enter the exact words that should have been spoken.')
@@ -224,9 +238,9 @@ def review_recognized_characters(expected, recognized, *, cancelled=lambda: Fals
 def _review_character_units(reference_text, transcript_text, *, cancelled,
                             allow_empty_reference=False):
     _check_cancelled(cancelled)
-    reference = _characters(reference_text)
+    reference = _characters(reference_text, cancelled=cancelled)
     _check_cancelled(cancelled)
-    transcript = _characters(transcript_text)
+    transcript = _characters(transcript_text, cancelled=cancelled)
     _check_cancelled(cancelled)
     if not reference and not allow_empty_reference:
         raise ValueError('Enter the exact characters that should have been spoken.')

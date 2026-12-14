@@ -215,3 +215,89 @@ def test_automatic_metric_stops_between_normalization_and_script_selection(
 ])
 def test_automatic_metric_preserves_word_and_character_counts(expected, recognized, key, count):
     assert review_recognized_text(expected, recognized)[key] == count
+
+
+@pytest.mark.parametrize('phase', ['reference', 'recognized'])
+def test_word_tokenization_stops_after_normalization_before_limit(monkeypatch, phase):
+    oversized = 'a ' * 2001
+    first, second = (oversized, 'a') if phase == 'reference' else ('a', oversized)
+    normalize = q._normalized
+    stopped = False
+    def observed(value):
+        nonlocal stopped
+        result = normalize(value)
+        if value == oversized:
+            stopped = True
+        return result
+    with monkeypatch.context() as scoped:
+        scoped.setattr(q, '_normalized', observed)
+        with pytest.raises(InterruptedError):
+            q.review_recognized_words(first, second, cancelled=lambda: stopped)
+    with pytest.raises(ValueError, match='2,000 words'):
+        q.review_recognized_words(first, second)
+    assert q.review_recognized_words('a', 'a')['matches']
+
+
+def test_word_tokenization_stops_inside_one_long_word(monkeypatch):
+    original = q._LETTER
+    seen = []
+    class ObservedLetter:
+        def match(self, text, pos):
+            seen.append(pos)
+            return original.match(text, pos)
+    with monkeypatch.context() as scoped:
+        scoped.setattr(q, '_LETTER', ObservedLetter())
+        with pytest.raises(InterruptedError):
+            q.review_recognized_words('a' * 4096, 'a', cancelled=lambda: len(seen) >= 16)
+    assert 16 <= len(seen) <= 272
+    assert q.review_recognized_words('a' * 4096, 'a' * 4096)['matches']
+
+
+def test_word_tokenization_stop_at_limit_precedes_budget_error(monkeypatch):
+    original = q._NUMBER
+    stopped = False
+    class ObservedNumber:
+        def match(self, text, pos):
+            nonlocal stopped
+            if pos == 4000:
+                stopped = True
+            return original.match(text, pos)
+    with monkeypatch.context() as scoped:
+        scoped.setattr(q, '_NUMBER', ObservedNumber())
+        with pytest.raises(InterruptedError):
+            q.review_recognized_words('a ' * 2001, 'a', cancelled=lambda: stopped)
+    with pytest.raises(ValueError, match='2,000 words'):
+        q.review_recognized_words('a ' * 2001, 'a')
+    assert q.review_recognized_words('a b', 'a c')['word_errors'] == 1
+
+
+def test_character_tokenization_stop_at_limit_precedes_budget_error(monkeypatch):
+    original = q.unicodedata.category
+    stopped = False
+    def observed(char):
+        nonlocal stopped
+        if char == 'Z':
+            stopped = True
+        return original(char)
+    with monkeypatch.context() as scoped:
+        scoped.setattr(q.unicodedata, 'category', observed)
+        with pytest.raises(InterruptedError):
+            q.review_recognized_characters('a' * 2000 + 'Z', 'a', cancelled=lambda: stopped)
+    with pytest.raises(ValueError, match='2,000 characters'):
+        q.review_recognized_characters('a' * 2000 + 'Z', 'a')
+    assert q.review_recognized_characters('abc', 'axc')['character_errors'] == 1
+
+
+def test_character_tokenization_stops_inside_attached_marks(monkeypatch):
+    original = q.unicodedata.category
+    seen = []
+    def observed(char):
+        seen.append(char)
+        return original(char)
+    text = 'a' + '\u0334' * 4096
+    with monkeypatch.context() as scoped:
+        scoped.setattr(q.unicodedata, 'category', observed)
+        with pytest.raises(InterruptedError):
+            q.review_recognized_characters(text, 'a', cancelled=lambda: len(seen) >= 16)
+    assert 16 <= len(seen) <= 272
+    assert q.review_recognized_characters(text, text)['matches']
