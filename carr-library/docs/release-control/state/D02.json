@@ -2083,7 +2083,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   },
-  "updated_utc": "2026-12-14T19:20:25Z",
+  "updated_utc": "2026-12-14T21:12:50Z",
   "res02_selector_omission_recheck_pr4374_20261214": {
     "recorded_utc": "2026-12-14T17:38:20.746Z",
     "status": "LATEST_SELECTOR_HEAD_OMITS_READER_SOURCE_EXACT_RUN_NOT_CREATED",
@@ -2337,6 +2337,35 @@
     "blocker": "D02-C independent audible/manual acceptance remains absent; new #4310 exact run and remaining donor/selector integration pending.",
     "next_action": "Consume natural run49384004025 for all 34 reading-state cases and exact SHA; compose _publish alongside #4214/#4344 without discarding changes. Consume #4328/#4344 aggregate and shared selector runs; include qualified paced/reader regression suites exactly once in integrated product selector. Keep D02-A/B DONE and D02-C BLOCKED; no duplicate CI or final package.",
     "updated_utc": "2026-12-14T20:21:13Z",
+    "new_done_ceu_ids": []
+  },
+  "res02_read_write_receiver_composition_20261214": {
+    "status": "READ_COHORTS_QUALIFIED_COMPOSITION_PREPARED_NOT_INTEGRATED",
+    "candidate_sha": "4174b8166f68e7704b8cb40e5939bd9511e4ee4f",
+    "receiver_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4174b8166f68e7704b8cb40e5939bd9511e4ee4f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310#issuecomment-7714134282",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307005104/job/151714045718",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307005104/job/151989077557",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384004025"
+    ],
+    "verified_scope": "Exact #4344 head2e38793db368102610004b9b4cf0820a7a5ca83e/run49307005104 five completed Windows cohorts success, primary reader log actual checkout and 60/60 state_cancel_timestamp PASS/0 FAIL/SKIP incl all11 new cases. Aggregate151989077557 queued. #4310 successor five queued; #4328 aggregate and #4393 product gates queued. Detached composition 4174b8166f68e7704b8cb40e5939bd9511e4ee4f/tree920d0d868a48da9ac945e8316e3a0d5d4a151afe on live receiver a6ae166f: entire live source exact #4344 preimage; _publish exact #4310 preimage; reversible method composition retaining #4214, #4344 _snapshot/_read, #4310 _publish and all other bytes. writer_guard/native_file_metadata/offline_policy/book_landmarks identical across live and both donors. Four exact readback paths, compare1ahead/0behind: source0b60d50f1fec16657a1083b280a4bdb86c8f2f97, 60-case test050d44673f37a5005db2b75e5c050312d275dedd, 34-case testc8cf3384d569aa6e418f52582e0b4ffe4b6307ad, live workflow plus one selector842e20cafd547bdf1e3c9d1c5e2f353b7a71d033. No ref movement/CI dispatch or combined execution; no new CEU. No independent audible/manual/final acceptance.",
+    "pending_pr": [
+      4310,
+      4344,
+      4328,
+      4393
+    ],
+    "pending_run": [
+      49384004025,
+      49307005104,
+      49281395160,
+      49369257300
+    ],
+    "blocker": "Both exact donor gates not terminal; combined candidate not tested or integrated; independent mixed-language audible quality and full manual Windows/NVDA remain absent.",
+    "next_action": "Consume terminal donor gates; re-read current receiver and exact method/test/selector preimages; use prepared four-path composition if still compatible; qualify complete combined 94 source cases and changed contracts on actual successor. Receive #4328 after aggregate terminal; coordinate product selector union. No duplicate CI or release package.",
+    "updated_utc": "2026-12-14T21:12:50Z",
     "new_done_ceu_ids": []
   }
 }
