@@ -531,12 +531,14 @@ _REVIEW_AFTER_SUBJECT = re.compile(
 _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
-    'i', 'he', 'she', 'it', 'we', 'you', 'they', 'someone', 'somebody',
+    'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
+    'so', 'well', 'someone', 'somebody',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
     'then', 'now', 'there', 'here', 'the', 'a', 'an', 'narrator', 'dialogue',
-    'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'хтось', 'ніхто',
+    'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
+    'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
     'потім', 'згодом', 'тоді', 'тепер', 'тут', 'там', 'щось', 'ніщо',
     'оповідач', 'діалог'))

@@ -215,6 +215,10 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
     ('He said, “Go now.”', 'Dialogue'),
     ('— Where are we?', 'Dialogue'),
     ('The King said, “Wait.”', 'Dialogue'),
+    ('That said, “Open the gate.”', 'Dialogue'),
+    ('Well said, “Open the gate.”', 'Dialogue'),
+    ('Той сказав: «Зачекай.»', 'Dialogue'),
+    ('Та сказала: «Зачекай.»', 'Dialogue'),
     ('After the storm, Mara asked, “Are we safe?”', 'Dialogue'),
 ))
 def test_explicit_report_review_role(source, expected):
