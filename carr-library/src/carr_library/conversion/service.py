@@ -29,13 +29,32 @@ def _check(cancelled):
 
 
 def _hash(path, cancelled, expected=None):
+    _check(cancelled)
     digest = sha256()
     with verified_reader(path, expected_identity=expected) as stream:
-        while block := stream.read(1024 * 1024):
+        while True:
             _check(cancelled)
+            block = stream.read(1024 * 1024)
+            _check(cancelled)
+            if not block:
+                break
             digest.update(block)
     _check(cancelled)
     return digest.hexdigest()
+
+
+def _read_completed_bytes(stream, size, cancelled):
+    # Keep the existing size + one sentinel while polling Stop between
+    # bounded reads, including EOF and before classifying a changed result.
+    raw = bytearray()
+    while len(raw) <= size:
+        _check(cancelled)
+        block = stream.read(min(65536, size + 1 - len(raw)))
+        _check(cancelled)
+        if not block:
+            break
+        raw.extend(block)
+    return raw
 
 
 def read_completed_text(result, *, max_bytes=MAX_TEXT_BYTES, cancelled=lambda: False):
@@ -71,15 +90,18 @@ def read_completed_text(result, *, max_bytes=MAX_TEXT_BYTES, cancelled=lambda: F
     # Keep both existing immutable-reader leases until their bytes are checked.
     with verified_reader(receipt, expected_identity=file_identity(receipt_info)) as proof, \
             verified_reader(path, expected_identity=file_identity(text_info)) as source:
-        if proof.read(len(expected) + 1) != expected:
+        if _read_completed_bytes(proof, len(expected), cancelled) != expected:
             raise ConversionError('The completed reading document or its provenance report changed.')
         _check(cancelled)
-        raw = source.read(size + 1)
-        if len(raw) != size or sha256(raw).hexdigest() != report['text_sha256']:
-            raise ConversionError('The completed reading document or its provenance report changed.')
+        raw = _read_completed_bytes(source, size, cancelled)
+        actual_digest = sha256(raw).hexdigest()
         _check(cancelled)
+        if len(raw) != size or actual_digest != report['text_sha256']:
+            raise ConversionError('The completed reading document or its provenance report changed.')
     _check(cancelled)
-    return raw.decode('utf-8', errors='strict')
+    text = raw.decode('utf-8', errors='strict')
+    _check(cancelled)
+    return text
 
 
 class ConversionService:

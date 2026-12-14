@@ -309,3 +309,88 @@ def test_queued_reading_handoff_keeps_open_reader_guard_in_its_display_language(
     assert opened == [expected] and not messages
     assert all(path.read_bytes() == raw for path, raw in originals.items())
     assert not (frame.library.root / 'narration-projects').exists()
+
+
+# Deterministic Stop injection after actual bounded filesystem reads.
+@pytest.mark.parametrize('which', ['text', 'report'])
+def test_completed_reading_copy_stops_during_real_read_and_retries(tmp_path, monkeypatch, which):
+    from contextlib import contextmanager
+    from carr_library.conversion import service
+    source = tmp_path / 'Оригінал.txt'
+    raw = ('Ґанок і бібліотека. Knižnica.\r\n' * 30000).encode('utf-8')
+    source.write_bytes(raw)
+    output = tmp_path / 'Готові тексти'
+    output.mkdir()
+    result = ConversionService(output, input_roots=(source,)).extract(source, 'reading.txt')
+    before = {path: path.read_bytes() for path in (source, result.path, result.report_path)}
+    real_reader = service.verified_reader
+    stop = Event()
+    reads = []
+    target = result.path if which == 'text' else result.report_path
+
+    @contextmanager
+    def observed(path, **kwargs):
+        with real_reader(path, **kwargs) as stream:
+            if path != target:
+                yield stream
+                return
+            class Reader:
+                def read(self, size):
+                    block = stream.read(size)
+                    reads.append(size)
+                    stop.set()
+                    # If receipt validation also fails, Stop at the actual
+                    # read settlement must retain priority over classification.
+                    if which == 'report':
+                        return b'X' + block[1:]
+                    return block
+            yield Reader()
+
+    monkeypatch.setattr(service, 'verified_reader', observed)
+    with pytest.raises(InterruptedError):
+        service.read_completed_text(result, cancelled=stop.is_set)
+    assert len(reads) == 1 and 0 < reads[0] <= 65536
+    assert all(path.read_bytes() == value for path, value in before.items())
+    monkeypatch.setattr(service, 'verified_reader', real_reader)
+    stop.clear()
+    assert service.read_completed_text(result, cancelled=stop.is_set) == raw.decode('utf-8')
+    assert all(path.read_bytes() == value for path, value in before.items())
+
+
+def test_conversion_hash_pre_cancel_and_eof_stop_do_not_read_or_accept(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from carr_library.conversion import service
+    path = tmp_path / 'Дані.txt'
+    raw = b'abc' * 400000
+    path.write_bytes(raw)
+    real_reader = service.verified_reader
+    stop = Event()
+    reads = []
+    opened = []
+
+    @contextmanager
+    def observed(selected, **kwargs):
+        opened.append(selected)
+        with real_reader(selected, **kwargs) as stream:
+            class Reader:
+                def read(self, size):
+                    reads.append(size)
+                    block = stream.read(size)
+                    if not block:
+                        stop.set()
+                    return block
+            yield Reader()
+
+    monkeypatch.setattr(service, 'verified_reader', observed)
+    stop.set()
+    with pytest.raises(InterruptedError):
+        service._hash(path, stop.is_set)
+    assert not opened and not reads
+    stop.clear()
+    with pytest.raises(InterruptedError):
+        service._hash(path, stop.is_set)
+    assert opened == [path] and len(reads) == 3
+    assert path.read_bytes() == raw
+    monkeypatch.setattr(service, 'verified_reader', real_reader)
+    stop.clear()
+    assert service._hash(path, stop.is_set) == sha256(raw).hexdigest()
