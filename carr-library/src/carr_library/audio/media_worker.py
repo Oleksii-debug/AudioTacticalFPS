@@ -1071,8 +1071,17 @@ def check_adts_extent(stream, *, cancelled):
     finally:
         try:
             stream.seek(position)
-        except BaseException as cleanup:
+        except Exception as cleanup:
             if primary is None:
+                try:
+                    check(cancelled)
+                except BaseException as cancellation:
+                    if cancellation is not cleanup:
+                        cancellation.add_note(
+                            'Media reader position restoration also failed: '
+                            + type(cleanup).__name__
+                        )
+                    raise
                 raise
             if cleanup is not primary:
                 primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
@@ -1161,8 +1170,17 @@ def check_asf_extent(stream, *, cancelled):
     finally:
         try:
             stream.seek(position)
-        except BaseException as cleanup:
+        except Exception as cleanup:
             if primary is None:
+                try:
+                    check(cancelled)
+                except BaseException as cancellation:
+                    if cancellation is not cleanup:
+                        cancellation.add_note(
+                            'Media reader position restoration also failed: '
+                            + type(cleanup).__name__
+                        )
+                    raise
                 raise
             if cleanup is not primary:
                 primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
