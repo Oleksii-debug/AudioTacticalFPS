@@ -1,0 +1,84 @@
+{
+  "schema": "resonance-scoped-local-proof/1",
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-s8ff2ap%3Achat%3Ageneration-2:26",
+  "scope": "D15-A successor composition of already independent recording scanner and saved observation corrections; no new whole CEU",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "parents": [
+    "1448a244362794a23166912a3c018fd1d29c6c22",
+    "2b81adf28664a252c9380339b1cb114e9b0272af"
+  ],
+  "source_blob": "e72917f425f711df921512221ca402a106d79654",
+  "workflow_blob": "937c9632ef01600de890bf764678cf5ffd42ee1d",
+  "tests": [
+    {
+      "path": "carr-library/tests/storage/test_recording_backup.py",
+      "blob": "3a9aab66db79a29b5f27c1410e81c4c72f5ed744",
+      "count": 25
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_recording_inventory_settlement.py",
+      "blob": "65c82dee5bd2fa4701850beac7a6592ac319eaf6",
+      "count": 6
+    }
+  ],
+  "local": {
+    "platform": "Linux",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "artifact": 16715140965,
+    "artifact_run": 49199833949,
+    "historical_source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "runtime_identity": "175 actually loaded files; Git blob hashes ordered by carr_library path. Independent exact nontruncated Git tree f47a1dc30c57786f8cc3540034ed2e158d5aa627 with combined recording_backup.py substituted; both manifests 13598 bytes, FNV64 72bf5af661c57b88. Local manifest SHA256 042301d364cef5600c49c9a21d9008ff6a827da46c51977d70db9871539b7fc2. Initial historical overlay ran 31 PASS but had five additional historical dependencies; corrected all five against exact current Git blobs then reran. Earlier pass not used as current evidence.",
+    "updated_overlays": {
+      "audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+      "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+      "audio/playback_processing.py": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+      "audio/recording.py": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c",
+      "audio/managed.py": "aeb20a46cb9fc52c7ae7c3ac6f57ab271a160f0d",
+      "audio/markers.py": "4dc0e1f74bad9efc49d8196f6bfbd73c64e3c33f",
+      "audio/player.py": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+      "ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+      "ui/recording_dialog.py": "f684bfbe1ca67acf30e1b27495c2e7020651ca69"
+    },
+    "command": "PYTHONPATH=<historical-wheel-extraction-plus-exact-current-overlay> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q test_recording_backup.py test_res12_recording_inventory_settlement.py --junitxml=combined-current.xml",
+    "pass": 31,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "elapsed_seconds": 9.13,
+    "log_sha256": "eeb9599a12614f9b4e5b28ab32d44117322cf2afe084ac3312425a038831f063",
+    "junit_sha256": "def3a852c35459e86b8127534fe999fed91e3baaf29204e9f03223c29f00805d",
+    "junit_gzip_base64": "H4sIAAAAAAAC/82Y23LaMBCGX4XxbQfiI4dMSO/6BL3LZDSyvNgqsqTqQEKfvisbgkmYZqZ0am5AluXdz7v/rgQPX19bMdmBsVzJdZTM4mgCkqmKy3odebeZLqOvjw8OrLOe49dE0hbWkd6HqUk3Hw3un91GU8YoY9cRWt1QLryB/sJuudZQdePu2XWUJTjk4eHVLC4OF9bRVq+jNE7n0ySdJvn3eHEfz++LdLZcpElWfInj+xiNNMq63vVytcyzNFsmBSsPZIxamDBBre2XhDligCkTXpOUlG29jiaDm5buoCKMaofIhMqKcAnGEWaobYgyvOaSCkusNzu+A1KBAIdPGKVct9zA0Wr/TvGsSBbR5O5vgShzwc+RqPbUBCcbbwEpJNW2Qc8v3DXKO9Jy21nnm32w96LMFswJJcmXV6BslKnDq76tacHRijpKuMXZH8BCJMp9YPZUvNE9aeqa5xNFXCzGoDBeBoJpxWu0c8YzH4PHKm8YTC1roKVnOOkYOF5upXqRZyD5FSAWh8TyX0A0awlrqKyxXBSqVqJgNVo6FBtaAa4dFhd5XzrXKeV0s8GiEVxuuwr10kDNrQODziXwuimxVRGK1RXILBcgndgTpoToojXgSeb/hIfLHfpQJjhBVVriDJWWQxgGRJCYRoahKrGdktJXNbghxTV5wZbPN/xMIugX9wECrxiVcG2dr7giNMAgawUa8ENiil4kPojOhjjZ/Jqmoo0KmsQGC9ThVoSdTjIQOA8WzA5jcGy6XWS0LwW3TaciFJFxnIqjjUGEsuwKpDeHp1XYcFEuCNZBMKVDAIOuDdYulygw3B1KzOVQLPNrxKI0/emhW4MZ22MatEd1VKoTKfXY700orgp2nHVRIocGN2z36VVytShRGCzCax0Sw6AKm4+jAogqQ5r61PX7nzP7p2+4R8L0UNnPt0OEKRvSZMuRaL4bfzk8+ZhA76KTr/5Jsxs6PAIdSpsa1oTTzYkDDzAtdaw5Bmfam34eHqeKG8A6xHrAla+yEbkwdZdClY+M9DFMRRr/f6aw4A+KmhcjI11Q0yIZiemikvLVYkScSyr6tDfZJL144sKzixPQ4tWnhzNteEvxu/sx2x/MXrXgjLuzJOJPvwFaViQ3gxbObfjckC5d3AIdHvaqD4H7fDf+b2g3GzgmVDhYvY9cdjtsF0KX9f317u3PouHYPv4GJQxFEIsSAAA=",
+    "warnings": "Python3.13 pathlib deprecations, no test errors. Actual LibraryApp/SQLite backup, verify, restore, reopen, original bytes and historical audio Studio workflow. No physical capture/device, Windows or manual NVDA."
+  },
+  "original_ci": {
+    "recording": {
+      "run": 49208725469,
+      "head": "1448a244362794a23166912a3c018fd1d29c6c22",
+      "linux_job": 151383125865,
+      "windows_job": 151383125803,
+      "pass_each": 432,
+      "counts": [
+        43,
+        2,
+        50,
+        312,
+        25
+      ]
+    },
+    "broad": {
+      "run": 49208725505,
+      "head": "1448a244362794a23166912a3c018fd1d29c6c22",
+      "linux_job": 151383125665,
+      "windows_job": 151383125947,
+      "both": "FAIL",
+      "reason": "Missing required suites on stale donor checkout (two common ingest modules; third POSIX-only). No mislabeling as PASS. All missing modules present on current parent; actual new broad outcome pending."
+    },
+    "inventory_existing": [
+      49231533160,
+      49231533134
+    ]
+  },
+  "next_action": "One composed existing PR #4169, preserve #4272 as donor pending original CI; do not merge both independently or redispatch same SHA. Require exact combined natural recording and full source/restore gates, reconcile live base and expected head; D15-A prior DONE remains, D17-B IN_PROGRESS and D17-C BLOCKED."
+}

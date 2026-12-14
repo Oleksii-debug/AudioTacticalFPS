@@ -1,7 +1,7 @@
 """Reader presentation labels using the existing desktop language inheritance.
 
-Only fixed UI messages are translated. Authored text, source locators, voice
-identifiers and saved command/range identifiers remain canonical.
+Only fixed UI messages are translated. Authored text, stored source locators,
+voice identifiers and saved command/range identifiers remain canonical.
 """
 from .studio_dialog_language import dialog_translator
 
@@ -32,6 +32,9 @@ UK = {
     "Cancel reader operation": "Скасувати операцію читання",
     "Close reader": "Закрити читач",
     "{title}; author {author}.\nReading position {ordinal} of {total}. {locator}.\n{status}\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.": "{title}; автор: {author}.\nПозиція читання {ordinal} з {total}. {locator}.\n{status}\nПродовження читання та закладки зберігають цю сторінку або фрагмент джерела, а не курсор програми екранного доступу.",
+    "Segment {index} (unpaginated)": "Сегмент {index} (без поділу на сторінки)",
+    "p. {printed} (PDF page {index})": "с. {printed} (сторінка PDF {index})",
+    "PDF page {index} (printed page unverified)": "Сторінка PDF {index} (друковану сторінку не перевірено)",
     "unknown": "невідомо",
     "Source text verified. Reading does not create or change a quotation.": "Текст джерела перевірено. Читання не створює та не змінює цитат.",
     "Extracted text is unverified and requires independent review before quotation.": "Видобутий текст не перевірено. Перед цитуванням потрібна незалежна перевірка.",

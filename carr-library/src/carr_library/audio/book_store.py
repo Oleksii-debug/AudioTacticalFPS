@@ -13,7 +13,7 @@ from ..reader.narration_text import NarrationDraft
 from .book_plan import BookPlan, REFERENCE_KIND, encode, validate_reference, _identity
 from .book_batch import BookBatch, validate_plans
 from .jobs import (checked_directory, regular_file, read_json, project_lock,
-                   publish_noreplace, _sync_directory)
+                   publish_noreplace, _sync_directory, _finish_owned_stage)
 
 DIRECTORY = 'state/audio/books'
 MAX_FILES = 4096
@@ -180,10 +180,14 @@ class BookStore:
                 checked_directory(path.parent, create=True)
                 _sync_directory(self.root)
                 _check(cancelled)
-                temporary = None
+                parent = checked_directory(path.parent).lstat()
+                parent_identity = (parent.st_dev, parent.st_ino)
+                temporary, owner, primary = None, None, None
                 try:
                     with NamedTemporaryFile(prefix='.book-write-', dir=path.parent, delete=False) as stream:
                         temporary = Path(stream.name)
+                        info = os.fstat(stream.fileno())
+                        owner = (info.st_dev, info.st_ino)
                         stream.write(payload)
                         stream.flush()
                         os.fsync(stream.fileno())
@@ -191,9 +195,12 @@ class BookStore:
                         guard()
                         return bool(cancelled())
                     publish_noreplace(temporary, path, cancelled=stopping)
+                except BaseException as error:
+                    primary = error
+                    raise
                 finally:
                     if temporary is not None:
-                        temporary.unlink(missing_ok=True)
+                        _finish_owned_stage(temporary, owner, parent_identity, primary)
         return value
 
     def saved(self, *, workspace=None, batches=False, cancelled=lambda: False):
