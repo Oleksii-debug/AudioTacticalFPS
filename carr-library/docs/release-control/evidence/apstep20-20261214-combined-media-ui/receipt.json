@@ -1,0 +1,161 @@
+{
+  "scope": "APSTEP20 exact prospective combined tree; not a merged candidate or final installed qualification",
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "base_tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+  "heads": {
+    "4197": "20720c02c09e2c7184c0754fcba4c48099212a4d",
+    "4221": "aa68f638b9ca6f4b0db7fadbcf0582611eb50ca9"
+  },
+  "combined_tree": "9d31a9bdd2ab55cb4c32bdccd7c2e18e40ac58a1",
+  "source_tree": "20e9fdf991e839d9191864b45ee1b72eb432e56a",
+  "test_tree": "0c8d441e117920259f167c1db1b07c5a28621865",
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "changed_paths": {
+    "carr-library/src/carr_library/audio/media_conversion.py": "70e3b4da47afdf4ef5d8b09c7c0648c0bdb83c4b",
+    "carr-library/tests/audio/test_media_conversion.py": "7b5e4437582e994fcd88a96757353a0279cfd2e5",
+    "carr-library/src/carr_library/ui/media_conversion.py": "37b8a11c1784351cd22eb4ff6f1f91e958977ca8",
+    "carr-library/tests/ui/test_media_conversion.py": "cc92d146b8053f676d7dd156a2f377d193e03726"
+  },
+  "historical": {
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "artifact_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "record_rows": 628,
+    "source_tree_reconstructed": "5995f79a9b48a6905da99f4f1d47be4672f1f3e7",
+    "historical_linux_source_pass": 418,
+    "historical_linux_installed_pass": 418,
+    "suites_each": 13
+  },
+  "execution": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "install": "Fresh local venv, pip --no-index --no-deps --force-reinstall exact historical wheel, six exact overlays in venv site-packages, explicit local dependencies via pth, python -I -B; not a fresh current locked wheel.",
+    "initial_blocker": "Missing filelock in venv; resolved by adding existing local dependency paths, no network.",
+    "changed_source_paths_vs_historical": 35,
+    "loaded_matching": 164,
+    "loaded_count": 164,
+    "changed_not_loaded": 29,
+    "loaded_manifest_git_blob": "199c9fa8c97ddf2fabed80514f02f0c2c910d765",
+    "loaded_manifest_sha256": "ca754be54b621371c34bd900afaf4e8513fe435b9acbf4da9462d6f7c1326a4a",
+    "overlay_paths": [
+      "audio/book_store.py",
+      "audio/media_conversion.py",
+      "audio/media_worker.py",
+      "audio/playback_processing.py",
+      "audio/recording.py",
+      "ui/media_conversion.py"
+    ]
+  },
+  "cases": [
+    {
+      "language": "en",
+      "primary": "stop",
+      "cleanup": "lookup",
+      "status": "PASS",
+      "raw_receipt_sha256": "d63d55daac5298ac09d62981aa10027ec4137d9431e03c21b520c789633f4dab",
+      "first_receipt_sha256": "805327310e8eaebbb3c3dc2554242f651083ce8154d9182c88fe4b41e3404e9d",
+      "first_audio_sha256": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+      "output": {
+        "000001-Оригінал Ω 0.wav": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+        "000002-Оригінал Ω 1.wav": "1c23cc1b95b5c27eb167388a6bf42bfee25aafb0033c1a2481f33dc857717648"
+      },
+      "backup_receipt": "84ed60a0c72cfa539d6a1ef6d4c605202bb05a5bf9807241220a4e547095582e",
+      "resumed_indices": [
+        2
+      ],
+      "other_job_verified": "1/1",
+      "first_job_verified": "2/2",
+      "original_backup_and_first_result_unchanged": true
+    },
+    {
+      "language": "en",
+      "primary": "worker",
+      "cleanup": "lookup",
+      "status": "PASS",
+      "raw_receipt_sha256": "372e2c9ac49edebe56922c241f3a1a0dcd9cd5a68262df1ccc0831380fbd9ba4",
+      "first_receipt_sha256": "baf4c4cf94479b2cafe6edaee9eb2d4cdc940e5966f6014ec452002aecaf9e5c",
+      "first_audio_sha256": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+      "output": {
+        "000001-Оригінал Ω 0.wav": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+        "000002-Оригінал Ω 1.wav": "1c23cc1b95b5c27eb167388a6bf42bfee25aafb0033c1a2481f33dc857717648"
+      },
+      "backup_receipt": "66cdd5d53fbf132877d8a8f0cc4902a3dbcc35e9a12f39ed89223e45499603e8",
+      "resumed_indices": [
+        2
+      ],
+      "other_job_verified": "1/1",
+      "first_job_verified": "2/2",
+      "original_backup_and_first_result_unchanged": true
+    },
+    {
+      "language": "uk",
+      "primary": "stop",
+      "cleanup": "remove",
+      "status": "PASS",
+      "raw_receipt_sha256": "653427a34c27d44478333d50a6ed4e1efe6656cfe7d7f4353ba219234a98465b",
+      "first_receipt_sha256": "02a69429da81283d6804690c0495a70f96a0db606074376eae0880a03bc5056c",
+      "first_audio_sha256": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+      "output": {
+        "000001-Оригінал Ω 0.wav": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+        "000002-Оригінал Ω 1.wav": "1c23cc1b95b5c27eb167388a6bf42bfee25aafb0033c1a2481f33dc857717648"
+      },
+      "backup_receipt": "c34e623660043b7d90957c30276ed821cdf499c04b8d6e8fe1524122bcefac18",
+      "resumed_indices": [
+        2
+      ],
+      "other_job_verified": "1/1",
+      "first_job_verified": "2/2",
+      "original_backup_and_first_result_unchanged": true
+    },
+    {
+      "language": "uk",
+      "primary": "worker",
+      "cleanup": "remove",
+      "status": "PASS",
+      "raw_receipt_sha256": "71f81bbb7876188a790f341b67ad37b74b37894172f03b3d859abd13863e4ea1",
+      "first_receipt_sha256": "c91f32a0dd38b7fcc0b68fb270acc311ebb921a3c5a09c66ea22280e6b7bf284",
+      "first_audio_sha256": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+      "output": {
+        "000001-Оригінал Ω 0.wav": "d1c0b6a7eb75a08ba0b6d614c44c13acdb3b701e83410e68df81119bc39f811d",
+        "000002-Оригінал Ω 1.wav": "1c23cc1b95b5c27eb167388a6bf42bfee25aafb0033c1a2481f33dc857717648"
+      },
+      "backup_receipt": "50cebc96ce0f4852d628b625731cb2610ffa30bd6ab98b696d1eb22696b48fff",
+      "resumed_indices": [
+        2
+      ],
+      "other_job_verified": "1/1",
+      "first_job_verified": "2/2",
+      "original_backup_and_first_result_unchanged": true
+    }
+  ],
+  "ablation": [
+    {
+      "kept": "backend #4197 only, old UI",
+      "language": "en",
+      "result": "FAIL",
+      "reason": "Old 2/2 notice overwrites newer 1/1 notice",
+      "log_sha256": "49322aceff52cea2f433413569f463ee2cda141a411111238b8916b814b785ae"
+    },
+    {
+      "kept": "UI #4221 only, old backend",
+      "language": "uk",
+      "result": "FAIL",
+      "reason": "Cleanup PermissionError masks primary resumed-item verification failure",
+      "log_sha256": "40e0fc4de5919b1d138d3c6f5046794a1bf1bec7628048a5081660a226392b9b"
+    }
+  ],
+  "runner": {
+    "git_blob": "e6e8d2254c919f020137b50639422b338db86005",
+    "sha256": "ffc327735b7f99c71f65b12fad39fb21babbd5fcd8e4984ff072931d51bd5f0e",
+    "fixture_git_blob": "a804d65500a94990c2840a0ab104bd25ebc6d385",
+    "fixture_sha256": "5a4f14f34814f25739cd8fd65f57500378d77b24852172978efe91548d99f343",
+    "input_generator": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9fc03ac19ba9b3e94bb3414c5e669801932f862b/carr-library/docs/release-control/evidence/apstep18-20261214-media-process-restore/recovery_probe.py"
+  },
+  "limitations": [
+    "Actual local FFmpeg, disk-backed backup/restore and real dialog handlers, controlled widget/dispatcher callbacks; no physical wx/NVDA/audio route.",
+    "No fresh pinned dependency environment or official current source/installed run; do not transfer historical PASS to current HEAD.",
+    "No PR merge, new CI dispatch, common-candidate election or CEU promotion."
+  ]
+}
