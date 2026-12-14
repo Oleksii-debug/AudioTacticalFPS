@@ -329,7 +329,7 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         boundaries = [position['start'] for position in positions[1:]]
     elif options.mode in ('headings', 'bookmarks'):
         from .book_landmarks import entries
-        landmark_rows = entries(source, landmarks)
+        landmark_rows = entries(source, landmarks, cancelled=cancelled)
         if landmarks['kind'] != options.mode:
             raise ValueError('Choose the exact reviewed landmark type.')
         boundaries = [row['start'] for row in landmark_rows]

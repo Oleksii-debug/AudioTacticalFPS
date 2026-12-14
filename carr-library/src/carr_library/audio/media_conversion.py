@@ -357,6 +357,7 @@ class MediaConversionService:
                     stage_info = regular(stage, directory=True)
                     stage_owner = (stage_info.st_dev, stage_info.st_ino)
                     directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
+                    primary = None
                     try:
                         for folder in (stage / 'inputs', stage / 'results'):
                             folder.mkdir()
@@ -409,21 +410,29 @@ class MediaConversionService:
                         _recheck_results(observed, directories, content_cancelled=content_check)
                         publish_noreplace(stage, self.root / job_id, cancelled=content_check,
                                           expected_parent_identity=root_owner)
+                    except BaseException as error:
+                        primary = error
+                        raise
                     finally:
                         # A progress/Stop observer may replace a nested input or
                         # result directory while the outer stage remains ours.
                         # Do not recursively delete that replacement on failure.
-                        if optional_present(stage):
-                            try:
-                                owned = all(
-                                    (info.st_dev, info.st_ino) == owner
-                                    for folder, (owner, _) in directories.items()
-                                    for info in (regular(folder, directory=True),)
-                                )
-                            except (OSError, ValueError):
-                                owned = False
-                            if owned:
-                                shutil.rmtree(stage)
+                        try:
+                            if optional_present(stage):
+                                try:
+                                    owned = all(
+                                        (info.st_dev, info.st_ino) == owner
+                                        for folder, (owner, _) in directories.items()
+                                        for info in (regular(folder, directory=True),)
+                                    )
+                                except (OSError, ValueError):
+                                    owned = False
+                                if owned:
+                                    shutil.rmtree(stage)
+                        except OSError as cleanup:
+                            if primary is None:
+                                raise
+                            primary.add_note(f'Media preparation cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return job_id
 
     def _save(self, job, definition, status, count, run_id, message):
@@ -564,6 +573,7 @@ class MediaConversionService:
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
                         stage_info = regular(stage, directory=True)
                         stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                        primary = None
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
                                 cancelled=check, budget=budget)
@@ -603,11 +613,19 @@ class MediaConversionService:
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
+                        except BaseException as error:
+                            primary = error
+                            raise
                         finally:
-                            if optional_present(stage):
-                                info = stage.lstat()
-                                if (info.st_dev, info.st_ino) == stage_owner:
-                                    shutil.rmtree(stage)
+                            try:
+                                if optional_present(stage):
+                                    info = stage.lstat()
+                                    if (info.st_dev, info.st_ino) == stage_owner:
+                                        shutil.rmtree(stage)
+                            except OSError as cleanup:
+                                if primary is None:
+                                    raise
+                                primary.add_note(f'Media conversion cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
@@ -707,6 +725,7 @@ class MediaConversionService:
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
             stage_info = regular(stage, directory=True)
             stage_owner = (stage_info.st_dev, stage_info.st_ino)
+            primary = None
             try:
                 observed, names = [], {'media-export.json'}
                 for row, receipt in zip(definition['inputs'], results):
@@ -736,9 +755,17 @@ class MediaConversionService:
                                  content_cancelled=content_cancelled)
                 publish_noreplace(stage, destination, cancelled=content_cancelled,
                                   expected_parent_identity=(before.st_dev, before.st_ino))
+            except BaseException as error:
+                primary = error
+                raise
             finally:
-                if optional_present(stage):
-                    info = stage.lstat()
-                    if (info.st_dev, info.st_ino) == stage_owner:
-                        shutil.rmtree(stage)
+                try:
+                    if optional_present(stage):
+                        info = stage.lstat()
+                        if (info.st_dev, info.st_ino) == stage_owner:
+                            shutil.rmtree(stage)
+                except OSError as cleanup:
+                    if primary is None:
+                        raise
+                    primary.add_note(f'Media export cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return destination
