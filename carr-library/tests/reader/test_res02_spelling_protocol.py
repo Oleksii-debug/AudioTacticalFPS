@@ -156,3 +156,56 @@ def test_parent_preserves_real_marked_issue(word):
     result = decode(word, reply(word, issues=[[0, len(word), word, []]]))
     assert result.issues[0].word == word
     assert (result.issues[0].start, result.issues[0].end) == (0, len(word))
+
+
+@pytest.mark.parametrize('suffix', ['.aff', '.dic'])
+@pytest.mark.parametrize('stage', ['eof', 'close', 'short-stop'])
+def test_saved_dictionary_verification_settles_original_read_budget(tmp_path, monkeypatch, suffix, stage):
+    from contextlib import contextmanager
+
+    aff = tmp_path / 'chosen.aff'
+    dic = aff.with_suffix('.dic')
+    aff.write_bytes(b'SET UTF-8\n')
+    dic.write_bytes('1\n\u0441\u043b\u043e\u0432\u043e\n'.encode())
+    original = {p: p.read_bytes() for p in (aff, dic)}
+    saved, _, _ = sc._capture_pair(aff, lambda: False)
+    clock, stopped, observations = [0.0], [False], []
+    actual = sc.verified_reader
+
+    @contextmanager
+    def delayed(path, **kwargs):
+        with actual(path, **kwargs) as stream:
+            if Path(path).suffix != suffix:
+                yield stream
+                return
+
+            class Reader:
+                def read(self, size):
+                    block = stream.read(size)
+                    if stage == 'short-stop' and block:
+                        observations.append(stage)
+                        stopped[0] = True
+                        return b''
+                    if stage == 'eof' and not block:
+                        observations.append(stage)
+                        clock[0] = 5.0
+                    return block
+
+            yield Reader()
+        if stage == 'close':
+            observations.append(stage)
+            clock[0] = 5.0
+
+    monkeypatch.setattr(sc, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(sc, 'verified_reader', delayed)
+    error = InterruptedError if stage == 'short-stop' else TimeoutError
+    with pytest.raises(error):
+        sc.verify_dictionary(saved, cancelled=lambda: stopped[0])
+    assert observations == [stage]
+    assert {p: p.read_bytes() for p in (aff, dic)} == original
+    # The previously captured identity remains valid after explicit retry.
+    monkeypatch.setattr(sc, 'verified_reader', actual)
+    clock[0], stopped[0] = 0.0, False
+    sc.verify_dictionary(saved, cancelled=lambda: stopped[0])
+    assert sc._capture_pair(aff, lambda: False)[0] == saved
+    assert {p: p.read_bytes() for p in (aff, dic)} == original
