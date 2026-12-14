@@ -155,7 +155,10 @@ def create_snapshot(app, repository, *, parent=None, max_bytes=None,
                     cancelled=lambda: False, content_cancelled=None):
     """Keep the pure content Stop query separate from resource checkpoints."""
     from .audio.media_conversion import _cancellation_queries
-    _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    if not callable(cancelled):
+        raise ValueError('Cancellation must be a callable operation guard.')
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    _check(cancelled)
     result = None
     try:
         with _admitted(app, cancelled) as stopped:
@@ -191,11 +194,15 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
                     close=lambda directory: directory.cleanup()) as parent_stage:
                 _full(vault, parent, Path(parent_stage.name) / 'full', cancelled,
                       content_cancelled=content_cancelled)
+        _check(cancelled)
         full = stage / 'full'
         canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled,
                                                        content_cancelled=content_cancelled)
         library_backup.verify_backup(full, canonical_digest, cancelled=cancelled,
                                      content_cancelled=content_cancelled)
+        # The canonical verifier's pure Stop must also reach the outer Vault
+        # transfer. Only the single HEAD commit ends cancellation admission.
+        _check(cancelled)
         stats = dict(new_chunks=0, reused_chunks=0, new_bytes=0, reused_bytes=0)
         completed = 0
         def observe(value):
