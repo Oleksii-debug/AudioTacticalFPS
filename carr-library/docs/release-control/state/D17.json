@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:48:16.071Z",
+  "updated_utc": "2026-12-14T15:58:03.547Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7315,5 +7315,43 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
     ]
+  },
+  "res15_apstep28_res14_nul_publication_fixture_failure_20261214": {
+    "status": "LINUX_SOURCE_FAIL_WINDOWS_IN_PROGRESS_FIX_IDENTIFIED",
+    "updated_utc": "2026-12-14T15:58:03.547Z",
+    "candidate_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "pr": 4324,
+    "run_id": 49263650054,
+    "jobs": {
+      "ubuntu": {
+        "job_id": 151563709846,
+        "status": "completed",
+        "conclusion": "failure",
+        "failed": 73,
+        "passed": 54,
+        "failed_step": "Synthetic bundle admission and sealed setup source regression"
+      },
+      "windows": {
+        "job_id": 151563710633,
+        "status": "in_progress",
+        "active_step": "Academic migration native identity and rollback source regression"
+      }
+    },
+    "root_cause": "The Linux synthetic bundle fixture omits both mandatory research-model launcher placeholders. The production builder copies packaging/SetupLocalResearchModel.cmd and packaging/StartLocalResearchModel.cmd (build_windows_bundle.py lines 917-919), but tests/packaging/test_res14_staged_wheel_runtime.py::layout seeds neither and _SETUP_FILES records neither. The first failure is FileNotFoundError for fixture/packaging/SetupLocalResearchModel.cmd; adding only that placeholder will expose StartLocalResearchModel.cmd next. Both real source files exist on candidate and live receiver.",
+    "required_fix": [
+      "Add SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to the synthetic layout placeholder list.",
+      "Add ('packaging/SetupLocalResearchModel.cmd','SetupLocalResearchModel.cmd') and ('packaging/StartLocalResearchModel.cmd','StartLocalResearchModel.cmd') to _SETUP_FILES."
+    ],
+    "verified_scope": "Exact Linux source job only: 73 failed / 54 passed in the synthetic bundle admission step. This is a fixture failure, not a demonstrated production NUL-path regression. Windows source job was still in progress at observation. No exact dual-OS source PASS, no installed/native/product PASS, no P8 model trace, no D17-B or D17-C promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#pullrequestreview-6334204743",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/build_windows_bundle.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/SetupLocalResearchModel.cmd",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/StartLocalResearchModel.cmd"
+    ],
+    "next_action": "Do not move #4324 while its Windows job is still running. After run 49263650054 is terminal, inspect the Windows log/JUnit as well. Then apply the two-launcher fixture-only correction on a successor of #4324, rerun exact Ubuntu/Windows source qualification, and inspect all logs/JUnit. Keep the production embedded-NUL guard unaccepted until that exact gate passes. Separately keep #3933 policy run 49289548082 pending; only after both required donor gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before the narrow source-lock reseal. Preserve D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
