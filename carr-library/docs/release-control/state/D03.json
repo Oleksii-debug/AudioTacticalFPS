@@ -5751,4 +5751,62 @@
     "next_action": "Consume exact #4381 RES-03 run 49351192780 on head b21d4f0006b8e5a639987392030c36fc69c893ea. Require the exact Ubuntu and Windows source jobs to finish SUCCESS and inspect full primary logs/JUnit. Re-read current #2204 head and the three receiver path preimages; receive only the three qualified paths with expected-head protection, then run exact receiver Source+Installed qualification. Keep existing D03 gate statuses unchanged; no D03-B/D03-C physical or manual NVDA promotion.",
     "verification_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708430576"
   }
+,
+  "res15_d03_additional_temporal_prefill_adversarial_review_20261214": {
+    "date": "2026-12-14",
+    "gate": "D03-B",
+    "pr": 4381,
+    "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+    "status": "ADDITIONAL_TEMPORAL_FALSE_PREFILL_REPRODUCED_FRAGMENT_LEVEL_REVIEW_OPEN",
+    "finding": {
+      "consumer_path": "_attributed_quote -> _report_before -> Turn.review_role -> _REVIEW_BEFORE.fullmatch -> _review_name",
+      "source_fragment_replay": true,
+      "full_pytest": "NOT_RUN",
+      "examples": {
+        "english": [
+          "Tonight said,",
+          "Recently said,",
+          "Earlier said,",
+          "Previously said,",
+          "Soon said,",
+          "Once said,",
+          "At Last said,",
+          "Meanwhile said,"
+        ],
+        "ukrainian": [
+          "Невдовзі сказав:",
+          "Нещодавно сказав:",
+          "Щойно сказав:",
+          "Раніше сказав:"
+        ]
+      },
+      "observed_prefill": "Each clause is accepted by the current reporting-boundary regex and returns its adverb as a speaker label; none is rejected by the current review/document deny sets.",
+      "expected": "Dialogue",
+      "impact": "The new date-adverb negatives do not yet cover the full temporal/discourse false-prefill boundary."
+    },
+    "exact_run": {
+      "id": 49351192780,
+      "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151872632966,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151872633618,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "disposition": "Do not mutate PR #4381 head while exact source run is queued. This review is not CI, installed, native, independent episode-quality, or manual acceptance.",
+    "next_action": "After exact run 49351192780 is terminal, compose a receiver-anchored successor adding the listed negative cases to the normal suggest() consumer test and a bounded classifier correction (including multiword At Last). Run the exact dual-OS source gate and inspect logs/JUnit. Keep D03-B IN_PROGRESS and D03-C/manual quality separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708460409",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49351192780"
+    ]
+  }
 }
