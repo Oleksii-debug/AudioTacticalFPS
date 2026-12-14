@@ -12063,5 +12063,67 @@
     "verified_scope": "Exact #4400 product branch adds only the Windows-native CPU-only child test; workflow contains tests/audio/test_windows_job_limits_native.py once under PRODUCT_WINDOWS_REQUIRED_SUITES. Exact compare is one commit ahead/zero behind #4393. No Windows native test result yet; both exact #4400 runs remain queued. #4400 inherits the stale/divergent #4393 candidate and is not a live-receiver acceptance.",
     "blocker": "No terminal Source+Installed or RES-08 jobs; #4393/#4400 remain divergent from #2204. P8/native authorization, rights, signed package, installation/offline/NVDA/update/rollback and final delivery gates remain separate.",
     "next_action": "Consume exact #4400 runs and parent #4393/#4380 gates without duplicate dispatch; inspect Windows/Ubuntu primary logs, JUnit, exact checkout SHA, installed-wheel origin and actual Windows CPU-only child receipt. After parent gates terminal, re-read #2204 and selector/source preimages, receive the test once into the live successor and require fresh exact-head Windows/Ubuntu Source+Installed plus Windows-native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res15_apstep35_d17b_provisional_product_successor_pr4400_20261214": {
+    "status": "PROVISIONAL_PRODUCT_SUCCESSOR_CI_QUEUED_NOT_RECEIVER_INTEGRATED",
+    "scope": "D17-B CPU-only native Job Object receipt test received onto the #4393 product-completion candidate. This is a test-qualification candidate only; no CEU promotion, native execution or release acceptance.",
+    "parent": {
+      "pr": 4393,
+      "branch": "resonance/product-completion-owner-union-89-20261214",
+      "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+    },
+    "pr": {
+      "number": 4400,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "branch": "resonance/product-completion-d17b-cpu-only-native-20261214",
+      "head": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+      "base": "resonance/product-completion-owner-union-89-20261214",
+      "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d"
+    },
+    "donor": {
+      "pr": 4392,
+      "branch": "resonance/d17b-cpu-only-native-test-20261214",
+      "head": "8aede1ec5c570fc71b8099e2a79393a32a06bb46",
+      "test_blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf"
+    },
+    "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+    "exact_assertion": "limit_flags & 0x00000300 == 0; both JOB_OBJECT_LIMIT_PROCESS_MEMORY (0x100) and JOB_OBJECT_LIMIT_JOB_MEMORY (0x200) must be absent.",
+    "compare_to_live_receiver": {
+      "base": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "status": "diverged",
+      "ahead_by": 10,
+      "behind_by": 13,
+      "merge_base": "07ea1ff60795825f0aac30e6f75e126644024926"
+    },
+    "exact_runs": [
+      {
+        "id": 49379165434,
+        "purpose": "Product Source+Installed",
+        "status": "QUEUED",
+        "jobs": [
+          151972788699,
+          151972789154
+        ]
+      },
+      {
+        "id": 49379165385,
+        "purpose": "RES-08 qualification",
+        "status": "QUEUED",
+        "jobs": [
+          151972788704,
+          151972788980
+        ]
+      }
+    ],
+    "verification": {
+      "commit_readback": true,
+      "file_blob_readback": true,
+      "compare_one_file": true,
+      "windows_native": "NOT_RUN",
+      "installed_wheel": "NOT_RUN",
+      "full_acceptance": "NOT_RUN"
+    },
+    "disposition": "Keep #4392 and #4393 frozen. This candidate is based on the stale #4393 head, not live #2204; do not merge or count as receiver acceptance. After parent runs terminate, re-read #2204 and donor preimages, compose the exact test once into the current receiver successor, preserve the Windows-only selector, then require fresh exact-head Windows/Ubuntu Source+Installed and inspect the Windows native child receipt.",
+    "new_done_ceu_ids": []
   }
 }
