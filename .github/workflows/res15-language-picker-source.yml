@@ -1,0 +1,108 @@
+name: RES-15 language evidence picker source qualification
+
+# Exact branch-bound source diagnostic. No native desktop, model or release build.
+on:
+  push:
+    branches: [resonance/res15-language-picker-admission-20261214]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-language-picker-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p language-picker-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > language-picker-results/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > language-picker-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Only uninstalled source is admitted.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > language-picker-results/dependencies.json
+      - name: Require existing language suites and all 16 picker regressions
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/language_qualification/test_catalog.py \
+            tests/language_qualification/test_ui.py \
+            tests/language_qualification/test_late_cancel.py \
+            tests/language_qualification/test_long_evidence.py \
+            tests/language_qualification/test_res15_language_boundary.py \
+            tests/language_qualification/test_picker_admission.py \
+            2>&1 | tee language-picker-results/source-tests.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('language-picker-results/source-tests.txt').read_text(encoding='utf-8')
+          for suite in ('test_catalog', 'test_ui', 'test_late_cancel', 'test_long_evidence',
+                        'test_res15_language_boundary', 'test_picker_admission'):
+              rows = re.findall(r'^PASS: tests/language_qualification/' + suite + r'\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+              if len(rows) != 1 or int(rows[0]) < (16 if suite == 'test_picker_admission' else 1):
+                  raise SystemExit('Missing complete language source receipt: ' + suite)
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: language-picker-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/language-picker-results/
+          if-no-files-found: error
+          retention-days: 7

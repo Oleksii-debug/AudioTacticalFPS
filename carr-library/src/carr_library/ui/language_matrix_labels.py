@@ -122,6 +122,7 @@ MATRIX_UK = {
     "The language report has missing or unsupported evidence fields.": "У мовному звіті відсутні обов’язкові поля доказів або є непідтримувані поля.",
     "Each language observation needs an exact source, proof hash and execution result.": "Кожний мовний запис потребує точного джерела, контрольної суми доказу та результату виконання.",
     "The library changed.": "Бібліотека змінилася.",
+    "The evidence load could not start.": "Не вдалося розпочати завантаження доказів виконання.",
     "Cancellation requested for the current local operation.": "Запитано скасування поточної локальної операції.",
     "{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.": "Показано вибраних записів: {shown} із {total}. Канонічний порядок збережено. Ctrl+Tab перемикає розділи.",
     "Local inventory updated: {count} voices. Use Ctrl+Tab for details. No exact bindings or acoustic tests were added.": "Локальний реєстр оновлено: голосів — {count}. Ctrl+Tab відкриває подробиці. Точних прив’язок або акустичних перевірок не додано.",
