@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "criterion": "D17-B",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:33",
+  "status": "ORIGINAL_WINDOWS_SCOPED_PASS_LINUX_PROVISIONING_FAILURE_PATCH_PUBLISHED_LOCAL_REPLAY_PASS_CI_QUEUED",
+  "whole_criterion_promoted": false,
+  "original": {
+    "sha": "ca3234786fb43be5d14ced9e5967c15b9adc2376",
+    "tree": "5615449e3e9e1a3cbfb2b08ff8580bec39464126",
+    "product_subtree": "930db2215d0e6e2f8fb860f7b0cb5769d0dbe9e4",
+    "run": 49207756513,
+    "conclusion": "FAILURE",
+    "windows": {
+      "job": 151380884398,
+      "status": "SUCCESS",
+      "source": {
+        "selectors": 18,
+        "pass": 455,
+        "subtests": 26,
+        "fail": 0,
+        "skip": 0,
+        "exit": 0,
+        "log_sha256": "e04631ef5d0e6eadf98e5eebbbb2edf40a201d03a24d474a5f4dd83550a389d6"
+      },
+      "installed": {
+        "selectors": 18,
+        "pass": 455,
+        "subtests": 26,
+        "fail": 0,
+        "skip": 0,
+        "exit": 0,
+        "log_sha256": "d4f0767ae2ce6491388239ccfa72cfb2e7cf3d9084b4b357e15db019d0a34a36"
+      },
+      "native": {
+        "en": {
+          "pass": 31,
+          "exit": 0,
+          "sha256": "e4473810fc7cf3a8a5fc6d2a09f2fff56a8c5a28ba4dd4ee35c9290f721bb9c5"
+        },
+        "uk": {
+          "pass": 31,
+          "exit": 0,
+          "sha256": "57f6d1a04f5b34c2f8a4258b2485831f0c7662b0a0b6ccbada9cfba33b0dd6d3"
+        },
+        "nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "native_folder_picker": "NOT_RUN"
+      },
+      "artifact": {
+        "id": 16725067562,
+        "bytes": 3301177,
+        "sha256": "eb6e2a9760e99344e5b583cd7d72e9a586e16af3de73ce03c013b92445c8fe84",
+        "actual_download_verified": true,
+        "zip_members": 18,
+        "outer_crc": "PASS",
+        "wheel_crc": "PASS",
+        "wheel_sha256": "31950d57c3e0741e43faa09ee2cf274b8be7f1d6f9fb28c4733aa96f7cf3340f",
+        "record_rows": 628,
+        "verified_hashed_rows": 627,
+        "record_inventory_exact": true,
+        "python_files": 539,
+        "python_git_blob_manifest_sha256": "498baeb85fca60b50ce2e4b612a0bda0922f1d26c98e48e45a0851354188f73d"
+      },
+      "scope": "Actual original hosted Windows primary logs, artifact hashes and embedded process receipts. Original source and installed counts are repeated modes, not 910 distinct tests. No full installed/current SHA carry."
+    },
+    "linux": {
+      "job": 151380884645,
+      "status": "FAIL_PROVISIONING",
+      "step": "Prepare and verify actual FFmpeg",
+      "apt_exit": 100,
+      "failure": "Microsoft vendor feed HTTP 403 while Ubuntu official indexes downloaded; global apt-get update aborted.",
+      "source": "NOT_RUN",
+      "installed": "NOT_RUN",
+      "native": "NOT_RUN"
+    }
+  },
+  "base_sha": "3e5529d0c1fd8724fd2035ea8ba5a6d20ea23620",
+  "base_tree": "ae04aa2e88d4105eb2b9c763d3c1295f5324b62f",
+  "candidate_sha": "2742ea8b7929326190b3c7d43e4e32461d62ec03",
+  "candidate_tree": "4e6f8ba5dff38b251a3635de6fa9309949403b97",
+  "product_subtree_unchanged": "801ac51b3d1a427a7639fc160e21c7f0e5171be2",
+  "pr": 4283,
+  "workflow": {
+    "path": ".github/workflows/resonance-product-completion.yml",
+    "preimage": "22b8a5057ecbe86283776e48c4170ce7b36a43e2",
+    "postimage": "7cbba3fce222620a288cc3aaa38a7dad2edd98c8",
+    "changed_lines": "9 additions/2 deletions",
+    "verified_scope": "Ubuntu FFmpeg fallback only; existing tests, Windows path, package version, permissions, triggers and artifact requirements unchanged. Reuse runner official nonempty signed Ubuntu source list for both apt update/install; update error mode any; no signature/TLS bypass, global config edits or ignored failure."
+  },
+  "local": {
+    "environment": "Linux CPython 3.13.5, apt-get 3.0.3",
+    "checks": 9,
+    "failed": 0,
+    "original_block_fnv64": "2ef7fc8b13ff7088",
+    "fixed_block_fnv64": "358252d139059574",
+    "actual_apt_uri_targets": 20,
+    "official_suites": [
+      "noble",
+      "noble-updates",
+      "noble-backports",
+      "noble-security"
+    ],
+    "scope": "Exact inline Python command block executed with controlled subprocess/Path fixtures. Actual APT --print-uris uses disposable two-source fixtures, no network, sudo, install or host config mutation. Original update failure abort reproduced with controlled vendor 403. Corrected scope tested, real apt URI resolver excludes Microsoft and retains official URI plan and signed declarations. Missing/empty Ubuntu source or update/install failure remains fatal.",
+    "encoding": "gzip then base64; decode to raw original bytes",
+    "script": {
+      "filename": "verify_apt_scope.py",
+      "sha256": "6a267caf564461d66dc043202b8e3890e0ca2acadef27383e5c4410c8ac005f5",
+      "bytes": 6711,
+      "gzip_sha256": "8105bf80b434a42b63004d3fb92a9f6bb3047a624c0353bbaf13340476d301e3",
+      "base64_fnv64": "95d4447d58816d8b",
+      "data": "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"
+    },
+    "log": {
+      "filename": "replay.log",
+      "sha256": "27ebf847a6fde7eda9dfad30674ea4e640d635df4e8e9e1242d39affbe34fab1",
+      "bytes": 662,
+      "gzip_sha256": "aecf2be0c0b1fe6259d4afc966f10008e08b35ffeedb41c3eda8094c7f2b882b",
+      "base64_fnv64": "8313c5568398f4f0",
+      "data": "H4sIAAAAAAAC/5VSuVIDMQzt8xX6gHAFAiRUNJmhYRiuXrG1iwbH9lj2svl75I2TiobWeofek01IiUwmC1sXzDdsnj9vb9ZwvbxfLBf26np1uVwt725mL49vb2sIiXv26CBRTMEWQwIdsmPfA8YMJVrMNAcfgL1kdK4ROx7V4jC+aCMoQiC4I6AxOjacQbj3ZM8klGR0ZkKkJkAjS642m80ukroNga3A48s7kM+cyO0bcsciFRi6TjV116ZW9xQwLkgNS11IVOlH/V3M+39yTuhDrgldFKGLaroONeQfVZxYxxr+oDUomlwUWEN+vD5BdOi1COOK1d4H8jakOcREQmnQFxoo7eFjW3wukDH1lAG9hclEA4EUziRN/BiRx1zdt3sdQfHmC31Pdj7dAqeRJeMwYebgRS+fkfVIs+ZTFzt4yRoWl7MVmC8y3wIRRVt7qAW0HDHxwI5UfYpkw493Ae3pP9BIpuhXPJ/9Ao0r3y6WAgAA"
+    },
+    "reproduce": "Decode script.data with base64 then gzip, verify raw SHA256. Run python -B verify_apt_scope.py .github/workflows/resonance-product-completion.yml from exact candidate checkout. Without path argument the nine local checks are performed; checkout argument adds a source identity assertion."
+  },
+  "prior_composition": {
+    "sha": "c206c449ab22149589d312186c57d926709f899b",
+    "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+    "live_drift": "2 commits, 3 paths: res02-receiver-document-snapshot.yml, reader/source_file.py, tests/reader/test_res02_source_view_cancel.py. Original local 214+15 remains exact prior composition only; preserve new reader work on reception.",
+    "runs": [
+      49229930193,
+      49229007822,
+      49225378496
+    ],
+    "status": "QUEUED_AT_OBSERVATION"
+  },
+  "coordination": {
+    "pr4175": "Same approach in disjoint res03-source-audio.yml only; no overwrite or duplicate. Incorporates Error-Mode=any and nonempty source checks.",
+    "pr4167": "Same integrated workflow, different selector scope. Preserve complete additive suite union; Linux dependency block before change verified identical on its head8db50896."
+  },
+  "ci": {
+    "run": 49234800608,
+    "status": "QUEUED",
+    "jobs": [
+      {
+        "id": 151466986961,
+        "os": "Windows"
+      },
+      {
+        "id": 151466987337,
+        "os": "Linux"
+      }
+    ],
+    "natural_existing_workflow": true,
+    "duplicate_unchanged_dispatch": false,
+    "other_live_product_run": 49234494009
+  },
+  "limits": "Original Windows archive is actual ca3234786 evidence only. APT local resolver proof is not hosted signed package acquisition or source/installed PASS. Current workflow-only candidate has unchanged product subtree relative to live3e5529d0, but existing product runtime evolved since original ca323. No canonical/main merge, no final package, CEU or common-candidate promotion.",
+  "next_action": "Consume exact #4283 natural run49234800608 Linux actual signed Ubuntu FFmpeg setup, then full original source/installed suites; confirm Windows exact result, current parent and #4167 selector union, independent review before expected-head reception. Preserve all prior pending gates and original Windows PASS scope.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4283",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49207756513",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49207756513/job/151380884645",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49207756513/job/151380884398",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49207756513/artifacts/16725067562",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234800608",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4175",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167"
+  ]
+}
