@@ -34,8 +34,8 @@ def preview(first, second, *, cancelled=lambda: False):
     conflicts, blockers, counts = [], [], {}
     identities = [sha256(), sha256()]
     check_stop(cancelled)
-    with close_merge_database(read_database(first)) as a, \
-            close_merge_database(read_database(second)) as b:
+    with close_merge_database(read_database(first), cancelled=cancelled) as a, \
+            close_merge_database(read_database(second), cancelled=cancelled) as b:
         for table in TABLES:
             totals = [0, 0, 0]
             for key, left, right in paired(a, b, table, cancelled):

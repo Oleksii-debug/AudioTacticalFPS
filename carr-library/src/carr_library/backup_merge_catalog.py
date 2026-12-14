@@ -87,9 +87,10 @@ def read_database(path):
     return db
 
 
-def close_merge_database(db):
-    return _close_stage_resource(db, label='Merge SQLite connection',
-                                 close_errors=(sqlite3.Error, OSError))
+def close_merge_database(db, *, cancelled=None):
+    return _close_stage_resource(
+        db, label='Merge SQLite connection', close_errors=(sqlite3.Error, OSError),
+        cleanup_failure_check=(lambda: check_stop(cancelled)) if cancelled is not None else None)
 
 
 def conflict_id(kind, name, key):
@@ -225,8 +226,8 @@ def preview(first, second, *, cancelled=lambda: False):
     conflicts, blockers, counts = [], [], {}
     identities = [sha256(), sha256()]
     check_stop(cancelled)
-    with close_merge_database(read_database(first)) as a, \
-            close_merge_database(read_database(second)) as b:
+    with close_merge_database(read_database(first), cancelled=cancelled) as a, \
+            close_merge_database(read_database(second), cancelled=cancelled) as b:
         for table in TABLES:
             first_count = second_count = merged_count = 0
             for key, left, right in paired(a, b, table, cancelled):
