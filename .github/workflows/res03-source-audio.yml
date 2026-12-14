@@ -27,6 +27,8 @@ on:
       - 'carr-library/tests/audio/test_res03_render_stop.py'
       - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
       - 'carr-library/tests/audio/test_res03_batch_status.py'
+      - 'carr-library/tests/audio/test_res03_book_store_cancel.py'
+      - 'carr-library/tests/audio/test_res03_book_store_cleanup.py'
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
@@ -71,6 +73,8 @@ on:
       - 'carr-library/tests/audio/test_res03_render_stop.py'
       - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
       - 'carr-library/tests/audio/test_res03_batch_status.py'
+      - 'carr-library/tests/audio/test_res03_book_store_cancel.py'
+      - 'carr-library/tests/audio/test_res03_book_store_cleanup.py'
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
@@ -261,13 +265,15 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           set -euo pipefail
-          python -m pytest -q tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_res03_batch_status.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
+          python -m pytest -q tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_res03_batch_status.py tests/audio/test_res03_book_store_cancel.py tests/audio/test_res03_book_store_cleanup.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/book-render-stop.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) >= 151, suites
           status_cases = [case for suite in suites for case in suite.findall('testcase') if case.get('classname', '').endswith('test_res03_batch_status')]
           assert len(status_cases) == 42, status_cases
+          store_cleanup = [case for suite in suites for case in suite.findall('testcase') if case.get('classname', '').endswith('test_res03_book_store_cleanup')]
+          assert len(store_cleanup) == 8, store_cleanup
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Native chapter metadata and encoded table geometry

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/res13-keyboard-modal-lifetime.yml'
       - 'carr-library/src/carr_library/ui/keyboard_settings.py'
       - 'carr-library/tests/ui/test_keyboard_manager.py'
+      - 'carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py'
       - 'carr-library/tests/ui/test_res13_keyboard_live_selection.py'
       - 'carr-library/tests/ui/test_native_keyboard_modal_lifetime.py'
 
@@ -71,6 +72,7 @@ jobs:
         run: |
           $suites = @(
             'tests/ui/test_keyboard_manager.py',
+            'tests/ui/test_res13_keyboard_dialog_cleanup.py',
             'tests/ui/test_res13_keyboard_live_selection.py',
             'tests/ui/test_res13_structured_keymap_conflicts.py',
             'tests/ui/test_res13_keyboard_diagnostics.py',

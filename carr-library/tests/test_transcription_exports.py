@@ -351,3 +351,64 @@ def test_stage_substitution_during_final_flush_never_publishes_foreign_content(
     other, = tmp_path.glob('.transcription-export-*')
     assert (other / 'foreign.txt').read_bytes() == b'Never publish or remove this'
     assert (retained[0] / 'transcription-export.json').exists()
+
+
+@pytest.mark.parametrize('kind', ['stop', 'io', 'validation'])
+@pytest.mark.parametrize('cleanup_mode', ['remove', 'replace'])
+def test_primary_export_error_survives_failed_owned_stage_cleanup(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, kind, cleanup_mode):
+    service, _, _, identity, _ = complete(prepared_environment)
+    summary = service.completed(identity)
+    target = tmp_path / 'Транскрипт retry'
+    primary = {'stop': InterruptedError('Primary Stop'),
+               'io': OSError('Primary export I/O failure'),
+               'validation': ValueError('Primary export validation failure')}[kind]
+    publish, remove = jobs.publish_noreplace, shutil.rmtree
+    stages = []
+    saved = tmp_path / 'retained-original-stage'
+
+    def fail_final_publish(source, destination, **kwargs):
+        if Path(destination) != target:
+            return publish(source, destination, **kwargs)
+        stage = Path(source)
+        assert stage.name.startswith('.transcription-export-')
+        stages.append(stage)
+        if cleanup_mode == 'replace':
+            stage.rename(saved)
+            stage.mkdir()
+            (stage / 'foreign.txt').write_bytes(b'Unrelated replacement must survive')
+        raise primary
+
+    def fail_stage_remove(path, *args, **kwargs):
+        if stages and Path(path) == stages[0]:
+            raise OSError('Synthetic owned-stage cleanup failure')
+        return remove(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'publish_noreplace', fail_final_publish)
+        if cleanup_mode == 'remove':
+            patch.setattr(shutil, 'rmtree', fail_stage_remove)
+        with pytest.raises(type(primary)) as caught:
+            export_results(service, identity, target)
+        assert caught.value is primary
+        assert any('stage cleanup also failed' in note for note in primary.__notes__)
+    assert not target.exists()
+    stage, = stages
+    if cleanup_mode == 'replace':
+        assert (stage / 'foreign.txt').read_bytes() == b'Unrelated replacement must survive'
+        retained = saved
+    else:
+        retained = stage
+    old_receipt = (retained / 'transcription-export.json').read_bytes()
+    assert service.completed(identity)['completion_sha256'] == summary['completion_sha256']
+    result = export_results(service, identity, target,
+                            expected_completion_sha256=summary['completion_sha256'])
+    assert result['status'] == 'complete'
+    receipt = jobs.read_json(target / 'transcription-export.json')
+    for row in receipt['outputs']:
+        original = Path(summary['results_root']) / row['path']
+        assert (target / 'files' / row['path']).read_bytes() == original.read_bytes()
+        assert hashlib.sha256(original.read_bytes()).hexdigest() == row['sha256']
+    assert (retained / 'transcription-export.json').read_bytes() == old_receipt
+    if cleanup_mode == 'replace':
+        assert (stage / 'foreign.txt').read_bytes() == b'Unrelated replacement must survive'

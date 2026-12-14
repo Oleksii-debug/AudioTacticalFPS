@@ -145,13 +145,16 @@ def _bytes(value, *, cancelled=lambda: False):
 def _read(path, cancelled):
     check_cancelled(cancelled)
     path = local_path(path)
-    if regular(path).st_size > MAX_BYTES:
+    size = regular(path).st_size
+    check_cancelled(cancelled)
+    if size > MAX_BYTES:
         raise ValueError('Choose a subtitle file of at most 16 MiB.')
     raw = bytearray()
     with jobs.verified_reader(path) as stream:
         while len(raw) <= MAX_BYTES:
             check_cancelled(cancelled)
             block = stream.read(min(65536, MAX_BYTES + 1 - len(raw)))
+            check_cancelled(cancelled)
             if not block:
                 break
             raw.extend(block)
