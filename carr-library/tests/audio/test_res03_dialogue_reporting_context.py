@@ -244,6 +244,20 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
     ('«Відчини ворота.» сказав Нещодавно.', 'Dialogue'),
     ('«Відчини ворота.» сказав Щойно.', 'Dialogue'),
     ('«Відчини ворота.» сказав Раніше.', 'Dialogue'),
+    ('Again said, “Open the gate.”', 'Dialogue'),
+    ('Знову сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Вперше сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Востаннє сказала: «Відчини ворота.»', 'Dialogue'),
+    ('Наразі сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Нині сказала: «Відчини ворота.»', 'Dialogue'),
+    ('Зараз сказав: «Відчини ворота.»', 'Dialogue'),
+    ('“Open the gate.” said Again.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Знову.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Вперше.', 'Dialogue'),
+    ('«Відчини ворота.» сказала Востаннє.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Наразі.', 'Dialogue'),
+    ('«Відчини ворота.» сказала Нині.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Зараз.', 'Dialogue'),
 ))
 def test_explicit_report_review_role(source, expected):
     proposal = suggest(source)
@@ -273,6 +287,9 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         ('At Last said,', ''), ('Meanwhile said,', ''),
         ('Невдовзі сказав:', ''), ('Нещодавно сказав:', ''),
         ('Щойно сказав:', ''), ('Раніше сказав:', ''),
+        ('Again said,', ''), ('Знову сказав:', ''), ('Вперше сказав:', ''),
+        ('Востаннє сказала:', ''), ('Наразі сказав:', ''), ('Нині сказала:', ''),
+        ('Зараз сказав:', ''),
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
@@ -293,6 +310,8 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         'said Tonight.', 'said Recently.', 'said Earlier.', 'said Previously.',
         'said Soon.', 'said Once.', 'said At Last.', 'said Meanwhile.',
         'сказав Невдовзі.', 'сказав Нещодавно.', 'сказав Щойно.', 'сказав Раніше.',
+        'said Again.', 'сказав Знову.', 'сказав Вперше.', 'сказала Востаннє.',
+        'сказав Наразі.', 'сказала Нині.', 'сказав Зараз.',
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', '', after)
         assert turn.review_role == 'Dialogue'
@@ -313,6 +332,27 @@ def test_named_review_prefill_does_not_change_source_or_approve_automatically(tm
     assert controller.draft.source_text == source
     expected = controller.plan()
     path = tmp_path / 'named-prefill.json'
+    controller.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == expected
+
+
+
+def test_temporal_review_prefill_does_not_mutate_saved_project(tmp_path):
+    source = 'Знову сказав: «Відчини ворота.»\r\n— Чому?'
+    private = tmp_path / 'private'
+    private.mkdir()
+    controller = StudioController(private_root=private)
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert [turn.review_role for turn in proposal.turns] == ['Dialogue', 'Dialogue']
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    controller.approve_dialogue_suggestions(proposal, ('', 'Other'))
+    assert controller.draft.source_text == source
+    expected = controller.plan()
+    path = tmp_path / 'temporal-prefill.json'
     controller.save(path)
     restored = StudioController(private_root=private)
     restored.open(path)
