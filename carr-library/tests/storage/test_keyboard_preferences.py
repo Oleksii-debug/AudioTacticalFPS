@@ -255,3 +255,163 @@ def test_external_edit_during_temporary_write_is_preserved(tmp_path, registry, m
         store.save({'library.import': 'Ctrl+J'}, registry)
     assert path.read_bytes() == external
     assert not list(tmp_path.glob('.*.tmp'))
+
+
+@pytest.mark.parametrize('operation', ['load', 'save'])
+@pytest.mark.parametrize('fault', ['fdopen', 'fdopen-control', 'io-close', 'control-close', 'close-only'])
+def test_owned_keymap_stream_releases_descriptor_and_retains_previous_state(
+        tmp_path, registry, monkeypatch, operation, fault):
+    from carr_library import keyboard_preferences as preferences
+    path = tmp_path / 'keyboard-shortcuts.json'
+    store = KeymapStore(path)
+    before = {'library.import': 'Ctrl+K'}
+    after = {'library.import': 'Ctrl+J'}
+    assert store.save(before, registry) == before
+    original = path.read_bytes()
+    assert store.load() == before
+    mode = 'rb' if operation == 'load' else 'wb'
+    primary = (KeyboardInterrupt('primary keymap control') if 'control' in fault
+               else OSError('primary keymap I/O failure'))
+    secondary = OSError('secondary keymap stream close')
+    descriptors, streams, closes = [], [], []
+    real_fdopen = os.fdopen
+
+    class FaultStream:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+        def read(self, *args):
+            if fault != 'close-only':
+                raise primary
+            return self.stream.read(*args)
+
+        def write(self, *args):
+            if fault != 'close-only':
+                raise primary
+            return self.stream.write(*args)
+
+        def close(self):
+            closes.append(self)
+            self.stream.close()
+            raise secondary
+
+    def fdopen(descriptor, selected_mode, *args, **kwargs):
+        if selected_mode != mode:
+            return real_fdopen(descriptor, selected_mode, *args, **kwargs)
+        descriptors.append(descriptor)
+        if fault.startswith('fdopen'):
+            raise primary
+        stream = FaultStream(real_fdopen(descriptor, selected_mode, *args, **kwargs))
+        streams.append(stream)
+        return stream
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(preferences.os, 'fdopen', fdopen)
+            expected = secondary if fault == 'close-only' else primary
+            kind = KeyboardInterrupt if isinstance(expected, KeyboardInterrupt) else KeymapError
+            with pytest.raises(kind) as caught:
+                if operation == 'load':
+                    store.load()
+                else:
+                    store.save(after, registry)
+            actual = caught.value if kind is KeyboardInterrupt else caught.value.__cause__
+            assert actual is expected
+            if fault in ('io-close', 'control-close'):
+                assert any('Keyboard settings stream close also failed: OSError' == note
+                           for note in getattr(actual, '__notes__', ()))
+        assert len(descriptors) == 1
+        assert closes == streams
+        with pytest.raises(OSError):
+            os.fstat(descriptors[0])
+    finally:
+        # Clean only the descriptor that this fixture saw while open; baseline
+        # fdopen failure deliberately leaves it open until this finally.
+        for descriptor in descriptors:
+            try:
+                os.fstat(descriptor)
+            except OSError:
+                continue
+            os.close(descriptor)
+    assert path.read_bytes() == original
+    assert not list(tmp_path.glob('.*.tmp'))
+    assert KeymapStore(path).load() == before
+    assert store.load() == before
+    assert store.save(after, registry) == after
+    assert KeymapStore(path).load() == after
+
+
+@pytest.mark.parametrize('operation', ['load', 'save'])
+@pytest.mark.parametrize('fault', ['descriptor-only', 'fdopen-and-close', 'fdopen-and-control'])
+def test_owned_keymap_descriptor_close_failure_keeps_error_precedence(
+        tmp_path, registry, monkeypatch, operation, fault):
+    from carr_library import keyboard_preferences as preferences
+    path = tmp_path / 'keyboard-shortcuts.json'
+    store = KeymapStore(path)
+    before = {'library.import': 'Ctrl+K'}
+    after = {'library.import': 'Ctrl+J'}
+    store.save(before, registry)
+    original = path.read_bytes()
+    mode = 'rb' if operation == 'load' else 'wb'
+    primary = OSError('primary construction failure')
+    secondary = (KeyboardInterrupt('new close interruption')
+                 if fault == 'fdopen-and-control' else OSError('descriptor close failure'))
+    descriptors, closes = [], []
+
+    class LocalOS:
+        def __getattr__(self, name):
+            return getattr(os, name)
+
+        def fdopen(self, descriptor, selected_mode, *args, **kwargs):
+            if selected_mode == mode:
+                descriptors.append(descriptor)
+                if fault.startswith('fdopen'):
+                    raise primary
+            return os.fdopen(descriptor, selected_mode, *args, **kwargs)
+
+        def close(self, descriptor):
+            os.close(descriptor)
+            if descriptor in descriptors:
+                closes.append(descriptor)
+                raise secondary
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(preferences, 'os', LocalOS())
+            expected = primary if fault == 'fdopen-and-close' else secondary
+            kind = KeyboardInterrupt if isinstance(expected, KeyboardInterrupt) else KeymapError
+            with pytest.raises(kind) as caught:
+                if operation == 'load':
+                    store.load()
+                else:
+                    store.save(after, registry)
+            actual = caught.value if kind is KeyboardInterrupt else caught.value.__cause__
+            assert actual is expected
+            if fault == 'fdopen-and-close':
+                assert 'Keyboard settings descriptor close also failed: OSError' in actual.__notes__
+            if fault == 'fdopen-and-control':
+                assert 'Keyboard settings operation failed before descriptor close: OSError' in actual.__notes__
+        assert len(descriptors) == 1 and closes == descriptors
+        with pytest.raises(OSError):
+            os.fstat(descriptors[0])
+    finally:
+        for descriptor in descriptors:
+            try:
+                os.fstat(descriptor)
+            except OSError:
+                continue
+            os.close(descriptor)
+    assert path.read_bytes() == original
+    assert not list(tmp_path.glob('.*.tmp'))
+    assert KeymapStore(path).load() == before
+    assert store.save(after, registry) == after
+    assert KeymapStore(path).load() == after
