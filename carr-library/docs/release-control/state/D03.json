@@ -4827,7 +4827,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T17:23:43.196Z",
+  "updated_utc": "2026-12-14T17:55:21.912Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5750,8 +5750,7 @@
     "whole_criterion_promoted": false,
     "next_action": "Consume exact #4381 RES-03 run 49351192780 on head b21d4f0006b8e5a639987392030c36fc69c893ea. Require the exact Ubuntu and Windows source jobs to finish SUCCESS and inspect full primary logs/JUnit. Re-read current #2204 head and the three receiver path preimages; receive only the three qualified paths with expected-head protection, then run exact receiver Source+Installed qualification. Keep existing D03 gate statuses unchanged; no D03-B/D03-C physical or manual NVDA promotion.",
     "verification_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708430576"
-  }
-,
+  },
   "res15_d03_additional_temporal_prefill_adversarial_review_20261214": {
     "date": "2026-12-14",
     "gate": "D03-B",
@@ -5808,5 +5807,82 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708460409",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49351192780"
     ]
+  },
+  "res15_apstep31_temporal_prefill_adversarial_successor_prepared_20261214": {
+    "recorded_utc": "2026-12-14T17:55:21.912Z",
+    "status": "ADDITIONAL_TEMPORAL_FALSE_PREFILLS_FIXED_IN_SCRATCH_SUCCESSOR_FRAGMENT_REPLAY_12_OF_12_FULL_CI_NOT_RUN",
+    "direction": "D03-B",
+    "composite_pr": 4380,
+    "composite_head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "composite_runs": {
+      "product": 49350451540,
+      "res08": 49350451297,
+      "both": "queued",
+      "head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b"
+    },
+    "donor_pr": 4381,
+    "donor_head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+    "donor_run": {
+      "id": 49351192780,
+      "status": "queued",
+      "ubuntu_job": 151872632966,
+      "windows_job": 151872633618
+    },
+    "scratch_successor": {
+      "branch": "scratch/resonance-83-suite-d03-expanded-temporal-d08-stop-20261214",
+      "parent": "96c3639d52e08c3f557f8f8d96a1e8ffbea873f1",
+      "commit": "00a447a82e10863c1d374879980a286e64c42ab5",
+      "tree": "4809702578e0e25ab63e29961f3a1a3284a65104",
+      "source_blob": "e6c5e2f9aae9647406fdf3e997c9c2b4955ee39b",
+      "test_blob": "2dd5e8bdd64e89970a8907663e6d13f96407d0e0",
+      "compare": "1 ahead / 0 behind; only dialogue_suggestions.py and test_res03_dialogue_reporting_context.py"
+    },
+    "correction": {
+      "additional_denials": [
+        "tonight",
+        "recently",
+        "earlier",
+        "previously",
+        "soon",
+        "once",
+        "meanwhile",
+        "at last",
+        "невдовзі",
+        "нещодавно",
+        "щойно",
+        "раніше"
+      ],
+      "implementation": "Reject the complete normalized multiword candidate against the deny set as well as checking individual words; add all 12 negatives to direct and normal suggest() consumer tests.",
+      "added_negative_cases": 12,
+      "existing_audio_studio_review_role_sites_preserved": 2
+    },
+    "fragment_replay": {
+      "environment": "CPython 3.13.5 Linux x86_64",
+      "status": "PASS",
+      "negative_cases": 12,
+      "rejected": 12,
+      "positive_controls": 2,
+      "positives": [
+        "Lena said: -> Lena",
+        "Lena Brooks said, -> Lena Brooks"
+      ],
+      "scope": "Extracted exact _NAME_WORD/_REPORT_VERB/_REVIEW_BEFORE/_REVIEW_NON_NAMES/_review_name logic transcribed from source. Full module and suggest() consumer NOT_RUN."
+    },
+    "verified_scope": "All 13 D03 tests already present in #4380 retained; two tests from #4381 and 12 additional temporal/discourse negative cases added. Fragment replay rejects all 12 new terms and retains two named-speaker positive controls. #4380 audio_studio.py remains unchanged and retains both review_role display sites. No full pytest, CI, installed product, independent episode-quality, physical listening or NVDA acceptance.",
+    "test_command": "Full repository pytest NOT_RUN. Extracted helper-fragment replay: 12/12 negatives rejected, 2/2 positives retained.",
+    "blocker": "#4381 exact source run49351192780 queued; #4380 product and RES-08 runs49350451540/49350451297 queued. D03 independent quality and manual/native acceptance remain separate.",
+    "next_action": "Keep #4381 and #4380 heads frozen while runs are queued. Consume exact #4381 Windows/Ubuntu source run and #4380 83-suite product/RES-08 runs; inspect primary logs/JUnit. If PASS, re-read live #2204 and changed-path preimages, compose prepared D08+D03 successor with expected-head protection, and require fresh exact-head 83-suite product Source+Installed and RES-08 dual-OS. Keep D03-B IN_PROGRESS and D03-C/manual quality separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708460409",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49351192780",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/00a447a82e10863c1d374879980a286e64c42ab5"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
