@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "step": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-2:28]",
+  "status": "SCOPED_RECEPTION_AUDITED_AND_INSTALLED_MODULE_REPLAY_PASS",
+  "scope": "D15-A/D16-A regression retention, not complete CEU or release qualification",
+  "identities": {
+    "canonical_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "product_pr": 2204,
+    "product_head": "7361acc10edcb8a03caed49d6f8adb09d7293625",
+    "product_tree": "b97dddf761e75ddfb12853a6ff28fa34de8f8839",
+    "merged_pr": 4142,
+    "premerge_receiver": "3e5529d0c1fd8724fd2035ea8ba5a6d20ea23620",
+    "tested_donor": "0b579ed8689c137bd39e0f1b2761258901321d84",
+    "donor_tree": "9043f1fea5680a221d29b223e5d37c80764d32e3",
+    "donor_src_subtree": "959991e09857571ef7c330ac120a84fd0a36c178",
+    "donor_tests_subtree": "606294a3499e4cd282e917cc5b607a984a05a642",
+    "receiver_src_subtree": "39a13b0aaf4e8c42825eb965bb0ae929893a8504",
+    "receiver_tests_subtree": "e782d50ff63e2ecabae696514eab538638cc9732",
+    "elected_common_candidate": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "candidate_ref": "res14/receive-product-privacy-https-20261208",
+    "historical_D17A_runtime": "18f265c072902911fa447387c6d0ae35bea57207",
+    "final_signed_windows_package": "NOT_RUN",
+    "release": "IN_PROGRESS"
+  },
+  "original_reception_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ed79d80634453e39335d0b810610ad183c764721/carr-library/docs/release-control/evidence/apstep27-20261214-res15-save-provider-reception.json",
+  "archive_audit": {
+    "run": 49209801590,
+    "method": "Downloaded original ZIP bytes from GitHub Actions, verified SHA256 against API metadata, all entries CRC via ZipFile.testzip, parsed exact tested-commit/source-tree/test-tree, strict text receipts and native JSON. Counts are executions, not unique project tests.",
+    "ubuntu": {
+      "job": 151386593417,
+      "artifact": 16726897281,
+      "sha256": "d0b2da85ee9a19835711ac7c2ae9f8206bcf0d7f4ae0814f05fafa7e3435742a",
+      "bytes": 39883,
+      "entries": 11,
+      "strict_receipts": 76,
+      "pass": 1845,
+      "fail": 0,
+      "skip": 0,
+      "save_all": 5,
+      "transport": 7
+    },
+    "windows": {
+      "job": 151386593723,
+      "artifact": 16726088963,
+      "sha256": "408082d541586dcd1e3f28594019bb4d88b171b16c08bf8280ad68a39cd1aad9",
+      "bytes": 143479,
+      "entries": 15,
+      "strict_receipts": 81,
+      "pass": 1830,
+      "fail": 0,
+      "skip": 0,
+      "save_all": 5,
+      "transport": 7,
+      "native_en_checks": 98,
+      "native_uk_checks": 98,
+      "native_en_sha256": "23ecbbec795c6dc7c168f69f9497a22d6ea1109552d42f36929a444f2e71d533",
+      "native_uk_sha256": "d7a68aa2fa70a604c8179f2f12531da4d0d5dd6a4fab6de543cc3f64c5984eca",
+      "native_manifest_sha256": "5e28a0014df8a2353e018a9e541e4e0273484e066a933398456f85099eac9d75",
+      "native_mode": "source-only",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "installed_package": "NOT_RUN"
+    },
+    "conditional_platform_steps": "Intentional OS-specific step skips not counted as skipped pytest cases."
+  },
+  "compatibility": {
+    "comparison": "Complete nontruncated Git trees, 8631 donor entries and 8641 receiver entries, 44 receiver commits ahead/0 behind donor; all three retained postimages and two provider probe dependencies equal.",
+    "native_manifest_loaded": 319,
+    "changed_loaded": 13,
+    "unchanged_loaded": 306,
+    "changed_src_total": 19,
+    "changed_native_paths": [
+      "audio/book_store.py",
+      "audio/managed.py",
+      "audio/media_worker.py",
+      "audio/playback_processing.py",
+      "reader/source_file.py",
+      "ui/bibliography_import.py",
+      "ui/export_destination.py",
+      "ui/keyboard_settings.py",
+      "ui/language_matrix.py",
+      "ui/language_matrix_labels.py",
+      "ui/reader_labels.py",
+      "ui/reading_desk.py",
+      "ui/translation_terminology.py"
+    ],
+    "decision": "Do not carry whole donor native PASS to current receiver; ordinary reading desk and other material loaded modules changed. APSTEP27 merge itself changed test/workflow files only; no data schema or migration in that change."
+  },
+  "actual_isolated_installed_replay": {
+    "historical_artifact": 16712115607,
+    "run": 49194582904,
+    "wheel_source": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "archive_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "record_hashed_entries": 627,
+    "record_mismatch": 0,
+    "archive_and_wheel_crc": "PASS",
+    "python": "3.13.5 Linux",
+    "test_path": "carr-library/tests/ui/test_res12_save_final_probe.py",
+    "test_blob": "bb62aae998445eee6f8b9a3f2ea959f16a228b89",
+    "command": "Install verified historical wheel to fresh target via python -m pip install --no-deps --no-index --target <target> <wheel>; copy exact test file; python -I -B with sys.path.insert(0, target), PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 and pytest.main(['-q','--strict-config','--strict-markers','--import-mode=importlib','-p','no:cacheprovider',test,'--junitxml='+receipt]); assert every loaded carr_library module is under target and hash each.",
+    "result": {
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "elapsed_seconds": 0.04,
+      "junit_sha256": "afd8b0f287aa2a57f0357bd0e43be1aa2d22424a10ad3dc846bed11c98e24e57",
+      "manifest_sha256": "febca8dbba3a4f4579a7cf3d101d2ba702e88459ed21e5a2ea18ddb91c772d36"
+    },
+    "loaded_exact_current_and_donor": {
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+      "ui/save_all.py": "0d67c4f8226f11effce089b5480b15a5083e72d2"
+    },
+    "scope": "Actual package installation in isolated local target, no source overlay, 5 exact recovered cases, six loaded product files byte-identical to current and donor. No claim current whole wheel, Windows/native UI/NVDA, provider probe installed result or final release."
+  },
+  "permanent_coverage": {
+    "recovery_workflow_blob": "cf258788dd4c36acc4823ed372c895316d899913",
+    "product_workflow_blob": "22b8a5057ecbe86283776e48c4170ce7b36a43e2",
+    "selector_owner_pr": 4167,
+    "selector_owner_head": "8db50896b30f1527285a3c484a080906b7de6abf",
+    "selector_owner_workflow_blob": "47196d873732dd46dfcd997a1bc59ab2d816c608",
+    "finding": "Both suites selected by permanent recovery source gate. Both absent from source+installed PRODUCT_REQUIRED_SUITES, including owner current union. Save All is genuine import-based and actual installed replay passed. Provider encoding uses repository probe scripts and deliberately unavailable COM fixture; retain as source transport, not installed product native evidence. Coordinate addition of Save All only with existing owner; no competing workflow change."
+  },
+  "gate_state": {
+    "newly_accepted_ceu": 0,
+    "D15A": "DONE historical",
+    "D16A": "DONE historical",
+    "D16B": "BLOCKED",
+    "D17A": "DONE historical exact 18f265c",
+    "D17B": "IN_PROGRESS",
+    "D17C": "BLOCKED",
+    "accepted_directions": [
+      11,
+      3,
+      14,
+      15
+    ]
+  },
+  "next_actions": [
+    {
+      "action": "Consume natural current recovery run49236590105 (both jobs queued) and product run49236580724 (pending). No duplicate execution.",
+      "exact_command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/ui/test_res12_save_final_probe.py tests/ui/test_res13_provider_encoding.py",
+      "expected": "5 + 7 strict PASS/0 FAIL/SKIP each OS; exact checkout, retained groups and hosted native receipts must independently settle. Already selected by recovery workflow, do not redispatch."
+    },
+    {
+      "action": "Coordinate existing #4167 owner to add tests/ui/test_res12_save_final_probe.py to PRODUCT_REQUIRED_SUITES in both source and --installed (full module, no duplicate), preserving 40-selector union and #4283 independent provisioning fix. Require new exact source/installed qualification before merge; do not add probe-only provider test as installed-native evidence."
+    },
+    {
+      "action": "Receive existing #4148 run49210779749 and #4151 framing49211029665 only after terminal exact gates, compare current preimages; no duplicate CI. D17-B still requires original P8/V3-08/rights/model/physical and candidate reconciliation."
+    }
+  ]
+}
