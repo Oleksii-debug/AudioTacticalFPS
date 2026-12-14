@@ -1,7 +1,7 @@
 name: RES-03 final publication source boundary
 on:
   push:
-    branches: ['resonance/res03-final-book-source-commit-20261210']
+    branches: ['resonance/res03-final-book-source-commit-20261210', 'resonance/res03-publication-dialog-read-ownership-20261214-apstep12']
     paths: ['carr-library/**', '.github/workflows/res03-final-book-source-commit.yml']
 permissions:
   contents: read
@@ -115,6 +115,7 @@ jobs:
             tests/audio/test_measured_book_audio.py \
             tests/audio/test_res03_publication_timeline.py \
             tests/ui/test_audio_publication.py \
+            tests/test_res13_publication_dialog.py \
             2>&1 | tee res03-final-book-source-commit-results/strict-source.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code -- src tests scripts

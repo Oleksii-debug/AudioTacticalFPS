@@ -26,6 +26,7 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
     dialog = wx.Dialog(parent, title=tr('Synchronized audiobook metadata'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, size=(700, 460))
     settled = False
+    reviewing = False
 
     def live_modal():
         # On MSW EndModal hides immediately, but IsModal can stay true
@@ -67,31 +68,43 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
         dialog.SetSizer(layout)
 
         def confirm(event):
-            nonlocal settled
-            if not live_modal():
+            nonlocal settled, reviewing
+            if reviewing or not live_modal():
                 return
+            reviewing = True
             try:
-                value = {'language': language_tag(fields['language'].GetValue().strip()),
-                         'creator': _text(fields['creator'].GetValue(), 'Creator', maximum=512, empty=True)}
-                if book_format == 'daisy-2.02':
-                    from ..audio.daisy import language_tag as daisy_language
-                    daisy_language(value['language'])
-                    publisher = fields['publisher'].GetValue()
-                    if not publisher.strip():
-                        raise ValueError('Enter a publisher for DAISY 2.02.')
-                    value['publisher'] = _text(publisher, 'Publisher', maximum=512)
-            except ValueError as exc:
+                try:
+                    language_value = fields['language'].GetValue()
+                    if not live_modal():
+                        return
+                    value = {'language': language_tag(language_value.strip())}
+                    creator = fields['creator'].GetValue()
+                    if not live_modal():
+                        return
+                    value['creator'] = _text(creator, 'Creator', maximum=512, empty=True)
+                    if book_format == 'daisy-2.02':
+                        from ..audio.daisy import language_tag as daisy_language
+                        daisy_language(value['language'])
+                        publisher = fields['publisher'].GetValue()
+                        if not live_modal():
+                            return
+                        if not publisher.strip():
+                            raise ValueError('Enter a publisher for DAISY 2.02.')
+                        value['publisher'] = _text(publisher, 'Publisher', maximum=512)
+                except ValueError as exc:
+                    if not live_modal():
+                        return
+                    status.ChangeValue(tr(str(exc)))
+                    if live_modal():
+                        status.SetFocus()
+                    return
                 if not live_modal():
                     return
-                status.ChangeValue(tr(str(exc)))
-                if live_modal():
-                    status.SetFocus()
-                return
-            if not live_modal():
-                return
-            settled = True
-            result.append(value)
-            dialog.EndModal(wx.ID_OK)
+                settled = True
+                result.append(value)
+                dialog.EndModal(wx.ID_OK)
+            finally:
+                reviewing = False
 
         dialog.Bind(wx.EVT_BUTTON, confirm, id=wx.ID_OK)
         fields['language'].SetFocus()

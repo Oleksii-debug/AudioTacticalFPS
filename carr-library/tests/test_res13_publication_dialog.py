@@ -255,3 +255,69 @@ def test_hide_during_metadata_read_cannot_settle_or_steal_focus(native, locale, 
         assert native.focused is focus and status.value == message
     assert open_dialog(native, locale, fmt, ready) is None
     assert native.dialog.ends == 1
+
+
+def _require_live_metadata_reads(dialog, fields):
+    reads = []
+    for key, control in fields.items():
+        original = control.GetValue
+
+        def read(key=key, original=original):
+            assert dialog.modal and dialog.shown, 'read from inactive publication dialog'
+            reads.append(key)
+            return original()
+
+        control.GetValue = read
+    return reads
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt, field', [
+    ('epub', 'language'),
+    ('daisy-2.02', 'language'),
+    ('daisy-2.02', 'creator'),
+])
+def test_cancel_during_one_metadata_read_never_touches_later_control(native, locale, fmt, field):
+    def ready(dialog, fields, status):
+        fields['language'].value = 'uk-UA'
+        fields['creator'].value = 'Автор — author'
+        if 'publisher' in fields:
+            fields['publisher'].value = 'Видавець'
+        reads = _require_live_metadata_reads(dialog, fields)
+        control = fields[field]
+        original = control.GetValue
+
+        def cancel_read():
+            value = original()
+            dialog.EndModal(native.ID_CANCEL)
+            return value
+
+        control.GetValue = cancel_read
+        focus, message = native.focused, status.value
+        dialog.handler(None)
+        assert reads == (['language'] if field == 'language' else ['language', 'creator'])
+        assert native.focused is focus and status.value == message
+
+    assert open_dialog(native, locale, fmt, ready) is None
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_reentrant_metadata_confirmation_cannot_begin_second_review(native, locale, fmt):
+    def ready(dialog, fields, status):
+        fields['language'].value = 'uk-UA'
+        fields['creator'].value = 'Автор — author'
+        if 'publisher' in fields:
+            fields['publisher'].value = 'Видавець'
+        reads = _require_live_metadata_reads(dialog, fields)
+        native.read_hook = lambda: dialog.handler(None)
+        dialog.handler(None)
+        assert native.read_hook is None
+        assert reads == list(fields)
+
+    expected = dict(language='uk-UA', creator='Автор — author')
+    if fmt == 'daisy-2.02':
+        expected['publisher'] = 'Видавець'
+    assert open_dialog(native, locale, fmt, ready) == expected
+    assert native.dialog.ends == 1
