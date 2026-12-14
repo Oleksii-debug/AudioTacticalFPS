@@ -458,16 +458,23 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             raise ValueError('DAISY SMIL metadata differs from its publication identity.')
         digest, size = sha256(), 0
         with archive.open('master.mp3') as stream:
-            while block := stream.read(1024 * 1024):
-                check(); size += len(block); digest.update(block)
+            while True:
+                check()
+                block = stream.read(1024 * 1024)
+                check()
+                if not block:
+                    break
+                size += len(block); digest.update(block)
                 if size > max_bytes:
                     raise ValueError('DAISY audio exceeds its byte budget.')
+        check()
         if {'size': size, 'sha256': digest.hexdigest()} != provenance.get('audio', {}).get('identity'):
             raise ValueError('DAISY audio differs from its verified source derivative.')
         if read('styles.css') != CSS:
             raise ValueError('DAISY stylesheet differs from the supported local profile.')
         check()
-        return provenance
+    check()
+    return provenance
 
 
 def inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):

@@ -1,0 +1,67 @@
+{
+  "schema": "resonance-bounded-local-regression/1",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-tv8xw57%3Achat%3Ageneration-2:25",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "historical_wheel": {
+    "source_sha": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "run": 49206443771,
+    "artifact": 16722858363,
+    "archive_sha256": "61691921f80d42b6195f82765b4c1856eab2dc5308083e2ff1dc977dca92e87c",
+    "wheel_sha256": "f0d24b512842bd0450c3edb39de1de1ed7e53dfee1c9fcfce14a2fedcf67593b",
+    "record_rows": 628,
+    "crc": "PASS"
+  },
+  "runtime": {
+    "source_preimage": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+    "source_postimage": "d7b4b0ca1a9040231635998b4fff56ce95554b73",
+    "current_base_overlays": {
+      "audio/managed.py": "aeb20a46cb9fc52c7ae7c3ac6f57ab271a160f0d",
+      "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+      "ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a"
+    },
+    "loaded_count": 94,
+    "ordered_path_blob_fnv64": {
+      "baseline": "5626f0dca74ce071",
+      "fixed": "cfb6a144d1938127"
+    },
+    "manifest_sha256": {
+      "baseline": "c863dedac04219f22f2c0e433ac3ef4aeaedf92304e751d407cb2f5d9783d084",
+      "fixed": "0a526da9469824e2864c2696b32a031eba763ea8b42d5d9b3317f4dfa5c1de0a"
+    }
+  },
+  "test_fragment_sha256": "ff1bc9a86706ef2044d887282ada7f59addc5dd9f5244c80373cf1fc208c2e5c",
+  "local": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "method": "Historical verified wheel with three exact live-base module overlays; separately run copied existing rendered fixture and exact additive test body. Real LibraryApp, StudioController, render_project, PublicationService.export_daisy, inspect_daisy and verify. Synthetic PCM only. Zip/MP3 read/close observers inject Stop and one altered observation; original archive not changed.",
+    "baseline": {
+      "pass": 1,
+      "fail": 3,
+      "skip": 0,
+      "junit_sha256": "9a3d966e6117678092385741f0ddf348c1dee27fd702d1cae06aa4daad781c51",
+      "failures": {
+        "archive_close": "No PublicationCancelled",
+        "audio_eof": "ValueError: DAISY audio differs from its verified source derivative.",
+        "audio_close": "ValueError: DAISY audio differs from its verified source derivative."
+      }
+    },
+    "fixed": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "acfdc2ff88812d95b4014bb2ddb5d9f22ecce4a0ea38bc16833dec3104efd077",
+      "cases": [
+        "archive_close",
+        "audio_eof",
+        "audio_close",
+        "ordinary_mismatch"
+      ],
+      "elapsed_seconds": 6.13
+    },
+    "preserved": "archive, existing receipt before retry, project, manifest, original rendered PCM; direct reopen and service verify; no extra synthesis",
+    "warnings": "356 pre-existing PurePath.is_reserved deprecation warnings per exact-base run"
+  },
+  "reproduce": "cd carr-library && python -B -m pytest -q tests/audio/test_publication.py -k test_daisy_retained_stop_before_result_or_digest_classification",
+  "gate": "Existing source-only pinned FFmpeg publication qualification template, temporary separate branch gate; all five full modules, both OS. Pending. No installed/current native, physical, model or whole CEU acceptance."
+}
