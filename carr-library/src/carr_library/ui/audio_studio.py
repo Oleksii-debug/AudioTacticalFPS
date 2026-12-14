@@ -3080,16 +3080,36 @@ class AudioStudioDialog:
 
     def reload_playback_devices(self, event=None):
         from ..audio.playback import playback_capabilities
-        from ..audio.playback_devices import output_devices as identified_output_devices
-        capabilities = playback_capabilities()
+        from ..audio.playback_devices import IS_WINDOWS, output_devices as identified_output_devices
         identity_error = None
-        if capabilities['available']:
+        reason = None
+        if IS_WINDOWS:
+            # The stable inventory already reports whether any WinMM outputs
+            # exist. Do not run a separate, unbounded capabilities enumeration
+            # on the GUI thread during AudioStudio construction.
             try:
-                identified = tuple(row for row in identified_output_devices() if row.selectable)
-            except (OSError, RuntimeError, ValueError) as exc:
+                inventory = tuple(identified_output_devices())
+                available = bool(inventory)
+                reason = None if available else 'Windows reports no audio output device.'
+                identified = tuple(row for row in inventory if row.selectable)
+            except TimeoutError as exc:
+                available = True
+                identified = ()
+                identity_error = str(exc)
+            except OSError as exc:
+                available = False
+                identified = ()
+                reason = str(exc)
+            except (RuntimeError, ValueError) as exc:
+                # A device exists but its stable identity could not be read.
+                # Keep only the explicit Windows-default choice.
+                available = True
                 identified = ()
                 identity_error = str(exc)
         else:
+            capabilities = playback_capabilities()
+            available = capabilities['available']
+            reason = capabilities['reason']
             identified = ()
         self.playback_device_bindings = [None, *identified]
         self.playback_device_ids = [None, *[row.index for row in identified]]
@@ -3098,8 +3118,8 @@ class AudioStudioDialog:
              for row in identified])
         self.playback_device.SetSelection(0)
         if event is not None:
-            if not capabilities['available']:
-                message = capabilities['reason']
+            if not available:
+                message = reason
             elif identity_error:
                 message = _studio_text(self,
                     'Explicit output selection is unavailable. Windows default output remains available. {reason}',
