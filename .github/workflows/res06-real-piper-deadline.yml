@@ -1,0 +1,116 @@
+name: RES-06 actual public Piper whole-attempt expiry
+on:
+  push:
+    branches: ['res06/real-piper-deadline-20261210']
+    paths:
+      - '.github/workflows/res06-real-piper-deadline.yml'
+      - 'carr-library/scripts/res06_real_piper_deadline.py'
+permissions:
+  contents: read
+concurrency:
+  group: res06-real-piper-deadline-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  real-piper-deadline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: src:.:scripts
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require exact source and public runtime dependencies without installing the application
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir res06-deadline-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
+          git rev-parse HEAD > res06-deadline-results/source-commit.txt
+          git rev-parse HEAD:carr-library > res06-deadline-results/product-tree.txt
+          git diff --exit-code
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          python -B -m pip check
+          python -B -m pip list --format=json > res06-deadline-results/python-dependencies.json
+          python -B - <<'PY'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PY
+          # Exact Ubuntu package versions observed in the qualified Qwen run
+          # 46985149347. Refuse unavailable versions instead of selecting newer code.
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
+          dpkg-query -W ffmpeg espeak-ng espeak-ng-data > res06-deadline-results/native-packages.txt
+          sha256sum "$(command -v ffmpeg)" "$(command -v ffprobe)" "$(command -v espeak-ng)" > res06-deadline-results/native-executables.sha256
+          ffmpeg -version > res06-deadline-results/ffmpeg-version.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Provision exact previously reviewed public Ukrainian Piper
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/prepare_piper_studio_runtime.py --language uk --destination "$RUNNER_TEMP/res06-deadline-piper"
+          cp "$RUNNER_TEMP/res06-deadline-piper/manifest.json" res06-deadline-results/piper-manifest.json
+      - name: Require actual Piper cancellation and checkpoint reuse
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          export RES06_PIPER_MANIFEST="$RUNNER_TEMP/res06-deadline-piper/manifest.json"
+          export RES06_PIPER_OUTPUT="$RUNNER_TEMP/res06-deadline-output"
+          trap 'if test -f "$RES06_PIPER_OUTPUT/result.json"; then cp "$RES06_PIPER_OUTPUT/result.json" res06-deadline-results/result.json; fi' EXIT
+          timeout --signal=TERM --kill-after=20s 360s python -B - numeric-loopback <<'PY' 2>&1 | tee res06-deadline-results/actual-expiry.txt
+          import os, runpy, sys
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          sys.argv = ['res06_real_piper_deadline.py',
+              '--manifest', os.environ['RES06_PIPER_MANIFEST'],
+              '--ffmpeg', os.environ['CARR_FFMPEG'],
+              '--output', os.environ['RES06_PIPER_OUTPUT']]
+          runpy.run_path('scripts/res06_real_piper_deadline.py', run_name='__main__')
+          PY
+          python -B - <<'PY'
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ['RES06_PIPER_OUTPUT']) / 'result.json').read_text())
+          assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
+          assert report['status'] == 'PASS'
+          assert report['observed_piper_pids'] and report['cancelled_checkpoint'] >= 1
+          assert report['human_listening'] == report['physical_gpu'] == report['NVDA'] == 'NOT_RUN'
+          PY
+      - name: Preserve source-bound diagnostic receipts only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-real-piper-deadline-${{ github.sha }}
+          path: carr-library/res06-deadline-results/
+          if-no-files-found: error
+          retention-days: 7
