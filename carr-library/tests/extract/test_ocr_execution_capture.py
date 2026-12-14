@@ -124,3 +124,74 @@ def test_invalid_time_budget_does_not_start_child(tmp_path, processes, value):
     with pytest.raises(ocr_process.OcrRuntimeError, match='time budget'):
         run('raise AssertionError("must not run")', tmp_path, remaining=lambda: value)
     assert processes == []
+
+
+@pytest.fixture
+def capture_close_notification(monkeypatch):
+    # Use real file-backed captures; observe their completed close boundary.
+    real_temporary_file = ocr_process.tempfile.TemporaryFile
+    closed = []
+
+    class NotifyClose:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self.stream.__enter__()
+
+        def __exit__(self, *args):
+            try:
+                return self.stream.__exit__(*args)
+            finally:
+                closed.append(True)
+
+    def install(patch):
+        patch.setattr(ocr_process.tempfile, 'TemporaryFile',
+                      lambda *args, **kwargs: NotifyClose(real_temporary_file(*args, **kwargs)))
+    return closed, install
+
+
+@pytest.mark.parametrize('signal', [InterruptedError, TimeoutError])
+def test_successful_child_settles_capture_before_return(tmp_path, monkeypatch, processes,
+                                                        capture_close_notification, signal):
+    closed, install = capture_close_notification
+    stop = signal('control signal during capture close')
+
+    def remaining():
+        if closed:
+            raise stop
+        return 5
+
+    root = tmp_path / 'Бібліотека Žilina'
+    root.mkdir()
+    with monkeypatch.context() as patch:
+        install(patch)
+        with pytest.raises(signal) as caught:
+            run('print("reviewed result")', root, remaining)
+        assert caught.value is stop
+    assert len(closed) == 2
+    assert len(processes) == 1 and processes[0].poll() == 0
+    assert not list(root.iterdir())
+    retry = run('print("reviewed result")', root)
+    assert retry.returncode == 0 and retry.stdout == b'reviewed result\n'
+    assert len(processes) == 2
+
+
+def test_primary_child_failure_is_not_reclassified_by_late_stop(tmp_path, monkeypatch,
+                                                               processes, capture_close_notification):
+    closed, install = capture_close_notification
+
+    def remaining():
+        if closed:
+            raise InterruptedError('late control signal')
+        return 5
+
+    with monkeypatch.context() as patch:
+        install(patch)
+        with pytest.raises(subprocess.CalledProcessError) as caught:
+            run('import sys; sys.stderr.buffer.write(b"primary failure"); sys.exit(7)',
+                tmp_path, remaining)
+    assert caught.value.returncode == 7
+    assert caught.value.stderr == b'primary failure'
+    assert len(closed) == 2
+    assert len(processes) == 1 and processes[0].poll() == 7
