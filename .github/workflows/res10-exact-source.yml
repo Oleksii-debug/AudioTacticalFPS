@@ -5,6 +5,7 @@ on:
       - 'resonance/res10-qualification-*'
       - 'resonance/res10-tsv-*'
       - 'resonance/res10-reading-publication-*'
+      - 'resonance/res10-reading-derivative-stop-20261214'
   workflow_dispatch:
 permissions:
   contents: read
@@ -205,7 +206,7 @@ jobs:
 
   windows-reading-publication:
     name: Windows reading-text publication and actual worker handoff
-    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch' || github.ref_name == 'resonance/res10-reading-derivative-stop-20261214'
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
