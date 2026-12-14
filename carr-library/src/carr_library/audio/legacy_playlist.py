@@ -349,6 +349,7 @@ def import_reviewed(review, *, cancelled=lambda: False):
     stage = Path(tempfile.mkdtemp(prefix='.legacy-playlist-', dir=review.library.parent))
     stage_identity = _identity(stage)
     published = None
+    primary = None
     try:
         with _source_lock(review.source_root, live=review.manifest_path is None):
             _guard(review, check)
@@ -410,17 +411,25 @@ def import_reviewed(review, *, cancelled=lambda: False):
                     raise
                 published = QueueImportResult(project_id, document, review.sha256, len(queue['items']))
     except BaseException as error:
+        primary = error
         if published is not None:
-            raise QueueImportCommittedError(published) from error
+            primary = QueueImportCommittedError(published)
+            raise primary from error
         raise
     finally:
         try:
             if optional_present(stage) and _identity(stage) == stage_identity:
                 shutil.rmtree(stage)
-        except BaseException as error:
-            if published is not None:
-                raise QueueImportCommittedError(published) from error
-            raise
+        except BaseException as cleanup:
+            if primary is not None:
+                # A secondary scratch failure cannot replace Stop, the initial
+                # failure, or the receipt of a project already published.
+                primary.add_note('Historical queue stage cleanup also failed: '
+                                 + type(cleanup).__name__)
+            elif published is not None:
+                raise QueueImportCommittedError(published) from cleanup
+            else:
+                raise
     return published
 
 
