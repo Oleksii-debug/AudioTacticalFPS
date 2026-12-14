@@ -70,6 +70,8 @@ UK = {
     'Choose every conflicting version before merging.': 'Перед об’єднанням виберіть версію кожного конфліктного запису.',
     'The selected library changed. Start the merge review again.': 'Вибрана бібліотека змінилася. Почніть перегляд об’єднання знову.',
     'Merge complete': 'Об’єднання завершено',
+    'The merge review dialog did not confirm closure.': 'Закриття діалогу перегляду об’єднання не підтверджено.',
+    'The merged library is saved; opening confirmation did not close.': 'Об’єднану бібліотеку збережено; діалог підтвердження відкриття не закрився.',
     'The verified merged library is ready. Open it now?': 'Перевірена об’єднана бібліотека готова. Відкрити її зараз?',
     'Open merged library': 'Відкрити об’єднану бібліотеку',
     'Open later': 'Відкрити пізніше',

@@ -182,7 +182,7 @@ def _checksum(frame, title):
         dialog.Destroy()
 
 
-def _complete(frame, receipt):
+def _complete(frame, receipt, *, admitted=lambda: True):
     import wx
     from .desktop_app import show_text
     tr = translator(frame)
@@ -201,7 +201,12 @@ def _complete(frame, receipt):
         dialog.SetYesNoLabels(tr('Open merged library'), tr('Open later'))
         open_now = dialog.ShowModal() == wx.ID_YES
     finally:
-        dialog.Destroy()
+        dismissed = dialog.Destroy() is not False
+    if not admitted():
+        return
+    if not dismissed:
+        frame.report(details + '\n\n' + tr('The merged library is saved; opening confirmation did not close.'))
+        return
     if open_now:
         frame._open_data_root(Path(receipt['root']))
     else:
@@ -219,8 +224,13 @@ def show_merge_backups(frame, event=None):
         frame.report(backup_translator(frame)('An operation is already running. Wait or choose Cancel current operation.'))
         return
     library, root = frame.library, Path(frame.library.root)
+    request = object()
+    frame._backup_merge_request = request
+    phase = 'selecting'
     def current():
-        return not getattr(frame, '_closing', False) and frame.library is library and Path(library.root) == root
+        return (not getattr(frame, '_closing', False) and frame.library is library
+                and Path(library.root) == root
+                and getattr(frame, '_backup_merge_request', None) is request)
     def admitted():
         return current() and not getattr(frame, 'working', False)
     def stopped():
@@ -248,26 +258,59 @@ def show_merge_backups(frame, event=None):
             raise ValueError('destination must be outside the source directory')
         values.append(destination)
 
-        def reviewed(review):
-            if stopped():
+        def completed(receipt):
+            nonlocal phase
+            if phase != 'applying':
                 return
-            dialog = make_review_dialog(frame, review)
+            phase = 'finished'
+            if not admitted():
+                return
+            previous = frame._backup_merge_prompt_active
+            frame._backup_merge_prompt_active = True
             try:
-                import wx
-                accepted = dialog.ShowModal() == wx.ID_OK
-                decisions = dict(dialog.decisions)
+                _complete(frame, receipt, admitted=admitted)
             finally:
-                dialog.Destroy()
-            if not accepted or not admitted():
-                return
-            def work():
-                if stopped():
-                    raise InterruptedError(tr('The selected library changed. Start the merge review again.'))
-                return merge_backups(*values, review_sha256=review['review_sha256'], decisions=decisions,
-                                     capacity_profile=profile, cancelled=stopped, content_cancelled=stopped)
-            return frame.run_job(tr('Merging reviewed backups'), work,
-                lambda receipt: _complete(frame, receipt) if current() else None)
+                frame._backup_merge_prompt_active = previous
 
+        def reviewed(review):
+            nonlocal phase
+            if phase != 'preview':
+                return
+            phase = 'reviewing'
+            if stopped() or not admitted():
+                phase = 'finished'
+                return
+            previous = frame._backup_merge_prompt_active
+            frame._backup_merge_prompt_active = True
+            try:
+                review_sha256 = review['review_sha256']
+                dialog = make_review_dialog(frame, review)
+                try:
+                    import wx
+                    accepted = dialog.ShowModal() == wx.ID_OK
+                    decisions = dict(dialog.decisions) if accepted else None
+                finally:
+                    dismissed = dialog.Destroy() is not False
+                if stopped() or not admitted():
+                    return
+                if not dismissed:
+                    frame.report(tr('The merge review dialog did not confirm closure.'))
+                    return
+                if not accepted:
+                    return
+                phase = 'applying'
+                def work():
+                    if stopped():
+                        raise InterruptedError(tr('The selected library changed. Start the merge review again.'))
+                    return merge_backups(*values, review_sha256=review_sha256, decisions=decisions,
+                                         capacity_profile=profile, cancelled=stopped, content_cancelled=stopped)
+                return frame.run_job(tr('Merging reviewed backups'), work, completed)
+            finally:
+                if phase == 'reviewing':
+                    phase = 'finished'
+                frame._backup_merge_prompt_active = previous
+
+        phase = 'preview'
         return frame.run_job(tr('Reviewing backup conflicts'),
             lambda: preview_merge(*values, capacity_profile=profile, cancelled=stopped,
                                   content_cancelled=stopped), reviewed)
