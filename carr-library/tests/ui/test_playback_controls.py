@@ -1292,3 +1292,115 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
         "Explicit output selection is unavailable. Windows default output remains available. invalid playback identity",
         True,
     )
+
+def test_audio_studio_async_inventory_reports_missing_device_and_keeps_default(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class DeferredExecutor:
+        def __init__(self):
+            self.operation = None
+            self.future = Future()
+
+        def submit(self, operation):
+            self.operation = operation
+            return self.future
+
+        def shutdown(self, wait=False, cancel_futures=True):
+            return None
+
+    calls, callbacks, messages = [], [], []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog.playback_device_bindings = [None]
+    dialog.playback_device_ids = [None]
+    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    dialog._playback_inventory_executor = DeferredExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows no-device path must not enumerate capabilities separately"))
+    monkeypatch.setattr(devices_module, "output_devices", lambda: (calls.append("inventory"), ())[1])
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    operation, future = dialog._playback_inventory_executor.operation, dialog._playback_inventory_executor.future
+    assert calls == []  # the GUI caller never executes the native inventory
+    assert future.set_running_or_notify_cancel()
+    future.set_result(operation())
+    assert len(callbacks) == 1
+    callbacks.pop(0)()
+
+    assert calls == ["inventory"]
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == ("Windows reports no audio output device.", True)
+
+
+def test_audio_studio_inventory_callback_does_not_retain_closed_dialog(monkeypatch):
+    import gc
+    import weakref
+    import carr_library.audio.playback_devices as devices_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class DeferredExecutor:
+        def __init__(self):
+            self.operation = None
+            self.future = Future()
+
+        def submit(self, operation):
+            self.operation = operation
+            return self.future
+
+        def shutdown(self, wait=False, cancel_futures=True):
+            return None
+
+    callbacks = []
+    executor = DeferredExecutor()
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    dialog._message = lambda *args, **kwargs: None
+    dialog._playback_inventory_executor = executor
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(devices_module, "output_devices", lambda: ())
+
+    dialog.reload_playback_devices(event=object())
+    future = executor.future
+    assert future.set_running_or_notify_cancel()
+    dialog.closed = True
+    dialog._shutdown_playback_inventory()
+    dialog_ref = weakref.ref(dialog)
+    del dialog
+    gc.collect()
+    assert dialog_ref() is None
+
+    future.set_result(())
+    assert callbacks == []
+
+

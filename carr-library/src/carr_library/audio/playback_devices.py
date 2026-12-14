@@ -6,12 +6,14 @@ paths to open. They are session choices, never restored hardware authority.
 import ctypes
 from dataclasses import dataclass
 import os
+import threading
 import time
 
 IS_WINDOWS = os.name == 'nt'
 MAX_DEVICES = 128
 MAX_INTERFACE_BYTES = 64 * 1024
 MAX_ENUMERATION_SECONDS = 2.0
+_INVENTORY_LOCK = threading.Lock()
 # Reviewed Microsoft SDK mmddk.h at b07213e28bcc48221c155024f9c5e0e1a92c6497.
 DRV_QUERYDEVICEINTERFACE = 0x0800 + 12
 DRV_QUERYDEVICEINTERFACESIZE = 0x0800 + 13
@@ -182,6 +184,8 @@ def output_devices(*, cancelled=lambda: False, timeout_seconds=MAX_ENUMERATION_S
 
     WinMM has no cancellation handle for these synchronous queries. The deadline
     prevents another query or a late result, but cannot interrupt an OS call.
+    A process-wide nonblocking lock prevents a second dialog from starting a
+    concurrent native enumeration while an earlier driver call is still running.
     """
     if (type(timeout_seconds) not in (int, float)
             or not 0 < timeout_seconds <= MAX_ENUMERATION_SECONDS):
@@ -193,13 +197,19 @@ def output_devices(*, cancelled=lambda: False, timeout_seconds=MAX_ENUMERATION_S
         if time.monotonic() >= deadline:
             raise TimeoutError('Playback output discovery exceeded its time budget. Reload devices.')
     check()
-    library = _winmm()
-    first = _inventory(library, check=check)
-    second = _inventory(library, check=check)
-    check()
-    if first != second:
-        raise RuntimeError('The playback devices changed while being listed. Reload devices.')
-    return first
+    if not _INVENTORY_LOCK.acquire(blocking=False):
+        raise TimeoutError('Playback output discovery is already running. Reload devices.')
+    try:
+        check()
+        library = _winmm()
+        first = _inventory(library, check=check)
+        second = _inventory(library, check=check)
+        check()
+        if first != second:
+            raise RuntimeError('The playback devices changed while being listed. Reload devices.')
+        return first
+    finally:
+        _INVENTORY_LOCK.release()
 
 
 def resolve_output(device, *, cancelled=lambda: False):
