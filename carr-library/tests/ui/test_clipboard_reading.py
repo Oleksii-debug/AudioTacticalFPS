@@ -164,3 +164,89 @@ def test_ukrainian_clipboard_action_and_validation_preserve_exact_snapshot(tmp_p
     NarrationActions(frame).clipboard()
     assert len(projects) == 1
     assert messages == ['Не вдалося відкрити копію з буфера обміну: Буфер обміну не містить тексту Unicode.']
+
+
+def _failed_clipboard_close(clipboard):
+    failure = RuntimeError('Native clipboard close failed')
+    close = clipboard.Close
+
+    def fail():
+        close()
+        raise failure
+
+    clipboard.Close = fail
+    return close, failure
+
+
+@pytest.mark.parametrize('error', [OSError, KeyboardInterrupt, SystemExit])
+def test_capture_and_close_failures_retain_exact_primary(error):
+    clipboard = Clipboard()
+    primary = error('Native clipboard transfer interrupted')
+
+    def interrupted():
+        raise primary
+
+    clipboard.on_read = interrupted
+    _failed_clipboard_close(clipboard)
+    with pytest.raises(error) as caught:
+        read_clipboard_text(wx_module=runtime(clipboard))
+    assert caught.value is primary
+    assert caught.value.__notes__ == ['Clipboard close also failed; no reading copy was opened.']
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (1, 1, 1)
+
+
+@pytest.mark.parametrize('mode, message, reads', [
+    ('format', 'The clipboard does not contain Unicode text.', 0),
+    ('capture', 'Clipboard text could not be captured. Copy it again and retry.', 1),
+])
+def test_native_close_failure_does_not_replace_primary_refusal(mode, message, reads):
+    clipboard = Clipboard()
+    setattr(clipboard, 'supported' if mode == 'format' else 'capture', False)
+    _failed_clipboard_close(clipboard)
+    with pytest.raises(ValueError) as caught:
+        read_clipboard_text(wx_module=runtime(clipboard))
+    assert str(caught.value) == message
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (1, 1, reads)
+
+
+def test_close_failure_after_transfer_prevents_return_and_explicit_retry_is_exact():
+    clipboard = Clipboard()
+    close, failure = _failed_clipboard_close(clipboard)
+    with pytest.raises(RuntimeError) as caught:
+        read_clipboard_text(wx_module=runtime(clipboard))
+    assert caught.value is failure
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (1, 1, 1)
+    clipboard.Close = close
+    assert read_clipboard_text(wx_module=runtime(clipboard)) == clipboard.text
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (2, 2, 2)
+
+
+def test_current_ukrainian_clipboard_action_retains_primary_and_retries_only_explicitly(tmp_path, monkeypatch):
+    from carr_library.ui import clipboard_reading, narration_editor
+    frame, messages = frame_for(tmp_path)
+    frame.ui_language = 'uk'
+    clipboard = Clipboard('😀 e\u0301\r\nТочний текст 🦉.')
+    clipboard.supported = False
+    close, _ = _failed_clipboard_close(clipboard)
+    original_capture = clipboard_reading.read_clipboard_text
+    monkeypatch.setattr(clipboard_reading, 'read_clipboard_text',
+                        lambda: original_capture(wx_module=runtime(clipboard)))
+    projects = []
+    monkeypatch.setattr(narration_editor, 'open_narration_editor',
+                        lambda parent, store, project, **options: projects.append(project))
+    action = NarrationActions(frame)
+    action.clipboard()
+    assert projects == []
+    assert messages == ['Не вдалося відкрити копію з буфера обміну: Буфер обміну не містить тексту Unicode.']
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (1, 1, 0)
+    assert not (tmp_path / 'narration-projects').exists()
+
+    clipboard.supported = True
+    clipboard.Close = close
+    action.clipboard()
+    assert len(projects) == 1
+    assert projects[0].original_text == projects[0].current_text == clipboard.text
+    assert projects[0].source_location is None and projects[0].original_path is None
+    assert (clipboard.opened, clipboard.closed, clipboard.reads) == (2, 2, 1)
+    assert len(messages) == 1
+    assert not (tmp_path / 'narration-projects').exists()
