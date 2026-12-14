@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:53:21.612Z",
+  "updated_utc": "2026-12-14T19:59:44.665Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11688,5 +11688,80 @@
     "next_action": "Keep #4392 and #4393 exact heads frozen while their queued runs materialize. Receive the #4392 CPU-only test only after both memory flag bits are asserted absent. Re-read current #2204 receiver preimages, compose the exact source/test/workflow postimages once, and require fresh Windows/Ubuntu Source+Installed plus Windows-native receipt on the same resulting head. Do not mark D17-B DONE from the source-only review or the pending receiver run.",
     "whole_criterion_promoted": false,
     "updated_utc": "2026-12-14T19:53:21.612Z"
+  },
+  "res15_apstep34_d17_product_gate_queue_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T19:59:44.665Z",
+    "status": "LIVE_RECEIVER_PRODUCT_GATE_PENDING_WITHOUT_JOBS_STALE_PREDECESSOR_STILL_QUEUED",
+    "receiver": {
+      "pr": 2204,
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "branch": "resonance/product-completion-current-20261204",
+      "head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "mergeable": true
+    },
+    "exact_product_runs": [
+      {
+        "id": 49339015948,
+        "head": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "event": "push",
+        "branch": "resonance/product-completion-current-20261204",
+        "status": "QUEUED",
+        "created_at": "2026-12-14T16:45:58Z",
+        "updated_at": "2026-12-14T16:48:34Z",
+        "jobs": [
+          {
+            "id": 151830754501,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "QUEUED"
+          },
+          {
+            "id": 151830755366,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "QUEUED"
+          }
+        ]
+      },
+      {
+        "id": 49371285069,
+        "head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+        "event": "push",
+        "branch": "resonance/product-completion-current-20261204",
+        "status": "PENDING",
+        "created_at": "2026-12-14T19:20:19Z",
+        "updated_at": "2026-12-14T19:20:20Z",
+        "jobs": []
+      }
+    ],
+    "workflow_concurrency": {
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "group": "resonance-product-completion-${{ github.ref }}",
+      "canonical_receiver_cancel_in_progress": false,
+      "implication": "The canonical receiver deliberately does not cancel an active run. The current run is pending with no materialized jobs; the stale predecessor still has two queued jobs. This is a GitHub Actions queue condition, not a product test failure."
+    },
+    "cancellation_capability": {
+      "connected_github_actions_cancel_action_available": false,
+      "fetch_is_read_only": true,
+      "rerun_actions_do_not_cancel": true,
+      "action": "Do not invent a cancellation call or dispatch duplicate qualification. Owner/operator may cancel the stale run in GitHub Actions if authorized; otherwise wait for the queue."
+    },
+    "prs": {
+      "pr4393": {
+        "state": "OPEN",
+        "draft": true,
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+      },
+      "pr4397": {
+        "state": "OPEN",
+        "draft": true,
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+      },
+      "pr4391": {
+        "state": "OPEN",
+        "draft": true,
+        "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429"
+      }
+    },
+    "next_action": "Wait for the exact current receiver run 49371285069 to materialize Ubuntu/Windows Source+Installed jobs and reach terminal state; inspect checkout SHA, primary logs, JUnit and installed-wheel origins. Preserve stale run 49339015948 as historical queue state; do not count it as evidence for 26df3ea. Keep #4393/#4397/#4391 frozen while their own exact-head runs remain queued. After terminal donor/receiver gates, re-read live #2204 and donor preimages, compose only qualified deltas once with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED pending signed final Windows artifact, clean install, actual NVDA, update and rollback."
   }
 }
