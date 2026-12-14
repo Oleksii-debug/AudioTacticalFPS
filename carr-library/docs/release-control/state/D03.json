@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:21:28Z",
+  "updated_utc": "2026-12-14T18:28:03.154Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6157,7 +6157,7 @@
     }
   },
   "res15_apstep34_extended_temporal_false_prefill_guard_20261214": {
-    "status": "ADDITIONAL_TEMPORAL_FALSE_PREFILLS_REPRODUCED_AND_REJECTED_IN_SCRATCH_FRAGMENT_REPLAY_PASS",
+    "status": "SUPERSEDED_BY_EXISTING_SUCCESSOR_BRANCH_DO_NOT_INTEGRATE_SEPARATELY",
     "gate_id": "D03-B",
     "recorded_at_utc": "2026-12-14T18:17:59.264Z",
     "product_parent": "d51f87eebcf2406aea7341f38c6686ce32a051da",
@@ -6210,7 +6210,11 @@
     "next_action": "Keep PR #4382 head 7f8b533 frozen while exact run 49356311104 is queued. After it becomes terminal, inspect Windows/Linux primary logs and JUnit. If both pass, re-read current #2204 receiver and all three #4382 path preimages; advance the existing #4382 branch with expected-head protection to scratch successor 0de94c8, then run fresh exact-head dual-OS Source+Installed. Add test_res03_dialogue_reporting_context.py exactly once to the combined product selector. Keep D03-B IN_PROGRESS: independent real-episode/listening/quality evidence remains separate; D03-C native/NVDA/manual acceptance remains separate.",
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false,
-    "ceu_promoted": false
+    "ceu_promoted": false,
+    "superseded_at_utc": "2026-12-14T18:28:03.154Z",
+    "superseded_by_branch": "resonance/res03-temporal-followup-83-successor-20261214",
+    "superseded_by_head": "24e8ac7b4682c4ade696effab426e7344edc54fc",
+    "note": "The scratch branch based on closed PR #4382 is not to be merged or advanced; its additional temporal guard/tests were re-applied to the already-existing receiver-anchored successor branch to avoid a competing implementation."
   },
   "res03_20261214_terminal_4133_receipt_and_live_composite_delta": {
     "status": "RECEIVED_SCOPED_SOURCE_4133_AND_COMPOSITE_REFRESH_REQUIRED",
@@ -6252,5 +6256,65 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49358635058"
     ],
     "new_done_ceu_ids": []
+  },
+  "res15_apstep35_extended_temporal_guard_consolidated_20261214": {
+    "status": "EXTENDED_TEMPORAL_GUARD_ADDED_TO_EXISTING_SUCCESSOR_BRANCH_FRAGMENT_REPLAY_PASS",
+    "gate_id": "D03-B",
+    "recorded_at_utc": "2026-12-14T18:28:03.154Z",
+    "successor_branch": "resonance/res03-temporal-followup-83-successor-20261214",
+    "parent_sha": "49c08f2e212d9866fa1239b0c60046a309501d63",
+    "successor_head": "24e8ac7b4682c4ade696effab426e7344edc54fc",
+    "superseded_scratch_branch": "scratch/res03-prefill-temporal-extended-20261214",
+    "superseded_scratch_head": "0de94c892d16fadea392b27c379b6e295d8fd395",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "postimages": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "sha": "5d5410fe4b660b54d0b7b201615a49548fcb7d77"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+        "sha": "3706607b48ee3544173055f7bf839a875671aafb"
+      }
+    ],
+    "verified_scope": "Consolidated into the existing receiver-anchored successor rather than creating a competing PR/branch. Added an anchored full-phrase temporal/calendar recognizer plus additional English discourse adverbs and Ukrainian relative-time adverbs. Fragment replay on CPython 3.13.5/Linux: 56/56 negative before/after temporal attribution forms rejected; 6/6 single-word proper-name controls retained; a second positive fragment replay retained 6/6 multiword/individual-name controls (Dawn Brooks, May Parker, Sunday Reed, Lena Brooks, and after-quote forms). The branch has no PR and no Actions run for this new head. The test file adds 56 direct negative cases, 10 normal suggest() consumer regressions and 6 positive name controls. Full pytest, exact dual-OS Source+Installed, native UI, NVDA, real episode/listening and quality acceptance remain NOT_RUN. No CEU promoted.",
+    "fragment_replay": {
+      "runtime": "CPython 3.13.5 / Linux",
+      "negative_cases": 56,
+      "negative_rejected": 56,
+      "positive_controls": 6,
+      "positive_retained": 6,
+      "multiword_controls": 6,
+      "multiword_retained": 6,
+      "result": "PASS"
+    },
+    "prepared_tests": {
+      "direct_review_negative_cases": 56,
+      "normal_consumer_regressions": 10,
+      "single_word_name_positive_controls": 6,
+      "execution": "NOT_RUN"
+    },
+    "donor_prs_closed_or_superseded": [
+      4382
+    ],
+    "stale_run": {
+      "id": 49356311104,
+      "status": "queued",
+      "head_sha": "7f8b533217cba23f26389d7b802ac10c76f57569",
+      "note": "belongs to closed PR #4382; do not reuse or promote"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/24e8ac7b4682c4ade696effab426e7344edc54fc",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/res03-temporal-followup-83-successor-20261214",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4382"
+    ],
+    "next_action": "Keep the existing successor branch as the only D03 temporal follow-up lane; do not integrate the superseded scratch/res03-prefill-temporal-extended branch or reuse run 49356311104 from closed PR #4382. After the current #4380 donor/product runs reach terminal states, re-read current receiver and successor preimages, open or update one PR from the existing successor with expected-head protection, and run exact dual-OS Source+Installed. Add test_res03_dialogue_reporting_context.py once to the combined selector. D03-B remains IN_PROGRESS until real episode/listening/quality evidence passes; D03-C native/NVDA/manual remains separate.",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "ceu_promoted": false
   }
 }
