@@ -457,4 +457,132 @@
       }
     ]
   }
+,
+  "res14_pr3045_current_receiver_carry_verification_20261214": {
+    "recorded_utc": "2026-12-14T17:56:22.126Z",
+    "status": "MERGED_CANONICAL_FIVE_FILE_CARRY_VERIFIED_ON_CURRENT_RECEIVER",
+    "direction": "D14",
+    "pr": 3045,
+    "pr_head": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+    "merge_commit": "34f3299b9e2c63a3e7d9bda1c0e4f1dbe2e5d6d9",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "exact_file_identity": [
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+        "receiver_identical": true
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/managed_update.py",
+        "blob": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+        "receiver_identical": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "blob": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6",
+        "receiver_identical": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+        "blob": "9e20428fd5d3bda3c3622837dd1267f3a389277a",
+        "receiver_identical": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_installer.py",
+        "blob": "bd761b83d0e9eb4edec9b6e59cef35664484330d",
+        "receiver_identical": true
+      }
+    ],
+    "pr_head_workflow_runs": [
+      {
+        "id": 47831870009,
+        "name": "CARR local audio studio",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870117,
+        "name": "CARR bibliography and import acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870080,
+        "name": "CARR independent audiobook conformance",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870140,
+        "name": "CARR signed client and maintenance boundaries",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870028,
+        "name": "RES-02 source-only Windows reading qualification",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870068,
+        "name": "CARR portable encrypted snapshots",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870109,
+        "name": "CARR Windows integrated desktop",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870013,
+        "name": "RES-11 exact source convergence",
+        "conclusion": "success"
+      },
+      {
+        "id": 47831870049,
+        "name": "CARR actual managed A-to-B update",
+        "conclusion": "success"
+      }
+    ],
+    "independent_evidence": {
+      "managed_update": {
+        "run": 47831870049,
+        "job": 146672571042,
+        "status": "success",
+        "scope": "Actual managed A-to-B update/repair/rollback; installed package tests passed, bulk installed suite 7,505/7,505 with zero skips."
+      },
+      "encrypted_snapshots": {
+        "run": 47831870068,
+        "job": 146672572098,
+        "status": "success",
+        "scope": "Windows installed-wheel native dialogs; 7/7 checks PASS; encrypted snapshot/restore, original data and quotations survive, cancellation publishes nothing, existing library remains active. NVDA, physical keyboard, media and power-loss remain NOT_RUN; folder picker was fixture-only."
+      },
+      "signed_client_boundaries": {
+        "run": 47831870140,
+        "job": 146672572309,
+        "status": "success",
+        "scope": "Windows maintenance/client boundaries: 81 + 21 tests and Windows vault test passed; 10 native desktop tests passed. Production authority not configured; NVDA NOT_RUN."
+      },
+      "windows_integrated_installer": {
+        "run": 47831870109,
+        "job": 146672572270,
+        "status": "success",
+        "scope": "Actual Inno install, repair and uninstall PASS; live job and populated library bytes preserved; fresh shortcut collision refused; uninstaller wrapper removed. Source commit 230885, wheel SHA 8df459..."
+      }
+    },
+    "verified_scope": "All five PR #3045 file blobs are byte-identical on current product receiver d51f87. All nine PR-head workflow runs completed SUCCESS. The independent managed-update, encrypted-snapshot, signed-client and Windows integrated-installer jobs provide distinct evidence. No second transplant is required. Existing D14 3/3 accepted status is preserved; this carry verification does not reopen or promote another CEU.",
+    "limits": [
+      "NVDA manual acceptance NOT_RUN",
+      "Physical keyboard/audio acceptance NOT_RUN",
+      "Power-loss recovery NOT_RUN",
+      "Production signing/authority not configured"
+    ],
+    "next_action": "No code transplant. Preserve the five exact blobs and D14 accepted checkpoint. Only recheck these identities if the product receiver changes one of the five paths; keep manual/native/release evidence distinct.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870049",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870068",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47831870109",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da"
+    ]
+  }
 }
