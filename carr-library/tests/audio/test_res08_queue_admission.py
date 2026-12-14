@@ -64,3 +64,98 @@ def test_cancel_during_missing_queue_read(tmp_path,monkeypatch):
 def test_empty_and_missing_without_cancel(tmp_path):
     assert p.verify_items(tmp_path,p.QueueState(PROJECT))==()
     assert p.inspect_queue(tmp_path,PROJECT) is None
+
+
+@pytest.mark.parametrize(
+    'boundary,expected_calls',
+    [
+        ('guard-identity', ['identity']),
+        ('guard-provenance', ['identity', 'identity', 'provenance']),
+        ('review-verify', ['verify']),
+        ('review-wav', ['verify', 'wav']),
+    ],
+)
+def test_legacy_review_stop_at_verified_boundaries(tmp_path, monkeypatch, boundary,
+                                                   expected_calls):
+    from types import SimpleNamespace
+    from carr_library.audio import ffmpeg, legacy_playlist as migration
+    from tests.audio.test_legacy_playlist import _fixture
+    from carr_library.audio.legacy_playlist_state import NAME
+
+    app, source, original, old = _fixture(tmp_path)
+    original_bytes = original.read_bytes()
+    queue_bytes = (source / NAME).read_bytes()
+    review = migration.review_root(app.root, source)
+    stopped = False
+    calls = []
+    real_identity = migration.native_identity
+    real_provenance = migration.provenance
+    real_verify = migration.verify_pcm
+    real_wav_info = ffmpeg.wav_info
+
+    def identity(path):
+        nonlocal stopped
+        calls.append('identity')
+        result = real_identity(path)
+        if boundary == 'guard-identity':
+            stopped = True
+        return result
+
+    def provenance(*args, **kwargs):
+        nonlocal stopped
+        calls.append('provenance')
+        result = real_provenance(*args, **kwargs)
+        stopped = True
+        return result
+
+    def verify(*args, **kwargs):
+        nonlocal stopped
+        calls.append('verify')
+        result = real_verify(*args, **kwargs)
+        if boundary == 'review-verify':
+            stopped = True
+        return result
+
+    def wav_info(path):
+        nonlocal stopped
+        calls.append('wav')
+        result = real_wav_info(path)
+        if boundary == 'review-wav':
+            stopped = True
+            return SimpleNamespace(frames=result.frames + 1, rate=result.rate,
+                                   channels=result.channels)
+        return result
+
+    with monkeypatch.context() as patch:
+        if boundary.startswith('guard'):
+            patch.setattr(migration, 'native_identity', identity)
+            patch.setattr(migration, 'provenance', provenance)
+            with pytest.raises(InterruptedError, match='Historical queue import cancelled'):
+                migration._guard(review, migration._check(lambda: stopped))
+        else:
+            patch.setattr(migration, 'verify_pcm', verify)
+            patch.setattr(ffmpeg, 'wav_info', wav_info)
+            with pytest.raises(InterruptedError, match='Historical queue import cancelled'):
+                migration.review_root(app.root, source, cancelled=lambda: stopped)
+
+    assert calls == expected_calls
+    projects = app.root / 'audio-projects'
+    assert not projects.exists() or not tuple(projects.iterdir())
+    assert original.read_bytes() == original_bytes
+    assert (source / NAME).read_bytes() == queue_bytes
+
+    # An explicit retry uses the unchanged original and publishes only once.
+    retry = migration.review_root(app.root, source)
+    assert retry.raw == review.raw and retry.assets == review.assets
+    imported = migration.import_reviewed(retry)
+    store = p.PlaylistStore(app.root, imported.project_id)
+    current = store.review()
+    assert [item.label for item in current.state.items] == [
+        item['label'] for item in old['items']
+    ]
+    assert (current.state.index, current.state.frame, current.state.accuracy) == (
+        old['index'], old['frame'], 'historical_cursor')
+    assert all(path.read_bytes() == original_bytes for path in store.paths(current))
+    assert len(tuple(projects.iterdir())) == 1
+    assert (source / NAME).read_bytes() == queue_bytes
+    assert original.read_bytes() == original_bytes

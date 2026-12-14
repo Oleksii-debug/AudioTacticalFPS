@@ -248,7 +248,9 @@ def _review(library_root, source_root, *, manifest_id=None, voice, language,
                                      'for other PCM widths or rates before making a new current queue.')
                 path = resolve(item['filename'])
                 identity = verify_pcm(path, item, cancelled=check)
+                check()
                 info = wav_info(path)
+                check()
                 if (info.frames, info.rate, info.channels) != (
                         item['frames'], item['sample_rate'], item['channels']):
                     raise ValueError('The historical recording differs from current PCM validation.')
@@ -310,15 +312,21 @@ def _guard(review, cancelled):
     if len(review.assets) != len(queue['items']):
         raise ValueError('The reviewed queue inventory changed.')
     for (name, path, identity), item in zip(review.assets, queue['items']):
-        if (name != item['filename'] or path != resolve(name)
-                or native_identity(path) != identity):
+        cancelled()
+        if name != item['filename'] or path != resolve(name):
+            raise ValueError('A reviewed historical queue recording changed.')
+        actual_identity = native_identity(path)
+        cancelled()
+        if actual_identity != identity:
             raise ValueError('A reviewed historical queue recording changed.')
     if review.manifest_path is not None:
         if (file_identity(regular_file(review.manifest_path)) != review.manifest_identity
                 or sha256(read_bytes(review.manifest_path, 8 * 1024**2,
                                      cancelled=cancelled)).hexdigest() != review.origin['manifest_sha256']):
             raise ValueError('The reviewed historical archive changed.')
+    cancelled()
     provenance(review.raw, review.origin, '0' * 32)
+    cancelled()
 
 
 def _write(path, value):
