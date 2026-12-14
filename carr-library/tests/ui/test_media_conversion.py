@@ -2008,3 +2008,108 @@ def test_res08_export_worker_and_feedback_keep_review_owner(tmp_path, monkeypatc
     service = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
     _check_res08_export_review_owner(app, service, broker, tmp_path, monkeypatch, language, boundary)
     assert all(path.read_bytes() == value for path, value in originals.items())
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['arrival-new', 'arrival-title', 'admission-service', 'ordinary'])
+def test_res08_prepare_keeps_reviewed_draft_owner(tmp_path, monkeypatch, language, boundary):
+    import hashlib
+    import struct
+    import wave
+    from carr_library.application import LibraryApp
+    from carr_library.audio.media_conversion import MediaConversionService
+    from carr_library.audio.media_types import ConversionAllowance, MediaChoice
+    from carr_library.audio.runtime import resolve_ffmpeg
+    from carr_library.operations.broker import ResourceBroker
+    from carr_library.operations.models import ResourceLimits
+
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Synthetic prepared media Україна')
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(cpu_slots=2,
+        memory_bytes=1024**3, disk_bytes=256*1024**2, min_free_disk_bytes=0))
+    service = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    paths = [tmp_path / f'Оригінал Ω {index}.wav' for index in range(3)]
+    for index, path in enumerate(paths):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(struct.pack('<h', 1000 + index * 1000) * 1200)
+    original_bytes = {path: path.read_bytes() for path in paths}
+    old = service.prepare([MediaChoice(row, row.streams[0].index, ConversionPreset())
+        for row in service.inspect(paths[:1])], allowance=ConversionAllowance(disk_bytes=32*1024**2))
+    assert service.run(old)['status'] == 'complete'
+    old_summary = service.verify(old)
+    retained = {path: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in (service.root / old).rglob('*')
+                if path.is_file() and not path.name.endswith('.lock')}
+    app = LibraryApp(app.root)
+    service = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    view, finish = view_fixture(app.root, language)
+    view.frame.library = app
+    view.service = service
+    view.session = view._make_session(Mock())
+    def drain():
+        if view.session.busy:
+            finish()
+        assert not view.session.busy and not view.session.closed
+    view.add_paths((paths[1],))
+    view.inspect()
+    drain()
+    view.apply()
+    view.title.ChangeValue('Перевірена Ω')
+    reached, notices, calls = [], [], []
+    changed = view.session.changed
+    def change():
+        changed()
+        if reached or boundary == 'ordinary' or view.session.busy != (boundary == 'admission-service'):
+            return
+        reached.append(boundary)
+        if boundary == 'arrival-new':
+            view.new()
+            view.add_paths((paths[2],))
+        elif boundary == 'arrival-title':
+            view.title.ChangeValue('Нова назва Ω')
+        else:
+            replacement = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+            actual = replacement.prepare
+            def observed(*args, **kwargs):
+                calls.append('replacement')
+                return actual(*args, **kwargs)
+            monkeypatch.setattr(replacement, 'prepare', observed)
+            view.service = replacement
+        notices.append(view.status.value)
+    monkeypatch.setattr(view.session, 'changed', change)
+    view.prepare()
+    drain()
+    monkeypatch.setattr(view.session, 'changed', changed)
+    rows = service.jobs()
+    if boundary == 'admission-service':
+        assert reached == [boundary] and not calls
+        assert [row['id'] for row in rows] == [old]
+        assert view.current_job is None and view.definition is None
+        view.prepare()  # fresh explicit authorization on the current service
+        drain()
+        rows = service.jobs()
+    assert len(rows) == 2
+    new = next(row['id'] for row in rows if row['id'] != old)
+    if boundary in ('arrival-new', 'arrival-title'):
+        assert reached == [boundary]
+        assert view.current_job is None and view.definition is None and view.summary is None
+        assert view.status.value == notices[0] and not view.buttons['export'].enabled
+        if boundary == 'arrival-new':
+            assert view.sources == (str(paths[2].absolute()),) and view.source_list.items == list(view.sources)
+        else:
+            assert view.title.GetValue() == 'Нова назва Ω' and view.sources == (str(paths[1].absolute()),)
+        view.refresh()
+        drain()
+        view.jobs_list.SetSelection(next(index for index, row in enumerate(view.rows) if row['id'] == new))
+        view.load()  # explicitly recover the committed preparation
+        drain()
+    assert view.current_job == new and view.definition['title'] == 'Перевірена Ω'
+    assert view.definition['inputs'][0]['name'] == paths[1].name
+    view.start()
+    drain()
+    assert view.summary['completed'] == 1 and view.buttons['export'].enabled
+    assert service.verify(old) == old_summary
+    assert all(hashlib.sha256(path.read_bytes()).hexdigest() == value for path, value in retained.items())
+    assert all(path.read_bytes() == value for path, value in original_bytes.items())
+    assert broker.snapshot()['leases'] == []

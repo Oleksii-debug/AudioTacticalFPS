@@ -823,17 +823,46 @@ class MediaConversionDialog:
             self.session.guard()
             if self.current_job is not None:
                 raise ValueError('Choose New job before changing prepared settings.')
-            choices = self.setup.frozen_choices()
+            service, setup, sources = self.service, self.setup, self.sources
+            runtime = service.ffmpeg
+            inspections, reviewed = setup.inspections, dict(setup.choices)
+            choices = setup.frozen_choices()
             allowance = ConversionAllowance(disk_bytes=self.disk.GetValue() * 1024**2,
                 timeout_seconds=self.timeout.GetValue(), threads=self.threads.GetValue())
             title = text(self.title.GetValue(), 'Job title', 200)
+            generation = self.session.generation + 1
+
+            def owner():
+                # Worker-side admission and cancellation must not query wx controls.
+                return (self.session.current() and not self.session.close_requested
+                        and self.session.generation == generation and self.service is service
+                        and service.ffmpeg == runtime and self.current_job is None
+                        and self.definition is None and self.summary is None
+                        and self.setup is setup and self.sources == sources
+                        and setup.inspections is inspections and setup.choices == reviewed)
+
+            def delivery():
+                if not owner():
+                    return False
+                try:
+                    visible_allowance = ConversionAllowance(disk_bytes=self.disk.GetValue() * 1024**2,
+                        timeout_seconds=self.timeout.GetValue(), threads=self.threads.GetValue())
+                    visible_title = text(self.title.GetValue(), 'Job title', 200)
+                except (TypeError, ValueError):
+                    return False
+                return visible_allowance == allowance and visible_title == title and owner()
+
+            def stopped():
+                return not owner() or self.session.stopped()
+
             def work():
-                identity = self.service.prepare(choices, allowance=allowance, title=title,
-                    cancelled=self.session.stopped, content_cancelled=self.session.stopped,
-                    progress=self.progress())
-                return identity, self.service.definition(identity)
+                identity = service.prepare(choices, allowance=allowance, title=title,
+                    cancelled=stopped, content_cancelled=stopped, progress=self.progress())
+                return identity, service.definition(identity)
+
             self.session.submit(self._t('Retaining reviewed media originals'), work,
-                lambda result: self._selected(*result), kind='prepare', total=len(choices))
+                lambda result: self._selected(*result), kind='prepare', total=len(choices),
+                still_current=owner, delivery_current=delivery)
         except Exception as error:
             self.report(self._t(_error_text(error, self._t)))
 
