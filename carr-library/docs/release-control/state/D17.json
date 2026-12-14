@@ -4934,7 +4934,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:39:06.862Z",
+  "updated_utc": "2026-12-14T14:44:02.110Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -6348,6 +6348,37 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
-    ]
+    ],
+    "queue_diagnosis": {
+      "recorded_utc": "2026-12-14T14:44:02.110Z",
+      "classification": "PRE_JOB_SCHEDULING_UNRESOLVED",
+      "parent_admission": {
+        "run": 49307257225,
+        "status": "QUEUED",
+        "jobs": 0,
+        "runner": "ubuntu-24.04",
+        "workflow_concurrency": false
+      },
+      "product": {
+        "run": 49307245062,
+        "status": "PENDING",
+        "jobs": 0,
+        "runners": [
+          "ubuntu-24.04",
+          "windows-2022"
+        ],
+        "prior_same_workflow_run": {
+          "id": 49296993642,
+          "status": "COMPLETED",
+          "conclusion": "CANCELLED"
+        }
+      },
+      "other_exact_child_runs": "QUEUED_OR_PENDING_WITH_NO_JOB_OBJECTS",
+      "runner_type": "GitHub-hosted; no self-hosted labels in the inspected exact workflows",
+      "public_status": "Actions operational; no incident reported on 2026-12-14",
+      "source_url": "https://www.githubstatus.com/",
+      "conclusion": "No code-level FAIL or confirmed GitHub incident. API does not expose the reason for job allocation delay; leave as unresolved hosted-runner scheduling/account-capacity dependency. Do not dispatch duplicates or mutate receiver to force scheduling.",
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702825998"
+    }
   }
 }
