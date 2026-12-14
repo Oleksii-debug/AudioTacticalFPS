@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:39:10.486Z",
+  "updated_utc": "2026-12-14T15:42:00Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7157,5 +7157,59 @@
     "receiver_mutated": false,
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res15_apstep23_current_receiver_d17b_test_integration_20261214": {
+    "recorded_utc": "2026-12-14T15:42:00Z",
+    "status": "TWO_CURRENT_RECEIVER_CANDIDATES_REVIEWED_EXACT_CI_QUEUED",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "pr4355": {
+      "head": "e7715df95573bee7525f01229034e732d83c7314",
+      "base": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "run": 49321549959,
+      "status": "queued",
+      "paths": [
+        ".github/workflows/resonance-product-completion.yml",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "preimages": [
+        "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+        "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1"
+      ],
+      "postimages": [
+        "7146f873efae4c9709b0e67701886e32f85cb148",
+        "d2d732002dbc47ec289ea033e00e1bf811d23d15"
+      ],
+      "comment": 7704590903
+    },
+    "pr4356": {
+      "head": "51b6a0f1067819058903be645dc1407577f690b9",
+      "base": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "runs": [
+        49321784903,
+        49321784489,
+        49321784622
+      ],
+      "status": "queued",
+      "paths": [
+        "carr-library/tests/assistant/test_res09_local_header_budget.py",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py"
+      ],
+      "preimages": [
+        "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+        "43be96c8e71d16bde7becfad1f57418742352f16"
+      ],
+      "postimages": [
+        "d70324489aa51a3246140f248e76cdd27557dea6",
+        "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+      ],
+      "comment": 7704591974
+    },
+    "integration": {
+      "paths_disjoint": true,
+      "add_both_4356_test_modules_to_PRODUCT_REQUIRED_SUITES": true,
+      "full_source_installed_receiver_gate_required": true
+    },
+    "next_action": "Consume exact natural runs, inspect all Windows/Ubuntu logs/JUnit/artifacts, then compose three test paths plus product workflow selector on a fresh receiver. Add both #4356 test modules to PRODUCT_REQUIRED_SUITES. Run full exact receiver Source+Installed gate. No CEU promotion.",
+    "new_done_ceu_ids": []
   }
 }
