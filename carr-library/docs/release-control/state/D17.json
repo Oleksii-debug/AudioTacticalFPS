@@ -11391,8 +11391,7 @@
       "d03b_status": "IN_PROGRESS",
       "note": "Live GitHub state files supersede the earlier 34/54 and D03-accepted snapshot; D03-B remains IN_PROGRESS."
     }
-  }
-,
+  },
   "res15_apstep30_d03_explicit_article_label_regression_20261214": {
     "status": "D03_REPAIR_PREPARED_LOCAL_REPLAY_PASS_EXACT_ACTIONS_QUEUED",
     "observed_on": "2026-12-14",
@@ -11424,5 +11423,125 @@
       "existing_regressions": "The 16 prior normal-consumer discourse cases remain in the current test file and are preserved by the prepared successor.",
       "branch_state": "No product branch ref moved. Current PR #4391 exact head remains f2cc6f79; current runs are tied to that SHA and must not be invalidated."
     }
+  },
+  "res15_apstep30_exact_ci_queue_and_no_cancel_action_20261214": {
+    "status": "EXACT_HEAD_GATES_STILL_QUEUED_OR_PENDING_NO_JOBS_CAN_BE_CANCELLED_WITH_AVAILABLE_GITHUB_ACTIONS",
+    "receiver_pr": {
+      "number": 2204,
+      "state": "open",
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head": "resonance/product-completion-current-20261204",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "current_receiver_branch_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "candidate_refs": {
+      "pr4393": {
+        "number": 4393,
+        "state": "open",
+        "base": "resonance/product-completion-live-ceu-union-83-20261214",
+        "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "head": "resonance/product-completion-owner-union-89-20261214",
+        "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "mergeable": true
+      },
+      "pr4397": {
+        "number": 4397,
+        "state": "open",
+        "base": "resonance/product-completion-owner-union-89-20261214",
+        "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "head": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "mergeable": true
+      },
+      "pr4391": {
+        "number": 4391,
+        "state": "open",
+        "base": "resonance/product-completion-d01-d18-donor-union-20261214",
+        "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+        "head": "resonance/product-completion-d03-temporal-guard-20261214",
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "mergeable": true
+      },
+      "pr4390": {
+        "number": 4390,
+        "state": "open",
+        "base": "resonance/res08-qualification-single-inventory-coverage-20261214",
+        "base_sha": "7a333087261960798ac609b13f12fa86efab888b",
+        "head": "resonance/product-completion-res12-scan-close-fixture-20261214",
+        "head_sha": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+        "mergeable": false
+      }
+    },
+    "exact_runs": [
+      {
+        "id": 49371285069,
+        "name": "Resonance product completion qualification",
+        "status": "PENDING",
+        "head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+        "jobs_materialized": false
+      },
+      {
+        "id": 49339015948,
+        "name": "Resonance product completion qualification",
+        "status": "QUEUED",
+        "head": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "jobs": [
+          151830754501,
+          151830755366
+        ],
+        "job_status": "QUEUED"
+      },
+      {
+        "id": 49369257300,
+        "name": "Resonance product completion qualification",
+        "status": "QUEUED",
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+      },
+      {
+        "id": 49369257292,
+        "name": "RES-08 integrated player and converter source qualification",
+        "status": "QUEUED",
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+      },
+      {
+        "id": 49371979226,
+        "name": "Resonance product completion qualification",
+        "status": "QUEUED",
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+      },
+      {
+        "id": 49371979244,
+        "name": "RES-08 integrated player and converter source qualification",
+        "status": "QUEUED",
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+      },
+      {
+        "id": 49371512488,
+        "name": "Resonance product completion qualification",
+        "status": "QUEUED",
+        "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429"
+      },
+      {
+        "id": 49371512714,
+        "name": "RES-08 integrated player and converter source qualification",
+        "status": "QUEUED",
+        "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429"
+      },
+      {
+        "id": 49364486665,
+        "name": "Resonance product completion qualification",
+        "status": "PENDING",
+        "head": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb"
+      }
+    ],
+    "cancellation_capability": {
+      "connected_actions_checked": true,
+      "cancel_workflow_run_action_available": false,
+      "fetch_action_is_read_only": true,
+      "rerun_actions_do_not_cancel": true,
+      "outcome": "No supported cancellation action is available in this session. Do not attempt an unsupported write or dispatch duplicate runs."
+    },
+    "next_action": "Wait for the owner/operator or GitHub Actions queue to complete/cancel stale run 49339015948 and materialize current run 49371285069. Then inspect exact job logs, JUnit, checkout SHA and installed-wheel origin. Keep #4393/#4397/#4391/#4390 frozen while their exact-head runs are queued/pending; after terminal, re-read #2204 and donor preimages, compose only qualified postimages once with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
   }
 }
