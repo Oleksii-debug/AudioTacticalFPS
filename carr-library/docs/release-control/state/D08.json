@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:06:51Z",
+  "updated_utc": "2026-12-14T17:17:24.067Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7446,5 +7446,75 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res08_apstep26_audio_studio_startup_single_enumeration_20261214": {
+    "recorded_utc": "2026-12-14T17:17:24.067Z",
+    "status": "GUI_THREAD_TRIPLE_ENUMERATION_FOUND_SCRATCH_SUCCESSOR_PREPARED_FRAGMENT_4_OF_4",
+    "direction": "D08-B startup/accessibility follow-up; D08-C remains separate",
+    "parent_pr": 4359,
+    "parent_head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "parent_exact_run": {
+      "id": 49333691539,
+      "status": "queued",
+      "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "jobs": [
+        151809571611,
+        151809572021
+      ]
+    },
+    "child_pr": 4368,
+    "child_exact_run": {
+      "id": 49337162277,
+      "status": "queued",
+      "head_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c"
+    },
+    "finding": {
+      "source_path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "call_path": "AudioStudioDialog.__init__ -> reload_playback_devices() on the wx GUI thread",
+      "repeated_calls": [
+        "playback_capabilities() -> playback.py output_devices(): one full waveOutGetNumDevs/waveOutGetDevCapsW inventory without a deadline",
+        "playback_devices.output_devices(): two additional stable-identity inventory passes with a 2-second overall query budget"
+      ],
+      "risk": "Three synchronous native inventory passes delay dialog construction and therefore delay keyboard/screen-reader focus. The preliminary capabilities pass is unbounded; the later deadline cannot interrupt a currently blocked WinMM call."
+    },
+    "prepared_successor": {
+      "branch": "scratch/res08-single-inventory-ui-20261214",
+      "head": "f1be6c04df0c57fdea3399958125692b4e748fd3",
+      "parent": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "changed_paths": [
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/tests/ui/test_playback_controls.py"
+      ],
+      "fix": "On Windows, use one stable-identity inventory as the source of both output availability and selectable bindings; keep playback_capabilities only for non-Windows. Preserve explicit default output and fail closed for unidentified devices.",
+      "regression_cases": [
+        "Windows inventory called exactly once and playback_capabilities is not called",
+        "no Windows outputs remains a distinct no-device message",
+        "identity query failure leaves only the explicit default option and does not guess a device",
+        "non-Windows keeps the previous capability path"
+      ],
+      "focused_fragment_replay": {
+        "passed": 4,
+        "total": 4,
+        "environment": "CPython/Linux",
+        "scope": "isolated function-logic replay only"
+      }
+    },
+    "receiver_context": {
+      "receiver_head_at_recording": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "product_run": {
+        "id": 49340321269,
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "status": "pending",
+        "jobs_materialized": false
+      }
+    },
+    "acceptance_limits": [
+      "No full repository pytest run on the scratch successor",
+      "No native WinMM driver run",
+      "No physical playback/listening",
+      "No manual keyboard/NVDA acceptance",
+      "D08-C remains BLOCKED; no CEU promoted"
+    ],
+    "next_action": "Do not move #4359 or #4368 while exact runs 49333691539 and 49337162277 are queued. Consume both exact Windows/Linux jobs and inspect primary logs/JUnit. Then apply the prepared UI single-inventory successor on the existing #4359 lane with expected-head protection, run fresh exact Windows/Linux source qualification, and recompose with all live receiver workflow additions and missing installed selectors. Keep physical playback/listening/manual NVDA separate."
   }
 }
