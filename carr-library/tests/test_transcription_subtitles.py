@@ -465,3 +465,69 @@ def test_speaker_import_honors_stop_between_read_and_decode(project, monkeypatch
     with pytest.raises(InterruptedError):
         edits.import_speakers(project, 'unused.json', cancelled=lambda: stopped)
     assert project == before
+
+
+@pytest.mark.parametrize('phase,expected', [
+    ('metadata', InterruptedError),
+    ('eof', InterruptedError),
+    ('limit', InterruptedError),
+    ('normal', None),
+    ('oversize', ValueError),
+    ('settlement_error', RuntimeError),
+])
+def test_load_project_settles_stop_before_final_read_diagnostics(
+        project, tmp_path, monkeypatch, phase, expected):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    path = tmp_path / 'субтитри.json'
+    raw = edits._bytes(project)
+    path.write_bytes(raw)
+    digest = sha256(raw).hexdigest()
+    stopped, finalized = False, []
+    real_regular, real_reader = edits.regular, edits.jobs.verified_reader
+
+    def observe_size(value):
+        nonlocal stopped
+        info = real_regular(value)
+        if phase == 'metadata':
+            stopped = True
+        if phase == 'limit':
+            # A file may grow after the initial size observation.
+            return SimpleNamespace(st_size=len(raw) - 1)
+        return info
+
+    @contextmanager
+    def reader(value):
+        nonlocal stopped
+        with real_reader(value) as stream:
+            class ReadBoundary:
+                def read(self, size):
+                    nonlocal stopped
+                    block = stream.read(size)
+                    if ((phase == 'eof' and not block)
+                            or (phase == 'limit' and block)):
+                        stopped = True
+                    return block
+
+            yield ReadBoundary()
+            finalized.append(True)
+            if ((phase in ('eof', 'limit') and stopped)
+                    or phase == 'settlement_error'):
+                raise RuntimeError('controlled final identity observation failure')
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(edits, 'regular', observe_size)
+        scoped.setattr(edits.jobs, 'verified_reader', reader)
+        if phase in ('metadata', 'limit', 'oversize'):
+            scoped.setattr(edits, 'MAX_BYTES', len(raw) - 1)
+        if expected is None:
+            assert edits.load_project(path, cancelled=lambda: stopped) == (project, digest)
+        else:
+            with pytest.raises(expected):
+                edits.load_project(path, cancelled=lambda: stopped)
+        if phase in ('eof', 'limit'):
+            assert not finalized
+
+    assert path.read_bytes() == raw
+    assert edits.load_project(path) == (project, digest)
