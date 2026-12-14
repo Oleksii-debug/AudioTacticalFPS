@@ -1767,7 +1767,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T15:04:54Z",
+  "updated_utc": "2026-12-14T15:44:00Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2640,5 +2640,31 @@
     "verified_scope": "Exact PR head and changed paths were re-read. The finding is a separate model-binding acceptance gap in the same progress_audio.py file, not a claim that the current worker cleanup/restart patch is incorrect. No code or PR head was changed; exact dual-OS run remains queued.",
     "next_action": "Do not invalidate run 49315603495. After its terminal result and full Windows/Ubuntu logs/JUnit are inspected, decide whether to include the post-synthesis fingerprint guard and its deterministic regression on the same candidate successor. If included, rerun exact dual-OS source qualification. Then re-read receiver preimages, qualify exact receiver Source+Installed, and keep D16-B BLOCKED until physical Windows keyboard/audio and manual NVDA evidence are recorded.",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep23_d16_receiver_preimage_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T15:44:00Z",
+    "status": "TWO_RECEIVER_PREIMAGES_EXACT_CI_QUEUED_MODEL_BINDING_GAP_REMAINS",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "pr": 4349,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "preimages": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8"
+    },
+    "exact_run": {
+      "id": 49315603495,
+      "status": "queued",
+      "jobs": [
+        151744670455,
+        151744671580
+      ]
+    },
+    "model_binding_gap": "voice_fingerprint is computed before synthesis but not rechecked after synthesis and before playback; A→B runtime identity change during synthesis can still reach playback.",
+    "comments": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7703893972",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7704753640"
+    ],
+    "next_action": "Consume exact dual-OS run 49315603495 and inspect full logs/JUnit. Then add a post-synthesis voice_fingerprint check and deterministic no-play regression on a successor; requalify exact Windows/Ubuntu source. Keep physical Windows audio, keyboard and NVDA acceptance NOT_RUN; no CEU promotion."
   }
 }
