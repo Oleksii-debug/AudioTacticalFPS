@@ -223,6 +223,7 @@ class LocalNotificationOutput:
         from .audio.player import WavePlayer
         player = (self._player_factory or WavePlayer)()
         self._possibly_audible = True
+        primary = None
         try:
             if cancelled():
                 return
@@ -231,14 +232,31 @@ class LocalNotificationOutput:
                 time.sleep(.02)
             if player.state == 'error' and not cancelled():
                 raise RuntimeError('The local audio device could not play a progress notification.')
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
             try:
                 player.close()
-            except BaseException:
-                # Retain the handle and do not claim silence after a failed
-                # native close. Content transport must remain outside this cue.
+            except BaseException as cleanup:
+                # Retain the native handle: a failed close does not prove silence.
                 self._retained.append(player)
-                raise
+                if primary is None:
+                    raise
+                if isinstance(cleanup, Exception) or isinstance(
+                        primary, (KeyboardInterrupt, SystemExit, GeneratorExit)):
+                    # Preserve the original playback/process-control failure.
+                    primary.add_note(
+                        'Native notification player close also failed: '
+                        + type(cleanup).__name__
+                    )
+                else:
+                    # A process-control signal raised by cleanup must not be hidden
+                    # by an ordinary playback error.
+                    cleanup.add_note(
+                        'Notification playback also failed: ' + type(primary).__name__
+                    )
+                    raise
             else:
                 self._possibly_audible = False
 

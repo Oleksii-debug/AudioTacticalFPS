@@ -927,3 +927,72 @@ def test_worker_restarts_when_new_event_arrives_during_process_control_unwind(
             if thread is not None:
                 thread.join(3)
                 assert not thread.is_alive()
+
+
+
+@pytest.mark.parametrize(
+    'play_error_type,close_error_type,expected',
+    [
+        (OSError, OSError, 'play'),
+        (KeyboardInterrupt, OSError, 'play'),
+        (OSError, KeyboardInterrupt, 'close'),
+        (KeyboardInterrupt, SystemExit, 'play'),
+    ],
+    ids=[
+        'ordinary-play-and-close-failure',
+        'process-control-play-and-ordinary-close-failure',
+        'ordinary-play-and-process-control-close-failure',
+        'process-control-play-and-process-control-close-failure',
+    ],
+)
+def test_native_player_close_preserves_primary_and_process_control(
+        play_error_type, close_error_type, expected):
+    from tempfile import TemporaryDirectory
+    from carr_library.progress_audio import LocalNotificationOutput
+
+    play_error = play_error_type('Synthetic primary playback failure')
+    close_error = close_error_type('Synthetic native close failure')
+    calls = []
+
+    class Player:
+        state = 'stopped'
+
+        def play(self, path):
+            calls.append('play')
+            raise play_error
+
+        def close(self):
+            calls.append('close')
+            raise close_error
+
+    output = LocalNotificationOutput(player_factory=Player)
+    try:
+        expected_error = play_error if expected == 'play' else close_error
+        expected_type = type(expected_error)
+        with pytest.raises(expected_type) as caught:
+            output.beep(b'cue', cancelled=lambda: False)
+
+        assert caught.value is expected_error
+        assert calls == ['play', 'close']
+        assert not output.quiescent
+        assert len([item for item in output._retained if isinstance(item, Player)]) == 1
+        directories = [
+            item for item in output._retained
+            if isinstance(item, TemporaryDirectory)
+        ]
+        assert len(directories) == 1
+        notes = getattr(caught.value, '__notes__', [])
+        if expected == 'play':
+            assert any(
+                'Native notification player close also failed:' in note
+                for note in notes
+            )
+        else:
+            assert any(
+                'Notification playback also failed: OSError' in note
+                for note in notes
+            )
+    finally:
+        for item in output._retained:
+            if isinstance(item, TemporaryDirectory):
+                item.cleanup()
