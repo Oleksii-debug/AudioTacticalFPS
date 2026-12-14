@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:23:56.359Z",
+  "updated_utc": "2026-12-14T17:25:33.156Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12178,6 +12178,65 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908137",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908177",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d51f87eebcf2406aea7341f38c6686ce32a051da/carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/receipt.json"
+    ]
+  },
+  "latest_apstep49_execution": {
+    "recorded_utc": "2026-12-14T17:25:33.156Z",
+    "status": "D17_LIVE_RECEIVER_REFRESHED_SOURCE_INSTALLED_PENDING_DONOR_RUNS_QUEUED",
+    "direction": "D17-B",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "live_receiver_pr": 2204,
+    "current_receiver_runs": {
+      "product_source_installed": 49345141653,
+      "source_admission": 49345161879
+    },
+    "d17_candidate": {
+      "pr": 4364,
+      "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "run": 49335737022,
+      "status": "pending"
+    },
+    "donor_runs": {
+      "pr4324": 49330755094,
+      "pr3933": 49289548082,
+      "pr4355": 49321549959,
+      "pr4356": [
+        49321784903,
+        49321784489,
+        49321784622
+      ]
+    },
+    "selector_union_pr": {
+      "pr": 4374,
+      "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+      "run_product": 49345908137,
+      "run_res08": 49345908177,
+      "status": "queued",
+      "suite_count": 70,
+      "unique_count": 70
+    },
+    "ceu": {
+      "D17_A": "DONE",
+      "D17_B": "IN_PROGRESS",
+      "D17_C": "BLOCKED"
+    },
+    "promoted": [],
+    "limitations": [
+      "No exact donor terminal PASS yet",
+      "No P8 staged model execution",
+      "No D12-B authorized isolated Linux native trace"
+    ],
+    "next_action": "Consume current receiver Source+Installed and source-admission runs plus exact D17 donor runs. Only after #4324/#3933 terminal PASS re-read all P8 source pins/staged paths against live receiver d51f87, reseal and rerun exact composed gates. Require explicit authorization and both sealed model inputs for native P8; D12-B remains a separate authorized Linux trace.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161879",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082"
     ]
   }
 }
