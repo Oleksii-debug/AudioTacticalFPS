@@ -422,3 +422,61 @@ def test_stop_during_aiff_sound_prefix_before_validation(tmp_path, kind, invalid
             assert worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped) is None
         assert raw.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('kind', ['aiff', 'aifc'])
+@pytest.mark.parametrize('invalid_frames', [False, True])
+@pytest.mark.parametrize('seek_fails', [False, True])
+def test_stop_during_aiff_common_prefix_before_forward_seek(tmp_path, kind, invalid_frames, seek_fails):
+    common = struct.pack('>HIH', 1, 3 if invalid_frames else 2, 16) + bytes.fromhex('400eac44000000000000')
+    if kind == 'aifc':
+        common += b'NONE'
+    fmt = b'COMM' + struct.pack('>I', len(common)) + common
+    sound = b'\0' * 8 + b'\x11\x00' * 2
+    body = fmt + b'SSND' + struct.pack('>I', len(sound)) + sound
+    original = header(kind, 4 + len(body)) + body
+    source = tmp_path / 'Україна Ω.aiff'
+    source.write_bytes(original)
+
+    class StopOnCommonRead:
+        stopped = False
+        armed = True
+
+        def __init__(self, stream):
+            self.stream = stream
+            self.forward_seeks = []
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            position = self.stream.tell()
+            result = self.stream.read(size)
+            if self.armed and position == 20 and size == len(common):
+                assert result == common
+                self.stopped = True
+            return result
+
+        def seek(self, offset):
+            if self.stopped and offset != 7:
+                self.forward_seeks.append(offset)
+                if seek_fails:
+                    raise OSError('injected forward seek failure after Stop')
+            return self.stream.seek(offset)
+
+    with source.open('rb') as raw:
+        raw.seek(7)
+        stream = StopOnCommonRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stream.stopped)
+        assert stream.stopped and raw.tell() == 7
+        assert stream.forward_seeks == []
+        stream.armed = False
+        stream.stopped = False
+        if invalid_frames:
+            with pytest.raises(AudioError, match='shorter than its declared frame count'):
+                worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stream.stopped)
+        else:
+            assert worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stream.stopped) is None
+        assert raw.tell() == 7
+    assert source.read_bytes() == original
