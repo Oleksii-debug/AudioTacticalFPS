@@ -1725,7 +1725,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:54:20Z",
+  "updated_utc": "2026-12-14T15:01:43Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2473,5 +2473,40 @@
     "whole_criterion_promoted": false,
     "blocker": "Exact dual-OS source CI is QUEUED. Physical Windows keyboard/audio and manual NVDA acceptance for D16-B remain NOT_RUN/BLOCKED.",
     "next_action": "Consume exact run 49315603495 on head 01a69f7bb293d941391c2145eb56ccf1a3537573. Require Ubuntu 151744670455 and Windows 151744671580 terminal SUCCESS; inspect complete primary logs and JUnit for the full test_shared_progress module, four new precedence cases and retained worker/cleanup regressions. If green, preserve the source-only scope and reconcile the current receiver before any reception. Do not promote D16-B or claim native/manual acceptance."
+  },
+  "res15_d16_notification_worker_restart_current_receiver_apstep21_20261214": {
+    "recorded_utc": "2026-12-14T15:01:43Z",
+    "status": "CURRENT_RECEIVER_SOURCE_CANDIDATE_DUAL_OS_CI_QUEUED",
+    "pr": 4349,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "head_sha": "35f56ee6007cda100c505946a95fca2a5b84e4ee",
+    "changed_paths": [
+      "carr-library/src/carr_library/progress_audio.py",
+      "carr-library/tests/ui/test_shared_progress.py"
+    ],
+    "verified_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "53c4e5d5f6013a8fcd281b7ea249aa672aa124f3",
+      "carr-library/tests/ui/test_shared_progress.py": "f4d36cc22d551f06666e757c29436467578aeff6"
+    },
+    "exact_run": {
+      "id": 49313636859,
+      "status": "queued",
+      "head_sha": "35f56ee6007cda100c505946a95fca2a5b84e4ee",
+      "jobs": [
+        {
+          "id": 151737592328,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151737593131,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "static_review": "Spot-checked suppression of immediate/delayed Pause/Resume replay, worker restart after process-control unwind, retained player/directory cleanup and quiescence. No immediate source-level blocker found. This is not full test execution, physical Windows interaction or native NVDA evidence.",
+    "verified_scope": "Exact two-file current receiver composition on base 9161bd33; source and test blob identities and exact queued dual-OS run. No CEU promotion.",
+    "next_action": "Consume exact run 49313636859 on head 35f56ee6007cda100c505946a95fca2a5b84e4ee; require Ubuntu and Windows terminal PASS and inspect complete logs/JUnit. Re-read live receiver preimages before expected-head integration. Then perform the explicitly prepared physical Windows keyboard/audio/NVDA route. D16-B remains BLOCKED until that manual evidence exists."
   }
 }
