@@ -1911,7 +1911,7 @@
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
   },
-  "updated_utc": "2026-12-14T18:42:12.287Z",
+  "updated_utc": "2026-12-14T20:16:35.314Z",
   "latest_res15_20261214_p8_loopback_gate_failure_and_repair": {
     "status": "IN_PROGRESS",
     "candidate_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
@@ -2472,5 +2472,58 @@
     "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942#issuecomment-7711804178",
     "blocker": "No authorized isolated native Linux executor with both previously sealed local model bundles is available in this run. The original ordinary FAIL and independent V3-08 quality failure remain unchanged; no threshold or model changes are authorized.",
     "next_action": "Only an authorized operator with the exact #3942 checkout, unchanged archived FAIL bytes and both already-sealed bundles may execute the one-time isolated native trace. Require exact 384-scope original admission reproduction before classifying any mismatch; inspect first lexical hits and semantic returned keys for the four ordinary-only cases. Do not acquire models, retry inference, alter thresholds, or promote D12-B. Keep D12-B IN_PROGRESS."
+  },
+  "res15_apstep31_d12b_model_trace_preconditions_reconfirmed_20261214": {
+    "recorded_utc": "2026-12-14T20:16:35.314Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "status": "BLOCKED_NO_AUTHORIZED_NATIVE_LINUX_EXECUTOR_OR_LOCAL_SEALED_BUNDLES_IN_THIS_SESSION",
+    "ceu": "D12-B",
+    "source_sha": "e8a968fd492c541def634ad41496ef48cbad771b",
+    "original_failure": {
+      "run_id": 48499847329,
+      "artifact_id": 16381300840,
+      "artifact_name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "report": "res11-model-results/selected-product-replay.json",
+      "bytes": 518183,
+      "sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "ordinary_scopes": 384,
+      "prediction_mismatches": 23,
+      "preserve_original_failure": true
+    },
+    "sealed_inputs": {
+      "embedding": {
+        "repository": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+        "model_optimized_onnx_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99"
+      },
+      "pair": {
+        "official_repository": "Qwen/Qwen3-Reranker-0.6B",
+        "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "publisher_repository": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+        "publisher_revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+        "sealed_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+        "model_no_yes_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604",
+        "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    },
+    "execution_preconditions": [
+      "Checkout carr-library exactly at e8a968fd492c541def634ad41496ef48cbad771b.",
+      "Extract only artifact 16381300840; verify report length 518183 and SHA256 c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c.",
+      "Both already-sealed model directories must exist locally, private, quiescent, unlinked, and pass semantic.verify_model_bundle and semantic_p8.verify_bundle; no network acquisition or model substitution.",
+      "Use an explicitly authorized isolated native Linux executor with OS/firewall/network-namespace egress denial; script-level socket blocking alone is insufficient and native egress is NOT_MEASURED."
+    ],
+    "exact_command": "python -B scripts/run_p8_stage_trace.py --expected-source e8a968fd492c541def634ad41496ef48cbad771b --original-report \"$ORIGINAL_FAIL_REPORT\" --model-dir \"$SEALED_EMBEDDING_DIR\" --pair-model-dir \"$SEALED_PAIR_DIR\" --output \"$NEW_TRACE_REPORT\"",
+    "bounded_contract": {
+      "total_seconds": 1200,
+      "per_scope_seconds": 60,
+      "required_ordered_completed_scopes": 384,
+      "required_original_mismatch_count": 23,
+      "required_result": "COMPLETE_DEVELOPMENT_TRACE",
+      "quality_acceptance": "NOT_ASSESSED",
+      "production_activation": false,
+      "native_egress": "NOT_MEASURED"
+    },
+    "action_taken": "No model download, model replacement, inference retry, threshold change, or production activation. The exact one-time command is preserved for an authorized operator; this session cannot access the required executor or sealed local directories.",
+    "next_action": "Keep D12-B IN_PROGRESS. Do not execute until all four preconditions are satisfied. Continue with independent source-level work."
   }
 }
