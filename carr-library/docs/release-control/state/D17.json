@@ -11958,5 +11958,110 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
     ]
+  },
+  "res15_apstep28_d17b_cpu_only_native_test_dual_memory_flag_product_successor_20261214": {
+    "status": "CPU_ONLY_NATIVE_TEST_FIXED_PRODUCT_SUCCESSOR_CI_QUEUED",
+    "updated_utc": "2026-12-14T20:05:55Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-2:28]",
+    "live_receiver": {
+      "pr": 2204,
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "run": {
+        "id": 49371285069,
+        "status": "pending",
+        "jobs": []
+      }
+    },
+    "native_test_donor": {
+      "pr": 4392,
+      "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "head_sha": "8aede1ec5c570fc71b8099e2a79393a32a06bb46",
+      "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+      "blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+      "workflow_runs": [],
+      "finding_fixed": "CPU-only native assertion now masks both JOB_OBJECT_LIMIT_PROCESS_MEMORY 0x100 and JOB_OBJECT_LIMIT_JOB_MEMORY 0x200 using (limit_flags & 0x00000300) == 0; job_memory_limit_bytes remains None."
+    },
+    "product_successor": {
+      "pr": 4400,
+      "base_branch": "resonance/product-completion-owner-union-89-20261214",
+      "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "head_branch": "resonance/product-completion-d17b-cpu-only-native-20261214",
+      "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+      "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+      "blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+      "compare_to_live": {
+        "status": "diverged",
+        "ahead_by": 10,
+        "behind_by": 13
+      }
+    },
+    "exact_runs": [
+      {
+        "id": 49379165434,
+        "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151972788699,
+            "os": "Ubuntu",
+            "status": "queued"
+          },
+          {
+            "id": 151972789154,
+            "os": "Windows",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49379165385,
+        "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151972788704,
+            "os": "Windows",
+            "status": "queued"
+          },
+          {
+            "id": 151972788980,
+            "os": "Linux",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "parent_runs": [
+      {
+        "pr": 4393,
+        "id": 49369257300,
+        "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "status": "queued"
+      },
+      {
+        "pr": 4393,
+        "id": 49369257292,
+        "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "status": "queued"
+      },
+      {
+        "pr": 4380,
+        "id": 49361073977,
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "pending"
+      },
+      {
+        "pr": 4380,
+        "id": 49361074496,
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "queued"
+      }
+    ],
+    "verified_scope": "Exact #4400 product branch adds only the Windows-native CPU-only child test; workflow contains tests/audio/test_windows_job_limits_native.py once under PRODUCT_WINDOWS_REQUIRED_SUITES. Exact compare is one commit ahead/zero behind #4393. No Windows native test result yet; both exact #4400 runs remain queued. #4400 inherits the stale/divergent #4393 candidate and is not a live-receiver acceptance.",
+    "blocker": "No terminal Source+Installed or RES-08 jobs; #4393/#4400 remain divergent from #2204. P8/native authorization, rights, signed package, installation/offline/NVDA/update/rollback and final delivery gates remain separate.",
+    "next_action": "Consume exact #4400 runs and parent #4393/#4380 gates without duplicate dispatch; inspect Windows/Ubuntu primary logs, JUnit, exact checkout SHA, installed-wheel origin and actual Windows CPU-only child receipt. After parent gates terminal, re-read #2204 and selector/source preimages, receive the test once into the live successor and require fresh exact-head Windows/Ubuntu Source+Installed plus Windows-native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
