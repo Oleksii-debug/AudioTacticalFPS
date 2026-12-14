@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:18:11.000Z",
+  "updated_utc": "2026-12-14T17:23:37.230Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7529,5 +7529,79 @@
       "D08-C remains BLOCKED; no CEU promoted"
     ],
     "next_action": "Consume current receiver Source+Installed run 49345141653 when jobs materialize; inspect Windows/Ubuntu primary logs and installed-wheel receipts. Do not count superseded cancelled run 49340321269. Separately, keep #4359/#4368 exact donor runs immutable until terminal; then apply the prepared single-inventory UI successor with expected-head protection and requalify. Physical playback/listening/manual NVDA remain separate."
+  },
+  "res08_apstep27_mov_restore_historical_replay_and_product_selector_20261214": {
+    "recorded_utc": "2026-12-14T17:23:37.230Z",
+    "status": "HISTORICAL_INSTALLED_REPLAY_VERIFIED_PRODUCT_SOURCE_INSTALLED_AND_RES08_DUAL_OS_QUEUED",
+    "direction": "D08-B historical saved-job restoration and receiver qualification",
+    "pr": 4374,
+    "base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "candidate_head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+    "changed_paths": [
+      ".github/workflows/res08-source-qualification.yml",
+      ".github/workflows/resonance-product-completion.yml"
+    ],
+    "selector": {
+      "total": 70,
+      "unique": 70,
+      "added": 15,
+      "mov_restore_module": "tests/audio/test_res08_mov_restore_settlement.py",
+      "occurrences": 1
+    },
+    "test": {
+      "blob": "4df612bc6e4f2631586a93b76d92717c49749cd9",
+      "lines": 244,
+      "scenarios": [
+        "normal",
+        "late-stop",
+        "restore-error",
+        "read-error",
+        "read-stop"
+      ],
+      "historical_wheel": {
+        "source_commit": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+        "producer_run": 49199833949,
+        "artifact_id": 16715140965,
+        "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+        "package_files": 594
+      },
+      "saved_result_boundary": "Historical installed process creates and persists a two-item MOV conversion job after publishing item 1 and Stop; current source reopens that saved job from disk in a fresh LibraryApp and never reuses the historical process memory.",
+      "invariants": [
+        "first published WAV and receipt remain byte-identical",
+        "original WAV/M4A inputs and definition.json remain byte-identical",
+        "item 2 is not published on Stop/restore/read failure",
+        "no .work-* staging files or broker leases remain",
+        "fresh process resumes item 2 only",
+        "completed job exports with output SHA256 values matching its receipt"
+      ],
+      "scope": "Scoped local historical-wheel replay and exact source/test receipt; not current GitHub Source+Installed or current dual-OS CI PASS."
+    },
+    "exact_candidate_runs": {
+      "product_source_installed": {
+        "id": 49345908137,
+        "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+        "status": "queued",
+        "jobs": [
+          151853525688,
+          151853526559
+        ]
+      },
+      "res08_dual_os": {
+        "id": 49345908177,
+        "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+        "status": "queued",
+        "jobs": [
+          151853526212,
+          151853527563
+        ]
+      }
+    },
+    "ceu": {
+      "D08-A": "DONE historical scoped evidence unchanged",
+      "D08-B": "DONE historical scoped evidence unchanged; current receiver Source+Installed still pending",
+      "D08-C": "BLOCKED physical playback/listening/manual NVDA"
+    },
+    "promoted": [],
+    "next_action": "Consume exact PR #4374 product Source+Installed and RES-08 Windows/Linux runs; inspect primary logs/JUnit and installed-wheel receipts. Keep D08-C separate: supported Windows output device, real playback/stop/retry, physical listening and keyboard/NVDA evidence. Do not promote a new CEU from queued runs."
   }
 }
