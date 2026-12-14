@@ -5025,7 +5025,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:03:33.362Z",
+  "updated_utc": "2026-12-14T19:11:26.787Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -10826,5 +10826,42 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710541410",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7"
     ]
+  },
+  "res15_d17b_native_cpu_only_test_reanchor_apstep61_20261214": {
+    "status": "DRAFT_REANCHORED_TO_COMPOSITE_SUCCESSOR_NO_NATIVE_RUN",
+    "recorded_utc": "2026-12-14T19:11:26.787Z",
+    "pr": 4392,
+    "base_branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+    "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+    "head_branch": "resonance/d17b-cpu-only-native-test-20261214",
+    "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+    "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+    "changed_path_count": 1,
+    "base_blob_sha": "932fc9cc45c959b72a2dbef4cae54026b2d1177e",
+    "donor_blob_sha": "1276cad088122bfc2be2bf1b5812178edd090046",
+    "mergeable_state": "clean",
+    "pr_state": "OPEN_DRAFT",
+    "workflow": {
+      "path": ".github/workflows/resonance-product-completion.yml",
+      "blob_sha": "acab976fd847af143ac294e75bce60ee36ac0caf",
+      "native_selector": "PRODUCT_WINDOWS_REQUIRED_SUITES",
+      "trigger": "push on resonance/product-completion-* or workflow_dispatch; no pull_request trigger"
+    },
+    "execution": {
+      "exact_actions_run_after_retarget": null,
+      "native_windows": "NOT_RUN",
+      "portable_replay": "7 PASS / 12 subtests PASS from existing APSTEP26; focused helper replay only"
+    },
+    "disposition": "The native CPU-only test is preserved as a single-path donor against the current prepared D08/D17 composite successor. Retargeting did not create an Actions run because the product workflow is push-only. Do not merge or claim native acceptance; keep #4380 frozen while its exact product and RES-08 runs remain pending/queued.",
+    "next_action": "After exact #4380 and current successor donor runs terminate, re-read #2204, #4380, #4389/#4391 and the #4392 preimage. Compose this native test postimage once into the existing product-completion successor, retain it only in the Windows-specific selector, trigger fresh exact-head Windows/Ubuntu Source+Installed qualification, and inspect the actual Windows child-process receipt. D17-B remains IN_PROGRESS; D17-C remains BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d1d4404840ccc78ea5d590d958cbb523fa606cb7/.github/workflows/resonance-product-completion.yml"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
