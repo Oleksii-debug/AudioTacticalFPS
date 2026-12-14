@@ -988,7 +988,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T17:18:06Z",
+  "updated_utc": "2026-12-14T20:26:43Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1554,5 +1554,103 @@
       49369257292
     ],
     "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
+  },
+  "res01_private_scratch_source_receipt_20261214": {
+    "status": "EXACT_OPENVOICE_DUAL_OS_SOURCE_PASS_RECOVERY_AND_DIALOGUE_PENDING",
+    "candidate_sha": "bd9d0e419eccf168d400a14b08bf0a79018cf94a",
+    "receiver_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "pending_pr": 4299,
+    "pending_run": [
+      49311217835,
+      49311217848
+    ],
+    "verified_scope": "Primary job logs independently read: exact bd9d0e4 Windows and Ubuntu checkout and 2055 pytest passes each, no reported skip/failure; archive IDs and API digest metadata recorded, ZIP bytes/JUnit not independently parsed. Predecessor 68cd879 OmniVoice 2448 and VoiceWorkshop 283 passes on each OS; compare to bd9d0e4 changes kx47_voice_profile.py and its tests only, so preserve as predecessor scoped evidence rather than claim blanket compatibility. Exact effective donor comparison to live #2204 a6ae166: 8 ahead/64 behind, merge base 379e38d, eight paths, all eight receiver preimages unchanged. No whole-donor merge, no duplicate CI, no CEU promotion.",
+    "source_receipt": {
+      "run": 49311217877,
+      "windows": {
+        "job": 151728967981,
+        "passed": 2055,
+        "artifact": 16805575487,
+        "api_sha256": "c8ff82a72d0516c980a163e709b3efb6e5a5ec5492b43c8eb7ca040419f4fb4c"
+      },
+      "linux": {
+        "job": 151728968802,
+        "passed": 2055,
+        "artifact": 16804572889,
+        "api_sha256": "30d4989f92907443067359fe98bdcff995ec7bb7c781ad049459c08a0e8a410b"
+      }
+    },
+    "predecessor_receipts": {
+      "sha": "68cd879d7e527dbe775204817aea1c1390975b25",
+      "omnivoice": {
+        "run": 49301026666,
+        "passed_per_os": 2448,
+        "jobs": [
+          151693053821,
+          151693054338
+        ]
+      },
+      "voiceworkshop": {
+        "run": 49301026687,
+        "passed_per_os": 283,
+        "jobs": [
+          151693053069,
+          151693053867
+        ]
+      }
+    },
+    "recovery": {
+      "run": 49311217835,
+      "linux": {
+        "job": 151728967544,
+        "status": "success",
+        "artifact": 16804869017
+      },
+      "windows": {
+        "job": 151728966847,
+        "status": "in_progress"
+      }
+    },
+    "dialogue": {
+      "run": 49311217848,
+      "jobs": [
+        151961933482,
+        151961933970
+      ],
+      "status": "queued"
+    },
+    "preimages": {
+      ".github/workflows/res01-openvoice-pcm-source.yml": "c2a27123a44f67acbc57bf723579fcb4446a71b6",
+      "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "carr-library/src/carr_library/audio/kx47_voice_profile.py": "56aa0d1a57e5881d62f8e7aea9572a1bc02b03a1",
+      "carr-library/src/carr_library/ui/audio_studio.py": "ab4721814ed35f308d94e3c7b19d646f4f058553",
+      "carr-library/src/carr_library/ui/studio_labels.py": "1923588ca85285433c2f3da583956827d782e81d",
+      "carr-library/tests/audio/test_kx47_voice_profile.py": "bc170593f32a064e3dff4406a85715eb2c784165",
+      "carr-library/tests/audio/test_res01_direct_stage_authority.py": "e9ad6cbfb6939f0b5fadee4654a44da229ed917b",
+      "carr-library/tests/ui/test_audio_studio.py": "f36c73fcfe18a54f7fba8d0bc534f8307a6144bd"
+    },
+    "postimages": {
+      ".github/workflows/res01-openvoice-pcm-source.yml": "d90fbbe73095db4f0de12ba1649abc29faeea43b",
+      "carr-library/src/carr_library/audio/cleanup.py": "ce4f95fc7e694bcdd1e9d79f4a634869a73e5151",
+      "carr-library/src/carr_library/audio/kx47_voice_profile.py": "ba1f64fa032acfa8dea143f9a49ee6da282f6143",
+      "carr-library/src/carr_library/ui/audio_studio.py": "af0a55b89a88fda58daaabec1a5e982aaeb087b4",
+      "carr-library/src/carr_library/ui/studio_labels.py": "ff17fe942c174433e085bcb0c89a0c39bac2632d",
+      "carr-library/tests/audio/test_kx47_voice_profile.py": "5927ac7124e9d0746564b4b288296c567f122e55",
+      "carr-library/tests/audio/test_res01_direct_stage_authority.py": "1374f68ad03d76e54c7b988d3ef4ab5a8c2520c2",
+      "carr-library/tests/ui/test_audio_studio.py": "b3cb3b7bec7bafaee4f7e4bd2f813e824c1e1adc"
+    },
+    "blocker": "Windows recovery still running and dialogue queued; donor draft/nonmergeable and 64 behind receiver. Authorized actual OpenVoice model/reference/output rights and independent held-out acoustic quality remain absent. #4373/#4389/#4393 and #4356 source/installed gates queued.",
+    "next_action": "Consume exact remaining Windows recovery and both dialogue jobs, verify primary JUnit/archive and check changed helper dependency against predecessor OmniVoice/VoiceWorkshop selectors. Once qualified, re-read exact eight preimages on current receiver and compose only scoped changes through permitted existing PR; no wholesale merge or duplicate run. Keep D01-A/C blocked and D01-B scoped DONE.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217877",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217835",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217848",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026666",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026687"
+    ],
+    "updated_utc": "2026-12-14T20:26:43Z",
+    "new_done_ceu_ids": []
   }
 }
