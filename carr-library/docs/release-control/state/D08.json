@@ -8785,7 +8785,23 @@
         "behind_by": 3,
         "merge_base": "e132fcb063536272b631565e39a6ce0c99b0630d"
       },
-      "action": "Do not force-update or assume the named branch still points to the designated prepared commit. Re-read ancestry and use a new expected-head-protected ref only after frozen CI terminates."
+      "action": "Do not force-update or assume the named branch still points to the designated prepared commit. Re-read ancestry and use a new expected-head-protected ref only after frozen CI terminates.",
+      "nonselected_branch": {
+        "branch": "resonance/product-completion-current-d08-async-inventory-20261214",
+        "head": "a5d6de58efae10f230884346e1b9b96d51695e95",
+        "relation_to_live_receiver": {
+          "status": "ahead",
+          "ahead_by": 1,
+          "behind_by": 0,
+          "base": "26df3ea86ea86811ff74daa61021c1972ec66347"
+        },
+        "reason_not_selected": [
+          "Uses playback_capabilities() rather than the stable output_devices()/PlaybackDevice identity path.",
+          "Places the serialization lock in audio_studio.py rather than at the shared playback_devices.output_devices() boundary.",
+          "Its implementation/test set is not the designated successor chain d18553620d08872d4208fd271c3655f8777ce01a."
+        ],
+        "action": "Do not integrate this branch as D08 async inventory. Preserve current stable-identity behavior and use the designated d18553620 chain plus corrected test commit 6db4d003."
+      }
     },
     "exact_runs": [
       {
