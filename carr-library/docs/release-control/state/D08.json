@@ -721,7 +721,7 @@
         "status": "ORIGINAL_DUAL_OS_PASS_SCOPED_SUCCESSOR_PENDING",
         "candidate_sha": "5b84e25bb9b33f10e7401e14e53e3e73430e3452",
         "successor_sha": "4a139cec90ffc61e1637bf84e1a09aaca513d0f3",
-        "observed_product_sha": "f957521a7a7946dafe425b835b1c3b82a414ba36",
+        "observed_product_sha": "e4cffd2f8bb154500a403408b40ff514bd015328",
         "verified_scope": "Original run49235225253 primary logs independently read, explicit checkout 5b84e25. Linux 60 suite receipts/5833 junit_passed, Windows 100/8628, zero failed/skipped; exact ADTS/ASF restoration module 14/14 on each OS. Counts are suite results, not distinct tests. Windows actual wx/FFmpeg source receipts also PASS. Original artifacts metadata present, bytes not independently downloaded. Source review successor vs qualified donor: in the two functions, removing only check(cancelled) lines makes bodies byte-identical; successor adds 1 ADTS and 4 ASF immediate post-read checkpoints (prior #4187/#4163). Exact regression module blob unchanged b99cf256efeef3e7b4a9f0837f72a4212c982eab. Current product lacks final restoration settlement and test, so no equivalence or merge before exact successor gate. #4075 already merged; #4228/#4221 latest gates queued. Nine adjacent direction records checked; no independently ready whole criterion identified. No physical/manual acceptance, no final build, no duplicate CI.",
         "pending_pr": 4284,
         "pending_run": 49272601313,
@@ -763,10 +763,22 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49272601313",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/5b84e25bb9b33f10e7401e14e53e3e73430e3452...4a139cec90ffc61e1637bf84e1a09aaca513d0f3"
         ],
-        "blocker": "Exact successor dual-OS jobs151594449837/151594450434 queued; D08-C physical hearing/manual NVDA unavailable.",
-        "next_action": "Consume exact 49272601313 terminal receipts and reconcile latest #2204 preimages before normal expected-head reception. Do not redispatch or substitute old qualification for material successor. Preserve scoped A/B DONE; D08-C remains separate.",
+        "blocker": "Exact successor run 49272601313 remains QUEUED on 4a139cec90ffc61e1637bf84e1a09aaca513d0f3. Independent review found two additional settlement blockers before receipt: cleanup catches BaseException and may swallow process-control signals; Stop arriving during failed cursor restoration is re-raised as cleanup OSError before cancellation is checked. The same Stop race was reported on MP3 #4331. Current receiver has advanced to e4cffd2; candidate is 2 commits ahead / 15 behind, four changed paths. Rebase/merge-preimage and exact-head requalification required after fixes.",
+        "next_action": "Resolve both review blockers on the existing owned PR branch: catch ordinary Exception for seek cleanup while preserving KeyboardInterrupt/SystemExit/GeneratorExit, and if seek fails with no prior primary, check cancellation before re-raising cleanup; when Stop is observed, raise InterruptedError as primary and attach OSError as a note. Add a one-shot test where seek sets Stop and raises, then verify clean retry restores the cursor. Apply the same settlement behavior to ADTS and ASF. The current run 49272601313 is on the pre-fix head and is not acceptance. After fixes, compare against live #2204 receiver e4cffd2, resolve 15-commit drift without overwriting its 4 paths, run exact-head Windows/Linux strict gates, inspect artifacts and primary logs, then receive only with expected-head protection. Do not merge or promote D08-A; D08-C remains separate physical/manual blocked.",
         "whole_criterion_promoted": false,
-        "updated_utc": "2026-12-14T11:14:27Z"
+        "updated_utc": "2026-12-14T11:14:27Z",
+        "current_compare": {
+          "ahead_by": 2,
+          "behind_by": 15,
+          "merge_base_sha": "f957521a7a7946dafe425b835b1c3b82a414ba36",
+          "changed_paths": 4,
+          "status": "diverged"
+        },
+        "current_preimages": {
+          "carr-library/src/carr_library/audio/media_worker.py": "c08da684b619d5bee0499eff69302ce7135b3eca",
+          ".github/workflows/res08-source-qualification.yml": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942"
+        },
+        "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4284#issuecomment-7698396919"
       },
       "res08_mp3_restore_finalizer_20261214": {
         "status": "SOURCE_REVIEW_PENDING_EXACT_GATE",
