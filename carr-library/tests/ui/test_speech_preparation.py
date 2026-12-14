@@ -127,6 +127,62 @@ def test_local_ukrainian_stress_previews_and_changes_only_the_selected_reading_c
     assert document.pending_text == source
 
 
+
+@pytest.mark.parametrize('change', ['selection', 'text', 'options', 'authorization', 'close'])
+def test_retired_stress_picker_never_dispatches_old_passage(view, monkeypatch, change):
+    configure(view.dialog)
+    previous = encode_project(view.state.document.project)
+    old_before = view.dialog.before.value
+    submitted = []
+    monkeypatch.setattr(view.dialog, 'begin', lambda *args: submitted.append(args))
+
+    def choose(*args):
+        if change == 'selection':
+            view.state.selection = (1, 2)
+        elif change == 'text':
+            view.state.document.set_text('A newer explicit reading copy')
+        elif change == 'options':
+            view.dialog.locale.SetSelection(1)
+            view.dialog.on_change()
+        elif change == 'authorization':
+            view.state.authorized = False
+        else:
+            view.dialog.on_close()
+        return view.root
+
+    monkeypatch.setattr(ui, 'choose_kx47_installation', choose)
+    view.dialog.on_stress()
+    assert submitted == []
+    assert view.dialog.before.value == old_before
+    assert not view.state.applied and view.dialog.proposal is None
+    assert encode_project(view.state.document.project) == previous
+
+
+def test_newer_preview_during_stress_picker_retains_its_own_display_and_worker(view, monkeypatch):
+    configure(view.dialog)
+    text = view.state.document.pending_text
+    start = text.index('12 kg')
+    view.worker.gate.clear()
+
+    def choose(*args):
+        view.state.selection = (start, start + len('12 kg'))
+        view.dialog.scope.SetSelection(1)
+        view.dialog.on_preview()
+        return view.root
+
+    monkeypatch.setattr(ui, 'choose_kx47_installation', choose)
+    try:
+        view.dialog.on_stress()
+        assert view.dialog.busy
+        assert view.dialog.before.value == '12 kg'
+    finally:
+        view.worker.gate.set()
+    view.worker.drain()
+    assert view.dialog.proposal is not None
+    assert view.dialog.after.value == 'twelve kilograms'
+    assert view.state.document.pending_text == text and not view.state.applied
+
+
 def test_explicit_profile_and_selected_scope_apply_and_undo_current_history(view):
     source = view.state.document.pending_text
     start = source.index('12')

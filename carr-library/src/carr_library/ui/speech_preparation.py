@@ -193,6 +193,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self._native_id, self._destroy_requested = self.GetId(), False
             self.alive, self.busy, self.close_requested = True, False, False
             self.proposal = self.applied = self.reviewed_form = None
+            self.preview_request = None
             try:
                 self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
                 guard()
@@ -383,16 +384,34 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 failed(exc)
 
         def on_preview(self, event=None, *, stress=False):
-            if self.busy or not self.alive:
+            if self.busy or not self.alive or self.close_requested:
                 return
+            request = self.preview_request = object()
+
+            def current():
+                return (self.alive and not self.busy and not self.close_requested
+                        and self.preview_request is request)
+
             try:
                 guard()
+                if not current():
+                    return
                 snapshot, form = capture(), self.form()
                 bounds = (0, len(snapshot.text)) if form[2] == 0 else snapshot.selection
                 _bounds(snapshot, bounds)
                 if stress:
                     root = choose_kx47_installation(self, wx)
-                    if root is None:
+                    # The native directory picker pumps parent events, including
+                    # during destruction. A newer preview, close or changed
+                    # reading copy must not dispatch the retired request.
+                    if root is None or not current():
+                        return
+                    guard()
+                    if not current():
+                        return
+                    if capture() != snapshot or self.form() != form:
+                        raise ValueError('The reading copy, selection or choices changed. Preview again.')
+                    if not current():
                         return
                     def work():
                         return SpeechProposal(snapshot, bounds, prepare_ukrainian_stress(
@@ -401,9 +420,17 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                     options = self.options(form)
                     def work():
                         return prepare_selection(snapshot, bounds, options, cancelled=self.stopping)
+                if not current():
+                    return
                 self.invalidate()
+                if not current():
+                    return
                 self.before.ChangeValue(snapshot.text[bounds[0]:bounds[1]])
+                if not current():
+                    return
                 self.report('Preparing an explicit text proposal. Nothing is applied yet.')
+                if not current():
+                    return
                 def accepted(proposal):
                     if capture() != snapshot or self.form() != form:
                         raise ValueError('The reading copy, selection or choices changed. Preview again.')
@@ -415,8 +442,12 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         '\n'.join(proposal.result.notices))
                 self.begin(work, accepted)
             except Exception as exc:
-                self.report(exc)
-                self.controls()
+                if current():
+                    self.report(exc)
+                    self.controls()
+            finally:
+                if self.preview_request is request:
+                    self.preview_request = None
 
         def on_stress(self, event=None):
             self.on_preview(event, stress=True)
