@@ -8,12 +8,45 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import os
+from shutil import rmtree
+import stat
+from tempfile import mkdtemp
 import threading
 
 from .capture_types import AudioCleanupPending
 
 _RETAINED = set()
+_PRIVATE_RETAINED = set()
 _RETAINED_LOCK = threading.Lock()
+
+
+class PrivateScratchDirectory:
+    """Explicitly owned scratch; never delete a replaced directory on retry."""
+
+    def __init__(self, *, prefix, dir):
+        parent = os.path.abspath(dir)
+        self._parent_identity = self._identity(parent)
+        self.name = mkdtemp(prefix=prefix, dir=parent)
+        self._stage_identity = self._identity(self.name)
+        self._cleaned = False
+
+    @staticmethod
+    def _identity(path):
+        info = os.lstat(path)
+        if (not stat.S_ISDIR(info.st_mode) or not info.st_ino
+                or getattr(info, 'st_file_attributes', 0)
+                & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)):
+            raise OSError('Private scratch directory identity is unavailable.')
+        return info.st_dev, info.st_ino
+
+    def cleanup(self):
+        if self._cleaned:
+            return
+        if (self._identity(os.path.dirname(self.name)) != self._parent_identity
+                or self._identity(self.name) != self._stage_identity):
+            raise OSError('Private scratch directory identity changed.')
+        rmtree(self.name)
+        self._cleaned = True
 
 
 class CleanupOwner:
@@ -26,6 +59,9 @@ class CleanupOwner:
         self._attempt_lock = threading.Lock()
         self._callback_lock = threading.Lock()
         self._callbacks = []
+        self._private_lock = threading.Lock()
+        self._private_attempt_lock = threading.Lock()
+        self._private_stages = []
         self.quiescent_event = threading.Event()
         self.last_error = None
 
@@ -50,6 +86,55 @@ class CleanupOwner:
                 self._callbacks.append(callback)
         if ready:
             self._notify(callback)
+
+    @property
+    def private_cleanup_pending(self):
+        """Independent of the truthful native quiescence result."""
+        with self._private_lock:
+            return bool(self._private_stages)
+
+    def retain_private_stage(self, stage):
+        if not isinstance(stage, PrivateScratchDirectory):
+            raise TypeError('Private scratch requires explicit directory ownership.')
+        with self._private_lock:
+            if stage in self._private_stages:
+                return
+            self._private_stages.append(stage)
+            with _RETAINED_LOCK:
+                _PRIVATE_RETAINED.add(self)
+        self.add_quiescent_callback(lambda: self._settle_private_stage(stage))
+
+    def _settle_private_stage(self, stage):
+        with self._private_attempt_lock:
+            with self._private_lock:
+                if stage not in self._private_stages:
+                    return
+                # Nested KX-47 operations transfer inner scratch first. Do not
+                # remove it indirectly through the parent while it is pending.
+                prefix = os.path.normcase(stage.name) + os.sep
+                if any(other is not stage and os.path.normcase(other.name).startswith(prefix)
+                       for other in self._private_stages):
+                    return
+            try:
+                stage.cleanup()
+            except Exception:
+                # Preserve the owned stage, not a path-bearing exception.
+                return
+            with self._private_lock:
+                self._private_stages.remove(stage)
+                if not self._private_stages:
+                    with _RETAINED_LOCK:
+                        _PRIVATE_RETAINED.discard(self)
+
+    def retry_private_cleanup(self):
+        """Explicit bounded retry; never retry the native process or notifications."""
+        if not self.quiescent:
+            return False
+        with self._private_lock:
+            stages = sorted(self._private_stages, key=lambda stage: len(stage.name), reverse=True)
+        for stage in stages:
+            self._settle_private_stage(stage)
+        return not self.private_cleanup_pending
 
     def close(self):
         """Attempt once, without overlapping native waits; return confirmed status."""
@@ -81,6 +166,16 @@ class CleanupOwner:
     def _retry(self):
         while not self.close():
             self.quiescent_event.wait(.25)
+
+
+def retry_retained_private_cleanup():
+    """Retry retained scratch only; return the number of owners still pending."""
+    with _RETAINED_LOCK:
+        owners = tuple(_PRIVATE_RETAINED)
+    for owner in owners:
+        owner.retry_private_cleanup()
+    with _RETAINED_LOCK:
+        return len(_PRIVATE_RETAINED)
 
 
 def pending_cleanup(attempt, *, message, callbacks=()):
