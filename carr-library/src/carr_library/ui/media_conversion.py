@@ -872,8 +872,8 @@ class MediaConversionDialog:
             self._verified(summary, current=current)
             completed = True
 
-        if self.session.submit(title, work, complete, kind=kind, total=total,
-                               delivery_current=current):
+        if self.session.submit(title, lambda: work(current), complete, kind=kind, total=total,
+                               still_current=current, delivery_current=current):
             if not completed and current():
                 self.summary = None
                 self.outputs.SetItems([])
@@ -892,17 +892,19 @@ class MediaConversionDialog:
         # Install the intent before submit enables the native Pause button.
         # The worker owns these events, not a mutable dialog-wide flag.
         self._run_pause = (self.session.generation + 1, identity, pause, finished)
-        def work():
+        def work(current):
+            def stopped():
+                return not current() or self.session.stopped()
             try:
-                service.run(identity, cancelled=self.session.stopped,
-                            content_cancelled=self.session.stopped, progress=self.progress(),
+                service.run(identity, cancelled=stopped,
+                            content_cancelled=stopped, progress=self.progress(),
                             pause_requested=pause.is_set)
             finally:
                 finished.set()
             # Completion has been published. A late stop cannot replace that
-            # truthful result; final read-only verification still checks bytes.
-            current = lambda: not self.session.current()
-            return service.verify(identity, cancelled=current, content_cancelled=current)
+            # truthful result; final verification still requires this review.
+            retired = lambda: not current()
+            return service.verify(identity, cancelled=retired, content_cancelled=retired)
         self._submit_output_check(self._t('Converting reviewed local media'), work,
             kind='run', total=len(self.definition['inputs']))
 
@@ -923,11 +925,12 @@ class MediaConversionDialog:
     def verify(self, event=None):
         if self.current_job is None:
             return
-        identity = self.current_job
-        self._submit_output_check(self._t('Verifying saved media outputs'),
-            lambda: self.service.verify(identity, cancelled=self.session.stopped,
-                                       content_cancelled=self.session.stopped),
-            kind='verify')
+        identity, service = self.current_job, self.service
+        def work(current):
+            def stopped():
+                return not current() or self.session.stopped()
+            return service.verify(identity, cancelled=stopped, content_cancelled=stopped)
+        self._submit_output_check(self._t('Verifying saved media outputs'), work, kind='verify')
 
     def export(self, event=None):
         identity, definition, summary = self.current_job, self.definition, self.summary
