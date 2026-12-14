@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:24:40Z",
+  "updated_utc": "2026-12-14T16:28:35.599Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10717,23 +10717,83 @@
     ]
   },
   "latest_apstep34_execution": {
-    "status": "RES14_PATHLIKE_NUL_VALIDATION_GAP_IDENTIFIED_NO_BRANCH_CHANGE",
-    "updated_utc": "2026-12-14T16:23:31.447Z",
-    "pr": 4324,
-    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
-    "exact_run_id": 49330755094,
-    "exact_run_status": "queued",
-    "file": "carr-library/src/carr_library/file_publication.py",
-    "finding": "The NUL guard checks isinstance(value, str) before os.fspath(value), but accepts os.PathLike[str]. Path('bad\\x00name') bypasses the explicit guard; Path.resolve() later raises ValueError before an OS write. This is a validation-contract gap, not a demonstrated truncating write.",
-    "required_fix": "Normalize with os.fspath first, reject NUL in the normalized string, and add PathLike source/destination no-write regressions.",
-    "verified_scope": "Source inspection and Python stdlib reproduction only; no code change while exact-head run 49330755094 is queued. No data corruption or production exploit demonstrated.",
-    "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705459978",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/src/carr_library/file_publication.py",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/tests/packaging/test_res14_bundle_publication.py",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
+    "observed_at": "2026-12-14T16:28:35.599Z",
+    "status": "THREE_SCOPED_SOURCE_REPLAYS_CHECKPOINTED_CI_PENDING_NO_CEU_PROMOTION",
+    "control_branch_head_before_write": "ef50606aa0d2c301516ee449b658968cf06397fd",
+    "canonical_branch": "carr-library",
+    "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "live_receiver_pr": 2204,
+    "live_receiver_head": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "completed_this_step": [
+      {
+        "direction": "D04",
+        "pr": 4362,
+        "candidate_sha": "85220591b829133f070ac687426ff7387cc647f8",
+        "control_commit": "3329e58cad07ec6c2064063cd5b73509d0759f76",
+        "result": "Independent exact parse_devices fragment replay: 6 malformed diagnostic suffix cases reject or clear stale selection; 4 positive controls preserved. Exact dual-OS source run 49333514236 queued (Ubuntu 151808881312, Windows 151808882106)."
+      },
+      {
+        "direction": "D17-B",
+        "pr": 4361,
+        "candidate_sha": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "control_commit": "49137608c98754c3c700652d3e938fd100fbb4e8",
+        "result": "Independent real-os.scandir fixture protocol replay: direct close and context-manager close each PASS, callback exactly once. Product Source+Installed selector includes the directory identity module exactly once. Exact run 49333182704 queued (Ubuntu 151807696668, Windows 151807697448)."
+      },
+      {
+        "direction": "D08",
+        "pr": 4348,
+        "frozen_pr_head": "56b44705447798c1eae2660dd7c06295420c4a67",
+        "prepared_successor": "73a3d730b15144046fb6863607e47b4eec792f9d",
+        "control_commit": "9f1995b62bdff2bda2899c23fae378d4cfb95062",
+        "result": "Detached five-file reader-cancellation/cursor-restoration successor preserved; no tests run on successor. Exact existing run 49312700623 remains queued on frozen head (Windows 151734270594, Linux 151734271224); do not move PR until terminal."
+      }
     ],
-    "next_action": "Wait for run 49330755094 to become terminal. Then patch _as_path to validate the os.fspath-normalized value, add source and destination PathLike regressions asserting no filesystem side effects, rerun exact Ubuntu/Windows source and installed-wheel gates, and inspect logs/JUnit. Do not merge or promote D17-B until exact gates and live receiver integration pass."
+    "queued_high_priority_runs": [
+      {
+        "id": 49330755094,
+        "head": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+        "pr": 4324
+      },
+      {
+        "id": 49289548082,
+        "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "pr": 3933
+      },
+      {
+        "id": 49333514236,
+        "head": "85220591b829133f070ac687426ff7387cc647f8",
+        "pr": 4362
+      },
+      {
+        "id": 49333182704,
+        "head": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "pr": 4361
+      },
+      {
+        "id": 49312700623,
+        "head": "56b44705447798c1eae2660dd7c06295420c4a67",
+        "pr": 4348
+      },
+      {
+        "id": 49333691539,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "pr": 4359
+      }
+    ],
+    "release_election_changed": false,
+    "common_candidate_changed": false,
+    "ceu_counts": {
+      "DONE": 33,
+      "IN_PROGRESS": 9,
+      "BLOCKED": 11,
+      "OPEN": 1,
+      "total": 54
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "final_build_or_install": false,
+    "next_action": "Consume natural exact-head Actions runs without duplicate dispatch. Prioritize #4324 run 49330755094 and #3933 run 49289548082 for D17-B prerequisites; inspect both OS primary logs. Then consume #4362 run 49333514236 and #4361 product Source+Installed run 49333182704; verify full module execution in both modes. Keep #4348/#4359 queued heads immutable until their exact current runs terminate. Reconcile receiver preimages before any expected-head integration. D12-B remains blocked on already-sealed model bundles and explicitly authorized isolated native Linux execution; D04-B/C and D08-C still require physical/native, installed and manual NVDA/listening evidence."
   },
   "latest_apstep19_res08_output_identity_rebind_20261214": {
     "status": "OPEN_PR_EXACT_RES08_SOURCE_GATE_QUEUED",
