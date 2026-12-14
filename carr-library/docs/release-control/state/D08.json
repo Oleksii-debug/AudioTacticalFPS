@@ -761,6 +761,38 @@
         "next_action": "Consume exact 49272601313 terminal receipts and reconcile latest #2204 preimages before normal expected-head reception. Do not redispatch or substitute old qualification for material successor. Preserve scoped A/B DONE; D08-C remains separate.",
         "whole_criterion_promoted": false,
         "updated_utc": "2026-12-14T11:14:27Z"
+      },
+      "res08_mp3_restore_finalizer_20261214": {
+        "status": "SOURCE_REVIEW_PENDING_EXACT_GATE",
+        "candidate_sha": "5fc2360032872b8c7e4abb29f89b19fdfed022a3",
+        "observed_product_sha": "e4cffd2f8bb154500a403408b40ff514bd015328",
+        "base_sha": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+        "source_blob": "bc0218c61405d7f5b30d4e75f7a42586e80f40f3",
+        "test_blob": "689b7972c3f87ed61f23c69ed990065586049409",
+        "pending_pr": 4331,
+        "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49281478123",
+        "superseded_runs": [
+          49275873006,
+          49278914465,
+          49279837941
+        ],
+        "jobs": [
+          {
+            "id": 151625136400,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151625136729,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued",
+            "conclusion": null
+          }
+        ],
+        "verified_scope": "MP3 cursor-restoration candidate now uses Exception rather than BaseException for secondary seek failures, preserving KeyboardInterrupt; exact regression covers a primary MP3 scan failure plus one-shot KeyboardInterrupt during cursor restoration and a clean retry. Existing saved damaged/valid historical-batch replay remains in the branch. Natural exact-head run 49281478123 is QUEUED on 5fc2360032872b8c7e4abb29f89b19fdfed022a3; earlier runs on older heads are superseded. Independent review found a remaining Stop race: if cancelled becomes true during seek(position) and seek raises an ordinary Exception while no earlier primary exists, cleanup is re-raised before check(cancelled). Review comment 7698275545 requests a test and settlement fix; same pattern exists in #4284 ADTS/ASF. No merge, full CEU, or product acceptance.",
+        "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331#issuecomment-7698275545",
+        "next_action": "Resolve Stop-during-failed-restore precedence in MP3 and the disjoint ADTS/ASF functions without swallowing an earlier primary error; add a one-shot restore test that sets Stop then raises OSError, expects InterruptedError with cleanup note, and verifies explicit retry restores the cursor. Then consume only the exact successor source run on the new head; keep #4284 separate until its own exact dual-OS gate and fresh current-receiver preimages are checked. Do not count queued runs, do not merge, and do not promote D08-A/D08-C. D08-C remains physically/manual blocked."
       }
     },
     {
