@@ -32,12 +32,14 @@ def _owned_cursor(cursor):
     """Finalize a read statement without replacing its original failure."""
     try:
         yield cursor
-    except BaseException:
+    except BaseException as primary:
         try:
             cursor.close()
-        except BaseException:
-            # A secondary cleanup failure must not hide the read failure.
-            pass
+        except Exception as cleanup:
+            if cleanup is not primary:
+                primary.add_note(
+                    'Catalog read cursor cleanup also failed: ' + type(cleanup).__name__
+                )
         raise
     else:
         cursor.close()
