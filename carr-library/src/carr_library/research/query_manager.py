@@ -10,6 +10,7 @@ from uuid import uuid4
 from .saved_evidence import SavedEvidenceStore
 from .saved_topic_query import SavedQuery, SavedTopicQueries, _SAVED_QUERY_COLUMNS
 from .topic_tree import _id, _name
+from .topic_search import _close_search_resources
 
 
 @dataclass(frozen=True)
@@ -80,9 +81,17 @@ class QueryManager:
             if after is not None:
                 where += ' AND (name>? OR (name=? AND id>?))'
                 params += (after[0], after[0], after[1])
-            rows = tuple(queries._row(row) for row in db.execute(
+            records = db.execute(
                 'SELECT ' + _SAVED_QUERY_COLUMNS + ' FROM research_saved_query '
-                'WHERE ' + where + ' ORDER BY name,id LIMIT ?', (*params, limit + 1)))
+                'WHERE ' + where + ' ORDER BY name,id LIMIT ?', (*params, limit + 1))
+            primary = None
+            try:
+                rows = tuple(queries._row(row) for row in records)
+            except BaseException as exc:
+                primary = exc
+                raise
+            finally:
+                _close_search_resources(records, None, primary)
             cursor = (rows[limit - 1].name, rows[limit - 1].id) if len(rows) > limit else None
             return QueryPage(rows[:limit], total, cursor)
 
