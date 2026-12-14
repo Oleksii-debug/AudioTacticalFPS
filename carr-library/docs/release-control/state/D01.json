@@ -1516,7 +1516,9 @@
     "donor_head": "f227a841ddcdc852e57181098d9ce1322c39097c",
     "pending_run": [
       49363896893,
-      49345937561
+      49345937561,
+      49369257300,
+      49369257292
     ],
     "changed_blobs": {
       "carr-library/src/carr_library/audio/kx47_named_voice.py": "bb6aa888cc791a1901e70e6f9a9cab5b44f34891",
@@ -1524,8 +1526,8 @@
       "carr-library/tests/audio/test_res01_voice_final_admission.py": "29abd6ed99bb19e3970b8a224510e81dd5b3fd66"
     },
     "verified_scope": "Named OpenVoice consumer now checks the direct transfer result SHA-256 against the staged WAV before first reader admission. The exact direct adapter receipt is returned by _run after output validation/publication; mocks in both regression modules now return real SHA-256 receipts. Added actual named-engine substitution regression at unity and reduced volume, requiring changed staged bytes to be rejected and no target published. Exact preimages on #4380 base 8256 and composite parent c9/e86 matched; all three postimage blobs read back exactly on 1e6. D01 selector additions are both present once.",
-    "next_action": "Consume exact #4389 run49363896893 and donor #4373 run49345937561; inspect Windows/Ubuntu primary logs and JUnit. The 89-suite integrated head has no Actions run yet. Do not mark D01-A/C done from source composition; retain rights and acoustic/manual acceptance separately.",
-    "candidate_sha": "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+    "next_action": "Consume exact #4393 runs49369257300/49369257292 and donor #4389 run49363896893/#4373 run49345937561; inspect Windows/Ubuntu primary logs and JUnit, confirm both named-output tests execute. Keep D01-A/C blocked until separate rights, acoustic quality and manual evidence; do not promote from source composition.",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
     "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
     "parent_sha": "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
     "composite_parent_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
@@ -1542,8 +1544,15 @@
     "verified_compare": "8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937: ahead 4 / behind 0 / 15 changed paths; complete tree non-truncated; 89/89 unique selectors resolve.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...1e6f4499eb65ea14d4e350c9ad36d6ba96a34937"
-    ]
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e132fcb063536272b631565e39a6ce0c99b0630d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292"
+    ],
+    "selector_total_including_windows_only": 90,
+    "integrated_exact_runs": [
+      49369257300,
+      49369257292
+    ],
+    "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
   }
 }
