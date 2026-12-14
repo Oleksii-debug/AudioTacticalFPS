@@ -6118,7 +6118,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T20:13:17.884Z",
+  "updated_utc": "2026-12-14T20:13:23Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -9368,5 +9368,74 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521205",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521244"
     ]
+  },
+  "res15_apstep35_d08_cross_dialog_current_ci_20261214": {
+    "recorded_utc": "2026-12-14T20:13:23Z",
+    "status": "EXACT_HEAD_CI_PARTIALLY_REQUEUED_QUEUED_NO_NATIVE_ACCEPTANCE",
+    "direction": "D08",
+    "selected_ceu": "D08-C",
+    "pr": 4399,
+    "branch": "resonance/product-completion-d08-inventory-cross-dialog-v2-20261214",
+    "base_branch": "resonance/product-completion-d08-inventory-singleflight-20261214",
+    "base_sha": "f6feedc6b23f4a00d959bac08be22099cb84ca48",
+    "head_sha": "be67d87fba86f7385daa5626db89f4ede267a200",
+    "changed_path": "carr-library/tests/ui/test_playback_controls.py",
+    "test_blob": "45600c9932fe489413b57dbe92d84f7a3ba629f3",
+    "scope": "Three-dialog integration regression: blocked first WinMM-like inventory, first dialog shutdown/GC while call remains active, second dialog receives retryable busy result without entering enumerator, third dialog succeeds after release; asserts two calls and peak concurrency one.",
+    "exact_runs": [
+      {
+        "id": 49378442656,
+        "workflow": "RES-08 integrated player and converter source qualification",
+        "attempt": 1,
+        "status": "queued",
+        "head_sha": "be67d87fba86f7385daa5626db89f4ede267a200"
+      },
+      {
+        "id": 49378442710,
+        "workflow": "Resonance product completion qualification",
+        "attempt": 1,
+        "status": "cancelled",
+        "head_sha": "be67d87fba86f7385daa5626db89f4ede267a200",
+        "jobs": [
+          {
+            "id": 151970164698,
+            "os": "windows-2022",
+            "status": "cancelled"
+          },
+          {
+            "id": 151970165145,
+            "os": "ubuntu-24.04",
+            "status": "cancelled"
+          }
+        ]
+      },
+      {
+        "id": 49378442710,
+        "workflow": "Resonance product completion qualification",
+        "attempt": 2,
+        "status": "queued",
+        "head_sha": "be67d87fba86f7385daa5626db89f4ede267a200",
+        "jobs": [
+          {
+            "id": 151983221716,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151983224422,
+            "os": "ubuntu-24.04",
+            "status": "cancelled"
+          }
+        ]
+      }
+    ],
+    "rerun_disposition": "Rerun of Windows cancelled job accepted; immediate Ubuntu rerun request returned 403 because the workflow run had entered queued/running state. Do not retry until attempt 2 is terminal.",
+    "physical_windows": "NOT_RUN",
+    "installed_wheel_origin": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "whole_criterion_promoted": false,
+    "next_action": "Wait for attempt 2 Windows job 151983221716 to become terminal. If the run is terminal and Ubuntu job 151983224422 remains cancelled, rerun only that job. Inspect exact logs/JUnit and installed origins; inspect RES-08 run 49378442656. D08-C remains BLOCKED until real Windows/native/manual playback and accessibility acceptance."
   }
 }
