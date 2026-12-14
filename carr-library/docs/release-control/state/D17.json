@@ -12666,5 +12666,39 @@
     ],
     "updated_utc": "2026-12-14T22:18:37Z",
     "new_done_ceu_ids": []
+  },
+  "res14_product_gate_outer_timeout_repair_20261214": {
+    "status": "TERMINAL_DONOR_FAILURE_DETACHED_WORKFLOW_REPAIR_PREPARED",
+    "updated_utc": "2026-12-14T23:21:00Z",
+    "candidate_sha": "c53414f85e01adda58037819d31f629f3a3bc6ea",
+    "parent_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+    "receiver_sha": "9f924fda21dc230b85cd351c63ae0ad3a3b5d1d1",
+    "pending_pr": [
+      4400,
+      4324,
+      4355
+    ],
+    "pending_run": [
+      49379165434,
+      49379165385,
+      49406731216,
+      49406743861,
+      49394726651
+    ],
+    "failed_run": 49335737022,
+    "verified_scope": "Both primary logs reviewed. Linux source and installed strict FAIL (6 PASS/1 SKIP) in test_windows_job_limits.py; existing #4393/#4400 already split portable/native. Windows source and installed both TimeoutExpired at 450 seconds, no complete required suite verdict; ci_check.py per-suite cap is 600s. Detached exact successor modifies only .github/workflows/resonance-product-completion.yml (+25/-11), retains all 89 shared + 1 Windows-only selectors in order and all per-suite/test checks, introduces 1200s outer phase / 21min step / 75min job plus fail-closed exit 124 and partial-log/JSON timed_out receipt. Exact file and compare readback. Proposed CI orchestration allocation, not measured success or changed acceptance threshold. No branch or runtime changes. Separate #4380 Linux RES-08 job 151869983811 shows 574 PASS/224 FAIL in master playback preflight (SimpleNamespace missing _selected_playback_binding), Windows in progress; fixture compatibility must be assessed separately.",
+    "preimage_blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+    "postimage_blob": "905741f9498c416bf91a306834f054974b47658c",
+    "candidate_tree": "37a26d0204c245f3eb69fdd93008f71430b8f163",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022/job/151816939914",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022/job/151816940498",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c53414f85e01adda58037819d31f629f3a3bc6ea",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7717325176",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297/job/151869983811"
+    ],
+    "blocker": "Current exact successor gates remain queued; detached workflow not executed. Common candidate, P8/V3-08 quality/rights, actual NVDA and final delivery remain unaccepted.",
+    "next_action": "Recompose only bounded workflow delta on next unfrozen receiver-anchored successor after verifying current selectors and existing claim; consume existing #4400/#4393 terminal runs, do not duplicate CI. Coordinate separate RES-08 fixture review; preserve strict per-suite limits and all mandatory checks. No final package actions.",
+    "new_done_ceu_ids": []
   }
 }
