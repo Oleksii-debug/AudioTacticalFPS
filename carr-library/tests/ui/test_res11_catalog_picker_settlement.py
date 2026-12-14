@@ -266,3 +266,104 @@ def test_catalog_export_reentrant_modal_keeps_single_admission(tmp_path, monkeyp
     assert result is (settlement == 'accepted')
     assert submitted == (1 if settlement == 'accepted' else 0)
     assert final_bytes == (expected if settlement == 'accepted' else prior)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('phase', ['idle', 'queued', 'committed'])
+@pytest.mark.parametrize('settlement', ['failed', 'accepted'])
+def test_catalog_close_settlement_keeps_retry_and_export_ownership(tmp_path, monkeypatch, language, phase, settlement):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Research')
+    collection = app.create_collection(workspace, 'Selected')
+    topic = app.create_topic(workspace, 'Тема')
+    app.add_text(workspace, 'Original edition', 'Exact source phrase. Україна.',
+                 edition_id='edition', language='uk', collections=(collection,))
+    hit, = app.search(workspace, 'Exact source phrase')
+    evidence = app.save_hit(workspace, topic, hit.ref, hit.revision, 'Reviewed note')
+    app.set_evidence_tags(workspace, topic, evidence, ('method', 'Їжак'))
+    expected = app.export_review_matrix(workspace, collection=collection).encode('utf-8')
+    hashes = asset_hashes(app)
+    with app.read(workspace) as db:
+        initial = tuple(db.iterdump())
+    destination = tmp_path / 'Дослідження.csv'
+    prior = b'previous approved export'
+    destination.write_bytes(prior)
+    wx, module = controls(monkeypatch, destination)
+    frame = Host(app, workspace, language)
+    form = module.LibraryToolsDialog(frame, workspace, ((collection, 'Selected'),), collection=collection)
+    wx.host, wx.form = frame, form
+    original = form.EndModal
+    calls, nested = [], []
+    armed = True
+
+    def settle(code):
+        nonlocal armed
+        calls.append(code)
+        if armed:
+            armed = False
+            form.close()
+            nested.append((form.export_inventory(), form.refresh_report(), len(frame.jobs)))
+            if settlement == 'failed':
+                raise RuntimeError('controlled native close failure')
+        original(code)
+
+    monkeypatch.setattr(form, 'EndModal', settle)
+    error = None
+    try:
+        if phase == 'idle':
+            form.close()
+        else:
+            assert form.export_matrix()
+            if phase == 'committed':
+                operation, done, failed = frame.jobs.pop(0)
+                result = operation()
+                assert destination.read_bytes() == expected
+                form.close()
+                frame.working = frame.busy = False
+                done(result)
+            else:
+                form.close()
+                frame.finish()
+    except RuntimeError as exc:
+        error = exc
+    first_calls = tuple(calls)
+    first_status = form.status.GetValue()
+    assert destination.read_bytes() == (expected if phase == 'committed' else prior)
+    assert not frame.jobs and not form.pending
+    if settlement == 'failed':
+        assert error is None
+        assert not form._closed and form.matrix_button.enabled
+        assert 'controlled native close failure' in first_status
+        if phase == 'committed':
+            assert str(destination) in first_status
+        # Same visible dialog remains usable; a new export must not inherit the close request.
+        assert form.export_matrix()
+        assert len(frame.jobs) == 1
+        frame.finish()
+        assert destination.read_bytes() == expected and not form._closed
+        assert tuple(calls) == first_calls
+        form.close()
+        assert form._closed and len(calls) == 2
+    else:
+        assert error is None and form._closed
+        assert form.export_matrix() is False and form.refresh_report() is False
+        form.close()
+        assert tuple(calls) == first_calls
+        # Open the retained data in a new ordinary workspace after acknowledged dismissal.
+        reopened = LibraryApp(app.root)
+        frame = Host(reopened, workspace, language)
+        form = module.LibraryToolsDialog(frame, workspace, ((collection, 'Selected'),), collection=collection)
+        wx.host, wx.form = frame, form
+        assert form.export_matrix()
+        frame.finish()
+        assert destination.read_bytes() == expected
+    assert first_calls == (wx.ID_CANCEL,)
+    assert nested == [(False, False, 0)]
+    assert not list(tmp_path.glob('.research-export-*'))
+    reopened = LibraryApp(app.root)
+    assert asset_hashes(reopened) == hashes
+    assert reopened.export_review_matrix(workspace, collection=collection).encode('utf-8') == expected
+    with reopened.read(workspace) as db:
+        assert tuple(db.iterdump()) == initial
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []

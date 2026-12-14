@@ -15,6 +15,7 @@ from .studio_dialog_language import dialog_translator, accessible_caption
 
 CATALOG_TOOLS_UK = {
     "Library tools": "Інструменти бібліотеки",
+    "Library tools could not be closed: {error}": "Не вдалося закрити інструменти бібліотеки: {error}",
     "Review metadata and indexing readiness for this library or one collection.\nBibliography and inventory exports describe sources. The review matrix contains\nverified saved evidence and separate research notes. Duplicate warnings do not merge books.": "Перевірте метадані й готовність індексації бібліотеки або колекції.\nБібліографія та інвентаризація описують джерела. Матриця огляду містить\nперевірені збережені свідчення й окремі нотатки. Попередження про дублікати не об’єднують книжки.",
     "Report and export scope": "Область звіту й експорту",
     "Entire current library": "Уся поточна бібліотека",
@@ -107,6 +108,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.private_root = Path(self.library.root)
         self.pending = False
         self._export_selecting = False
+        self._dismissing = False
         self._closed = False
         self._close_when_idle = False
         self._request = 0
@@ -202,7 +204,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.status.SetFocus()
 
     def _available(self):
-        if self._closed or self._export_selecting:
+        if self._closed or self._export_selecting or self._dismissing:
             return False
         if self.pending or self.frame.working or getattr(self.frame, 'busy', False):
             self._message('An operation is already running. Wait or choose Cancel operation.')
@@ -275,8 +277,7 @@ class LibraryToolsDialog(wx.Dialog):
                         self._message(self._tr('{title} was not completed: {error}',
                                                title=title, error=self._tr(str(exc))))
             if self._close_when_idle:
-                self._closed = True
-                self.EndModal(wx.ID_CANCEL)
+                self.close()
 
         try:
             self.frame.run_job(title, work, lambda value: finish(result=value),
@@ -429,12 +430,28 @@ class LibraryToolsDialog(wx.Dialog):
             self._message('Cancellation requested. Waiting for the running operation to finish.')
 
     def close(self, event=None):
+        if self._closed or self._dismissing or self._export_selecting:
+            return
         if self.pending:
             self._close_when_idle = True
             self.cancel_operation()
             return
-        self._closed = True
-        self.EndModal(wx.ID_CANCEL)
+        # Native dismissal may raise or process nested desktop events. Only
+        # retire the dialog after it succeeds; a failed deferred close must
+        # not silently close a subsequent, explicitly retried operation.
+        self._close_when_idle = False
+        self._dismissing = True
+        try:
+            self.EndModal(wx.ID_CANCEL)
+        except Exception as exc:
+            # Keep the already reported publication/cancellation outcome.
+            detail = self._tr('Library tools could not be closed: {error}', error=self._tr(str(exc)))
+            previous = self.status.GetValue()
+            self._message(f'{previous}\n{detail}' if previous else detail)
+        else:
+            self._closed = True
+        finally:
+            self._dismissing = False
 
     def on_close(self, event):
         if self.pending and event.CanVeto():
