@@ -234,7 +234,19 @@ class RecordingMonitorTap:
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled.')
             count = min(remaining, block_frames)
-            data = self.stream.read(count * width)
+            try:
+                data = self.stream.read(count * width)
+            except OSError as read_error:
+                if cancelled():
+                    cancellation = AudioCancelled('Monitoring cancelled.')
+                    cancellation.add_note(
+                        'The private recording PCM read also failed: '
+                        + type(read_error).__name__
+                    )
+                    raise cancellation from read_error
+                raise
+            if cancelled():
+                raise AudioCancelled('Monitoring cancelled.')
             if len(data) != count * width:
                 raise AudioError('The private recording changed while monitoring a PCM block.')
             self._same()
