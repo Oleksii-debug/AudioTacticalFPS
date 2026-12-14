@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-14",
+  "scope": "D16-A/D17-B bounded preference read settlement (not full CEU)",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimages": {
+    "carr-library/src/carr_library/keyboard_preferences.py": "ec1ca85f2e79845be90021c2252bebb546524644",
+    "carr-library/src/carr_library/progress.py": "4dfb724d84fc00787f8723e6638f2381ae18b953",
+    "carr-library/tests/storage/test_keyboard_preferences.py": "aa60665589ad8d02c74a79f9be2d8bbedea89d1e"
+  },
+  "local_execution": {
+    "environment": "Linux, actual temporary Unicode files and OS descriptors; exact extracted _read and load_preferences function bodies; POSIX path/identity helpers, raw-byte decode boundary for progress; not complete installed product or test suite",
+    "cases": [
+      "fdopen",
+      "fdopen-close",
+      "read",
+      "read-close",
+      "close",
+      "normal"
+    ],
+    "keymap": {
+      "baseline_pass": 3,
+      "baseline_fail": 3,
+      "corrected_pass": 6,
+      "corrected_fail": 0,
+      "base_function_sha256": "49fe22166a95aab8c75ea24bc4454ada5b579c50ab9652b173265183743686e9",
+      "corrected_function_sha256": "095d4d4150e40a777dcb16d1ae56a547437e52986527cc78b9b8acc14866cc6b"
+    },
+    "progress": {
+      "baseline_pass": 3,
+      "baseline_fail": 3,
+      "corrected_pass": 6,
+      "corrected_fail": 0,
+      "base_function_sha256": "a9008eac82db1fba52c22e095a26ac9ce9aeb52b030a50f2d174dc265023beaa",
+      "corrected_function_sha256": "c27ce74d0081f0a868aae805b7522843bb6624dc98842fa25d88762b0eb9940e"
+    },
+    "observed": "fdopen leak and primary error lost with secondary close; fixed explicit release exactly once, standalone close remains failure, source bytes preserved, successful retry"
+  },
+  "full_source_ci": "NOT_RUN at local receipt",
+  "native_windows": "NOT_RUN",
+  "installed": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "release": "NOT_RUN",
+  "next": "Run complete keyboard preferences, shared progress and command registry source suites on exact candidate; inspect both OS, preserve prior failures, then retire temporary gate and reconcile live preimages before normal merge."
+}

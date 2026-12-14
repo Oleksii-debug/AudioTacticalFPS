@@ -1,5 +1,5 @@
 """Bounded atomic local keymap storage, separate from directory preferences."""
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -60,6 +60,37 @@ def _file_state(info):
             info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
+@contextmanager
+def _settle_close(close, label):
+    """Settle a resource once without replacing its primary failure."""
+    try:
+        yield
+    except BaseException as primary:
+        try:
+            close()
+        except BaseException as secondary:
+            if isinstance(primary, Exception) and not isinstance(secondary, Exception):
+                secondary.add_note('Keyboard settings operation failed before ' + label + ': '
+                                   + type(primary).__name__)
+                raise
+            primary.add_note('Keyboard settings ' + label + ' also failed: '
+                             + type(secondary).__name__)
+        raise
+    else:
+        close()
+
+
+@contextmanager
+def _owned_stream(descriptor, mode):
+    # The descriptor stays ours even if fdopen fails to construct a stream.
+    # Closing the buffered stream first flushes writes; the descriptor then
+    # closes once, including on failure or cancellation of the operation.
+    with _settle_close(lambda: os.close(descriptor), 'descriptor close'):
+        stream = os.fdopen(descriptor, mode, closefd=False)
+        with _settle_close(stream.close, 'stream close'):
+            yield stream
+
+
 def _read(path):
     _check_path(path, regular=True)
     try:
@@ -68,7 +99,7 @@ def _read(path):
                              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     except FileNotFoundError:
         return None
-    with os.fdopen(descriptor, 'rb') as stream:
+    with _owned_stream(descriptor, 'rb') as stream:
         metadata = os.fstat(stream.fileno())
         if (not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1
                 or metadata.st_size > MAX_BYTES):
@@ -137,6 +168,12 @@ class KeymapStore:
     def __init__(self, path):
         self.path = Path(path).absolute()
         self._observed = _UNOBSERVED
+        self._commit_generation = 0
+
+    @property
+    def commit_generation(self):
+        """Count acknowledged atomic replacements, including later cleanup failures."""
+        return self._commit_generation
 
     def load(self, *, require_existing=False):
         """Read without modifying any file; malformed settings remain intact.
@@ -183,7 +220,7 @@ class KeymapStore:
                                              'Reload them before saving your changes.')
                 descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL
                                      | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
-                with os.fdopen(descriptor, 'wb') as stream:
+                with _owned_stream(descriptor, 'wb') as stream:
                     stream.write(raw)
                     stream.flush()
                     os.fsync(stream.fileno())
@@ -192,6 +229,7 @@ class KeymapStore:
                                              'Reload them before saving your changes.')
                 os.replace(temporary, self.path)
                 self._observed = _digest(raw)
+                self._commit_generation += 1
                 # Directory fsync is not supported by every Windows filesystem.
                 # The file itself was flushed before the atomic replacement.
                 if hasattr(os, 'O_DIRECTORY'):
