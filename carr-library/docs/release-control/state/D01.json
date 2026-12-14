@@ -888,5 +888,42 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299#issuecomment-7699662659"
     ],
     "next_action": "Consume exact dual-OS source runs 49284551554, 49284551732 and 49284551530; inspect all primary jobs, then preserve D01-A BLOCKED until approved OpenVoice runtime, assets/rights and independent human quality evidence are supplied."
+  },
+  "d01_active_nested_private_stage_hardening_20261214": {
+    "status": "SOURCE_FIX_COMMITTED_EXACT_DUAL_OS_CI_QUEUED",
+    "recorded_utc": "2026-12-14T13:08:05Z",
+    "pr": 4299,
+    "branch": "resonance/d01-openvoice-private-stage-settlement-20261214",
+    "previous_head": "4c77a4b8a186f4e45e1e6a10138c45a9dd2c9adb",
+    "head_sha": "999bca2dee4f18437b6261010b9b32df8f142fb2",
+    "tree_sha": "57b20899b47615bad26229e9e1b3b923afbd8278",
+    "production_blob": "ce4f95fc7e694bcdd1e9d79f4a634869a73e5151",
+    "test_blob": "3fd07853b5c4cda069ffcf9b9f2a723c6ce9ea7c",
+    "regression": "test_openvoice_parent_owner_waits_for_active_unowned_nested_stage",
+    "local_replay": {
+      "active_nested_stage_refusal": "PASS",
+      "concurrent_child_creation_vs_parent_removal": "PASS",
+      "scope": "Focused isolated Linux/CPython implementation replay; not full repository pytest or Windows."
+    },
+    "pending_run": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293442675",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293442732"
+    ],
+    "base_reconciliation": {
+      "pr_base_branch": "resonance/product-completion-current-20261204",
+      "pr_api_reported_base_sha": "615e279a75beff9849664130ccd8a6c4c6493952",
+      "live_branch_ref_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "note": "PR base SHA in metadata does not match the live base branch ref; do not merge until current receiver preimages and branch ancestry are freshly reconciled."
+    },
+    "verified_scope": "All live private scratch stages are registered before being exposed; creation and recursive cleanup serialize; a parent refuses cleanup while an active descendant exists; successful cleanup unregisters the stage. Regression preserves active child bytes and then allows explicit parent retry.",
+    "not_verified": "Full repository suite, Windows source qualification, native OpenVoice runtime, actual model inference, model/reference/output rights, independent human quality, final package and D01-A/D01-C CEU acceptance.",
+    "next_action": "Consume exact Windows and Ubuntu source runs 49293442675 and 49293442732, inspect primary logs, then re-read current #2204 receiver preimages and resolve the reported-base/live-ref discrepancy before any expected-head integration. Preserve D01-A/C external asset, rights, actual inference and human-quality blockers.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/999bca2dee4f18437b6261010b9b32df8f142fb2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299#issuecomment-7699924149",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293442675",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293442732"
+    ]
   }
 }
