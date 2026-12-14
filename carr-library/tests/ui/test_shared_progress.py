@@ -348,5 +348,162 @@ class EarconTests(unittest.TestCase):
             self.assertFalse(worker._thread.is_alive())
 
 
+class NotificationSettlementTests(unittest.TestCase):
+    def test_new_settings_win_after_old_failure(self):
+        failing, checked, attempting, configured = [threading.Event() for _ in range(4)]
+
+        class Output:
+            quiescent = True
+
+            def beep(self, *args, **kwargs):
+                failing.set()
+                raise OSError('old output failure')
+
+        worker = NotificationWorker(ProgressPreferences(mode='beep'), output=Output())
+        original = worker._cancelled
+
+        def race(revision, event):
+            answer = original(revision, event)
+            if failing.is_set() and not answer:
+                checked.set()
+                if not attempting.wait(3):
+                    raise AssertionError('configure not attempted')
+                # Old code releases the condition between the cancellation
+                # observation and its write; the corrected code holds it.
+                configured.wait(.5)
+            return answer
+
+        worker._cancelled = race
+        selected = ProgressPreferences(mode='beep', quiet=True)
+
+        def reconfigure():
+            attempting.set()
+            worker.configure(selected)
+            configured.set()
+
+        config = threading.Thread(target=reconfigure, daemon=True)
+        try:
+            worker.offer((ProgressHub().start('Synthetic notification').event,))
+            self.assertTrue(checked.wait(3))
+            config.start()
+            self.assertTrue(configured.wait(3))
+            with worker._condition:
+                self.assertTrue(worker._condition.wait_for(
+                    lambda: not worker._active_output, timeout=3))
+            self.assertEqual(worker._preferences, selected)
+            self.assertEqual(worker.error, '')
+        finally:
+            attempting.set()
+            worker.close()
+            if worker._thread is not None:
+                worker._thread.join(3)
+            if config.ident is not None:
+                config.join(3)
+
+    def test_current_failure_disables(self):
+        class Output:
+            quiescent = True
+
+            def beep(self, *args, **kwargs):
+                raise OSError('current output failure')
+
+        worker = NotificationWorker(ProgressPreferences(mode='beep'), output=Output())
+        try:
+            worker.offer((ProgressHub().start('Synthetic notification').event,))
+            with worker._condition:
+                self.assertTrue(worker._condition.wait_for(
+                    lambda: bool(worker.error), timeout=3))
+            self.assertEqual(worker._preferences.mode, 'off')
+            self.assertIn('current output failure', worker.error)
+        finally:
+            worker.close()
+            if worker._thread is not None:
+                worker._thread.join(3)
+
+    def test_failed_close_prevents_second_device(self):
+        from carr_library.progress_audio import LocalNotificationOutput
+
+        calls = []
+
+        class Player:
+            state = 'stopped'
+
+            def play(self, path):
+                calls.append('play')
+
+            def close(self):
+                calls.append('close')
+                raise OSError('device still open')
+
+        def factory():
+            calls.append('factory')
+            return Player()
+
+        output = LocalNotificationOutput(player_factory=factory)
+        try:
+            with self.assertRaisesRegex(OSError, 'device still open'):
+                output.beep(b'cue', cancelled=lambda: False)
+            self.assertFalse(output.quiescent)
+            with self.assertRaisesRegex(RuntimeError, 'has not released'):
+                output.beep(b'cue', cancelled=lambda: False)
+            self.assertEqual(calls, ['factory', 'play', 'close'])
+        finally:
+            for item in output._retained:
+                if isinstance(item, TemporaryDirectory):
+                    item.cleanup()
+
+    def test_cancel_before_play_failed_close_is_retained(self):
+        from carr_library.progress_audio import LocalNotificationOutput
+
+        calls = []
+        stopped = False
+
+        class Player:
+            def play(self, path):
+                calls.append('play')
+
+            def close(self):
+                calls.append('close')
+                raise OSError('close failed')
+
+        def factory():
+            nonlocal stopped
+            stopped = True
+            calls.append('factory')
+            return Player()
+
+        output = LocalNotificationOutput(player_factory=factory)
+        try:
+            with self.assertRaisesRegex(OSError, 'close failed'):
+                output.beep(b'cue', cancelled=lambda: stopped)
+            self.assertEqual(calls, ['factory', 'close'])
+            self.assertFalse(output.quiescent)
+            self.assertEqual(sum(isinstance(x, Player) for x in output._retained), 1)
+        finally:
+            for item in output._retained:
+                if isinstance(item, TemporaryDirectory):
+                    item.cleanup()
+
+    def test_successful_close_allows_next_device(self):
+        from carr_library.progress_audio import LocalNotificationOutput
+
+        calls = []
+
+        class Player:
+            state = 'stopped'
+
+            def play(self, path):
+                calls.append('play')
+
+            def close(self):
+                calls.append('close')
+
+        output = LocalNotificationOutput(player_factory=Player)
+        for _ in range(2):
+            output.beep(b'cue', cancelled=lambda: False)
+            self.assertTrue(output.quiescent)
+        self.assertEqual(calls, ['play', 'close'] * 2)
+
+
 if __name__ == '__main__':
     unittest.main()

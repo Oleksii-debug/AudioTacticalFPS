@@ -15,7 +15,16 @@ def read_clipboard_text(*, wx_module=None):
         if not clipboard.GetData(selected):
             raise ValueError('Clipboard text could not be captured. Copy it again and retry.')
         text = selected.GetText()
-    finally:
+    except BaseException as primary:
+        try:
+            clipboard.Close()
+        except BaseException:
+            # Keep the original refusal/interruption, not an unrelated close
+            # error. Never retry an uncertain clipboard owner automatically.
+            primary.add_note('Clipboard close also failed; no reading copy was opened.')
+        raise
+    else:
+        # Do not publish even captured text unless the close returns normally.
         clipboard.Close()
     # Use the exact current editor validator, including its UTF-8 and size bound.
     from ..reader.narration import new_project
