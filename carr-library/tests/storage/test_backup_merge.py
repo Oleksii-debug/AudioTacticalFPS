@@ -615,3 +615,53 @@ def test_merge_history_cancelled_backup_retry_and_reopen(forks, tmp_path, monkey
     lost, = [row for row in manifest['entries'] if row['kind'] == 'catalog']
     assert json.loads((archive / 'files' / lost['sha256']).read_bytes())['record']['note'] == 'first note Ω'
     assert [tree_bytes(path) for path in forks['folders']] == before
+
+def test_merge_history_stop_between_payload_inventory_entries(tmp_path, monkeypatch):
+    from threading import Event
+    archive, _, digests = _merge_history_stop_fixture(tmp_path)
+    files = archive / 'files'
+    before = tree_bytes(tmp_path)
+    stop, observed = Event(), set()
+    scandir = history.os.scandir
+
+    class ObservedEntry:
+        def __init__(self, entry):
+            self.entry = entry
+
+        @property
+        def name(self):
+            name = self.entry.name
+            observed.add(name)
+            if len(observed) == 1:
+                stop.set()
+            return name
+
+    class PayloadScan:
+        def __init__(self, path):
+            self.scan = scandir(path)
+
+        def __enter__(self):
+            return self
+
+        def __iter__(self):
+            for entry in self.scan:
+                yield ObservedEntry(entry)
+
+        def __exit__(self, *exc):
+            return self.scan.__exit__(*exc)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history.os, 'scandir',
+            lambda path: PayloadScan(path) if Path(path) == files else scandir(path))
+        with pytest.raises(InterruptedError):
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    # Exactly one payload name was admitted before Stop; the next entry was
+    # never inspected. The inventory remains byte-identical and retry succeeds.
+    assert len(observed) == 1
+    assert tree_bytes(tmp_path) == before
+    expected = tuple(sorted((archive / 'manifest.json',
+                            *(files / digest for digest in digests))))
+    assert history.state_paths(tmp_path) == expected
+    assert tree_bytes(tmp_path) == before
+
