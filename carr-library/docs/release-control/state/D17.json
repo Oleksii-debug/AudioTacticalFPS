@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T20:01:12.942Z",
+  "updated_utc": "2026-12-14T20:08:34.123Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -12125,5 +12125,90 @@
     },
     "disposition": "Keep #4392 and #4393 frozen. This candidate is based on the stale #4393 head, not live #2204; do not merge or count as receiver acceptance. After parent runs terminate, re-read #2204 and donor preimages, compose the exact test once into the current receiver successor, preserve the Windows-only selector, then require fresh exact-head Windows/Ubuntu Source+Installed and inspect the Windows native child receipt.",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep35_d17b_product_composite_exact_test_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T20:08:34.123Z",
+    "status": "D17B_PRODUCT_COMPOSITE_HAS_EXACT_CPU_ONLY_TEST_POSTIMAGE_EXACT_GATES_QUEUED_RECEIVER_DIVERGED",
+    "scope": "D17-B product composite reconciliation after CPU-only negative memory flag assertion hardening.",
+    "product_pr": 4400,
+    "product_branch": "resonance/product-completion-d17b-cpu-only-native-20261214",
+    "product_head": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+    "product_base_branch": "resonance/product-completion-owner-union-89-20261214",
+    "product_base_head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "changed_paths": [
+      "carr-library/tests/audio/test_windows_job_limits_native.py"
+    ],
+    "test_blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+    "donor_pr": 4392,
+    "donor_head": "8aede1ec5c570fc71b8099e2a79393a32a06bb46",
+    "donor_blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+    "exact_blob_match": true,
+    "workflow_blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+    "windows_selector": {
+      "path": "tests/audio/test_windows_job_limits_native.py",
+      "occurrences": 1,
+      "group": "PRODUCT_WINDOWS_REQUIRED_SUITES"
+    },
+    "receiver_comparison": {
+      "live_receiver_head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "status": "diverged",
+      "receiver_only_commits": 10,
+      "product_candidate_only_commits": 13,
+      "disposition": "do not merge; recompose only qualified test postimage onto fresh receiver"
+    },
+    "exact_runs": [
+      {
+        "id": 49379165434,
+        "kind": "product Source+Installed",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151972788699,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151972789154,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49379165385,
+        "kind": "RES-08",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151972788704,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          },
+          {
+            "id": 151972788980,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "test_change": "CPU-only case asserts (limit_flags & 0x00000300) == 0 and job_memory_limit_bytes is None, excluding both process-memory and job-memory limits.",
+    "acceptance": {
+      "source": "NOT_RUN_TERMINAL",
+      "installed": "NOT_RUN_TERMINAL",
+      "native_windows": "QUEUED",
+      "child_receipt": "NOT_RUN",
+      "CEU": "D17-B IN_PROGRESS",
+      "D17_C": "BLOCKED"
+    },
+    "next_action": "Consume the exact product and RES-08 runs; inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. If terminal PASS, re-read live #2204 and changed-path preimage; transplant only the exact test blob onto a fresh receiver-anchored successor with expected-head protection, retain the Windows selector exactly once, and require fresh exact-head Windows/Ubuntu Source+Installed plus native Windows child receipt inspection. Do not merge the current 10/13 divergent branch.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165434",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/26df3ea86ea86811ff74daa61021c1972ec66347...07eb216d1417814f88c3b1351a9d65162ca857f8"
+    ]
   }
 }
