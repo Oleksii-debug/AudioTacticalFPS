@@ -403,7 +403,7 @@ def test_outline_resource_settlement_retains_primary_and_retry(
     assert list(actual_db.iterdump()) == before
     retrying = True
     assert export(library, cancelled=cancelled) == expected_document
-    assert actual_db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+    assert tuple(actual_db.execute('PRAGMA integrity_check').fetchone()) == ('ok',)
     assert not actual_db.execute('PRAGMA foreign_key_check').fetchall()
     assert list(actual_db.iterdump()) == before
     library.db = actual_db
