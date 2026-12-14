@@ -9,7 +9,6 @@ on:
       - 'resonance/product-completion-*'
     paths:
       - '.github/workflows/res08-source-qualification.yml'
-      - '.github/workflows/resonance-product-completion.yml'
       - 'carr-library/src/carr_library/audio/**'
       - 'carr-library/src/carr_library/ui/**'
       - 'carr-library/tests/audio/**'
@@ -24,6 +23,20 @@ permissions:
 concurrency:
   group: res08-source-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
+
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches:
+      - 'resonance/product-completion-current-20261204'
+    paths:
+      - '.github/workflows/res08-source-qualification.yml'
+      - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/**'
+      - 'carr-library/tests/audio/**'
+      - 'carr-library/tests/ui/**'
+      - 'carr-library/scripts/**'
+      - 'carr-library/packaging/**'
+      - 'carr-library/pyproject.toml'
 
 jobs:
   windows-source:
