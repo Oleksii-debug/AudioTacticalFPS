@@ -887,27 +887,40 @@ def check_mp3_extent(stream, *, cancelled):
         primary = failure
         raise
     finally:
+        cleanup = None
         try:
             stream.seek(position)
-        except Exception as cleanup:
-            if primary is None:
-                try:
-                    check(cancelled)
-                except BaseException as cancellation:
-                    if cancellation is not cleanup:
-                        cancellation.add_note(
-                            'MP3 reader position restoration also failed: '
-                            + type(cleanup).__name__
-                        )
-                    raise
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'MP3 reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'MP3 reader operation also failed: '
+                        + type(primary).__name__
+                    )
                 raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
             if cleanup is not primary:
                 primary.add_note(
                     'MP3 reader position restoration also failed: '
                     + type(cleanup).__name__
                 )
-        if primary is None:
-            check(cancelled)
 
 
 
