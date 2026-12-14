@@ -1,0 +1,43 @@
+{
+  "scope": "D08-A retained historical metadata/PCM consumer source, not full CI",
+  "apstep": "scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-1:7",
+  "base": "86e602ea81c1e7809294a62cfc172818e7221d1c",
+  "base_tree": "27621f48c0342338a3f29f36119df6f0433b3847",
+  "prior_head": "43db0ba8761ee59e4d76688a0f6a69990f33e673",
+  "source_blob": "9b29b5de71c5917442d282f4844dafdc14c020e4",
+  "test_blob": "303c0bec72b23735a92c9b6745a5f00e4b2fc4d6",
+  "artifact": {
+    "run": 49192216388,
+    "id": 16709536867,
+    "source": "9a237c43a2d30731df4d60496290525a967b627d",
+    "zip_sha256": "a628da500ea50a76e85882ea627723619abb67a56231495fe6820ec32b8b4e25",
+    "wheel_sha256": "fc32bbcee2487f898d618de1b50f1b62dd4bee4b8218c722f86429aef9b22742",
+    "crc": "PASS both"
+  },
+  "local": {
+    "original": {
+      "pass": 1,
+      "fail": 5
+    },
+    "fixed": {
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    "test_suffix_chars": 1966,
+    "test_suffix_fnv32": "c9bd828a",
+    "isolated_test_sha256": "909e822819807a1247b889cb73643aaece903f4a4cac354022bc72130d54f10a",
+    "consumer_test_sha256": "9c5fe9727fe6766aa68af09afe0693beb04d4158dad68231850e142f97d60365",
+    "original_log_sha256": "62ca0e517ed886e4d80cb077c02d0e343e1c66e7999cfc2b79a0761dce599cfb",
+    "fixed_log_sha256": "c2c6b596f6326dec34c3110029f10ae752a6b80ef7dd9f3d368c2793a9363a31",
+    "import_manifest_sha256": "d6f9a14d63e29a7e0c2b7edf356bc06982ea29b80431a92ae79f7fb572942df8",
+    "loaded_modules": 14,
+    "original_bytes_unchanged": true,
+    "actual_consumer": "legacy_playlist_state.validate_historical with real JSON/WAV and actual immutable reader; controlled Stop at observation; retry reopens and checks PCM checksum"
+  },
+  "limits": [
+    "Test suffix and consumer extracted; complete containing module not executed",
+    "historical wheel, exact relevant imported source postimages reconciled, not a fresh build",
+    "no Windows/physical/installed or whole CEU"
+  ]
+}
