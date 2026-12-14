@@ -11344,7 +11344,7 @@
   },
   "res15_merge_history_late_stop_after_reader_error_20261214": {
     "status": "SOURCE_CI_PENDING_LATE_STOP_AFTER_READER_ERROR_FIX",
-    "recorded_utc": "2026-12-14T13:23:00Z",
+    "recorded_utc": "2026-12-14T13:25:00Z",
     "pr": 4318,
     "base_sha": "e528f8ee57321b7851c8948bde405363a6c27794",
     "head_sha": "cdc30a60c970fc4c91c4581917296facf5a58981",
@@ -11357,8 +11357,8 @@
       "carr-library/src/carr_library/backup_merge_history.py": "1c7ef1bd0ccbf095615cda0e846fdc88d4a2b9ca",
       "carr-library/tests/storage/test_backup_merge.py": "92167ed322b1b97a2c83bf0dcf37b4c096275f54"
     },
-    "root_cause": "state_paths and copy_checked checked Stop after a successful verified_reader context, but an ordinary read error skips the post-context check. Stop arriving during reader close could be hidden by the primary read/copy error.",
-    "corrected_contract": "A shared _stop_after_close context wrapper settles Stop after successful or ordinary-failed close for verified manifest reads, payload copies, and all three os.scandir inventory scopes. Preserve active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, carry notes for the primary and existing cleanup diagnostics. Retained bytes remain unchanged and can be retried.",
+    "root_cause": "Manifest reads, payload copies and three os.scandir inventory scopes checked Stop only after a successful context close. An ordinary read/iteration error skips the post-context check, so Stop arriving during close could be hidden by the primary error.",
+    "corrected_contract": "A shared _stop_after_close context wrapper settles Stop after successful or ordinary-failed close for verified manifest reads, payload copies, archive-root inventory, archive-child inventory and payload inventory. Preserve active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, carry notes for the primary and existing cleanup diagnostics. Retained bytes remain unchanged and can be retried.",
     "regressions": [
       "Manifest read failure plus Stop after verified-reader close: manifest validation must not start; original archive bytes unchanged; explicit retry succeeds.",
       "Retained payload copy failure plus Stop after verified-reader close: no archive publication; source bytes unchanged; explicit retry copies exact bytes.",
