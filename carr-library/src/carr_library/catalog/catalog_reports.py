@@ -113,6 +113,9 @@ def _progress(db, budget):
         raise
     finally:
         db.set_progress_handler(None, 0)
+    # A successful query may still receive Stop while the handler is removed.
+    # Do not replace an exception from the body with a late cancellation.
+    budget.check()
 
 
 def _one(db, sql, parameters, budget):
