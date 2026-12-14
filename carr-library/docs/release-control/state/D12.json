@@ -1854,7 +1854,7 @@
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
   },
-  "updated_utc": "2026-12-14T12:38:58Z",
+  "updated_utc": "2026-12-14T13:19:47.699Z",
   "latest_res15_20261214_p8_loopback_gate_failure_and_repair": {
     "status": "IN_PROGRESS",
     "candidate_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
@@ -1971,5 +1971,77 @@
       "native_egress": "NOT_MEASURED"
     },
     "next_action": "Only an authorized operator with both already-sealed bundles and isolated native Linux execution may run the one-time command. If any precondition is absent, do not run or acquire resources; keep D12-B IN_PROGRESS."
+  },
+  "res15_4204_linux_primary_and_receiver_preflight_20261214": {
+    "status": "LINUX_SOURCE_PASS_WINDOWS_PENDING_NOT_RECEIVED",
+    "pr": 4204,
+    "candidate_sha": "797438f84cdcb6eafec93c9a3b4714e864e24a2f",
+    "observed_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pending_pr": [
+      4204
+    ],
+    "pending_run": [
+      49249411447
+    ],
+    "linux": {
+      "job": 151515421944,
+      "artifact": 16754435320,
+      "required_main_suites": 115,
+      "preflight_suites": 5,
+      "pass_executions": 5117,
+      "distinct_module_case_count": 5031,
+      "distinct_modules": 118,
+      "fail": 0,
+      "skip": 0,
+      "target_modules": {
+        "test_res11_saved_query_binding.py": 23,
+        "test_res11_topic_search_signals.py": 28,
+        "test_query_manager_actions.py": 33
+      }
+    },
+    "windows": {
+      "job": 151515421682,
+      "status": "in_progress"
+    },
+    "verified_scope": "Exact SHA confirmed in checkout and RES11_TESTED_SHA; primary Linux log shows 5/5 preflight and 115/115 main suite receipts, 120 successful executions of modules, 118 distinct modules (two repeated), 5117 case executions, 5031 distinct module-case results, zero failed/skipped/nonzero. No Windows, native, installed or independent model-quality acceptance. Six target paths compared at exact base, tested and live refs; two topic-search postimages already present, four saved-query paths remain at donor preimages. Full stale PR includes unrelated paths; do not merge without fresh composition.",
+    "receiver_target_paths": {
+      "carr-library/src/carr_library/research/query_manager.py": {
+        "pre": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+        "post": "4c0cfff1ace5bed7d1ab5947cfabee72b46314a9",
+        "state": "PREIMAGE"
+      },
+      "carr-library/src/carr_library/ui/query_manager.py": {
+        "pre": "b6463eef1f35ea7edc3191a0f5c85c461760200f",
+        "post": "e1038f7751ed2830ad600637bb5c66143fbc334c",
+        "state": "PREIMAGE"
+      },
+      "carr-library/tests/research/test_res11_saved_query_binding.py": {
+        "pre": "5bd8929d7a2867fc9c678bc548bae2ec3e3a9178",
+        "post": "2d2f3b649445c30e4f1f559fb2b69132e4bb8550",
+        "state": "PREIMAGE"
+      },
+      "carr-library/tests/ui/test_query_manager_actions.py": {
+        "pre": "6520457dd8245e02782e4d85dcf14b903a450416",
+        "post": "1078890c9c649e630253733c6de1b348a37b1611",
+        "state": "PREIMAGE"
+      },
+      "carr-library/src/carr_library/research/topic_search.py": {
+        "post": "b49c8d326ba15585eda14eb263586841b4a2a28f",
+        "state": "PRESENT"
+      },
+      "carr-library/tests/research/test_res11_topic_search_signals.py": {
+        "post": "86992b48524ba30d053a389dd49b10d742fc68bf",
+        "state": "PRESENT"
+      }
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/job/151515421944",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/artifacts/16754435320"
+    ],
+    "blocker": "Windows exact qualification not terminal; current full receiver/product and independent P8/V3-08 quality unchanged.",
+    "next_action": "Consume exact Windows job151515421682 on same head; then coordinate with RES-11 to compose only still-missing four saved-query paths plus any independently necessary additive selector changes onto freshly read receiver, checking material dependencies and preserving already-present topic-search postimages. Do not separately merge #4195 or stale snapshot, rerun Linux, or promote CEU.",
+    "updated_utc": "2026-12-14T13:19:47.699Z",
+    "new_done_ceu_ids": []
   }
 }
