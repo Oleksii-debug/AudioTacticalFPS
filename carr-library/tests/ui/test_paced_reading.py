@@ -443,3 +443,105 @@ def test_nested_timer_during_highlight_cannot_skip_unpublished_group(paced, phas
     assert dialog.preview.GetValue() == ('first' if phase == 'start' else 'second')
     assert dialog.model.deadline == paced.clock[0] + 1
     assert dialog._timed_display_depth == 0 and dialog.timer.running
+
+
+@pytest.mark.parametrize('primary_kind', [None, 'modal', 'schedule'])
+@pytest.mark.parametrize('dispose_fails', [False, True])
+@pytest.mark.parametrize('destroy_fails', [False, True])
+def test_paced_modal_cleanup_keeps_first_failure_and_attempts_both(
+        monkeypatch, primary_kind, dispose_fails, destroy_fails):
+    primary = RuntimeError('primary') if primary_kind else None
+    disposal = OSError('dispose') if dispose_fails else None
+    destruction = ValueError('destroy') if destroy_fails else None
+    calls = []
+
+    def act(label, error):
+        calls.append(label)
+        if error is not None:
+            raise error
+
+    dialog = SimpleNamespace(
+        wx=SimpleNamespace(CallAfter=lambda *a: act(
+            'schedule', primary if primary_kind == 'schedule' else None)),
+        ShowModal=lambda: act('modal', primary if primary_kind == 'modal' else None),
+        dispose=lambda: act('dispose', disposal),
+        Destroy=lambda: act('destroy', destruction))
+    monkeypatch.setattr(ui, 'create_paced_reader', lambda *a, **k: dialog)
+    kwargs = {'on_ready': lambda _: None} if primary_kind == 'schedule' else {}
+    expected = primary or disposal or destruction
+    if expected is None:
+        ui.show_paced_reader(None, None, 'Текст', (0, 5), **kwargs)
+    else:
+        with pytest.raises(type(expected)) as caught:
+            ui.show_paced_reader(None, None, 'Текст', (0, 5), **kwargs)
+        assert caught.value is expected
+        if primary and disposal:
+            assert any('disposal also failed' in n for n in caught.value.__notes__)
+        if (primary or disposal) and destruction:
+            assert any('destruction also failed' in n for n in caught.value.__notes__)
+    assert calls[-2:] == ['dispose', 'destroy']
+
+
+def test_paced_dispose_latches_retirement_and_attempts_every_resource(paced, monkeypatch):
+    dialog = paced.dialog
+    dialog.on_start()
+    calls = []
+    error = OSError('timer stop failed')
+
+    def failed_timer():
+        assert not dialog.alive
+        calls.append('timer')
+        raise error
+
+    def failed_model():
+        assert not dialog.alive
+        calls.append('model')
+        raise ValueError('model stop failed')
+
+    def appearance_close():
+        assert not dialog.alive
+        calls.append('appearance')
+
+    monkeypatch.setattr(dialog.timer, 'Stop', failed_timer)
+    monkeypatch.setattr(dialog.model, 'stop', failed_model)
+    monkeypatch.setattr(dialog.appearance, 'close', appearance_close)
+    with pytest.raises(OSError) as caught:
+        dialog.dispose()
+    assert caught.value is error
+    assert any('model stop also failed' in n for n in error.__notes__)
+    assert calls == ['timer', 'model', 'appearance']
+    dialog.dispose()
+    assert calls == ['timer', 'model', 'appearance']
+
+
+def test_paced_destroy_attempts_native_destruction_when_dispose_fails(paced, monkeypatch):
+    dialog = paced.dialog
+    error = OSError('timer stop failed')
+    calls = []
+
+    def fail():
+        calls.append(True)
+        raise error
+
+    monkeypatch.setattr(dialog.timer, 'Stop', fail)
+    with pytest.raises(OSError) as caught:
+        dialog.Destroy()
+    assert caught.value is error
+    assert not dialog.alive and not dialog
+    assert calls == [True]
+    assert dialog.Destroy() is False
+    assert calls == [True]
+
+
+def test_paced_cleanup_same_exception_is_bounded():
+    failure = RuntimeError('same exception')
+    failure.add_note('original note')
+
+    def fail():
+        raise failure
+
+    with pytest.raises(RuntimeError) as caught:
+        ui._cleanup_paced_actions((('first', fail), ('second', fail)))
+    assert caught.value is failure
+    assert failure.__notes__ == [
+        'original note', 'Paced reading second also failed (RuntimeError).']

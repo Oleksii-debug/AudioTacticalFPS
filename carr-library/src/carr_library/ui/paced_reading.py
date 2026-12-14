@@ -59,6 +59,24 @@ _PACED_LABELS = {
 }
 
 
+def _cleanup_paced_actions(actions, *, primary=None):
+    """Attempt each independent cleanup once without masking the first error."""
+    error = primary
+    for label, action in actions:
+        try:
+            action()
+        except BaseException as exc:
+            if error is None:
+                error = exc
+            else:
+                notes = tuple(getattr(exc, '__notes__', ())) if exc is not error else ()
+                error.add_note(f'Paced reading {label} also failed ({type(exc).__name__}).')
+                for note in notes:
+                    error.add_note(note)
+    if primary is None and error is not None:
+        raise error
+
+
 def create_paced_reader(parent, root, text, selection, *, current_text, highlight,
                         restore_selection, guard=lambda: None, wx_module=None):
     if wx_module is None:
@@ -89,9 +107,8 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self._timed_display_depth = 0
             try:
                 self._build()
-            except BaseException:
-                self.dispose()
-                super().Destroy()
+            except BaseException as error:
+                _cleanup_paced_actions((('destruction', self.Destroy),), primary=error)
                 raise
 
         def _check(self):
@@ -353,18 +370,23 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
         def dispose(self):
             if not self.alive:
                 return
-            if self.timer is not None:
-                self.timer.Stop()
-            if self.model is not None:
-                self.model.stop()
+            # Reentrant native callbacks cannot act on a retiring reader.
             self.alive = False
+            actions = []
+            if self.timer is not None:
+                actions.append(('timer stop', self.timer.Stop))
+            if self.model is not None:
+                actions.append(('model stop', self.model.stop))
             if self.appearance is not None:
-                self.appearance.close()
+                actions.append(('appearance close', self.appearance.close))
+            _cleanup_paced_actions(actions)
 
         def on_destroy(self, event):
-            if event.GetId() == self._native_id:
-                self.dispose()
-            event.Skip()
+            try:
+                if event.GetId() == self._native_id:
+                    self.dispose()
+            finally:
+                event.Skip()
 
         def on_close(self, event=None):
             if self.alive:
@@ -374,22 +396,32 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self.EndModal(wx.ID_CANCEL)
 
         def Destroy(self):
-            self.dispose()
             if self._destroy_requested or not self:
+                self.dispose()
                 return False
             self._destroy_requested = True
-            return super().Destroy()
+            try:
+                self.dispose()
+            except BaseException as error:
+                if self:
+                    _cleanup_paced_actions((('native destruction', super().Destroy),),
+                                           primary=error)
+                raise
+            return super().Destroy() if self else False
 
     return PacedDialog()
 
 
 def show_paced_reader(parent, root, text, selection, *, on_ready=None, **kwargs):
     dialog = create_paced_reader(parent, root, text, selection, **kwargs)
+    cleanup = (('disposal', dialog.dispose),
+               ('destruction', lambda: dialog.Destroy() if dialog else None))
     try:
         if on_ready is not None:
             dialog.wx.CallAfter(on_ready, dialog)
         dialog.ShowModal()
-    finally:
-        dialog.dispose()
-        if dialog:
-            dialog.Destroy()
+    except BaseException as error:
+        _cleanup_paced_actions(cleanup, primary=error)
+        raise
+    else:
+        _cleanup_paced_actions(cleanup)
