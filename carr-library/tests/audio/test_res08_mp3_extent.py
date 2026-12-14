@@ -154,3 +154,46 @@ def test_long_mp3_id3_boundary_bounded_checkpoints(mode):
         assert _mp3_id3v1_boundary(stream, 0, len(data), cancelled=cancelled) is (mode == 'exact')
         assert 159 <= len(offsets) <= 162
     assert all(b - a <= 32 * _FRAME_BYTES for a, b in zip(offsets, offsets[1:]))
+
+
+@pytest.mark.parametrize('rate,channels,side', [(24000, 1, 13), (44100, 2, 36)])
+@pytest.mark.parametrize('metadata', ['no-count-or-bytes', 'unknown-flags', 'zero-count', 'bytes-only'])
+@pytest.mark.parametrize('partial', [False, True])
+def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, channels, side, metadata, partial):
+    ffmpeg = shutil.which('ffmpeg')
+    assert ffmpeg, 'local FFmpeg required for this test'
+    ffprobe = Path(ffmpeg).with_name('ffprobe' + Path(ffmpeg).suffix)
+    assert ffprobe.is_file()
+    path = tmp_path / 'реальний потік Ω.mp3'
+    subprocess.run([ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        f'sine=frequency=440:sample_rate={rate}:duration=2', '-ac', str(channels),
+        '-c:a', 'libmp3lame', '-b:a', '64k', '-write_xing', '1', str(path)],
+        check=True, capture_output=True)
+    original = path.read_bytes()
+    validate(path)
+    assert original[:3] == b'ID3'
+    tag_size = 0
+    for b in original[6:10]:
+        assert b < 128
+        tag_size = (tag_size << 7) | b
+    start = 10 + tag_size + (10 if original[3] == 4 and original[5] & 16 else 0)
+    marker = start + side
+    assert original[marker:marker + 4] in (b'Info', b'Xing')
+    probe = subprocess.run([str(ffprobe), '-v', 'error', '-select_streams', 'a:0',
+        '-show_packets', '-show_entries', 'packet=pos,size', '-of', 'json', str(path)],
+        check=True, capture_output=True)
+    packets = json.loads(probe.stdout)['packets']
+    last = packets[-1]
+    boundary, size = int(last['pos']), int(last['size'])
+    assert size > 4 and boundary + size == len(original)
+    data = bytearray(original[:boundary + size - 1] if partial else original)
+    flags = {'no-count-or-bytes': 0, 'unknown-flags': 16, 'zero-count': 1, 'bytes-only': 2}[metadata]
+    data[marker + 4:marker + 8] = flags.to_bytes(4, 'big')
+    data[marker + 8:marker + 12] = (len(data) - start if flags == 2 else 0).to_bytes(4, 'big')
+    path.write_bytes(data)
+    if partial:
+        with pytest.raises(AudioError, match='declared MP3 frame extent is truncated'):
+            validate(path)
+    else:
+        validate(path)
+    assert path.read_bytes() == data
