@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:28:03.154Z",
+  "updated_utc": "2026-12-14T18:58:53.804Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6366,5 +6366,85 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/res03-temporal-followup-83-successor-20261214",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/806ab07591b36b2fb13042c6bf47f0bdbba94ec5"
     ]
+  },
+  "res15_apstep25_d03_pronoun_fixture_corrected_20261214": {
+    "status": "PR4391_PRONOUN_FIXTURE_CORRECTED_EXACT_PRODUCT_AND_RES08_RUNS_PENDING",
+    "recorded_utc": "2026-12-14T18:58:53.804Z",
+    "pr": 4391,
+    "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+    "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+    "branch": "resonance/product-completion-d03-temporal-guard-20261214",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "correction": {
+      "defect": "The prior regression constructed Turn with suggested_role='How are you?', placed the pronoun in spoken text, and referenced undefined DialogueProposal; it did not exercise the production review_role path.",
+      "fix": "Import the real Turn; construct Turn(..., spoken='Wait.', suggested_role='Dialogue', narration_before=f'{pronoun} said:', narration_after=''); assert turn.review_role == 'Dialogue'.",
+      "cases": [
+        "I",
+        "You",
+        "We",
+        "They",
+        "It",
+        "He",
+        "She"
+      ],
+      "production_blob_sha": "bf7206413a1c954ac174b63efb61573d889e0534",
+      "test_blob_sha": "cb9abb5c768e35660918e03008f9a346af9c4b24"
+    },
+    "exact_runs": [
+      {
+        "id": 49366527154,
+        "scope": "Product Source+Installed",
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151927611894,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151927611996,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49366527358,
+        "scope": "RES-08 integrated source",
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151927601787,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151927602777,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "prior_runs": [
+      {
+        "id": 49364764100,
+        "head_sha": "fec944ddc6ffd61a11bf7778f279020239258532",
+        "status": "cancelled"
+      },
+      {
+        "id": 49364764363,
+        "head_sha": "fec944ddc6ffd61a11bf7778f279020239258532",
+        "status": "queued",
+        "note": "Stale head; not acceptance evidence."
+      }
+    ],
+    "disposition": "No CEU promotion. D03-B remains IN_PROGRESS; D03-C/manual listening/NVDA remains separate. This correction only repairs the test fixture and strengthens pronoun coverage; it does not establish independent dialogue quality.",
+    "next_action": "Consume exact-head runs 49366527154 and 49366527358 on 942a544c7f269ced0c90b40cfdd8dc1780a32ea1. Inspect both OS primary logs, JUnit and checkout SHA; confirm all new pronoun cases execute and pass. Then reconcile #4391 with the current receiver and #4389 composite only after all parent gates are terminal PASS. Keep D03-B IN_PROGRESS pending independent real-episode/listening/quality evidence; D03-C remains a separate native/manual gate."
   }
 }
