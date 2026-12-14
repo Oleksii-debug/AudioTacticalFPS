@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:24:00Z",
+  "updated_utc": "2026-12-14T16:28:01.828Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7015,5 +7015,69 @@
     "next_action": "Consume exact successor 49333367492 primary Windows/Linux logs and JUnit when terminal; require all four new explicit/default Stop regressions and retained cases. Reconcile live receiver preimages and existing shared workflow selectors with #4348/#4350/#4355: add Linux backend/UI modules and product source+installed audio playback/device modules exactly once; qualify actual composed successor, no duplicate unchanged dispatch. Preserve D08-A/B scoped DONE and D08-C BLOCKED; no premature merge or final package.",
     "updated_utc": "2026-12-14T16:20:03Z",
     "new_done_ceu_ids": []
+  },
+  "res08_reader_restore_pre_read_successor_apstep24_20261214": {
+    "status": "PREPARED_DETACHED_SUCCESSOR_EXACT_PARENT_CI_NOT_RUN",
+    "recorded_utc": "2026-12-14T16:28:01.828Z",
+    "pr": 4348,
+    "frozen_pr_head": "56b44705447798c1eae2660dd7c06295420c4a67",
+    "receiver_base_observed": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "prepared_commit": "73a3d730b15144046fb6863607e47b4eec792f9d",
+    "prepared_branch": "scratch/res08-reader-restore-pre-read-20261214",
+    "prepared_parent": "56b44705447798c1eae2660dd7c06295420c4a67",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/media_worker.py",
+      "carr-library/tests/audio/test_res08_ogg_extent.py",
+      "carr-library/tests/audio/test_res08_mov_extent.py",
+      "carr-library/tests/audio/test_res08_matroska_extent.py",
+      ".github/workflows/res08-source-qualification.yml"
+    ],
+    "scope": {
+      "ogg": [
+        "check cancellation before lacing read",
+        "check cancellation after payload-size derivation and before payload read"
+      ],
+      "mov": [
+        "check cancellation after seek and before box header read",
+        "check cancellation before extended-size read"
+      ],
+      "cursor_restore": [
+        "preserve original KeyboardInterrupt/SystemExit/GeneratorExit if cleanup raises another process-control signal",
+        "propagate cleanup process-control when no earlier process-control signal exists",
+        "attach secondary diagnostic notes without replacing the primary ordinary failure"
+      ],
+      "linux_selector": [
+        "add Ogg extent, MOV extent, MOV conversion-boundary and MOV video-extent suites to strict source selector"
+      ]
+    },
+    "verified_scope": "Commit and branch ref read back exactly. Five files only; direct child of frozen #4348 head. Deterministic regression tests were added, but no test was executed on this prepared commit.",
+    "exact_existing_run": {
+      "id": 49312700623,
+      "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151734270594,
+          "name": "Windows / pinned FFmpeg / native player controls",
+          "status": "QUEUED",
+          "conclusion": null
+        },
+        {
+          "id": 151734271224,
+          "name": "Linux / isolated kernel ENOSPC / product source runner",
+          "status": "QUEUED",
+          "conclusion": null
+        }
+      ]
+    },
+    "limitations": [
+      "No full repository pytest on prepared commit",
+      "No Windows native player or installed package acceptance",
+      "No physical listening, keyboard or NVDA acceptance"
+    ],
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact #4348 run 49312700623 on frozen head 56b44705447798c1eae2660dd7c06295420c4a67 without moving the PR branch. After terminal, re-read the current #4348 PR head, current #2204 receiver head and all five changed-file preimages; recompose the prepared successor only if no overlap or intervening changes invalidate it, then move the existing PR ref with expected-head protection and require a fresh exact-head Windows/Linux run. Keep D08-C physical listening and manual NVDA acceptance separate."
   }
 }
