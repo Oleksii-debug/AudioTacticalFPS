@@ -1419,7 +1419,31 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709493198",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/868af11d1d4bb11ab1795e10e91661e7dfcc042f"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4389",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4388",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4179",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363896893",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527154",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527358",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431168",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431400",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431457",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333182704",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361069685",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363196402",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710507853",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710541410",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
@@ -1506,7 +1530,7 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
       ],
       "blocker": "#4380 static selector audit PASS (83/83 unique, zero duplicate, 14/14 D08 additions present), but selector coverage is incomplete until #4323/#4373 donate three absent tests. D03 reporting-context path is already selected but its file blob is stale relative to #4381 current head. Exact product Source+Installed and RES-08 source jobs are queued, not PASS. Native Windows Job Object/child execution and authorized P8 trace with sealed inputs remain NOT_RUN. D17-C signed-product route remains blocked. Additionally frozen #4380's strict Ubuntu source/installed selector includes one inapplicable native Windows job-limit case; successor correction prepared but not integrated or executed.",
-      "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and all exact owner source workflows. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity; do not count duplicate run49350468376. The 83 selector union is unique and path-valid but not full donor coverage: #4323 and #4373 still contribute three absent test files, and the reporting-context test path is present with stale blobs relative to current #4381 head 5f667e8. Keep #4380 frozen until all current exact-head jobs are terminal; then re-read #2204 and donor preimages, receive only qualified source postimages, refresh the D03 test content without adding its path twice, add the three absent donor selectors once, and run a fresh exact-head Source+Installed gate on both OS. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route. After exact frozen jobs become terminal, compose the three-path platform split from 868af11d1d4bb11ab1795e10e91661e7dfcc042f into the existing current composite once, preserving all other qualified donor scopes and native test; re-run strict source/installed for each OS with 83 common and one additional Windows-only selector before any acceptance.",
+      "next_action": "APSTEP27 live state: #4380 remains frozen at 8256b5df42cdf1f79633458f6d77fb1eca170760 while product run 49361073977 is PENDING and RES-08 run 49361074496 is QUEUED on that exact head. Receiver #2204 is 07ea1ff60795825f0aac30e6f75e126644024926. Current 86-suite selector chain is #4389 head f227a841ddcdc852e57181098d9ce1322c39097c and D03 child #4391 head 942a544c7f269ced0c90b40cfdd8dc1780a32ea1; its workflow has 86 unique selectors, with D03 selected once. Exact #4391 product run 49366527154 is PENDING and RES-08 run 49366527358 is QUEUED. The receiver-anchored D08/D17 composite branch is now v2 head d1d4404840ccc78ea5d590d958cbb523fa606cb7 (3 ahead/0 behind), with the platform split and five-case single-inventory UI suite; helper replay is 7 PASS / 12 subtests PASS, but full CI/installed wheel/native Windows remain NOT_RUN. The 86 selector audit still has three absent paths: tests/search/test_res11_model_free_evaluation.py (#4386), tests/audio/test_res12_windows_directory_identity.py (#4361), and tests/ui/test_legacy_studio_import_stop.py (#4179). #4385 playback-controls and #4323/#4373 donor tests are present once. #4386 exact runs 49363431168/49363431400/49363431457 are queued; #4361 run 49333182704 is queued on stale base 852a53a; #4179 current-receiver run 49361069685 is queued. #4385 run 49362182314 and D13 run 49336519776 remain queued. #4388 is an overlapping RES-11 route whose run 49363196402 was cancelled; prefer only one route, with #4386 carrying the direct regression. Inspect all exact primary logs/JUnit, checkout SHA and installed-wheel origin before accepting. After relevant runs terminate, re-read live receiver/donor preimages, compose only qualified source/test postimages, add the three missing selectors once, then run fresh exact-head Windows/Linux Source+Installed and RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED pending authorized P8 owner evidence, sealed model inputs, signed package and native/manual/NVDA acceptance. No CEU promoted.",
       "updated_utc": "2026-12-14T18:25:06.378Z",
       "component_completions": [
         {
@@ -5001,7 +5025,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T18:47:38.497Z",
+  "updated_utc": "2026-12-14T19:03:33.362Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -10671,6 +10695,136 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/carr-library/tests/audio/test_windows_job_limits.py",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/.github/workflows/resonance-product-completion.yml",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/carr-library/scripts/ci_check.py"
+    ]
+  },
+  "res15_d17b_apstep27_current_86_selector_audit_20261214": {
+    "recorded_utc": "2026-12-14T19:03:33.362Z",
+    "status": "86_SELECTOR_CHAIN_AUDITED_THREE_DONOR_PATHS_STILL_ABSENT_EXACT_CI_PENDING",
+    "receiver": {
+      "pr": 2204,
+      "head": "07ea1ff60795825f0aac30e6f75e126644024926"
+    },
+    "frozen_candidate": {
+      "pr": 4380,
+      "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49361073977,
+      "res08_run": 49361074496
+    },
+    "selector_candidate": {
+      "pr": 4389,
+      "head": "f227a841ddcdc852e57181098d9ce1322c39097c",
+      "selectors": 86,
+      "unique": 86,
+      "product_run": 49363896893
+    },
+    "temporal_child": {
+      "pr": 4391,
+      "head": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+      "workflow_blob": "1bd077a144d1d96c7f5cfd73c3ba46868e106139",
+      "selectors": 86,
+      "unique": 86,
+      "product_run": 49366527154,
+      "res08_run": 49366527358
+    },
+    "d08_d17_composite": {
+      "branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+      "head": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "base": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "ahead_by": 3,
+      "behind_by": 0,
+      "helper_replay": "7 PASS / 12 subtests PASS",
+      "full_ci": "not run"
+    },
+    "selector_audit": {
+      "present_once": [
+        "tests/ui/test_playback_controls.py",
+        "tests/language_qualification/test_catalog.py",
+        "tests/audio/test_res01_named_openvoice_output_authority.py",
+        "tests/audio/test_res01_voice_final_admission.py",
+        "tests/audio/test_res03_dialogue_reporting_context.py"
+      ],
+      "missing": [
+        {
+          "pr": 4386,
+          "path": "tests/search/test_res11_model_free_evaluation.py",
+          "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+          "runs": [
+            49363431168,
+            49363431400,
+            49363431457
+          ]
+        },
+        {
+          "pr": 4361,
+          "path": "tests/audio/test_res12_windows_directory_identity.py",
+          "head": "1fb6077012897207896679dd3c50d45bf9876a5d",
+          "run": 49333182704,
+          "base": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+          "base_stale": true
+        },
+        {
+          "pr": 4179,
+          "path": "tests/ui/test_legacy_studio_import_stop.py",
+          "head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+          "run": 49361069685,
+          "base": "07ea1ff60795825f0aac30e6f75e126644024926"
+        }
+      ],
+      "included_once": [
+        {
+          "pr": 4385,
+          "path": "tests/ui/test_playback_controls.py"
+        },
+        {
+          "pr": 4323,
+          "path": "tests/language_qualification/test_catalog.py"
+        },
+        {
+          "pr": 4373,
+          "paths": [
+            "tests/audio/test_res01_named_openvoice_output_authority.py",
+            "tests/audio/test_res01_voice_final_admission.py"
+          ]
+        },
+        {
+          "pr": 4391,
+          "path": "tests/audio/test_res03_dialogue_reporting_context.py"
+        }
+      ]
+    },
+    "overlapping_route": {
+      "pr": 4388,
+      "overlaps_pr": 4386,
+      "run": 49363196402,
+      "status": "cancelled",
+      "decision": "do not merge both"
+    },
+    "no_ceu_promoted": true,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4389",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4388",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4179",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363896893",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527154",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527358",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431168",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431457",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333182704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361069685",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363196402",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710507853",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710541410",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7"
     ]
   }
 }
