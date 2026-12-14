@@ -165,7 +165,13 @@ def _matrix_tags(db, workspace, topic, evidence, check):
             if name is None or len(tags) >= MAX_TAGS_PER_EVIDENCE:
                 raise ValueError('Invalid stored tags in review matrix.')
             tags.append(_name(name))
-    finally:
+    except BaseException as error:
+        try:
+            cursor.close()
+        except BaseException:
+            error.add_note('Review matrix tag cursor cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         cursor.close()
     check()
     # For valid Unicode, code-point order matches SQLite's UTF-8 BINARY order.
