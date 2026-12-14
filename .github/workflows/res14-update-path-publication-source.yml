@@ -1,9 +1,17 @@
 name: RES-14 signed update path and publication source qualification
 on:
+  # Temporary exact-head qualification of the existing #4258 draft; retire this push trigger before reception.
+  push:
+    branches: [res14/exclusive-publication-process-20261214]
+    paths:
+      - '.github/workflows/res14-update-path-publication-source.yml'
+      - 'carr-library/tests/packaging/test_res14_exclusive_publication_process.py'
   pull_request:
     branches: [resonance/cloud-handoff]
     paths:
       - '.github/workflows/res14-update-path-publication-source.yml'
+      - 'carr-library/src/carr_library/file_publication.py'
+      - 'carr-library/tests/packaging/test_res14_exclusive_publication_process.py'
       - 'carr-library/src/carr_library/security/updates.py'
       - 'carr-library/src/carr_library/security/installation.py'
       - 'carr-library/src/carr_library/security/managed_installation.py'
@@ -60,6 +68,7 @@ permissions:
   contents: read
 jobs:
   source:
+    if: github.event_name == 'pull_request'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -236,5 +245,89 @@ jobs:
         with:
           name: res14-update-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
           path: carr-library/res14-update-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  exclusive-publication:
+    name: ${{ matrix.os }} / actual competing source publishers
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.TESTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and standalone test
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          root = Path('res14-exclusive-publication-results')
+          root.mkdir(exist_ok=False)
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['TESTED_SHA']
+          paths = ['src/carr_library/file_publication.py', 'tests/packaging/test_res14_exclusive_publication_process.py']
+          hashes = {}
+          for path in paths:
+              data = Path(path).read_bytes()
+              blob = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+              expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + path], text=True).strip()
+              assert blob == expected, path
+              hashes[path] = {'git_blob': blob, 'sha256': hashlib.sha256(data).hexdigest()}
+          (root / 'identity.json').write_text(json.dumps({'source_commit': head, 'files': hashes, 'scope': 'two real subprocesses, file and directory; not installation or release'}, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Install only the standalone test runner
+        run: python -m pip install --only-binary=:all: pytest==9.0.2
+      - name: Execute both actual competing publication cases
+        run: |
+          set -euo pipefail
+          python -m pytest --noconftest -o xfail_strict=true -q tests/packaging/test_res14_exclusive_publication_process.py --junitxml=res14-exclusive-publication-results/source.xml 2>&1 | tee res14-exclusive-publication-results/source.txt
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess, xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path('res14-exclusive-publication-results')
+          report = ET.parse(root / 'source.xml').getroot()
+          cases = list(report.iter('testcase'))
+          names = {case.get('name') for case in cases}
+          assert len(cases) == 2 and names == {
+              'test_two_actual_publishers_preserve_winner_and_recover_loser[file]',
+              'test_two_actual_publishers_preserve_winner_and_recover_loser[directory]'}
+          assert not any(node.tag in ('failure', 'error', 'skipped') for node in report.iter())
+          identity = json.loads((root / 'identity.json').read_text(encoding='utf-8'))
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == identity['source_commit'] == os.environ['TESTED_SHA']
+          for path, hashes in identity['files'].items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == hashes['sha256'], path
+          subprocess.check_call(['git', 'diff', '--exit-code', 'HEAD', '--', *identity['files']])
+          print('2 required actual subprocess cases PASS; zero FAIL/SKIP; exact input bytes unchanged.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-exclusive-publication-${{ matrix.os }}-${{ env.TESTED_SHA }}
+          path: carr-library/res14-exclusive-publication-results/
           if-no-files-found: error
           retention-days: 7
