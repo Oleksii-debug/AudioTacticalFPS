@@ -2826,6 +2826,39 @@
     "receiver_mutated": false,
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "next_action": "Consume exact parent run 49340790383 and child run 49347325603; require Windows and Ubuntu source+installed jobs terminal SUCCESS and inspect complete primary logs/JUnit plus installed-wheel receipts. Keep both PRs Draft. After terminal results, add a consumer-level discover_languages close-failure/retry test that also asserts the saved preset remains byte-identical, then qualify that new exact head. Re-read current #2204 preimages before any receiver integration. Do not count queued runs as acceptance."
+    "next_action": "Consume exact parent run 49340790383 and child run 49347325603; require Windows and Ubuntu source+installed jobs terminal SUCCESS and inspect complete primary logs/JUnit plus installed-wheel receipts. Then create one receiver-anchored successor containing only .github/workflows/resonance-product-completion.yml, ocr_languages.py and test_ocr_languages.py, re-read exact current preimages and qualify exact receiver Source+Installed. Keep both PRs Draft. After terminal results, add a consumer-level discover_languages close-failure/retry test that also asserts the saved preset remains byte-identical, then qualify that new exact head. Do not count queued runs as acceptance.",
+    "receiver_reconciliation": {
+      "current_receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "parent_pr_4369": {
+        "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+        "base_snapshot": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "compare_from_current_receiver": {
+          "status": "diverged",
+          "ahead_by": 1,
+          "behind_by": 1
+        },
+        "changed_paths": [
+          ".github/workflows/resonance-product-completion.yml"
+        ]
+      },
+      "child_pr_4377": {
+        "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+        "compare_from_parent": {
+          "status": "ahead",
+          "ahead_by": 1,
+          "behind_by": 0
+        },
+        "changed_paths": [
+          "carr-library/src/carr_library/extract/ocr_languages.py",
+          "carr-library/tests/extract/test_ocr_languages.py"
+        ]
+      },
+      "shared_helper_on_current_receiver": {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "blob_sha": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "note": "Child diff does not add this helper; it is already present in the current receiver."
+      },
+      "composition_rule": "After both exact parent and child gates pass, re-read all four current receiver preimages and compose only the one workflow selector plus the two OCR source/test paths onto the live receiver. Preserve the existing helper. Do not merge the stale parent branch wholesale or receive its historical base changes."
+    }
   }
 }
