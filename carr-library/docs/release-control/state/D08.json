@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:58:52Z",
+  "updated_utc": "2026-12-14T17:06:51Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7082,7 +7082,7 @@
   },
   "res08_4359_cleanup_process_control_precedence_defect_20261214": {
     "recorded_utc": "2026-12-14T16:33:58Z",
-    "status": "PROVEN_DEFECT_REVIEW_ONLY_CURRENT_EXACT_CI_QUEUED",
+    "status": "FIXED_IN_EXISTING_CHILD_PR_4368_EXACT_HEAD_SOURCE_REVIEWED_FRESH_SUCCESSOR_CI_PENDING",
     "pr": 4359,
     "branch": "resonance/res08-qualification-output-identity-rebind-apstep19-20261214",
     "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
@@ -7099,28 +7099,54 @@
     "expected_fix": "When the primary exception is KeyboardInterrupt, SystemExit or GeneratorExit, retain it as the raised exception and attach cleanup failure using add_note; leave the failed backend in _UNRELEASED_DEVICES so new native opens remain blocked. Preserve _PlaybackCleanupError for ordinary primary failures with ordinary cleanup failures. If cleanup itself raises process-control and no earlier process-control exists, propagate cleanup process-control with the original ordinary failure as a note.",
     "required_regression": "Inject successful waveOutOpen, then KeyboardInterrupt immediately after open; make waveOutReset return a nonzero status; assert KeyboardInterrupt remains primary with a cleanup note, the backend remains in _UNRELEASED_DEVICES, a new backend open is refused, and the retained exact backend can be closed after the synthetic reset error is cleared.",
     "exact_ci": {
-      "run_id": 49333691539,
-      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
-      "status": "queued",
-      "jobs": [
-        {
-          "id": 151809571611,
-          "os": "Windows",
-          "status": "queued"
-        },
-        {
-          "id": 151809572021,
-          "os": "Linux",
-          "status": "queued"
-        }
-      ],
-      "note": "Do not mutate the PR head while this exact run is queued. The finding is a follow-up requirement; after the current run terminates, apply the correction on the existing PR successor and run the new exact head."
+      "parent": {
+        "pr": 4359,
+        "run_id": 49333691539,
+        "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "status": "queued"
+      },
+      "child": {
+        "pr": 4368,
+        "run_id": 49337162277,
+        "head_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "status": "queued"
+      },
+      "prepared_successor_run": "NOT_DISPATCHED; wait for both current exact runs to terminate"
     },
     "review_comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359#issuecomment-7706227825",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
-    "next_action": "Consume exact run 49333691539 on head e8e059da10129d1adecd5def42b81f63439dcb3e without moving the branch. After terminal, implement the process-control precedence fix and regression on the same owned PR lane, then require a fresh exact-head Windows/Linux run. Only after that and live receiver selector composition/installed Source+Installed qualification may this source scope be received. D08-C physical hearing and manual NVDA remain BLOCKED."
+    "next_action": "Consume exact parent #4359 run49333691539 and child #4368 run49337162277. After terminal, advance only the existing #4368 branch to prepared test-only successor 890053067f02d14dd1f7da985db0216a9ff6e8af using expected-head protection, run fresh exact dual-OS CI, then merge child into parent #4359 and require a fresh exact parent source gate. Recompose parent against then-current #2204 receiver, preserving both MOV-restore workflow additions from live blob23cd0c0045ffd6ac989d55050493dcda29348d21 and #4368's Linux test_playback.py hunk. No duplicate implementation or CI dispatch. D08-C physical listening/manual NVDA remains BLOCKED.",
+    "finding_disposition": "The original parent #4359 head e8e059da still has the cleanup-precedence defect. The existing child #4368 exact head 52f3444 already fixes both process-control precedence and cooperative InterruptedError preservation; do not create a duplicate source patch.",
+    "fixed_candidate": {
+      "pr": 4368,
+      "head_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+      "source_blob_sha": "fa4ffa7995d888f0be979b31d64b4d7d114e8bca",
+      "behaviors": [
+        "KeyboardInterrupt/SystemExit/GeneratorExit remain primary if cleanup raises",
+        "InterruptedError remains primary if cleanup raises an ordinary exception; cleanup failure is attached with add_note",
+        "cleanup process-control supersedes cooperative Stop and records the original Stop",
+        "failed native handle remains retained and blocks new native opens"
+      ],
+      "exact_source_run": {
+        "id": 49337162277,
+        "status": "queued",
+        "jobs": [
+          151821997775,
+          151821998409
+        ]
+      }
+    },
+    "prepared_test_successor": {
+      "branch": "scratch/res08-interrupted-stop-cleanup-precedence-20261214",
+      "parent_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+      "head_sha": "890053067f02d14dd1f7da985db0216a9ff6e8af",
+      "changed_path": "carr-library/tests/audio/test_playback.py",
+      "test_blob_sha": "d01a4838258952dfacee13056a8fa907f9173ef6",
+      "change": "Use the original SyntheticWinMM.waveOutReset for later retained-handle close; the prior fresh SyntheticWinMM instance did not prove the exact retained handle could be closed.",
+      "local_replay": "5/5 bounded control-flow assertions PASS; not full repository pytest or Windows driver acceptance"
+    }
   },
   "res08_apstep21_cooperative_stop_cleanup_precedence_successor_20261214": {
     "recorded_utc": "2026-12-14T16:47:30Z",
@@ -7384,5 +7410,41 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368#issuecomment-7707038191",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706804902"
     ]
+  },
+  "res08_apstep24_existing_child_fix_and_successor_disposition_20261214": {
+    "recorded_utc": "2026-12-14T17:06:51Z",
+    "status": "CLEANUP_PRECEDENCE_FIX_ALREADY_IN_CHILD_PR_4368_PREPARED_TEST_SUCCESSOR_UNQUALIFIED",
+    "parent_pr": 4359,
+    "parent_head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "child_pr": 4368,
+    "child_head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+    "source_blob": "fa4ffa7995d888f0be979b31d64b4d7d114e8bca",
+    "source_contract": "Preserves KeyboardInterrupt/SystemExit/GeneratorExit; preserves cooperative InterruptedError on ordinary cleanup failure with cleanup add_note; lets cleanup process-control supersede cooperative Stop with original Stop retained; keeps failed native handle retained and blocks new opens.",
+    "prepared_test_successor": {
+      "branch": "scratch/res08-interrupted-stop-cleanup-precedence-20261214",
+      "head": "890053067f02d14dd1f7da985db0216a9ff6e8af",
+      "parent": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+      "test_blob": "d01a4838258952dfacee13056a8fa907f9173ef6",
+      "local_replay": "5/5 PASS bounded only"
+    },
+    "runs": [
+      {
+        "pr": 4359,
+        "id": 49333691539,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "status": "queued"
+      },
+      {
+        "pr": 4368,
+        "id": 49337162277,
+        "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "status": "queued"
+      }
+    ],
+    "workflow_merge_requirement": "The live receiver workflow blob23cd0c0045ffd6ac989d55050493dcda29348d21 adds test_res08_mov_restore_settlement.py to both Windows converter and Linux received-media suites. The child workflow blob2a904733602d640b78c48cb5634f18d0d9add511 adds test_playback.py to Linux frame matrix. Preserve all three additions on fresh receiver rebase.",
+    "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359#issuecomment-7706227825",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
