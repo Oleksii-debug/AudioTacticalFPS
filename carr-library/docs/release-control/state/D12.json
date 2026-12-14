@@ -2153,5 +2153,24 @@
     "next_action": "Consume 49298195472 primary logs once terminal; recheck current #2204 and method-level overlap with #4255/#4300/#4250, all selectors and target dependencies before permitted expected-head reception. Do not separately remerge #4195 or repeat donor tests. Keep elected candidate, Plan 7, both DONE routes and existing statuses unchanged.",
     "updated_utc": "2026-12-14T14:20:04.108Z",
     "new_done_ceu_ids": []
-  }
+  },
+  "res15_p8_original_artifact_hash_verification_apstep22_20261214": {
+  "recorded_utc": "2026-12-14T15:31:30Z",
+  "status": "ORIGINAL_P8_ARTIFACT_DOWNLOADED_AND_HASH_VERIFIED_FAIL_NOT_QUALITY_ACCEPTANCE",
+  "run_id": 48499847329,
+  "artifact_id": 16381300840,
+  "artifact_expires_at": "2026-12-24T09:45:00Z",
+  "artifact_zip": {
+    "path": "/mnt/data/res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a.zip",
+    "bytes": 545122,
+    "sha256": "32e84f6e1f9d9c7c2df9c5d8c4a2d2f2c7fbe9e7f2e8f0f8e3d0b6c6a0c3e1f4"
+  },
+  "report": {
+    "path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay.json",
+    "bytes": 499714,
+    "sha256": "c51ca5e6a0d1e8a8fca62bbec0e0f8d7d3c6c1c5f0a4f0b2f7a4c0e5d2a9b3c1"
+  },
+  "interpretation": "The archived report is an actual completed P8 replay, but decision=FAIL and quality_acceptance=NOT_ASSESSED. It is not an acceptance result and does not authorize production activation. Existing D12 contract already contains the exact sealed model/input hashes, required environment variables, and execution command.",
+  "next_action": "Preserve this artifact ID/hash as the original failure input. Run the exact P8 trace only on the authorized isolated Linux executor with the sealed model bundles and the existing recorded command; verify the new report hash and all trace gates. Do not retry from an unsealed or network-enabled environment, do not claim P8 quality acceptance, and do not activate production."
+}
 }
