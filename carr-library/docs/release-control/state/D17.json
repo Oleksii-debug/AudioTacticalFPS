@@ -10928,5 +10928,44 @@
     "next_action": "Repair #4391 in its existing scope and preserve old consumer assertions; independently qualify exact #4390 and receive its one test postimage, not closed #4361; once qualified compose #4392 Windows-only test once and corrected D03 source/test, retain all other selectors. Re-read live refs and use expected head; no duplicate CI or competing product line.",
     "updated_utc": "2026-12-14T19:12:52Z",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep28_owner_union_89_20261214": {
+    "id": "res15-apstep28-d17-owner-union-89-current-head",
+    "status": "D17B_PLATFORM_SPLIT_COMPOSED_IN_OWNER_UNION_CANDIDATE_CI_QUEUED",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "candidate_branch": "resonance/product-completion-owner-union-89-20261214",
+    "stacked_pr": 4393,
+    "selector_count": 89,
+    "selector_unique_count": 89,
+    "selector_duplicates": 0,
+    "selector_missing_paths": 0,
+    "selector_total_including_windows_only": 90,
+    "windows_only_selectors": [
+      "tests/audio/test_windows_job_limits_native.py"
+    ],
+    "pending_run": [
+      49369257300,
+      49369257292,
+      49336519776,
+      49364486665,
+      49366527154,
+      49366527358
+    ],
+    "async_successor_sha": "30b85e9c1a9673372fbe82fb1fdb581d22720fdb",
+    "async_successor_pr": 4396,
+    "blocker": "D17-B remains IN_PROGRESS. #4393 exact-head Product Source+Installed run49369257300 and RES-08 run49369257292 are QUEUED on e132. Native CPU-only Job Object test #4392 has not been integrated; its Windows-only child test postimage remains separately queued/unqualified. D12 idempotent scanner fixture #4390 run49364486665 remains pending. Authorized isolated P8 trace with sealed inputs, exact installed-wheel origins, native Windows execution and signed final package remain separate. D17-C remains BLOCKED.",
+    "next_action": "Consume exact #4393 runs49369257300/49369257292 and donors #4390/#4392 plus D13 run49336519776 when terminal. Inspect both OS primary logs/JUnit and installed origins. Re-read #2204/#4393 refs and all preimages. Only then compose the improved idempotent D12 fixture and #4392 native CPU-only test once, and advance #4393 with expected-head protection; run fresh exact-head Windows/Ubuntu Source+Installed and native qualification. Do not promote D17-B/C from queued/cancelled or donor-only evidence.",
+    "verified_scope": "Current #4393 head e132 is 5 commits ahead / 0 behind #4380 head 8256 and changes 15 paths. Its shared selector contains 89 unique entries; the Windows-only selector adds one, total 90 unique, no duplicates, all paths resolve in the non-truncated tree. It carries D17-B platform split, D08 single-inventory UI (still synchronous at e132), D04 import Stop/retry, D01 transfer receipt, D18 scalar-Unicode guards, D11 edition fixture and the #4361 direct-close D12 fixture. D08 asynchronous inventory fix is separately prepared in PR #4396 at 30b85e9; not in #4393 e132 and no Actions run on 30b85e9.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4396",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4390",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e132fcb063536272b631565e39a6ce0c99b0630d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/30b85e9c1a9673372fbe82fb1fdb581d22720fdb"
+    ]
   }
 }
