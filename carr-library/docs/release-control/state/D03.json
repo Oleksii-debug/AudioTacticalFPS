@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T19:35:02.688Z",
+  "updated_utc": "2026-12-14T19:57:48.853Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6682,5 +6682,35 @@
     ],
     "new_done_ceu_ids": [],
     "next_action": "Consume exact-head dual-OS source/installed and RES-08 runs; inspect JUnit and installed origins before any merge."
+  },
+  "res15_apstep34_d03_temporal_month_preposition_and_early_late_gap_20261214": {
+    "status": "TEMPORAL_CALENDAR_FALSE_POSITIVE_GAP_FOUND_REVIEW_COMMENTED_SOURCE_CI_NOT_RUN",
+    "direction": "D03",
+    "selected_ceu": "D03-B",
+    "pr": 4391,
+    "pr_head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "pr_runs": [
+      {
+        "id": 49371512488,
+        "status": "queued"
+      },
+      {
+        "id": 49371512714,
+        "status": "queued"
+      }
+    ],
+    "prepared_successor_branch": "scratch/res15-d03-d08-d17-composite-20261214",
+    "prepared_successor_head": "f44809e298961734b6898dd7ea9430d9ba56e131",
+    "source_blob": "5d5410fe4b660b54d0b7b201615a49548fcb7d77",
+    "test_blob": "3706607b48ee3544173055f7bf839a875671aafb",
+    "finding": "The prepared `_REVIEW_TEMPORAL_NAME` guard covers last/next/previous + weekday/time units, weekday-night phrases, exact on-weekday phrases and Ukrainian equivalents, but does not cover date prepositions/adverbs `in`, `on` before months, `during` before months, or `early`/`late` before weekdays/time units. `_REVIEW_NAME` matches capitalized two-word phrases and the non-name sets do not reject these leading tokens, so examples such as `In June said:`, `On January said:`, `During May said:`, `Early Monday said:` and `Late Friday said:` can still be attributed as speakers.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/scratch/res15-d03-d08-d17-composite-20261214"
+    ],
+    "verified_scope": "Static review of exact PR #4391 and prepared scratch successor source/test blobs. No runtime test was executed; the exact product/RES-08 runs remain queued. This is a plausible false-positive path, not a measured WER/quality result.",
+    "next_action": "On the prepared successor after its current source runs terminate, add before/after attribution regressions for `In June`, `On January`, `During May`, `Early Monday`, and `Late Friday`; extend the bounded temporal fullmatch without rejecting genuine one-word names `May`, `Dawn`, `Spring`. Run exact source tests and full product/RES-08 workflow on the resulting head. Keep #4391's queued head unchanged and do not claim D03-B DONE until the broader speaker/temporal evaluation passes.",
+    "whole_criterion_promoted": false,
+    "updated_utc": "2026-12-14T19:57:48.853Z"
   }
 }
