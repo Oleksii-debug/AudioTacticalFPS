@@ -240,10 +240,23 @@ jobs:
           # module, exact original portable guard on Linux). Do not count twice.
           required = [name for name in suites if name != launcher
                       and (sys.platform == 'win32' or name != limits)]
+          # The exact research setup module uses actual numeric loopback HTTP.
+          # It is already explicitly allowlisted by ci_check.py; all other
+          # required suites must retain the original strict offline mode.
+          loopback = 'tests/packaging/test_local_research_model_setup.py'
+          assert required.count(loopback) == 1
+          offline_required = [name for name in required if name != loopback]
+          assert len(offline_required) + 1 == len(required)
+          assert set(offline_required) | {loopback} == set(required)
           command = [sys.executable, '-I', '-B', '-X', 'utf8',
-                     'scripts/ci_check.py', '--jobs', '2', *required]
+                     'scripts/ci_check.py', '--jobs', '2', *offline_required]
           print(json.dumps(dict(command=command)), flush=True)
-          code = subprocess.call(command)
+          offline_code = subprocess.call(command)
+          loopback_command = [sys.executable, '-I', '-B', '-X', 'utf8',
+                              'scripts/ci_check.py', '--allow-loopback', loopback]
+          print(json.dumps(dict(command=loopback_command)), flush=True)
+          loopback_code = subprocess.call(loopback_command)
+          code = offline_code or loopback_code
           portable = None
           if sys.platform != 'win32':
               # The original Windows job test is not applicable on Linux. Run
@@ -275,6 +288,8 @@ jobs:
                   code = code or 1
           receipt = dict(source_commit=os.environ['QUALIFICATION_SHA'],
                          scope='retrieval-receiving-source-only', required=required,
+                         offline_required=offline_required, offline_exit_code=offline_code,
+                         numeric_loopback_required=[loopback], numeric_loopback_exit_code=loopback_code,
                          retained_launcher_policy=launcher, portable_job_limits=portable,
                          exit_code=code, status='PASS' if code == 0 else 'FAIL',
                          actual_resource_preparation='NOT_RUN', model_inference='NOT_RUN',
