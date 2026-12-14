@@ -293,7 +293,8 @@ class PreparationControls(unittest.TestCase):
             self.assertEqual(path.read_bytes(), first)
             self.assertTrue(path.with_name("receipt.json.next").exists())
 
-    def parent_attempt(self, *, child_exit=0, child_error=None, cleanup_failure=False, changed_source=False):
+    def parent_attempt(self, *, child_exit=0, child_error=None, cleanup_failure=False,
+                       cleanup_interrupt=False, changed_source=False):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         folder = Path(temporary.name)
@@ -324,6 +325,8 @@ class PreparationControls(unittest.TestCase):
                 return self.returncode
             def close(self):
                 calls["close"] += 1
+                if cleanup_interrupt and calls["close"] == 1:
+                    raise KeyboardInterrupt("Ctrl+C during owned-process cleanup")
                 if cleanup_failure:
                     raise RuntimeError("not quiet")
                 return True
@@ -375,6 +378,45 @@ class PreparationControls(unittest.TestCase):
         self.assertFalse(output.exists())
         self.assertEqual(calls["close"], 2)
         self.assertTrue(report["secondary_errors"])
+
+
+    def test_cleanup_keyboard_interrupt_then_confirmation_never_publishes(self):
+        output, evidence, report, calls = self.parent_attempt(cleanup_interrupt=True)
+        self.assertFalse(output.exists())
+        self.assertFalse(report["published"])
+        self.assertEqual(report["execution_status"], "ERROR")
+        self.assertEqual(report["first_error"],
+                         {"stage": "worker_cleanup", "type": "KeyboardInterrupt"})
+        self.assertEqual(report["cleanup"]["process_control"],
+                         {"type": "KeyboardInterrupt"})
+        self.assertEqual(report["cleanup"]["status"], "QUIESCENT")
+        self.assertEqual(calls["close"], 2)
+        saved = json.loads((evidence / "preparation-receipt.json").read_bytes())
+        self.assertEqual(saved["execution_status"], "ERROR")
+        self.assertFalse(saved["published"])
+        self.assertEqual(saved["first_error"], report["first_error"])
+        self.assertEqual(saved["cleanup"]["process_control"],
+                         {"type": "KeyboardInterrupt"})
+
+    def test_cleanup_keyboard_interrupt_preserves_original_worker_error(self):
+        original = {"stage": "exact_graph_transform", "type": "OriginalFailure"}
+        output, evidence, report, calls = self.parent_attempt(
+            child_exit=2, child_error=original, cleanup_interrupt=True)
+        self.assertFalse(output.exists())
+        self.assertFalse(report["published"])
+        self.assertEqual(report["execution_status"], "ERROR")
+        self.assertEqual(report["first_error"], original)
+        self.assertIn({"stage": "worker_cleanup", "type": "KeyboardInterrupt"},
+                      report["secondary_errors"])
+        self.assertEqual(report["cleanup"]["process_control"],
+                         {"type": "KeyboardInterrupt"})
+        self.assertEqual(report["cleanup"]["status"], "QUIESCENT")
+        self.assertEqual(calls["close"], 2)
+        saved = json.loads((evidence / "preparation-receipt.json").read_bytes())
+        self.assertEqual(saved["first_error"], original)
+        self.assertIn({"stage": "worker_cleanup", "type": "KeyboardInterrupt"},
+                      saved["secondary_errors"])
+        self.assertFalse(saved["published"])
 
 
 if __name__ == "__main__":

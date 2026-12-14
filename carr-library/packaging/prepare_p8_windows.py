@@ -707,8 +707,20 @@ def bounded_close(process, report):
             report["cleanup"]["status"] = "QUIESCENT"
             return True
         except BaseException as exc:
+            error = safe_error(exc)
             report["cleanup"]["attempts"].append({"confirmed": False,
-                "elapsed_seconds": round(monotonic() - began, 6), "error": safe_error(exc)})
+                "elapsed_seconds": round(monotonic() - began, 6), "error": error})
+            if not isinstance(exc, Exception):
+                # Process-control signals are fatal even if the bounded retry
+                # later confirms quiescence. A successful close retry must not
+                # turn an interrupted preparation into a publishable success.
+                report["cleanup"]["process_control"] = error
+                report["execution_status"] = "ERROR"
+                recorded = {"stage": "worker_cleanup", **error}
+                if report.get("first_error") is None:
+                    report["first_error"] = recorded
+                else:
+                    report.setdefault("secondary_errors", []).append(recorded)
     return False
 
 
@@ -799,6 +811,8 @@ def prepare(output, evidence, *, accepted=False):
         if original.get("first_error") is not None:
             report["first_error"] = original["first_error"]
         require(bounded_close(process, report), "The owned private preparation process did not confirm cleanup.")
+        require(report["cleanup"].get("process_control") is None,
+                "The owned private preparation process was interrupted during cleanup; publication is prohibited.")
         require(report["worker_exit_code"] == 0 and original.get("execution_status") == "COMPLETE"
                 and original.get("source_unchanged") is True,
                 "The first private preparation worker failed; its original receipt remains preserved.")
