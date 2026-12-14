@@ -159,6 +159,7 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     settings = None if existing is None else graphic_equalizer_settings(existing.effects)
     gains, bypassed = settings if settings is not None else ((0,) * len(GRAPHIC_EQ_FREQUENCIES), False)
     accepted = None
+    accepting = False
     dialog = wx.Dialog(parent, title=tr('Graphic equalizer preset'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr('Graphic equalizer preset'))
@@ -193,6 +194,8 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 10)
 
     def adjust(event, control):
+        if accepting or not dialog.IsModal():
+            return
         key = event.GetKeyCode()
         if event.GetModifiers() or key not in (wx.WXK_UP, wx.WXK_DOWN):
             event.Skip()
@@ -213,6 +216,8 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
         control.Bind(wx.EVT_KEY_DOWN, lambda event, field=control: adjust(event, field))
 
     def reset(event):
+        if accepting or not dialog.IsModal():
+            return
         for control in entries:
             control.ChangeValue('0')
         bypass.SetValue(False)
@@ -220,14 +225,35 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
         entries[0].SetFocus()
 
     def accept(event):
-        nonlocal accepted
+        nonlocal accepted, accepting
+        if accepting or not dialog.IsModal():
+            return
+        accepting = True
         try:
-            accepted = graphic_equalizer_fields(tuple(control.GetValue() for control in entries),
-                bypass=bypass.GetValue(), existing=existing, name=tr('Graphic equalizer'))
+            # Native field access may dispatch a nested event. A dismissed
+            # dialog cannot authorize a preview, and a nested Preview/Reset
+            # or gain step must not change this one reviewed snapshot.
+            fields = []
+            for control in entries:
+                fields.append(control.GetValue())
+                if not dialog.IsModal():
+                    return
+            bypassed = bypass.GetValue()
+            if not dialog.IsModal():
+                return
+            candidate = graphic_equalizer_fields(tuple(fields), bypass=bypassed,
+                existing=existing, name=tr('Graphic equalizer'))
+            if not dialog.IsModal():
+                return
             dialog.EndModal(wx.ID_OK)
+            accepted = candidate
         except (ValueError, TypeError) as exc:
-            status.ChangeValue(tr(str(exc)))
-            status.SetFocus()
+            if dialog.IsModal():
+                status.ChangeValue(tr(str(exc)))
+                if dialog.IsModal():
+                    status.SetFocus()
+        finally:
+            accepting = False
 
     row, buttons = wx.BoxSizer(wx.HORIZONTAL), {}
     for key, identifier, label, handler in (
