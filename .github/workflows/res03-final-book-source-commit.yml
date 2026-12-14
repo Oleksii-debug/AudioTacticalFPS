@@ -90,8 +90,21 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
-          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            # Both fixture tools are supplied by Ubuntu's signed archive.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            test -f "$ubuntu_sources" && test -s "$ubuntu_sources" || {
+              echo 'The Ubuntu runner is missing its official APT source list.' >&2
+              exit 2
+            }
+            apt_sources=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${apt_sources[@]}" -o APT::Update::Error-Mode=any update -q
+            sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg_path="$(command -v ffmpeg)"
+          ffprobe_path="$(command -v ffprobe)"
+          test -x "$ffmpeg_path" && test -x "$ffprobe_path"
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
       - name: Record actual decoder identities
         run: |
           set -euo pipefail
@@ -115,6 +128,7 @@ jobs:
             tests/audio/test_measured_book_audio.py \
             tests/audio/test_res03_publication_timeline.py \
             tests/ui/test_audio_publication.py \
+            tests/test_res13_publication_dialog.py \
             2>&1 | tee res03-final-book-source-commit-results/strict-source.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code -- src tests scripts
