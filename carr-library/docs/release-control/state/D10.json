@@ -1509,7 +1509,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:09:03Z",
+  "updated_utc": "2026-12-14T15:14:53.123Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1788,5 +1788,59 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res10_ocr_capture_close_test_wrapper_apstep20_20261214": {
+    "status": "TEST_HARNESS_FIX_COMMITTED_EXACT_HEAD_CI_QUEUED",
+    "recorded_utc": "2026-12-14T15:14:53.123Z",
+    "gate": "D10-B",
+    "pr": 4205,
+    "branch": "resonance/res10-ocr-capture-settlement-20261214",
+    "previous_head_sha": "6fe4494a3791b7113be9cf4f8eb876c9492a2568",
+    "head_sha": "ab8ff99bb7ee94ef367b9de6a689a88ff9143a75",
+    "commit_sha": "ab8ff99bb7ee94ef367b9de6a689a88ff9143a75",
+    "changed_path": "carr-library/tests/extract/test_ocr_execution_capture.py",
+    "preimage_blob": "b2f8d75caff67c22146c2a9403aa703bebcceddd",
+    "postimage_blob": "7f16e73e92817798ebd1ee5d8aeec8ca45875ddb",
+    "finding": "NotifyClose exposed __enter__/__exit__ but not fileno() or close(). _close_stage_resource yields the wrapper directly and calls resource.close(); subprocess.Popen also needs the wrapped file descriptor. The old test wrapper therefore could not exercise the intended capture boundary.",
+    "change": "NotifyClose.__getattr__ now forwards file methods and fileno() to the real TemporaryFile; close() closes the wrapped stream and records the close boundary. Production code unchanged.",
+    "focused_replay": {
+      "environment": "Linux container, CPython 3.13.5",
+      "positive": "PASS: subprocess exit 0; exact stdout bytes 'ocr-capture-ok'; both capture close callbacks observed.",
+      "negative": "PASS: subprocess exit 7; CalledProcessError return code and exact stderr bytes preserved.",
+      "scope": "Focused wrapper plus the exact _close_stage_resource control-flow contract replay. Not the repository pytest module, Windows, native OCR, installed OCR, or OCR quality acceptance."
+    },
+    "exact_runs": [
+      {
+        "id": 49318643200,
+        "head_sha": "ab8ff99bb7ee94ef367b9de6a689a88ff9143a75",
+        "status": "QUEUED",
+        "jobs": [
+          151755446456,
+          151755447054
+        ],
+        "scope": "OCR capture/staging/runtime-control source suites, Ubuntu and Windows"
+      },
+      {
+        "id": 49318643158,
+        "head_sha": "ab8ff99bb7ee94ef367b9de6a689a88ff9143a75",
+        "status": "QUEUED",
+        "jobs": [
+          151755461033,
+          151755461732
+        ],
+        "scope": "stopped-import recovery plus OCR capture suites, Ubuntu and Windows"
+      }
+    ],
+    "superseded_runs": [
+      {
+        "id": 49309543219,
+        "head_sha": "66b476d9787adbbc548aea5746be0f4871548a52"
+      },
+      {
+        "id": 49309543358,
+        "head_sha": "66b476d9787adbbc548aea5746be0f4871548a52"
+      }
+    ],
+    "next_action": "Consume only exact-head runs 49318643200 and 49318643158. Require all four OS jobs terminal PASS; inspect full primary logs and JUnit. Then remove temporary workflow scaffolding, restore res10-stopped-import-recovery.yml to its declared receiver preimage, re-read current #2204 preimages, receive only the two productive OCR paths, and qualify the exact receiver successor. Preserve D10-B IN_PROGRESS; do not promote OCR model quality, native/install, rights, or manual acceptance."
   }
 }
