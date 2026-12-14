@@ -92,6 +92,8 @@ env:
     tests/audio/test_span_speech.py
     tests/ui/test_clipboard_reading.py
     tests/ui/test_shared_progress.py
+  PRODUCT_WINDOWS_REQUIRED_SUITES: |
+    tests/audio/test_res05_music_binary_guard_native.py
 
 jobs:
   source-and-installed:
@@ -252,14 +254,21 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--jobs', '2', *suites]
           log = evidence / 'source-tests.txt'
           with log.open('wb') as output:
               result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'source-tests-process.json').write_text(json.dumps({
               'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
           raise SystemExit(result.returncode)
 
@@ -299,14 +308,21 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--installed', '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--installed', '--jobs', '2', *suites]
           log = evidence / 'installed-tests.txt'
           with log.open('wb') as output:
               result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'installed-tests-process.json').write_text(json.dumps({
               'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
           raise SystemExit(result.returncode)
 
