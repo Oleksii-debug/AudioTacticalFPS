@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:26:12Z",
+  "updated_utc": "2026-12-14T17:42:05.161Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12415,5 +12415,152 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161879",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161949"
     ]
+  },
+  "scenario_mxmzo6r0_xjmtmqu_apstep22_execution_20261214": {
+    "scenario_marker": "APSTEP:scenario-work%3Ascenario-mxmzo6r0-xjmtmqu%3Achat%3Ageneration-1:22",
+    "recorded_utc": "2026-12-14T17:42:05.161Z",
+    "status": "DIRECT_RECEIVER_83_SELECTOR_COMPOSITE_CREATED_EXACT_CI_QUEUED_NO_CEU_PROMOTION",
+    "integration_scope": [
+      "D02",
+      "D03",
+      "D04",
+      "D08",
+      "D10",
+      "D17"
+    ],
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+    },
+    "candidate": {
+      "pr": 4380,
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "commits_ahead": 3,
+      "changed_files": 19,
+      "selector_count": 83,
+      "unique_selector_count": 83,
+      "additional_selectors": 14,
+      "removed_selectors": 0,
+      "duplicate_selectors": 0
+    },
+    "parent_candidates": [
+      {
+        "pr": 4378,
+        "head_sha": "692c3997187c2e4fb896488b4e40fca26f31c5d5",
+        "run_id": 49348238706,
+        "status": "queued",
+        "superseded_by": 4379
+      },
+      {
+        "pr": 4379,
+        "head_sha": "30e31b464180dff43f3be5abe9d66d3528b08ba3",
+        "run_id": 49348822679,
+        "status": "queued",
+        "superseded_by": 4380
+      },
+      {
+        "pr": 4374,
+        "head_sha": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+        "push_run_id": 49348936474,
+        "status": "pending",
+        "source_run_id": 49348936449,
+        "source_status": "queued",
+        "used_for": "14 selector paths and RES-08 workflow trigger only"
+      }
+    ],
+    "exact_head_runs": {
+      "product_source_installed": {
+        "id": 49350451540,
+        "status": "queued",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "jobs": [
+          {
+            "id": 151869985549,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151869985974,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      },
+      "res08_source_push": {
+        "id": 49350451297,
+        "status": "queued",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "jobs": [
+          {
+            "id": 151869983811,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          },
+          {
+            "id": 151869984450,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          }
+        ]
+      },
+      "res08_source_pull_request_duplicate": {
+        "id": 49350468376,
+        "status": "pending",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "jobs": [],
+        "note": "Same workflow and head as the push run; pending with no jobs. Do not count as separate acceptance or manually rerun."
+      },
+      "source_workflows": [
+        {
+          "id": 49350468259,
+          "name": "RES-01 OmniVoice receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870047455,
+            151870048285
+          ]
+        },
+        {
+          "id": 49350468864,
+          "name": "RES-12 durable import and Save All source acceptance",
+          "status": "queued",
+          "jobs": [
+            151870053161,
+            151870054518
+          ]
+        },
+        {
+          "id": 49350468285,
+          "name": "RES-03 source-bound dialogue review",
+          "status": "queued",
+          "jobs": [
+            151870049601,
+            151870052246
+          ]
+        },
+        {
+          "id": 49350468255,
+          "name": "RES-01 OpenVoice PCM receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870056393,
+            151870056492
+          ]
+        },
+        {
+          "id": 49350468450,
+          "name": "RES-04 recording preview selection",
+          "status": "queued",
+          "jobs": [
+            151870048536,
+            151870049335
+          ]
+        }
+      ]
+    },
+    "next_action": "Consume exact-head product Source+Installed run 49350451540 (Windows job 151869985549; Ubuntu job 151869985974) and RES-08 source push run 49350451297 (Linux job 151869983811; Windows job 151869984450), plus the five exact PR source workflow runs recorded above. Inspect complete primary logs, JUnit, installed-origin receipts and artifact identity. Treat PR-triggered RES-08 run 49350468376 as a same-head duplicate route with no jobs; do not manually rerun it or count it as independent evidence. Keep PR #4380 Draft until all required exact-head gates are terminal PASS. Re-read #2204 and the receiver branch before any merge; use expected-head protection. No CEU promotion. D02-C keyboard/NVDA and audible acceptance, D03 linguistic/listening, D04 physical microphone/monitoring/listening, D08 physical output/listening/NVDA, D10 independent OCR/rights/human corpus/LibreOffice, and D17 P8/native/signed release remain separate."
   }
 }
