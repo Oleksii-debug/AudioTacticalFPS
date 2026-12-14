@@ -8327,5 +8327,33 @@
       "No cross-restart output-device preference persistence."
     ],
     "next_action": "Consume exact child run 49362182314 and parent runs 49361073977/49361074496. Inspect Windows/Linux primary logs, JUnit, checkout SHA, installed-wheel origin and native receipts. Keep #4385 Draft and do not merge it independently of #4380. After the accepted parent moves, re-read receiver and child preimages, rebase/recompose the five-path player/RES-08 scope onto the accepted receiver, and run fresh exact-head Source+Installed plus RES-08. D08-C remains BLOCKED until supported Windows device, actual playback/Stop/retry, physical listening and manual NVDA/keyboard are independently accepted."
+  },
+  "res15_d08_async_inventory_worker_successor_apstep28_20261214": {
+    "id": "res15-d08-async-inventory-worker-successor",
+    "status": "ASYNC_INVENTORY_WORKER_SUCCESSOR_PREPARED_NOT_CI_QUALIFIED",
+    "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "successor_sha": "30b85e9c1a9673372fbe82fb1fdb581d22720fdb",
+    "branch": "resonance/res15-d08-async-inventory-successor-20261214",
+    "stacked_pr": 4393,
+    "changed_paths": [
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/ui/test_playback_controls.py"
+    ],
+    "pending_parent_runs": [
+      49369257300,
+      49369257292
+    ],
+    "exact_successor_runs": [],
+    "verified_scope": "Independent review on #4385 found that output_devices() still ran synchronously on the wx thread; its two-second deadline cannot interrupt an in-flight WinMM call. Successor 30b85e9 moves Windows identity inventory to a dedicated ThreadPoolExecutor(max_workers=1), separate from the audio-operation executor. Results are marshalled via wx.CallAfter and applied only when the request generation still matches. A new request cancels queued older work; close invalidates the generation, cancels queued work, and uses shutdown(wait=False, cancel_futures=True). The Windows default remains selected immediately while discovery runs. The test module includes all five previous inventory error/empty cases plus two new regressions: inventory is not called synchronously on the GUI caller and stale generations cannot overwrite newer results; completion after close is ignored. Compare e132fcb→30b85e9 is one commit ahead/zero behind, exactly two paths. This isolates a stuck native call from wx and the main audio-operation worker but does not make the WinMM call itself interruptible; the dedicated inventory worker may remain occupied until the OS call returns.",
+    "next_action": "Keep #4393 head e132fcb frozen until exact product Source+Installed run49369257300 and RES-08 run49369257292 are terminal. Then re-read the branch head and changed-path preimages; advance #4393 with expected-head protection to 30b85e9 and obtain fresh exact-head Windows/Ubuntu Source+Installed plus RES-08 qualification. Inspect primary logs/JUnit and installed origins. D08-C physical device, play/stop/retry, listening and manual NVDA remain separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385#pullrequestreview-6337509010",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7710910278",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385#issuecomment-7710911182",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/30b85e9c1a9673372fbe82fb1fdb581d22720fdb",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e132fcb063536272b631565e39a6ce0c99b0630d...30b85e9c1a9673372fbe82fb1fdb581d22720fdb",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292"
+    ]
   }
 }
