@@ -1520,7 +1520,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T16:13:17Z",
+  "updated_utc": "2026-12-14T16:24:52Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2285,5 +2285,80 @@
     "blocker": "Natural exact successor qualification and normal authorized reception; draft remains.",
     "next_action": "Consume natural exact successor run49332676805; verify current receiver scope and only then normal authorized reception. No duplicate #4321 or unchanged donor runs.",
     "updated_utc": "2026-12-14T16:13:17Z"
+  },
+  "scenario_mxmzo6r0_xjmtmqu_apstep20_res10_office_profile_control_flow_replay_20261214": {
+    "recorded_utc": "2026-12-14T16:24:52Z",
+    "scenario_marker": "APSTEP:scenario-work%3Ascenario-mxmzo6r0-xjmtmqu%3Achat%3Ageneration-1:20",
+    "status": "EXACT_SOURCE_BLOB_CONTROL_FLOW_REPLAY_PASS_NATIVE_WINDOWS_CI_QUEUED",
+    "ceu": "D10-B remains IN_PROGRESS; D10-A and D10-C remain DONE.",
+    "candidate": {
+      "pr": 4353,
+      "branch": "resonance/res10-qualification-office-profile-settlement-20261214",
+      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "head_sha": "5c57b814f0123464174e07db442e72d37e1e5e79",
+      "changed_paths": [
+        ".github/workflows/res05-receiver-music-source.yml",
+        ".github/workflows/res07-source-qualification.yml",
+        "carr-library/src/carr_library/audio/music_binary.py",
+        "carr-library/src/carr_library/conversion/office_profile.py",
+        "carr-library/tests/audio/test_res05_music_binary_guard.py",
+        "carr-library/tests/conversion/test_office_profile.py"
+      ],
+      "scope_note": "The candidate is not D10-only: it also carries RES-05 music and RES-07 workflow changes. Do not receive wholesale without exact current-receiver preimage and selector review."
+    },
+    "native_route": {
+      "pr": 4360,
+      "branch": "resonance/res10-qualification-office-profile-settlement-native-worker-route-20261214",
+      "base_sha": "5c57b814f0123464174e07db442e72d37e1e5e79",
+      "head_sha": "562687aca3599209541f73dba8bca150b83b1b3d",
+      "changed_paths": [
+        ".github/workflows/res10-exact-source.yml"
+      ],
+      "run_id": 49331539020,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49331539020",
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151801772023,
+          "name": "Windows LibreOffice native, publication and worker handoff",
+          "status": "queued"
+        },
+        {
+          "id": 151801773145,
+          "name": "source",
+          "status": "queued"
+        }
+      ]
+    },
+    "exact_source_replay": {
+      "production_file": "carr-library/src/carr_library/conversion/office_profile.py",
+      "production_git_blob_sha": "8f7ab9bb905e5281a378d79c2a32e49c2292d97b",
+      "local_runtime": "CPython 3.13.5, Linux x86_64",
+      "command": "PYTHONPATH=/tmp/res10-replay python -m pytest -q /tmp/res10-replay/test_profile.py",
+      "result": "4 passed, 0 failed",
+      "cases": [
+        "KeyboardInterrupt immediately after identity capture removes the owned profile before yield.",
+        "Cleanup KeyboardInterrupt supersedes an ordinary worker InterruptedError, retains the primary as an exception note, and a fresh retry receives a distinct profile.",
+        "An original KeyboardInterrupt remains primary when cleanup raises OSError; cleanup failure is retained as a note.",
+        "A replaced profile directory and its foreign contents are preserved; cleanup does not recursively delete an unverified replacement."
+      ],
+      "harness_limits": "The production office_profile.py blob was checked with git hash-object and matched the Git blob SHA above. The harness used minimal stubs for checked_directory, guard_data_directory and ConversionError and injected a short profile root to exercise the Windows-only branch on Linux. It does not establish Windows ACL behavior, actual LibreOffice process-family settlement, or repository pytest."
+    },
+    "consumer_review": {
+      "normal_consumer": "test_conversion_service_keeps_legacy_source_after_profile_process_control_cleanup exercises ConversionService.extract with a legacy .doc signature, worker InterruptedError plus cleanup KeyboardInterrupt, no derivative publication, original-byte preservation, and explicit retry with a distinct profile and source-hash-bound saved result. Worker behavior in this test is controlled/mocked.",
+      "old_data_native": "test_office_native.py uses the selected actual LibreOffice worker to create legacy .doc/.ppt/.xls inputs from synthetic ODF, then reads them through ConversionService.extract and checks original bytes, source SHA-256, saved text SHA-256 and provenance. It also covers cancellation, budget rejection and the Windows private-profile ACL. This is the intended real-worker gate in #4360, not yet executed here."
+    },
+    "receiver": {
+      "pr": 2204,
+      "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "product_run_id": 49330896983,
+      "product_run_status": "pending",
+      "product_run_jobs": 0,
+      "note": "The live receiver has advanced beyond the #4353 base. The current product qualification has not materialized jobs; no receiver acceptance is inferred."
+    },
+    "next_action": "Consume only exact run 49331539020. Require both jobs terminal SUCCESS; inspect full primary logs, strict test/JUnit output, and the Windows office-runtime.json receipt (version, installer SHA-256, Authenticode status and signer). If PASS, merge #4360 into the #4353 candidate branch only, not into #2204; then qualify the new exact #4353 head. Before any receiver integration, re-read current #2204 HEAD and every changed-path preimage, including the RES-05/RES-07 carried paths and installed selector union. Keep D10-B OCR quality, rights, independent corpus, human reference and CER/typography gates open; do not promote a CEU from this bounded replay.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
