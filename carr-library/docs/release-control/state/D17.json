@@ -5001,7 +5001,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T18:36:52Z",
+  "updated_utc": "2026-12-14T18:45:47.446Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -10476,14 +10476,36 @@
     "corrective_prs": [
       {
         "pr": 4386,
-        "head_sha": "111af5a8e7e0494c7c1c6ec40fe241e105337e95",
+        "head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
         "scope": "test adapter accepts and retains edition metadata",
         "runs": [
+          {
+            "id": 49363431168,
+            "scope": "integrated source",
+            "status": "queued"
+          },
+          {
+            "id": 49363431400,
+            "scope": "document/desktop",
+            "status": "pending"
+          },
+          {
+            "id": 49363431457,
+            "scope": "recovery/audio",
+            "status": "pending"
+          }
+        ],
+        "status": "CURRENT_EXACT_HEAD_QUALIFICATION_QUEUED",
+        "previous_head_sha": "111af5a8e7e0494c7c1c6ec40fe241e105337e95",
+        "fixture_correction": "Commit 6e7e225 corrects two double-escaped work_id/edition_id separators to the same single Python NUL separator used by the adapter fixture; exact diff is 2 additions/2 deletions in the one test file.",
+        "superseded_runs": [
           49361641639,
           49361641709,
-          49361641828
-        ],
-        "status": "queued"
+          49361641828,
+          49362202027,
+          49362201840,
+          49362202122
+        ]
       },
       {
         "pr": 4361,
@@ -10496,9 +10518,10 @@
     "candidate_gaps": [
       "PR #4380 current selector has zero occurrences of tests/audio/test_res12_windows_directory_identity.py; the Scan.close fix/selector remains separate in #4361.",
       "D13 selector donor and RES-11 source donor have not reached terminal exact-head qualification.",
-      "Do not infer acceptance from old/cancelled runs or local fragment replay."
+      "Do not infer acceptance from old/cancelled runs or local fragment replay.",
+      "PR #4386 was reanchored again: current head is 6e7e22589f38d42389903e4228346fc1e59358e1; the two NUL-separated IDs are now corrected. Its three fresh exact-head workflows 49363431168/49363431400/49363431457 are queued or pending; older runs are stale."
     ],
-    "next_action": "Consume exact PR #4380 run 49361073977 (both source and installed phases on Ubuntu/Windows) and RES-08 run 49361074496; inspect primary logs/JUnit and tested SHA. Keep #4380 frozen while these runs are pending. Consume exact #4361/#4386 runs before receiving their fixes; then reconcile the selector union against the live receiver and the complete 83+ required suite inventory. Only after all donor runs are terminal, re-read receiver and candidate preimages, compose one additive successor, and run one exact-head product Source+Installed qualification. D17-B remains IN_PROGRESS; D17-C remains BLOCKED; no CEU or release promotion."
+    "next_action": "Consume exact PR #4380 run 49361073977 (product Source+Installed) and RES-08 run 49361074496; inspect primary logs/JUnit and tested SHA. Consume PR #4385 run 49362182314 on exact head 7a333087261960798ac609b13f12fa86efab888b. Consume PR #4386 exact-head runs 49363431168, 49363431400 and 49363431457 on head 6e7e22589f38d42389903e4228346fc1e59358e1; confirm the NUL ID fix reaches the edition-metadata assertion. Consume PR #4361 run 49333182704 only on its exact head and re-read its stale base before integration. Consume D13 donor runs 49357846205 and 49336519776. Keep all candidate heads frozen while these runs are queued/pending. Then re-read the live receiver, compose the complete selector union and all accepted donor fixes in one additive successor, and require one exact-head product Source+Installed qualification. D17-B remains IN_PROGRESS; D17-C remains BLOCKED; no CEU or release promotion."
   },
   "res15_apstep55_d17_live_head_rebase_and_exact_ci_20261214": {
     "recorded_date": "2026-12-14",
