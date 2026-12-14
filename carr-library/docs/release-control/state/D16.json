@@ -2435,5 +2435,40 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49310455437",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7702553246"
     ]
+  },
+  "res13_notification_primary_cleanup_exception_precedence_apstep21_20261214": {
+    "recorded_utc": "2026-12-14T15:00:00Z",
+    "status": "SOURCE_FIX_COMMITTED_EXACT_DUAL_OS_CI_QUEUED",
+    "receiver_pr": 4349,
+    "receiver_base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "tree_sha": "b824268e37fcbbd4584d8f4b646e05c9f3c4bf93",
+    "changed_paths": [
+      "carr-library/src/carr_library/progress_audio.py",
+      "carr-library/tests/ui/test_shared_progress.py"
+    ],
+    "changed_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "5c6b9d0d630b96f35cc3ea3c8ba4f6001b91a826",
+      "carr-library/tests/ui/test_shared_progress.py": "6955fefb8a69b1d91e9d95fdfb9abff3c36f58f1"
+    },
+    "defect": "A failure from player.close() could mask the primary player.play() exception, including process-control signals.",
+    "verified_scope": "Source-level exception precedence only. Four regression combinations cover ordinary/ordinary, process-control/ordinary, ordinary/process-control, and process-control/process-control; assert exception identity, notes, retained native handle/temp directory and non-quiescent output.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7703283580",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495"
+    ],
+    "pending_run": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495"
+    ],
+    "jobs": {
+      "ubuntu": 151744670455,
+      "windows": 151744671580
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "blocker": "Exact dual-OS source CI is QUEUED. Physical Windows keyboard/audio and manual NVDA acceptance for D16-B remain NOT_RUN/BLOCKED.",
+    "next_action": "Consume exact run 49315603495 on head 01a69f7bb293d941391c2145eb56ccf1a3537573. Require Ubuntu 151744670455 and Windows 151744671580 terminal SUCCESS; inspect complete primary logs and JUnit for the full test_shared_progress module, four new precedence cases and retained worker/cleanup regressions. If green, preserve the source-only scope and reconcile the current receiver before any reception. Do not promote D16-B or claim native/manual acceptance."
   }
 }
