@@ -23,7 +23,7 @@ def encoded(request, tmp_path_factory):
 
 
 @pytest.mark.parametrize('fault', ['normal', 'late-stop', 'unknown-late-stop',
-    'read-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error', 'restore-error'])
+    'read-error', 'read-and-restore-error', 'read-late-stop', 'read-late-stop-restore-error', 'stop-and-restore-error', 'late-stop-restore-error', 'restore-error'])
 def test_extent_restore_settlement(encoded, fault, tmp_path):
     kind, data = encoded
     if fault == 'unknown-late-stop':
@@ -52,7 +52,7 @@ def test_extent_restore_settlement(encoded, fault, tmp_path):
                 nonlocal reads_after_stop
                 if stopped:
                     reads_after_stop += 1
-                if fault in ('read-error', 'read-and-restore-error'):
+                if fault in ('read-error', 'read-and-restore-error', 'read-late-stop', 'read-late-stop-restore-error'):
                     raise primary
                 return raw.read(size)
 
@@ -60,20 +60,22 @@ def test_extent_restore_settlement(encoded, fault, tmp_path):
                 nonlocal restore_attempts, stopped
                 if offset == position and whence == 0:
                     restore_attempts += 1
-                    if fault in ('late-stop', 'unknown-late-stop', 'late-stop-restore-error'):
+                    if fault in ('late-stop', 'unknown-late-stop', 'late-stop-restore-error', 'read-late-stop', 'read-late-stop-restore-error'):
                         stopped = True
-                    if fault in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error'):
+                    if fault in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error', 'read-late-stop-restore-error'):
                         raise cleanup
                 return raw.seek(offset, whence)
 
         check = worker.check_adts_extent if kind == 'aac' else worker.check_asf_extent
         if fault == 'normal':
             check(Reader(), cancelled=lambda: stopped)
-        elif fault in ('late-stop', 'unknown-late-stop', 'stop-and-restore-error', 'late-stop-restore-error'):
+        elif fault in ('late-stop', 'unknown-late-stop', 'stop-and-restore-error', 'late-stop-restore-error', 'read-late-stop', 'read-late-stop-restore-error'):
             with pytest.raises(InterruptedError) as caught:
                 check(Reader(), cancelled=lambda: stopped)
-            if fault in ('stop-and-restore-error', 'late-stop-restore-error'):
+            if fault in ('stop-and-restore-error', 'late-stop-restore-error', 'read-late-stop-restore-error'):
                 assert 'Media reader position restoration also failed: OSError' in caught.value.__notes__
+            if fault in ('read-late-stop', 'read-late-stop-restore-error'):
+                assert 'Media reader operation also failed: OSError' in caught.value.__notes__
         else:
             with pytest.raises(OSError) as caught:
                 check(Reader(), cancelled=lambda: stopped)
@@ -82,7 +84,7 @@ def test_extent_restore_settlement(encoded, fault, tmp_path):
                 assert 'Media reader position restoration also failed: OSError' in primary.__notes__
         assert restore_attempts == 1
         assert reads_after_stop == 0
-        if fault not in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error'):
+        if fault not in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error', 'read-late-stop-restore-error'):
             assert raw.tell() == position
         # A new attempt with a normal stream can still read the original material.
         raw.seek(position)
