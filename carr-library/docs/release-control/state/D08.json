@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T19:29:00Z",
+  "updated_utc": "2026-12-14T19:41:35.424Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -8519,5 +8519,83 @@
       ],
       "review_status": "Diff inspected; not merged, not pushed to #4397, and not qualified by full CI."
     }
+  },
+  "res15_apstep31_d08_process_lock_and_weakref_prepared_successor_20261214": {
+    "status": "PREPARED_SUCCESSOR_CHAIN_STATIC_REVIEWED_CI_NOT_RUN_ACTIVE_HEAD_FROZEN",
+    "updated_utc": "2026-12-14T19:41:35.424Z",
+    "pr": 4397,
+    "active_branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+    "active_head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "prepared_successor_chain": [
+      {
+        "sha": "542663b0775cb3b9e32903595ed75482603a126d",
+        "parent": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "scope": "weakref callback, bool notification, process-wide lock, async empty-device test, weakref lifetime test, direct lock contention test"
+      },
+      {
+        "sha": "d18553620d08872d4208fd271c3655f8777ce01a",
+        "parent": "542663b0775cb3b9e32903595ed75482603a126d",
+        "scope": "two-real-dialog integration test proving concurrent WinMM inventory is excluded"
+      }
+    ],
+    "changed_paths": [
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/src/carr_library/audio/playback_devices.py",
+      "carr-library/tests/ui/test_playback_controls.py",
+      "carr-library/tests/audio/test_playback_devices.py"
+    ],
+    "prepared_blob_shas": {
+      "carr-library/src/carr_library/ui/audio_studio.py": "8e3e60441c685ecc5942ff7ee8a1f12e72e4b391",
+      "carr-library/src/carr_library/audio/playback_devices.py": "5c38f39e1f9cbcbfd783818c7dafe79ab1533bf7",
+      "carr-library/tests/ui/test_playback_controls.py": "0fbcc5f575d8e8978279cbc95e0cf6ffae13cbcb",
+      "carr-library/tests/audio/test_playback_devices.py": "7ef65fac3da0298b2aa068f513b11ca7506fabba"
+    },
+    "findings": [
+      "Current #4397 head has a strong self-capturing completion closure; no weakref is present.",
+      "Current playback_devices.output_devices has no process-wide nonblocking serialization; two dialog-specific daemon executors can enter WinMM concurrently.",
+      "Current no-device regression uses an immediate executor and does not exercise async empty-inventory completion."
+    ],
+    "prepared_regressions": [
+      "Async no-device result preserves Windows default and reports no device.",
+      "Closed dialog is garbage-collectable while an in-flight Future remains incomplete.",
+      "Two real AudioStudioDialog instances share the process-wide inventory lock; the second gets a prompt busy TimeoutError while the first is blocked.",
+      "Direct process-wide lock contention is tested independently."
+    ],
+    "exact_active_head_runs": {
+      "product_source_installed": {
+        "run_id": 49371979226,
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "status": "queued",
+        "jobs": [
+          151946962173,
+          151946962765
+        ]
+      },
+      "res08_integrated": {
+        "run_id": 49371979244,
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "status": "queued",
+        "jobs": [
+          151946962225,
+          151946962931
+        ]
+      }
+    },
+    "parent_pr4393": {
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49369257300,
+      "res08_run": 49369257292,
+      "status": "queued"
+    },
+    "current_receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "verification_limit": "Prepared Git object diff only. No pytest, Actions, installed-wheel, native WinMM, physical playback, listening or NVDA run on the prepared successor chain.",
+    "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397#issuecomment-7711497167",
+    "next_action": "Keep #4397 active head aaa891 frozen until exact runs 49371979226 and 49371979244 are terminal; inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. If both pass, advance the existing PR branch to prepared successor d18553620d08872d4208fd271c3655f8777ce01a using expected-head aaa891, then require fresh exact-head Windows/Ubuntu Source+Installed and RES-08 runs. Keep parent #4393 frozen until 49369257300/49369257292 terminal. Then re-read current receiver and parent ancestry, recompose only qualified D08 source/test deltas with expected-head protection and full selector preservation. D08-C remains BLOCKED pending a supported Windows output device, actual play/stop/retry, physical listening, keyboard and manual NVDA.",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }

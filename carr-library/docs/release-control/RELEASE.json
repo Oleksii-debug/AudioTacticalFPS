@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T19:29:53.065Z",
+  "updated_utc": "2026-12-14T19:41:35.424Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume exact-head runs without redispatch: #4391 product Source+Installed 49371512488; #4349 dual-OS source 49315603495; #4393 product/RES-08 49369257300/49369257292; current #2204 product 49371285069 when jobs materialize. Do not advance frozen PR heads while their exact runs are queued. For #4349, only after 49315603495 terminal SUCCESS may the existing branch advance to prepared ecf9e09 with expected-head protection and a new exact dual-OS run. For #4391, after 49371512488 terminal SUCCESS, re-anchor its scoped source/test postimages against live receiver 26df3 and the owner-union #4393; do not merge its stale base directly. Re-read all preimages and preserve the full selector union. D03-B and D16-B remain IN_PROGRESS/BLOCKED respectively; no CEU, direction, plan or release promotion.",
+  "next_action": "APSTEP65: Consume the already queued exact-head runs without redispatch: #4391 product Source+Installed 49371512488; #4349 dual-OS source 49315603495; #4393 product/RES-08 49369257300/49369257292; #4397 product Source+Installed 49371979226 and RES-08 49371979244; current #2204 product 49371285069 when jobs materialize. Keep all active PR heads frozen while their exact runs are queued. For #4397, only after both current-head runs pass may the existing branch advance to prepared successor d18553620d08872d4208fd271c3655f8777ce01a with expected-head protection and fresh exact-head qualification; then re-read #4393 and current receiver before integrating D08 once. For #4349, only after run 49315603495 terminal SUCCESS may the same PR advance to prepared ecf9e09 with expected-head protection and fresh exact dual-OS qualification. For #4391, after 49371512488 terminal SUCCESS, re-anchor its scoped source/test postimages against live receiver and owner-union #4393; do not merge its stale base directly. Re-read all preimages and preserve the full selector union. D03-B and D08-B remain IN_PROGRESS; D16-B and D08-C remain BLOCKED for physical/manual evidence. No CEU, direction, plan or release promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -14243,5 +14243,44 @@
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false,
     "next_action": "Consume exact-head runs without redispatch: #4391 product Source+Installed 49371512488; #4349 dual-OS source 49315603495; #4393 product/RES-08 49369257300/49369257292; current #2204 product 49371285069 when jobs materialize. Do not advance frozen PR heads while their exact runs are queued. For #4349, only after 49315603495 terminal SUCCESS may the existing branch advance to prepared ecf9e09 with expected-head protection and a new exact dual-OS run. For #4391, after 49371512488 terminal SUCCESS, re-anchor its scoped source/test postimages against live receiver 26df3 and the owner-union #4393; do not merge its stale base directly. Re-read all preimages and preserve the full selector union. D03-B and D16-B remain IN_PROGRESS/BLOCKED respectively; no CEU, direction, plan or release promotion."
+  },
+  "res15_a01_apstep65_d08_lifecycle_and_lock_preparation_20261214": {
+    "status": "D08_ASYNC_INVENTORY_LIFECYCLE_AND_CROSS_DIALOG_SUCCESSOR_PREPARED_NO_CEU",
+    "updated_utc": "2026-12-14T19:41:35.424Z",
+    "current_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "pr4397": {
+      "active_head": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+      "prepared_successor": "542663b0775cb3b9e32903595ed75482603a126d",
+      "latest_prepared_successor": "d18553620d08872d4208fd271c3655f8777ce01a",
+      "product_run": 49371979226,
+      "res08_run": 49371979244,
+      "status": "queued"
+    },
+    "parent_pr4393": {
+      "head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "base": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49369257300,
+      "res08_run": 49369257292,
+      "status": "queued"
+    },
+    "findings": [
+      "strong callback self-capture",
+      "missing process-wide nonblocking inventory lock",
+      "async empty-device path not directly tested"
+    ],
+    "prepared_scope": [
+      "weakref-only callback",
+      "bool notification flag",
+      "process-wide nonblocking lock",
+      "async empty-device test",
+      "weakref/GC test",
+      "direct lock contention test",
+      "two-dialog concurrency integration test"
+    ],
+    "no_ci_on_prepared_successor": true,
+    "no_physical_acceptance": true,
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "next_action": "Do not move #4397 while exact current-head runs 49371979226 and 49371979244 are queued. After both pass, advance the same PR branch to prepared successor d18553620d08872d4208fd271c3655f8777ce01a with expected-head protection and fresh exact-head product Source+Installed plus RES-08. Keep parent #4393 frozen until 49369257300/49369257292 terminal. Then re-read the live receiver and parent ancestry, compose only the qualified D08 source/test deltas once, and run fresh exact-head qualification. D08-C physical device, play/stop/retry, listening and manual NVDA remain blocked."
   }
 }
