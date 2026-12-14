@@ -2,7 +2,7 @@ name: RES-10 stopped import rollback recovery
 
 on:
   push:
-    branches: [resonance/import-cancellation-recovery-20261203]
+    branches: [resonance/import-cancellation-recovery-20261203, resonance/res10-ocr-capture-settlement-20261214]
   workflow_dispatch:
 
 permissions:
@@ -58,6 +58,21 @@ jobs:
             tests/e2e/test_import_worker.py \
             tests/ingest/test_worker_publication_boundary.py \
             tests/ingest/test_worker_process_ownership.py
+      - name: Require OCR capture close, staging and runtime control contracts
+        timeout-minutes: 12
+        run: |
+          python -B -m pytest -q -p no:cacheprovider --junitxml=ocr-capture-settlement.xml \
+            tests/extract/test_ocr_execution_capture.py \
+            tests/extract/test_ocr_staging_execution_contract.py \
+            tests/extract/test_res10_runtime_control_signals.py
+      - name: Preserve OCR capture settlement results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ocr-capture-settlement-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/ocr-capture-settlement.xml
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve synthetic regression results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
