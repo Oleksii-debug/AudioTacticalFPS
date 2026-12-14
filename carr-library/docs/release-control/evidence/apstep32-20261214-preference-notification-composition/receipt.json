@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "criterion": "D16-A",
+  "related": "D17-B",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:32",
+  "status": "COMPOSED_FOUR_COMPLETE_MODULES_LOCAL_PASS_ORIGINAL_GATES_QUEUED",
+  "whole_criterion_promoted": false,
+  "observed_product_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_sha": "8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+  "base_tree": "8a85265a3ffb97ebe5446a9181d49d343feb593d",
+  "prepared_sha": "c206c449ab22149589d312186c57d926709f899b",
+  "prepared_tree": "f87e511bf637f6633dc8a65acb2c56214af90c00",
+  "source_subtree": "d105e84a73e541a5d109b34c448aa864bccc6822",
+  "prepared_branch_advanced": false,
+  "merge_performed": false,
+  "new_ci_dispatched": false,
+  "scope": "Two complete preference/controller test modules plus complete shared progress and command registry modules on combined #4259/#4263, then exact additional #4248 source/test postimages. No new runtime policy or duplicated implementation.",
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "filelock": "3.29.0",
+    "platform": "Linux",
+    "artifact_run": 49199833949,
+    "artifact_id": 16715140965,
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "outer_and_wheel_crc": "PASS",
+    "checkout": "Direct public raw fetch failed DNS; reconstructed material sources and tests exactly from connector-provided Git content and historical wheel. Verified exact blob hashes before execution. Not a current full installed wheel build."
+  },
+  "source_tests": {
+    "storage": {
+      "path": "tests/storage/test_keyboard_preferences.py",
+      "git_blob": "7dc0b7962e810cd1296731779850ab8913c36292",
+      "sha256": "fa8545fbf57ca84b07a2bb73809046ea8cc9b9734ec6d74e932aea539ab3252d",
+      "passed": 62
+    },
+    "consumer": {
+      "path": "tests/ui/test_res13_keymap_consumer_settlement.py",
+      "git_blob": "52df04217cc8b49dddd07022b2dbed47103996af",
+      "sha256": "6c7f3d66818948c31cc89193f87b0bef00ee98c3120113ca0cc172b29fd5341c",
+      "passed": 18
+    },
+    "registry": {
+      "path": "tests/ui/test_command_registry.py",
+      "git_blob": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f",
+      "sha256": "baac5b2506dea2af0f0953b18dd8102367f9a7663ce937cd0fcb0f2c87f1aff6",
+      "passed": 110
+    },
+    "progress_base": {
+      "path": "tests/ui/test_shared_progress.py",
+      "git_blob": "42de23fb0c4d5b852574018b42bf54438817408d",
+      "sha256": "9ceb0a9b32785d7b22834b5e50c6138ad67897d6655202dae118656255bdf4f0",
+      "passed": 19
+    },
+    "progress_successor": {
+      "path": "tests/ui/test_shared_progress.py",
+      "git_blob": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
+      "sha256": "0c076591244b6b661f8850a20b82a18133eb60857f04a6ade2c4b69ca441a353",
+      "passed": 24
+    }
+  },
+  "executions": [
+    {
+      "scope": "two-PR exact 4-module composition",
+      "source_sha": "8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+      "source_subtree": "fb0303577f54a5dc116c2184907f7b9748321db5",
+      "modules_matched": 17,
+      "passed": 209,
+      "subtests": 15,
+      "failed": 0,
+      "skipped": 0,
+      "junit_testcases": 224,
+      "exit": 0,
+      "log": "........................................................................ [ 34%]\n......................................................... [ 61%]\n........................................................................ [ 96%]\n........                                                                 [100%]\n209 passed, 15 subtests passed in 0.63s\n",
+      "log_sha256": "583fac3456700a999930ee146653506c9a5ba7d2ea82604d380295fdaeaa93e5",
+      "junit_sha256": "3b3a0230a6345a32c2ecf7190fb86e14c63cd33ef3ef8bb35ad621b9e24d0ba9",
+      "loaded_sha256": "e64ef85b2740c4ab3cb245bb24580c7e66199c43ad00c2ad6fd4d0fc052a79b1"
+    },
+    {
+      "scope": "new #4248 exact five cases on previous notification source",
+      "pass": 2,
+      "fail": 3,
+      "failures": [
+        "cancel_before_play_failed_close_is_retained: quiescent incorrectly True",
+        "failed_close_prevents_second_device: creates another device and raises OSError instead of the retained-device refusal",
+        "new_settings_win_after_old_failure: older failure overwrites new beep setting with off"
+      ],
+      "log_sha256": "49230a14461f5d073fd8e03707465a7ee240eea08ad5441cb05a8e0700d84104",
+      "junit_sha256": "013eec83c4c0341b648147603a8773fb5ae68c60d9a5caf821eee83600b71449",
+      "dependency_limit": "Historical audio/player.py imported at 36bd03ae; tests use provided player factories, not actual physical playback. After exact player source reconstruction, the full successor run below supersedes the earlier exploratory pass."
+    },
+    {
+      "scope": "three-PR final 4-module composition",
+      "source_sha": "c206c449ab22149589d312186c57d926709f899b",
+      "passed": 214,
+      "subtests": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_testcases": 229,
+      "exit": 0,
+      "log": "........................................................................ [ 33%]\n......................................................... [ 60%]\n........................................................................ [ 93%]\n.............                                                            [100%]\n214 passed, 15 subtests passed in 1.33s\n",
+      "log_sha256": "aca34453e3164247e7e16b87390d4fc96d28faa8971acc470e7d87e90d594cb5",
+      "junit_sha256": "438648f6cd947bc79fc31ea2b39cf1b56495b2bde0a4d5ac234687d50a52e6ff",
+      "junit_bytes": 31152,
+      "loaded_sha256": "6ce86535d544360f3e0e8badfcefdba8f86c0193ccc2dbdadb37db73aafad857",
+      "loaded_modules": {
+        "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "carr_library/audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+        "carr_library/audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+        "carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "carr_library/audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+        "carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "carr_library/audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+        "carr_library/audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+        "carr_library/audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+        "carr_library/audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+        "carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "carr_library/audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+        "carr_library/audio/playback.py": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+        "carr_library/audio/player.py": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+        "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "carr_library/keyboard_preferences.py": "619443b8805aa4ad0a22c65b0c9729870e65f5a0",
+        "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+        "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+        "carr_library/progress.py": "c9196cab5669037b9f7a7af0fd23dac284c2ebe6",
+        "carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+        "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "carr_library/ui/builtin_keyboard_commands.py": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+        "carr_library/ui/command_registry.py": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+        "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+        "carr_library/ui/keyboard_labels.py": "47afd946d3cfa573983a77095c399219a9812da5",
+        "carr_library/ui/keyboard_settings.py": "d1f0e2e43d6c265505a0c899d6752ce02926a62a",
+        "carr_library/ui/menu_localization.py": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+        "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+        "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+      },
+      "git_identity": "All 30 loaded first-party source blob hashes match the final nontruncated 621-entry source subtree. No whole-tree runtime or actual hardware claim.",
+      "primary_junit": {
+        "encoding": "base64(gzip(original XML, mtime=0))",
+        "compressed_sha256": "163e9bb20229032ec8ee76ebde4810a5874912a36577d3524c37074c93937925",
+        "compressed_bytes": 3101,
+        "base64_fnv64": "2fccf5d24ea89fbb",
+        "data": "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"
+      }
+    }
+  ],
+  "reconstruction": {
+    "from": "8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+    "take_exact_blobs_from": "6fc838f89aeb7732ddda17f34c78e7c7dab21b29",
+    "take_only": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8"
+    },
+    "note": "Keep existing prepared keyboard and progress source unchanged; do not copy donor temporary workflow. Preserve APSTEP31 recipe if the unreferenced prepared commits are unavailable.",
+    "test_command": "From carr-library on exact composed source, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src python -B -m pytest -q tests/storage/test_keyboard_preferences.py tests/ui/test_res13_keymap_consumer_settlement.py tests/ui/test_command_registry.py tests/ui/test_shared_progress.py --junitxml=combined.xml. Use exact source imports, no unexpected skip/fail. Additional existing strict native source gates remain required."
+  },
+  "pending": [
+    {
+      "pr": 4259,
+      "sha": "e08f45affba1886bc5edb7724683b5ea600afa0c",
+      "run": 49229930193,
+      "jobs": [
+        151451219092
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4263,
+      "sha": "9832a23ea5e3342b365e64c7912aae3ffad8cfc6",
+      "run": 49229007822,
+      "jobs": [
+        151448243842,
+        151448244201
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4248,
+      "sha": "6fc838f89aeb7732ddda17f34c78e7c7dab21b29",
+      "run": 49225378496,
+      "jobs": [
+        151436404345,
+        151436404602
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4245,
+      "sha": "1e7d9add9d53f0dee2045a4b5ce847dd59001487",
+      "run": 49224350256,
+      "jobs": [
+        151433056663,
+        151433057087
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 2204,
+      "sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+      "run": 49225697599,
+      "jobs": [
+        151458543995,
+        151458544541
+      ],
+      "status": "QUEUED"
+    }
+  ],
+  "limits": "No tests added by this execution; material work is exact tested composition and actual broadened regression evidence. Counts are separate runs, not summed. Source overlays and controlled synthetic audio, native/menu/player doubles, not full installed/current native Windows, physical/manual NVDA or acoustic acceptance. No merge or new CEU. Elected ab1f6ea unchanged; D16-A historical DONE, D16-B BLOCKED, D17-B IN_PROGRESS, D17-C BLOCKED.",
+  "next_action": "Consume existing exact source gates and review live parent/preimages; receive one compatible composition retaining all three owners' changes, keep permanent shared-progress selector, retire only temporary proof workflow when appropriate. Do not redispatch unchanged or merge failing/unqualified changes.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8c773ab3eda6ca1ae63cb0408886a244da5863a9",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c206c449ab22149589d312186c57d926709f899b",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4259",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4263",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4248",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49229930193",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49229007822",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49225378496"
+  ]
+}
