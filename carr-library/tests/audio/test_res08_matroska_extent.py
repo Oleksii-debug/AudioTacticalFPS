@@ -448,3 +448,41 @@ def test_process_control_during_cursor_restore_is_never_suppressed(
         assert raw.tell() == position
 
     assert path.read_bytes() == data
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+@pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
+def test_late_stop_during_cursor_restore_wins_over_primary_reader_failure(
+        tmp_path, kind, checker, data, restore_fails):
+    path = tmp_path / f'{kind}-late-stop-primary.bin'
+    path.write_bytes(data)
+    primary = OSError('injected primary media-reader failure')
+    cleanup = OSError('injected cursor restoration failure') if restore_fails else None
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, read_error=primary, restore_error=cleanup,
+            stop_on_restore=True
+        )
+        with pytest.raises(InterruptedError) as caught:
+            checker(probe, cancelled=lambda: probe.stopped)
+
+        notes = getattr(caught.value, '__notes__', ())
+        assert any('Media reader operation also failed: OSError' in note for note in notes)
+        if restore_fails:
+            assert any(
+                'Media reader position restoration also failed: OSError' in note
+                for note in notes
+            )
+        else:
+            assert not any('position restoration also failed' in note for note in notes)
+        assert probe.restore_attempts == 1
+
+        # The original bytes remain available for an explicit caller retry.
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
