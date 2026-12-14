@@ -1278,3 +1278,92 @@ def test_res08_prepare_keeps_primary_when_cleanup_fails(environment, monkeypatch
     assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
     assert service.jobs()[0]['status'] == 'prepared' and source.read_bytes() == original
     assert stages[0].exists() is cleanup_fails and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('primary', ['stop', 'worker'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_run_preserves_primary_and_reopens_partial_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
+    """A second item fails after real encoding; first result remains reusable."""
+    app, service, source, broker = environment
+    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
+    originals = (source.read_bytes(), second.read_bytes())
+    job = prepared(environment, sources=[source, second])
+    root = service.root / job
+    stop = threading.Event()
+    primary_error = InterruptedError('Controlled second-item Stop') if primary == 'stop' else ValueError('Controlled second-item verification failure')
+    cleanup_error = PermissionError(errno.EACCES, 'Controlled stage cleanup failure')
+    real_convert = worker.convert_item
+    real_optional = store.optional_present
+    real_rmtree = store.shutil.rmtree
+    failed_stages, encoded = [], []
+
+    def convert_then_fail(job_dir, definition, row, stage, ffmpeg, **kwargs):
+        result = real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
+        encoded.append(row['index'])
+        if row['index'] == 2:
+            failed_stages.append(stage)
+            if primary == 'stop':
+                stop.set()
+            raise primary_error
+        return result
+
+    def fail_lookup(path):
+        if Path(path) in failed_stages and cleanup_phase == 'lookup':
+            raise cleanup_error
+        return real_optional(path)
+
+    def fail_remove(path, *args, **kwargs):
+        if Path(path) in failed_stages and cleanup_phase == 'remove':
+            raise cleanup_error
+        return real_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(worker, 'convert_item', convert_then_fail)
+    monkeypatch.setattr(store, 'optional_present', fail_lookup)
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    with pytest.raises(expected) as raised:
+        service.run(job, cancelled=stop.is_set)
+    if primary == 'stop':
+        assert raised.value.__cause__ is primary_error
+    else:
+        assert raised.value is primary_error
+    notes = getattr(primary_error, '__notes__', ())
+    assert any('Media conversion cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in notes) is (cleanup_phase != 'none')
+    assert encoded == [1, 2] and len(failed_stages) == 1
+    assert failed_stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []
+    monkeypatch.setattr(worker, 'convert_item', real_convert)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    summary = service.verify(job)
+    assert summary['completed'] == 1 and len(summary['outputs']) == 1
+    assert service.jobs()[0]['status'] == ('cancelled' if primary == 'stop' else 'failed')
+    first_dir = root / 'results/000001'
+    first_audio = first_dir / summary['outputs'][0]['path']
+    first_receipt = (first_dir / 'receipt.json').read_bytes()
+    first_bytes = first_audio.read_bytes()
+    assert hashlib.sha256(first_bytes).hexdigest() == summary['outputs'][0]['sha256']
+    assert not (root / 'results/000002').exists()
+    # Reopen the ordinary persisted application and service, then resume only the missing item.
+    reopened_app = LibraryApp(app.root)
+    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    assert reopened.jobs()[0]['completed'] == 1
+    assert reopened.verify(job)['outputs'] == summary['outputs']
+    resumed = []
+    def track_resume(job_dir, definition, row, stage, ffmpeg, **kwargs):
+        resumed.append(row['index'])
+        return real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
+    monkeypatch.setattr(worker, 'convert_item', track_resume)
+    assert reopened.run(job)['completed'] == 2
+    assert resumed == [2]
+    assert first_audio.read_bytes() == first_bytes
+    assert (first_dir / 'receipt.json').read_bytes() == first_receipt
+    final = reopened.verify(job)
+    assert final['completed'] == 2 and reopened.jobs()[0]['status'] == 'complete'
+    destination = reopened.export(job, tmp_path / 'Готовий Ω експорт')
+    for result in final['outputs']:
+        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
+    assert (source.read_bytes(), second.read_bytes()) == originals
+    assert failed_stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []

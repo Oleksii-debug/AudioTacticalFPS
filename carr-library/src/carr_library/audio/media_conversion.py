@@ -573,6 +573,7 @@ class MediaConversionService:
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
                         stage_info = regular(stage, directory=True)
                         stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                        primary = None
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
                                 cancelled=check, budget=budget)
@@ -612,11 +613,19 @@ class MediaConversionService:
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
+                        except BaseException as error:
+                            primary = error
+                            raise
                         finally:
-                            if optional_present(stage):
-                                info = stage.lstat()
-                                if (info.st_dev, info.st_ino) == stage_owner:
-                                    shutil.rmtree(stage)
+                            try:
+                                if optional_present(stage):
+                                    info = stage.lstat()
+                                    if (info.st_dev, info.st_ino) == stage_owner:
+                                        shutil.rmtree(stage)
+                            except OSError as cleanup:
+                                if primary is None:
+                                    raise
+                                primary.add_note(f'Media conversion cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
