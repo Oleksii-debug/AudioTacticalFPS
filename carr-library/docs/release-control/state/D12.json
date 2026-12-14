@@ -2377,5 +2377,29 @@
     "preferred_successor_pr": 4390,
     "preferred_successor_head": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
     "verified_scope": "Current #4393 head e132 contains the #4361 Scan.close() fixture postimage 2987d654 and selects the path once. Newer #4390 is receiver-anchored on #4385 and adds idempotent Scan.close() (closed flag) with exact postimage b4de7661; its run49364486665 is pending. Do not claim the newer idempotent behavior is in #4393 until the postimage is composed and exact integrated gate passes."
+  },
+  "res11_p8_preparation_source_terminal_20261214": {
+    "status": "EXACT_PREPARATION_SOURCE_DUAL_OS_PASS_NOT_INTEGRATED",
+    "candidate_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7711031913",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082/job/151653077404",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082/job/151653077604",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49271493547"
+    ],
+    "verified_scope": "Exact current donor 4134a16 source gates PASS: Linux 17 strict pytest module receipts/525 passing executions plus 6 portable unittest job-limit tests; Windows 19/541 including 7 job-limit tests. Zero failed/skipped/nonzero in strict receipts. Both OS 29 P8 preparation and 47 research setup cases PASS; all 1134 hashed scoped files unchanged. Artifact API digests match upload logs; no independent byte rehash. Prior fa058399 523/539 strict pytest PASS, original FAIL retained. Donor 11 ahead/264 behind observed receiver 4a9ca6a37016bd34002f3cfed6810b8d90babd09; no stale merge. Actual resource preparation, model inference, installed native acceptance, final delivery NOT_RUN.",
+    "pending_pr": [
+      3933,
+      4324,
+      3942,
+      3956
+    ],
+    "pending_run": [
+      49330755094
+    ],
+    "blocker": "Current #4324 gate queued; source lock composition and authorized installed preparation remain open. No authorized isolated sealed-model P8 executor; 23/384 mismatches and V3-08 quality unchanged.",
+    "next_action": "Coordinate existing RES14 reseal after exact #4324 gate, re-read live receiver/pins, receive only qualified composition. No unchanged source/diagnostic rerun. Use existing #3942 actual trace contract when authorized.",
+    "updated_utc": "2026-12-14T19:18:24Z",
+    "new_done_ceu_ids": []
   }
 }
