@@ -382,3 +382,91 @@ def test_byte_allowance_refuses_before_native_processing(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='byte allowance'):
         module.prepare_playback(source, module.PlaybackControls(speed=.25), library_root=root,
                                 budget=AudioBudget(max_output_bytes=4096))
+
+
+@pytest.mark.parametrize('already_pinned', [False, True], ids=['new-pin', 'existing-pin'])
+def test_stop_during_final_prepared_pcm_identity_check(tmp_path, monkeypatch, already_pinned):
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+    temporary = TemporaryDirectory(dir=tmp_path)
+    path = tone(Path(temporary.name) / 'Аудіо.wav', frames=17)
+    original = path.read_bytes()
+    identity = module.file_identity(module.regular_file(path))
+    digest = sha256(original).hexdigest()
+    value = module.PreparedPlayback(path, identity, digest, 17, 8000,
+        module.PlaybackControls(), path, identity, digest, 17, {}, temporary)
+    stamp = module.stream_change_time
+    stopped = Event()
+    observed = []
+    try:
+        if already_pinned:
+            value.pin()
+        prior_reader, prior_stream = value._reader, value._stream
+
+        def observe(stream):
+            result = stamp(stream)
+            observed.append(stream)
+            if len(observed) == (1 if already_pinned else 2):
+                stopped.set()
+            return result
+
+        monkeypatch.setattr(module, 'stream_change_time', observe)
+        with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+            value.pin(cancelled=stopped.is_set)
+        assert stopped.is_set() and observed
+        assert value._reader is prior_reader and value._stream is prior_stream
+        assert all(stream.closed is (not already_pinned) for stream in observed)
+        assert path.read_bytes() == original
+        # A fresh explicit request may reuse the unchanged, still-owned PCM.
+        stopped.clear()
+        monkeypatch.setattr(module, 'stream_change_time', stamp)
+        assert value.pin(cancelled=stopped.is_set) is value
+        assert value.ready() == path
+        assert path.read_bytes() == original
+    finally:
+        value.release()
+        value.close()
+    assert not path.exists()
+
+
+def test_stop_during_final_preparation_readiness_releases_and_can_retry(tmp_path, ffmpeg, monkeypatch):
+    source = tone(tmp_path / 'source.wav')
+    original = source.read_bytes()
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir(); scratch.mkdir()
+    broker = ResourceBroker(tmp_path / 'coordinator')
+    stopped, observed = Event(), []
+    ready = module.PreparedPlayback.ready
+
+    def stop_after_ready(value):
+        result = ready(value)
+        observed.append(value)
+        stopped.set()
+        return result
+
+    monkeypatch.setattr(module.PreparedPlayback, 'ready', stop_after_ready)
+    options = dict(library_root=root, ffmpeg=ffmpeg, broker=broker,
+        temporary_parent=scratch, budget=AudioBudget(threads=1, reserve_disk_bytes=0),
+        cancelled=stopped.is_set)
+    try:
+        with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+            module.prepare_playback(source, module.PlaybackControls(), **options)
+        assert len(observed) == 1 and stopped.is_set()
+        assert observed[0]._reader is None and observed[0]._temporary is None
+        assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
+        assert source.read_bytes() == original
+    finally:
+        for value in observed:
+            value.release()
+            value.close()
+    stopped.clear()
+    monkeypatch.setattr(module.PreparedPlayback, 'ready', ready)
+    value = module.prepare_playback(source, module.PlaybackControls(), **options)
+    try:
+        assert value.ready().is_file()
+        assert value.audio_frames == value.source_frames
+        assert source.read_bytes() == original
+    finally:
+        value.release()
+        value.close()
+    assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
