@@ -366,6 +366,9 @@ def test_temporal_review_prefill_does_not_mutate_saved_project(tmp_path):
     ('Last Night said:', ''), ('At Midnight said:', ''), ('At Noon said:', ''),
     ('At Sunset said:', ''), ('At Dusk said:', ''), ('At Twilight said:', ''),
     ('Last Week said:', ''), ('Last Month said:', ''), ('Next Morning said:', ''),
+    ('Following Weekend said:', ''), ('Coming Week said:', ''), ('Past Month said:', ''),
+    ('Upcoming Friday Night said:', ''), ('Next Tuesday Morning said:', ''),
+    ('Last Friday Night said:', ''), ('Previous Monday Evening said:', ''),
     ('Previous Day said:', ''), ('Monday Night said:', ''), ('On Monday said:', ''),
     ('Long Before said:', ''), ('Afterwards said:', ''), ('Afterward said:', ''),
     ('Subsequently said:', ''), ('Beforehand said:', ''), ('Eventually said:', ''),
@@ -376,6 +379,9 @@ def test_temporal_review_prefill_does_not_mutate_saved_project(tmp_path):
     ('', 'said Last Night.'), ('', 'At Midnight said.'), ('', 'said At Noon.'),
     ('', 'At Sunset said.'), ('', 'At Dusk said.'), ('', 'At Twilight said.'),
     ('', 'said Last Week.'), ('', 'said Last Month.'), ('', 'said Next Morning.'),
+    ('', 'said Following Weekend.'), ('', 'said Coming Week.'), ('', 'said Past Month.'),
+    ('', 'said Upcoming Friday Night.'), ('', 'said Next Tuesday Morning.'),
+    ('', 'said Last Friday Night.'), ('', 'said Previous Monday Evening.'),
     ('', 'said Previous Day.'), ('', 'said Monday Night.'), ('', 'said On Monday.'),
     ('', 'said Long Before.'), ('', 'said Afterwards.'), ('', 'said Afterward.'),
     ('', 'said Subsequently.'), ('', 'said Beforehand.'), ('', 'said Eventually.'),
@@ -390,6 +396,12 @@ def test_review_role_rejects_extended_temporal_prefills(before, after):
 
 
 @pytest.mark.parametrize('source', (
+    'Following Weekend said: “Open the gate.”',
+    'Coming Week said: “Open the gate.”',
+    'Past Month said: “Open the gate.”',
+    'Upcoming Friday Night said: “Open the gate.”',
+    'Next Tuesday Morning said: “Open the gate.”',
+    '“Open the gate.” said Last Friday Night.',
     'Long Ago said, “Open the gate.”',
     'At Dawn said: “Open the gate.”',
     '“Open the gate.” said At Dawn.',
