@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:16:00Z",
+  "updated_utc": "2026-12-14T16:20:03Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6963,5 +6963,54 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res08_4359_cooperative_native_stop_boundaries_20261214": {
+    "status": "EXACT_EXISTING_PR_SUCCESSOR_SOURCE_CI_QUEUED",
+    "candidate_sha": "81a0c259bb200b394455d74839080e569ebcd316",
+    "previous_candidate_sha": "8f96062a8cd67955a2618b360a20ac578ad84e6c",
+    "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359#issuecomment-7705866298",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/81a0c259bb200b394455d74839080e569ebcd316",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333367492"
+    ],
+    "verified_scope": "Exact 3540-character prior constructor FNV32 2b0fc4ee, SHA256 37e962739399fe5e698a6bdc148fafedd897ad7790913ae3ec8dea34f27e4e7f executed independently on Linux with controlled ctypes native/cleanup doubles. Cooperative Stop after successful waveOutOpen previously allowed waveOutGetID, and default output Stop after GetID allowed caps query. Explicit/default x two Stop boundaries plus two normal controls: 3 PASS/3 FAIL baseline to 6 PASS/0 FAIL patched. New same-PR fast-forward commit adds two cancellation checks within protected handle lifetime and four additive SyntheticWinMM cases. Exact source and test postimages 0971ae848b28fbd59a0ef25572c864b72f5955a0 / 32452e0b876c9d3cd768be7365e5404cefd08478 read back identical; compare one ahead/zero behind/two files, four and 58 added lines. Not full repository pytest, actual driver/device, installed or physical/NVDA evidence. No final package or receiver/canonical change.",
+    "pending_pr": [
+      4359
+    ],
+    "pending_run": [
+      49333367492
+    ],
+    "superseded_run": [
+      49331110758
+    ],
+    "jobs": [
+      {
+        "id": 151808366285,
+        "os": "Windows",
+        "status": "queued"
+      },
+      {
+        "id": 151808365213,
+        "os": "Linux",
+        "status": "queued"
+      }
+    ],
+    "coverage": {
+      "source_workflow_blob": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
+      "linux_missing": [
+        "tests/audio/test_playback.py",
+        "tests/ui/test_playback_controls.py"
+      ],
+      "product_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "source_installed_missing": [
+        "tests/audio/test_playback.py",
+        "tests/audio/test_playback_devices.py"
+      ]
+    },
+    "blocker": "New natural exact source run queued. Existing seven checked dual-OS source runs also queued. Source Linux misses changed backend/UI test modules; product source+installed misses both audio test modules. D08-C physical hearing/manual NVDA common-candidate route unavailable; D17 final separate.",
+    "next_action": "Consume exact successor 49333367492 primary Windows/Linux logs and JUnit when terminal; require all four new explicit/default Stop regressions and retained cases. Reconcile live receiver preimages and existing shared workflow selectors with #4348/#4350/#4355: add Linux backend/UI modules and product source+installed audio playback/device modules exactly once; qualify actual composed successor, no duplicate unchanged dispatch. Preserve D08-A/B scoped DONE and D08-C BLOCKED; no premature merge or final package.",
+    "updated_utc": "2026-12-14T16:20:03Z",
+    "new_done_ceu_ids": []
   }
 }
