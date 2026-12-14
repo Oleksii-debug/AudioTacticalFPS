@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from ..audio.jobs import file_identity
+from ..audio.jobs import _close_stage_resource, file_identity
 from ..native_file_metadata import stream_change_time
 from .ocr_languages import model_ids
 from .ocr_runtime import OcrRuntimeError, PackOcrRuntime
@@ -204,7 +204,8 @@ def _execute(command, cwd, remaining):
 
     # Like the language-inventory probe, use file-backed stdout and stderr.
     # Poll both sizes before and after the child exits; read only bounded bytes.
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+    with (_close_stage_resource(tempfile.TemporaryFile(), label='OCR stdout capture') as output,
+          _close_stage_resource(tempfile.TemporaryFile(), label='OCR stderr capture') as errors):
         streams = (output, errors)
         seconds_left()
         with subprocess.Popen(command, stdout=output, stderr=errors, cwd=cwd,

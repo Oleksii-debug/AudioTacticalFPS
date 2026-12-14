@@ -211,3 +211,49 @@ def test_primary_child_failure_is_not_reclassified_by_late_stop(tmp_path, monkey
     assert caught.value.stderr == b'primary failure'
     assert len(closed) == 2
     assert len(processes) == 1 and processes[0].poll() == 7
+
+
+@pytest.mark.parametrize('status', [0, 7], ids=['successful-child', 'failed-child'])
+@pytest.mark.parametrize('fail_capture', ['stdout', 'stderr'])
+def test_capture_close_failure_preserves_primary_child_outcome(
+        tmp_path, monkeypatch, processes, status, fail_capture):
+    real_temporary_file = ocr_process.tempfile.TemporaryFile
+    cleanup = OSError('injected OCR capture close failure')
+    closed = []
+    names = iter(('stdout', 'stderr'))
+
+    class FailingClose:
+        def __init__(self, stream, name):
+            self.stream, self.name = stream, name
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def close(self):
+            try:
+                self.stream.close()
+            finally:
+                closed.append(self.name)
+            if self.name == fail_capture:
+                raise cleanup
+
+    def temporary_file(*args, **kwargs):
+        return FailingClose(real_temporary_file(*args, **kwargs), next(names))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ocr_process.tempfile, 'TemporaryFile', temporary_file)
+        if status:
+            with pytest.raises(subprocess.CalledProcessError) as caught:
+                run('import sys; sys.stderr.buffer.write(b"primary failure"); sys.exit(7)', tmp_path)
+            assert caught.value.returncode == status
+            assert caught.value.stderr == b'primary failure'
+            assert any(f'OCR {fail_capture} capture close also failed' in note
+                       for note in caught.value.__notes__)
+        else:
+            with pytest.raises(OSError) as caught:
+                run('import sys; sys.stdout.buffer.write(b"successful result")', tmp_path)
+            assert caught.value is cleanup
+
+    assert closed == ['stderr', 'stdout']
+    assert len(processes) == 1 and processes[0].poll() == status
+    assert not list(tmp_path.glob('*'))
