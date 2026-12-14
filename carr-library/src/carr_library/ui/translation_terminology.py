@@ -67,6 +67,7 @@ def edit_terminology(parent, t, fragments, previous):
         return control
 
     rows = []
+    settling, accepted, approved = False, False, None
 
     def report(message):
         status.ChangeValue(t(str(message)))
@@ -78,12 +79,16 @@ def edit_terminology(parent, t, fragments, previous):
                           for index, offset in rows])
 
     def selected_fragment(event=None):
+        if settling:
+            return
         selection = fragments_choice.GetSelection()
         if 0 <= selection < len(selectable):
             fragment_text.ChangeValue(fragments[selectable[selection]]['text'])
 
     def add(event):
         nonlocal inventory
+        if settling:
+            return
         try:
             selection = fragments_choice.GetSelection()
             if not 0 <= selection < len(selectable):
@@ -99,6 +104,8 @@ def edit_terminology(parent, t, fragments, previous):
             status.SetFocus()
 
     def remove(event):
+        if settling:
+            return
         selection = entries.GetSelection()
         if 0 <= selection < len(rows):
             index, offset = rows[selection]
@@ -109,6 +116,8 @@ def edit_terminology(parent, t, fragments, previous):
             report('Term removed.')
 
     def clear(event):
+        if settling:
+            return
         inventory[:] = [None] * len(fragments)
         left.ChangeValue('')
         right.ChangeValue('')
@@ -116,12 +125,32 @@ def edit_terminology(parent, t, fragments, previous):
         report('All terms cleared.')
 
     def accept(event):
+        nonlocal settling, accepted, approved
+        if settling:
+            return
         try:
             if left.GetValue() or right.GetValue():
                 raise ValueError('Add or clear the uncommitted phrase fields before accepting.')
-            checked_terms(fragments, inventory)
+            chosen = checked_terms(fragments, inventory)
+            # Freeze the reviewed terms before native dismissal can dispatch
+            # queued events. A failed dismissal leaves the same editor usable.
+            settling = True
             dialog.EndModal(wx.ID_OK)
+            approved, accepted = chosen, True
         except Exception as exc:
+            settling = False
+            report(str(exc))
+            status.SetFocus()
+
+    def cancel(event):
+        nonlocal settling
+        if settling:
+            return
+        settling = True
+        try:
+            dialog.EndModal(wx.ID_CANCEL)
+        except Exception as exc:
+            settling = False
             report(str(exc))
             status.SetFocus()
 
@@ -130,7 +159,7 @@ def edit_terminology(parent, t, fragments, previous):
     button('&Remove selected term', remove)
     button('C&lear terms', clear)
     button('Acce&pt terminology', accept, wx.ID_OK)
-    button('Cancel', lambda event: dialog.EndModal(wx.ID_CANCEL), wx.ID_CANCEL)
+    button('Cancel', cancel, wx.ID_CANCEL)
     layout.Add(actions, 0, wx.EXPAND)
     dialog.SetSizer(layout)
     dialog.SetEscapeId(wx.ID_CANCEL)
@@ -140,8 +169,9 @@ def edit_terminology(parent, t, fragments, previous):
     fragments_choice.SetFocus()
     report('Choose a fragment, add exact phrase pairs, then accept. No text is sent.')
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        if dialog.ShowModal() != wx.ID_OK or not accepted:
             return False, None
-        return True, checked_terms(fragments, inventory)
+        return True, approved
     finally:
+        settling = True
         dialog.Destroy()
