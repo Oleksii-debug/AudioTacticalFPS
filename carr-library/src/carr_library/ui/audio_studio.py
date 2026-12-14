@@ -3108,6 +3108,8 @@ class AudioStudioDialog:
     def _shutdown_playback_inventory(self):
         # Invalidate callbacks before cancelling queued work. A running WinMM call
         # may not be interruptible, but it must never update a closed/reopened dialog.
+        # This keeps Studio close non-blocking; ThreadPoolExecutor cannot kill the
+        # running native call, so interpreter/process exit is not wall-clock bounded.
         self._playback_device_generation = getattr(self, '_playback_device_generation', 0) + 1
         future = getattr(self, '_playback_inventory_future', None)
         if future is not None:

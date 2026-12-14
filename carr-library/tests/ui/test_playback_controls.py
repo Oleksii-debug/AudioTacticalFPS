@@ -1073,6 +1073,7 @@ def test_audio_studio_ignores_inventory_completion_after_close(monkeypatch):
             self.operation = None
             self.future = Future()
             self.shutdown_calls = 0
+            self.shutdown_arguments = []
 
         def submit(self, operation):
             self.operation = operation
@@ -1080,6 +1081,7 @@ def test_audio_studio_ignores_inventory_completion_after_close(monkeypatch):
 
         def shutdown(self, wait=False, cancel_futures=True):
             self.shutdown_calls += 1
+            self.shutdown_arguments.append((wait, cancel_futures))
 
     selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
     callbacks = []
@@ -1111,6 +1113,7 @@ def test_audio_studio_ignores_inventory_completion_after_close(monkeypatch):
     assert dialog.playback_device_ids == [None]
     assert dialog.playback_device.items == ["Windows default output"]
     assert dialog._playback_inventory_executor.shutdown_calls == 1
+    assert dialog._playback_inventory_executor.shutdown_arguments == [(False, True)]
 
 
 def test_stable_output_identity_survives_borrowed_configuration_and_legacy_numeric_restore(tmp_path):
