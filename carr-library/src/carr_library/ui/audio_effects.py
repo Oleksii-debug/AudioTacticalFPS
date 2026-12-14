@@ -323,6 +323,19 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr('Role and master effect chains'))
     accepted, loaded = None, None
+    settling = False
+
+    def run_action(action, *args):
+        nonlocal settling
+        if settling or not dialog.IsModal():
+            return
+        # A child modal, a native getter or a control update can dispatch a
+        # queued command. A pending action owns the draft until it settles.
+        settling = True
+        try:
+            return action(*args)
+        finally:
+            settling = False
     layout = wx.BoxSizer(wx.VERTICAL)
     layout.Add(wx.StaticText(dialog, label=tr(
         'Effects run from top to bottom. Bypass retains a step and its settings.\n'
@@ -427,7 +440,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         label = tr(label)
         button = wx.Button(dialog, label=label)
         button.SetName(label)
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(change, choice))
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
@@ -525,7 +538,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         label = tr(label)
         button = wx.Button(dialog, label=label)
         button.SetName(label)
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(preset_action, choice))
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     buttons['apply_preset'].Enable(False)
@@ -535,7 +548,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                           ('graphic_preset', 'Configure graphic equalizer...')):
         button = wx.Button(dialog, label=tr(label))
         button.SetName(tr(label))
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(preset_action, choice))
         buttons[action] = button
         row.Add(button, 1, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
@@ -549,11 +562,18 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     def apply(event):
         nonlocal accepted
         try:
-            editor.set_master_mix(float(mix.GetValue()))
-            accepted = editor.script()
+            value = mix.GetValue()
+            if not dialog.IsModal():
+                return
+            editor.set_master_mix(float(value))
+            candidate = editor.script()
+            if not dialog.IsModal():
+                return
             dialog.EndModal(wx.ID_OK)
+            accepted = candidate
         except (ValueError, TypeError, OSError, RuntimeError) as exc:
-            report(exc)
+            if dialog.IsModal():
+                report(exc)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     for identifier, key, label in ((wx.ID_OK, 'accept', 'Apply chain changes'),
@@ -562,15 +582,15 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         button = wx.Button(dialog, identifier, label)
         button.SetName(label)
         if identifier == wx.ID_OK:
-            button.Bind(wx.EVT_BUTTON, apply)
+            button.Bind(wx.EVT_BUTTON, lambda event: run_action(apply, event))
         buttons[key] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
     dialog.SetSizer(layout)
     dialog.SetMinSize((750, 720))
     dialog.SetEscapeId(wx.ID_CANCEL)
-    role_choice.Bind(wx.EVT_CHOICE, lambda event: refresh())
-    chain.Bind(wx.EVT_LISTBOX, selected)
+    role_choice.Bind(wx.EVT_CHOICE, lambda event: run_action(refresh))
+    chain.Bind(wx.EVT_LISTBOX, lambda event: run_action(selected, event))
     refresh()
     role_choice.SetFocus()
     try:

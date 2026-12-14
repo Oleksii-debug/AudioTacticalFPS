@@ -490,3 +490,162 @@ def test_dismissed_edit_stops_native_updates(wx_peer, language, operation):
         buttons['preview'].handlers[wx.EVT_BUTTON](None)
     assert audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
                                                 on_ready=reopen) is preset
+
+
+@pytest.fixture
+def outer_wx_peer(wx_peer, monkeypatch):
+    """Use the real outer and inner editors with controlled native dispatch."""
+    wx, dialogs = wx_peer
+
+    class ListControl(Control):
+        def __init__(self, *args, choices=(), **kwargs):
+            super().__init__(*args, **kwargs)
+            self.selection, self.items = -1, list(choices)
+
+        def SetItems(self, items):
+            self.items = list(items)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+        def GetSelection(self):
+            return self.selection
+
+    monkeypatch.setattr(Control, 'SetLabel', lambda self, value: setattr(self, 'label', value), raising=False)
+    monkeypatch.setattr(wx.Dialog, 'SetSizer', lambda self, sizer: None, raising=False)
+    wx.Choice = wx.ListBox = ListControl
+    wx.NOT_FOUND = -1
+    wx.EVT_CHOICE, wx.EVT_LISTBOX = 'choice', 'listbox'
+    for flag in ('LEFT', 'RIGHT', 'TOP', 'LB_SINGLE', 'LB_HSCROLL', 'TE_MULTILINE'):
+        setattr(wx, flag, 0)
+    return wx, dialogs
+
+
+def _click_outer(wx, buttons, action):
+    buttons[action].handlers[wx.EVT_BUTTON](None)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_outer_apply_cancel_during_master_mix_read_returns_no_script(outer_wx_peer, tmp_path, language):
+    wx, _ = outer_wx_peer
+    original = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(original)
+    before = editor.script()
+    mix_before = editor.master_mix
+    settlements = []
+
+    def ready(dialog, controls, buttons, status):
+        mix = controls['master_mix']
+        mix.ChangeValue('0.4')
+        read, end = mix.GetValue, dialog.EndModal
+
+        def settle(result):
+            settlements.append(result)
+            end(result)
+
+        def cancelled_read():
+            value = read()
+            dialog.EndModal(wx.ID_CANCEL)
+            return value
+
+        dialog.EndModal, mix.GetValue = settle, cancelled_read
+        _click_outer(wx, buttons, 'accept')
+
+    assert audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                            on_ready=ready, language=language) is None
+    assert settlements == [wx.ID_CANCEL]
+    assert editor.script() == before and editor.master_mix == mix_before
+    assert RoleEffectEditor(original).script() == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_outer_apply_rejects_nested_apply_and_remove_during_mix_read(outer_wx_peer, tmp_path, language):
+    wx, _ = outer_wx_peer
+    original = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(original)
+    before = editor.effects('Narrator')
+    settlements = []
+
+    def ready(dialog, controls, buttons, status):
+        mix = controls['master_mix']
+        mix.ChangeValue('0.4')
+        read, end = mix.GetValue, dialog.EndModal
+        nested = False
+
+        def settle(result):
+            settlements.append(result)
+            end(result)
+
+        def nested_read():
+            nonlocal nested
+            if not nested:
+                nested = True
+                _click_outer(wx, buttons, 'remove')
+                _click_outer(wx, buttons, 'accept')
+            return read()
+
+        dialog.EndModal, mix.GetValue = settle, nested_read
+        _click_outer(wx, buttons, 'accept')
+
+    script = audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=ready, language=language)
+    assert settlements == [wx.ID_OK]
+    path = tmp_path / 'draft.txt'
+    path.write_text(script, encoding='utf-8')
+    reopened = RoleEffectEditor(path.read_text(encoding='utf-8'))
+    assert reopened.effects('Narrator') == before
+    assert reopened.master_mix == .4 and reopened.plan.scenes == editor.plan.scenes
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_inner_preview_cannot_commit_outer_draft_before_explicit_apply(
+        outer_wx_peer, tmp_path, monkeypatch, language):
+    wx, _ = outer_wx_peer
+    original = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(original)
+    before = editor.script()
+    configure = audio_effects.edit_graphic_equalizer
+    outer = {}
+
+    def real_configure(parent, *, existing, language):
+        def inner_ready(dialog, entries, bypass, buttons, status):
+            _click_outer(wx, outer['buttons'], 'accept')
+            assert outer['dialog'].IsModal()
+            entries[0].ChangeValue('2.5')
+            _click_outer(wx, buttons, 'preview')
+        return configure(parent, existing=existing, language=language, on_ready=inner_ready)
+
+    monkeypatch.setattr(audio_effects, 'edit_graphic_equalizer', real_configure)
+
+    def ready(dialog, controls, buttons, status):
+        outer.update(dialog=dialog, buttons=buttons)
+        _click_outer(wx, buttons, 'graphic_preset')
+        assert dialog.IsModal() and editor.script() == before
+        _click_outer(wx, buttons, 'apply_preset')
+        _click_outer(wx, buttons, 'accept')
+
+    script = audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=ready, language=language)
+    path = tmp_path / 'draft.txt'
+    path.write_text(script, encoding='utf-8')
+    reopened = RoleEffectEditor(path.read_text(encoding='utf-8'))
+    assert graphic_equalizer_settings(reopened.effects('Narrator')) == ((2.5,) + (0,) * 9, False)
+    assert reopened.plan.scenes == editor.plan.scenes and reopened.effects(None) == ()
+    assert editor.original_script == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_outer_invalid_master_mix_allows_explicit_retry(outer_wx_peer, tmp_path, language):
+    wx, _ = outer_wx_peer
+    editor = RoleEffectEditor('Exact words.')
+
+    def ready(dialog, controls, buttons, status):
+        controls['master_mix'].ChangeValue('invalid')
+        _click_outer(wx, buttons, 'accept')
+        assert dialog.IsModal() and status.focused
+        controls['master_mix'].ChangeValue('0.25')
+        _click_outer(wx, buttons, 'accept')
+
+    script = audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=ready, language=language)
+    assert RoleEffectEditor(script).master_mix == .25
