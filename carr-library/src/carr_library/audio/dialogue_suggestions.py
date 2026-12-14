@@ -532,7 +532,7 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'someone', 'somebody',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -540,7 +540,7 @@ _REVIEW_NON_NAMES = frozenset((
     'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
     'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
-    'потім', 'згодом', 'тоді', 'тепер', 'тут', 'там', 'щось', 'ніщо',
+    'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'тут', 'там', 'щось', 'ніщо',
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
@@ -645,6 +645,7 @@ def _named(line):
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
+            or re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE)
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
