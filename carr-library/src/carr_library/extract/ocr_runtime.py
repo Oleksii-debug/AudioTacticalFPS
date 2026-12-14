@@ -31,6 +31,15 @@ class OcrRuntimeError(ValueError):
     """A selected portable runtime cannot be used with verified local bytes."""
 
 
+def parse_engine_version(report):
+    """Require the same identifiable Tesseract header for checks and page evidence."""
+    lines = report.splitlines()
+    if (not lines or not lines[0].startswith('tesseract ')
+            or not lines[0][len('tesseract '):].strip()):
+        raise OcrRuntimeError('The OCR engine returned an unexpected version.')
+    return lines[0]
+
+
 def _relative(value):
     if (not isinstance(value, str) or not value or '\\' in value or ':' in value
             or any(ord(c) < 32 for c in value)):
@@ -428,9 +437,7 @@ def check_runtime(*, timeout=30):
         return run_ocr(runtime, [runtime.executable, *args],
                        remaining=remaining).stdout.decode('utf-8')
 
-    version = run('--version').splitlines()[0]
-    if not version.startswith('tesseract '):
-        raise OcrRuntimeError('The OCR engine returned an unexpected version.')
+    version = parse_engine_version(run('--version'))
     report = run('--list-langs')
     languages = list(parse_language_report(report, expected_directory=runtime.tessdata))
     if 'eng' not in languages:

@@ -240,3 +240,34 @@ def test_ignored_tsv_payload_retains_raw_candidates(mixed_pdf, monkeypatch, phys
         assert 'Native header' in result['raw_text']
     else:
         assert 'Railway bridge' in result['raw_text']
+
+@pytest.mark.parametrize('report', [b'', b'\r\n', b'tesseract \n', b'other engine 1.0\n'])
+@pytest.mark.parametrize('physical_index', [2, 4])
+def test_invalid_version_report_retains_page_for_review(mixed_pdf, monkeypatch, report, physical_index):
+    """A successful process with no valid version must not abort an import or publish OCR."""
+    import hashlib
+    import subprocess
+    from carr_library.extract import page_ocr
+    from carr_library.extract.ocr_runtime import OcrRuntime
+    original = hashlib.sha256(mixed_pdf.read_bytes()).hexdigest()
+    calls = []
+
+    monkeypatch.setattr(page_ocr, 'discover_ocr_runtime',
+                        lambda *args, **kwargs: OcrRuntime('tesseract'))
+
+    def execute(runtime, args, **kwargs):
+        calls.append(tuple(args[1:]))
+        assert args[1:] == ['--version']
+        return subprocess.CompletedProcess(args, 0, stdout=report, stderr=b'')
+
+    monkeypatch.setattr(page_ocr, 'run_ocr', execute)
+    result = extract_page(mixed_pdf, physical_index)
+    assert result['status'] == 'review_required'
+    assert 'portable_ocr_runtime_unavailable_or_invalid' in result['warnings']
+    assert result['blocks'] == [] and result['printed_label'] is None
+    assert 'ocr_engine' not in result['provenance']
+    assert 'ocr_text' not in result['provenance']
+    assert calls == [('--version',)]
+    assert hashlib.sha256(mixed_pdf.read_bytes()).hexdigest() == original
+    if physical_index == 4:
+        assert 'Native header' in result['raw_text']
