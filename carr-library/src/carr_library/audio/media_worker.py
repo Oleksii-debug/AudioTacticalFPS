@@ -35,27 +35,40 @@ def check(cancelled):
 
 def _restore_reader_position(stream, position, *, primary, cancelled):
     """Restore a media reader cursor without hiding failures or a late Stop."""
+    cleanup = None
     try:
         stream.seek(position)
-    except Exception as cleanup:
-        if primary is None:
-            try:
-                check(cancelled)
-            except BaseException as cancellation:
-                if cancellation is not cleanup:
-                    cancellation.add_note(
-                        'Media reader position restoration also failed: '
-                        + type(cleanup).__name__
-                    )
-                raise
+    except Exception as failure:
+        cleanup = failure
+
+    # Stop can arrive while seek() is running. Do not let an ordinary parser
+    # failure hide that later cancellation, whether restoration succeeded or
+    # failed. A process-control or already-cancelled primary stays authoritative.
+    if primary is None or not isinstance(
+            primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+        try:
+            check(cancelled)
+        except BaseException as cancellation:
+            if cleanup is not None and cancellation is not cleanup:
+                cancellation.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
+            if primary is not None and cancellation is not primary:
+                cancellation.add_note(
+                    'Media reader operation also failed: '
+                    + type(primary).__name__
+                )
             raise
+
+    if cleanup is not None:
+        if primary is None:
+            raise cleanup
         if cleanup is not primary:
             primary.add_note(
                 'Media reader position restoration also failed: '
                 + type(cleanup).__name__
             )
-    if primary is None:
-        check(cancelled)
 
 
 def stream_hash(stream, cancelled):
