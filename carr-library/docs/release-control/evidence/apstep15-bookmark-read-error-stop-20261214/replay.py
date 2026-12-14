@@ -21,6 +21,7 @@ import json
 import platform
 import sys
 import tempfile
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -161,8 +162,8 @@ def build_consumer(reading_source, reading_tree, landmarks_source, landmarks_tre
             raw = self.path.read_bytes()
             return raw, hashlib.sha256(raw).hexdigest()
     ns["ReadingState"] = ReadingState
-    exec("from pathlib import Path\n" + executable_read, ns)
-    exec("from pathlib import Path\n" + bookmarks_code, ns)
+    exec("from pathlib import Path\n" + textwrap.dedent(executable_read), ns)
+    exec("from pathlib import Path\n" + textwrap.dedent(bookmarks_code), ns)
     ReadingState._read = ns["_read"]
     ReadingState.bookmarks = ns["bookmarks"]
     class ReadingDesk:
