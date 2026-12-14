@@ -792,9 +792,31 @@ class MediaConversionDialog:
             self.report(self._t('Select a saved media job first.'))
             return
         identity = self.rows[index]['id']
+        service = self.service
+        job, definition, summary = self.current_job, self.definition, self.summary
+        setup, sources = self.setup, self.sources
+        inspections, choices = setup.inspections, dict(setup.choices)
+        generation = self.session.generation + 1
+
+        def owner():
+            # This predicate also runs on the worker. Do not query native controls.
+            return (self.session.current() and not self.session.close_requested
+                    and self.session.generation == generation and self.service is service
+                    and self.current_job == job and self.definition is definition
+                    and self.summary is summary and self.setup is setup and self.sources == sources
+                    and setup.inspections is inspections and setup.choices == choices)
+
+        def delivery():
+            if not owner():
+                return False
+            selected = self.jobs_list.GetSelection()
+            return (0 <= selected < len(self.rows) and self.rows[selected]['id'] == identity
+                    and owner())
+
         self.session.submit(self._t('Reviewing prepared media inputs'),
-            lambda: self.service.definition(identity),
-            lambda definition: self._selected(identity, definition), kind='review')
+            lambda: service.definition(identity),
+            lambda value: self._selected(identity, value), kind='review',
+            still_current=owner, delivery_current=delivery)
 
     def prepare(self, event=None):
         try:
