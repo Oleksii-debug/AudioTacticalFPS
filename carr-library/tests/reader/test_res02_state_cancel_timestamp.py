@@ -198,3 +198,83 @@ def test_reading_state_cleanup_keeps_primary_and_reopens(tmp_path, monkeypatch, 
     assert database(reopened) == before_database
     assert originals() == before_originals
     assert not list(root.glob('.reading-state-*.tmp'))
+
+def test_read_snapshot_failure_observes_stop_and_retry_preserves_v1_bookmarks(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.audio import book_landmarks
+    from carr_library.reader import reading_desk
+
+    root = tmp_path / 'library'
+    root.mkdir()
+    state = rs.ReadingState(root)
+    stale = replace(location(1), revision='older')
+    first = location(2)
+    second = location(3)
+    state.add_bookmark(stale, 'Стара')
+    state.add_bookmark(first, 'Перша')
+    state.add_bookmark(second, 'Друга')
+    before = state.path.read_bytes()
+
+    monkeypatch.setattr(
+        reading_desk, 'ReadingDesk',
+        lambda *args, **kwargs: SimpleNamespace(
+            revision='r1', identity=SimpleNamespace(asset_sha256='b' * 64)))
+    original_snapshot = rs.ReadingState._snapshot
+    snapshot_error = OSError('injected v1 sidecar snapshot failure')
+    stopped = False
+
+    def fail_after_stop(instance):
+        nonlocal stopped
+        if instance.path == state.path:
+            stopped = True
+            raise snapshot_error
+        return original_snapshot(instance)
+
+    monkeypatch.setattr(rs.ReadingState, '_snapshot', fail_after_stop)
+    library = SimpleNamespace(root=root)
+    with pytest.raises(InterruptedError, match='Reading-state operation cancelled') as caught:
+        book_landmarks.available_bookmarks(
+            library, 'w', 'book', cancelled=lambda: stopped)
+    assert caught.value.__cause__ is snapshot_error
+    assert state.path.read_bytes() == before
+
+    monkeypatch.setattr(rs.ReadingState, '_snapshot', original_snapshot)
+    rows = book_landmarks.available_bookmarks(
+        library, 'w', 'book', cancelled=lambda: False)
+    assert [row['bookmark'].label for row in rows] == ['Стара', 'Перша', 'Друга']
+    assert [row['current_revision'] for row in rows] == [False, True, True]
+    assert state.path.read_bytes() == before
+    assert not list(root.glob('.reading-state-*.tmp'))
+
+
+def test_read_preserves_snapshot_oserror_identity_when_stop_is_false(tmp_path, monkeypatch):
+    state = rs.ReadingState(tmp_path)
+    snapshot_error = OSError('injected snapshot read failure')
+
+    def fail_snapshot():
+        raise snapshot_error
+
+    monkeypatch.setattr(state, '_snapshot', fail_snapshot)
+    with pytest.raises(OSError) as caught:
+        state._read(cancelled=lambda: False)
+    assert caught.value is snapshot_error
+
+
+@pytest.mark.parametrize('error_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_read_does_not_translate_process_control_from_snapshot(tmp_path, monkeypatch, error_type):
+    state = rs.ReadingState(tmp_path)
+    process_error = error_type('injected process-control signal')
+    cancellation_checks = []
+
+    def fail_snapshot():
+        raise process_error
+
+    def cancelled():
+        cancellation_checks.append(True)
+        return False
+
+    monkeypatch.setattr(state, '_snapshot', fail_snapshot)
+    with pytest.raises(error_type) as caught:
+        state._read(cancelled=cancelled)
+    assert caught.value is process_error
+    assert cancellation_checks == [True]
