@@ -57,6 +57,7 @@ _NOTEBOOK_LABELS = {
     "Select one saved research result first.": "Спочатку виберіть один результат пошуку.",
     "Choose Copy quotations and citations or Open topic and evidence.": "Виберіть копіювання цитат і посилань або відкриття теми та доказу.",
     "This archived topic is read only. Its quotations and note remain readable here. Restore the topic explicitly before opening it for editing.": "Ця архівна тема доступна лише для читання. Її цитати й нотатка залишаються доступними тут. Явно відновіть тему, перш ніж відкривати її для редагування.",
+    "Selection changed. Review the current saved research before copying or opening.": "Вибір змінився. Перегляньте поточне збережене дослідження перед копіюванням або відкриттям.",
     "Saved research or its selection changed. Search again before copying or opening.": "Збережене дослідження або його вибір змінилися. Повторіть пошук перед копіюванням чи відкриттям.",
     "The topic is archived. Restore it explicitly before opening for editing.": "Тему архівовано. Явно відновіть її перед відкриттям для редагування.",
     "Clipboard is busy. Nothing copied.": "Буфер обміну зайнятий. Нічого не скопійовано.",
@@ -249,6 +250,7 @@ class NotebookSearchDialog(wx.Dialog):
         return self.hits[index] if 0 <= index < len(self.hits) else None
 
     def clear_details(self):
+        self._presented_hit = None
         self.parts.Clear()
         self.parts.Disable()
         for control in (self.quote, self.citation, self.note):
@@ -385,6 +387,7 @@ class NotebookSearchDialog(wx.Dialog):
         self.parts.SetSelection(0)
         self.note.SetValue(hit.evidence.note)
         self.show_part()
+        self._presented_hit = hit
         self.set_busy(self._busy)
 
     def show_part(self, event=None):
@@ -406,6 +409,14 @@ class NotebookSearchDialog(wx.Dialog):
             return
         if action not in ('copy', 'open'):
             self.fail('Choose Copy quotations and citations or Open topic and evidence.')
+            return
+        if hit is not self._presented_hit:
+            # Native selection may change before its detail-update event.
+            # Refresh the visible evidence, but require an explicit new command.
+            self.on_selection()
+            self.status.SetValue(self.text(
+                'Selection changed. Review the current saved research before copying or opening.'))
+            self.status.SetFocus()
             return
         if action == 'open' and hit.archived:
             self.status.SetValue(self.text('This archived topic is read only. Its quotations and note remain readable here. '

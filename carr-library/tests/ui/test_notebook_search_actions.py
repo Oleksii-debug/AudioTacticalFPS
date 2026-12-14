@@ -476,3 +476,80 @@ def test_notebook_native_button_name_retains_visible_mnemonic_suffix(ui, languag
     assert module._native_button_name(tr('&Close')) == close
     assert tr('&Search saved research').count('&') == 1
     assert tr('&Close').count('&') == 1
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['copy', 'open'])
+def test_undispatched_notebook_selection_requires_fresh_review(dialog, ui, tmp_path, language, action):
+    from carr_library.application import LibraryApp
+
+    module, _, clipboard = ui
+    app = LibraryApp(tmp_path / 'old-library')
+    workspace = app.create_workspace('Retained research')
+    topics = []
+    for name in ('First', 'Second'):
+        topic = app.create_topic(workspace, name + ' topic')
+        topics.append(topic)
+        phrase = name + ' railway quotation'
+        app.add_text(workspace, name + ' source', phrase + ' and context.',
+                     authors=(name + ' author',), edition_id=name.lower())
+        source, = app.search(workspace, phrase, edition_id=name.lower())
+        app.save_hit(workspace, topic, source.ref, source.revision,
+                     note='research marker ' + name)
+    # The dialog consumes a reopened on-disk library, not synthetic hit objects.
+    app = LibraryApp(app.root)
+    def original_bytes():
+        return {p.relative_to(app.assets_dir).as_posix(): p.read_bytes()
+                for p in app.assets_dir.rglob('*') if p.is_file()}
+    before = {topic: app.evidence(workspace, topic) for topic in topics}
+    assets = original_bytes()
+    assert len(assets) >= 2
+    dialog.library = dialog.frame.library = app
+    dialog.workspace = workspace
+    dialog.frame.active = (workspace, None)
+    dialog.frame.ui_language = language
+    dialog.query.value = 'research marker'
+    dialog.field.index = 2
+    dialog.on_search()
+    finish(dialog, ui)
+    assert len(dialog.hits) == 2
+    first, second = dialog.hits
+    assert first.evidence.note != second.evidence.note
+    assert dialog.note.value == first.evidence.note
+    assert dialog.quote.value == first.evidence.anchors[0].quote
+    previous_future = dialog._future
+
+    # The list selection is already new while the old detail panel is visible.
+    dialog.items.SetSelection(1)
+    dialog.verify_selected(action)
+    if dialog._future is not previous_future:
+        finish(dialog, ui)
+    assert clipboard.SetData.call_count == 0, 'unreviewed source was copied'
+    assert dialog.open_target is None, 'unreviewed saved note was opened'
+    assert not dialog._busy and dialog._future is previous_future
+    dialog.EndModal.assert_not_called()
+    assert dialog.note.value == second.evidence.note
+    assert dialog.quote.value == second.evidence.anchors[0].quote
+    assert dialog.status.value == dialog.text(
+        'Selection changed. Review the current saved research before copying or opening.')
+    assert dialog.status.focused
+    assert original_bytes() == assets
+    reopened = LibraryApp(app.root)
+    assert {topic: reopened.evidence(workspace, topic) for topic in topics} == before
+
+    # Explicit retry after reviewing the newly displayed evidence succeeds.
+    dialog.verify_selected(action)
+    finish(dialog, ui)
+    fresh = app.get_notebook_hit(workspace, *module.evidence_key(second))
+    if action == 'copy':
+        clipboard.SetData.assert_called_once_with(module.quotation_payload(fresh))
+        assert first.evidence.anchors[0].quote not in clipboard.SetData.call_args.args[0]
+        assert second.evidence.note not in clipboard.SetData.call_args.args[0]
+        assert dialog.open_target is None
+    else:
+        clipboard.SetData.assert_not_called()
+        assert dialog.open_target == (fresh, 0)
+        dialog.EndModal.assert_called_once_with(module.wx.ID_OK)
+    reopened = LibraryApp(app.root)
+    assert {topic: reopened.evidence(workspace, topic) for topic in topics} == before
+    assert original_bytes() == assets
