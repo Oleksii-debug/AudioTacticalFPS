@@ -3,6 +3,7 @@
 The current WavePlayer remains the only player. Queue reads and writes never
 open a device, select historical devices, arm timers, or contact a service.
 """
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
@@ -95,6 +96,21 @@ def _remove_owned_stage(path, parent_identity, owner):
     except (OSError, ValueError, RuntimeError):
         return
     path.unlink(missing_ok=True)
+
+
+@contextmanager
+def _owned_stage_cleanup(path, parent_identity, owner):
+    """Settle owned temporary files without replacing the primary outcome."""
+    try:
+        yield
+    except BaseException as primary:
+        try:
+            _remove_owned_stage(path, parent_identity, owner)
+        except Exception:
+            primary.add_note('Owned playback stage cleanup also failed; the primary outcome is retained.')
+        raise
+    else:
+        _remove_owned_stage(path, parent_identity, owner)
 
 
 def _check(cancelled):
@@ -342,7 +358,7 @@ class PlaylistStore:
         staged_identity = None
         candidate = None
         try:
-            try:
+            with _owned_stage_cleanup(stage, parent_identity, owner):
                 with os.fdopen(descriptor, 'wb') as stream:
                     stream.write(data)
                     stream.flush()
@@ -385,8 +401,6 @@ class PlaylistStore:
                     published = candidate
                     _sync_directory(self.audio)
                 published = candidate
-            finally:
-                _remove_owned_stage(stage, parent_identity, owner)
         except Exception as error:
             if published is None and staged_identity is not None and candidate is not None:
                 try:
@@ -510,7 +524,7 @@ class PlaylistStore:
                         stage = Path(name)
                         created = os.fstat(descriptor)
                         owner = created.st_dev, created.st_ino
-                        try:
+                        with _owned_stage_cleanup(stage, parent_identity, owner):
                             digest = sha256()
                             count = 0
                             with os.fdopen(descriptor, 'wb') as target:
@@ -553,8 +567,6 @@ class PlaylistStore:
                             else:
                                 publish_noreplace(stage, destination, cancelled=before_asset_commit)
                             items.append(item)
-                        finally:
-                            _remove_owned_stage(stage, parent_identity, owner)
                     check()
                     state = replace(current.state, items=tuple(items))
                     # An earlier new asset can change while a later input is
