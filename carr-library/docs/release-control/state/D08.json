@@ -6828,5 +6828,33 @@
     "static_review": "Spot-checked shared position restoration and Ogg/Matroska/MOV extent paths; no immediate source-level blocker found. This is not full test execution or installed/native acceptance.",
     "verified_scope": "Exact receiver base/head, selected file blobs, workflow selectors and current run/job state. No CEU promotion.",
     "next_action": "Consume exact run 49312700623 on head 56b44705447798c1eae2660dd7c06295420c4a67; require both Windows and Linux jobs terminal PASS and inspect complete logs/JUnit. Only then re-read current receiver preimages and consider expected-head integration. D08-C physical listening/manual NVDA remains NOT_RUN/BLOCKED; do not promote D08-C."
+  },
+  "res08_4348_linux_ogg_and_dual_process_control_20261214": {
+    "status": "FOCUSED_LINUX_REPLAY_AND_CLEANUP_CONTRACT_GAP_CHECKPOINT",
+    "candidate_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "updated_utc": "2026-12-14T15:14:55Z",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4348#issuecomment-7703889630",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49312700623"
+    ],
+    "verified_scope": "Copied exact check/_restore_reader_position/check_ogg_extent functions from candidate media_worker.py blob b401929047244cae3a5ffaa5e218f153d0697a7c and AudioError declaration, executed focused real file parser replay on CPython 3.13.5 Linux FFmpeg 7.1.5: four real Opus/Vorbis x mono/stereo inputs, 20 PASS/0 FAIL across valid, complete-page truncation, missing page, short byte, CRC mutation. Cursor restoration, input bytes and fresh retry verified. Combined process-control read/seek cleanup proposed contract: baseline 1 PASS/4 FAIL; candidate helper insertion 5 PASS/0 FAIL. Three dual-control cases changed raised identity; ordinary primary/control cleanup lacked explicit primary note. Proposed contract retains original control identity when both are process-control, propagates cleanup control over ordinary primary and attaches note. This refinement is proposed, not integrated. Linux workflow blob 23cd0c0045ffd6ac989d55050493dcda29348d21 still omits four strict standalone Ogg/MOV modules despite Windows selection. Existing queued head intentionally unchanged, no duplicate CI, no installed/native/physical acceptance.",
+    "pending_pr": [
+      4348,
+      4333,
+      4306,
+      4331,
+      4284
+    ],
+    "pending_run": [
+      49312700623,
+      49306194898,
+      49298905155,
+      49293935183,
+      49293843354
+    ],
+    "blocker": "Both jobs of each exact current pending run queued; D08-C full common-candidate route with physical hearing and manual NVDA remains unaccepted. Full repository clone unavailable (github.com DNS failure); focused parser replay only.",
+    "next_action": "Consume exact queued run logs and JUnit, then combine already reported pre-read guards, proposed dual-control cleanup refinement and add omitted Linux strict Ogg/MOV extent/consumer/video selectors within existing PR #4348. Recheck live receiver preimages before integrating; use shared helper for other reader finalizers without return in enclosing finally. Qualify exact composed head, no duplicate run or new CEU promotion.",
+    "new_done_ceu_ids": []
   }
 }
