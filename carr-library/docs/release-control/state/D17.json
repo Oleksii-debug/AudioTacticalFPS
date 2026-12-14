@@ -4883,7 +4883,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T13:17:36.185Z",
+  "updated_utc": "2026-12-14T13:19:21.746Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T12:44:31.589Z",
@@ -5127,14 +5127,66 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7700189844"
     ],
     "next_action": "Consume exact dual-OS run 49293438801 on head 01a733ddba77a9f9958b1f9465419a356eaab1cf and inspect complete Windows/Linux logs. Earlier run 49292768591 is superseded and cannot qualify the late-Stop correction. After terminal PASS, reconcile and receive only the three reader function hunks and test postimage against fresh receiver blobs. Keep product workflow unchanged while 49284159071 is pending. If this module remains required for the product candidate, include it in the same additive selector-union revision as the 13 outstanding modules (conditional target 69 selector entries / 67 unique test files), then qualify that exact new receiver head. No CEU promotion; D17-B remains IN_PROGRESS and D17-C BLOCKED.",
-    "blocker": "Exact source run 49293438801 has Windows job 151666535441 and Linux job 151666536000 QUEUED. PR #4339 is not received into the product receiver. Product run 49284159071 remains PENDING with zero jobs. D17-B P8 parity/quality, authorization and final product gates remain open.",
+    "blocker": "Exact source run 49293438801 for PR #4339 has both OS jobs QUEUED. PR #4339 is not received into the product receiver. On receiver head ffb36bacaaf106f31879945262a114e3b6523487, parent product run 49284159071 remains PENDING with zero jobs; 21 child workflow runs show 11 QUEUED, 2 PENDING with zero jobs, 8 SKIPPED, and no failures. D17-B P8 parity/quality, authorization and final product gates remain open.",
     "superseded_runs": [
       {
         "id": 49292768591,
         "head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
         "reason": "Superseded by late-Stop-after-primary-error correction; do not use as acceptance evidence."
       }
-    ]
+    ],
+    "product_run_snapshot": {
+      "observed_at": "2026-12-14T13:19:21.746Z",
+      "receiver_head_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "parent_run": {
+        "id": 49284159071,
+        "status": "pending",
+        "jobs": 0
+      },
+      "child_workflow_runs": {
+        "total": 21,
+        "queued": 11,
+        "pending": 2,
+        "skipped": 8,
+        "failed": 0
+      },
+      "pending_children": [
+        {
+          "id": 49284171948,
+          "name": "RES-11 exact source convergence",
+          "jobs": 0
+        },
+        {
+          "id": 49284171977,
+          "name": "RES14 provider preferences and typed task source",
+          "jobs": 0
+        }
+      ],
+      "queued_children": [
+        49284171794,
+        49284171914,
+        49284172328,
+        49284171907,
+        49284171860,
+        49284171983,
+        49284172519,
+        49284171959,
+        49284172122,
+        49284171726,
+        49284171773
+      ],
+      "skipped_children": [
+        49284172037,
+        49284171795,
+        49284172019,
+        49284171748,
+        49284171743,
+        49284171740,
+        49284171751,
+        49284171783
+      ],
+      "note": "These are child pull_request workflow runs on the exact receiver head, distinct from the parent product run. Skipped children are not acceptance; queued/pending children are not PASS."
+    }
   },
   "res14_research_3956_five_gate_acceptance_20261214": {
     "status": "SCOPED_SOURCE_AND_SYNTHETIC_NATIVE_PASS_NOT_RECEIVED",
