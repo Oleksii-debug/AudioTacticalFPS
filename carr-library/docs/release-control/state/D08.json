@@ -9381,7 +9381,7 @@
     "head_sha": "be67d87fba86f7385daa5626db89f4ede267a200",
     "changed_path": "carr-library/tests/ui/test_playback_controls.py",
     "test_blob": "45600c9932fe489413b57dbe92d84f7a3ba629f3",
-    "scope": "Three-dialog integration regression: blocked first WinMM-like inventory, first dialog shutdown/GC while call remains active, second dialog receives retryable busy result without entering enumerator, third dialog succeeds after release; asserts two calls and peak concurrency one.",
+    "scope": "Three-dialog integration regression: blocked first WinMM-like inventory, first dialog shutdown/GC while call remains active, second dialog receives retryable busy result without entering enumerator, third dialog succeeds after release; asserts two calls and peak concurrency one. Product and RES-08 workflow selector readback confirms tests/ui/test_playback_controls.py is selected exactly once in each relevant suite.",
     "exact_runs": [
       {
         "id": 49378442656,
@@ -9436,7 +9436,21 @@
     "manual_nvda": "NOT_RUN",
     "human_listening": "NOT_RUN",
     "whole_criterion_promoted": false,
-    "next_action": "Wait for attempt 2 Windows job 151983221716 to become terminal. If the run is terminal and Ubuntu job 151983224422 remains cancelled, rerun only that job. Inspect exact logs/JUnit and installed origins; inspect RES-08 run 49378442656. D08-C remains BLOCKED until real Windows/native/manual playback and accessibility acceptance."
+    "next_action": "Wait for attempt 2 Windows job 151983221716 to become terminal. If the run is terminal and Ubuntu job 151983224422 remains cancelled, rerun only that job. Inspect exact logs/JUnit and installed origins; inspect RES-08 run 49378442656. D08-C remains BLOCKED until real Windows/native/manual playback and accessibility acceptance.",
+    "verified_selectors": [
+      {
+        "workflow": ".github/workflows/resonance-product-completion.yml",
+        "blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+        "line": 77,
+        "occurrences": 1
+      },
+      {
+        "workflow": ".github/workflows/res08-source-qualification.yml",
+        "blob": "405567929b61e9c75de71849b05d2978be1c2487",
+        "line": 111,
+        "occurrences": 1
+      }
+    ]
   },
   "res15_apstep70_d08_exact_run_status_refresh_20261214": {
     "recorded_utc": "2026-12-14T20:16:12.036Z",
