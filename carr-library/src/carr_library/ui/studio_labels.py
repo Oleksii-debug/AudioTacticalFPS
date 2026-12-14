@@ -330,6 +330,8 @@ _UK = {
     "Effects in processing order": "Ефекти в порядку обробки",
     "Choose a role or master and an effect to edit.": "Виберіть роль або майстер-доріжку та ефект для редагування.",
     "Effect editing status": "Стан редагування ефектів",
+    "The effect dialog did not confirm closure.": "Закриття діалогу ефектів не підтверджено.",
+    "Effect dialog cleanup also failed: {error}": "Також не вдалося закрити діалог ефектів: {error}",
     "Choose a role or the master.": "Виберіть роль або майстер-доріжку.",
     "Choose an effect in the current role chain.": "Виберіть ефект у поточному ланцюгу ролі.",
     "Bypass effect": "Обійти ефект",

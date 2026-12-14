@@ -1,8 +1,30 @@
 """Native, named controls for typed local audio effects and explicit presets."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from ..audio.models import Effect, effect_controls
 from .studio_labels import studio_text
+
+
+@contextmanager
+def _owned_effect_dialog(dialog, language):
+    """Settle native closure before allowing a reviewed result to escape."""
+    def destroy():
+        if dialog.Destroy() is False:
+            raise RuntimeError(studio_text(language, 'The effect dialog did not confirm closure.'))
+
+    try:
+        yield
+    except BaseException as primary:
+        try:
+            destroy()
+        except BaseException as cleanup:
+            primary.add_note(studio_text(language, 'Effect dialog cleanup also failed: {error}',
+                                         error=cleanup))
+        raise
+    else:
+        destroy()
 
 
 def effect_fields(kind, fields, *, existing=None):
@@ -296,12 +318,13 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     dialog.SetMinSize(dialog.GetSize())
     dialog.SetEscapeId(wx.ID_CANCEL)
     entries[0].SetFocus()
-    try:
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, tuple(entries), bypass, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
+    with _owned_effect_dialog(dialog, language):
+        try:
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog, tuple(entries), bypass, buttons, status)
+            return accepted if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            settling = True
 
 
 def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,
@@ -593,13 +616,14 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     chain.Bind(wx.EVT_LISTBOX, lambda event: run_action(selected, event))
     refresh()
     role_choice.SetFocus()
-    try:
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
-                'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
+    with _owned_effect_dialog(dialog, language):
+        try:
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
+                    'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
+            return accepted if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            settling = True
 
 
 def effect_reference(language='en'):

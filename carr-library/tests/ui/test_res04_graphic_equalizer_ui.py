@@ -649,3 +649,101 @@ def test_outer_invalid_master_mix_allows_explicit_retry(outer_wx_peer, tmp_path,
     script = audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
                                               on_ready=ready, language=language)
     assert RoleEffectEditor(script).master_mix == .25
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('level', ['graphic', 'outer'])
+@pytest.mark.parametrize('accept', [False, True])
+def test_effect_dialog_refuses_unconfirmed_native_closure(outer_wx_peer, tmp_path, language, level, accept):
+    wx, _ = outer_wx_peer
+    preset = graphic_equalizer_preset((2,) + (0,) * 9, name='Retained')
+    source = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(source)
+    original = preset.to_text()
+    attempts = []
+
+    def reject_cleanup(dialog, controls, buttons):
+        def destroy():
+            attempts.append('destroy')
+            return False
+        dialog.Destroy = destroy
+        if accept:
+            _click_outer(wx, buttons, 'preview' if level == 'graphic' else 'accept')
+        else:
+            dialog.EndModal(wx.ID_CANCEL)
+
+    def open_dialog(failing):
+        if level == 'graphic':
+            def ready(dialog, entries, bypass, buttons, status):
+                if failing:
+                    reject_cleanup(dialog, entries, buttons)
+                else:
+                    assert entries[0].GetValue() == '2'
+                    _click_outer(wx, buttons, 'preview')
+            return audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                                                        on_ready=ready)
+        def ready(dialog, controls, buttons, status):
+            if failing:
+                reject_cleanup(dialog, controls, buttons)
+            else:
+                _click_outer(wx, buttons, 'accept')
+        return audio_effects.show_effect_editor(None, RoleEffectEditor(source), private_root=tmp_path,
+                                                language=language, on_ready=ready)
+
+    expected = ('The effect dialog did not confirm closure.' if language == 'en'
+                else 'Закриття діалогу ефектів не підтверджено.')
+    with pytest.raises(RuntimeError, match=expected):
+        open_dialog(True)
+    assert attempts == ['destroy']
+    assert preset.to_text() == original and editor.script() == source
+    reopened = open_dialog(False)
+    if level == 'graphic':
+        assert reopened is preset
+    else:
+        path = tmp_path / 'draft.txt'
+        path.write_text(reopened, encoding='utf-8')
+        assert RoleEffectEditor(path.read_text(encoding='utf-8')).script() == source
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('level', ['graphic', 'outer'])
+@pytest.mark.parametrize('cleanup_mode', ['refuse', 'raise'])
+def test_effect_dialog_preserves_primary_error_and_rejects_late_native_apply(
+        outer_wx_peer, tmp_path, language, level, cleanup_mode):
+    wx, _ = outer_wx_peer
+    primary = LookupError('primary modal failure')
+    late, cleanup_calls = [], []
+    source = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(source)
+    preset = graphic_equalizer_preset((2,) + (0,) * 9, name='Retained')
+    original = preset.to_text()
+
+    def fail(dialog, buttons):
+        end = dialog.EndModal
+        def settle(result):
+            late.append(result)
+            end(result)
+        dialog.EndModal = settle
+        def destroy():
+            cleanup_calls.append('destroy')
+            # The native modal failed before retiring its active flag.
+            _click_outer(wx, buttons, 'preview' if level == 'graphic' else 'accept')
+            if cleanup_mode == 'raise':
+                raise OSError('cleanup failure')
+            return False
+        dialog.Destroy = destroy
+        raise primary
+
+    with pytest.raises(LookupError) as caught:
+        if level == 'graphic':
+            audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                on_ready=lambda dialog, entries, bypass, buttons, status: fail(dialog, buttons))
+        else:
+            audio_effects.show_effect_editor(None, editor, private_root=tmp_path, language=language,
+                on_ready=lambda dialog, controls, buttons, status: fail(dialog, buttons))
+    assert caught.value is primary
+    assert cleanup_calls == ['destroy'] and late == []
+    prefix = ('Effect dialog cleanup also failed:' if language == 'en'
+              else 'Також не вдалося закрити діалог ефектів:')
+    assert any(note.startswith(prefix) for note in caught.value.__notes__)
+    assert preset.to_text() == original and editor.script() == source
