@@ -11392,4 +11392,37 @@
       "note": "Live GitHub state files supersede the earlier 34/54 and D03-accepted snapshot; D03-B remains IN_PROGRESS."
     }
   }
+,
+  "res15_apstep30_d03_explicit_article_label_regression_20261214": {
+    "status": "D03_REPAIR_PREPARED_LOCAL_REPLAY_PASS_EXACT_ACTIONS_QUEUED",
+    "observed_on": "2026-12-14",
+    "candidate_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "pending_pr": [
+      4391
+    ],
+    "pending_run": [
+      49371512488,
+      49371512714
+    ],
+    "prepared_successor_sha": "6d2023ed2227064efc31228bb3c70a9c92ccd338",
+    "prepared_parent_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "prepared_tree_sha": "dbad2337514a3abc2aaa94795ade1e1d52554f9f",
+    "comments": [
+      7711555524,
+      7711638006
+    ],
+    "next_action": "Wait for both exact current-head runs 49371512488 and 49371512714 to become terminal; inspect the primary logs and test artifacts. If they pass, re-read PR #4391 head and the two exact file preimages, then advance its existing branch to prepared successor 6d2023ed2227064efc31228bb3c70a9c92ccd338 only with expected-head protection. The successor narrows `_REVIEW_NON_NAMES` filtering to reporting-prefill prefixes and adds the repeated `The King:` explicit-label regression. Run fresh exact-head Windows/Ubuntu tests after advancing; do not merge or mark D03 DONE until those pass.",
+    "blocker": "Current exact-head runs are queued/pending. Full repository pytest, Windows runtime, installed-wheel origin and manual accessibility checks are NOT_RUN. Prepared successor is an unreferenced commit object; PR branch remains at f2cc6f79.",
+    "verified_scope": {
+      "files": [
+        "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+      ],
+      "observed_bug": "Current `_named` guard rejects any label containing any `_REVIEW_NON_NAMES` word; `_named('The King: Open the gate.')` returns None because `the` is in the set. This breaks a valid explicit, corroborated role label.",
+      "prepared_fix": "Prepared commit 6d2023ed removes the broad any-token rejection, limits discourse filtering to a prefix before a final reporting verb, retains temporal-prefix rejection, and adds a normal `suggest()` test for repeated `The King:` labels.",
+      "local_replay": "PASS for explicit The King/Edward Said/SAID labels and rejection of Today said, Today Said, As said, At Last said, Next Tuesday Morning said and The King said. This is an isolated helper replay, not full pytest.",
+      "existing_regressions": "The 16 prior normal-consumer discourse cases remain in the current test file and are preserved by the prepared successor.",
+      "branch_state": "No product branch ref moved. Current PR #4391 exact head remains f2cc6f79; current runs are tied to that SHA and must not be invalidated."
+    }
+  }
 }
