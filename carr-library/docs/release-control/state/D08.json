@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:14:45Z",
+  "updated_utc": "2026-12-14T16:16:00Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6918,5 +6918,50 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/852a53a585b8a39c85e67e7a6acc52a26126d65a...8f96062a8cd67955a2618b360a20ac578ad84e6c"
     ],
     "updated_utc": "2026-12-14T16:14:45Z"
+  },
+  "res15_d08_playback_backend_installed_selector_review_20261214": {
+    "observed_utc": "2026-12-14T16:16:00Z",
+    "status": "INSTALLED_SELECTOR_GAP_REVIEWED_EXACT_SOURCE_QUEUED",
+    "pr": 4359,
+    "head_sha": "8f96062a8cd67955a2618b360a20ac578ad84e6c",
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "live_receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "changed_test": {
+      "path": "carr-library/tests/audio/test_playback.py",
+      "blob": "5ac09062c143838225c460c78a346cfa87e91554",
+      "new_cases": "Stable PlaybackDevice binding, rejection of unbound identities, WinMM opened-device identity recheck and fail-closed no-fallback."
+    },
+    "product_selector": {
+      "path": ".github/workflows/resonance-product-completion.yml",
+      "receiver_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90",
+      "has_tests_audio_playback": false,
+      "has_tests_ui_playback_controls": true
+    },
+    "review": {
+      "review_id": 6334568170,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359#pullrequestreview-6334568170",
+      "type": "COMMENT",
+      "finding": "Add tests/audio/test_playback.py exactly once to the fresh receiver PRODUCT_REQUIRED_SUITES; current selector includes the UI controls module but omits the new backend identity regressions."
+    },
+    "exact_source_run": {
+      "id": 49331110758,
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151800221411,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151800222115,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "next_action": "Consume the exact dual-OS source run 49331110758 and inspect both primary logs/JUnit. If PASS, re-read current receiver and changed preimages; add tests/audio/test_playback.py exactly once to PRODUCT_REQUIRED_SUITES in the fresh receiver composition, then run full exact-head Source+Installed Windows/Ubuntu qualification. Keep D08-C physical playback/listening/NVDA acceptance BLOCKED.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
