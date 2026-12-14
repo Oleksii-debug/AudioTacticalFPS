@@ -1,4 +1,5 @@
 """Stop and exact UTF-8 read regressions for the normal Braille export service."""
+import builtins
 from contextlib import contextmanager
 from threading import Event
 
@@ -93,3 +94,34 @@ def test_multiblock_utf8_bom_and_exact_byte_limit(tmp_path, monkeypatch, extra):
         assert calls == [(text, 'uk.utb')]
         assert target.read_bytes() == b'A\r\n'
     assert source.read_bytes() == raw
+
+
+@pytest.mark.parametrize('text,error', [
+    ('⡀', 'outside six-dot'),
+    ('⠁' * 131073, 'selected width'),
+    ('⠁' * 131072 + '⡀', 'outside six-dot'),
+    ('⠁', None),
+], ids=['eight-dot', 'oversized', 'late-eight-dot', 'valid'])
+def test_brf_stop_during_six_dot_scan_precedes_layout_settlement(monkeypatch, text, error):
+    stopped = Event()
+    observed = 0
+
+    def observed_ord(cell):
+        nonlocal observed
+        observed += 1
+        value = builtins.ord(cell)
+        if observed == len(text) + 1:
+            stopped.set()
+        return value
+
+    with monkeypatch.context() as patch:
+        patch.setattr(module, 'ord', observed_ord, raising=False)
+        with pytest.raises(InterruptedError, match='cancelled'):
+            module.format_brf(text, cancelled=stopped.is_set)
+    assert stopped.is_set()
+    assert len(text) < observed <= len(text) + min(len(text), 65536)
+    if error is None:
+        assert module.format_brf(text) == 'A\r\n'
+    else:
+        with pytest.raises(module.BrailleFormatError, match=error):
+            module.format_brf(text)

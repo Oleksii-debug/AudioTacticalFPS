@@ -216,10 +216,15 @@ def format_brf(braille, *, cells_per_line=BRF_CELLS_PER_LINE,
             _check_cancelled(cancelled)
             # translate_text emits only LF between its logical lines. Do not
             # allow a caller to smuggle an unvalidated layout control through.
-            if any(not 0x2800 <= ord(cell) <= 0x283f for cell in line):
-                raise BrailleFormatError(
-                    'BRF line {line} contains a cell outside six-dot Braille. Choose Unicode Braille.',
-                    line=number)
+            for offset in range(0, len(line), 65536):
+                _check_cancelled(cancelled)
+                invalid = any(not 0x2800 <= ord(cell) <= 0x283f
+                              for cell in line[offset:offset + 65536])
+                _check_cancelled(cancelled)
+                if invalid:
+                    raise BrailleFormatError(
+                        'BRF line {line} contains a cell outside six-dot Braille. Choose Unicode Braille.',
+                        line=number)
             if len(line) > cells_per_line:
                 raise BrailleFormatError(
                     'BRF line {line} has {cells} cells; the selected width is {width}. Reflow the source or choose Unicode Braille.',

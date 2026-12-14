@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'res13/brf-interchange-source-20261209'
+      - 'res13/brf-format-stop-20261214'
 
 permissions:
   contents: read
@@ -75,7 +76,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Ten complete required source suites and exact 429-case receipt
+      - name: Ten complete required source suites and exact 433-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         run: |
@@ -98,7 +99,7 @@ jobs:
           expected = {'tests/reader/test_brf_export.py': 48,
               'tests/reader/test_res02_braille_admission.py': 23,
               'tests/reader/test_res02_braille_logical_lines.py': 26,
-              'tests/reader/test_res02_braille_bounded_stop.py': 4,
+              'tests/reader/test_res02_braille_bounded_stop.py': 8,
               'tests/reader/test_res13_braille_abi.py': 31,
               'tests/ui/test_res13_braille_dialog.py': 159,
               'tests/conversion/test_conversion_ui.py': 75,
@@ -108,9 +109,9 @@ jobs:
           log = pathlib.Path('res13-brf-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
           assert len(rows) == 10 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 429
+          assert sum(expected.values()) == 433
           pathlib.Path('res13-brf-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS', suites=expected, passed=429, failed=0, skipped=0), indent=2), encoding='utf-8')
+              dict(status='PASS', suites=expected, passed=433, failed=0, skipped=0), indent=2), encoding='utf-8')
           '@ | python -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the original official portable Liblouis payload without starting NVDA
@@ -199,8 +200,8 @@ jobs:
           def sources():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 429 and len(data['suites']) == 10
-              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 429
+              assert data['status'] == 'PASS' and data['passed'] == 433 and len(data['suites']) == 10
+              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 433
           def source_identity(data):
               assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
               assert data['source_tree'] == source['tree'] and data['application_installed'] is False
@@ -501,7 +502,7 @@ jobs:
               import prepare_nvda_portable as preparation
               manifest = preparation.reviewed_tree_manifest(pathlib.Path(os.environ['BRF_PORTABLE']))
               assert preparation._manifest_identity(manifest) == pins
-          verify('ten complete source suites: 429',sources)
+          verify('ten complete source suites: 433',sources)
           verify('actual original Liblouis ABI, all64 mapping, six existing tests and four BRF outputs',native_runtime)
           for language in ('en','uk'):
               verify('fifteen native BRF cases and retained outputs: ' + language,lambda language=language:dialogs(language))
