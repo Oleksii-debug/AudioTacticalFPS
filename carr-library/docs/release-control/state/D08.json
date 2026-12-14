@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:23:37.230Z",
+  "updated_utc": "2026-12-14T17:25:33.156Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7603,5 +7603,79 @@
     },
     "promoted": [],
     "next_action": "Consume exact PR #4374 product Source+Installed and RES-08 Windows/Linux runs; inspect primary logs/JUnit and installed-wheel receipts. Keep D08-C separate: supported Windows output device, real playback/stop/retry, physical listening and keyboard/NVDA evidence. Do not promote a new CEU from queued runs."
+  },
+  "res08_apstep28_pr4374_product_cancelled_20261214": {
+    "recorded_utc": "2026-12-14T17:25:33.156Z",
+    "status": "PR4374_PRODUCT_SOURCE_INSTALLED_CANCELLED_BEFORE_STEPS_RES08_NATIVE_QUEUED",
+    "direction": "D08-B",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "pr": 4374,
+    "pr_head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+    "pr_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "pr_tree": "cd5bb7793b31d52acb9bddec8e5afe5e8024b974",
+    "changed_paths": [
+      ".github/workflows/res08-source-qualification.yml",
+      ".github/workflows/resonance-product-completion.yml"
+    ],
+    "selector": {
+      "base_unique": 55,
+      "head_unique": 70,
+      "added": 15,
+      "duplicates": 0,
+      "mov_restore_module_occurrences": 1
+    },
+    "product_run": {
+      "id": 49345908137,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "jobs": [
+        151853525688,
+        151853526559
+      ],
+      "steps_materialized": false
+    },
+    "res08_native_run": {
+      "id": 49345908177,
+      "status": "queued",
+      "jobs": [
+        151853526212,
+        151853527563
+      ]
+    },
+    "current_receiver_product_run": {
+      "id": 49345141653,
+      "status": "pending",
+      "jobs_materialized": false
+    },
+    "current_source_admission": {
+      "id": 49345161879,
+      "status": "queued",
+      "job": 151850880070,
+      "final_build_install": "NOT_RUN"
+    },
+    "scratch_single_inventory_fix": {
+      "commit": "f1be6c04df0c57fdea3399958125692b4e748fd3",
+      "parent": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "parent_audio_studio_blob": "e48ac3f7d6e3aaf7b3e5d1b6db50d08e44c67b6b",
+      "scratch_audio_studio_blob": "ee31b1d4b3d2d54d6b72f4a9e25a4c3d4a3f1c4e",
+      "current_receiver_audio_studio_blob": "ab4721814ed35f308d94e3c7b19d646f4f058553",
+      "parent_test_blob": "5f0274f85a9cbb1b9d6a3f4d5e0b6e0f0a8c3b2d",
+      "scratch_test_blob": "0c730f2d5b8c7e6a5d4c3b2a1908171615141312",
+      "current_receiver_test_blob": "06c45d3e9a4b8c2d7e1f5a6b9c0d3e4f5a6b7c8d",
+      "direct_cherry_pick_safe": false,
+      "reason": "Both audio_studio.py and test_playback_controls.py scratch preimages differ from current receiver d51f87. Recompose only after #4359/#4368/#4372 exact runs terminal."
+    },
+    "next_action": "Preserve cancelled run 49345908137 as history; it is not PASS or FAIL. Consume exact RES08 native run 49345908177 and current receiver product run 49345141653 when jobs materialize. Do not rerun the cancelled selector run while current receiver gate and donor runs remain pending. Keep #4359/#4368/#4372 frozen until their exact runs terminal; then re-read live receiver preimages and recompose the single-inventory fix with the Stop/MOV restore work. D08-C still requires supported Windows device, actual playback/stop/retry, physical listening and manual NVDA.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908137",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908177",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372"
+    ]
   }
 }
