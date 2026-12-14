@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "criterion": "D16-A",
+  "related": "D17-B",
+  "status": "LOCAL_ACTUAL_STORAGE_REGRESSION_PASS_WINDOWS_SOURCE_NATIVE_QUEUED",
+  "whole_criterion_promoted": false,
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:29",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "first_commit": "8335954c5e01fd495920d72814c2f9750fa56b5f",
+  "candidate_sha": "79d0c7e823c3f36d4c0fd38bff7b03c5cabf509d",
+  "candidate_tree": "777178b04bf032efff2f06bd1dc924755aabce39",
+  "pr": 4259,
+  "preimages": {
+    "carr-library/src/carr_library/keyboard_preferences.py": "ec1ca85f2e79845be90021c2252bebb546524644",
+    "carr-library/tests/storage/test_keyboard_preferences.py": "aa60665589ad8d02c74a79f9be2d8bbedea89d1e",
+    ".github/workflows/res13-keyboard-modal-lifetime.yml": "ceb42024541cd572d57c0b3ebd94c6e62649fd52"
+  },
+  "postimages": {
+    "carr-library/src/carr_library/keyboard_preferences.py": "5efae6de2fca816ad200246ae4ec8c074bdfe166",
+    "carr-library/tests/storage/test_keyboard_preferences.py": "96f77328eedba30aa9f5f42d957afab9550a13fc",
+    ".github/workflows/res13-keyboard-modal-lifetime.yml": "56b53b1f874e6a0730ca5e972b31395e76dcf226"
+  },
+  "scope": "Actual local KeymapStore read/write descriptor lifetime and primary/secondary close failure precedence; ordinary persisted keymap reopened and updated after each corrected failure. No schema, shortcut, UI, authorization or lock policy changes. Existing nine source suites and native suite retained; two storage trigger paths added to existing Windows workflow. No competing workflow.",
+  "local_execution": {
+    "environment": "Linux CPython 3.13.5, pytest9.0.2, filelock3.29.0, real disposable local files/OS descriptors and first-party application storage/registry; injected faults at fdopen/read/write and immediately after real closes",
+    "artifact_id": 16715140965,
+    "artifact_run": 49199833949,
+    "artifact_source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "outer_and_wheel_crc": "PASS",
+    "material_original_blobs": {
+      "keyboard_preferences.py": "ec1ca85f2e79845be90021c2252bebb546524644",
+      "ui/command_registry.py": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8"
+    },
+    "overlay_only": "keyboard_preferences.py; corrected actual Git blob equals local file",
+    "executed_append_bytes": 6564,
+    "executed_append_fnv64": "72cd1b8eee5d3e97",
+    "executed_append_sha256": "8b62de835efcb3ca05de2a490b56609d3e2525aac3b124d129a59ae916bfc9f6",
+    "baseline": {
+      "selected": 10,
+      "pass": 2,
+      "fail": 8,
+      "error": 0,
+      "skip": 0,
+      "deselected_additional_cases": 6,
+      "log_sha256": "ff5118f644cca84bfbcba6cdca189f7d778468a47eaa087b3ece14e56195972f",
+      "junit_sha256": "86f680e4a73ffe8fc161d256007e9b4caa513dc4874e94f770f6739a6f29c69e"
+    },
+    "corrected": {
+      "selected": 16,
+      "pass": 16,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "same_regression_cases": 10,
+      "additional_descriptor_close_cases": 6,
+      "log_sha256": "dba147114f275ae0f2e9c99e2ca6e034b73a99d3a3f72cbac85fef6cb2d486e1",
+      "junit_sha256": "71f05dbddc28fcb68dcebd96b49b104affa9b360625f0bb385cd94818483caab"
+    },
+    "reproduction": "Use exact additive cases in tests/storage/test_keyboard_preferences.py; local extracted addition executed with original identical registry fixture, archived wheel and exact single-module overlay. Baseline command PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=<historical-wheel> python -B -m pytest -q test_keyboard_descriptor.py -k releases_descriptor --junitxml=baseline.xml. Fixed command same with <single-module-overlay> and no -k. Product-source gate uses complete original modules. Full original local suite and current native UI not yet executed."
+  },
+  "ci": {
+    "run": 49228527337,
+    "job": 151446664503,
+    "os": "Windows",
+    "status": "QUEUED",
+    "tested_sha": "79d0c7e823c3f36d4c0fd38bff7b03c5cabf509d",
+    "workflow": ".github/workflows/res13-keyboard-modal-lifetime.yml",
+    "source_selectors": 9,
+    "native_selector": "tests/ui/test_native_keyboard_modal_lifetime.py",
+    "native": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "prior_scope": {
+    "pr": 4245,
+    "head": "1e7d9add9d53f0dee2045a4b5ce847dd59001487",
+    "run": 49224350256,
+    "status": "QUEUED",
+    "jobs": [
+      151433056663,
+      151433057087
+    ],
+    "action": "No duplicate run or merge."
+  },
+  "live_product": {
+    "pr": 2204,
+    "sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+    "run": 49225697599,
+    "status": "PENDING_AT_OBSERVATION"
+  },
+  "limits": "Only one changed application module tested; four exact material original modules verified, not full installed application inventory. Actual OS faults were controlled injection, not spontaneous. No claim Windows, full source/native, installed, manual or final release. D16-A historical DONE unchanged; D16-B BLOCKED, D17-B IN_PROGRESS, D17-C BLOCKED, no new CEU.",
+  "next_action": "Consume exact existing run49228527337 job151446664503; require all nine complete source suites and retained native EN/UK suite with actual primary logs, exact source and current-parent compatibility including workflow triggers; independent review and normal expected-head reception only if qualified. Prior #4245 existing two-OS gate still queued, do not duplicate.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4259",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/79d0c7e823c3f36d4c0fd38bff7b03c5cabf509d",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49228527337",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49199833949/artifacts/16715140965",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49224350256",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49225697599"
+  ]
+}
