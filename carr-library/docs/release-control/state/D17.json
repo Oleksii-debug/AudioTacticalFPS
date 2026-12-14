@@ -10500,4 +10500,56 @@
     ],
     "next_action": "Consume exact PR #4380 run 49361073977 (both source and installed phases on Ubuntu/Windows) and RES-08 run 49361074496; inspect primary logs/JUnit and tested SHA. Keep #4380 frozen while these runs are pending. Consume exact #4361/#4386 runs before receiving their fixes; then reconcile the selector union against the live receiver and the complete 83+ required suite inventory. Only after all donor runs are terminal, re-read receiver and candidate preimages, compose one additive successor, and run one exact-head product Source+Installed qualification. D17-B remains IN_PROGRESS; D17-C remains BLOCKED; no CEU or release promotion."
   }
+,
+  "res15_apstep55_d17_live_head_rebase_and_exact_ci_20261214": {
+    "recorded_date": "2026-12-14",
+    "status": "D17_B_EXACT_HEAD_SOURCE_INSTALLED_PENDING_D17_C_BLOCKED",
+    "live_receiver_head": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "candidate_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "candidate_tree": "5a0215e7f9b0acc92cb917347a2f818b0aee4c49",
+    "candidate_parent_order": [
+      "07ea1ff60795825f0aac30e6f75e126644024926",
+      "52b7afafdb1a8c4284b08e39559d72b43dbb179b"
+    ],
+    "product_workflow_blob_sha": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+    "selector_audit": {
+      "count": 83,
+      "unique": 83,
+      "duplicates": 0,
+      "all_paths_resolve": true,
+      "windows_job_limits_selected": true
+    },
+    "exact_current_run": {
+      "run_id": 49361073977,
+      "status": "PENDING",
+      "ubuntu_job": 151908026771,
+      "windows_job": 151908027474
+    },
+    "related_res08_run": {
+      "run_id": 49361074496,
+      "status": "QUEUED",
+      "windows_job": 151908016269,
+      "linux_job": 151908016729
+    },
+    "prior_d17_donor_run": {
+      "run_id": 49335737022,
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "status": "pending",
+      "conclusion": null,
+      "disposition": "old donor head; not qualification evidence for current candidate"
+    },
+    "d17_b": {
+      "status": "IN_PROGRESS",
+      "code_path": "carr-library/src/carr_library/audio/windows_job.py",
+      "test_path": "carr-library/tests/audio/test_windows_job_limits.py",
+      "known_open_defect": "CPU-only receipt semantics still require the flags-based correction; the current candidate carries the earlier D17-B postimage, so do not promote D17-B on selector presence or queued CI.",
+      "acceptance": "NOT_DONE"
+    },
+    "d17_c": {
+      "status": "BLOCKED",
+      "blocker": "owner-controller/private Windows package route and authorized final receipt are not available in this pass",
+      "acceptance": "NOT_DONE"
+    },
+    "next_action": "Wait for current exact-head product Source+Installed run 49361073977 and RES-08 run 49361074496 to terminate. Then integrate the flags-based CPU-only receipt correction on the current receiver with positive and negative tests, run a fresh exact-head gate, and only then reassess D17-B. Keep D17-C blocked until the authorized owner-controller route supplies its final receipt."
+  }
 }
