@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:17:43.082Z",
+  "updated_utc": "2026-12-14T17:19:43.386Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12000,10 +12000,11 @@
     ],
     "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
     "receiver_product_run": {
-      "id": 49340321269,
-      "head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "id": 49345141653,
+      "head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
       "status": "pending",
-      "jobs_materialized": false
+      "jobs_materialized": false,
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653"
     },
     "no_ceu_promoted": true,
     "limitations": [
@@ -12011,7 +12012,13 @@
       "No native WinMM/physical device acceptance",
       "No listening/manual NVDA acceptance"
     ],
-    "next_action": "Consume exact parent/child RES-08 runs. Then apply the prepared single-inventory UI successor on the existing #4359 lane with expected-head protection and require fresh Windows/Linux source qualification. Recompose all receiver workflow hunks and missing installed selectors only after exact donor PASS."
+    "next_action": "Consume exact current receiver product Source+Installed run 49345141653 when jobs materialize; inspect Windows/Ubuntu logs and installed-wheel receipts. Do not count superseded cancelled run 49340321269. Consume #4359/#4368 exact donor runs only after they are terminal; then apply the prepared single-inventory UI successor with expected-head protection and run fresh exact dual-OS source qualification. Physical playback/listening/manual NVDA remain separate.",
+    "superseded_receiver_run": {
+      "id": 49340321269,
+      "head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "status": "completed",
+      "conclusion": "cancelled"
+    }
   },
   "res15_reader_capture_selector_reception_20261214": {
     "recorded_utc": "2026-12-14T17:15:14Z",
