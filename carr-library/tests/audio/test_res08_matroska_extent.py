@@ -442,6 +442,10 @@ def test_process_control_during_cursor_restore_is_never_suppressed(
             checker(probe, cancelled=lambda: False)
         assert caught.value is control
         assert probe.restore_attempts == 1
+        assert any(
+            'Media reader operation also failed: OSError' in note
+            for note in getattr(control, '__notes__', ())
+        )
 
         raw.seek(position)
         checker(raw, cancelled=lambda: False)
@@ -544,3 +548,57 @@ def test_stop_at_valid_read_and_fresh_retry(tmp_path, stop_at):
         assert stream.tell() == 1
     assert path.read_bytes() == raw
 
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+@pytest.mark.parametrize('primary_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('control_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_original_process_control_survives_process_control_cursor_restore(
+        tmp_path, kind, checker, data, primary_type, control_type):
+    path = tmp_path / f'{kind}-primary-and-control-restore.bin'
+    path.write_bytes(data)
+    primary = primary_type('original parser process-control signal')
+    cleanup = control_type('cursor restoration process-control signal')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, read_error=primary, restore_error=cleanup
+        )
+        with pytest.raises(primary_type) as caught:
+            checker(probe, cancelled=lambda: False)
+        assert caught.value is primary
+        assert probe.restore_attempts == 1
+        assert any(
+            'Media reader position restoration also failed: ' + control_type.__name__ in note
+            for note in getattr(primary, '__notes__', ())
+        )
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+@pytest.mark.parametrize('control_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_process_control_cursor_restore_without_primary_is_not_hidden(
+        tmp_path, kind, checker, data, control_type):
+    path = tmp_path / f'{kind}-control-only-restore.bin'
+    path.write_bytes(data)
+    cleanup = control_type('cursor restoration process-control signal')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(raw, position, restore_error=cleanup)
+        with pytest.raises(control_type) as caught:
+            checker(probe, cancelled=lambda: False)
+        assert caught.value is cleanup
+        assert probe.restore_attempts == 1
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data

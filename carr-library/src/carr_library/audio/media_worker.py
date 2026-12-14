@@ -40,6 +40,20 @@ def _restore_reader_position(stream, position, *, primary, cancelled):
         stream.seek(position)
     except Exception as failure:
         cleanup = failure
+    except BaseException as control:
+        if isinstance(primary, (KeyboardInterrupt, SystemExit, GeneratorExit)):
+            if control is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(control).__name__
+                )
+            return
+        if primary is not None and control is not primary:
+            control.add_note(
+                'Media reader operation also failed: '
+                + type(primary).__name__
+            )
+        raise
 
     # Stop can arrive while seek() is running. Do not let an ordinary parser
     # failure hide that later cancellation, whether restoration succeeded or
@@ -718,9 +732,15 @@ def check_ogg_extent(stream, *, cancelled):
             flags = head[5]
             serial = int.from_bytes(head[14:18], 'little')
             sequence = int.from_bytes(head[18:22], 'little')
-            lacing = stream.read(head[26])
+            segment_count = head[26]
             check(cancelled)
-            if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
+            lacing = stream.read(segment_count)
+            check(cancelled)
+            if len(lacing) != segment_count:
+                raise AudioError(error)
+            payload_size = sum(lacing)
+            check(cancelled)
+            if stream.tell() + payload_size > total:
                 raise AudioError(error)
             if flags & 2:
                 if serial in active or sequence != 0 or len(active) >= 64:
@@ -741,7 +761,7 @@ def check_ogg_extent(stream, *, cancelled):
                 del active[serial]
             else:
                 active[serial] = ((sequence + 1) & 0xffffffff, pending)
-            payload = stream.read(sum(lacing))
+            payload = stream.read(payload_size)
             check(cancelled)
             if len(payload) != sum(lacing):
                 raise AudioError(error)
@@ -1046,6 +1066,7 @@ def check_mov_extent(stream, *, cancelled):
         while offset < total:
             check(cancelled)
             stream.seek(offset)
+            check(cancelled)
             head = stream.read(8)
             check(cancelled)
             if len(head) != 8:
@@ -1053,6 +1074,7 @@ def check_mov_extent(stream, *, cancelled):
             size = int.from_bytes(head[:4], 'big')
             header_size = 8
             if size == 1:
+                check(cancelled)
                 extended = stream.read(8)
                 check(cancelled)
                 if len(extended) != 8:
