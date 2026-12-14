@@ -26,6 +26,7 @@ class StudioQueue:
         self.key = None
         self.store = self.review = None
         self._save_warning = None
+        self._bookmark_dialog_open = False
         self.cursor = (None, None, 'not_started')
         self.controls = PlaybackControls()
         self.unregister = lambda: None
@@ -365,7 +366,11 @@ class StudioQueue:
         self.owner._run('Saving audio bookmarks', save, saved, failed=failed, stop_playback=False)
 
     def add_bookmark(self, event=None):
-        if self.owner.busy or self.owner.closed:
+        # A native modal can pump another parent command. The outer request
+        # owns this flag until its final settlement; a retired nested request
+        # must never release the autosave exclusion.
+        if (self.owner.busy or self.owner.closed or getattr(self.owner, 'close_pending', False)
+                or self._bookmark_dialog_open):
             return
         self._bookmark_dialog_open = True
         try:
@@ -396,7 +401,11 @@ class StudioQueue:
             self._bookmark_dialog_open = False
 
     def choose_bookmark(self, event=None, *, delete=False):
-        if self.owner.busy or self.owner.closed:
+        # A native modal can pump another parent command. The outer request
+        # owns this flag until its final settlement; a retired nested request
+        # must never release the autosave exclusion.
+        if (self.owner.busy or self.owner.closed or getattr(self.owner, 'close_pending', False)
+                or self._bookmark_dialog_open):
             return
         self._bookmark_dialog_open = True
         try:
@@ -413,8 +422,8 @@ class StudioQueue:
             dialog = wx.SingleChoiceDialog(self.owner.dialog,
                 self._text('Choose the audio bookmark to delete.' if delete else 'Choose an audio bookmark to play.'),
                 self._text('Audio bookmarks'), labels)
-            dialog.SetName(self._text('Audio bookmarks'))
             try:
+                dialog.SetName(self._text('Audio bookmarks'))
                 if dialog.ShowModal() != wx.ID_OK:
                     return
                 index = dialog.GetSelection()

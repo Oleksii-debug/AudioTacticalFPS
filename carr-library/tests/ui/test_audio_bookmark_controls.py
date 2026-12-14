@@ -195,3 +195,85 @@ def test_native_text_dialog_cleanup_covers_configuration_failure(window):
     with pytest.raises(RuntimeError, match='Native text setup failed'):
         queue._bookmark_text('Audio bookmark name', 'Name this audio bookmark.', '')
     assert dialog.destroyed
+
+
+def _bookmark_command(queue, command):
+    if command == 'add':
+        queue.add_bookmark()
+    else:
+        queue.choose_bookmark(delete=command == 'delete')
+
+
+@pytest.mark.parametrize('outer', ['add', 'go', 'delete'])
+@pytest.mark.parametrize('inner', ['add', 'go', 'delete'])
+def test_nested_bookmark_request_keeps_outer_modal_and_autosave_exclusive(window, monkeypatch, outer, inner):
+    owner, queue, _, _, errors = window
+    queue._apply(queue.store.add_bookmark(queue.review, label='Existing', index=0, frame=100))
+    before = queue.store.path.read_bytes()
+    source_bytes = tuple(path.read_bytes() for path in queue.store.paths(queue.review))
+    nested, autosaves, observed_open = [], [], []
+
+    def reenter():
+        def create(*args, **kwargs):
+            nested.append(args)
+            return Prompt(0, accepted=False)
+        with monkeypatch.context() as m:
+            m.setattr(owner.wx, 'TextEntryDialog', create)
+            m.setattr(owner.wx, 'SingleChoiceDialog', create)
+            m.setattr(queue, '_save', lambda *args, **kwargs: autosaves.append(kwargs))
+            _bookmark_command(queue, inner)
+            observed_open.append(queue._bookmark_dialog_open)
+            queue.cursor = (0, 200, 'historical_cursor')
+            queue.autosave()
+
+    first = Prompt(0, accepted=False, show=reenter)
+    prompts(owner, [first])
+    _bookmark_command(queue, outer)
+    assert first.destroyed and not queue._bookmark_dialog_open
+    assert nested == [] and observed_open == [True] and autosaves == []
+    assert not errors and not owner.executor.pending and queue.store.path.read_bytes() == before
+
+    prompts(owner, [Prompt('After cancel'), Prompt('0.25')])
+    queue.add_bookmark()
+    settle(window)
+    reopened = PlaylistStore(queue.store.managed.library, queue.store.project_id)
+    state = reopened.review().state
+    assert [(row.label, row.index, row.frame) for row in state.bookmarks] == [
+        ('Existing', 0, 100), ('After cancel', 0, 2000)]
+    assert tuple(path.read_bytes() for path in reopened.paths(reopened.review())) == source_bytes
+    assert not errors
+
+
+@pytest.mark.parametrize('command', ['add', 'go', 'delete'])
+def test_pending_close_does_not_open_bookmark_dialog(window, command):
+    owner, queue, _, _, errors = window
+    queue._apply(queue.store.add_bookmark(queue.review, label='Existing', index=0, frame=100))
+    before = queue.store.path.read_bytes()
+    owner.close_pending = True
+    seen, _ = prompts(owner, [Prompt(0, accepted=False)])
+    _bookmark_command(queue, command)
+    assert seen == [] and not getattr(queue, '_bookmark_dialog_open', False)
+    assert not errors and not owner.executor.pending and queue.store.path.read_bytes() == before
+
+
+def test_choice_setup_failure_destroys_native_dialog_and_allows_next_request(window):
+    owner, queue, _, _, errors = window
+    queue._apply(queue.store.add_bookmark(queue.review, label='Existing', index=0, frame=100))
+    before = queue.store.path.read_bytes()
+
+    class BrokenPrompt(Prompt):
+        def SetName(self, value):
+            raise RuntimeError('Native bookmark choice setup failed')
+
+    broken = BrokenPrompt(0)
+    prompts(owner, [broken])
+    queue.choose_bookmark(delete=True)
+    assert broken.destroyed and not queue._bookmark_dialog_open
+    assert len(errors) == 1 and 'Native bookmark choice setup failed' in str(errors[0])
+    assert not owner.executor.pending and queue.store.path.read_bytes() == before
+    errors.clear()
+    prompts(owner, [Prompt(0)])
+    queue.choose_bookmark(delete=True)
+    settle(window)
+    reopened = PlaylistStore(queue.store.managed.library, queue.store.project_id)
+    assert not errors and not reopened.review().state.bookmarks
