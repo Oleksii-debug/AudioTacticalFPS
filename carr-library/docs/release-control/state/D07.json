@@ -1740,7 +1740,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T17:38:08Z",
+  "updated_utc": "2026-12-14T17:53:11.593Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2218,5 +2218,36 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Consume current receiver run 49350160224 on exact head 7df3917c1c0f0228068f7a46f84afa44f0610b96. Require all five jobs terminal SUCCESS, inspect full primary logs/JUnit and current-head native installed artifacts. Only then merge with expected-head protection and consume the push-triggered product completion run on the resulting receiver SHA. Keep D07-A/B IN_PROGRESS and D07-C BLOCKED; do not promote the historical donor run."
+  }
+,
+  "res07_subtitle_suite_absent_from_83_union_4380_20261214": {
+    "recorded_utc": "2026-12-14T17:53:11.593Z",
+    "status": "SUBTITLE_SOURCE_FIX_RECOMPOSED_BUT_NOT_IN_83_SUITE_PRODUCT_SELECTOR",
+    "direction": "D07-A",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "subtitle_pr": 4183,
+    "subtitle_head": "7df3917c1c0f0228068f7a46f84afa44f0610b96",
+    "subtitle_source_run": 49350160224,
+    "subtitle_source_run_status": "queued",
+    "product_selector_pr": 4380,
+    "product_selector_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "product_selector_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+    "product_selector_count": 83,
+    "required_suite_path": "tests/audio/test_transcription_subtitles.py",
+    "required_suite_occurrences": 0,
+    "exact_product_run": {
+      "id": 49350451540,
+      "status": "queued"
+    },
+    "next_action": "Consume #4183 exact source/native run 49350160224 once terminal. If it passes, merge #4183 with expected head 7df3917c1c0f0228068f7a46f84afa44f0610b96. Before product acceptance, recompose the then-live selector to include tests/audio/test_transcription_subtitles.py exactly once; #4380 currently has zero occurrences. Re-run the exact full product Source+Installed gate on the resulting receiver. Keep D07-A IN_PROGRESS until the selector and native/quality requirements are met.",
+    "verified_scope": "The D07 source/test fix is in an exact-current-receiver PR and its dedicated source/native run is queued. The newer 83-suite product selector includes other D07 input tests but omits the subtitle export/Stop regression suite. Do not treat the dedicated source run or selector count as whole-product acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4183",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350160224",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
