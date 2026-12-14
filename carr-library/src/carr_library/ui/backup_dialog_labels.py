@@ -81,6 +81,8 @@ _UK = {
     'Choose the capacity profile for this complete backup. The large profile is required for explicitly prepared large TXT/PDF requests. Individual audio and other sidecar limits remain unchanged.': 'Виберіть профіль місткості повної резервної копії. Для явно підготовлених запитів великих TXT/PDF потрібен великий профіль. Ліміти окремих аудіофайлів та інших супровідних даних залишаються незмінними.',
     'Complete-backup capacity': 'Місткість повної резервної копії',
     'Choose an explicit complete-backup capacity profile.': 'Виберіть конкретний профіль місткості повної резервної копії.',
+    'The backup capacity dialog did not confirm closure.': 'Закриття діалогу місткості резервної копії не підтверджено.',
+    'Backup capacity dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог місткості резервної копії: {error}',
 }
 
 

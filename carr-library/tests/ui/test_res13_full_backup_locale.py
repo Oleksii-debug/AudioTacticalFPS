@@ -1,5 +1,6 @@
 """Full backup UI contract: exact payload, separately supplied checksum and refusal."""
 from pathlib import Path
+import sys
 from unittest.mock import Mock
 
 import pytest
@@ -132,3 +133,44 @@ def test_backup_directory_cancel_and_stale_library_refusal(prepared, language):
     assert str(error.value) == ('Папка бібліотеки змінилася. Виберіть резервне копіювання знову.'
                                 if language == 'uk' else 'The library folder changed. Choose the backup again.')
     f.run_job.assert_not_called()
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_desktop_backup_never_dispatches_before_capacity_dialog_cleanup(classes, monkeypatch, tmp_path, language):
+    # Exercise the actual DesktopFrame.backup handler with the real capacity
+    # picker adapter. Native controls are deliberate doubles, not NVDA evidence.
+    env, _ = classes
+    f = frame(classes)
+    f.ui_language = language
+    f.library = Mock()
+    f.library.backup.return_value = 'a' * 64
+    f.run_job = Mock()
+    wx = env['wx']
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    refused, retry = Mock(), Mock()
+    for picker in (refused, retry):
+        picker.ShowModal.return_value = wx.ID_OK
+        picker.GetSelection.return_value = 1
+        picker.FindWindow.return_value = None
+    refused.Destroy.return_value = False
+    retry.Destroy.return_value = True
+    wx.SingleChoiceDialog = Mock(side_effect=[refused, retry])
+    f._backup_directory = Mock(return_value=tmp_path)
+    with pytest.raises(RuntimeError):
+        f.backup(None)
+    refused.Destroy.assert_called_once()
+    f._backup_directory.assert_not_called()
+    f.run_job.assert_not_called()
+    f.library.backup.assert_not_called()
+
+    # Fresh affirmative selection, successfully closed, retains the exact profile.
+    f.backup(None)
+    retry.Destroy.assert_called_once()
+    f._backup_directory.assert_called_once()
+    f.run_job.assert_called_once()
+    f.run_job.call_args.args[1]()
+    destination = f.library.backup.call_args.args[0]
+    assert destination.parent == tmp_path
+    f.library.backup.assert_called_once_with(destination, capacity_profile='large-source-v1',
+                                             cancelled=f.cancel_event.is_set)
