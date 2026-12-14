@@ -306,7 +306,9 @@ class PlaylistStore:
 
     def _review(self, cancelled):
         self._bound()
+        check_cancelled(cancelled)
         value, digest = _read(self.path)
+        check_cancelled(cancelled)
         state = QueueState(self.project_id) if digest is None else parse_queue(value, self.project_id)
         pins = verify_items(self.audio, state, cancelled=cancelled)
         return QueueReview(self, state, digest, pins)
@@ -314,7 +316,9 @@ class PlaylistStore:
     def review(self, *, cancelled=lambda: False):
         check = _check(cancelled)
         with self.managed.writer(self.project_id), project_lock(self.audio):
-            return self._review(check)
+            result = self._review(check)
+        check()
+        return result
 
     def _validate_review(self, review):
         self._bound()

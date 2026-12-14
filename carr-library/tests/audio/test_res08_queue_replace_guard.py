@@ -11,6 +11,120 @@ PROJECT = 'a' * 32
 
 
 @pytest.fixture
+def review_project(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.ui.audio_studio import StudioController
+
+    app = LibraryApp(tmp_path / 'library')
+    controller = StudioController(private_root=app.root)
+    controller.new('Immutable narration — читання', title='Queue review')
+    project = controller.save_in_library()
+    store = p.PlaylistStore(app.root, controller.project_id)
+    source = tmp_path / 'Розділ.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 100, 'NONE', 'PCM'))
+        stream.writeframes(b'\x11\x00' * 100)
+    saved = store.checkpoint(store.append([source]), index=0, frame=30,
+                             accuracy='driver_reported')
+    saved = store.add_bookmark(saved, label='Закладка', index=0, frame=10)
+    asset, = store.paths(saved)
+    return store, saved, source, asset, project
+
+
+@pytest.mark.parametrize('guard', ['writer', 'project-lock'])
+@pytest.mark.parametrize('outcome', ['normal', 'stop', 'deadline', 'primary-error'])
+def test_queue_review_settles_after_real_read_guard_release(
+        review_project, monkeypatch, guard, outcome):
+    from contextlib import contextmanager
+    from carr_library.application import open_existing_library
+
+    store, saved, source, asset, project = review_project
+    before = tuple(path.read_bytes() for path in (store.path, source, asset, project))
+    stop = Event()
+    clock = [100.0]
+    primary = OSError('Synthetic original read-guard settlement failure')
+    owner = store.managed if guard == 'writer' else p
+    name = 'writer' if guard == 'writer' else 'project_lock'
+    original = getattr(owner, name)
+    released = []
+
+    @contextmanager
+    def observed(*args, **kwargs):
+        with original(*args, **kwargs):
+            yield
+        released.append(True)
+        if outcome == 'stop':
+            stop.set()
+        elif outcome == 'deadline':
+            clock[0] += p.MAX_SECONDS
+        elif outcome == 'primary-error':
+            stop.set()
+            raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(owner, name, observed)
+        patch.setattr(p, 'monotonic', lambda: clock[0])
+        if outcome == 'normal':
+            assert store.review(cancelled=stop.is_set) == saved
+        else:
+            error = {'stop': jobs.RenderCancelled, 'deadline': TimeoutError,
+                     'primary-error': OSError}[outcome]
+            with pytest.raises(error) as caught:
+                store.review(cancelled=stop.is_set)
+            if outcome == 'primary-error':
+                assert caught.value is primary
+    assert released == [True]
+    assert tuple(path.read_bytes() for path in (store.path, source, asset, project)) == before
+    app = open_existing_library(store.managed.library)
+    reopened = p.PlaylistStore(app.root, store.project_id)
+    current = reopened.review()
+    assert current.state == saved.state and current.digest == saved.digest
+    assert reopened.paths(current)[0].read_bytes() == before[2]
+
+
+@pytest.mark.parametrize('outcome', ['invalid-stop', 'valid-stop', 'primary-error', 'invalid-no-stop'])
+def test_queue_review_checks_stop_before_metadata_classification(
+        review_project, monkeypatch, outcome):
+    store, saved, source, asset, project = review_project
+    known = store.path.read_bytes()
+    if outcome.startswith('invalid'):
+        store.path.write_bytes(b'null')
+    before = tuple(path.read_bytes() for path in (store.path, source, asset, project))
+    stop = Event()
+    primary = OSError('Synthetic original metadata read failure')
+    read = p._read
+    classified = []
+    parse = p.parse_queue
+
+    def observed(path):
+        result = read(path)
+        if outcome != 'invalid-no-stop':
+            stop.set()
+        if outcome == 'primary-error':
+            raise primary
+        return result
+
+    def classify(*args):
+        classified.append(True)
+        return parse(*args)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(p, '_read', observed)
+        patch.setattr(p, 'parse_queue', classify)
+        error = (OSError if outcome == 'primary-error' else ValueError
+                 if outcome == 'invalid-no-stop' else jobs.RenderCancelled)
+        with pytest.raises(error) as caught:
+            store.review(cancelled=stop.is_set)
+        if outcome == 'primary-error':
+            assert caught.value is primary
+    assert classified == ([True] if outcome == 'invalid-no-stop' else [])
+    assert tuple(path.read_bytes() for path in (store.path, source, asset, project)) == before
+    if outcome.startswith('invalid'):
+        store.path.write_bytes(known)
+    assert store.review() == saved
+
+
+@pytest.fixture
 def queue(tmp_path, monkeypatch):
     audio = tmp_path / 'Аудіо'
     assets = audio / 'assets'
