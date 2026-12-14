@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-9ydeykg%3Achat%3Ageneration-2:26",
+  "status": "LOCAL_EXACT_SCOPED_PASS_PENDING_WINDOWS",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4281",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "head_sha": "ba5aeb82dd9936a4b5f54909dd93577ca82720dd",
+  "tree_sha": "f99a7c6caf21bbc5f8e29d5bb005b7ddf07ceca6",
+  "preimages": {
+    "ui/ebook_actions.py": "9c067a121069e25c282b92482b29f8e4ffc13ce3",
+    "tests/e2e/test_epub_reading_desk.py": "d4e6a37a6415d52eea85d4a49b3d2ad74c2660b5"
+  },
+  "postimages": {
+    "ui/ebook_actions.py": "81d6e700ab76a9ea51309d140e777a3753b96808",
+    "tests/e2e/test_epub_reading_desk.py": "45b61c9563f93ac88cf21677a32a545f3595472f"
+  },
+  "test_appendix_git_blob": "28be8a8be96665ecfa833a25b52ddd293a2f1c6f",
+  "test_appendix_sha256": "77f3d90e05cfd56bea2c44dca47feeadf553610df8d49fdaba4335c88c8eef5c",
+  "historic_seed": {
+    "artifact_id": 16715140965,
+    "commit": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "creation": "actual LibraryApp import_file with synthetic EPUB, ReadingDesk.page, ReadingState.remember and add_bookmark in separate historical-wheel process",
+    "epub_sha256": "46d2adbe997835a17a2532360c8d5388f280cf8dc5d32cd0f1706af7f23a2c07",
+    "chapter_sha256": "564f9b47adf7aa00dac5690af8cf644dae2515daf7ba0b62f791af9082222244",
+    "reading_state_sha256": "f309474d212be1c5a4d8eba33ede90f8a782644121ff074409172385f8988cb4",
+    "sqlite_sha256": "9636204b4b692191b98866fad67e247e1f69446e00cbd46d188bff51ced75a21",
+    "revision": "18082ea840133b54af85553cb6caf423a3e62dd6a151fa3983c460cd30e28fb4"
+  },
+  "scope": "Actual local Linux source/wheel-overlay product consumer and read services with deterministic native frame/modal stand-ins, not actual wx/NVDA; synthetic old data; ten independent copied roots, explicit retry, byte+inode equality and unchanged exported reading state",
+  "historical_baseline": {
+    "pass": 3,
+    "fail": 7,
+    "receipt_sha256": "e3ed1f15110f3e887e83ea3d8e30a4ae55d16f120afae3d13f32092cdd8fbb60"
+  },
+  "current_base": {
+    "pass": 3,
+    "fail": 7,
+    "receipt_sha256": "24f6f3d8ccf9deafd858bf3b2c48e1dd81a4412f4421ceef03c3eb5cd1c79553",
+    "cases": [
+      {
+        "case": "catalog",
+        "status": "PASS"
+      },
+      {
+        "case": "other-tab",
+        "status": "PASS"
+      },
+      {
+        "case": "fallback",
+        "status": "PASS"
+      },
+      {
+        "case": "query-switch-return",
+        "status": "FAIL",
+        "observed": "('query-switch-return', ['books'], [])"
+      },
+      {
+        "case": "query-switch-error",
+        "status": "FAIL",
+        "observed": "('query-switch-error', ['status'], [])"
+      },
+      {
+        "case": "focus-switch-error",
+        "status": "FAIL",
+        "observed": "('focus-switch-error', ['books', 'status'], ['books'])"
+      },
+      {
+        "case": "focus-busy-error",
+        "status": "FAIL",
+        "observed": "('focus-busy-error', ['books', 'status'], ['books'])"
+      },
+      {
+        "case": "both-focus-errors",
+        "status": "FAIL",
+        "observed": "('both-focus-errors', RuntimeError('Secondary status focus failed.'), RuntimeError('Primary book focus failed.'))"
+      },
+      {
+        "case": "status-error",
+        "status": "FAIL",
+        "observed": "('status-error', ['status', 'status'], ['status'])"
+      },
+      {
+        "case": "primary-reader-error",
+        "status": "FAIL",
+        "observed": "('primary-reader-error', RuntimeError('Secondary status focus failed.'), ValueError('Primary reader failed.'))"
+      }
+    ]
+  },
+  "current_fixed": {
+    "pass": 10,
+    "fail": 0,
+    "receipt_sha256": "3e8b3b82362c93fc9b028248fc8493ec126269444d9b485210ab57e188d8e694",
+    "cases": [
+      {
+        "case": "catalog",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "other-tab",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "fallback",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "query-switch-return",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "query-switch-error",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "focus-switch-error",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "focus-busy-error",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "both-focus-errors",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "status-error",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      },
+      {
+        "case": "primary-reader-error",
+        "status": "PASS",
+        "unchanged_source_state_database": true,
+        "explicit_retry": true
+      }
+    ]
+  },
+  "new_pytest_cases": {
+    "baseline": {
+      "pass": 3,
+      "fail": 7,
+      "log_sha256": "fc7bc5e34e4e8455a727c6884451d0cc6626432108417f5fbf3a61dceb384ce5"
+    },
+    "fixed": {
+      "pass": 10,
+      "fail": 0,
+      "log_sha256": "cb5a733ab19a6025a26ee806d142c928977bdd95f37118914e5ba374fb4000e3"
+    },
+    "fixture": "exact appended tests and synthetic_epub helper, local isolated test module; full repository suite NOT_RUN locally"
+  },
+  "identity_join": {
+    "current_base": 65,
+    "current_head": 65,
+    "historical": 65,
+    "base_difference": {
+      "ui/ebook_actions.py": "9c067a121069e25c282b92482b29f8e4ffc13ce3"
+    },
+    "historical_differences": {
+      "ui/ebook_dialog.py": "85ede49f3da884a1dacd1ef9f91276482b5fc234",
+      "ui/ebook_locale.py": "74048392a759f02b65374385ec82d5e5e43e5d2a",
+      "ui/ebook_model.py": "fb48ea013eb47505334af6e87bc220c87c65b8a8"
+    },
+    "prefix": "carr-library/src/carr_library/",
+    "head_manifest": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "catalog/_filetype/archive.py": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "catalog/_filetype/base.py": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "catalog/intake.py": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "catalog/office_archive.py": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "catalog/registration.py": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "citations/historical.py": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "citations/pdf_review_attestation.py": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "citations/printed_label_attestation.py": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "citations/text_attestation.py": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "extract/document_formats.py": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "extract/epub_ordered.py": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+      "extract/ocr_languages.py": "32f10563a4f9c98e641b67546f5565f65f02153f",
+      "extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+      "extract/ocr_process.py": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "extract/ocr_runtime.py": "27b61f816447d0cdd100512cbd51d6a8fba7a4bc",
+      "extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda",
+      "extract/pinned_tessdata.py": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "ingest/retained_assets.py": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "ingest/source_profiles.py": "d5331a2949bd16c8317a71af9b4e7d5dcc31f7fc",
+      "ingest/streamed_text.py": "9da3900d993b042793af46c47315299fb32588fb",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "reader/context.py": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "reader/ebook.py": "917b78f869ea4b1b59be95b461f437c20fd8a9fe",
+      "reader/ebook_contents.py": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+      "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "research/academic_library.py": "6027cc7e434b95084b1fda5a1fe2799fc27f67f3",
+      "research/anchored_export.py": "3e2850dd4cd3a40ec7c5a56a28ca3c5237601aa3",
+      "research/evidence_export.py": "025bde66e4a25cd49c4f30f773bfaedc65a1827b",
+      "research/saved_evidence.py": "9c3e0e950c429c7e8714687c7e4137103e6aa806",
+      "research/saved_topic_query.py": "313646b3e1174938c5c8918932084d4b0d487021",
+      "research/span_snapshot.py": "7ecf067d8e3380cd58f92c334b4ca57a187ae587",
+      "research/topic_search.py": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "research/topic_tree.py": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+      "search/literal.py": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "search/ranking.py": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+      "search/thematic.py": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "ui/ebook_actions.py": "81d6e700ab76a9ea51309d140e777a3753b96808",
+      "ui/ebook_dialog.py": "c5408aeb999adce6c027b27845c9391fc8d8c53d",
+      "ui/ebook_locale.py": "833461b5b1a4095c7b1acd3fc12aa275d77f14f0",
+      "ui/ebook_model.py": "f18216ee6559d9c3dfc6efdc5ac391818abc7ad6",
+      "ui/ebook_reader.py": "47afdb3aa06979879e11563b9e4872a4e56b8b48",
+      "ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "ui/research_actions.py": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+      "ui/scope_bindings.py": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+      "ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+    }
+  },
+  "local_script_sha256": {
+    "seed": "9726724cea3102dcc2bb0671e5f3aa315e05ff2234931c8ef2cfacd1f971f77c",
+    "cases": "26ec052046c071883ec07b8d21abd362f733f5be6b07bb3e7aeae4ff83ce35c2",
+    "replay": "81ce02b4b2956249eef96b50cec0e64351feb5c61d5acebbcacadfe9809eb652"
+  },
+  "reproduce": {
+    "working_directory": "carr-library",
+    "command": "python -B scripts/ci_check.py --jobs 2 tests/e2e/test_epub_reading_desk.py tests/ui/test_ebook_dialog.py",
+    "historical_replay": "Create synthetic EPUB using existing tests/e2e/test_epub_library.py synthetic_epub in the historical wheel environment. Import with LibraryApp, use ReadingDesk.page(2), remember/add_bookmark, retain originals and reading-state.json; reopen independent copies with base/head runtime and execute new _exercise_epub_focus from exact test postimage, compare original, database and state bytes/inodes and exported reading state. The original separate local one-chapter seed is identified by its digests above."
+  },
+  "ci": {
+    "run": 49233984592,
+    "jobs": {
+      "reader": 151464319059,
+      "book_integrity": 151464319387,
+      "native": 151464319478,
+      "media_integrity": 151464319587,
+      "paced": 151464319676
+    },
+    "status": "queued",
+    "scope": "existing natural five-cohort Windows source/native-smoke workflow, no new workflow"
+  },
+  "limits": {
+    "windows_source": "PENDING",
+    "native_wx": "NOT_RUN",
+    "actual_nvda": "NOT_RUN",
+    "full_current_install": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "new_ceu": 0
+  }
+}
