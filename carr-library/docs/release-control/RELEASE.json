@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:58:56.712Z",
+  "updated_utc": "2026-12-14T16:54:14Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -77,7 +77,7 @@
   "observed_heads": {
     "resonance/cloud-handoff": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
     "carr-library": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "resonance/product-completion-current-20261204": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+    "resonance/product-completion-current-20261204": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
     "res14/receive-product-privacy-https-20261208": "b0e69056a3a0a50bb96a1da6ee7f71f915f6d2f4"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Current receiver #2204 head 7d68011d4c11080529fc5c132d359afb2b7db7bf / tree 67a90bc415958838a86bfa575272571e52c34d9c, base carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2, mergeable. Exact source receipts now carried on receiver: RES-10 OCR inventory source run49218466950 SUCCESS, 115/115 test_ocr_languages cases, exact source/test blob hashes match current head; RES-04 clip consolidation source run49219093126 SUCCESS, 374/374 settlement cases, exact source/test blob hashes match current head. These are source-level receipts, not installed-wheel or final-release acceptance. Current exact product run49340321269 is pending with 0 jobs; current source-only admission49340338471 is queued with 1 job(s), final build/install NOT_RUN. Prior 852a/226 runs and cancellations remain historical. D17-B #4364 run49335737022 and D04-B #4362 run49333514236 remain separate queued candidates; their changed paths are disjoint from current receiver delta. D17-B CPU-only receipt correction is prepared on scratch commit7757d10 and independently helper-replayed 15 assertions PASS; D04-B DirectShow parser fragment replay 18/18 PASS, baseline 6/6 reproduced. Consume existing runs only, no duplicate dispatch. Preserve candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, release IN_PROGRESS.",
+  "next_action": "APSTEP43 current receiver: #2204 head 7d68011d4c11080529fc5c132d359afb2b7db7bf, tree 67a90bc415958838a86bfa575272571e52c34d9c, parent 0aa3118405d39112d898a778f0b16005a65ed6ef; canonical carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2, receiver ahead 2118 / behind 0 (compare file list capped at 300, not a complete audit). The received D04 consolidation Stop fix changes only clip_consolidation.py and test_res04_consolidation_settlement.py. Donor Windows native Studio job 151416315066 in run 49219093126 on a6e79fd explicitly reports 374 passed, 0 failed, 0 skipped, pytest exit 0; this is donor-head evidence, not current receiver Source+Installed acceptance. Current product run 49340321269 is PENDING with zero jobs; source-only parent admission 49340338471 is QUEUED. Consume only these exact current-head runs when materialized. Recheck #4364 run 49335737022 and #4362 run 49333514236 at their exact heads before any receive; do not integrate queued donors. Preserve candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, and release IN_PROGRESS.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -11692,47 +11692,70 @@
     }
   },
   "latest_apstep43_execution": {
-    "recorded_utc": "2026-12-14T16:58:56.712Z",
-    "status": "RES04_CONSOLIDATION_STOP_FIX_MERGED_WINDOWS_SOURCE_374_PASS_PRODUCT_RECEIVER_QUALIFICATION_PENDING",
-    "direction": "D04-B",
-    "pr": 4229,
-    "merge_commit": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
-    "donor_head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
-    "windows_run": 49219093126,
-    "windows_job": 151416315066,
-    "exact_module": "tests/audio/test_res04_consolidation_settlement.py",
-    "counts": {
-      "passed": 374,
-      "failed": 0,
-      "skipped": 0
-    },
-    "source_blobs": {
-      "production": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
-      "tests": "74454d2280b1aa851eca12f6e54d8a186861ff35"
-    },
+    "recorded_utc": "2026-12-14T16:54:14Z",
+    "status": "LIVE_RECEIVER_ADVANCED_D04_CONSOLIDATION_STOP_FIX_INTEGRATED_PRODUCT_GATE_PENDING",
+    "direction": "A01 current receiver admission plus D04-B source/native settlement receipt; no CEU promotion",
+    "pr": 2204,
+    "receiver_branch": "resonance/product-completion-current-20261204",
+    "canonical_branch": "carr-library",
+    "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
     "receiver_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
-    "receiver_product_run": {
-      "id": 49340321269,
-      "status": "pending",
-      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf"
+    "receiver_tree": "67a90bc415958838a86bfa575272571e52c34d9c",
+    "receiver_parent": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+    "canonical_compare": {
+      "status": "ahead",
+      "ahead_by": 2118,
+      "behind_by": 0,
+      "total_commits": 2118,
+      "files_returned": 300,
+      "complete_file_audit": false
     },
-    "ceu": {
-      "D04_A": "DONE",
-      "D04_B": "IN_PROGRESS",
-      "D04_C": "BLOCKED"
+    "latest_receiver_delta": {
+      "commit": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "purpose": "settle Stop before consolidation admission and preserve retry/original assets",
+      "paths": [
+        "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "carr-library/tests/audio/test_res04_consolidation_settlement.py"
+      ],
+      "donor_source_run": {
+        "id": 49219093126,
+        "tested_head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+        "status": "SUCCESS",
+        "job_id": 151416315066,
+        "job": "Windows / pinned FFmpeg / actual native Studio controls",
+        "target_test": "tests/audio/test_res04_consolidation_settlement.py",
+        "passed": 374,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "scope": "Donor-head Windows native Studio/source job only; not current receiver full Source+Installed qualification"
+      }
     },
-    "whole_criterion_promoted": false,
-    "limitations": [
-      "Windows source only; Linux job skipped",
-      "No installed-wheel qualification in donor run",
-      "No physical microphone, independent listening or manual NVDA acceptance"
+    "exact_current_runs": [
+      {
+        "id": 49340321269,
+        "kind": "product Source+Installed qualification",
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "status": "pending",
+        "jobs_materialized": 0,
+        "disposition": "not PASS/FAIL; wait for job materialization or natural successor run"
+      },
+      {
+        "id": 49340338471,
+        "kind": "source-only parent PR admission",
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "status": "queued",
+        "disposition": "source-only; final build/install NOT_RUN"
+      }
     ],
-    "next_action": "Consume the exact current receiver product Source+Installed run when jobs materialize; inspect Windows/Ubuntu logs and installed-wheel receipts. Then retain the physical/native microphone, output, independent listening and manual NVDA evidence as separate D04-B/D04-C prerequisites.",
+    "verified_scope": "Live PR #2204 metadata and branch ref agree on 7d68011d4c11080529fc5c132d359afb2b7db7bf. Exact Git tree and parent read from Git commit API. Commit contains exactly the consolidation source and regression test. Donor Windows job log confirms 374 passed, 0 failed, 0 skipped, pytest exit 0 for test_res04_consolidation_settlement.py on a6e79fd; this is not current receiver Source+Installed or final package acceptance. Product run 49340321269 is pending with zero jobs; source admission run 49340338471 is queued. Canonical remains an ancestor; cloud-handoff remains unsafe for bulk transfer. Elected candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains unchanged.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4229",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7d68011d4c11080529fc5c132d359afb2b7db7bf",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269"
-    ]
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126/job/151416315066",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340338471"
+    ],
+    "next_action": "Consume current exact source admission 49340338471 and product Source+Installed 49340321269 when jobs materialize; inspect both primary OS logs/JUnit and installed-wheel receipts. Do not count donor 374/374 as current receiver acceptance. Preserve D04-B IN_PROGRESS until its complete criterion and native/physical/manual evidence are met. Recheck #4364 D17-B run 49335737022 and #4362 D04-B run 49333514236 at their exact heads before any receive; current receiver is now 7d68011, not 0aa311. Keep elected candidate ab1f6ea unchanged, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED and release IN_PROGRESS."
   }
 }
