@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T20:13:23Z",
+  "updated_utc": "2026-12-14T20:18:26.170Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -12265,5 +12265,74 @@
     "installed_wheel_origin": "NOT_RUN",
     "whole_criterion_promoted": false,
     "next_action": "Wait for both exact-head runs. Inspect Windows native child receipt and both OS Source+Installed evidence, primary logs/JUnit and installed origins. Only then receive/recompose onto the current #2204 receiver. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
+  },
+  "res15_apstep31_d17_live_receiver_actions_queue_snapshot_20261214": {
+    "recorded_utc": "2026-12-14T20:18:26.170Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "status": "LIVE_PRODUCT_GATE_PENDING_WITH_NO_JOBS_RECEIVER_FROZEN",
+    "receiver_pr": 2204,
+    "receiver_branch": "resonance/product-completion-current-20261204",
+    "receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "receiver_base": "carr-library",
+    "product_run": {
+      "id": 49371285069,
+      "status": "pending",
+      "conclusion": null,
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "jobs": []
+    },
+    "queued_same_head_workflows": {
+      "created_at": "2026-12-14T19:20:23Z",
+      "critical_runs": [
+        {
+          "id": 49371300400,
+          "scope": "RES-12 reviewed backup merge ownership and reopened library",
+          "status": "queued"
+        },
+        {
+          "id": 49371300401,
+          "scope": "RES-12 durable import and Save All",
+          "status": "queued"
+        },
+        {
+          "id": 49371300117,
+          "scope": "RES-11 exact source convergence",
+          "status": "pending"
+        },
+        {
+          "id": 49371300145,
+          "scope": "RES-03 source-bound dialogue review",
+          "status": "pending"
+        },
+        {
+          "id": 49371300192,
+          "scope": "RES-07 source qualification",
+          "status": "queued"
+        },
+        {
+          "id": 49371300111,
+          "scope": "RES-09 Qwen source admission qualification",
+          "status": "queued"
+        },
+        {
+          "id": 49371300140,
+          "scope": "RES-04 recording preview selection",
+          "status": "queued"
+        },
+        {
+          "id": 49371300169,
+          "scope": "RES-02 source-only Windows reading qualification",
+          "status": "queued"
+        },
+        {
+          "id": 49371300151,
+          "scope": "RES14 provider preferences and typed task source",
+          "status": "pending"
+        }
+      ],
+      "note": "Multiple source workflows for the same exact receiver SHA remain queued or pending. The current product run has no jobs; this is Actions scheduling/concurrency, not a test failure."
+    },
+    "action_taken": "No cancellation, rerun, or receiver update. Existing exact-head evidence is preserved.",
+    "next_action": "Wait for run 49371285069 to acquire jobs and reach terminal; inspect its jobs plus the same-head required source workflows. Do not push to #2204 while this pending product run remains, because that can replace the single pending run. Continue only with independent PR branches whose paths do not overlap this receiver."
   }
 }
