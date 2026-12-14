@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T12:33:27.259Z",
+  "updated_utc": "2026-12-14T12:35:32.515Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11051,13 +11051,25 @@
         "status": "QUEUED"
       }
     ],
-    "exact_head_run": "NOT_OBSERVED",
+    "exact_head_run": "QUEUED",
     "scope": [
       "Stop after the first payload inventory entry prevents inspection of the next retained file",
       "archive bytes remain identical after cancellation",
       "a full retry returns the complete retained inventory"
     ],
-    "next_action": "Await a natural two-OS source and reopened-library qualification on exact head bb57271da0ebe4329e5f82c7fdca091e09ffce16. Old-head runs 49259123797 and 49259123909 do not qualify this test-only successor. Recheck live receiver preimages before any reception; no CEU promotion."
+    "next_action": "Consume exact-head runs 49286328086 and 49286328120. Require the source and durable-import Windows/Linux jobs to be terminal PASS, then recheck current receiver preimages and receive only compatible paths. No CEU promotion.",
+    "exact_head_runs": [
+      {
+        "id": 49286328086,
+        "status": "QUEUED",
+        "head_sha": "bb57271da0ebe4329e5f82c7fdca091e09ffce16"
+      },
+      {
+        "id": 49286328120,
+        "status": "QUEUED",
+        "head_sha": "bb57271da0ebe4329e5f82c7fdca091e09ffce16"
+      }
+    ]
   },
   "res15_sqlite_merge_preview_second_open_20261214": {
     "status": "SOURCE_CI_PENDING",
@@ -11109,6 +11121,8 @@
       "original second-open OperationalError remains primary with cleanup note",
       "source database bytes remain unchanged, retry succeeds, and both SQLite integrity_check calls return ok"
     ],
-    "next_action": "Consume the five exact-head natural PR runs above; require the specific source and durable-import Windows/Linux jobs to pass. Then compare all three source postimages against the latest receiver and receive only compatible paths. Do not merge this branch directly while its base is stale; no CEU promotion."
+    "next_action": "Consume the five exact-head natural PR runs above; require the specific source and durable-import Windows/Linux jobs to pass. Then compare all three source postimages against the latest receiver and receive only compatible paths. Do not merge this branch directly while its base is stale; no CEU promotion.",
+    "test_preimage_on_live_receiver": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
+    "test_postimage": "9b9e63e6823e2ce3f8471642bca7469da9aa1a3a"
   }
 }
