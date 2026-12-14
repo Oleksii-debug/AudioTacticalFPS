@@ -8501,6 +8501,23 @@
       }
     ],
     "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397#issuecomment-7711528028",
-    "next_action": "Keep #4397 head frozen until its exact runs and parent #4393 runs are terminal. Then repair this same D08 lane with process-wide nonblocking inventory admission and weakref-only completion callbacks; add deterministic two-dialog concurrency and closed-dialog lifetime regressions. Reconcile onto the live #2204 receiver and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Do not claim D08-C: supported Windows hardware, physical playback/stop/retry, listening and manual NVDA remain unaccepted."
+    "next_action": "Keep #4397 head aaa891166ae164e81d3897ec4e0b7a35f7850400 frozen until exact runs 49371979226/49371979244 and parent #4393 runs 49369257300/49369257292 are terminal. Then inspect and run prepared successor 542663b0775cb3b9e32903595ed75482603a126d as the next revision of the same D08 lane; preserve the nonblocking process-wide lock, weakref-only callback and three regressions. Reconcile onto the live #2204 receiver with expected-head protection and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Do not claim D08-C: supported Windows hardware, physical playback/stop/retry, listening and manual NVDA remain unaccepted.",
+    "prepared_successor": {
+      "commit": "542663b0775cb3b9e32903595ed75482603a126d",
+      "parent": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+      "published_to_pr_ref": false,
+      "changed_paths": [
+        "carr-library/src/carr_library/audio/playback_devices.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/tests/audio/test_playback_devices.py",
+        "carr-library/tests/ui/test_playback_controls.py"
+      ],
+      "changes": [
+        "Process-wide nonblocking inventory lock in output_devices(), released in finally; competing request gets bounded TimeoutError.",
+        "Weakref-only dialog completion handoff; avoid retaining closed dialog while native WinMM call remains blocked.",
+        "Regression for process-wide single-flight, asynchronous no-device UI fallback, and collection of closed dialog."
+      ],
+      "review_status": "Diff inspected; not merged, not pushed to #4397, and not qualified by full CI."
+    }
   }
 }
