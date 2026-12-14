@@ -91,9 +91,19 @@ class _SearchBudget:
         self.deadline = monotonic() + timeout
         self.cancelled = cancelled
         self.latched = False
+        self.callback_error = None
 
     def stopped(self):
-        self.latched = self.latched or bool(self.cancelled()) or monotonic() >= self.deadline
+        # SQLite converts a progress-callback exception to SQLITE_INTERRUPT.
+        # Retain the original observer failure instead of calling it again or
+        # classifying a transient exception as a user Stop or deadline.
+        if self.callback_error is not None:
+            raise self.callback_error
+        try:
+            self.latched = self.latched or bool(self.cancelled()) or monotonic() >= self.deadline
+        except BaseException as exc:
+            self.callback_error = exc
+            raise
         return self.latched
 
     def check(self):
