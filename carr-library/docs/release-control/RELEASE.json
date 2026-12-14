@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:19:52.823Z",
+  "updated_utc": "2026-12-14T15:20:57Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -8437,7 +8437,7 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "observed_utc": "2026-12-14T14:58:40Z",
+    "observed_utc": "2026-12-14T15:20:57Z",
     "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING; CANDIDATE_NOT_ACCEPTED",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
@@ -8720,7 +8720,7 @@
     ],
     "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint.",
     "worker_review_checkpoint": {
-      "observed_utc": "2026-12-14T14:58:40Z",
+      "observed_utc": "2026-12-14T15:20:57Z",
       "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
       "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
       "product_gate": {
@@ -8789,14 +8789,22 @@
         {
           "ceu": "D11-A follow-on",
           "pr": 4350,
-          "head_sha": "7e0d8bfc1891cce4b21d8e71133b48dbac71c43c",
-          "run_id": 49314148518,
+          "head_sha": "2a79f09168ca639cfcb90f965a2ab7d43430de25",
+          "run_id": 49320453832,
           "status": "pending",
           "jobs": [
-            151739444398,
-            151739445169
+            151761953041,
+            151761953534
           ],
-          "review_id": 6333155115
+          "review_id": 6333155115,
+          "product_run_id": 49320453833,
+          "product_jobs": [
+            151761955172,
+            151761955710
+          ],
+          "follow_up_comment_id": 7703991450,
+          "implementation_commit": "2a79f09168ca639cfcb90f965a2ab7d43430de25",
+          "focused_sqlite_replay": "9/9 PASS; logic harness only, not repository tests"
         },
         {
           "ceu": "D16-B",
@@ -8849,7 +8857,7 @@
         },
         {
           "file": "state/D11.json",
-          "commit": "0635d57530413bc003146655bdb67b2e08d47497"
+          "commit": "18eacd102f8d5fa3b2a5ab00c5c7a1563d64de78"
         },
         {
           "file": "state/D16.json",
@@ -8864,7 +8872,7 @@
           "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Static source review comments posted for PRs #4342/#4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim."
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
@@ -9419,7 +9427,7 @@
     "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint."
   },
   "latest_apstep20_execution": {
-    "recorded_utc": "2026-12-14T14:58:40Z",
+    "recorded_utc": "2026-12-14T15:20:57Z",
     "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "receiver_tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
     "current_product_run": {
@@ -9518,7 +9526,7 @@
       }
     ],
     "acceptance": "One integrated source regression subgate is PASS: PR #4258 exact two-process file/directory publication test, both Linux and Windows, artifacts independently inspected and current receiver blob identities matched. This does not complete D17-B: the exact-head product parent run 49307245062 is still PENDING with zero jobs, and remaining source/native/installed/end-to-end/package/authorization criteria remain open. No CEU promotion.",
-    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.\n\nD07-A successor checkpoint (2026-12-14T14:58:40Z): #4342 transcript-export process-control patch received independent source review; exact Windows/Ubuntu run 49305729033 is QUEUED. Its base 379e38d... is 10 commits behind live receiver 9161bd..., with disjoint changed paths; rebase and rerun after exact jobs pass. D07-A remains IN_PROGRESS; no CEU promotion.",
+    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.\n\nD07-A successor checkpoint (2026-12-14T14:58:40Z): #4342 transcript-export process-control patch received independent source review; exact Windows/Ubuntu run 49305729033 is QUEUED. Its base 379e38d... is 10 commits behind live receiver 9161bd..., with disjoint changed paths; rebase and rerun after exact jobs pass. D07-A remains IN_PROGRESS; no CEU promotion.\n\nD11-A follow-on implementation checkpoint (2026-12-14T15:20:57Z): #4350 head advanced to 2a79f091 with LibraryApp.read teardown settlement, all cleanup operations attempted, secondary cleanup notes preserved, and a 9-case SQLite-backed focused logic replay PASS. Exact source run 49320453832 and product run 49320453833 are PENDING with all four OS jobs QUEUED. D11-A remains historical DONE; this receiver follow-on is not accepted until both exact runs pass and the receiver is requalified.",
     "parent_source_admission": {
       "run_id": 49307257225,
       "status": "queued",
@@ -9585,7 +9593,7 @@
       "full_d17b_status": "IN_PROGRESS"
     },
     "worker_review_checkpoint": {
-      "observed_utc": "2026-12-14T14:58:40Z",
+      "observed_utc": "2026-12-14T15:20:57Z",
       "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
       "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
       "product_gate": {
@@ -9654,14 +9662,22 @@
         {
           "ceu": "D11-A follow-on",
           "pr": 4350,
-          "head_sha": "7e0d8bfc1891cce4b21d8e71133b48dbac71c43c",
-          "run_id": 49314148518,
+          "head_sha": "2a79f09168ca639cfcb90f965a2ab7d43430de25",
+          "run_id": 49320453832,
           "status": "pending",
           "jobs": [
-            151739444398,
-            151739445169
+            151761953041,
+            151761953534
           ],
-          "review_id": 6333155115
+          "review_id": 6333155115,
+          "product_run_id": 49320453833,
+          "product_jobs": [
+            151761955172,
+            151761955710
+          ],
+          "follow_up_comment_id": 7703991450,
+          "implementation_commit": "2a79f09168ca639cfcb90f965a2ab7d43430de25",
+          "focused_sqlite_replay": "9/9 PASS; logic harness only, not repository tests"
         },
         {
           "ceu": "D16-B",
@@ -9714,7 +9730,7 @@
         },
         {
           "file": "state/D11.json",
-          "commit": "0635d57530413bc003146655bdb67b2e08d47497"
+          "commit": "18eacd102f8d5fa3b2a5ab00c5c7a1563d64de78"
         },
         {
           "file": "state/D16.json",
@@ -9729,7 +9745,7 @@
           "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Static source review comments posted for PRs #4342/#4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim."
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
