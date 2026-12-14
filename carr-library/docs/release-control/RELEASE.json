@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:05:00.000Z",
+  "updated_utc": "2026-12-14T16:16:08.811Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.",
+  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -10764,27 +10764,60 @@
     "next_action": "Consume the existing exact-head source/product runs for #2204, #4349 and #4350 without duplicate dispatch. For #4350, consume only c9fa6fc current-head runs and then re-read receiver preimages before a single combined successor. For #4349, publish prepared commit only after 49315603495 terminal, using expected-head protection. For D17, complete current source admission, P8/native prerequisites and then exact live receiver Source+Installed qualification; keep all CEU, plan, routes and release election unchanged."
   },
   "latest_apstep29_execution": {
-    "observed_at": "2026-12-14T16:57:00+01:00",
-    "status": "RES14_SOURCE_GATE_FIRST_CAUSAL_FIX_PREPARED_NOT_PUBLISHED",
-    "run": 49263650054,
-    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
-    "run_head": "da4069177a307a67f5e945e047b25af37e491a89",
-    "ubuntu_job": {
-      "id": 151563709846,
-      "status": "failure",
-      "first_causal_step": 12,
-      "first_causal_error": "Missing synthetic fixture SetupLocalResearchModel.cmd",
-      "failing_cases": 47,
-      "artifact_sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e"
+    "status": "RES14_COMPLETE_FIX_AND_WORKFLOW_TRIGGER_PUBLISHED_EXACT_SOURCE_RUNS_QUEUED",
+    "updated_utc": "2026-12-14T16:16:08.811Z",
+    "pr": 4324,
+    "pr_branch": "res14/publication-nul-authority-20261214",
+    "pr_base": "resonance/product-completion-current-20261204",
+    "previous_head": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "prepared_fixture_commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "workflow_trigger_commit": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "exact_pr_branch_run": {
+      "id": 49330755094,
+      "head": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+      "status": "queued"
     },
-    "windows_job": {
-      "id": 151563710633,
-      "status": "in_progress"
+    "dedicated_ci_branch": {
+      "branch": "res14/publication-nul-ci-20261214",
+      "head": "e3471e83f7f6e586edd34ba262c700c8d89e4aa2",
+      "run_id": 49330126505,
+      "status": "queued"
     },
-    "prepared_fix_commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
-    "prepared_fix_published": false,
-    "no_product_source_missing": true,
-    "next_action": "Wait for current Windows job; then advance the same res14 branch using expected-head protection and run the exact two-platform source gate on the prepared fixture fix. Preserve the old Ubuntu FAIL as the baseline; do not mark the prerequisite PASS until the retry passes."
+    "product_selector_pr": {
+      "number": 4357,
+      "head": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+      "run_id": 49328842140,
+      "status": "queued",
+      "disposition": "draft; fixture incomplete; do not merge"
+    },
+    "p8_donor_pr": {
+      "number": 3933,
+      "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+      "run_id": 49289548082,
+      "status": "queued"
+    },
+    "historical_run": {
+      "id": 49263650054,
+      "head": "da4069177a307a67f5e945e047b25af37e491a89",
+      "ubuntu": "FAIL 73 failed / 54 passed / 0 skipped",
+      "windows": "PASS for other suites; staged bundle admission step skipped",
+      "overall": "FAILURE"
+    },
+    "verified_scope": "Complete fixture correction is published on #4324 PR head; workflow triggers now match its actual push branch and product-completion base. New exact source run 49330755094 is queued. The separate dedicated CI branch run 49330126505 and #3933 P8 policy run 49289548082 are also queued. #4357's selector is useful but its current fixture misses the research-model helper and six metadata files; keep draft and do not merge. No source PASS on the complete fixture yet; no P8 runtime/model trace, no D17-B/D17-C promotion.",
+    "next_action": "Do not dispatch duplicates or move the dedicated CI branch while its exact run 49330126505 is queued. Consume exact runs 49330755094, 49330126505, 49328842140 (historical incomplete #4357; do not merge), and 49289548082. After the full #4324 fixture and #3933 gates are terminal PASS, re-read all 12 source pins, 14 staged paths and live #2204 receiver preimages; compose only the bounded P8 delta, adapt the evolved windows_job API, add the missing source modules, and atomically reseal source-lock.json plus prepare_p8_windows.py. Native/model acceptance still requires explicit authorization, both already-sealed external model inputs and an authorized local Windows staging environment. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330126505",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082"
+    ]
   },
   "latest_apstep30_execution": {
     "observed_at": "2026-12-14T17:05:00+01:00",
@@ -10895,5 +10928,49 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
     ],
     "next_action": "Keep the three prepared successors detached while their exact prior runs remain queued/in progress. Consume the current #4350 3cf1072 source and product runs; after all gates pass, verify receiver head and merge with expected-head protection, then consume post-merge full product qualification. Let #49263650054 Windows job terminate; then move the existing res14 branch to bdf89f and run the exact two-platform retry. After #4349 run 49315603495 terminal, move that PR ref to ecf9e09 and obtain new exact dual-OS qualification. D17 remains not accepted; do not promote any CEU or release."
+  },
+  "latest_apstep32_execution": {
+    "status": "READ_ONLY_14_STAGE_PATH_RECONCILIATION_8_IDENTICAL_5_MISSING_1_EVOLVED",
+    "updated_utc": "2026-12-14T16:16:08.811Z",
+    "donor_pr": 3933,
+    "donor_head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+    "live_receiver_pr": 2204,
+    "live_receiver_head": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "source_pin_counts": {
+      "total": 12,
+      "identical": 8,
+      "missing": 3,
+      "evolved": 1
+    },
+    "staged_path_counts": {
+      "total": 14,
+      "identical": 8,
+      "missing": 5,
+      "evolved": 1
+    },
+    "missing_staged_paths": [
+      "packaging/prepare_p8_windows.py",
+      "packaging/p8-setup/source-lock.json",
+      "src/carr_library/p8_resource_transform.py",
+      "src/carr_library/semantic_p8_registry.py",
+      "scripts/prepare_p8_qwen3_scoring_head.py"
+    ],
+    "evolved_staged_paths": [
+      "src/carr_library/audio/windows_job.py"
+    ],
+    "external_model_inputs": {
+      "count": 2,
+      "source_graph_bytes": 1219344796,
+      "tokenizer_bytes": 11422654,
+      "repo_present": false,
+      "acquisition": "not attempted; explicit user authorization and local native staging required"
+    },
+    "verified_scope": "Exact Git tree/blob comparison of the 14 paths listed by the donor's build_windows_bundle.py P8 staging loop against the live receiver. No file was copied, no source lock was changed, no external model resource was downloaded, and no runtime/native/installed/quality acceptance is claimed.",
+    "next_action": "Wait for the exact #4324 and #3933 gates to be terminal PASS. Then adapt the evolved receiver windows_job API, add only the missing source paths, compute new SHA-256 pins from exact accepted postimages, and atomically reseal the two P8 controller/lock files. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4134a16f28a0dd3713a2f4907d8abdd61a4a86b2/carr-library/packaging/build_windows_bundle.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa"
+    ]
   }
 }
