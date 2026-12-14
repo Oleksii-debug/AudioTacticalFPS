@@ -1,0 +1,147 @@
+{
+  "scope": "D07-A saved job metadata-only listing, cancellation after successful directory/stat/digest observations, exact local replay and three independent overlays; no inference",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-2:24",
+  "tested_base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "receiving_base": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "base_delta": {
+    "status": "ahead",
+    "commits": 4,
+    "files": 7,
+    "material_loaded_changes": 0,
+    "scope": "Citation regeneration and citation dialog only; all 29 loaded base blobs verified on both SHAs"
+  },
+  "receiving_package_tree": "1e5a6652ce360e3764ed1bab9f422d07ebfbf337",
+  "artifact": {
+    "source_sha": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "run": 49197373574,
+    "job": 151346476665,
+    "artifact": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "scope": "Reuse locally extracted historical wheel, verify each imported module against base Git tree; not installed current package"
+  },
+  "preimages": {
+    "src/carr_library/transcription_service.py": "296be1392fdc55019ed5c07b961aafd770749f5c",
+    "tests/test_res07_input_control.py": "c5d5e715b63631a0c12ddbc2a8f353cf90161e6a",
+    "tests/test_res07_input_identity.py": "09b136a37e21832f0cdd46f4092b15c2ab89a456",
+    "tests/storage/legacy_transcription_fixture.py": "dc4dd718ee3338322f92d11ed7711a7758a98bea"
+  },
+  "tested_postimages": {
+    "src/carr_library/transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+    "tests/test_res07_input_control.py": "aeb7494506e18da0c68b14f437d755e7626459c7"
+  },
+  "local": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "sqlite": "3.46.1",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "command": "PYTHONPATH=\"$PWD/wheel:$PWD\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q tests/test_res07_input_control.py --junitxml=full-fixed.xml",
+    "baseline": {
+      "passed": 18,
+      "failed": 5,
+      "skipped": 0,
+      "exit": 1,
+      "junit_sha256": "f46a0594aaf2e03c12548f09a05a7365f9e23dc4f0d6f149a8a08e52c78d3b36"
+    },
+    "fixed": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "1ee408ba5f3cd9da001dd48d6bec0ad5ff03eae1757947fa87a2bd523c051964"
+    },
+    "independent_loaded_count": 17,
+    "independent_loaded_manifest_sha256": "177bcf665d1988955df4a738791d94ac3b7675c33bd91b73b7c93633ceb4b7a9",
+    "cases": [
+      {
+        "id": "job-directory",
+        "baseline": "Extra job.json stat after Stop"
+      },
+      {
+        "id": "initial-recheck",
+        "baseline": "ValueError instead of InterruptedError"
+      },
+      {
+        "id": "digest",
+        "baseline": "ValueError instead of InterruptedError"
+      },
+      {
+        "id": "final-recheck",
+        "baseline": "ValueError instead of InterruptedError"
+      },
+      {
+        "id": "missing-job-namespace",
+        "baseline": "Returned empty list instead of InterruptedError"
+      }
+    ],
+    "fixed_observation": "All five actual TranscriptionService.jobs cases raise InterruptedError; no further stat/digest after Stop; existing saved job and absent namespace remain unchanged apart from intentional test fixture mutations; explicit retry after fixture restoration returns exact listing and full saved definition with original source absent."
+  },
+  "composition": {
+    "commit": "5feffe918074422a0834eed61fcaa214f2e84e1f",
+    "tree": "b3c5a57526a5adaea2e23e4f7a118a061b6d0a2a",
+    "scope": "Immutable proof-only composition; no branch advanced, no CI dispatch and no merge. Local execution imported 29 product modules, 26 unchanged identical to both bases and 3 exact tested overlays. Not full native/installed or whole-product equivalence.",
+    "previous_prs": [
+      {
+        "pr": 4230,
+        "head": "ab81581b36248713642d30cc6496e6c95dbc3907",
+        "run": 49219261228,
+        "source": "b35832350a81934b4688e36f14d4ef631916b968",
+        "test": "ca254546fb630422e7e86c8dc1467492aabcac21"
+      },
+      {
+        "pr": 4236,
+        "head": "e227508d5bb3207955b1fc9d6e414a370a412a8a",
+        "run": 49220354795,
+        "source": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368",
+        "test": "f2dd52dac2243da51fd4112abbad4eb63b127375"
+      }
+    ],
+    "command": "PYTHONPATH=\"$PWD/wheel:$PWD\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q tests/test_res07_input_control.py tests/test_res07_input_identity.py tests/test_res07_legacy_schema_types.py --junitxml=combined.xml",
+    "result": {
+      "passed": 79,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "f379392f22e1ab3070a5b2fde11f7c0f4b80c0bb55cf5077b837c84dfb39a544",
+      "loaded_manifest_sha256": "7591fb9927f525c1ebd3975448b056acb47d20f1a39a6fa6aa8f3c0919490579"
+    },
+    "loaded_blobs": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/legacy_playlist_state.py": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+      "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "backup_historical.py": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "backup_legacy_state.py": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "ingest/bundle.py": "8c1189647da75d78e88209686e326c85d460c818",
+      "ingest/restore.py": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "legacy_transcription.py": "b35832350a81934b4688e36f14d4ef631916b968",
+      "legacy_transcription_schema.py": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+      "reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+      "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368"
+    }
+  },
+  "limitations": {
+    "windows_source": "NOT_RUN locally; dedicated child gate pending",
+    "installed_current_full": "NOT_RUN",
+    "actual_asr_inference": "NOT_RUN",
+    "physical_nvda": "NOT_RUN",
+    "ceu_promotion": "NONE"
+  }
+}

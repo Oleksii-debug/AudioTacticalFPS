@@ -195,23 +195,36 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
         if stream.read(1) or os.fstat(stream.fileno()).st_nlink != 1:
             raise ValueError('A historical recording changed during verification.')
         _cancel(cancelled)
+    _cancel(cancelled)
     if digest.hexdigest() != item['sha256']:
         raise ValueError('A historical queue recording failed its complete checksum.')
     pin = file_identity(before) + (change_time,)
-    if native_identity(path) != pin:
-        raise ValueError('A historical recording changed before verification was acknowledged.')
+    observed = native_identity(path)
     _cancel(cancelled)
+    if observed != pin:
+        raise ValueError('A historical recording changed before verification was acknowledged.')
     # The first immutable reader has now closed. Timestamps are not content
     # identities: a rewrite with restored mtime can fall within one filesystem
     # timestamp quantum. Reopen under the same immutable ownership contract and
     # re-attest the complete bounded bytes before acknowledging this snapshot.
     rechecked, remaining = sha256(), before.st_size
+    observer_error = None
+
+    def check_replay():
+        nonlocal observer_error
+        try:
+            _cancel(cancelled)
+        except RuntimeError as error:
+            # RenderCancelled and other observer failures are not file changes.
+            observer_error = error
+            raise
+
     try:
         with verified_reader(path, expected_identity=file_identity(before)) as stream:
             if stream_change_time(stream) != change_time:
                 raise ValueError('A historical recording changed before verification was acknowledged.')
             while remaining:
-                _cancel(cancelled)
+                check_replay()
                 block = stream.read(min(1024**2, remaining))
                 if not block:
                     raise ValueError('A historical recording changed before verification was acknowledged.')
@@ -219,14 +232,18 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
                 rechecked.update(block)
             if stream.read(1):
                 raise ValueError('A historical recording changed before verification was acknowledged.')
-            _cancel(cancelled)
+            check_replay()
             if rechecked.hexdigest() != item['sha256']:
                 raise ValueError('A historical recording changed before verification was acknowledged.')
     except RuntimeError as error:
+        if error is observer_error:
+            raise
         raise ValueError('A historical recording changed before verification was acknowledged.') from error
-    if native_identity(path) != pin:
-        raise ValueError('A historical recording changed before verification was acknowledged.')
     _cancel(cancelled)
+    observed = native_identity(path)
+    _cancel(cancelled)
+    if observed != pin:
+        raise ValueError('A historical recording changed before verification was acknowledged.')
     return pin
 
 

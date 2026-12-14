@@ -113,3 +113,125 @@ def test_provenance_final_ack(tmp_path, monkeypatch, stop, mode):
             name = 'assets/' + item['sha256'] + '.wav'
             expected[name] = tmp_path / name
         assert run() == expected
+
+
+@pytest.mark.parametrize('point', ['first-block', 'final-check'])
+@pytest.mark.parametrize('error_kind', ['runtime', 'cancelled'])
+def test_pcm_replay_preserves_observer_exception(tmp_path, monkeypatch, point, error_kind):
+    from contextlib import contextmanager
+    from carr_library.audio.jobs import RenderCancelled
+    path, item = pcm(tmp_path)
+    original_reader = legacy.verified_reader
+    original = path.read_bytes()
+    error = (RuntimeError('observer failure') if error_kind == 'runtime'
+             else RenderCancelled('observer cancelled'))
+    opened, active, checks = 0, False, 0
+
+    @contextmanager
+    def reader(*args, **kwargs):
+        nonlocal opened, active
+        opened += 1
+        replay = opened == 3  # initial PCM, first identity, replay PCM
+        with original_reader(*args, **kwargs) as stream:
+            active = replay
+            try:
+                yield stream
+            finally:
+                active = False
+
+    def cancelled():
+        nonlocal checks
+        if active:
+            checks += 1
+            if checks == (1 if point == 'first-block' else 2):
+                raise error
+        return False
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, 'verified_reader', reader)
+        with pytest.raises(type(error)) as caught:
+            legacy.verify_pcm(path, item, cancelled=cancelled)
+        assert caught.value is error
+        assert opened == 3 and not active
+    assert path.read_bytes() == original
+    assert legacy.verify_pcm(path, item) == legacy.native_identity(path)
+
+
+@pytest.mark.parametrize('reader_number', [1, 3])
+def test_pcm_stop_after_reader_settlement_prevents_another_open(tmp_path, monkeypatch, reader_number):
+    from contextlib import contextmanager
+    path, item = pcm(tmp_path)
+    original_reader = legacy.verified_reader
+    original = path.read_bytes()
+    opened, stopped = 0, False
+
+    @contextmanager
+    def reader(*args, **kwargs):
+        nonlocal opened, stopped
+        opened += 1
+        number = opened
+        with original_reader(*args, **kwargs) as stream:
+            yield stream
+        if number == reader_number:
+            stopped = True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, 'verified_reader', reader)
+        with pytest.raises(InterruptedError):
+            legacy.verify_pcm(path, item, cancelled=lambda: stopped)
+        assert opened == reader_number
+    assert path.read_bytes() == original
+    assert legacy.verify_pcm(path, item) == legacy.native_identity(path)
+
+
+@pytest.mark.parametrize('identity_number', [1, 2])
+@pytest.mark.parametrize('stop', [False, True])
+def test_pcm_stop_precedes_identity_conflict_after_successful_observation(tmp_path, monkeypatch,
+                                                                       identity_number, stop):
+    path, item = pcm(tmp_path)
+    original_identity = legacy.native_identity
+    original = path.read_bytes()
+    observations, stopped = 0, False
+
+    def identity(value):
+        nonlocal observations, stopped
+        result = original_identity(value)
+        observations += 1
+        if observations == identity_number:
+            stopped = stop
+            return result + ('different',)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, 'native_identity', identity)
+        with pytest.raises(InterruptedError if stop else ValueError):
+            legacy.verify_pcm(path, item, cancelled=lambda: stopped)
+        assert observations == identity_number
+    assert path.read_bytes() == original
+    assert legacy.verify_pcm(path, item) == original_identity(path)
+
+
+def test_pcm_replay_native_reader_conflict_still_reports_changed_recording(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    path, item = pcm(tmp_path)
+    original_reader = legacy.verified_reader
+    original = path.read_bytes()
+    error = RuntimeError('native reader identity conflict')
+    opened = 0
+
+    @contextmanager
+    def reader(*args, **kwargs):
+        nonlocal opened
+        opened += 1
+        if opened == 3:
+            raise error
+        with original_reader(*args, **kwargs) as stream:
+            yield stream
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, 'verified_reader', reader)
+        with pytest.raises(ValueError, match='changed before verification') as caught:
+            legacy.verify_pcm(path, item)
+        assert caught.value.__cause__ is error
+    assert path.read_bytes() == original
+    assert legacy.verify_pcm(path, item) == legacy.native_identity(path)

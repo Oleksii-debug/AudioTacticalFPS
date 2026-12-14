@@ -1,0 +1,104 @@
+name: RES-12 reviewed backup merge ownership and reopened library
+
+on:
+  pull_request:
+    branches: [resonance/product-completion-current-20261204, carr-library]
+    paths:
+      - '.github/workflows/res12-merge-review-ownership.yml'
+      - 'carr-library/src/carr_library/ui/backup_merge_dialog.py'
+      - 'carr-library/src/carr_library/ui/backup_merge_labels.py'
+      - 'carr-library/src/carr_library/ui/backup_capacity.py'
+      - 'carr-library/src/carr_library/backup_merge*.py'
+      - 'carr-library/tests/ui/test_backup_merge_dialog.py'
+      - 'carr-library/tests/storage/test_backup_merge.py'
+      - 'carr-library/tests/storage/test_backup_merge_content_stop.py'
+      - 'carr-library/tests/storage/test_res12_merge_decision_snapshot.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res12-merge-review-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      TESTED_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.TESTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind exact source and declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res12-merge-review-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git rev-parse HEAD > res12-merge-review-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > res12-merge-review-results/tested-tree.txt
+          git rev-parse HEAD:carr-library/src > res12-merge-review-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > res12-merge-review-results/dependencies.json
+      - name: Require actual backup merge, reopened data and strict review regressions
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/ui/test_backup_merge_dialog.py \
+            tests/storage/test_backup_merge.py \
+            tests/storage/test_backup_merge_content_stop.py \
+            tests/storage/test_res12_merge_decision_snapshot.py \
+            2>&1 | tee res12-merge-review-results/strict-source.txt
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git diff --exit-code HEAD -- src tests scripts
+      - name: Retain primary results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res12-merge-review-${{ matrix.os }}-${{ env.TESTED_SHA }}
+          path: carr-library/res12-merge-review-results/
+          if-no-files-found: error
+          retention-days: 30

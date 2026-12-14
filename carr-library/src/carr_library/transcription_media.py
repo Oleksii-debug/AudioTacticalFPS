@@ -104,16 +104,23 @@ def review_media_batch(library_root, job_id, *, cancelled):
     """Use the converter's existing read-only lock and full receipt verifier."""
     check_cancelled(cancelled)
     media = MediaConversionService(library_root)
+    check_cancelled(cancelled)
     job = media._job(job_id)
+    check_cancelled(cancelled)
     with project_lock(job):
         check_cancelled(cancelled)
         media._current()
+        check_cancelled(cancelled)
         definition = read_definition(job)
-        state = mt.validate_job(read_json(job / 'job.json', limit=mt.MAX_METADATA_BYTES),
-                                definition)
+        check_cancelled(cancelled)
+        raw_state = read_json(job / 'job.json', limit=mt.MAX_METADATA_BYTES)
+        check_cancelled(cancelled)
+        state = mt.validate_job(raw_state, definition)
+        check_cancelled(cancelled)
         if state['status'] != 'complete':
             raise ValueError('Finish the selected media conversion batch before transcription.')
         receipts = verified_results(job, definition, cancelled=cancelled)
+        check_cancelled(cancelled)
         if len(receipts) != state['total']:
             raise ValueError('The selected media conversion batch is incomplete.')
         tracks = []
@@ -122,13 +129,21 @@ def review_media_batch(library_root, job_id, *, cancelled):
             output = receipt['output']
             validate_media_provenance(receipt, dict(relative=output['path'],
                 bytes=output['bytes'], sha256=output['sha256']))
+            check_cancelled(cancelled)
             path = job / 'results' / f"{receipt['index']:06d}" / output['path']
             verify_retained_pcm(path, receipt)
+            check_cancelled(cancelled)
             tracks.append(MediaTrack(path, canonical(receipt)))
         check_cancelled(cancelled)
-        if (read_definition(job) != definition or
-                mt.validate_job(read_json(job / 'job.json', limit=mt.MAX_METADATA_BYTES),
-                                definition) != state):
+        current_definition = read_definition(job)
+        check_cancelled(cancelled)
+        if current_definition != definition:
+            raise ValueError('The reviewed media conversion batch changed.')
+        raw_state = read_json(job / 'job.json', limit=mt.MAX_METADATA_BYTES)
+        check_cancelled(cancelled)
+        current_state = mt.validate_job(raw_state, definition)
+        check_cancelled(cancelled)
+        if current_state != state:
             raise ValueError('The reviewed media conversion batch changed.')
         media._current()
     check_cancelled(cancelled)
