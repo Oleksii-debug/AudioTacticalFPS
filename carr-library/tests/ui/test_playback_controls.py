@@ -1075,3 +1075,38 @@ def test_audio_studio_reports_windows_inventory_oserror_without_second_enumerati
     assert dialog.playback_device.items == ["Windows default output"]
     assert dialog.playback_device.selection == 0
     assert messages[-1] == ("WinMM inventory unavailable", True)
+
+
+def test_audio_studio_keeps_default_output_when_windows_identity_validation_fails(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows identity validation must not enumerate capabilities separately"))
+    monkeypatch.setattr(devices_module, "output_devices",
+                        lambda: (_ for _ in ()).throw(ValueError("invalid playback identity")))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == (
+        "Explicit output selection is unavailable. Windows default output remains available. invalid playback identity",
+        True,
+    )
