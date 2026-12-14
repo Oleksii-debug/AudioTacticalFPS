@@ -355,7 +355,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5f667e8506e81377717d2ebe77fc3f51d168de2e",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49352632356",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49351192780",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4365#issuecomment-7708812487"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4365#issuecomment-7708812487",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7708933942"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182",
@@ -372,8 +373,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320721252",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49352632356"
       ],
-      "blocker": "D03-B remains IN_PROGRESS. Live #2204 receiver is d51f87eebcf2406aea7341f38c6686ce32a051da. #4354 wrapped-multi-turn candidate head 36f2c5bbf80be290fe6eb7011c6e3957cafa1190 remains QUEUED on its exact old receiver base; its function hunks are disjoint from review-role attribution but share dialogue_suggestions.py. #4381 is the receiver-anchored named-review/temporal-prefill successor on exact base d51f87eebcf2406aea7341f38c6686ce32a051da, head 5f667e8506e81377717d2ebe77fc3f51d168de2e. New exact run 49352632356 is PENDING with no jobs; prior run 49351192780 remains QUEUED on superseded head b21d4f0006b8e5a639987392030c36fc69c893ea and is not acceptance. #4365 was closed as a stale-base duplicate after verifying #4381 contains all 13 of its test functions, the same UI blob df004d89fb04f0758195f2257da1f2b4a1a8cd1b, and a strict superset of its temporal/discourse guard; its old run 49336551538 remains PENDING on head 427e2b9ecd2d2c2da136151f6a3af26cb09e3120 and is historical only. The #4381 branch advanced after a new adversarial reproduction; preserve both old run identities. Product selector still omits test_res03_dialogue_reporting_context.py. Independent literary quality, physical listening, native Windows/NVDA and common-candidate acceptance remain separate.",
-      "next_action": "Consume exact #4381 current-head run 49352632356 after its Ubuntu/Windows jobs materialize; inspect primary logs/JUnit and tested SHA. Do not count superseded #4381 run 49351192780 or closed #4365 run 49336551538. Consume #4354 exact run 49320721252 separately. After both source gates are terminal PASS, re-read current #2204 receiver and all changed-path preimages; compose the disjoint wrapped-turn and named-review/temporal-prefill changes exactly once on a fresh receiver branch with expected-head protection. Add tests/audio/test_res03_dialogue_reporting_context.py exactly once to the then-current product Source+Installed selector (the present 83-selector union does not include it), then run exact Windows/Ubuntu Source+Installed and inspect installed origin/JUnit. Keep D03-B IN_PROGRESS until full episode/quality and independent listening/manual acceptance; D03-C remains separate.",
+      "blocker": "D03-B remains IN_PROGRESS. Live #2204 receiver is d51f87eebcf2406aea7341f38c6686ce32a051da. #4354 wrapped-multi-turn candidate head 36f2c5bbf80be290fe6eb7011c6e3957cafa1190 remains QUEUED on its exact old receiver base. #4381 current receiver-anchored head 5f667e8506e81377717d2ebe77fc3f51d168de2e is PENDING with no jobs; superseded run49351192780 remains QUEUED on b21d4f... and is not acceptance. #4365 is closed as stale-base duplicate; run49336551538 remains historical PENDING on 427e2b... only. #4380's 83-selector branch includes the reporting-context test path but carries stale source/test blobs b02f23d/dbe20cd; current #4381 postimages are 70a660a1/757d84d9. Refresh content, not path, after exact donor PASS. Three other donor tests remain absent until #4323 and #4373 source scopes are received. Independent literary quality, physical listening, native Windows/NVDA and common-candidate acceptance remain separate.",
+      "next_action": "Consume exact #4381 current-head run 49352632356 after its Ubuntu/Windows jobs materialize; inspect primary logs/JUnit and tested SHA. Do not count superseded #4381 run 49351192780 or closed #4365 run 49336551538. Consume #4354 exact run 49320721252 separately. After both source gates are terminal PASS, re-read current #2204 receiver and all changed-path preimages; compose the disjoint wrapped-turn and named-review/temporal-prefill changes exactly once on a fresh receiver branch with expected-head protection. The #4380 83-selector candidate already contains test_res03_dialogue_reporting_context.py, so do not add that path twice; however its source/test blobs are stale relative to #4381 head and must be refreshed during composition. The three missing donor tests from #4323/#4373 must be received before adding their selectors. Require fresh exact Windows/Ubuntu Source+Installed and inspect installed origin/JUnit. Keep D03-B IN_PROGRESS until full episode/quality and independent listening/manual acceptance; D03-C remains separate.",
       "updated_utc": "2026-12-14T16:58:52Z"
     },
     {
@@ -4831,7 +4832,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:03:32.396Z",
+  "updated_utc": "2026-12-14T18:06:06.965Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5918,6 +5919,26 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336551538",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320721252"
+    ]
+  },
+  "res15_apstep33_d03_postimage_coverage_reconciliation_20261214": {
+    "status": "D03_TEST_PATH_ALREADY_IN_83_SELECTOR_BUT_BLOB_STALE",
+    "selector_branch": "resonance/product-completion-live-ceu-union-83-20261214",
+    "selector_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_test_blob": "dbe20cd89ef552ac40e40899976ec317346cc58b",
+    "current_d03_head": "5f667e8506e81377717d2ebe77fc3f51d168de2e",
+    "current_source_blob": "70a660a1ffd4b2499117c85648b575aaa33dd488",
+    "current_test_blob": "757d84d98ad54f24aea8cc61a17eef28058815a3",
+    "disposition": "Do not add the D03 test path twice. Refresh its file content only after exact donor source PASS. Keep #4380 frozen while exact product and RES-08 runs are queued. Receive #4323 and #4373 donor tests before adding their three missing selectors.",
+    "missing_donor_tests": [
+      "carr-library/tests/language_qualification/test_catalog.py",
+      "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "carr-library/tests/audio/test_res01_voice_final_admission.py"
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7708933942",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5f667e8506e81377717d2ebe77fc3f51d168de2e"
     ]
   }
 }
