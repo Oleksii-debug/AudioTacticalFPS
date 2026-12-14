@@ -2401,5 +2401,76 @@
     "next_action": "Coordinate existing RES14 reseal after exact #4324 gate, re-read live receiver/pins, receive only qualified composition. No unchanged source/diagnostic rerun. Use existing #3942 actual trace contract when authorized.",
     "updated_utc": "2026-12-14T19:18:24Z",
     "new_done_ceu_ids": []
+  },
+  "scenario_mxmzo6r0_y7mxlb9_apstep27_d12b_hybrid_fallback_static_audit_20261214": {
+    "status": "STATIC_REVIEW_COMPLETE_NATIVE_TRACE_BLOCKED",
+    "updated_utc": "2026-12-14T19:42:00Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-2:27]",
+    "diagnostic_pr": {
+      "number": 3942,
+      "branch": "res11/d12-p8-passive-stage-trace-20261210",
+      "base_sha": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "head_sha": "e8a968fd492c541def634ad41496ef48cbad771b",
+      "draft": true,
+      "changed_paths": [
+        "carr-library/scripts/observe_p8_ordinary_stages.py",
+        "carr-library/scripts/run_p8_stage_trace.py",
+        "carr-library/scripts/test_p8_stage_trace.py"
+      ]
+    },
+    "original_failure": {
+      "run": 48499847329,
+      "job": 148993198049,
+      "artifact": 16381300840,
+      "report_sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "scopes": 384,
+      "mismatches": 23,
+      "ordinals": [
+        19,
+        34,
+        53,
+        55,
+        70,
+        73,
+        78,
+        88,
+        100,
+        111,
+        121,
+        172,
+        176,
+        197,
+        210,
+        221,
+        266,
+        292,
+        302,
+        338,
+        339,
+        359,
+        367
+      ]
+    },
+    "synthetic_verification": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "actual_model_calls": 0,
+      "full_ci": "NOT_RUN"
+    },
+    "static_audit": {
+      "source_path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "source_blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+      "behavior": "When semantic ranking is empty, search_windowed returns lexical_keys if lexical hits exist; existing tests intentionally preserve lexical matches crossing tokenizer windows and bounded-tail matches. With no lexical hits and no semantic admission, the result remains empty.",
+      "test_blobs": {
+        "semantic_window_page_ranking": "0b3a81d9678faae735ef973b7d651144bb2c8f54",
+        "thematic_semantic_windows": "eddd84941316cfdf1c0994d04b0fd58e8afd8287"
+      },
+      "interpretation": "The four ordinary-only negative returns (266, 292, 339, 367) may be expected hybrid lexical fallback, but runtime confirmation is required. This does not explain the 19 reverse mismatches."
+    },
+    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942#issuecomment-7711804178",
+    "blocker": "No authorized isolated native Linux executor with both previously sealed local model bundles is available in this run. The original ordinary FAIL and independent V3-08 quality failure remain unchanged; no threshold or model changes are authorized.",
+    "next_action": "Only an authorized operator with the exact #3942 checkout, unchanged archived FAIL bytes and both already-sealed bundles may execute the one-time isolated native trace. Require exact 384-scope original admission reproduction before classifying any mismatch; inspect first lexical hits and semantic returned keys for the four ordinary-only cases. Do not acquire models, retry inference, alter thresholds, or promote D12-B. Keep D12-B IN_PROGRESS."
   }
 }
