@@ -3724,25 +3724,55 @@
         "whole_criterion_promoted": false
       },
       "res04_recording_progress_authority_20261214": {
-        "status": "SOURCE_PATCH_PENDING_QUALIFICATION",
+        "status": "SOURCE_PASS_INTEGRATED",
         "candidate_sha": "e0512170644a8cd49d1a08fb43528da852ecb06c",
         "parent_sha": "5e1f532ae4545b8cc65a1f3838bfaba049164ed8",
         "evidence_urls": [
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4120",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e0512170644a8cd49d1a08fb43528da852ecb06c",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49198155277"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49198155277",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49198155277/job/151349045710",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49198155277/job/151349046063",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c89af1fc9c100754f8db1d4cd634a286a9813dba",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e0512170644a8cd49d1a08fb43528da852ecb06c...c89af1fc9c100754f8db1d4cd634a286a9813dba",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49204833422"
         ],
-        "verified_scope": "Static analysis: deferred measured recording progress previously tested only current/busy, allowing a retired capture callback to update a newer capture or device discovery; native gauge reentry could also cancel before label publication. Bind callback to operation generation, current desktop, non-closing/non-cancelled state; recheck after gauge Pulse. Four controlled regression cases added. Both complete postimages read back byte-identically. Source execution NOT_RUN; dual-OS CI queued; not integrated. No physical or whole CEU claim.",
+        "verified_scope": "Static analysis: deferred measured recording progress previously tested only current/busy, allowing a retired capture callback to update a newer capture or device discovery; native gauge reentry could also cancel before label publication. Bind callback to operation generation, current desktop, non-closing/non-cancelled state; recheck after gauge Pulse. Four controlled regression cases added. Both complete postimages read back byte-identically. Source execution NOT_RUN; dual-OS CI queued; not integrated. No physical or whole CEU claim.\nExact donor CI 49198155277 primary logs independently read: 2+50+312=364 PASS plus 10 subtests per OS, all four new regressions PASS, 0 failures/skips. Upload digests match artifact metadata; archive bytes not independently downloaded. Before merge both receiver preimage blobs matched expected; #4120 merged c89af1fc9c100754f8db1d4cd634a286a9813dba, both postimages identical at merge and observed product head. Compare donor to merge ahead54/behind0, 50 changed paths, no recording/operation_progress/media_handoff named path changes; no blanket candidate compatibility or physical claim.",
         "postimages": {
           "carr-library/src/carr_library/ui/recording_dialog.py": "f684bfbe1ca67acf30e1b27495c2e7020651ca69",
           "carr-library/tests/ui/test_recording_dialog.py": "e720394bafd2433ebb8a7ba0fb17fee613679af5"
         },
-        "pending_pr": 4120,
-        "pending_run": 49198155277,
+        "pending_pr": null,
+        "pending_run": 49204833422,
         "blocker": "D04-B actual supported input endpoint remains unaccepted; previous DirectShow -5 and WinMM 1 retained. D04-C manual physical/NVDA and independent acoustic acceptance separate.",
-        "next_action": "Consume exact #4120 natural recording source qualification; confirm four added regression cases and existing suites on Windows/Linux, verify current two preimages before integrating into #2204. No duplicate CI. D04-A remains DONE; no promotion of D04-B/C without actual evidence.",
-        "updated_utc": "2026-12-14T02:24:05Z",
-        "whole_criterion_promoted": false
+        "next_action": "Consume existing integrated product run49204833422; no duplicate source CI. Actual supported endpoint and independent manual/NVDA/acoustic acceptance remain required.",
+        "updated_utc": "2026-12-14T03:22:43.414Z",
+        "whole_criterion_promoted": false,
+        "integration": {
+          "merged_sha": "c89af1fc9c100754f8db1d4cd634a286a9813dba",
+          "identical_postimages": 2,
+          "integrated_run": 49204833422,
+          "integrated_run_status": "pending"
+        },
+        "source_receipt": {
+          "tests_per_os": 364,
+          "subtests_per_os": 10,
+          "regressions_per_os": 4,
+          "failed": 0,
+          "skipped": 0,
+          "artifacts": [
+            {
+              "id": 16713887831,
+              "sha256": "63e707a47a5e63eb03bae80e50c413b7f34698c42f9aadbc32b0c688df153623",
+              "bytes": 6613
+            },
+            {
+              "id": 16713754504,
+              "sha256": "76125c172660a1e5f1d300f4624b655b5749c41626b0ab9885039d8492157bfd",
+              "bytes": 6682
+            }
+          ]
+        }
       }
     },
     {
