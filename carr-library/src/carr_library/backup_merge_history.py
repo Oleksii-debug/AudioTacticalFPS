@@ -66,7 +66,8 @@ def copy_checked(source, target, entry, *, cancelled=lambda: False):
     check_stop(cancelled)
 
 
-def _validate_manifest(value):
+def _validate_manifest(value, *, cancelled=lambda: False):
+    check_stop(cancelled)
     if (type(value) is not dict or set(value) != {'kind', 'version', 'review_sha256', 'inputs', 'decisions', 'entries'}
             or value['kind'] != 'carr-backup-merge-history' or type(value['version']) is not int
             or value['version'] != 1 or not isinstance(value['review_sha256'], str)
@@ -74,12 +75,15 @@ def _validate_manifest(value):
             or type(value['inputs']) is not list or len(value['inputs']) != 2
             or any(not isinstance(item, str) or not _HASH.fullmatch(item) for item in value['inputs'])
             or type(value['decisions']) is not dict or len(value['decisions']) > MAX_ENTRIES
-            or any(not isinstance(key, str) or not _HASH.fullmatch(key) or choice not in ('first', 'second')
-                   for key, choice in value['decisions'].items())
             or type(value['entries']) is not list or not 1 <= len(value['entries']) <= MAX_ENTRIES):
         raise ValueError('Invalid authenticated merge history manifest.')
+    for key, choice in value['decisions'].items():
+        check_stop(cancelled)
+        if not isinstance(key, str) or not _HASH.fullmatch(key) or choice not in ('first', 'second'):
+            raise ValueError('Invalid authenticated merge history manifest.')
     total, names = 0, set()
     for row in value['entries']:
+        check_stop(cancelled)
         if (type(row) is not dict or set(row) != {'label', 'source', 'kind', 'sha256', 'size_bytes'}
                 or not isinstance(row['label'], str) or not 1 <= len(row['label']) <= 2048
                 or '\x00' in row['label'] or row['source'] not in ('first', 'second')
@@ -94,6 +98,7 @@ def _validate_manifest(value):
         total += row['size_bytes']
         if total > MAX_TOTAL:
             raise ValueError('Merge history exceeds its byte budget.')
+    check_stop(cancelled)
     return value
 
 
@@ -127,6 +132,7 @@ def state_paths(root, *, cancelled=lambda: False):
                 if child.name not in {'manifest.json', 'files'} or child.name in names:
                     raise ValueError('Incomplete or unexpected merge history archive.')
                 names.add(child.name)
+        check_stop(cancelled)
         if names != {'manifest.json', 'files'}:
             raise ValueError('Incomplete or unexpected merge history archive.')
         manifest_path = archive / 'manifest.json'
@@ -135,17 +141,21 @@ def state_paths(root, *, cancelled=lambda: False):
             raise ValueError('Merge history manifest exceeds its bound.')
         with verified_reader(manifest_path, expected_identity=file_identity(before)) as stream:
             raw = stream.read(before.st_size + 1)
+        check_stop(cancelled)
         if len(raw) != before.st_size or sha256(raw).hexdigest() != archive.name:
             raise ValueError('Merge history manifest identity differs.')
         value = _validate_manifest(json.loads(raw, object_pairs_hook=_unique_object,
-            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite merge history.'))))
+            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite merge history.'))),
+            cancelled=cancelled)
         files = archive / 'files'
         regular(files, directory=True)
         expected = {}
         for row in value['entries']:
+            check_stop(cancelled)
             previous = expected.setdefault(row['sha256'], row['size_bytes'])
             if previous != row['size_bytes']:
                 raise ValueError('Merge history content identity has contradictory sizes.')
+        check_stop(cancelled)
         observed = set()
         with os.scandir(files) as members:
             for member in members:
@@ -158,6 +168,7 @@ def state_paths(root, *, cancelled=lambda: False):
                 if info.st_nlink != 1 or info.st_size != expected[member.name]:
                     raise ValueError('Merge history payload ownership or size differs.')
                 result.append(path)
+        check_stop(cancelled)
         if observed != set(expected):
             raise ValueError('Merge history payload is missing.')
         result.append(manifest_path)
@@ -212,7 +223,8 @@ def write_history(root, inputs, review_sha256, decisions, members, *, cancelled=
                     copy_checked(data, target, entry, cancelled=cancelled)
             entries.append(row)
         value = _validate_manifest(dict(kind='carr-backup-merge-history', version=1,
-            review_sha256=review_sha256, inputs=list(inputs), decisions=decisions, entries=entries))
+            review_sha256=review_sha256, inputs=list(inputs), decisions=decisions, entries=entries),
+            cancelled=cancelled)
         raw = canonical(value)
         if len(raw) > MAX_MANIFEST:
             raise ValueError('Merge history manifest exceeds its byte budget.')
