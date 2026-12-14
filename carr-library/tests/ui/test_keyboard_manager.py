@@ -890,3 +890,53 @@ def test_keymap_error_localization(raw, english, ukrainian):
     assert str(error.value) == english
     assert dialog_text("en", diagnostic_argument(error.value)) == english
     assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
+
+
+def test_keymap_picker_preserves_primary_failure_when_destroy_also_fails(manager):
+    dialog = dialog_double(manager)
+    primary = RuntimeError('Synthetic picker failure')
+    cleanup = OSError('Synthetic picker cleanup failure')
+    destroyed = []
+
+    class BrokenChooser:
+        def ShowModal(self):
+            raise primary
+
+        def Destroy(self):
+            destroyed.append(True)
+            raise cleanup
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: BrokenChooser(),
+        FD_OPEN=2, FD_FILE_MUST_EXIST=4, ID_OK=1,
+    )
+    with pytest.raises(RuntimeError) as caught:
+        dialog._choose_keymap_path(importing=True)
+
+    assert caught.value is primary
+    assert destroyed == [True]
+    assert any('Keyboard dialog cleanup also failed: OSError' in note
+               for note in caught.value.__notes__)
+
+
+def test_keymap_picker_does_not_suppress_process_control_from_destroy(manager):
+    dialog = dialog_double(manager)
+    primary = RuntimeError('Synthetic picker failure')
+    interrupt = KeyboardInterrupt('Synthetic picker cleanup interrupt')
+
+    class InterruptedChooser:
+        def ShowModal(self):
+            raise primary
+
+        def Destroy(self):
+            raise interrupt
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: InterruptedChooser(),
+        FD_OPEN=2, FD_FILE_MUST_EXIST=4, ID_OK=1,
+    )
+    with pytest.raises(KeyboardInterrupt) as caught:
+        dialog._choose_keymap_path(importing=True)
+
+    assert caught.value is interrupt
+    assert caught.value.__context__ is primary
