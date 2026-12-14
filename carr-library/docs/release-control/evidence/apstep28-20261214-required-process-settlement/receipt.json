@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "criterion": "D17-B",
+  "scope": "SCOPED_LOCAL_EXECUTION_AND_PATCH_PUBLISHED_SOURCE_CI_QUEUED",
+  "whole_criterion_promoted": false,
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:28",
+  "base_sha": "7772647d628401252caf4bdcd1033254aa2ad739",
+  "base_tree": "095361be00c20c42382435c00bc1cf38ff04e2d5",
+  "initial_sha": "59b65fd0c639e0a10c036d2fcfec6acc11661d20",
+  "candidate_sha": "1e7d9add9d53f0dee2045a4b5ce847dd59001487",
+  "candidate_tree": "7cc0b50e138b0c883873c7ea2ffd2e3b03b34523",
+  "pr": 4245,
+  "preimages": {
+    "carr-library/scripts/ci_check.py": "42901add4cb48491436016d05c27d4cc590cc1c1",
+    "carr-library/tests/packaging/test_ci_check.py": "e967b1ba30d9fa60c5a447c914ab06ebd77fcc29"
+  },
+  "postimages": {
+    "carr-library/scripts/ci_check.py": "a91a9e4c1eea8b51fc35561802b7ee220a3876ae",
+    "carr-library/tests/packaging/test_ci_check.py": "4bdb44e07dd9f758d0e7dd45066be9af6329a83d",
+    ".github/workflows/res15-process-settlement-apstep28.yml": "0f827b090b292a2de792b9a33cc68c81350d325b"
+  },
+  "local_execution": {
+    "environment": "Linux CPython 3.13.5, exact extracted _run_test_process and real product process-family ownership from historical wheel, regular temporary files; only wait/cleanup error injection and observed relay wrapper. No full installed application verdict.",
+    "function_before": {
+      "bytes": 2646,
+      "fnv64": "2f5010ea3359edcb"
+    },
+    "function_after": {
+      "bytes": 3435,
+      "fnv64": "aeef00ff6c1ca142"
+    },
+    "baseline": {
+      "pass": 7,
+      "fail": 9
+    },
+    "corrected": {
+      "pass": 16,
+      "fail": 0
+    },
+    "archive_id": 16715140965,
+    "archive_run": 49199833949,
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "outer_and_wheel_crc": "PASS",
+    "exact_owner_blobs": {
+      "capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "local_script_sha256": "be7cec82de9e1fed2f486c2efa3e2a719eda4ade21fd44aa5d2e151db0c59c43",
+    "stdout_sha256": "02a62275a8d199f099f1677bc97438b44fc692e2c19ddc157b583f2b9291801e",
+    "stdout": [
+      "FAIL ValueError OSError ('OSError', 'ValueError')",
+      "FAIL ValueError KeyboardInterrupt missing diagnostic",
+      "FAIL ValueError SystemExit missing diagnostic",
+      "FAIL KeyboardInterrupt OSError ('OSError', 'KeyboardInterrupt')",
+      "FAIL KeyboardInterrupt KeyboardInterrupt ('KeyboardInterrupt', 'KeyboardInterrupt')",
+      "FAIL KeyboardInterrupt SystemExit ('SystemExit', 'KeyboardInterrupt')",
+      "FAIL SystemExit OSError ('OSError', 'SystemExit')",
+      "FAIL SystemExit KeyboardInterrupt ('KeyboardInterrupt', 'SystemExit')",
+      "FAIL SystemExit SystemExit ('SystemExit', 'SystemExit')",
+      "BASE (7, 9)",
+      "FIX (16, 0)"
+    ],
+    "assertions": "original exact exception object; diagnostic type only; actual family quiescent; child reaped; both owned spools closed; no relay on failed settlement; successful path relays both."
+  },
+  "ci": {
+    "first_run": 49223837851,
+    "first_result": "FAIL_WORKFLOW_YAML_ZERO_JOBS",
+    "reason": "YAML scanner locally reproduced: plain run scalar containing --only-binary=:all: followed by a space. Changed to block scalar. No product tests ran in first run.",
+    "successor_run": 49224350256,
+    "status": "QUEUED",
+    "jobs": [
+      {
+        "id": 151433056663,
+        "os": "Linux",
+        "status": "QUEUED"
+      },
+      {
+        "id": 151433057087,
+        "os": "Windows",
+        "status": "QUEUED"
+      }
+    ],
+    "command": "cd carr-library && python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_ci_check.py tests/packaging/test_ci_check_spawn_origins.py --junitxml=source.xml && python -B scripts/res15_check_junit.py source.xml"
+  },
+  "observed_live_product": {
+    "sha": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+    "run": 49224221187,
+    "status": "PENDING",
+    "previous_exact_run": 49223608299,
+    "previous_status": "CANCELLED",
+    "parent_delta": "3 commits ahead, 0 behind, only translation_terminology.py, test_translation_advanced.py, and a terminology receipt; both changed-path preimages plus four owner blobs unchanged.",
+    "ancestry_checked_at": "7772647d628401252caf4bdcd1033254aa2ad739",
+    "merged_ancestors": [
+      {
+        "pr": 3307,
+        "sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "ahead": 641,
+        "behind": 0,
+        "limit": "300 returned compare paths; no full file equivalence"
+      },
+      {
+        "pr": 4059,
+        "sha": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+        "ahead": 230,
+        "behind": 0,
+        "changed_since_merge": []
+      },
+      {
+        "pr": 4066,
+        "sha": "27d66a22002a705c690d99752f12fcd6d88e240e",
+        "ahead": 225,
+        "behind": 0,
+        "changed_since_merge": [
+          ".github/workflows/res12-recovery-source.yml"
+        ]
+      },
+      {
+        "pr": 4067,
+        "sha": "c5f465d4b222eb80675d0653770160e614ff7fcb",
+        "ahead": 227,
+        "behind": 0,
+        "changed_since_merge": [
+          "recording_dialog.py",
+          "test_recording_dialog.py"
+        ]
+      },
+      {
+        "pr": 4068,
+        "sha": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+        "ahead": 216,
+        "behind": 0,
+        "changed_since_merge": [
+          "audio/media_conversion.py",
+          "tests/audio/test_media_conversion.py"
+        ]
+      }
+    ]
+  },
+  "limits": "No new production runtime patch, final release, common candidate election, CEU promotion, independent review, full Windows/native/installed/manual result. No blanket PASS carry across changed files. Local test intentionally injects errors at wait and after actual cleanup; not a claim that the OS naturally failed in all nine ways.",
+  "next_action": "Consume only existing exact two-OS run49224350256. Inspect primary logs and full suites, compare latest preimages and material owner dependencies, retire temporary branch-only workflow before normal expected-head reception if qualified. Do not retry unchanged or duplicate current product pending run. D17-B IN_PROGRESS, D17-C BLOCKED.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4245",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1e7d9add9d53f0dee2045a4b5ce847dd59001487",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49223837851",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49224350256",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49199833949/artifacts/16715140965",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49224221187",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/7772647d628401252caf4bdcd1033254aa2ad739...063ed4f873c3e37c17b6e1783b093a900b4b71a9"
+  ]
+}
