@@ -27,6 +27,11 @@ _LANGUAGE = re.compile('[a-z]{2,3}(?:-[a-z0-9]{2,8})*')
 _MAX_LANGUAGES = 1024
 
 
+def _never_cancelled():
+    """The known-pure default needs no preliminary runtime rehash."""
+    return False
+
+
 def _locale(value):
     locale = (value.casefold().replace('_', '-')
               if type(value) is str and len(value) <= 36 and value.isascii() else '')
@@ -286,9 +291,11 @@ class NamedOpenVoiceEngine:
         _stopped(cancelled)
         return profile
 
-    def voices(self, *, cancelled=lambda: False):
+    def voices(self, *, cancelled=_never_cancelled):
         from .media_conversion import _cancellation_queries
         _, content_cancelled = _cancellation_queries(cancelled, None)
+        if cancelled is _never_cancelled:
+            content_cancelled = cancelled
         manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
@@ -309,9 +316,11 @@ class NamedOpenVoiceEngine:
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
-    def cache_identity(self, voice, *, cancelled=lambda: False):
+    def cache_identity(self, voice, *, cancelled=_never_cancelled):
         from .media_conversion import _cancellation_queries
         _, content_cancelled = _cancellation_queries(cancelled, None)
+        if cancelled is _never_cancelled:
+            content_cancelled = cancelled
         manifest, toolkit, carriers, _ = self._selected(voice, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
