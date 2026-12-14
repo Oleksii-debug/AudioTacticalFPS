@@ -6090,7 +6090,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T13:30:30Z",
+  "updated_utc": "2026-12-14T13:35:23.162Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6461,5 +6461,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339#issuecomment-7700491923",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293438801"
     ]
+  },
+  "res15_apstep15_mp3_fixture_xerror_check": {
+    "status": "SUPPLEMENTAL_FIXTURE_PREFLIGHT_PASS",
+    "checked_utc": "2026-12-14T13:35:23.162Z",
+    "pr": 4331,
+    "candidate_sha": "a8e895134a0879b657e208dbb394ff3d7c805650",
+    "run_id": 49293935183,
+    "local_environment": "Linux container, FFmpeg 7.1.5-0+deb13u1, CPython 3.13.5",
+    "exact_fixture": "Generated 2-second stereo MP3 with Xing/Info; zeroed only the four Xing frame-count flag bytes; compared one-byte-truncated damaged input and complete no-count control.",
+    "exact_preflight": "ffmpeg -v error -xerror -i <fixture.mp3> -f null -",
+    "observed": {
+      "damaged_exit_code": 0,
+      "valid_control_exit_code": 0
+    },
+    "conclusion": "Both intentionally damaged legacy input and valid control pass the decoder-only preflight; the product's declared MP3 extent validation remains the assertion under test. This is fixture-level Linux evidence only, not the PR's source gate, Windows result, installed/native playback or D08-C acceptance.",
+    "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331#issuecomment-7700668324",
+    "next_action": "Consume exact Windows/Linux source run49293935183 on the exact head; do not duplicate preflight or claim product qualification."
   }
 }
