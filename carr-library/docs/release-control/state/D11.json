@@ -484,7 +484,7 @@
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341",
     "updated_utc": "2026-12-14T13:30:07.010Z"
   },
-  "updated_utc": "2026-12-14T20:22:56.083Z",
+  "updated_utc": "2026-12-14T21:18:00Z",
   "res11_catalog_report_live_receiver_reconciliation_20261214": {
     "status": "SUPERSEDED_BY_RECEIVER_PR_4341",
     "gate": "D11-A",
@@ -1739,5 +1739,33 @@
     },
     "next_action": "Keep #4350 head frozen until its exact-head source and product runs reach terminal. The recorded base 9161bd3 and prior receiver 45d5af1 are stale. After terminal runs, re-read all nine #4350 changed-file preimages at live receiver bb3a133 and recompose only non-overlapping accepted postimages using expected-head protection. Require fresh exact-head Source+Installed product qualification. D11-A/B/C remain DONE.",
     "exact_head_run_note": "All five pull_request runs are pending/queued on the designated #4350 head; no acceptance yet."
+  },
+  "res15_d11_catalog_fixture_schema_failure_20261214": {
+    "status": "EXACT_LINUX_FAILURE_ROOT_CAUSE_PREPARED_DETACHED_FIX",
+    "updated_utc": "2026-12-14T21:18:00Z",
+    "candidate_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+    "pending_pr": 4350,
+    "pending_run": [
+      49328041174,
+      49328025253,
+      49328041275
+    ],
+    "failed_jobs": [
+      151789193823,
+      151789143993
+    ],
+    "verified_scope": "Both primary Linux logs independently show 39 PASS/9 FAIL in test_catalog_reports.py; all nine teardown matrix cases abort at fixture initialization before intended fault injection. LibraryApp creates schema CURRENT_SCHEMA_VERSION=6, test mistakenly tries to reopen same application DB with explicit schema_version=3; Storage rejects backwards open. Exact one-line correction uses application_module.CURRENT_SCHEMA_VERSION; standalone v3 fixture, nine assertions and product code unchanged. Detached commit and exact readback, not a local replay or CI PASS.",
+    "prepared_successor_sha": "7b46f75cf67fe5e3efd93445c3ce4bddaa9cc826",
+    "preimage_blob": "d9fc726d116a08e20c048e56590427550d45adbc",
+    "postimage_blob": "53788848f0b72fe792ef9e02147e2881f15602b0",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#issuecomment-7714259864",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328041174/job/151789193823",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328025253/job/151789143993",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7b46f75cf67fe5e3efd93445c3ce4bddaa9cc826"
+    ],
+    "blocker": "Windows old-head jobs running; successor full tests NOT_RUN and not integrated. No CEU reopening or promotion on a fixture failure.",
+    "next_action": "After old-head jobs terminal, receive one-line fixture fix on then-current #4350 head and run all nine matrix cases and full source/installed gates; preserve independent Windows failures. No active branch mutation or duplicate CI.",
+    "new_done_ceu_ids": []
   }
 }
