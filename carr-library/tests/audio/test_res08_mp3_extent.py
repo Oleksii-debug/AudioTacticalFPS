@@ -467,7 +467,9 @@ def test_mp3_extent_does_not_swallow_keyboard_interrupt_during_cursor_restore(
 
     assert path.read_bytes() == data
 
-\n\ndef test_mp3_extent_stop_during_cursor_restore_failure_preserves_stop_and_retries(tmp_path):
+
+
+def test_mp3_extent_stop_during_cursor_restore_failure_preserves_stop_and_retries(tmp_path):
     path = tmp_path / 'mp3-stop-restore-failure.mp3'
     data = _minimal_mp3_with_id3()
     path.write_bytes(data)
