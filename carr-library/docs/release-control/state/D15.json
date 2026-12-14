@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T14:26:08Z",
+  "updated_utc": "2026-12-14T15:44:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11497,124 +11497,148 @@
     "new_done_ceu_ids": []
   },
   "res15_sqlite_merge_close_only_test_assertion_apstep21_20261214": {
-  "recorded_utc": "2026-12-14T15:08:30Z",
-  "status": "EXACT_HEAD_TEST_ONLY_ASSERTION_CONFIRMED_CI_QUEUED_DO_NOT_MUTATE",
-  "pr": 4308,
-  "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
-  "base_sha": "3e675e7899b7fc2613460a787d8dc7c221b6b9b1",
-  "receiver": {
-    "branch": "resonance/product-completion-current-20261204",
-    "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+    "recorded_utc": "2026-12-14T15:08:30Z",
+    "status": "EXACT_HEAD_TEST_ONLY_ASSERTION_CONFIRMED_CI_QUEUED_DO_NOT_MUTATE",
+    "pr": 4308,
+    "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
+    "base_sha": "3e675e7899b7fc2613460a787d8dc7c221b6b9b1",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+    },
+    "changed_path_preimages": {
+      "carr-library/src/carr_library/audio/jobs.py": {
+        "base": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "receiver": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "candidate": "32079390ba972c8023ce0fc9e7a869c85e1d4b7c"
+      },
+      "carr-library/src/carr_library/backup_merge_catalog.py": {
+        "base": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "receiver": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "candidate": "b9c201338bc49ae5aa9fe6d04d56b4f6fc00769e"
+      },
+      "carr-library/src/carr_library/backup_merge_pending.py": {
+        "base": "d97646f68c6e983afd577d56307a07892b6aab84",
+        "receiver": "d97646f68c6e983afd577d56307a07892b6aab84",
+        "candidate": "08dc3c9c118af601ce5ee2b6d716a1f94e6ce2a9"
+      },
+      "carr-library/tests/storage/test_backup_merge_content_stop.py": {
+        "base": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
+        "receiver": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
+        "candidate": "a83e130e158c5470f319553b9231c5dfa7ae0733"
+      }
+    },
+    "exact_head_runs": [
+      {
+        "id": 49295279561,
+        "scope": "RES-12 reviewed backup merge ownership and reopened library",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151672894363,
+            "os": "windows-2022",
+            "python": "3.11.9",
+            "status": "queued"
+          },
+          {
+            "id": 151672895044,
+            "os": "ubuntu-24.04",
+            "python": "3.11.18",
+            "status": "queued"
+          }
+        ],
+        "primary": true
+      },
+      {
+        "id": 49295279427,
+        "scope": "RES-12 durable import and Save All",
+        "status": "queued",
+        "jobs": [
+          151672894581,
+          151672895149
+        ],
+        "primary": false
+      },
+      {
+        "id": 49295279621,
+        "scope": "RES-01 OpenVoice PCM receiver source qualification",
+        "status": "queued",
+        "jobs": [
+          151672893783,
+          151672894717
+        ],
+        "primary": false
+      },
+      {
+        "id": 49295279742,
+        "scope": "RES-01 VoiceWorkshop PCM and contour source qualification",
+        "status": "queued",
+        "jobs": [
+          151672895289,
+          151672895718
+        ],
+        "primary": false
+      },
+      {
+        "id": 49295279870,
+        "scope": "RES-01 OmniVoice receiver source qualification",
+        "status": "queued",
+        "jobs": [
+          151672895434,
+          151672896042
+        ],
+        "primary": false
+      }
+    ],
+    "demonstrated_test_defect": {
+      "location": "carr-library/tests/storage/test_backup_merge_content_stop.py::test_pending_merge_preview_sqlite_settlement",
+      "phase": "close-only",
+      "current_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open', 'close-only') else [0, 1])",
+      "expected_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open') else [0, 1])",
+      "expected_observation": {
+        "opened": [
+          0,
+          1
+        ],
+        "closed": [
+          1,
+          0
+        ],
+        "primary_cleanup": "second connection cleanup[1]",
+        "primary_notes": [
+          "first connection cleanup[0]"
+        ]
+      },
+      "fragment_replay": "Nested context-manager replay confirmed opened=[0,1], closed=[1,0], second cleanup remains primary, first cleanup is one note. This is not a full repository test.",
+      "production_defect_demonstrated": false,
+      "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7703741861"
+    },
+    "verified_scope": "All four PR base preimage blob SHAs were fetched again from the live receiver 9161bd33 and match byte-for-byte. The exact-head test-only owner-order defect persists on af121. The two primary RES-12 jobs and four collateral workflows are all queued. No branch movement, rerun, merge or CEU promotion performed.",
+    "next_action": "Do not update PR #4308 while its five exact-head workflows are queued. Consume all five natural runs; inspect every Windows/Ubuntu job log and JUnit, with run 49295279561 as the primary backup-merge gate. Once all are terminal, fix only the close-only owner expectation on the same PR branch, rerun the natural exact-head workflows for the successor, and verify the real SQLite preservation/retry/integrity cases. Before receiving, re-read all four current receiver preimages and compose only these four paths onto the latest receiver by expected-head semantics; then qualify the exact composite. Keep CEU/D15 status unchanged until complete product acceptance.",
+    "new_done_ceu_ids": []
   },
-  "changed_path_preimages": {
-    "carr-library/src/carr_library/audio/jobs.py": {
-      "base": "3c8054ad601356cc43f740f832744cf480a6fa89",
-      "receiver": "3c8054ad601356cc43f740f832744cf480a6fa89",
-      "candidate": "32079390ba972c8023ce0fc9e7a869c85e1d4b7c"
+  "res15_apstep23_d15_receiver_preimage_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T15:44:00Z",
+    "status": "FOUR_RECEIVER_PREIMAGES_EXACT_CI_STILL_QUEUED",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "pr": 4308,
+    "base_sha": "3e675e7899b7fc2613460a787d8dc7c221b6b9b1",
+    "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
+    "preimages": {
+      "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
     },
-    "carr-library/src/carr_library/backup_merge_catalog.py": {
-      "base": "6e2f205a23a173fcb56603527c8b121b321f31bc",
-      "receiver": "6e2f205a23a173fcb56603527c8b121b321f31bc",
-      "candidate": "b9c201338bc49ae5aa9fe6d04d56b4f6fc00769e"
-    },
-    "carr-library/src/carr_library/backup_merge_pending.py": {
-      "base": "d97646f68c6e983afd577d56307a07892b6aab84",
-      "receiver": "d97646f68c6e983afd577d56307a07892b6aab84",
-      "candidate": "08dc3c9c118af601ce5ee2b6d716a1f94e6ce2a9"
-    },
-    "carr-library/tests/storage/test_backup_merge_content_stop.py": {
-      "base": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
-      "receiver": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
-      "candidate": "a83e130e158c5470f319553b9231c5dfa7ae0733"
-    }
-  },
-  "exact_head_runs": [
-    {
-      "id": 49295279561,
-      "scope": "RES-12 reviewed backup merge ownership and reopened library",
-      "status": "queued",
-      "jobs": [
-        {
-          "id": 151672894363,
-          "os": "windows-2022",
-          "python": "3.11.9",
-          "status": "queued"
-        },
-        {
-          "id": 151672895044,
-          "os": "ubuntu-24.04",
-          "python": "3.11.18",
-          "status": "queued"
-        }
-      ],
-      "primary": true
-    },
-    {
-      "id": 49295279427,
-      "scope": "RES-12 durable import and Save All",
-      "status": "queued",
-      "jobs": [
-        151672894581,
-        151672895149
-      ],
-      "primary": false
-    },
-    {
-      "id": 49295279621,
-      "scope": "RES-01 OpenVoice PCM receiver source qualification",
-      "status": "queued",
-      "jobs": [
-        151672893783,
-        151672894717
-      ],
-      "primary": false
-    },
-    {
-      "id": 49295279742,
-      "scope": "RES-01 VoiceWorkshop PCM and contour source qualification",
-      "status": "queued",
-      "jobs": [
-        151672895289,
-        151672895718
-      ],
-      "primary": false
-    },
-    {
-      "id": 49295279870,
-      "scope": "RES-01 OmniVoice receiver source qualification",
-      "status": "queued",
-      "jobs": [
-        151672895434,
-        151672896042
-      ],
-      "primary": false
-    }
-  ],
-  "demonstrated_test_defect": {
-    "location": "carr-library/tests/storage/test_backup_merge_content_stop.py::test_pending_merge_preview_sqlite_settlement",
-    "phase": "close-only",
-    "current_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open', 'close-only') else [0, 1])",
-    "expected_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open') else [0, 1])",
-    "expected_observation": {
-      "opened": [
-        0,
-        1
-      ],
-      "closed": [
-        1,
-        0
-      ],
-      "primary_cleanup": "second connection cleanup[1]",
-      "primary_notes": [
-        "first connection cleanup[0]"
-      ]
-    },
-    "fragment_replay": "Nested context-manager replay confirmed opened=[0,1], closed=[1,0], second cleanup remains primary, first cleanup is one note. This is not a full repository test.",
-    "production_defect_demonstrated": false,
-    "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7703741861"
-  },
-  "verified_scope": "All four PR base preimage blob SHAs were fetched again from the live receiver 9161bd33 and match byte-for-byte. The exact-head test-only owner-order defect persists on af121. The two primary RES-12 jobs and four collateral workflows are all queued. No branch movement, rerun, merge or CEU promotion performed.",
-  "next_action": "Do not update PR #4308 while its five exact-head workflows are queued. Consume all five natural runs; inspect every Windows/Ubuntu job log and JUnit, with run 49295279561 as the primary backup-merge gate. Once all are terminal, fix only the close-only owner expectation on the same PR branch, rerun the natural exact-head workflows for the successor, and verify the real SQLite preservation/retry/integrity cases. Before receiving, re-read all four current receiver preimages and compose only these four paths onto the latest receiver by expected-head semantics; then qualify the exact composite. Keep CEU/D15 status unchanged until complete product acceptance.",
-  "new_done_ceu_ids": []
-}
+    "exact_runs": [
+      49295279561,
+      49295279427,
+      49295279621,
+      49295279742,
+      49295279870
+    ],
+    "finding": "close-only test owner assertion still wrong; two connections are opened and close in reverse order [1,0].",
+    "comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7704752523",
+    "next_action": "Wait for all five exact-head workflows to terminate; inspect Windows/Ubuntu logs and JUnit. Then fix only the close-only owner expectation on the PR successor, rerun exact gates, and receive the four paths onto the current receiver by expected-head semantics. No CEU promotion."
+  }
 }
