@@ -299,7 +299,11 @@ def test_operation_inventory_preserves_primary_error(tmp_path, monkeypatch, loca
     if location == 'leases':
         owner = broker.ResourceBroker(tmp_path / 'coordinator')
         target = owner.leases_root
-        names = (['slot-000.lock', 'slot-001.lock'] if failure in ('cancel', 'limit')
+        # The V2 retained slot leaves have a separate allowance; the legacy
+        # record bound is exercised by two distinct V1 UUID4 lock leaves.
+        names = (['00000000000040008000000000000001.lock',
+                  '00000000000040008000000000000002.lock'] if failure == 'limit'
+                 else ['slot-000.lock', 'slot-001.lock'] if failure == 'cancel'
                  else ['foreign.txt'] if failure == 'foreign' else [])
         if failure == 'limit':
             monkeypatch.setattr(broker, '_MAX_RECORDS', 1)
