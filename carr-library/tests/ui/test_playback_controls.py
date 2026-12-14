@@ -1377,3 +1377,141 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
         "Explicit output selection is unavailable. Windows default output remains available. invalid playback identity",
         True,
     )
+
+
+def test_audio_studio_inventory_single_flight_is_shared_across_dialogs(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+    from carr_library.ui.audio_studio import _DaemonSingleWorkerExecutor
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    first_entered = threading.Event()
+    release_first = threading.Event()
+    state_lock = threading.Lock()
+    calls = []
+    active = 0
+    peak_active = 0
+
+    def inventory():
+        nonlocal active, peak_active
+        with state_lock:
+            calls.append(threading.get_ident())
+            call_number = len(calls)
+            active += 1
+            peak_active = max(peak_active, active)
+        try:
+            if call_number == 1:
+                first_entered.set()
+                if not release_first.wait(timeout=5):
+                    raise AssertionError("first inventory was not released by the test")
+            return (selected,)
+        finally:
+            with state_lock:
+                active -= 1
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    executors = []
+    dialogs = []
+
+    def make_dialog(name):
+        dialog = object.__new__(AudioStudioDialog)
+        dialog.playback_device = Choice()
+        dialog.playback_device_bindings = [None]
+        dialog.playback_device_ids = [None]
+        dialog._playback_device_generation = 0
+        dialog._playback_inventory_future = None
+        dialog.closed = False
+        dialog.close_pending = False
+        messages = []
+        message_applied = threading.Event()
+
+        def show_message(message, **kwargs):
+            messages.append(message)
+            message_applied.set()
+
+        dialog._message = show_message
+        dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+        executor = _DaemonSingleWorkerExecutor(thread_name_prefix=name)
+        dialog._playback_inventory_executor = executor
+        executors.append(executor)
+        dialogs.append(dialog)
+        return dialog, messages, message_applied, executor
+
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    monkeypatch.setattr(
+        playback_module, "playback_capabilities",
+        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+    monkeypatch.setattr(
+        studio_module, "_studio_text",
+        lambda _studio, message, **values: message.format(**values))
+
+    first_dialog = second_dialog = third_dialog = None
+    try:
+        # A stuck first native enumeration must not retain its closed dialog.
+        first_dialog, _, _, first_executor = make_dialog("test-inventory-first")
+        first_dialog.reload_playback_devices(event=object())
+        first_future = first_dialog._playback_inventory_future
+        assert first_entered.wait(timeout=2)
+        assert first_dialog.playback_device.items == ["Windows default output"]
+        first_ref = weakref.ref(first_dialog)
+        first_dialog._shutdown_playback_inventory()
+        del first_dialog
+        first_dialog = None
+        gc.collect()
+        assert first_ref() is None
+
+        # A second dialog must keep the default output and report a retryable
+        # diagnostic without entering WinMM while the first call is blocked.
+        second_dialog, second_messages, second_applied, second_executor = make_dialog(
+            "test-inventory-second")
+        second_dialog.reload_playback_devices(event=object())
+        second_future = second_dialog._playback_inventory_future
+        with pytest.raises(TimeoutError, match="already in progress"):
+            second_future.result(timeout=2)
+        assert second_applied.wait(timeout=2)
+        assert second_dialog.playback_device.items == ["Windows default output"]
+        assert second_dialog.playback_device.selection == 0
+        assert second_dialog.playback_device_bindings == [None]
+        assert second_dialog.playback_device_ids == [None]
+        assert any("already in progress" in message for message in second_messages)
+        assert any("Windows default output remains available" in message for message in second_messages)
+        assert len(calls) == 1
+        assert peak_active == 1
+
+        # Once the original native call returns, a later request succeeds.
+        release_first.set()
+        assert first_future.result(timeout=2) == (selected,)
+        first_executor._thread.join(timeout=2)
+        assert not first_executor._thread.is_alive()
+
+        third_dialog, third_messages, third_applied, third_executor = make_dialog(
+            "test-inventory-third")
+        third_dialog.reload_playback_devices(event=object())
+        third_future = third_dialog._playback_inventory_future
+        assert third_future.result(timeout=2) == (selected,)
+        assert third_applied.wait(timeout=2)
+        assert third_dialog.playback_device_bindings == [None, selected]
+        assert third_dialog.playback_device_ids == [None, 3]
+        assert third_dialog.playback_device.items == [
+            "Windows default output", "Output 4: Headphones"]
+        assert len(calls) == 2
+        assert peak_active == 1
+    finally:
+        release_first.set()
+        for dialog in (second_dialog, third_dialog):
+            if dialog is not None:
+                dialog._shutdown_playback_inventory()
+        for executor in executors:
+            executor.shutdown(wait=False, cancel_futures=True)
+        for executor in executors:
+            thread = executor._thread
+            if thread is not None:
+                thread.join(timeout=2)
