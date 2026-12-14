@@ -2158,7 +2158,7 @@
     }
   },
   "res13_notification_resume_long_quiet_gap_apstep17_20261214": {
-    "status": "FIXED_IN_HEAD_0e271_EXACT_DUAL_OS_CI_PENDING",
+    "status": "SUPERSEDED_BY_NATIVE_CLOSE_PROCESS_CONTROL_RETENTION_FIX_HEAD_7b08",
     "recorded_utc": "2026-12-14T14:12:01.204Z",
     "pr": 4343,
     "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
@@ -2200,6 +2200,55 @@
       ]
     },
     "change_applied": "NotificationSchedule.choose now sets repeating only for running unknown-total events whose transition is not pause/resume. Four delayed Resume regressions use clock values 100.0, 100.0, 100.3 and assert no stale Resume after the 250ms throttle.",
-    "verified_scope": "Original 16-case matrix bounded local real-thread replay: 0/16 baseline, 16/16 candidate. Four immediate Resume cases and four delayed Resume cases are in the exact product test module. A bounded exact-scheduler replay reported old-resume selected at t=1.0 before the delayed fix and current-running selected after the fix; this is not full module CI. Exact dual-OS run49305402902 is queued on head0e271; no result yet. Complete shared progress module includes five prior settlement cases and the normal consumer test_operation_progress runs in the same RES-04 workflow."
+    "verified_scope": "Original 16-case matrix bounded local real-thread replay: 0/16 baseline, 16/16 candidate. Four immediate Resume cases and four delayed Resume cases are in the exact product test module. A bounded exact-scheduler replay reported old-resume selected at t=1.0 before the delayed fix and current-running selected after the fix; this is not full module CI. Exact dual-OS run49305402902 is queued on head0e271; no result yet. Complete shared progress module includes five prior settlement cases and the normal consumer test_operation_progress runs in the same RES-04 workflow.",
+    "superseded_by_head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+    "superseded_run_id": 49305402902
+  },
+  "res13_notification_native_close_process_control_apstep18_20261214": {
+    "status": "PROCESS_CONTROL_NATIVE_CLOSE_RETENTION_FIXED_EXACT_DUAL_OS_CI_QUEUED",
+    "recorded_utc": "2026-12-14T14:17:07Z",
+    "pr": 4343,
+    "branch": "res13/notification-suppression-apstep16-20261214",
+    "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "previous_head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+    "head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+    "changed_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "00d599a7281c83827c118801c66bf89241e144d5",
+      "carr-library/tests/ui/test_shared_progress.py": "22111d5309eb0c74ed48d49b5ee5085bdeaff66f"
+    },
+    "change_commits": [
+      "e9fa28a01566ac0923ca439f5fe3bc2f2360852a",
+      "7b08e7ec948c23f6c19325852b3707f4a48177c8"
+    ],
+    "edge_case": "Native notification player.close raises KeyboardInterrupt/SystemExit/GeneratorExit after player creation and playback attempt. A process-control exception must not drop the native player handle or temporary audio directory, and must not permit a second device while quiescence is unknown.",
+    "reproduction": "Parameterized fake-player regression raises each process-control signal from Player.close. It asserts exact signal propagation, player and TemporaryDirectory both retained, output.quiescent remains false, and a second beep is refused before another player factory call.",
+    "change_applied": "LocalNotificationOutput._play now catches BaseException from player.close, retains the player handle and re-raises; _temporary sees non-quiescent output and retains the audio directory. This aligns process-control failures with the existing failed-close safety contract.",
+    "exact_run": {
+      "id": 49306921232,
+      "event": "pull_request",
+      "workflow": "RES-04 recording preview selection",
+      "head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+      "status": "queued",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232"
+    },
+    "exact_jobs": [
+      {
+        "id": 151713741391,
+        "name": "source (ubuntu-24.04)",
+        "status": "queued"
+      },
+      {
+        "id": 151713742014,
+        "name": "source (windows-2022)",
+        "status": "queued"
+      }
+    ],
+    "verified_scope": "GitHub source/test readback and exact PR event/run identity only. No CI PASS, native device test, audible output, physical keyboard, installed package, or NVDA evidence is claimed.",
+    "blocker": "Exact dual-OS source run 49306921232 is queued, not PASS. Earlier run 49305402902 on head 0e271 is superseded. D16-B remains BLOCKED for physical keyboard, actual audio output and manual NVDA acceptance.",
+    "next_action": "Consume only run 49306921232 on exact head 7b08e7ec948c23f6c19325852b3707f4a48177c8. Require Ubuntu job 151713741391 and Windows job 151713742014 terminal PASS; inspect complete logs and JUnit for the full shared-progress suite, 16 suppression races, four immediate Resume cases, four delayed Resume cases, five settlement cases, and three native-close process-control cases, with zero failures/errors/skips. Then re-read current receiver head and both changed-file preimages, integrate by expected-head only if non-overlapping, and run the full product Source+Installed qualification on the resulting exact receiver SHA. Keep D16-B physical keyboard/audio/NVDA and D17-C signed-package gates separate and NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232"
+    ]
   }
 }
