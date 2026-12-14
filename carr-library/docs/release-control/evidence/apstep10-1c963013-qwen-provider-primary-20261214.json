@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "id": "apstep10-1c963013-qwen-provider-primary-20261214",
+  "date_utc": "2026-12-14",
+  "scope": "Independent primary job-log review, controlled loopback and source-only historical translation recovery, with separate native credential-store fixture; no model quality or release acceptance.",
+  "source_sha": "1c963013f2efc64a7c80c81a095aae21c78b228d",
+  "source_git_tree": "76719951c100c9c623f8c76e128b170c4e8013fc",
+  "observed_product_sha": "c89af1fc9c100754f8db1d4cd634a286a9813dba",
+  "observed_product_tree": "384886d77df19f98fdfa81a01443c3abefd4a3a1",
+  "product_pr": 2204,
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "runs": [
+    {
+      "id": 49196651205,
+      "workflow": ".github/workflows/res09-qwen-admission.yml",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "os": "Ubuntu 24.04",
+          "id": 151344110380,
+          "artifact": 16713436106,
+          "digest": "86af0b17449e638bec52ae073fc9c28b1b423621fe4f2f83c30594f627feea50"
+        },
+        {
+          "os": "Windows 2022",
+          "id": 151344110709,
+          "artifact": 16712953180,
+          "digest": "d08bbe5e7318f36465442c64bde68da76209f197f207a87e5bf5d5704537d821"
+        }
+      ],
+      "each_os": {
+        "strict_modules": 6,
+        "passing_executions": 477,
+        "failed": 0,
+        "skipped": 0,
+        "modules": {
+          "test_res09_qwen_receipt_json.py": 165,
+          "test_res09_qwen_control_preflight.py": 95,
+          "test_translation_checkpoint_validation.py": 15,
+          "test_translation_qwen_adapter.py": 68,
+          "test_translation_local_adapter.py": 98,
+          "test_translation_schema_convergence.py": 36
+        }
+      },
+      "historical_cases": "Ten Qwen historical partition/resume/export/backup cases (original v5, shared v6/v7, URL-boundary v6/v7, both directions), HYMТ v4 restore bytes, and uncertain local request no-replay, all passed on both OS. Existing saved schema/version identity and new schema /8 remain distinct. Controlled fixture endpoint, not actual weights or human assessment."
+    },
+    {
+      "id": 49196651178,
+      "workflow": ".github/workflows/res14-provider-receiver-source.yml",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "os": "Ubuntu 24.04",
+          "id": 151344110118,
+          "strict_distinct_module_receipts": 47,
+          "strict_passes": 1531,
+          "extra_vault": 31,
+          "extra_oauth_record": 14,
+          "artifact": 16712403772,
+          "digest": "50578ff202cde355ed7ad723c9e3752a9e809b13e8b009a5a07f8201466d8f1a"
+        },
+        {
+          "os": "Windows 2022",
+          "id": 151344110462,
+          "strict_distinct_module_receipts": 46,
+          "strict_passes": 1523,
+          "owned_publication_exact_windows_cases": 6,
+          "extra_vault": 31,
+          "extra_oauth_record": 14,
+          "extra_native_vault": 29,
+          "artifact": 16712994589,
+          "digest": "ad17d8c5617f2b07d13fa767445d8975c98e702022ec695334eeeafafa225b53"
+        }
+      ],
+      "note": "Linux owned-publication 8 is included in 1531; Windows explicit selector 6 cases (2 POSIX-only cases required on Linux); exact Windows JUnit identity and 0 FAIL/SKIP asserted. Native Windows vault step intentionally not executed on Ubuntu. Counts deduplicate repeated printed PASS summaries; not unique cross-run tests. Controlled failure, cancellation, retained intent/reopen and non-replay observed, not real provider or physical end-to-end."
+    }
+  ],
+  "artifact_verification": "All four artifact SHA256 strings in upload logs equal GitHub artifact metadata; available, unexpired; ZIP bytes not downloaded or rehashed.",
+  "compare": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1c963013f2efc64a7c80c81a095aae21c78b228d...c89af1fc9c100754f8db1d4cd634a286a9813dba",
+    "ahead": 59,
+    "behind": 0,
+    "verified_equal_blobs": {
+      ".github/workflows/res09-qwen-admission.yml": "b46ef710f787cc268db727d3e18c8f82142e2746",
+      ".github/workflows/res14-provider-receiver-source.yml": "87c6cf124e646951aeb64176d9babfde8fdfd24d",
+      "carr-library/src/carr_library/assistant/translation_local.py": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+      "carr-library/src/carr_library/assistant/models.py": "8012109b71231a12ea5d6b5a36b53ae4cdc8684f",
+      "carr-library/src/carr_library/assistant/translation_qwen.py": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+      "carr-library/src/carr_library/assistant/translation.py": "89cde2d6ba99aca3f4765a385b3eb05a97f795ac",
+      "carr-library/src/carr_library/assistant/translation_state.py": "dae2f42b1cc26ac751550f34243f5b0a09a044ac",
+      "carr-library/src/carr_library/assistant/translation_structure.py": "dbe551ee8d4973764f9f2346bc6e961e7fd743e7",
+      "carr-library/src/carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "carr-library/src/carr_library/library_backup.py": "6927c2c70127d5ccd583655b00346f1b6a7165b9",
+      "carr-library/scripts/ci_check.py": "42901add4cb48491436016d05c27d4cc590cc1c1",
+      "carr-library/scripts/res15_check_junit.py": "9149f1ea4542011f6c88b9afdc6773b20f81279b",
+      "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "carr-library/tests/loopback/test_translation_schema_convergence.py": "dae5c4977403b17f61173202a6bb77110da58d91",
+      "carr-library/tests/loopback/test_translation_qwen_adapter.py": "2eccd8c6eb503f8cc7ce73b9aca561229a3496c5",
+      "carr-library/tests/loopback/test_translation_local_adapter.py": "f6fb7c30871071d39bdc79076db5c071f774f6e3",
+      "carr-library/tests/assistant/test_res09_qwen_receipt_json.py": "a0271ae20a6c1a105215d880f9faee091bda90a1",
+      "carr-library/tests/assistant/test_res09_qwen_control_preflight.py": "8e4fe09de61e49606314530a480625fd1f5d158f",
+      "carr-library/tests/assistant/test_translation_checkpoint_validation.py": "b89640690b5683f53417a896f9f92024ad8bdf8e"
+    },
+    "limitation": "Direct listed files equal at both immutable SHAs. Changed shared UI/operation/import paths prevent blanket product/native carry. Original execution SHA is unchanged."
+  },
+  "next_action": "Consume existing remaining wire run 49196651644 and latest product run 49204833422 or material successor, once only. No duplicate test dispatch. Preserve prior negative quality outcomes; D09-B independent balanced bilingual corpus, D09-C physical Windows/NVDA, D17-B remaining original gates and D17-C production signing remain open. No final package or new CEU."
+}
