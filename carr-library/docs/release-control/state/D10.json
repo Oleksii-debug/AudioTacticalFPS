@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:21:30Z",
+  "updated_utc": "2026-12-14T15:21:26Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1771,9 +1771,11 @@
     "current_product_gate": {
       "run_id": 49307245062,
       "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "status": "PENDING",
+      "status": "COMPLETED_CANCELLED",
       "direct_jobs": 0,
-      "effect": "DO_NOT_MUTATE_RECEIVER_OR_PRODUCT_WORKFLOW"
+      "effect": "No current receiver product PASS; do not mutate receiver or promote a CEU. Fresh current-head Source+Installed qualification is required after integration.",
+      "conclusion": "cancelled",
+      "updated_at": "2026-12-14T15:23:51Z"
     },
     "acceptance_limits": {
       "installed_office_libreoffice": "NOT_RUN",
@@ -1783,7 +1785,7 @@
       "ceu_promotion": false,
       "release_promotion": false
     },
-    "next_action": "Consume exact scoped run 49317626520 on head 5112ad827cda72324e128ec5cf02c952e3484d0f. Require Windows 151751858674 and Ubuntu 151751859313 terminal SUCCESS; inspect complete primary logs and JUnit for all 45 cases per OS, zero failures/errors/skips. Inspect supplementary run 49317626462 if it reaches terminal. After exact source PASS and only when current product gate 49307245062 is terminal, re-read current receiver head, source/test preimages and selector composition; integrate with expected-head protection and require fresh current-head Source+Installed qualification. Do not merge or promote a CEU while the product run remains pending. D10-B independent OCR quality/rights and D10-C installed end-to-end/NVDA remain separate.",
+    "next_action": "Consume exact scoped run 49317626520 on head 5112ad827cda72324e128ec5cf02c952e3484d0f. Require Windows 151751858674 and Ubuntu 151751859313 terminal SUCCESS; inspect complete primary logs and JUnit for all 45 cases per OS, zero failures/errors/skips. Inspect supplementary run 49317626462 if it reaches terminal. After exact source PASS and only after a fresh current receiver product qualification is terminal SUCCESS (run 49307245062 is cancelled, not a pass), re-read current receiver head, source/test preimages and selector composition; integrate with expected-head protection and require fresh current-head Source+Installed qualification. Do not merge or promote a CEU while the product run remains pending. D10-B independent OCR quality/rights and D10-C installed end-to-end/NVDA remain separate.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49317626520",
@@ -1794,7 +1796,8 @@
     "scenario_marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-1:17]",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "receiver_mutated": false
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T15:21:26Z"
   },
   "res10_ocr_capture_close_test_wrapper_apstep20_20261214": {
     "status": "TEST_HARNESS_FIX_COMMITTED_EXACT_HEAD_CI_QUEUED",
