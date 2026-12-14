@@ -384,13 +384,22 @@ def _odf_blocks(element, budget, locator, path=()):
             raise ValueError('Unexpected direct document body text requires review.')
 
 
+def _odf_display_flag(element, attribute):
+    # ODF 1.3 section 18.3.3 allows only true/false, unlike OOXML.
+    # Reject malformed flags before publishing a potentially hidden cell.
+    value = element.get(attribute, 'true')
+    if value not in ('true', 'false'):
+        raise ValueError('OpenDocument visibility flag is invalid.')
+    return value == 'true'
+
+
 def _odf_rows(table, budget):
     for element in table:
         budget.check()
         if element.tag == TABLE + 'table-row':
             yield element
         elif element.tag in {TABLE + x for x in ('table-row-group', 'table-header-rows', 'table-rows')}:
-            if element.get(TABLE + 'display') == 'false':
+            if not _odf_display_flag(element, TABLE + 'display'):
                 # Skipping a group without counting every repeated descendant
                 # would invent the subsequent logical row coordinates.
                 raise ValueError('Hidden spreadsheet row groups require review.')
@@ -403,14 +412,14 @@ def _ods(body, budget):
         raise ValueError('Document sheet count budget exceeded.')
     for si, sheet in enumerate(sheets, 1):
         budget.check()
-        if sheet.get(TABLE + 'display') == 'false':
+        if not _odf_display_flag(sheet, TABLE + 'display'):
             budget.warnings.add('hidden_sheets_not_read')
             continue
         # Column visibility can be inherited through styles. Do not guess it.
         if any(e.get(TABLE + 'visibility', 'visible') != 'visible'
                for e in sheet.iter(TABLE + 'table-column')):
             raise ValueError('Hidden spreadsheet columns require review.')
-        if any(e.get(TABLE + 'display') == 'false'
+        if any(not _odf_display_flag(e, TABLE + 'display')
                for e in sheet.iter(TABLE + 'table-column-group')):
             raise ValueError('Hidden spreadsheet column groups require review.')
         if any(e.get(TABLE + key) is not None for e in sheet.iter()
@@ -479,11 +488,11 @@ def _odf(archive, suffix, budget):
     if 'styles.xml' in archive.namelist():
         styles = _member(archive, 'styles.xml', budget)
         _check_odf_visibility(styles, budget, page_layout=True)
-        if any(e.get(TABLE + 'display') == 'false' or
+        if any(not _odf_display_flag(e, TABLE + 'display') or
                e.get(TABLE + 'visibility', 'visible') != 'visible'
                for e in styles.iter()):
             raise ValueError('Inherited spreadsheet visibility requires review.')
-    if any(e.get(TABLE + 'display') == 'false' or
+    if any(not _odf_display_flag(e, TABLE + 'display') or
            e.get(TABLE + 'visibility', 'visible') != 'visible'
            for styles in root.findall(OFFICE + 'automatic-styles') for e in styles.iter()):
         raise ValueError('Inherited spreadsheet visibility requires review.')
@@ -493,6 +502,14 @@ def _odf(archive, suffix, budget):
     if suffix == '.ods':
         _ods(content, budget)
     elif suffix == '.odp':
+        style_roots = list(root.findall(OFFICE + 'automatic-styles'))
+        if 'styles.xml' in archive.namelist():
+            style_roots.append(styles)
+        for style_root in style_roots:
+            for element in style_root.iter():
+                budget.check()
+                if element.get(PRESENTATION + 'visibility', 'visible') != 'visible':
+                    raise ValueError('Inherited presentation visibility requires review.')
         slides = content.findall(DRAW + 'page')
         if len(slides) > MAX_SHEETS:
             raise ValueError('Document slide count budget exceeded.')
