@@ -563,13 +563,17 @@ class KeyboardSettingsDialog:
                                     defaultFile='keyboard-shortcuts.json',
                                     wildcard=self.tr('Keymap JSON (*.json)|*.json'),
                                     style=wx.FD_SAVE)
+        primary = None
         try:
             if (chooser.ShowModal() != wx.ID_OK or getattr(self, '_settled', False)
                     or not _live_keyboard_modal(self.dialog)):
                 return None
             return Path(chooser.GetPath())
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            chooser.Destroy()
+            _destroy_keyboard_dialog(chooser, primary)
 
     def import_map(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)

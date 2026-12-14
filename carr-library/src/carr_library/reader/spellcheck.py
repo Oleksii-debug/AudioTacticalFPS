@@ -73,13 +73,17 @@ def _read(path, maximum, cancelled, *, timeout=5, allow_empty=False):
     if not (0 if allow_empty else 1) <= before.st_size <= maximum:
         raise ValueError('The selected spelling file is empty or exceeds its byte budget.')
     deadline = monotonic() + timeout
+    def check():
+        _check(cancelled)
+        if monotonic() >= deadline:
+            raise TimeoutError('Reading the spelling file exceeded its time allowance.')
+
     chunks, size = [], 0
     with verified_reader(path, expected_identity=_stamp(before)) as stream:
         while True:
-            _check(cancelled)
-            if monotonic() >= deadline:
-                raise TimeoutError('Reading the spelling file exceeded its time allowance.')
+            check()
             block = stream.read(min(65536, before.st_size + 1 - size))
+            check()
             if not block:
                 break
             chunks.append(block)
@@ -88,7 +92,7 @@ def _read(path, maximum, cancelled, *, timeout=5, allow_empty=False):
                 raise ValueError('The selected spelling file changed while reading.')
         if size != before.st_size:
             raise ValueError('The selected spelling file changed while reading.')
-    _check(cancelled)
+    check()
     return b''.join(chunks), _stamp(before)
 
 

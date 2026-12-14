@@ -87,3 +87,43 @@ def test_foreign_anchor_is_rejected_by_real_fts(corpus):
     with pytest.raises(ValueError,match='cross-scope'):
         queries.run('t','id')
     assert snapshot(store.db) == before
+
+
+@pytest.mark.parametrize('include_archived', [False, True])
+def test_saved_query_validation_releases_cursor_with_retained_traceback(tmp_path, include_archived):
+    path = tmp_path / 'Бібліотека.sqlite'
+    reader = sqlite3.connect(path, timeout=0)
+    writer = sqlite3.connect(path, timeout=0)
+    try:
+        reader.execute('PRAGMA foreign_keys=ON')
+        reader.execute('PRAGMA journal_mode=DELETE')
+        reader.execute('CREATE TABLE research_topic(workspace, id)')
+        reader.execute('CREATE TABLE research_saved_query(workspace, topic, id, name, query, field, result_limit, archived)')
+        reader.execute("INSERT INTO research_topic VALUES('a','t')")
+        reader.executemany('INSERT INTO research_saved_query VALUES(?,?,?,?,?,?,?,?)', [
+            ('a', 't', 'bad', 'A first', '', 'quote', 5, 0),
+            ('a', 't', 'second', 'B second', 'valid', 'note', 5, 0),
+            ('a', 't', 'third', 'C third', 'valid', 'quote', 5, 0),
+            ('a', 't', 'archive', 'D archive', 'valid', 'quote', 5, 1),
+            ('b', 't', 'other', 'E other', 'untouched', 'quote', 5, 0),
+        ])
+        reader.commit()
+        reader.execute('BEGIN')
+        queries = saved.SavedTopicQueries(SimpleNamespace(db=reader, workspace='a'))
+        with pytest.raises(ValueError, match='invalid saved query') as retained:
+            queries.list_queries('t', include_archived=include_archived)
+        reader.rollback()
+        # Error presentation may keep the traceback alive beyond the transaction.
+        writer.execute("UPDATE research_saved_query SET query='repaired' WHERE workspace='a' AND id='bad'")
+        writer.commit()
+        assert retained.value.__traceback__ is not None
+        reader.execute('BEGIN')
+        result = queries.list_queries('t', include_archived=include_archived)
+        assert [row.id for row in result] == ['bad', 'second', 'third'] + (['archive'] if include_archived else [])
+        assert result[0].query == 'repaired'
+        assert result[1].query == 'valid'
+        assert reader.execute("SELECT query FROM research_saved_query WHERE workspace='b'").fetchone() == ('untouched',)
+        reader.rollback()
+    finally:
+        writer.close()
+        reader.close()

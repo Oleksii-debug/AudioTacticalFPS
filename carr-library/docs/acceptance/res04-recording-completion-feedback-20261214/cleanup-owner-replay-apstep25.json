@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-scoped-local-replay/1",
+  "scope": "D04-B cleanup owner settlement; resolves independent review #4212 comment 7688457521",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-2:25]",
+  "product_base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "predecessor": "cfbf16b11e2aeb72e9596bbf1956e09ff722624d",
+  "source_preimage": "c37d0c09498dd279c661856b93aa77ed98b55511",
+  "source_postimage": "eac732c31dac2f36a94e0fbcb3b7a53c0bd6b40a",
+  "source_sha256": "e808cb8eb26961bf4b34b3f794b2a57e631f048aba73808f56db7e3d2e774b0e",
+  "test_preimage": "1a978dea93e954da2361effed2184f7ff7c5caf3",
+  "selected_test_addition": {
+    "characters": 4729,
+    "fnv1a32": "2d1b2a15",
+    "sha256": "8a29baa2edf9df68c22d69d8d431b74f6efd21cead55a25ad4d00cf50aa5f00e",
+    "prior_selected": 10,
+    "new_selected": 7,
+    "owner_fixture_chars": 636,
+    "owner_fixture_fnv": "945b9095"
+  },
+  "method": "Python 3.13.5, pytest 9.0.2; original AST consumer fixture and PendingOwner; real Future, controlled wx callbacks and owner notification split, no hardware. Historical wheel artifact 16713782749, prior exact source reconstruction from APSTEP23. Exact 33 executed/imported product modules; all match prior inventory except explicitly replaced dialog and, in composition only, recording.py. Both actual product sources reconstructed from exact Git blobs. Command on reconstructed source: PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/ui/test_recording_selected.py --junitxml=<output>.",
+  "results": {
+    "predecessor": {
+      "pass": 12,
+      "fail": 5,
+      "skip": 0,
+      "exit": 1,
+      "junit_sha256": "f25f56b2561703e43975112245b3a8391f0759efa6f9fb4f0f507062befe5ab7",
+      "module_manifest_sha256": "a5e7df5b2917e9e85e02f6273639397ad5201d8405c326b1585a6cd851488592"
+    },
+    "successor": {
+      "pass": 17,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "junit_sha256": "3c8b581428019335b9791fb2ae2e420c842a4eb61dd83a28c8dfd1c673a1ba9e",
+      "module_manifest_sha256": "abd748cbfadd77568f88d3c43d288fae623d5d1b258b760a6b943f2a9d500741"
+    },
+    "composed": {
+      "other_pr": 4227,
+      "other_head": "451ab5fa592f296a2d7d408cc6bfcef78983fffe",
+      "recording_blob": "ff5775c23209ea6fda4082744e0d3504fae8beb9",
+      "pass": 17,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "junit_sha256": "89c33fa4d6868f8b3b91e09f272360dd1871e8d0da7dde43d4ec9cbcdee0a886",
+      "module_manifest_sha256": "8e8f9e97f160ed32b863b5028b8e11922bd7b625d18b48224a1b7c4300b288c9",
+      "combined_selected_113": {
+        "pass": 113,
+        "fail": 0,
+        "skip": 0,
+        "junit_sha256": "1474d5b1360a6fdcaeeb4058da2bec435da79a399d8abb70d635c9ab31b7b83c",
+        "scope": "17 UI callback fixture cases plus 96 actual RecordingService WAV/JSON legacy v1/v2/v3 reopen cases in one invocation; no merge or installed/native claim"
+      }
+    }
+  },
+  "failed_cases": [
+    "quiescent observer refresh",
+    "quiescent observer close",
+    "quiescent ordinary feedback",
+    "late cleanup timer releasing new holds",
+    "late owner notification releasing new holds"
+  ],
+  "limits": "Selected source tests only; full original dual-OS source gate pending; physical input, monitoring, manual NVDA and whole CEU remain unaccepted."
+}
