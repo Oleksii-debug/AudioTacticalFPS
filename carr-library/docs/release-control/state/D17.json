@@ -5001,7 +5001,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T18:15:37.051Z",
+  "updated_utc": "2026-12-14T18:36:52Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -10356,5 +10356,139 @@
     "cancelled_run": [
       49350451540
     ]
+  },
+  "res15_apstep25_live_d17b_ci_and_exact_failure_reconciliation_20261214": {
+    "status": "LIVE_RECEIVER_REANCHORED_D17B_PRODUCT_AND_DONOR_RUNS_PENDING",
+    "recorded_utc": "2026-12-14T18:36:52Z",
+    "receiver_pr": 2204,
+    "receiver_base_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "candidate_pr": 4380,
+    "candidate_base_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "candidate_head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "candidate_state": "DRAFT",
+    "candidate_selector_count": 83,
+    "exact_runs": [
+      {
+        "id": 49361073977,
+        "scope": "product Source+Installed",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151908026771,
+            "platform": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151908027474,
+            "platform": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49361074496,
+        "scope": "RES-08 integrated player/converter source",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151908016269,
+            "platform": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151908016729,
+            "platform": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49357846205,
+        "scope": "RES-11 exact source convergence donor",
+        "head_sha": "334837b6ab9e9d57a9272dac4db1a1e3f315928f",
+        "status": "queued"
+      },
+      {
+        "id": 49336519776,
+        "scope": "D13 selector donor",
+        "head_sha": "963553a98c9f3b5b5e4d0f5a49c7a3e6b3bfe8f2",
+        "status": "queued"
+      }
+    ],
+    "superseded_runs": [
+      {
+        "id": 49350451540,
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "status": "cancelled"
+      },
+      {
+        "id": 49350451297,
+        "status": "queued",
+        "note": "Do not reuse as proof for the reanchored candidate."
+      }
+    ],
+    "observed_failure": {
+      "run_id": 49278371023,
+      "head_sha": "5be5810531e6fed856418e2e9c2eea1f854dcd92",
+      "conclusion": "failure",
+      "windows": {
+        "job_id": 151614428578,
+        "failures": [
+          {
+            "suite": "tests/search/test_res11_model_free_evaluation.py",
+            "failed": 11,
+            "error": "TypeError: test adapter LibraryApp.add_text() rejected optional edition keyword"
+          },
+          {
+            "suite": "tests/audio/test_res12_windows_directory_identity.py",
+            "failed": 5,
+            "error": "AttributeError: Scan test double lacked close()"
+          }
+        ]
+      },
+      "linux": {
+        "job_id": 151614429095,
+        "failures": [
+          {
+            "suite": "tests/assistant/test_res09_local_header_budget.py",
+            "failed": 3,
+            "error": "SimpleNamespace fixture lacked capabilities"
+          },
+          {
+            "suite": "tests/e2e/test_res06_local_llm_wait.py",
+            "failed": 23,
+            "error": "SimpleNamespace fixture lacked capabilities"
+          }
+        ]
+      }
+    },
+    "corrective_prs": [
+      {
+        "pr": 4386,
+        "head_sha": "111af5a8e7e0494c7c1c6ec40fe241e105337e95",
+        "scope": "test adapter accepts and retains edition metadata",
+        "runs": [
+          49361641639,
+          49361641709,
+          49361641828
+        ],
+        "status": "queued"
+      },
+      {
+        "pr": 4361,
+        "head_sha": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "scope": "Scan.close test double plus product selector",
+        "run": 49333182704,
+        "status": "queued"
+      }
+    ],
+    "candidate_gaps": [
+      "PR #4380 current selector has zero occurrences of tests/audio/test_res12_windows_directory_identity.py; the Scan.close fix/selector remains separate in #4361.",
+      "D13 selector donor and RES-11 source donor have not reached terminal exact-head qualification.",
+      "Do not infer acceptance from old/cancelled runs or local fragment replay."
+    ],
+    "next_action": "Consume exact PR #4380 run 49361073977 (both source and installed phases on Ubuntu/Windows) and RES-08 run 49361074496; inspect primary logs/JUnit and tested SHA. Keep #4380 frozen while these runs are pending. Consume exact #4361/#4386 runs before receiving their fixes; then reconcile the selector union against the live receiver and the complete 83+ required suite inventory. Only after all donor runs are terminal, re-read receiver and candidate preimages, compose one additive successor, and run one exact-head product Source+Installed qualification. D17-B remains IN_PROGRESS; D17-C remains BLOCKED; no CEU or release promotion."
   }
 }
