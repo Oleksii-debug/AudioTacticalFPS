@@ -13,10 +13,13 @@ def page_coverage_status(baseline, candidate, budget):
     budget()
     if not baseline or len(candidate) < len(baseline):
         return 'page_candidate_incomplete_geometry'
-    # Distinct TSV rows may report identical pixel coordinates. They cannot
-    # provide independent geometric coverage for two baseline words.
-    used_boxes = set()
+    # Match distinct coordinate boxes, not TSV row identities. A greedy
+    # choice can consume a box that is the only match for a later word.
+    # Search for a bounded augmenting path only when no free box is found
+    # directly, preserving the same overlap threshold and comparison budget.
+    owners, matched = {}, {}
     baseline_boxes = set()
+    sources = []
     comparisons = 0
     for word in baseline:
         source_box = tuple(word['bbox'])
@@ -26,26 +29,53 @@ def page_coverage_status(baseline, candidate, budget):
             budget()
             return 'page_candidate_incomplete_geometry'
         baseline_boxes.add(source_box)
-        x, y, w, h = source_box
-        for alternative in candidate:
-            comparisons += 1
-            if comparisons > MAX_COVERAGE_COMPARISONS:
-                budget()
-                return 'page_candidate_geometry_budget'
-            if comparisons % 256 == 0:
-                budget()
-            box = tuple(alternative['bbox'])
-            if box in used_boxes:
-                continue
-            a, b, c, d = box
-            overlap = (max(0, min(x + w, a + c) - max(x, a)) *
-                       max(0, min(y + h, b + d) - max(y, b)))
-            if 2 * overlap >= max(w * h, c * d):
-                used_boxes.add(box)
+        index = len(sources)
+        sources.append(source_box)
+        pending, seen_sources = [index], {index}
+        predecessor = {}
+        free = None
+        for source in pending:
+            x, y, w, h = sources[source]
+            for alternative in candidate:
+                comparisons += 1
+                if comparisons > MAX_COVERAGE_COMPARISONS:
+                    budget()
+                    return 'page_candidate_geometry_budget'
+                if comparisons % 256 == 0:
+                    budget()
+                box = tuple(alternative['bbox'])
+                if box in predecessor:
+                    continue
+                a, b, c, d = box
+                overlap = (max(0, min(x + w, a + c) - max(x, a)) *
+                           max(0, min(y + h, b + d) - max(y, b)))
+                if 2 * overlap < max(w * h, c * d):
+                    continue
+                predecessor[box] = source
+                owner = owners.get(box)
+                if owner is None:
+                    free = box
+                    break
+                if owner not in seen_sources:
+                    seen_sources.add(owner)
+                    pending.append(owner)
+            if free is not None:
                 break
-        else:
+        if free is None:
             budget()
             return 'page_candidate_incomplete_geometry'
+        # Reassign only along the proven path. The path length is bounded by
+        # the comparisons already charged; check Stop during long rewrites.
+        steps = 0
+        while free is not None:
+            source = predecessor[free]
+            previous = matched.get(source)
+            matched[source] = free
+            owners[free] = source
+            free = previous
+            steps += 1
+            if steps % 256 == 0:
+                budget()
     budget()
     return 'single_language_page_candidate'
 

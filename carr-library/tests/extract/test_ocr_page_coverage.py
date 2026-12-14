@@ -199,3 +199,75 @@ def test_distinct_surplus_page_can_still_replace(classifier):
     assert candidate == wire(entries)
     assert result['status'] == OK
     assert result['chosen_page_model'] == 'eng'
+
+
+@pytest.mark.parametrize('mode', ['page_coverage_status', 'page_replacement_status'])
+@pytest.mark.parametrize('reverse_base', [False, True])
+@pytest.mark.parametrize('reverse_candidate', [False, True])
+def test_order_independent_distinct_matching(mode, reverse_base, reverse_candidate):
+    baseline = words((10, 10, 20, 10), (25, 10, 20, 10))
+    candidate = words((20, 10, 20, 10), (5, 10, 20, 10))
+    if reverse_base:
+        baseline.reverse()
+    if reverse_candidate:
+        candidate.reverse()
+    assert getattr(coverage, mode)(baseline, candidate, lambda: None) == OK
+
+
+@pytest.mark.parametrize('mode', ['page_coverage_status', 'page_replacement_status'])
+def test_three_word_reassignment_and_missing_match(mode):
+    from itertools import permutations
+    baseline = words((10, 10, 20, 10), (25, 10, 20, 10), (40, 10, 20, 10))
+    candidate = words((20, 10, 20, 10), (35, 10, 20, 10), (5, 10, 20, 10))
+    check = getattr(coverage, mode)
+    for permutation in permutations(candidate):
+        assert check(baseline, permutation, lambda: None) == OK
+    assert check(baseline, candidate[:2] + words((100, 100, 20, 10)),
+                 lambda: None) == INCOMPLETE
+
+
+@pytest.mark.parametrize('mode', ['page_coverage_status', 'page_replacement_status'])
+def test_conflicting_order_honors_existing_budget(mode, monkeypatch):
+    baseline = words((10, 10, 20, 10), (25, 10, 20, 10))
+    candidate = words((20, 10, 20, 10), (5, 10, 20, 10))
+    monkeypatch.setattr(coverage, 'MAX_COVERAGE_COMPARISONS', 3)
+    assert getattr(coverage, mode)(baseline, candidate, lambda: None) == 'page_candidate_geometry_budget'
+
+
+def test_distinct_geometry_matches_small_exhaustive_oracle():
+    from itertools import permutations
+    from random import Random
+    random = Random(492257)
+
+    def covers(first, second):
+        x, y, w, h = first
+        a, b, c, d = second
+        overlap = max(0, min(x + w, a + c) - max(x, a)) * max(0, min(y + h, b + d) - max(y, b))
+        return 2 * overlap >= max(w * h, c * d)
+
+    for _ in range(600):
+        baseline = list(dict.fromkeys((random.randrange(0, 40), random.randrange(0, 4), 20, 10)
+                                     for _ in range(random.randrange(1, 5))))
+        candidate = list(dict.fromkeys((random.randrange(0, 40), random.randrange(0, 4), 20, 10)
+                                      for _ in range(random.randrange(1, 6))))
+        expected = any(all(covers(first, second) for first, second in zip(baseline, perm))
+                       for perm in permutations(candidate, len(baseline)))
+        actual = coverage.page_replacement_status(words(*baseline), words(*candidate),
+                                                  lambda: None) == OK
+        assert actual == expected, (baseline, candidate)
+
+
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError])
+def test_matching_search_propagates_stop_and_deadline(error):
+    # The first word takes the shared box. The next word can only use it;
+    # enough irrelevant boxes force a periodic budget callback.
+    baseline = words((10, 10, 20, 10), (25, 10, 20, 10))
+    candidate = words((20, 10, 20, 10), (5, 10, 20, 10))
+    candidate += words(*[(1000 + i * 30, 0, 20, 10) for i in range(300)])
+    calls = []
+    def budget():
+        calls.append(True)
+        if len(calls) == 2:
+            raise error('stop')
+    with pytest.raises(error, match='stop'):
+        coverage.page_coverage_status(baseline, candidate, budget)
