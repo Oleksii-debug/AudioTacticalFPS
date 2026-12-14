@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T18:35:40.024Z",
+  "updated_utc": "2026-12-14T18:56:10.720Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP58 (live refresh): Current receiver PR #2204 is at head 07ea1ff60795825f0aac30e6f75e126644024926. Composite candidate PR #4380 is DRAFT at head 8256b5df42cdf1f79633458f6d77fb1eca170760; its first parent is the live receiver 07ea1ff and its second parent is prior candidate 52b7afaf. Keep #4380 frozen while product Source+Installed run 49361073977 (Ubuntu job 151908026771, Windows job 151908027474) and RES-08 run 49361074496 (Windows job 151908016269, Ubuntu job 151908016729) remain pending/queued; jobs were not materialized at last check. Donor qualification remains pending: #4367 run 49336519776, #4361 run 49333182704, and #4385 run 49362182314. RES-11 adapter fix is corrected on #4386 head 6e7e22589f38d42389903e4228346fc1e59358e1; fresh exact-head runs 49363431168, 49363431457 and 49363431400 are queued/pending. The CPU-only flags-based receipt logic and regression already exist in #4380; do not duplicate a production patch. The prepared D17 split successor separates seven portable tests from one Windows-only native test, but has not passed exact-head CI. After exact runs terminate, inspect primary logs/JUnit and tested SHA, re-read live receiver/donor preimages, receive only qualified postimages/selectors once, then require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification, installed-wheel origin, and separate native/manual/NVDA acceptance. D03-A DONE, D03-B IN_PROGRESS, D03-C DONE. D17-A DONE, D17-B IN_PROGRESS, D17-C BLOCKED. No new CEU accepted and no release promotion.",
+  "next_action": "APSTEP59: current #4380 head 8256b5df remains frozen while exact product run49361073977 (PENDING) and RES-08 run49361074496 (QUEUED) await execution. The prepared receiver-anchored successor is now d1d4404840ccc78ea5d590d958cbb523fa606cb7 on resonance/res15-d17b-d08-composite-successor-v2-20261214 (3 ahead/0 behind; five paths). It includes D17 platform-specific selector split and the complete five-case D08 single-inventory UI suite from #4385. Focused D17 helper replay is 7 PASS / 12 subtests PASS, but full repository CI, installed wheel and native Windows remain NOT_RUN. Consume the exact pending runs listed in latest_apstep59_execution_20261214; then re-read live receiver/donor preimages and advance the existing #4380 only with expected-head protection. Require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. D17-A DONE, D17-B IN_PROGRESS, D17-C BLOCKED; D08-A/B DONE, D08-C BLOCKED; D12-B IN_PROGRESS. No CEU promotion or release.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -13279,5 +13279,95 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350468285"
     ]
+  },
+  "latest_apstep59_execution_20261214": {
+    "id": "APSTEP59",
+    "observed_utc": "2026-12-14T18:56:10.720Z",
+    "receiver_pr": 2204,
+    "receiver_head": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "active_composite_pr": 4380,
+    "active_composite_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "active_composite_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "prepared_successor": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+    "prepared_branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+    "prepared_parent": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+    "exact_compare_from_4380_head": {
+      "ahead": 3,
+      "behind": 0,
+      "changed_paths": 5
+    },
+    "scope": [
+      "D17-B: split seven portable Windows job-limit tests from one Windows-only native Job Object test; preserve strict no-skip policy; Windows workflow appends the native selector, Linux records windows_only_not_applicable.",
+      "D08: use one stable Windows output identity inventory on Audio Studio startup; retain all five UI regressions from PR #4385 (29 total functions, five additions, no removals)."
+    ],
+    "focused_evidence": {
+      "platform_helpers": "CPython 3.11/Linux pytest 9.0.2 focused replay of exact _validate_limits/_job_limits/_verify_job_limits helper bodies and seven portable test cases: 7 passed, 12 subtests passed, 0 failed, 0 skipped.",
+      "workflow": "Exact workflow source confirms Windows appends PRODUCT_WINDOWS_REQUIRED_SUITES and Linux records it as windows_only_not_applicable; strict ci_check skip rejection unchanged.",
+      "limits": "Not full repository pytest, not installed-wheel qualification, not native Windows Job Object/child execution, not physical playback/listening/NVDA."
+    },
+    "pending_runs": [
+      {
+        "run": 49361073977,
+        "scope": "PR #4380 product Source+Installed",
+        "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "PENDING"
+      },
+      {
+        "run": 49361074496,
+        "scope": "PR #4380 RES-08 integrated",
+        "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "status": "QUEUED"
+      },
+      {
+        "run": 49362182314,
+        "scope": "PR #4385 five-case D08 UI donor",
+        "head": "7a333087261960798ac609b13f12fa86efab888b",
+        "status": "QUEUED"
+      },
+      {
+        "run": 49336519776,
+        "scope": "D13 donor #4367",
+        "head": "9635532c050623ded7c7fc8b153b1b119c65d552",
+        "status": "QUEUED"
+      },
+      {
+        "run": 49363431168,
+        "scope": "D11 #4386 integrated source",
+        "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "QUEUED"
+      },
+      {
+        "run": 49363431400,
+        "scope": "D11 #4386 document/desktop",
+        "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "PENDING"
+      },
+      {
+        "run": 49363431457,
+        "scope": "D11 #4386 recovery/audio",
+        "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "PENDING"
+      },
+      {
+        "run": 49333182704,
+        "scope": "D12/D17 scanner fixture #4361",
+        "head": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "status": "QUEUED"
+      },
+      {
+        "run": 49363896893,
+        "scope": "D01/D18 combined #4389 Source+Installed",
+        "head": "f227a841ddcdc852e57181098d9ce1322c39097c",
+        "status": "QUEUED"
+      }
+    ],
+    "release_status": "IN_PROGRESS",
+    "accepted_directions_unchanged": [
+      11,
+      14,
+      15
+    ],
+    "ceu_disposition": "D17-A DONE, D17-B IN_PROGRESS, D17-C BLOCKED; D08-A/B DONE, D08-C BLOCKED; D12-B IN_PROGRESS. No new CEU accepted and no release promotion.",
+    "next_action": "Wait for the exact pending donor and #4380 candidate runs; inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and native receipts. After terminal results, re-read #2204/#4380 refs and every changed-path preimage, then advance the existing #4380 branch only with expected-head protection to prepared successor d1d4404840ccc78ea5d590d958cbb523fa606cb7 if donor scopes pass. Require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep native Windows Job Object, physical playback/listening, manual NVDA, D12-B authorized sealed-bundle P8 trace and D17-C signed/update/rollback gates separate. Do not merge or promote from queued/cancelled runs."
   }
 }
