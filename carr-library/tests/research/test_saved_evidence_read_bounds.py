@@ -1,9 +1,12 @@
 """Reject damaged evidence before transferring oversized SQLite text to Python."""
+from contextlib import contextmanager
+from hashlib import sha256
 import sqlite3
 from unittest.mock import Mock
 
 import pytest
 
+from carr_library.application import LibraryApp
 from carr_library.research import saved_evidence as module
 
 
@@ -65,3 +68,113 @@ def test_scoped_valid_projection_and_unknown_record(db, monkeypatch):
     with pytest.raises(ValueError, match='unknown evidence'):
         store.get_saved('t', 'bad')
     assert restore.call_count == 2
+
+
+@pytest.mark.parametrize('failure,cleanup_fails', [
+    ('none',False), ('none',True), ('stop',False), ('stop',True),
+    ('read',False), ('read',True), ('sqlite',False), ('sqlite',True),
+    ('late-stop',False), ('explicit-close',False), ('explicit-close',True),
+])
+def test_saved_cursor_settlement_reopens_exact_library(tmp_path, monkeypatch, failure, cleanup_fails):
+    root = tmp_path / 'library'
+    app = LibraryApp(root)
+    workspace = app.create_workspace('Україна')
+    foreign = app.create_workspace('Інша бібліотека')
+    topic = app.create_topic(workspace, 'Транспорт')
+    other = app.create_topic(foreign, 'Окремі дані')
+    paths = []
+    for i, (scope, selected) in enumerate(((workspace, topic), (workspace, topic), (foreign, other))):
+        path = tmp_path / f'Джерело {i}.txt'
+        path.write_text(f'Український транспорт, synthetic sample {i}.', encoding='utf-8')
+        paths.append(path)
+        app.import_file(scope, path, title=f'Назва {i}', language='uk')
+        hits = app.search(scope, 'транспорт', mode='word', title=f'Назва {i}')
+        assert len(hits) == 1 and hits[0].verified
+        item = app.save_hit(scope, selected, hits[0].ref, hits[0].revision, note=f'Нотатка {i}')
+        app.set_evidence_tags(scope, selected, item, ['Україна', 'transport'])
+    expected = app.evidence(workspace, topic)
+    assert len(expected) == 2 and {row.note for row in expected} == {'Нотатка 0', 'Нотатка 1'}
+    def snapshot(instance):
+        with instance.read() as db:
+            assert tuple(db.execute('PRAGMA integrity_check').fetchone()) == ('ok',)
+            assert not db.execute('PRAGMA foreign_key_check').fetchall()
+            return tuple(db.iterdump())
+    before = snapshot(app)
+    def digests():
+        return {str(p):sha256(p.read_bytes()).hexdigest()
+                for p in paths + [p for p in (root / 'originals').rglob('*') if p.is_file()]}
+    original_hashes = digests()
+    primary = {'read': RuntimeError('injected observer read failure'),
+               'sqlite': sqlite3.OperationalError('injected SQLite read failure')}.get(failure)
+    cleanup = OSError('injected cursor close failure')
+    faults = []
+    class Fault:
+        def __init__(self, real):
+            self.real = real
+            self.reads = self.closes = 0
+        def __iter__(self):
+            return self
+        def __next__(self):
+            if primary is not None and self.reads == 1:
+                raise primary
+            value = next(self.real)
+            self.reads += 1
+            return value
+        def close(self):
+            self.closes += 1
+            self.real.close()
+            if cleanup_fails:
+                raise cleanup
+    class Proxy:
+        def __init__(self, db):
+            self.db = db
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+        def execute(self, query, *args):
+            result = self.db.execute(query, *args)
+            if 'FROM research_evidence WHERE workspace=? AND topic=? ORDER BY id' in query:
+                item = Fault(result)
+                faults.append(item)
+                return item
+            return result
+    original_read = app.read
+    @contextmanager
+    def proxy_read(*args, **kwargs):
+        with original_read(*args, **kwargs) as db:
+            yield Proxy(db)
+    def cancelled():
+        return bool(faults and ((failure == 'stop' and faults[0].reads)
+                               or (failure == 'late-stop' and faults[0].closes)))
+    with monkeypatch.context() as mp:
+        mp.setattr(app, 'read', proxy_read)
+        if failure == 'explicit-close':
+            with app.read(workspace) as db:
+                load, metadata, _ = app._loaders(db, workspace)
+                rows = module.SavedEvidenceStore(db, workspace, load, metadata).iter_saved(topic)
+                assert next(rows) == expected[0]
+                if cleanup_fails:
+                    with pytest.raises(OSError) as exc:
+                        rows.close()
+                    assert exc.value is cleanup
+                else:
+                    rows.close()
+        elif failure in ('stop', 'late-stop'):
+            with pytest.raises(TimeoutError, match='saved evidence loading cancelled') as exc:
+                app.evidence(workspace, topic, cancelled=cancelled)
+            if cleanup_fails:
+                assert 'Additional saved evidence cursor cleanup failure: OSError' in exc.value.__notes__
+        elif primary is not None or cleanup_fails:
+            error = primary if primary is not None else cleanup
+            with pytest.raises(type(error)) as exc:
+                app.evidence(workspace, topic, cancelled=cancelled)
+            assert exc.value is error
+            if primary is not None and cleanup_fails:
+                assert 'Additional saved evidence cursor cleanup failure: OSError' in exc.value.__notes__
+        else:
+            assert app.evidence(workspace, topic, cancelled=cancelled) == expected
+        assert len(faults) == 1 and faults[0].closes == 1
+    assert snapshot(app) == before
+    reopened = LibraryApp(root)
+    assert reopened.evidence(workspace, topic) == expected
+    assert snapshot(reopened) == before
+    assert digests() == original_hashes

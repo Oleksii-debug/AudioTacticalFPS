@@ -244,6 +244,7 @@ class SavedEvidenceStore:
                 'SELECT ' + _bounded_text('id', 256) + ',' + _READ_COLUMNS +
                 ' FROM research_evidence WHERE workspace=? AND topic=? ORDER BY id',
                 (self.workspace, topic))
+        primary = None
         try:
             for evidence, payload, checksum, note in cursor:
                 check()
@@ -256,5 +257,20 @@ class SavedEvidenceStore:
                 yield SavedEvidence(topic, _id(evidence), anchors[0], _note(note),
                                     anchors if len(anchors) > 1 else (), checksum, references)
             check()
+        except GeneratorExit:
+            # Explicit early closure is not a read failure. A failed cursor
+            # close must still be reported to the consumer.
+            raise
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            cursor.close()
+            try:
+                cursor.close()
+            except BaseException as cleanup:
+                if primary is None:
+                    raise
+                primary.add_note('Additional saved evidence cursor cleanup failure: ' + type(cleanup).__name__)
+        # A stop requested during successful cleanup must not acknowledge a
+        # completed list. Explicit generator.close() does not reach this check.
+        check()
