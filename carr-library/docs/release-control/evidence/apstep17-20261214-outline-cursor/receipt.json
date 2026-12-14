@@ -1,0 +1,94 @@
+{
+  "status": "LOCAL_EXACT_SCOPED_PASS_FULL_CI_PENDING",
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "wheel": {
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "crc": "PASS",
+    "environment": "Linux local Python 3.13.5 / pytest 9.0.2, extracted verified wheel with exact source postimages; no fresh entire current wheel"
+  },
+  "outline": {
+    "pr": 4201,
+    "old_head": "42ef4bc56e4fdee5c44b5f24f11291111e90a1cd",
+    "head": "8ffa898dedcfb54b559269d37ed28ca01289b0c1",
+    "tree": "2fc4ffe62321425bd21961dea3e08fe035293581",
+    "test_blob": "eb8789790c50e683254713187c67d9ce3c6e9c63",
+    "source_blob": "8cea5328ebc5edae9aa05f6479e8bceb399f726d",
+    "original_fixture": {
+      "pass": 25,
+      "fail": 24,
+      "reason": "sqlite3.Row compared directly with tuple; corrected assertion without weakening integrity condition"
+    },
+    "corrected_fixture_baseline": {
+      "pass": 40,
+      "fail": 9
+    },
+    "corrected_fixture_fixed": {
+      "pass": 49,
+      "fail": 0,
+      "skip": 0
+    },
+    "public_baseline": {
+      "pass": 3,
+      "fail": 9
+    },
+    "public_fixed": {
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "loaded_blobs_exact": 56,
+    "run": 49214747126,
+    "jobs": [
+      151402451670,
+      151402452080
+    ],
+    "review": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4201#issuecomment-7687965234"
+  },
+  "cursor": {
+    "pr": 4207,
+    "head": "55bea90d5af6b9a97a41fb34efecadb11590a0ce",
+    "tree": "978d32bdb8dbbcf8fefd18900fe5aa64e565ba07",
+    "test_blob": "95ea0d80d576b4e79d03426f521becf9eef63256",
+    "source_blob": "bc903859f96eedc34ee4407d569996eb82609227",
+    "baseline": {
+      "pass": 15,
+      "fail": 4
+    },
+    "fixed": {
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "loaded_files": 54,
+    "run": 49215331472,
+    "jobs": [
+      151404342560,
+      151404342831
+    ]
+  },
+  "combined": {
+    "scope": "two exact runtime postimages over archived wheel; two exact published regression modules plus public outline replay; actual import, literal search, note/tag/evidence, export, Stop/read/cleanup and reopen with unchanged DB dump/originals and integrity/FK",
+    "pass": 80,
+    "fail": 0,
+    "skip": 0,
+    "loaded": 56,
+    "log_sha256": "c5787c8ab4b12e6cae791ab03ebaf87000be4c36b29c37e666500b06e590efc9",
+    "xml_sha256": "56c87601b381e01c6474aece5e85480ef1102dad7e58e2ece2df11c0889ceece",
+    "modules_sha256": "4d15d79ca86dd3519a10c1c376aae2436f839272651cc7c74a8c70d13b91a9c5",
+    "runner_sha256": "2280f9e0fdedc465533d7523d708d7bb05088b645dbf61d1055329e6bf533bf3",
+    "public_replay_sha256": "e839eca232c9fe0effd3672a95cac554b13fd10323b67b70a33a0d7357a8b412"
+  },
+  "next": "Consume exact terminal Windows/Linux gates 49214747126 and 49215331472, retain original failures, verify current preimages/dependencies and selector compatibility. Retire only #4201 temporary branch trigger after success; expected-head integration into #2204, then exact product qualification. No duplicate CI, canonical/main/release change, new CEU or whole-candidate acceptance.",
+  "whole_criterion_promoted": false,
+  "native_installed_manual_model": "NOT_RUN",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4201",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4207",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49214747126",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49215331472"
+  ]
+}
