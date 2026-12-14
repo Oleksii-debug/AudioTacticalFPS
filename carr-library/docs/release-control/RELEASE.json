@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:51:35.000Z",
+  "updated_utc": "2026-12-14T15:57:00.000Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10762,5 +10762,28 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
     ],
     "next_action": "Consume the existing exact-head source/product runs for #2204, #4349 and #4350 without duplicate dispatch. For #4350, consume only c9fa6fc current-head runs and then re-read receiver preimages before a single combined successor. For #4349, publish prepared commit only after 49315603495 terminal, using expected-head protection. For D17, complete current source admission, P8/native prerequisites and then exact live receiver Source+Installed qualification; keep all CEU, plan, routes and release election unchanged."
+  },
+  "latest_apstep29_execution": {
+    "observed_at": "2026-12-14T16:57:00+01:00",
+    "status": "RES14_SOURCE_GATE_FIRST_CAUSAL_FIX_PREPARED_NOT_PUBLISHED",
+    "run": 49263650054,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+    "run_head": "da4069177a307a67f5e945e047b25af37e491a89",
+    "ubuntu_job": {
+      "id": 151563709846,
+      "status": "failure",
+      "first_causal_step": 12,
+      "first_causal_error": "Missing synthetic fixture SetupLocalResearchModel.cmd",
+      "failing_cases": 47,
+      "artifact_sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e"
+    },
+    "windows_job": {
+      "id": 151563710633,
+      "status": "in_progress"
+    },
+    "prepared_fix_commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "prepared_fix_published": false,
+    "no_product_source_missing": true,
+    "next_action": "Wait for current Windows job; then advance the same res14 branch using expected-head protection and run the exact two-platform source gate on the prepared fixture fix. Preserve the old Ubuntu FAIL as the baseline; do not mark the prerequisite PASS until the retry passes."
   }
 }
