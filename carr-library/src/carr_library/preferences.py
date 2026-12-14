@@ -43,15 +43,27 @@ def remember_directory(directory, settings=None):
     if path.is_symlink():
         raise ValueError('The desktop settings must not be a link.')
     temporary = path.with_name('settings-' + uuid4().hex + '.tmp')
+    from .audio.jobs import _close_stage_resource, _finish_owned_stage
+
+    parent = path.parent.stat()
+    parent_identity = (parent.st_dev, parent.st_ino)
+    owner = primary = None
     try:
-        with temporary.open('x', encoding='utf-8') as stream:
+        with _close_stage_resource(temporary.open('x', encoding='utf-8'),
+                                   label='Library location settings stream') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             json.dump({'version': 1, 'active_data_dir': str(directory)}, stream, ensure_ascii=False)
             stream.write('\n')
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+        owner = None  # The completed rename consumed our staging path.
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        temporary.unlink(missing_ok=True)
+        _finish_owned_stage(temporary, owner, parent_identity, primary)
 
 
 def interface_preference_file():

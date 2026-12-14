@@ -1,0 +1,29 @@
+{
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "base_source_blob": "9f0202cf77364883668d4502335dabcb70ca3084",
+  "base_function_fnv32": "e98c9be2",
+  "fixed_function_fnv32": "6a50b8ae",
+  "baseline_function_sha256": "6a1a8f65b1f31cf8701f99060dcd986d14bfe1d4a5c8b7ae1fadcb97ad0121c6",
+  "fixed_function_sha256": "afc3104dc2da4b5a5d1cec2e74556a83400e12ea9566889285195f6e31ee43aa",
+  "python": "3.13.5 Linux",
+  "baseline": {
+    "normal": "PASS",
+    "ordinary_failure": "PASS",
+    "creation_collision": "FAIL",
+    "cleanup_failure": "FAIL",
+    "close_after_write_error": "FAIL",
+    "close_only_failure": "PASS"
+  },
+  "fixed": {
+    "normal": "PASS",
+    "ordinary_failure": "PASS",
+    "creation_collision": "PASS",
+    "cleanup_failure": "PASS",
+    "close_after_write_error": "PASS",
+    "close_only_failure": "PASS"
+  },
+  "scope": "Bounded actual local file I/O with exact verified remember_directory slice and shared cleanup helper bodies. Injected guard and regular-file validators for known synthetic paths, not full LibraryApp. Unicode fixture paths and explicit retry, original library fixture bytes unchanged. Added ordinary LibraryApp E2E cases; these and complete module, Windows/native/installed/manual and final release NOT_RUN locally.",
+  "command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res12_library_location_writer.py tests/e2e/test_desktop_preferences.py",
+  "status": "candidate"
+}

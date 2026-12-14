@@ -23,6 +23,9 @@ on:
       - 'carr-library/src/carr_library/ui/desktop_evidence_panel.py'
       - 'carr-library/tests/ingest/test_res12_*.py'
       - 'carr-library/tests/ingest/test_res10_checkpoint_canonical.py'
+      - 'carr-library/src/carr_library/preferences.py'
+      - 'carr-library/tests/e2e/test_res12_library_location_writer.py'
+      - 'carr-library/tests/e2e/test_desktop_preferences.py'
       - 'carr-library/src/carr_library/operations/broker.py'
       - 'carr-library/src/carr_library/operations/facade.py'
       - 'carr-library/src/carr_library/operations/policy_backup.py'
@@ -225,6 +228,8 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_res12_library_location_writer.py \
+            tests/e2e/test_desktop_preferences.py \
             tests/operations/test_res12_dashboard_scope_settlement.py \
             tests/operations/test_res12_disk_directory_admission.py \
             tests/operations/test_res12_final_control_scope.py \
