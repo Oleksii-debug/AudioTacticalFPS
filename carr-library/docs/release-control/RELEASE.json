@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:08:25.221Z",
+  "updated_utc": "2026-12-14T17:08:25Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.",
+  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.\n\nAPSTEP46 shared selector convergence: the live 55-suite product selector has four D17 additions in #4364, one RES-05 addition in #4366, one OCR addition in #4369 and one D04 consolidation addition in #4370. After all exact donor gates pass, recompose once on the then-current #2204 head and add the six missing modules (three D08, one D03, one D04 DirectShow, one D10 office profile) for 68 unique suites. Do not merge stale selector snapshots independently. Preserve D08 MOV-restore workflow additions and #4368 Linux playback hunk; preserve D03 shared-file disjoint deltas; for D10 receive only the two office-profile paths because four carried RES-05/RES-07 postimages already match receiver. Current product run49340321269 is pending with zero jobs and source admission49340338471 is queued/source-only; no current receiver acceptance yet. Exact run inventory and comments are in latest_apstep46_shared_selector_union_20261214. No CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -11850,5 +11850,120 @@
     ],
     "whole_criterion_promoted": false,
     "next_action": "Consume exact product run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence."
+  },
+  "latest_apstep46_shared_selector_union_20261214": {
+    "recorded_utc": "2026-12-14T17:08:25Z",
+    "status": "SHARED_SELECTOR_CONVERGENCE_RECONCILED_ALL_DONOR_RUNS_PENDING",
+    "live_receiver": {
+      "pr": 2204,
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "tree_sha": "67a90bc415958838a86bfa575272571e52c34d9c"
+    },
+    "base_selector": {
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "unique_suites": 55
+    },
+    "accepted_or_pending_selector_deltas": [
+      {
+        "pr": 4364,
+        "area": "D17-B",
+        "added_suites": 4,
+        "run_id": 49335737022,
+        "status": "pending"
+      },
+      {
+        "pr": 4366,
+        "area": "D05",
+        "path": "tests/audio/test_res05_music_binary_guard.py",
+        "run_id": 49335280548,
+        "status": "queued"
+      },
+      {
+        "pr": 4369,
+        "area": "D10 OCR Stop",
+        "path": "tests/extract/test_ocr_languages.py",
+        "run_id": 49340790383,
+        "status": "queued"
+      },
+      {
+        "pr": 4370,
+        "area": "D04 consolidation",
+        "path": "tests/audio/test_res04_consolidation_settlement.py",
+        "run_id": 49342567763,
+        "status": "queued"
+      }
+    ],
+    "additional_missing_paths": [
+      "tests/audio/test_playback.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/audio/test_res03_dialogue_reporting_context.py",
+      "tests/audio/test_res04_dshow_inventory_authority.py",
+      "tests/conversion/test_office_profile.py"
+    ],
+    "target_unique_suites": 68,
+    "other_exact_donor_runs": [
+      {
+        "pr": 4354,
+        "area": "D03 wrapped turns",
+        "run_id": 49320721252,
+        "head": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+        "status": "queued"
+      },
+      {
+        "pr": 4365,
+        "area": "D03 review prefill",
+        "run_id": 49336551538,
+        "head": "427e2b9ecd2d2c2da136151f6a3af26cb09e3120",
+        "status": "pending"
+      },
+      {
+        "pr": 4362,
+        "area": "D04 DirectShow",
+        "run_id": 49333514236,
+        "head": "85220591b829133f070ac687426ff7387cc647f8",
+        "status": "queued"
+      },
+      {
+        "pr": 4359,
+        "area": "D08 parent",
+        "run_id": 49333691539,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "status": "queued"
+      },
+      {
+        "pr": 4368,
+        "area": "D08 child",
+        "run_id": 49337162277,
+        "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "status": "queued"
+      },
+      {
+        "pr": 4360,
+        "area": "D10 native/source",
+        "run_id": 49331539020,
+        "head": "562687aca3599209541f73dba8bca150b83b1b3d",
+        "status": "queued"
+      }
+    ],
+    "receiver_qualification": {
+      "product_run_id": 49340321269,
+      "status": "pending",
+      "jobs_materialized": false,
+      "source_admission_run_id": 49340338471,
+      "status_source": "queued",
+      "scope": "source-only; final build/install NOT_RUN"
+    },
+    "composition_constraints": {
+      "d03": "Two production PRs share dialogue_suggestions.py preimage eeea5b1425405b691eb1c006e915c2d5b349e341 but have disjoint function hunks; compose once after both exact runs.",
+      "d08": "Preserve live receiver MOV-restore suite additions in Windows and Linux converter jobs and #4368's Linux test_playback.py frame-matrix addition.",
+      "d10": "Four carried RES-05/RES-07 paths from #4353 are byte-identical on receiver; only office_profile.py and test_office_profile.py are remaining D10 code delta. Add test_office_profile.py to generic installed selector; keep test_office_native.py in dedicated Windows/LibreOffice gate.",
+      "d04": "Retain both consolidation settlement and DirectShow inventory tests; #4370 covers consolidation selector, #4362 is separate source donor.",
+      "global": "Preserve every current suite, add each missing path exactly once, re-read preimages on the then-current receiver and run one full exact Windows/Linux Source+Installed gate on the 68-suite composite."
+    },
+    "coordination_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706804902",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
