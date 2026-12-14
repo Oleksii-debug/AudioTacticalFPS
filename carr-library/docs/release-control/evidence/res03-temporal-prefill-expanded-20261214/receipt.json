@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-14T18:02:00Z",
+  "work_item": "D03-B / second-series temporal and discourse false-prefill boundary",
+  "status": "EXTRACTED_NORMAL_CONSUMER_REPLAY_PASS_FULL_REPOSITORY_CI_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "receiver": {
+    "pr": 2204,
+    "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+  },
+  "composite_candidate": {
+    "pr": 4380,
+    "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "exact_product_run": 49350451540,
+    "exact_res08_run": 49350451297
+  },
+  "donor_candidate": {
+    "pr": 4381,
+    "head_sha": "5f667e8506e81377717d2ebe77fc3f51d168de2e",
+    "exact_run": 49352632356
+  },
+  "scratch_branch": "scratch/resonance-83-suite-d03-expanded-temporal-d08-stop-20261214",
+  "implementation_commit": "db9a1da42132a282d2412c14e68aeb2d9d0bffdf",
+  "final_scratch_head_before_receipt": "f7b444a4b1bb7274e32e2e8f670c0f53f4cb9678",
+  "source_blob": "029fd78cdc41f87cf2f5881c41ab82348c1a30a1",
+  "test_blob": "95df7cf960deca48bd26cb93371d64510199c315",
+  "changed_paths": [
+    "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+    "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+  ],
+  "reproduced_defect": {
+    "consumer_path": "suggest() -> _attributed_quote() -> Turn.review_role -> _review_attribution() -> _REVIEW_BEFORE -> _review_name()",
+    "baseline_wrong_prefills": 7,
+    "baseline_cases": [
+      [
+        "Again said, “Open the gate.”",
+        "Again"
+      ],
+      [
+        "Знову сказав: «Відчини ворота.»",
+        "Знову"
+      ],
+      [
+        "Вперше сказав: «Відчини ворота.»",
+        "Вперше"
+      ],
+      [
+        "Востаннє сказала: «Відчини ворота.»",
+        "Востаннє"
+      ],
+      [
+        "Наразі сказав: «Відчини ворота.»",
+        "Наразі"
+      ],
+      [
+        "Нині сказала: «Відчини ворота.»",
+        "Нині"
+      ],
+      [
+        "Зараз сказав: «Відчини ворота.»",
+        "Зараз"
+      ]
+    ],
+    "expected": "Dialogue for each temporal/discourse reporting prefix"
+  },
+  "correction": {
+    "added_non_names": [
+      "again",
+      "знову",
+      "вперше",
+      "востаннє",
+      "нині",
+      "наразі",
+      "зараз"
+    ],
+    "full_candidate_and_word_denials_preserved": true
+  },
+  "replay": {
+    "environment": "CPython 3.13.5 Linux x86_64",
+    "method": "Extracted exact suggest() consumer path and matching helper/regex fragments from source blob 029fd78; unrelated paragraph/period branches were no-op stubs for these single-line quoted inputs.",
+    "negative_consumer_cases": 7,
+    "negative_consumer_pass": 7,
+    "positive_named_controls": 2,
+    "positive_named_pass": 2,
+    "invariants": "All nine cases retained exact raw source and matching SHA-256."
+  },
+  "saved_data": {
+    "regression_added": "test_temporal_review_prefill_does_not_mutate_saved_project",
+    "coverage": "StudioController new -> suggest -> explicit partial approval -> save -> reopen; source_text and plan equality; CRLF source fixture.",
+    "executed_locally": false,
+    "existing_saved_project_regression_preserved": "test_named_review_prefill_does_not_change_source_or_approve_automatically"
+  },
+  "ci": {
+    "full_repository_pytest": "NOT_RUN",
+    "exact_scratch_head_run": "NOT_TRIGGERED",
+    "composite_product_run": {
+      "id": 49350451540,
+      "status": "queued",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b"
+    },
+    "composite_res08_run": {
+      "id": 49350451297,
+      "status": "queued",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b"
+    },
+    "donor_run": {
+      "id": 49352632356,
+      "status": "pending",
+      "head_sha": "5f667e8506e81377717d2ebe77fc3f51d168de2e"
+    }
+  },
+  "acceptance_limits": [
+    "No full pytest or exact-head GitHub Actions PASS for this scratch successor.",
+    "No manual NVDA, physical listening or linguistic-quality acceptance.",
+    "D03-B remains IN_PROGRESS; no CEU, plan or release promotion."
+  ]
+}
