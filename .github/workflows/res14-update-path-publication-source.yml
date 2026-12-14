@@ -1,9 +1,9 @@
 name: RES-14 signed update path and publication source qualification
 on:
   push:
-    branches: ['res14/publication-nul-ci-20261214']
+    branches: ['res14/publication-nul-ci-20261214', 'res14/publication-nul-authority-20261214']
   pull_request:
-    branches: [resonance/cloud-handoff]
+    branches: ['resonance/cloud-handoff', 'resonance/product-completion-current-20261204']
     paths:
       - '.github/workflows/res14-update-path-publication-source.yml'
       - 'carr-library/src/carr_library/security/updates.py'
@@ -26,6 +26,7 @@ on:
       - 'carr-library/packaging/windows_installer/maintenance.py'
       - 'carr-library/tests/storage/test_res12_nested_pending_schema.py'
       - 'carr-library/tests/storage/test_res12_pending_cancel_admission.py'
+      - 'carr-library/src/carr_library/file_publication.py'
       - 'carr-library/packaging/build_windows_bundle.py'
       - 'carr-library/src/carr_library/security/academic_migration.py'
       - 'carr-library/src/carr_library/security/schema_transition_snapshot.py'
