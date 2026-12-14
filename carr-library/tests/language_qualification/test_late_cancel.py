@@ -17,9 +17,14 @@ def inventory(label):
 
 def frame(tmp_path):
     jobs = []
+
+    def run_job(title, work, done, failed):
+        job = (work, done, failed)
+        jobs.append(job)
+        return job  # A real admitted desktop job returns a non-None Future.
+
     host = SimpleNamespace(library=SimpleNamespace(root=tmp_path), _closing=False,
-        working=False, busy=False, cancel_event=Event(),
-        run_job=lambda title, work, done, failed: jobs.append((work, done, failed)))
+        working=False, busy=False, cancel_event=Event(), run_job=run_job)
     return host, jobs
 
 
