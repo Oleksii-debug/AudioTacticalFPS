@@ -453,5 +453,52 @@
     },
     "next_action": "Consume exact run 49246377719 and 49245739545. Both Ubuntu jobs have passed; Windows jobs remain in progress. Require both exact Windows jobs to pass and inspect strict logs. Then re-read live receiver preimages, apply #4303's narrow catalog_report method hunk plus exact test addition and #4192's four exact production/test postimages, compose all three workflow selectors additively, and qualify the exact receiver-anchored successor. No stale donor branch merge, no CEU promotion."
   },
-  "updated_utc": "2026-12-14T12:53:04.772Z"
+  "updated_utc": "2026-12-14T12:53:04.772Z",
+  "res11_catalog_report_live_receiver_reconciliation_20261214": {
+    "status": "CANDIDATE_INTEGRATED_RUN_PASS_SOURCE_WINDOWS_PENDING",
+    "gate": "D11-A",
+    "pr": 4303,
+    "candidate_head": "5002c27756c789cde9d1f1f8e0cb235e37514949",
+    "current_receiver_head": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "integrated_run": {
+      "id": 49246413980,
+      "conclusion": "success",
+      "ubuntu_job": 151505359839,
+      "windows_job": 151505360276
+    },
+    "source_run": {
+      "id": 49246377719,
+      "ubuntu_job": {
+        "id": 151505241511,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "windows_job": {
+        "id": 151505241113,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    },
+    "independent_source_run_4192": {
+      "id": 49245739545,
+      "ubuntu_job": {
+        "id": 151503066714,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "windows_job": {
+        "id": 151503067151,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    },
+    "compatibility": "PR #4303 old base is stale relative to current receiver; reader/catalog.py and tests/e2e/test_catalog_tools.py changed on both sides. Do not merge/rebase blindly.",
+    "next_action": "After both Windows source jobs terminate, inspect exact source logs and replay only post-read-context cancellation settlement onto fresh current receiver preimages; preserve workflow selector union and rerun integrated route.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4303#issuecomment-7699768221",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49246413980",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49246377719",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49245739545"
+    ]
+  }
 }
