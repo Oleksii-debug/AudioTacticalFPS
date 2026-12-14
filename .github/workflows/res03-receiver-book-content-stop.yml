@@ -1,7 +1,7 @@
 name: RES-03 receiver pure book content Stop
 on:
   push:
-    branches: ['resonance/res03-receiver-book-content-stop-20261209', 'resonance/res03-admission-stop-receiver-20261214']
+    branches: ['resonance/res03-receiver-book-content-stop-20261209', 'resonance/res03-admission-stop-receiver-20261214', 'resonance/res03-receiver-book-inventory-settlement-20261214-apstep24']
     paths: ['carr-library/**', '.github/workflows/res03-receiver-book-content-stop.yml']
 permissions:
   contents: read
@@ -130,6 +130,7 @@ jobs:
             tests/audio/test_res03_content_stop_forwarding.py \
             tests/audio/test_res03_resource_cancel.py \
             tests/audio/test_book_plans.py \
+            tests/audio/test_res03_book_inventory_settlement.py \
             tests/audio/test_book_cli.py \
             tests/ui/test_book_batch_dialog.py \
             2>&1 | tee res03-book-content-stop-results/strict-source.txt
