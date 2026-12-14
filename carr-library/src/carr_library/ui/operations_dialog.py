@@ -125,10 +125,21 @@ class OperationsController:
         return (self._stop.is_set() or not self.current()
                 or self.frame.cancel_event.is_set())
 
-    def report(self, message, *, focus=False):
-        if not self.closed:
-            self.status = str(message)
+    def _notify(self, focus=False):
+        # Presentation is not the owner of the saved operation or its receipt.
+        if self.closed:
+            return False
+        try:
             self.changed(focus)
+        except Exception:
+            return False
+        return True
+
+    def report(self, message, *, focus=False):
+        if self.closed:
+            return False
+        self.status = str(message)
+        return self._notify(focus)
 
     def _pair(self):
         self.guard()
@@ -159,9 +170,11 @@ class OperationsController:
             self._token = None
             self.busy = False
             self.close_pending = True
-            self.changed(False)
+            self._notify(False)
 
     def _job(self, title, operation, done):
+        if self.close_pending:
+            return False
         if not self.current():
             self.close_pending = True
             self.report('The selected data folder changed. Reopen Tasks and resources.', focus=True)
@@ -173,17 +186,35 @@ class OperationsController:
         self.busy, self.operation_finished = True, False
         self._stop.clear()
         token = self._token = object()
-        self.report(title + '…')
+        presented = self.report(title + '…')
+        # Rendering may fail or synchronously close/switch the task view.
+        # No worker has been admitted yet: release its token without running it.
+        if (presented is False or self.close_pending or not self.current()
+                or self._token is not token):
+            if self._token is token or (self.closed and self._token is None):
+                self._token = None
+                self.busy, self.operation_finished = False, True
+                self._stop.set()
+                if not self.current():
+                    self.close_pending = True
+                self.status = 'The task-view request did not start.'
+                if presented:
+                    self._notify(False)
+            return False
+
+        terminal_error = False
 
         def arrived(result=None, error=None):
+            nonlocal terminal_error
             if self.closed or self._token is not token:
                 return
             # Consume terminal delivery before rendering or calling the result handler.
             self._token = None
+            terminal_error = error is not None
             self.busy, self.operation_finished = False, True
             if self.close_pending or not self.current():
                 self.close_pending = True
-                self.changed(False)
+                self._notify(False)
                 return
             if error is not None:
                 self.report(_error_text(error), focus=True)
@@ -193,7 +224,7 @@ class OperationsController:
             except Exception:
                 self.report('The request returned; refresh the task view to review its saved state.', focus=True)
             else:
-                self.changed(False)
+                self._notify(False)
 
         def work():
             try:
@@ -230,7 +261,7 @@ class OperationsController:
                 self._stop.set()
                 self.report('The task-view request did not start.', focus=True)
             return False
-        return True
+        return not terminal_error
 
     def refresh(self):
         return self._job('Loading tasks and allowances', self._load, self._display)

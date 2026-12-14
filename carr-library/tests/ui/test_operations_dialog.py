@@ -359,3 +359,27 @@ def test_native_destroy_identity_does_not_require_a_live_derived_wrapper(own_win
         controller.dispose.assert_called_once_with()
     else:
         controller.dispose.assert_not_called()
+
+
+@pytest.mark.parametrize('error', [RuntimeError, ValueError, ReferenceError])
+def test_durable_policy_survives_terminal_presentation_failure_and_reopen(tmp_path, error):
+    frame = QueuedFrame(LibraryApp(tmp_path / 'library'))
+    view = controller(frame)
+    assert view.refresh()
+    frame.finish()
+    selected = ResourceLimits(cpu_slots=1, min_free_disk_bytes=0)
+    assert view.save(selected)
+    def dead_observer(focus=False):
+        raise error('PRIVATE native presentation')
+    view.changed = dead_observer
+    frame.finish()
+    assert not view.busy and view.operation_finished and view._token is None
+    assert view.policy == selected and view.status.startswith('Resource allowances saved.')
+    assert ResourceBroker.for_app(frame.library.root).limits == selected
+    view.dispose()
+    reopened_frame = QueuedFrame(LibraryApp(frame.library.root))
+    reopened = controller(reopened_frame)
+    assert reopened.refresh()
+    reopened_frame.finish()
+    assert reopened.policy == selected and not reopened.busy
+    reopened.dispose()
