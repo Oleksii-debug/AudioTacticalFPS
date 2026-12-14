@@ -6118,7 +6118,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T20:09:33.119Z",
+  "updated_utc": "2026-12-14T20:10:51.222Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -9150,5 +9150,75 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521205",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521244"
     ]
+  },
+  "res15_apstep31_d08_adts_asf_live_receiver_splice_audit_20261214": {
+    "status": "DONOR_SOURCE_PROOF_SUCCESS_LIVE_REBASE_MISSING_CODE_POSTIMAGE_RUN_PENDING_REPAIR_PREPARED",
+    "observed_at": "2026-12-14T20:10:51.222Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "pr": 4284,
+    "branch": "resonance/res08-qualification-adts-asf-restore-20261214",
+    "live_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "donor_sha": "5bbd505939617e1db10aeff2bcee2dcf0796446d",
+    "donor_run": {
+      "id": 49293843354,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 151667937519,
+          "os": "ubuntu-24.04",
+          "passed": 5962,
+          "failed": 0,
+          "skipped": 0,
+          "suites": 61
+        },
+        {
+          "id": 151667938027,
+          "os": "windows-2022",
+          "passed": 8757,
+          "failed": 0,
+          "skipped": 0,
+          "suites": 101
+        }
+      ],
+      "required_cases": {
+        "adts_asf_restore": 22,
+        "stop_restore_composition": 20,
+        "media_conversion": 166,
+        "windows_media_conversion_backup": 23
+      },
+      "meaning": "Donor-only evidence; exact donor checkout verified in both jobs. Does not qualify the live receiver rebase."
+    },
+    "current_head": {
+      "sha": "83c7f292b703a64b61ba6f53d1c3d3e7eb5a7f03",
+      "media_worker_blob": "6d9bfdc43ef5fef182f8add915990c5580cd4179",
+      "status": "UNQUALIFIED_SOURCE_PATCH_MISSING",
+      "pending_run": {
+        "id": 49380158766,
+        "status": "queued",
+        "head_sha": "83c7f292b703a64b61ba6f53d1c3d3e7eb5a7f03",
+        "count_as_acceptance": false
+      }
+    },
+    "prepared_source_fix": {
+      "commit_sha": "186ac7ea8d875b6e9a512e301d46216909afb875",
+      "tree_sha": "cb3b8b85adec7e146ff57fab84bbc1735b16fb41",
+      "parent_sha": "83c7f292b703a64b61ba6f53d1c3d3e7eb5a7f03",
+      "source_blob": "3a5ce4f7bf819d0b635fd32fca7a05819b774748",
+      "live_preimage": "6d9bfdc43ef5fef182f8add915990c5580cd4179",
+      "donor_postimage": "1fedc004cd153773c922e0c8344efd68b9463826",
+      "changed_functions": [
+        "check_adts_extent",
+        "check_asf_extent"
+      ],
+      "verification": "Both live function preimages equal the recorded donor base; reverse-splice check confirms no non-target source changes. Commit is prepared but not yet referenced."
+    },
+    "changed_paths": [
+      ".github/workflows/res08-source-qualification.yml",
+      "carr-library/src/carr_library/audio/media_worker.py",
+      "carr-library/tests/audio/test_res08_adts_asf_restore.py",
+      "carr-library/tests/audio/test_res08_adts_asf_stop_restore_composition.py"
+    ],
+    "next_action": "Wait for run 49380158766 on incomplete head 83c7 to reach terminal; do not count it and do not create another run yet. Then move the existing PR branch from expected head 83c7 to prepared commit 186ac7ea8d875b6e9a512e301d46216909afb875 with expected-head protection. Verify four-file diff against live receiver, then consume fresh exact-head RES-08 Linux/Windows logs and JUnit. No CEU status change. D08-C remains BLOCKED pending supported Windows hardware, actual device playback/Stop/retry, physical listening, keyboard and manual NVDA."
   }
 }
