@@ -29,6 +29,7 @@ def handlers():
     assert all(len(v) == 1 for v in found.values())
     wrapper = ast.parse('''def factory():
     busy, alive = False, True
+    closing = False
     export_request = None
     history_request = None
     policy_admission_failed = False
@@ -178,6 +179,7 @@ def export_handlers():
     assert all(len(nodes) == 1 for nodes in found.values())
     wrapper = ast.parse('''def factory(identity):
     busy, alive, current_job = False, True, identity
+    closing = False
     export_request = None
     history_request = None
     source_codes, target_codes, structured_source = [], [], None
