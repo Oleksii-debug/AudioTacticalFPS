@@ -1702,5 +1702,34 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T12:58:33Z"
+  "updated_utc": "2026-12-14T13:01:46.829Z",
+  "res15_d16_keymap_reentry_regression_20261214": {
+    "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
+    "pr": 4335,
+    "head_sha": "63fb0f49ddd4cac3413417082878be1212bdc141",
+    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "test_path": "carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py",
+    "receiver_preimage": "a3f0198e1d7cd128e80d0c7198b33bcdd2f13a82",
+    "test_postimage": "8c880e99413b13f46882e353adc64314be5134b1",
+    "workflow_blob": "9873f2519fc0c86864c09fb1403c088d1dda58f9",
+    "workflow_already_selects_test": true,
+    "exact_run": {
+      "id": 49289660771,
+      "status": "QUEUED",
+      "job_id": 151653466628,
+      "job_name": "source-native"
+    },
+    "scenarios": [
+      "one-shot Save settlement under duplicate, apply reentry and EndModal reentry",
+      "failed Save can be retried",
+      "cancel before native destruction revokes late Save",
+      "late callbacks after dialog close return before accessing destroyed controls",
+      "command launcher keeps first settlement and ignores queued/destroy/cancel/late UI callbacks in EN and UK",
+      "nested Import/Export blocks parent mutations",
+      "stale picker and overwrite confirmation cannot publish after store/override/draft/close changes",
+      "picker failure retry and cancel releases nested lock"
+    ],
+    "scope": "One existing test module only. No production source, workflow selector, persisted schema, menu/shortcut semantics or release metadata changes.",
+    "next_action": "Consume exact run 49289660771; require the Windows source-native job to pass and inspect the complete logs. This is regression coverage only. D16-B physical keyboard, real wx focus and NVDA acceptance remain BLOCKED; do not promote CEU from this PR."
+  }
 }
