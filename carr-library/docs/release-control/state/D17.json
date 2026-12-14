@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:41:16.730Z",
+  "updated_utc": "2026-12-14T19:53:21.612Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11644,5 +11644,49 @@
     },
     "blocker": "All exact source/installed and RES-08/native jobs remain queued or pending. #4393 is 9 ahead / 13 behind the live #2204 receiver; no whole-branch merge or stale postimage transplant is safe.",
     "next_action": "Do not dispatch duplicate runs or move frozen heads. Consume the exact #4380, #4393, #4391 and #4390 runs above; inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Then re-read #2204 and donor preimages; receive only #4390's idempotent Scan.close test-adapter postimage, compose #4392's native CPU-only receipt test and #4391's corrected D03 source/test once into the existing successor, preserve every selector, and run fresh exact-head Windows/Ubuntu Source+Installed plus Windows native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED until separate authorized P8/native, rights, signed package/install/offline/NVDA/update/rollback gates are accepted."
+  },
+  "res15_apstep33_d17b_cpu_only_memory_flag_negative_coverage_20261214": {
+    "status": "CPU_ONLY_NATIVE_TEST_REVIEWED_NEGATIVE_MEMORY_FLAG_COVERAGE_GAP_OPEN_CI_NOT_RUN",
+    "direction": "D17",
+    "selected_ceu": "D17-B",
+    "receiver_head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "receiver_run": {
+      "id": 49371285069,
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "status": "pending",
+      "jobs": []
+    },
+    "owner_union_candidate": {
+      "pr": 4393,
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "source_run": {
+        "id": 49369257300,
+        "status": "queued"
+      },
+      "res08_run": {
+        "id": 49369257292,
+        "status": "queued"
+      }
+    },
+    "native_test_donor": {
+      "pr": 4392,
+      "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "draft": true,
+      "workflow_runs": []
+    },
+    "finding": "The CPU-only native test in #4392 currently checks only `limit_flags & 0x00000200 == 0` (JOB_OBJECT_LIMIT_JOB_MEMORY). Windows also has JOB_OBJECT_LIMIT_PROCESS_MEMORY 0x00000100. A regression that sets the process-memory flag while leaving the job-memory flag clear would pass this negative assertion. `_verify_job_limits` compares flags to the expected structure but does not independently compare ProcessMemoryLimit. A review comment requests `(limit_flags & 0x00000300) == 0` and preservation of `job_memory_limit_bytes is None`.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392#issuecomment-7711905605",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069"
+    ],
+    "verified_scope": "Static review of exact #4392 test postimage and #4393 JobProcess source. The production implementation applies CPU affinity and JOB_OBJECT_LIMIT_JOB_MEMORY only when requested; CPU-only path is source-level but native Windows test is not yet on the current candidate. This is a test-coverage gap, not an observed production failure.",
+    "next_action": "Keep #4392 and #4393 exact heads frozen while their queued runs materialize. Receive the #4392 CPU-only test only after both memory flag bits are asserted absent. Re-read current #2204 receiver preimages, compose the exact source/test/workflow postimages once, and require fresh Windows/Ubuntu Source+Installed plus Windows-native receipt on the same resulting head. Do not mark D17-B DONE from the source-only review or the pending receiver run.",
+    "whole_criterion_promoted": false,
+    "updated_utc": "2026-12-14T19:53:21.612Z"
   }
 }
