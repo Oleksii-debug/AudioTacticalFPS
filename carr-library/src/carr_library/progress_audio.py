@@ -148,7 +148,8 @@ class NotificationSchedule:
         present = {e.operation_id for e in events}
         self._sent = {key: value for key, value in self._sent.items() if key in present}
         for event in events:
-            if event.terminal or event.state == 'paused':
+            if (event.terminal or event.state == 'paused'
+                    or event.transition in ('pause', 'resume')):
                 self._sent[event.operation_id] = (now, self.signature(event))
 
     def choose(self, events, preferences, *, now, foreground=True, media_active=False):
@@ -165,7 +166,8 @@ class NotificationSchedule:
                 continue
             signature = self.signature(event)
             last_time, last_signature = self._sent.get(event.operation_id, (-math.inf, None))
-            repeating = event.state == 'running' and event.percent is None
+            repeating = (event.state == 'running' and event.percent is None
+                         and event.transition not in ('pause', 'resume'))
             if signature == last_signature and not repeating:
                 continue
             boundary = event.terminal or event.transition in ('pause', 'resume')
@@ -192,10 +194,27 @@ class LocalNotificationOutput:
         self._registry = None
         self._possibly_audible = False
         self._retained = []
+        self._retained_directories = []
 
     @property
     def quiescent(self):
-        return not self._possibly_audible and not self._retained
+        # A failed native player close blocks another device. A directory whose
+        # cleanup failed is retained for retry, but does not own an audio device.
+        return (not self._possibly_audible
+                and not any(item not in self._retained_directories for item in self._retained))
+
+    def _retain_directory(self, directory):
+        if directory not in self._retained_directories:
+            self._retained_directories.append(directory)
+        if directory not in self._retained:
+            self._retained.append(directory)
+
+    def _retry_retained_directories(self):
+        # Retry filesystem cleanup only after all native players are quiescent.
+        for directory in tuple(self._retained_directories):
+            directory.cleanup()
+            self._retained_directories.remove(directory)
+            self._retained.remove(directory)
 
     def set_registry(self, registry):
         self._registry = registry
@@ -215,7 +234,7 @@ class LocalNotificationOutput:
         finally:
             try:
                 player.close()
-            except Exception:
+            except BaseException:
                 # Retain the handle and do not claim silence after a failed
                 # native close. Content transport must remain outside this cue.
                 self._retained.append(player)
@@ -228,17 +247,45 @@ class LocalNotificationOutput:
         # Re-enabling notifications cannot authorize a second output.
         if not self.quiescent:
             raise RuntimeError('Previous progress audio has not released its device.')
+        # A previous directory cleanup failure is retried before any new output.
+        self._retry_retained_directories()
         directory = TemporaryDirectory(prefix='carr-notification-')
         path = Path(directory.name) / name
+        primary = None
         try:
             write(path)
             if not cancelled():
                 self._play(path, cancelled)
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            if self.quiescent:
-                directory.cleanup()
+            if not self.quiescent:
+                self._retain_directory(directory)
             else:
-                self._retained.append(directory)
+                try:
+                    directory.cleanup()
+                except BaseException as cleanup_error:
+                    # Keep the cleanup handle: TemporaryDirectory may detach its
+                    # finalizer before a failed removal, so implicit GC is not a
+                    # reliable retry. Preserve the operation failure when the
+                    # cleanup failure is ordinary; a process-control signal from
+                    # cleanup itself remains authoritative.
+                    self._retain_directory(directory)
+                    if isinstance(cleanup_error, Exception):
+                        if primary is None:
+                            raise
+                        if cleanup_error is not primary:
+                            primary.add_note(
+                                'Temporary notification directory cleanup also failed: '
+                                + type(cleanup_error).__name__
+                            )
+                    else:
+                        if primary is not None and cleanup_error is not primary:
+                            cleanup_error.add_note(
+                                'Notification operation also failed: ' + type(primary).__name__
+                            )
+                        raise
 
     def beep(self, raw, *, cancelled):
         if not cancelled():
@@ -283,6 +330,7 @@ class NotificationWorker:
         self._schedule = NotificationSchedule()
         self._error = ''
         self._active_output = False
+        self._restart_requested = False
         self._thread = None  # Off means no audio thread, device or subprocess.
 
     @property
@@ -319,6 +367,9 @@ class NotificationWorker:
             self._preferences = preferences
             self._revision += 1
             self._error = ''
+            if not self._schedule.allowed(self._preferences,
+                    foreground=self._foreground, media_active=self._media_active):
+                self._schedule.suppress(tuple(self._events.values()), self._clock())
             self._condition.notify_all()
 
     def environment(self, *, foreground, media_active):
@@ -336,6 +387,10 @@ class NotificationWorker:
         with self._condition:
             if self._closed:
                 return
+            if self._thread is not None:
+                # If this worker exits during process-control unwinding, the
+                # newest snapshot must be handled by its successor.
+                self._restart_requested = True
             self._events = {event.operation_id: event for event in values}
             if not self._schedule.allowed(self._preferences,
                     foreground=self._foreground, media_active=self._media_active):
@@ -354,45 +409,71 @@ class NotificationWorker:
                         foreground=self._foreground, media_active=self._media_active))
 
     def _run(self):
-        while True:
+        try:
+            while True:
+                with self._condition:
+                    if self._closed:
+                        return
+                    # The live worker has observed every offer received before
+                    # this iteration. A later offer requests a successor only
+                    # if this worker exits before consuming it.
+                    self._restart_requested = False
+                    preferences = self._preferences
+                    event = self._schedule.choose(tuple(self._events.values()), preferences,
+                        now=self._clock(), foreground=self._foreground, media_active=self._media_active)
+                    if event is None:
+                        self._condition.wait(timeout=.25 if self._events else None)
+                        continue
+                    revision = self._revision
+                    self._active_output = True
+                cancelled = lambda: self._cancelled(revision, event)
+                try:
+                    if preferences.mode in ('beep', 'beep_speech') and not cancelled():
+                        self._output.beep(cue_wav(event, volume=preferences.volume), cancelled=cancelled)
+                    if preferences.mode in ('speech', 'beep_speech') and not cancelled():
+                        self._output.speak(speech_text(event, preferences.voice_language or 'en'),
+                            volume=preferences.volume, cancelled=cancelled,
+                            selection=(preferences.voice_id, preferences.voice_language, preferences.voice_fingerprint))
+                except Exception as exc:
+                    # Expected preemption (quiet, new operation, content playback)
+                    # is not a failed voice and must not overwrite newer settings.
+                    # Settle the cancellation decision and preference write under
+                    # the same lock so a concurrent configure cannot be overwritten.
+                    with self._condition:
+                        if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
+                            self._error = 'Progress audio unavailable: ' + ' '.join(str(exc).split())[:300]
+                            self._preferences = replace(self._preferences, mode='off')
+                            self._revision += 1
+                finally:
+                    with self._condition:
+                        self._active_output = False
+                        self._condition.notify_all()
+        finally:
+            # Process-control signals deliberately escape the audio worker. If
+            # one terminates it unexpectedly, clear only the dead worker slot so
+            # a later progress event can start a fresh worker. Normal close keeps
+            # the thread reference available for its caller to join.
             with self._condition:
-                if self._closed:
-                    return
-                preferences = self._preferences
-                event = self._schedule.choose(tuple(self._events.values()), preferences,
-                    now=self._clock(), foreground=self._foreground, media_active=self._media_active)
-                if event is None:
-                    self._condition.wait(timeout=.25 if self._events else None)
-                    continue
-                revision = self._revision
-                self._active_output = True
-            cancelled = lambda: self._cancelled(revision, event)
-            try:
-                if preferences.mode in ('beep', 'beep_speech') and not cancelled():
-                    self._output.beep(cue_wav(event, volume=preferences.volume), cancelled=cancelled)
-                if preferences.mode in ('speech', 'beep_speech') and not cancelled():
-                    self._output.speak(speech_text(event, preferences.voice_language or 'en'),
-                        volume=preferences.volume, cancelled=cancelled,
-                        selection=(preferences.voice_id, preferences.voice_language, preferences.voice_fingerprint))
-            except Exception as exc:
-                # Expected preemption (quiet, new operation, content playback)
-                # is not a failed voice and must not overwrite newer settings.
-                # Settle the cancellation decision and preference write under
-                # the same lock so a concurrent configure cannot be overwritten.
-                with self._condition:
-                    if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
-                        self._error = 'Progress audio unavailable: ' + ' '.join(str(exc).split())[:300]
-                        self._preferences = replace(self._preferences, mode='off')
-                        self._revision += 1
-            finally:
-                with self._condition:
-                    self._active_output = False
-                    self._condition.notify_all()
+                if self._thread is threading.current_thread():
+                    if not self._closed:
+                        restart = (self._restart_requested
+                                   and self._preferences.mode != 'off'
+                                   and bool(self._events))
+                        self._restart_requested = False
+                        self._thread = None
+                        if restart:
+                            self._thread = threading.Thread(
+                                target=self._run, name='progress-notifications', daemon=True)
+                            self._thread.start()
+                    else:
+                        self._restart_requested = False
+                self._condition.notify_all()
 
     def close(self):
         with self._condition:
             self._closed = True
             self._events.clear()
+            self._restart_requested = False
             self._revision += 1
             self._condition.notify_all()
         # Never join or wait for an OS audio/speech device from the UI thread.
