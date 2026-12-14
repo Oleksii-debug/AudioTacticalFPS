@@ -1,7 +1,7 @@
 name: RES-04 fixed-band equalizer source qualification
 on:
   push:
-    branches: ['resonance/res04-graphic-equalizer-20261209']
+    branches: ['resonance/res04-graphic-equalizer-20261209', 'res04/graphic-equalizer-preview-settlement-apstep29-20261214']
     paths: ['carr-library/**', '.github/workflows/res04-receiver-graphic-equalizer.yml']
   workflow_dispatch:
 permissions:
@@ -136,6 +136,8 @@ jobs:
               for case in cases for kind in ('failure', 'error', 'skipped'))
           assert sum('test_exact_old_preset_reopens_without_unrequested_rounding' in case.attrib['name']
               for case in cases) == 8
+          assert sum('test_studio_preset_publication_revalidates_current_review' in case.attrib['name']
+              for case in cases) == 4
           print(len(cases), 'strict equalizer and legacy-boundary test cases passed')
           PY
       - name: Require real Windows numeric controls and explicit preview in both languages

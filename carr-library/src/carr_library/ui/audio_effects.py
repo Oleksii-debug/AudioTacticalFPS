@@ -1,8 +1,30 @@
 """Native, named controls for typed local audio effects and explicit presets."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from ..audio.models import Effect, effect_controls
 from .studio_labels import studio_text
+
+
+@contextmanager
+def _owned_effect_dialog(dialog, language):
+    """Settle native closure before allowing a reviewed result to escape."""
+    def destroy():
+        if dialog.Destroy() is False:
+            raise RuntimeError(studio_text(language, 'The effect dialog did not confirm closure.'))
+
+    try:
+        yield
+    except BaseException as primary:
+        try:
+            destroy()
+        except BaseException as cleanup:
+            primary.add_note(studio_text(language, 'Effect dialog cleanup also failed: {error}',
+                                         error=cleanup))
+        raise
+    else:
+        destroy()
 
 
 def effect_fields(kind, fields, *, existing=None):
@@ -31,9 +53,11 @@ def effect_fields(kind, fields, *, existing=None):
     return Effect(kind, parameters, enabled=True if existing is None else existing.enabled)
 
 
-def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
+def edit_effect_parameters(parent, role, effect, *, new=False, language='en', current=lambda: True):
     import wx
 
+    if not current():
+        return None
     definitions = effect_controls()[effect.kind]
     if not definitions:
         return effect
@@ -66,18 +90,23 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     dialog.SetMinSize(dialog.GetSize())
     dialog.SetEscapeId(wx.ID_CANCEL)
     next(iter(entries.values())).SetFocus()
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
+    with _owned_effect_dialog(dialog, language):
+        if dialog.ShowModal() != wx.ID_OK or not current():
             return None
-        return effect_fields(effect.kind, {name: control.GetValue() for name, control in entries.items()},
-                             existing=None if new else effect)
-    finally:
-        dialog.Destroy()
+        fields = {}
+        for name, control in entries.items():
+            fields[name] = control.GetValue()
+            if not current():
+                return None
+        candidate = effect_fields(effect.kind, fields, existing=None if new else effect)
+    return candidate if current() else None
 
 
-def choose_role_effect(parent, roles, *, language='en'):
+def choose_role_effect(parent, roles, *, language='en', current=lambda: True):
     import wx
 
+    if not current():
+        return None
     names = tuple(roles)
     if not names:
         raise ValueError('The current production plan has no roles.')
@@ -86,24 +115,25 @@ def choose_role_effect(parent, roles, *, language='en'):
         selected = wx.SingleChoiceDialog(parent, studio_text(language, 'Choose the role to process.'),
                                          studio_text(language, 'Audio effect role'), list(names))
         selected.SetName(studio_text(language, 'Role for the new audio effect'))
-        try:
-            if selected.ShowModal() != wx.ID_OK:
+        with _owned_effect_dialog(selected, language):
+            if selected.ShowModal() != wx.ID_OK or not current():
                 return None
             role = selected.GetStringSelection()
-        finally:
-            selected.Destroy()
+        if not current():
+            return None
     controls = effect_controls()
     choice = wx.SingleChoiceDialog(parent, studio_text(language, 'Choose an effect. Original audio is kept.'),
                                     studio_text(language, 'Add audio effect'), list(controls))
     choice.SetName(studio_text(language, 'Audio effect type'))
-    try:
-        if choice.ShowModal() != wx.ID_OK:
+    with _owned_effect_dialog(choice, language):
+        if choice.ShowModal() != wx.ID_OK or not current():
             return None
         kind = choice.GetStringSelection()
-    finally:
-        choice.Destroy()
-    effect = edit_effect_parameters(parent, role, Effect(kind), new=True, language=language)
-    return None if effect is None else (role, effect)
+    if not current():
+        return None
+    effect = edit_effect_parameters(parent, role, Effect(kind), new=True, language=language,
+                                    current=current)
+    return None if effect is None or not current() else (role, effect)
 
 
 def effect_summary(effect, language='en'):
@@ -159,6 +189,7 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     settings = None if existing is None else graphic_equalizer_settings(existing.effects)
     gains, bypassed = settings if settings is not None else ((0,) * len(GRAPHIC_EQ_FREQUENCIES), False)
     accepted = None
+    settling = False
     dialog = wx.Dialog(parent, title=tr('Graphic equalizer preset'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr('Graphic equalizer preset'))
@@ -193,41 +224,91 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 10)
 
     def adjust(event, control):
-        key = event.GetKeyCode()
-        if event.GetModifiers() or key not in (wx.WXK_UP, wx.WXK_DOWN):
-            event.Skip()
+        nonlocal settling
+        if settling or not dialog.IsModal():
             return
+        settling = True
         try:
+            key = event.GetKeyCode()
+            modifiers = event.GetModifiers()
+            if not dialog.IsModal():
+                return
+            if modifiers or key not in (wx.WXK_UP, wx.WXK_DOWN):
+                event.Skip()
+                return
             from ..audio.models import number
-            gain = number(float(control.GetValue()), GRAPHIC_EQ_MIN_GAIN,
+            value = control.GetValue()
+            if not dialog.IsModal():
+                return
+            gain = number(float(value), GRAPHIC_EQ_MIN_GAIN,
                           GRAPHIC_EQ_MAX_GAIN, 'Graphic equalizer gain')
             gain = min(GRAPHIC_EQ_MAX_GAIN, max(GRAPHIC_EQ_MIN_GAIN,
                        gain + (GRAPHIC_EQ_STEP if key == wx.WXK_UP else -GRAPHIC_EQ_STEP)))
             control.ChangeValue(_gain_text(gain))
-            status.ChangeValue(tr('Gain is now {gain} dB.', gain=_gain_text(gain)))
+            if dialog.IsModal():
+                status.ChangeValue(tr('Gain is now {gain} dB.', gain=_gain_text(gain)))
         except (ValueError, TypeError):
-            status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
-            status.SetFocus()
+            if dialog.IsModal():
+                status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
+                if dialog.IsModal():
+                    status.SetFocus()
+        finally:
+            settling = False
 
     for control in entries:
         control.Bind(wx.EVT_KEY_DOWN, lambda event, field=control: adjust(event, field))
 
     def reset(event):
-        for control in entries:
-            control.ChangeValue('0')
-        bypass.SetValue(False)
-        status.ChangeValue(tr('All bands are at zero and bypassed.'))
-        entries[0].SetFocus()
+        nonlocal settling
+        if settling or not dialog.IsModal():
+            return
+        # Native setters can dispatch nested Preview or Cancel. Do not review
+        # partially reset gains, or address controls in a dismissed dialog.
+        settling = True
+        try:
+            for control in entries:
+                control.ChangeValue('0')
+                if not dialog.IsModal():
+                    return
+            bypass.SetValue(False)
+            if not dialog.IsModal():
+                return
+            status.ChangeValue(tr('All bands are at zero and bypassed.'))
+            if dialog.IsModal():
+                entries[0].SetFocus()
+        finally:
+            settling = False
 
     def accept(event):
-        nonlocal accepted
+        nonlocal accepted, settling
+        if settling or not dialog.IsModal():
+            return
+        settling = True
         try:
-            accepted = graphic_equalizer_fields(tuple(control.GetValue() for control in entries),
-                bypass=bypass.GetValue(), existing=existing, name=tr('Graphic equalizer'))
+            # Native field access may dispatch a nested event. A dismissed
+            # dialog cannot authorize a preview, and a nested Preview/Reset
+            # or gain step must not change this one reviewed snapshot.
+            fields = []
+            for control in entries:
+                fields.append(control.GetValue())
+                if not dialog.IsModal():
+                    return
+            bypassed = bypass.GetValue()
+            if not dialog.IsModal():
+                return
+            candidate = graphic_equalizer_fields(tuple(fields), bypass=bypassed,
+                existing=existing, name=tr('Graphic equalizer'))
+            if not dialog.IsModal():
+                return
             dialog.EndModal(wx.ID_OK)
+            accepted = candidate
         except (ValueError, TypeError) as exc:
-            status.ChangeValue(tr(str(exc)))
-            status.SetFocus()
+            if dialog.IsModal():
+                status.ChangeValue(tr(str(exc)))
+                if dialog.IsModal():
+                    status.SetFocus()
+        finally:
+            settling = False
 
     row, buttons = wx.BoxSizer(wx.HORIZONTAL), {}
     for key, identifier, label, handler in (
@@ -245,12 +326,13 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     dialog.SetMinSize(dialog.GetSize())
     dialog.SetEscapeId(wx.ID_CANCEL)
     entries[0].SetFocus()
-    try:
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, tuple(entries), bypass, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
+    with _owned_effect_dialog(dialog, language):
+        try:
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog, tuple(entries), bypass, buttons, status)
+            return accepted if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            settling = True
 
 
 def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,
@@ -272,6 +354,19 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr('Role and master effect chains'))
     accepted, loaded = None, None
+    settling = False
+
+    def run_action(action, *args):
+        nonlocal settling
+        if settling or not dialog.IsModal():
+            return
+        # A child modal, a native getter or a control update can dispatch a
+        # queued command. A pending action owns the draft until it settles.
+        settling = True
+        try:
+            return action(*args)
+        finally:
+            settling = False
     layout = wx.BoxSizer(wx.VERTICAL)
     layout.Add(wx.StaticText(dialog, label=tr(
         'Effects run from top to bottom. Bypass retains a step and its settings.\n'
@@ -343,15 +438,17 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
             role = current_role()
             index = chain.GetSelection()
             if action == 'add':
-                result = choose_role_effect(dialog, (target_name(role),), language=language)
-                if result is None:
+                result = choose_role_effect(dialog, (target_name(role),), language=language,
+                                            current=dialog.IsModal)
+                if result is None or not dialog.IsModal():
                     return
                 editor.add(role, result[1])
                 index = len(editor.effects(role)) - 1
             elif action == 'edit':
                 index = current_index()
-                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index], language=language)
-                if result is None:
+                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index],
+                                                language=language, current=dialog.IsModal)
+                if result is None or not dialog.IsModal():
                     return
                 editor.edit(role, index, result)
             elif action in ('up', 'down'):
@@ -376,7 +473,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         label = tr(label)
         button = wx.Button(dialog, label=label)
         button.SetName(label)
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(change, choice))
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
@@ -422,15 +519,14 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                     tr('Built-in voice presets'),
                     [candidate.name for candidate in candidates])
                 picker.SetName(tr('Built-in voice presets'))
-                try:
-                    if picker.ShowModal() != wx.ID_OK:
+                with _owned_effect_dialog(picker, language):
+                    if picker.ShowModal() != wx.ID_OK or not dialog.IsModal():
                         return
                     index = picker.GetSelection()
                     if not 0 <= index < len(candidates):
                         raise ValueError(tr('Choose a built-in voice preset.'))
-                finally:
-                    picker.Destroy()
-                preview_preset(candidates[index])
+                if dialog.IsModal():
+                    preview_preset(candidates[index])
                 return
             if action == 'graphic_preset':
                 initial = (loaded if loaded is not None
@@ -440,33 +536,59 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                 if candidate is not None:
                     preview_preset(candidate)
                 return
+            if not dialog.IsModal():
+                return
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
+            if not dialog.IsModal():
+                return
             picker = wx.FileDialog(dialog,
                 tr('Save a reusable effect preset' if preset else 'Load an effect preset'),
                 wildcard=tr('Effect presets (*.json)|*.json'),
                 style=wx.FD_SAVE if preset else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-            try:
-                if picker.ShowModal() != wx.ID_OK:
+            with _owned_effect_dialog(picker, language):
+                if picker.ShowModal() != wx.ID_OK or not dialog.IsModal():
                     return
                 path = Path(picker.GetPath())
-            finally:
-                picker.Destroy()
+            # The selected path is not a settled action until native cleanup
+            # succeeds and the parent still owns the draft.
+            if not dialog.IsModal():
+                return
             if preset is not None:
                 protect_destination(path)
-                approval = approve_export_destination(dialog, path, private_root=private_root)
-                if approval is None:
+                if not dialog.IsModal():
                     return
-                save_preset(path, preset, private_root=private_root, approval=approval)
-                report(tr('Preset "{name}" saved separately. The project draft is not yet changed.', name=preset.name))
+                approval = approve_export_destination(dialog, path, private_root=private_root)
+                if approval is None or not dialog.IsModal():
+                    return
+                def publication_cancelled():
+                    # Confirming a filename is not authority to write a preset
+                    # from a retired Studio review. Revalidate at the existing
+                    # export checkpoints, including immediately before publication.
+                    if not dialog.IsModal():
+                        return True
+                    protect_destination(path)
+                    return not dialog.IsModal()
+
+                save_preset(path, preset, private_root=private_root, approval=approval,
+                            cancelled=publication_cancelled)
+                if dialog.IsModal():
+                    report(tr('Preset "{name}" saved separately. The project draft is not yet changed.', name=preset.name))
             else:
                 # Reuse the replacement-admission rule from #391: cancellation of
                 # the picker preserves the preview, but a failed selected load does not.
                 loaded = None
                 buttons['apply_preset'].Enable(False)
+                if not dialog.IsModal():
+                    return
                 preview.ChangeValue(tr('No preset loaded.'))
-                preview_preset(load_preset(path))
+                if not dialog.IsModal():
+                    return
+                candidate = load_preset(path)
+                if dialog.IsModal():
+                    preview_preset(candidate)
         except (ValueError, TypeError, OSError, RuntimeError) as exc:
-            report(exc)
+            if dialog.IsModal():
+                report(exc)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     for action, label in (('load_preset', 'Load preset...'), ('apply_preset', 'Apply loaded preset'),
@@ -474,7 +596,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         label = tr(label)
         button = wx.Button(dialog, label=label)
         button.SetName(label)
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(preset_action, choice))
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     buttons['apply_preset'].Enable(False)
@@ -484,7 +606,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                           ('graphic_preset', 'Configure graphic equalizer...')):
         button = wx.Button(dialog, label=tr(label))
         button.SetName(tr(label))
-        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: run_action(preset_action, choice))
         buttons[action] = button
         row.Add(button, 1, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
@@ -498,11 +620,18 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     def apply(event):
         nonlocal accepted
         try:
-            editor.set_master_mix(float(mix.GetValue()))
-            accepted = editor.script()
+            value = mix.GetValue()
+            if not dialog.IsModal():
+                return
+            editor.set_master_mix(float(value))
+            candidate = editor.script()
+            if not dialog.IsModal():
+                return
             dialog.EndModal(wx.ID_OK)
+            accepted = candidate
         except (ValueError, TypeError, OSError, RuntimeError) as exc:
-            report(exc)
+            if dialog.IsModal():
+                report(exc)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     for identifier, key, label in ((wx.ID_OK, 'accept', 'Apply chain changes'),
@@ -511,24 +640,25 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         button = wx.Button(dialog, identifier, label)
         button.SetName(label)
         if identifier == wx.ID_OK:
-            button.Bind(wx.EVT_BUTTON, apply)
+            button.Bind(wx.EVT_BUTTON, lambda event: run_action(apply, event))
         buttons[key] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
     dialog.SetSizer(layout)
     dialog.SetMinSize((750, 720))
     dialog.SetEscapeId(wx.ID_CANCEL)
-    role_choice.Bind(wx.EVT_CHOICE, lambda event: refresh())
-    chain.Bind(wx.EVT_LISTBOX, selected)
+    role_choice.Bind(wx.EVT_CHOICE, lambda event: run_action(refresh))
+    chain.Bind(wx.EVT_LISTBOX, lambda event: run_action(selected, event))
     refresh()
     role_choice.SetFocus()
-    try:
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
-                'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
+    with _owned_effect_dialog(dialog, language):
+        try:
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
+                    'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
+            return accepted if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            settling = True
 
 
 def effect_reference(language='en'):
