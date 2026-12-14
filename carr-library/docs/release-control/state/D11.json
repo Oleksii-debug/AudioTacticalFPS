@@ -484,7 +484,7 @@
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341",
     "updated_utc": "2026-12-14T13:30:07.010Z"
   },
-  "updated_utc": "2026-12-14T15:40:00Z",
+  "updated_utc": "2026-12-14T20:10:51.222Z",
   "res11_catalog_report_live_receiver_reconciliation_20261214": {
     "status": "SUPERSEDED_BY_RECEIVER_PR_4341",
     "gate": "D11-A",
@@ -1666,5 +1666,29 @@
       49369257292
     ],
     "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
+  },
+  "res15_apstep31_d11_catalog_stop_subset_pr4192_superseded_20261214": {
+    "status": "DUPLICATE_SUBSET_CLOSED_NO_MERGE",
+    "observed_at": "2026-12-14T20:10:51.222Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "superseded_pr": 4192,
+    "superseded_head": "f121691362c300d198918c3beade742c4798c717",
+    "superseded_run": {
+      "id": 49381100069,
+      "status": "queued",
+      "count_as_acceptance": false
+    },
+    "designated_owner_pr": 4350,
+    "designated_owner_head": "3cf10729357d108c0d71ea54de8135512ff1d559",
+    "designated_owner_status": "draft_open_exact_source_and_product_runs_queued",
+    "overlap_paths": [
+      ".github/workflows/res11-convergence-source.yml",
+      "carr-library/src/carr_library/catalog/catalog_reports.py",
+      "carr-library/src/carr_library/catalog/quality.py",
+      "carr-library/tests/catalog/test_catalog_reports.py",
+      "carr-library/tests/catalog/test_quality.py"
+    ],
+    "live_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "next_action": "Do not count #4192 run 49381100069. Keep #4350 as the sole D11 owner and preserve its queued exact-head source/product runs. After terminal outcomes, inspect both OS logs/JUnit and installed-wheel evidence; re-read #4350 and live #2204 head 26df3ea. The previous #4350 composition was based on 45d5af1 and is now stale relative to the live receiver; recompose only after its current runs terminate, then require fresh exact-head source+installed qualification. D11-A/B/C remain DONE; this hardening does not promote or reopen a CEU."
   }
 }
