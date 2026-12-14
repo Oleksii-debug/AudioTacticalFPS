@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP15",
+  "observed_product_sha": "e9a5fa15c5b10e795ff68c7efec5a53369c5d8aa",
+  "receipts": [
+    {
+      "pr": 4128,
+      "tested_sha": "0e1b039c444ba214048599020141f37b55254587",
+      "receiving_parent": "44f4884a90e02b4f0905d9b1f52cb28a45d05a0c",
+      "merge_sha": "847ea79de48cc4f8a81158660e8164a8b0a76370",
+      "run": 49199229804,
+      "jobs": [
+        151352562020,
+        151352562370
+      ],
+      "counts": {
+        "linux": 41,
+        "windows": 41
+      },
+      "postimages": [
+        "a9800a2e8d170f3eba90b141c4af81645ef462a9",
+        "d5f95979caf2b2920beecaac5599e8178be7be66"
+      ],
+      "scope": "EN/UK synchronized reader close failure notice, prior cursor retained and successful reopen; source synthetic player/dialog."
+    },
+    {
+      "pr": 4125,
+      "tested_sha": "19ea8390bb905d24132f629c32b5e39a81c065d8",
+      "receiving_parent": "847ea79de48cc4f8a81158660e8164a8b0a76370",
+      "merge_sha": "8fa8c58ddc771a29669a6a6a7c955c4304fd6b35",
+      "run": 49198545453,
+      "jobs": [
+        151350304082,
+        151350304335
+      ],
+      "counts": {
+        "windows": 70,
+        "linux": 70
+      },
+      "postimages": [
+        "4dc0e1f74bad9efc49d8196f6bfbd73c64e3c33f",
+        "b0fd60677edefb212824cb9eaa223c9d716da2f0"
+      ],
+      "scope": "Marker add/edit/remove with description-only version-four cues; Unicode/CRLF and exact retained plan, no model inference."
+    },
+    {
+      "pr": 4124,
+      "tested_sha": "14472f57173f914df7c7c5382b25be3eb5be416e",
+      "receiving_parent": "8fa8c58ddc771a29669a6a6a7c955c4304fd6b35",
+      "merge_sha": "1f7a6210c9f6fb6c48c4dddc2111f975efee6d6e",
+      "run": 49198432594,
+      "jobs": [
+        151349935588
+      ],
+      "counts": {
+        "windows": 207
+      },
+      "postimages": [
+        "a9a4f84fb34e2e8e9468ec1d189ade7096ed44f9",
+        "e45f547262c638f3e406c0d0bea8b8b487ae6e22"
+      ],
+      "scope": "159 synthetic picker +48 BRF; primary/secondary exception and fresh retry, native NOT_RUN."
+    },
+    {
+      "pr": 4122,
+      "tested_sha": "dfa9de71738fc2754423ce993e3b9ebc4b4e9c69",
+      "receiving_parent": "1f7a6210c9f6fb6c48c4dddc2111f975efee6d6e",
+      "merge_sha": "3a4eb194f9132983202e0b2e52f8cc45e96d121b",
+      "run": 49198132031,
+      "jobs": [
+        151348968982,
+        151348969469
+      ],
+      "counts": {
+        "windows": 132,
+        "linux": 132
+      },
+      "postimages": [
+        "d1a9a00101a5a3dca3c6454e3fc7b06cb2df0ebb",
+        "11f90d37aede0fc4c9eb45093f2b244ff9502c7e"
+      ],
+      "scope": "Five strict source suites; bounded BRF admission/UTF8 reads, Stop preserves prior files; parallel worker completed merge, both postimages read back."
+    },
+    {
+      "pr": 4115,
+      "tested_sha": "707f4fbfd0bd3379ff13887924b165be8a1bf33f",
+      "receiving_parent": "cea99417395d01468a588a269e4619fbb6e9904c",
+      "merge_sha": "e9a5fa15c5b10e795ff68c7efec5a53369c5d8aa",
+      "run": 49197604762,
+      "jobs": [
+        151347241121,
+        151347241406
+      ],
+      "counts": {
+        "windows": 1224,
+        "linux": 1224
+      },
+      "postimages": [
+        "4ade49e28faeeb258bda59a209135f06b62ef395",
+        "c3d10af9f7d8525c69fbc991dd0f3d6a3494384d"
+      ],
+      "scope": "35 strict source receipts, 1 exact new manual/direct PCM parity test using real pinned FFmpeg and deterministic test speech, source only."
+    }
+  ],
+  "source_receipts": {
+    "fail": 0,
+    "skip": 0,
+    "note": "Primary job logs consumed; overlapping tests and OS counts not summed; artifact metadata only, archives not independently rehashed."
+  },
+  "combined_selector": {
+    "pr": 4167,
+    "base": "e9a5fa15c5b10e795ff68c7efec5a53369c5d8aa",
+    "head": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "run": 49206443771,
+    "status": "queued",
+    "selectors_before": 18,
+    "selectors_after": 26,
+    "workflow_postimage": "a6a9307d2acad4337d530873f0904cae9c157bb8"
+  },
+  "previous_notebook": {
+    "pr": 4160,
+    "head": "46dd73b516d64a0904f247284f6c523a01fff4d7",
+    "run": 49205066489,
+    "status": "queued"
+  },
+  "new_ceu": 0,
+  "not_run": [
+    "combined installed successor",
+    "native Windows/NVDA physical and audible",
+    "actual model/acoustic/rights quality",
+    "final release"
+  ],
+  "next_action": "Consume exact #4167 source+installed primary dual-OS jobs and #4160 exact source gate when terminal. Keep independent prerequisites. No duplicate CI; reconcile live parent, selector union."
+}
