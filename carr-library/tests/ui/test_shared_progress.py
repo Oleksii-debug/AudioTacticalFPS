@@ -759,13 +759,14 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
 
     class Directory:
         def __init__(self):
-            self.name = str(tmp_path / 'notification-process-control')
+            self.name = str(tmp_path / f'notification-process-control-{len(created)}')
             Path(self.name).mkdir()
             self.cleanup_attempts = 0
+            self.fail_first_cleanup = not created
 
         def cleanup(self):
             self.cleanup_attempts += 1
-            if self.cleanup_attempts == 1:
+            if self.fail_first_cleanup and self.cleanup_attempts == 1:
                 raise interrupted
             shutil.rmtree(self.name)
 
@@ -776,11 +777,13 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
 
     monkeypatch.setattr(progress_audio, 'TemporaryDirectory', make_directory)
 
+    plays = []
+
     class Player:
         state = 'stopped'
 
         def play(self, path):
-            assert Path(path).read_bytes() == b'cue'
+            plays.append(Path(path).read_bytes())
 
         def close(self):
             pass
@@ -801,6 +804,7 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
         assert created[0].cleanup_attempts == 2
         assert not Path(created[0].name).exists()
         assert len(created) == 2 and not Path(created[1].name).exists()
+        assert plays == [b'cue', b'retry']
         assert output._retained == []
         assert output._retained_directories == []
         assert output.quiescent
