@@ -439,6 +439,8 @@ def test_review_role_does_not_infer_pronouns_as_speaker_names(before):
      ('Edward Said', 'Edward Said')),
     ('Edward Said: Open the gate.\nLena: Hold position.',
      ('Edward Said', 'Lena')),
+    ('The King: Open the gate.\nThe King: Hold position.',
+     ('The King', 'The King')),
 ))
 def test_suggest_preserves_explicit_uppercase_and_corroborated_role_labels(source, expected):
     proposal = suggest(source)
@@ -447,6 +449,14 @@ def test_suggest_preserves_explicit_uppercase_and_corroborated_role_labels(sourc
     assert tuple(turn.raw for turn in proposal.turns) == tuple(
         source[turn.start:turn.end] for turn in proposal.turns)
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+def test_inverted_review_name_allows_article_inside_proper_name():
+    from carr_library.audio.dialogue_suggestions import _REVIEW_AFTER_INVERTED, _review_name
+
+    match = _REVIEW_AFTER_INVERTED.search('“Open the gate.” said The King.')
+    assert match is not None
+    assert _review_name(match) == 'The King'
 
 
 def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
