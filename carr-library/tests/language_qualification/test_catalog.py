@@ -269,3 +269,20 @@ def test_matrix_preserves_valid_unicode_in_binding_and_voice_metadata(detail):
     encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
     for value in (detail, voice.id, voice.name, voice.engine, voice.license, *voice.controls):
         assert value.encode('utf-8') in encoded
+
+def test_matrix_does_not_publish_unpaired_surrogate_voice_language_tags():
+    catalog = load_catalog()
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed evidence')
+    for code_unit in ('\ud800', '\udfff'):
+        voice = EngineVoice('fixture:invalid-language', 'Invalid language fixture',
+                            ('en' + code_unit,), 'Metadata fixture',
+                            controls=('rate',), license='Synthetic fixture')
+        matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+        assert voice.id in matrix.unmatched_voice_ids
+        assert all(match.voice_id != voice.id
+                   for row in matrix.entries for match in row.voices)
+        assert any('invalid declared language tag' in warning.lower()
+                   for warning in matrix.warnings)
+        encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+        assert code_unit.encode('utf-8', 'surrogatepass') not in encoded
+        assert matrix.summary()['qualified_entries'] == 0
