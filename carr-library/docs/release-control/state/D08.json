@@ -7773,4 +7773,60 @@
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
   }
+,
+  "res15_d08_res08_workflow_schema_failure_20261214": {
+    "status": "WORKFLOW_SCHEMA_FAIL_PRESERVED_SUCCESSOR_TRIGGER_CORRECTED_CI_PENDING",
+    "gate": "D08-B / RES-08 source-workflow admission; no CEU promotion",
+    "failed_run": {
+      "id": 49348140109,
+      "head_sha": "84a77d1c43116ab9e7fa63e71161ceac69edaadc",
+      "workflow_blob": "de17d544d707374377e8aab4ed008434159e1e4d",
+      "conclusion": "failure",
+      "jobs": [],
+      "first_causal_failure": "pull_request trigger was nested under concurrency instead of on; workflow schema rejected the definition before jobs materialized"
+    },
+    "corrected_successor": {
+      "head_sha": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+      "workflow_blob": "405567929b61e9c75de71849b05d2978be1c2487",
+      "verification": "pull_request trigger is under on; concurrency contains only group and cancel-in-progress",
+      "product_run": {
+        "id": 49348936474,
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151864508615,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151864509705,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      }
+    },
+    "preserved_other_attempts": {
+      "cancelled_product_run": {
+        "id": 49345908137,
+        "head_sha": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+        "conclusion": "cancelled",
+        "counts_as_pass": false
+      },
+      "res08_native_run": {
+        "id": 49345908177,
+        "head_sha": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+        "status": "queued"
+      }
+    },
+    "result": "Workflow-definition failure isolated; no source tests ran on 49348140109. The corrected workflow is statically verified, but exact Windows/Ubuntu successor jobs remain queued and no acceptance is claimed.",
+    "next_action": "Consume exact run 49348936474 once both jobs are terminal; inspect primary logs, JUnit, tested checkout SHA and installed-wheel origin. Preserve 49348140109 as FAIL and 49345908137 as CANCELLED; do not rerun the invalid head or infer success.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348140109",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/84a77d1c43116ab9e7fa63e71161ceac69edaadc/.github/workflows/res08-source-qualification.yml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/41e47562cedfcdfdc6913e912b82aa5d4698c1e4/.github/workflows/res08-source-qualification.yml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474"
+    ]
+  }
 }
