@@ -6090,7 +6090,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T13:17:07.932Z",
+  "updated_utc": "2026-12-14T13:18:25.608Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6114,7 +6114,7 @@
         "status": "QUEUED"
       }
     },
-    "verified_scope": "Final source candidate on exact head 01a733ddba77a9f9958b1f9465419a356eaab1cf: Ogg, Matroska and MOV cursor restoration preserves ordinary primary errors, exposes cleanup-only failures, observes Stop after successful or failed restoration even when an ordinary primary reader error exists, and propagates KeyboardInterrupt/SystemExit/GeneratorExit. When Stop wins, it retains notes for the primary operation and any restore failure. Regression cases include retry and unchanged source bytes. Source candidate only; no CEU or native/manual acceptance promoted.",
+    "verified_scope": "Final source candidate on exact head 01a733ddba77a9f9958b1f9465419a356eaab1cf: Ogg, Matroska and MOV cursor restoration preserves ordinary primary errors, exposes cleanup-only failures, observes Stop after successful or failed restoration even when an ordinary primary reader error exists, and propagates KeyboardInterrupt/SystemExit/GeneratorExit. When Stop wins, it retains notes for the primary operation and any restore failure. Regression cases include retry and unchanged source bytes. Source candidate only; no CEU or native/manual acceptance promoted. Standalone helper-semantics harness passed 8/8 cases; it does not replace exact source CI.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293438801",
@@ -6129,7 +6129,22 @@
         "head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
         "reason": "Superseded by exact-head late-Stop correction; not qualifying for final acceptance."
       }
-    ]
+    ],
+    "local_helper_semantics": {
+      "status": "PASS",
+      "cases": "8/8",
+      "cases_passed": [
+        "ordinary primary error survives ordinary restore failure with note",
+        "late Stop after primary error and successful restore wins with primary note",
+        "late Stop after primary error and failed restore wins with both notes",
+        "cleanup-only failure remains visible",
+        "Stop plus cleanup-only failure returns InterruptedError with cleanup note",
+        "Stop after successful restore is observed",
+        "KeyboardInterrupt primary remains authoritative",
+        "KeyboardInterrupt during cleanup is not suppressed"
+      ],
+      "scope": "Standalone Python harness executed against the final _restore_reader_position helper logic copied from PR head 01a733ddba77a9f9958b1f9465419a356eaab1cf. This is helper-semantic evidence only; it is not an import/run of carr_library, not a substitute for the PR's Windows/Linux Actions jobs, and not native/manual acceptance."
+    }
   },
   "res08_late_stop_primary_failure_reconciliation_20261214": {
     "status": "SOURCE_CI_PENDING_CROSS_READER_LATE_STOP_FIX",
