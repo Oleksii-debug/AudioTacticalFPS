@@ -194,10 +194,27 @@ class LocalNotificationOutput:
         self._registry = None
         self._possibly_audible = False
         self._retained = []
+        self._retained_directories = []
 
     @property
     def quiescent(self):
-        return not self._possibly_audible and not self._retained
+        # A failed native player close blocks another device. A directory whose
+        # cleanup failed is retained for retry, but does not own an audio device.
+        return (not self._possibly_audible
+                and not any(item not in self._retained_directories for item in self._retained))
+
+    def _retain_directory(self, directory):
+        if directory not in self._retained_directories:
+            self._retained_directories.append(directory)
+        if directory not in self._retained:
+            self._retained.append(directory)
+
+    def _retry_retained_directories(self):
+        # Retry filesystem cleanup only after all native players are quiescent.
+        for directory in tuple(self._retained_directories):
+            directory.cleanup()
+            self._retained_directories.remove(directory)
+            self._retained.remove(directory)
 
     def set_registry(self, registry):
         self._registry = registry
@@ -230,17 +247,45 @@ class LocalNotificationOutput:
         # Re-enabling notifications cannot authorize a second output.
         if not self.quiescent:
             raise RuntimeError('Previous progress audio has not released its device.')
+        # A previous directory cleanup failure is retried before any new output.
+        self._retry_retained_directories()
         directory = TemporaryDirectory(prefix='carr-notification-')
         path = Path(directory.name) / name
+        primary = None
         try:
             write(path)
             if not cancelled():
                 self._play(path, cancelled)
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            if self.quiescent:
-                directory.cleanup()
+            if not self.quiescent:
+                self._retain_directory(directory)
             else:
-                self._retained.append(directory)
+                try:
+                    directory.cleanup()
+                except BaseException as cleanup_error:
+                    # Keep the cleanup handle: TemporaryDirectory may detach its
+                    # finalizer before a failed removal, so implicit GC is not a
+                    # reliable retry. Preserve the operation failure when the
+                    # cleanup failure is ordinary; a process-control signal from
+                    # cleanup itself remains authoritative.
+                    self._retain_directory(directory)
+                    if isinstance(cleanup_error, Exception):
+                        if primary is None:
+                            raise
+                        if cleanup_error is not primary:
+                            primary.add_note(
+                                'Temporary notification directory cleanup also failed: '
+                                + type(cleanup_error).__name__
+                            )
+                    else:
+                        if primary is not None and cleanup_error is not primary:
+                            cleanup_error.add_note(
+                                'Notification operation also failed: ' + type(primary).__name__
+                            )
+                        raise
 
     def beep(self, raw, *, cancelled):
         if not cancelled():
