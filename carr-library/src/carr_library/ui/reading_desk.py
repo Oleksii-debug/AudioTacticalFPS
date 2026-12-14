@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import threading
 
+from ..citations.anchors import Locator
 from ..reader.reading_desk import ReadingDesk
 from ..reader.reading_state import MAX_BYTES, ReadingState
 from ..research.export_file import write_export, export_completion
@@ -154,6 +155,19 @@ class ReaderController:
                                    cancelled=self._stopped)
 
 
+def _locator_text(locator, parent):
+    # Localize only the fixed caption, not the retained printed label or its
+    # authority. Historic verified flags without a visible label stay unverified.
+    if not isinstance(locator, Locator):
+        return locator.display()
+    if locator.kind == 'logical_segment':
+        return reader_text(parent, 'Segment {index} (unpaginated)', index=locator.index)
+    if locator.has_verified_printed_label:
+        return reader_text(parent, 'p. {printed} (PDF page {index})',
+                           printed=locator.printed, index=locator.index)
+    return reader_text(parent, 'PDF page {index} (printed page unverified)', index=locator.index)
+
+
 def location_text(page, parent=None):
     return reader_text(parent,
             '{title}; author {author}.\n'
@@ -162,7 +176,7 @@ def location_text(page, parent=None):
             'Resume and bookmarks retain this source page or text segment, '
             'not the screen reader cursor.', title=page.title,
             author=page.author or reader_text(parent, 'unknown'), ordinal=page.ordinal,
-            total=page.total, locator=page.locator.display(), status=reader_text(parent, page.status))
+            total=page.total, locator=_locator_text(page.locator, parent), status=reader_text(parent, page.status))
 
 
 class ReadingDialog:
