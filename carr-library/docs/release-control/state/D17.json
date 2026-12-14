@@ -4912,7 +4912,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:25:59.237Z",
+  "updated_utc": "2026-12-14T14:27:44.884Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5454,7 +5454,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225"
     ],
-    "next_action": "Do not mutate receiver/product workflow while exact-head parent product run 49307245062 is PENDING with zero jobs and source child runs remain queued/pending. Consume exact current-head source runs for D03 (#4344 head 2e38793 / 49307005104), D08 (#4333 head 7d76b19 / 49306194898 plus #4306/#4331 siblings), D16 (#4343 head 7b08e7 / 49306921232), D04 (#4340) and D07 (#4342). After each terminal PASS, inspect primary logs/JUnit, re-read preimages at then-current receiver and receive only scoped deltas with expected-head protection. Add only the two missing product selectors after D03/D07 reception, then require full Source+Installed qualification on the exact receiver successor. Reconcile canonical ancestry only after the parent product gate is terminal; do not copy donor trees. No CEU promotion from queued/pending jobs.",
+    "next_action": "Do not dispatch duplicate jobs. Wait for existing exact-head queues to materialize; as each completes, inspect its exact job logs/JUnit and update only that CEU's source evidence. Do not merge or promote from queued/pending states. Parent product run 49307245062 must complete on exact receiver 9161bd33 before product acceptance; after scoped receives and selector additions, run full Source+Installed on the exact successor.",
     "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
     "receiver_commit_message": "RES-14: receive qualified concurrent publication regression (#4258)",
     "receiver_advance_from_1043895": {
@@ -5497,6 +5497,115 @@
         "tests/ui/test_shared_progress.py",
         "tests/audio/test_recording_monitor.py"
       ]
+    },
+    "queue_recheck": {
+      "observed_utc": "2026-12-14T14:27:44.884Z",
+      "current_product_parent": {
+        "id": 49307245062,
+        "status": "PENDING",
+        "jobs": 0,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+      },
+      "source_runs": [
+        {
+          "id": 49307005104,
+          "pr": 4344,
+          "status": "QUEUED",
+          "jobs": [
+            151714045092,
+            151714045705,
+            151714045718,
+            151714045781,
+            151714045927
+          ]
+        },
+        {
+          "id": 49306194898,
+          "pr": 4333,
+          "status": "QUEUED",
+          "jobs": [
+            151711179406,
+            151711180063
+          ]
+        },
+        {
+          "id": 49298905155,
+          "pr": 4306,
+          "status": "QUEUED",
+          "jobs": [
+            151685615643,
+            151685616381
+          ]
+        },
+        {
+          "id": 49293935183,
+          "pr": 4331,
+          "status": "QUEUED",
+          "jobs": [
+            151668240190,
+            151668240578
+          ]
+        },
+        {
+          "id": 49306921232,
+          "pr": 4343,
+          "status": "QUEUED",
+          "jobs": [
+            151713741391,
+            151713742014
+          ]
+        },
+        {
+          "id": 49303368649,
+          "pr": 4340,
+          "status": "QUEUED",
+          "jobs": [
+            151701296807,
+            151701297377
+          ]
+        },
+        {
+          "id": 49303381984,
+          "pr": 4340,
+          "status": "QUEUED",
+          "jobs": [
+            151701344533,
+            151701345423
+          ]
+        },
+        {
+          "id": 49305729033,
+          "pr": 4342,
+          "status": "QUEUED",
+          "jobs": [
+            151709533521,
+            151709534172
+          ]
+        },
+        {
+          "id": 49297390830,
+          "pr": 4341,
+          "scope": "product source+installed",
+          "status": "QUEUED",
+          "jobs": [
+            151680337012,
+            151680337603
+          ]
+        },
+        {
+          "id": 49297399692,
+          "pr": 4341,
+          "scope": "source",
+          "status": "QUEUED",
+          "jobs": [
+            151680369086,
+            151680369632
+          ]
+        }
+      ],
+      "terminal_failures": 0,
+      "logs_available": false,
+      "duplicate_reruns_dispatched": false
     }
   },
   "apstep17_live_receiver_reconciliation_20261214": {
