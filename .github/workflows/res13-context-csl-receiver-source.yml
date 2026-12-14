@@ -79,6 +79,7 @@ jobs:
             tests/ui/test_export_destination_approval.py 2>&1 | tee context-csl-source-results/source.txt
           git diff --exit-code
           git diff --cached --exit-code
+      - name: Retain exact source receipts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
