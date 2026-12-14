@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scope": "bounded source replay of actual shared export and subtitle persistence; synthetic local records, no actual ASR, installed/native or release claim",
+  "base_sha": "ef11ac8f778a91cbd5c47a1bf9b0535278ff8a02",
+  "candidate_sha": "a0dc171dd7025c087cf6230d0698186393b85bd7",
+  "candidate_tree": "c63f1e0a49294e07b9a8ea5102bdef55ad87b1e8",
+  "pr": 4244,
+  "product_source_preimage": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+  "product_source_postimage": "fa2caee8a1a71620d70676db95a73c1ff2da0f71",
+  "retained_test_postimage": "7b324f9cf40be7bb527ac63547b66944030e6da2",
+  "exact_executed_appended_test_blob": "b674ac3a6829effcbae067d02a0443a205876976",
+  "subtitle_test_blob": "c72c899b2a791b85541a0f7249e75539997a3109",
+  "artifact": {
+    "id": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "wheel_sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "zip_crc": "PASS",
+    "wheel_crc": "PASS",
+    "record_rows": 628
+  },
+  "environment": "Linux CPython 3.13.5; actual extracted historical wheel, exact Git source postimage overlay; no checkout network",
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<extracted-wheel> python -m pytest -q -p no:cacheprovider <test> --junitxml=<receipt>",
+  "tests": {
+    "public_capture_and_writer": {
+      "baseline": {
+        "pass": 2,
+        "fail": 3,
+        "skip": 0,
+        "junit_sha256": "e321610fa6cb29cd29c38aacc2db3df571d128ef81716715f3395b7d4f1c547f"
+      },
+      "corrected": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0,
+        "junit_sha256": "ecd9dc7028bb9f73416e585647661f51c936118b062f69a41bc62c1b4d7d9348"
+      }
+    },
+    "subtitle_public_save_and_reopen": {
+      "baseline": {
+        "pass": 0,
+        "fail": 2,
+        "skip": 0,
+        "junit_sha256": "00685fe4cf001cd9968974f6eb4900b60094bb7f59e9d8db21f319d3d3c26dc5"
+      },
+      "corrected": {
+        "pass": 2,
+        "fail": 0,
+        "skip": 0,
+        "junit_sha256": "bd9bd3cadbcf99296ab69a578da4a669333054dfd07451047f84a6c37540f57b"
+      },
+      "observed": "Baseline already protected the old file at the downstream writer check but entered writer once; fixed refuses before entering writer. On both retries, genuine save/revise/reopen retains source identity, original bytes and exact project digest."
+    }
+  },
+  "loaded_baseline_blobs": {
+    "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+    "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+    "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+    "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+    "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+    "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+    "file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+    "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+    "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+    "transcription_state.py": "f9a4946c505a85df395f1d74459ab501305068a7",
+    "transcription_subtitles.py": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11"
+  },
+  "overlay": "Only research/export_file.py changes to exact candidate postimage; all 13 imported product paths match baseline/candidate respectively.",
+  "natural_source_run": 49223801243,
+  "source_gate_status": "QUEUED",
+  "new_ceu": 0,
+  "limitations": [
+    "Existing full test module not run locally",
+    "No native Windows, manual NVDA, actual ASR or whole installed product qualification",
+    "Historical wheel is not a new candidate build",
+    "No final build or merge"
+  ],
+  "next_action": "Consume exact natural dual-OS source gate and independent review, recheck current parent and receive only compatible postimages."
+}
