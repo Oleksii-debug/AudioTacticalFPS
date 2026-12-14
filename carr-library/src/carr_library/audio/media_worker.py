@@ -453,6 +453,7 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
             raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
         if name == b'COMM' and size >= common_size:
             common = stream.read(common_size)
+            check(cancelled)
             if len(common) == common_size:
                 channels = int.from_bytes(common[:2], 'big')
                 frames = int.from_bytes(common[2:6], 'big')
