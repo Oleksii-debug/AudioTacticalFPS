@@ -4,6 +4,7 @@ import shutil
 import subprocess
 
 import pytest
+from carr_library.audio import media_worker
 from carr_library.audio.media_worker import check_mp3_extent
 from carr_library.audio.capture_types import AudioError
 
@@ -86,6 +87,110 @@ def test_cancellation_restores_position(tmp_path):
 _FRAME_BYTES = 192
 _FRAME = bytes.fromhex('fff384c0') + bytes(_FRAME_BYTES - 4)
 _LONG_FRAMES = 4096
+
+
+class _MP3RestoreProbe:
+    def __init__(self, stream, position, *, fail_restore=False, stop_on_restore=False):
+        self.stream = stream
+        self.position = position
+        self.fail_restore = fail_restore
+        self.stop_on_restore = stop_on_restore
+        self.failed = False
+        self.restore_attempts = 0
+        self.stop_requested = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def seek(self, offset, whence=0):
+        restoring = (
+            whence == 0 and offset == self.position
+            and self.stream.tell() != self.position
+        )
+        if restoring:
+            self.restore_attempts += 1
+            if self.stop_on_restore:
+                self.stop_requested = True
+            if self.fail_restore and not self.failed:
+                self.failed = True
+                raise OSError('injected MP3 reader position restoration failure')
+        return self.stream.seek(offset, whence)
+
+
+def _minimal_mp3_with_id3():
+    return b'ID3\\x04\\x00\\x00\\x00\\x00\\x00\\x00' + _FRAME
+
+
+def test_mp3_extent_preserves_primary_error_when_cursor_restore_fails_and_retries(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / 'mp3-restore.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+    primary = InterruptedError('injected Stop during MP3 frame-count scan')
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(stream, 2, fail_restore=True)
+
+        def fail_scan(*args, **kwargs):
+            raise primary
+
+        with monkeypatch.context() as patch:
+            patch.setattr(media_worker, '_mp3_check_frame_count', fail_scan)
+            with pytest.raises(InterruptedError) as caught:
+                check_mp3_extent(wrapped, cancelled=lambda: False)
+
+        assert caught.value is primary
+        assert wrapped.restore_attempts == 1
+        assert any(
+            'MP3 reader position restoration also failed: OSError' in note
+            for note in getattr(primary, '__notes__', ())
+        )
+        assert stream.tell() != 2
+
+        # The failed cleanup is one-shot; a clean retry restores the cursor.
+        check_mp3_extent(wrapped, cancelled=lambda: False)
+        assert wrapped.restore_attempts == 2
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data
+
+
+def test_mp3_extent_does_not_hide_cleanup_only_failure_and_retries(tmp_path):
+    path = tmp_path / 'mp3-cleanup-only.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(stream, 2, fail_restore=True)
+        with pytest.raises(OSError, match='injected MP3 reader position restoration failure'):
+            check_mp3_extent(wrapped, cancelled=lambda: False)
+        assert wrapped.restore_attempts == 1
+
+        check_mp3_extent(wrapped, cancelled=lambda: False)
+        assert wrapped.restore_attempts == 2
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data
+
+
+def test_mp3_extent_observes_stop_arriving_during_cursor_restore(tmp_path):
+    path = tmp_path / 'mp3-stop-on-restore.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(stream, 2, stop_on_restore=True)
+        with pytest.raises(InterruptedError):
+            check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
+        assert wrapped.restore_attempts == 1
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data
+
 
 
 @pytest.mark.parametrize('indexed', [False, True])
