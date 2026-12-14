@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T20:23:06Z",
+  "updated_utc": "2026-12-14T21:17:00Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,14 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4cdafe53399e729d97bdea0b997cd19ea09ff6e2...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8d7bbd15d47afa757987652507fc2573a1b2ceda...c9019299a2d94ec27a4755a5f506fd265c662cd2",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
-    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4355#issuecomment-7714215467",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/job/151765940802",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/job/151765941246",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/artifacts/16809837383",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/artifacts/16809363763",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ae166fe3b4902670cf187862e0c242b3488c58...d29bdfc6a4b6ab124d3ee740497fb19395f5571c",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394726651"
   ],
   "next_action": "APSTEP69: A01 reconciliation is complete. D03-B prepared successor is at 30578a57285887598aa795c9c6ae0b74405bd99e (4 ahead/0 behind frozen #4391); it rejects temporal speaker prefills and repairs the positive May regression's escaped newline. 29 extracted guard assertions and 4 newline-literal smoke assertions PASS; full module and Actions NOT_RUN. Keep #4391 frozen until exact runs 49371512488/49371512714 terminate, then re-anchor and run full module + fresh dual-OS Source+Installed + RES-08. D08: #4393 runs 49369257300/57292 and #4397 runs 49371979226/244 remain QUEUED; prepared branch 9bd71cf0e8eb87283d6c4866694a0f5871aa717c has push runs 49380521205 PENDING (jobs queued) and 49380521244 QUEUED. #4399 PR is closed/unmerged. The deterministic timing fix 6db4d003c34605672b49d86ff2c0174816499ef4 is a sibling of 9bd71, not included; after current exact runs terminate, reapply its monotonic-clock/5s wait adjustment narrowly and requalify. D08-C physical Windows playback/hearing/keyboard/NVDA remains BLOCKED. Current #2204 run 49371285069 is PENDING with zero jobs behind stale queued run 49339015948; authorized operator must cancel only stale run. No CEU promotion.",
   "receiver_reconciliation": {
@@ -14536,6 +14543,58 @@
     ],
     "blocker": "Both exact donor source jobs queued; full installed qualification and actual Windows/NVDA remain separate. Do not equate synthetic host location mutation with demonstrated failure in ordinary released navigation; no CEU reopening/promotion.",
     "next_action": "Consume 49384097454 only once terminal; inspect checkout and both source logs/JUnit including all added parameter cases. Re-read current receiver's two preimages and existing workflow selector union; if compatible receive through #4406 into #2204, ensure test_query_manager_actions.py retained in integrated source and installed qualification. Preserve #4204 and other active branches. Current receiver product run 49384098058 pending; no duplicate dispatch.",
+    "new_done_ceu_ids": []
+  },
+  "res15_d17b_publication_origin_terminal_20261214": {
+    "status": "EXACT_DONOR_SOURCE_INSTALLED_ACCEPTED_SUCCESSOR_QUEUED",
+    "updated_utc": "2026-12-14T21:17:00Z",
+    "candidate_sha": "e7715df95573bee7525f01229034e732d83c7314",
+    "run": 49321549959,
+    "jobs": [
+      151765940802,
+      151765941246
+    ],
+    "per_os": {
+      "source": {
+        "suites": 56,
+        "pass": 2000,
+        "fail": 0,
+        "skip": 0
+      },
+      "installed": {
+        "suites": 56,
+        "pass": 2000,
+        "fail": 0,
+        "skip": 0
+      },
+      "publication_cases_per_mode": 2
+    },
+    "native_windows_library_lifecycle": "EN/UK PASS; installed origin; NVDA, physical keyboard and native folder picker NOT_RUN",
+    "artifact_ids": [
+      16809837383,
+      16809363763
+    ],
+    "artifact_digests": [
+      "sha256:71a7fdceba68135e25116819f975d7de39f687e21fec5fcf4ce951e0f965d8e8",
+      "sha256:eed2274b9e20e81f0e02ec08318cabcc6e35a12af80789d76384d3ce4051f84e"
+    ],
+    "verified_scope": "Both primary logs independently parsed. Exact test d2d732002dbc47ec289ea033e00e1bf811d23d15 and primitive 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8 remain identical on successor and union #4393; actual source and installed competing publication regression passed. Artifact metadata checked, archives not independently extracted or hashed. Current #4355 successor is two ahead/zero behind current receiver, only two paths; live receiver still old test and missing selector. One additive workflow selector, all previous 55 preserved. No new CEU or whole-candidate election.",
+    "live_receiver_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "successor_sha": "d29bdfc6a4b6ab124d3ee740497fb19395f5571c",
+    "successor_workflow_blob": "7f5b6ab18b5859ffff5ed35145b7c2a52f1149c6",
+    "pending_pr": 4355,
+    "pending_run": 49394726651,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4355#issuecomment-7714215467",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/job/151765940802",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/job/151765941246",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/artifacts/16809837383",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959/artifacts/16809363763",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ae166fe3b4902670cf187862e0c242b3488c58...d29bdfc6a4b6ab124d3ee740497fb19395f5571c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394726651"
+    ],
+    "blocker": "New exact successor product run queued; old receipt scoped only; D17-B original rights, model quality, common receiver and D17-C gates remain unchanged.",
+    "next_action": "Consume 49394726651 once terminal. Preserve qualified test and additive selector in #2204/#4393 integration; recheck #4324 primitive after its exact qualification. Do not duplicate CI or merge stale branches.",
     "new_done_ceu_ids": []
   }
 }
