@@ -72,6 +72,8 @@ jobs:
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 \
             tests/catalog/test_res11_ris_admission.py \
+            tests/catalog/test_res11_ris_stop_boundaries.py \
+            tests/catalog/test_ris_preview.py \
             tests/catalog/test_ris_apply.py \
             tests/catalog/test_application_metadata_integrity.py \
             2>&1 | tee res11-ris-transaction-stop-results/strict-source.txt

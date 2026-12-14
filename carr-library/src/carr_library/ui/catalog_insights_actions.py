@@ -122,12 +122,21 @@ class InsightsDialogs(NativeDialogs):
         dialog = wx.FileDialog(parent, tr('Save source comparison matrix'),
             defaultFile='source-comparison-matrix.' + extension, wildcard=tr(wildcard),
             style=wx.FD_SAVE)
+        primary = None
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return None
             return dialog.GetPath()
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            dialog.Destroy()
+            try:
+                dialog.Destroy()
+            except Exception:
+                if primary is None:
+                    raise
+                primary.add_note('Source comparison destination dialog cleanup also failed.')
 
 
 @dataclass(frozen=True)

@@ -26,6 +26,7 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
         raise ValueError('Choose a supported encoded audio format.')
     path = Path(path).absolute()
     info = regular_file(path)
+    check_cancelled(cancelled)
     if info.st_size == 0:
         raise ValueError('The encoded output is empty.')
     identity = file_identity(info)
@@ -54,6 +55,8 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
         checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
         # Settle the final Stop probe before the verified reader checks identity.
         check_cancelled(cancelled)
+    # Successful reader cleanup is part of the measurement boundary.
+    check_cancelled(cancelled)
     return {'artifact': path.name, 'format': format, 'sha256': checksum, 'integrated_lufs': level,
             'true_peak_dbfs': peak, 'loudness_range_lu': loudness_range,
             'status': 'measured' if level is not None and peak is not None else 'unmeasurable',
