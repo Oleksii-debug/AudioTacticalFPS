@@ -4940,7 +4940,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:06:31Z",
+  "updated_utc": "2026-12-14T15:21:09.812Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -6894,5 +6894,70 @@
     "collision_control": "PR #4348 already owns .github/workflows/res08-source-qualification.yml on the exact current receiver base and its run 49312700623 is queued. Do not create a parallel PR or mutate that workflow while the exact run is pending. If the relocation is accepted, append it to existing #4348 after its current run reaches terminal status and requalify the new head.",
     "verified_scope": "Exact workflow file occurrence comparison between receiver and donor; unique test path set comparison; no workflow execution.",
     "next_action": "Keep current RES08 test coverage unchanged until run 49312700623 is terminal. Then decide whether the donor's grouping optimization is useful; if applied, use the two-line move only and preserve all four shared-recovery tests."
+  },
+  "res15_apstep25_actions_scheduling_backlog_20261214": {
+    "status": "EXTERNAL_SCHEDULING_BACKLOG_NO_PRODUCT_FAIL_ESTABLISHED",
+    "recorded_utc": "2026-12-14T15:21:09.812Z",
+    "gate": "D17-B",
+    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "product_run": {
+      "id": 49307245062,
+      "workflow_id": 441406031,
+      "event": "push",
+      "status": "pending",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "jobs": []
+    },
+    "source_admission_run": {
+      "id": 49307257225,
+      "workflow_id": 446925842,
+      "event": "pull_request",
+      "status": "queued",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "jobs": [
+        {
+          "id": 151714952098,
+          "name": "Source admission only / final build and install NOT_RUN",
+          "status": "queued"
+        }
+      ]
+    },
+    "exact_p8_prerequisites": [
+      {
+        "id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      {
+        "id": 49263650054,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "queued",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      }
+    ],
+    "repository_actions_queue_snapshot": {
+      "in_progress_total": 13,
+      "queued_total": 672,
+      "pending_total": 15,
+      "observation": "GitHub REST Actions runs status counts across the repository. The earlier per_page=100 queue sample contained at least 100 queued runs; counts are not limited to PR #2204."
+    },
+    "public_service_status": {
+      "url": "https://www.githubstatus.com/",
+      "overall": "All Systems Operational",
+      "actions": "Operational",
+      "date": "2026-12-14",
+      "incidents_reported_today": 0
+    },
+    "diagnosis": "No current public GitHub Actions incident is published. A repository-wide Actions backlog is observed; this does not prove account concurrency, a workflow defect, or a product FAIL. The product run itself has no materialized jobs, while source admission is queued. Do not infer a test failure from this state.",
+    "action": "Preserve the exact run identities; do not dispatch or rerun duplicates. Do not mutate receiver or elected candidate while required P8 and product gates have not materialized. Continue independent source/test work in other owner lanes.",
+    "next_action": "Poll exact product run 49307245062 and source admission 49307257225, plus P8 runs 49289548082 and 49263650054. When jobs appear, inspect exact head, first causal failing step, primary logs and JUnit. Only after exact P8 PASS and current product gate completion may the narrow receiver reseal proceed. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
