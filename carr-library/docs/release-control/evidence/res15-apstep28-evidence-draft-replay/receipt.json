@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "step": "scenario-work:scenario-mxmk9shj-s8ff2ap:chat:generation-2:28",
+  "pr": 4293,
+  "base_sha": "7361acc10edcb8a03caed49d6f8adb09d7293625",
+  "head_sha": "c22df6973453d2e943e1fd79814285f8298eb3b7",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "linux",
+  "scope": "Actual exact _read_pinned and DesktopEvidencePanel.recover_draft source fragments with real file/descriptors and headless controls, saved-row authorization and store adapters. No actual LibraryApp, native wx/Windows/NVDA, installed application or physical acceptance claimed.",
+  "fragment_identity": {
+    "base": {
+      "blob": "37cd55b5839baff7835e2925263d3a95922480be",
+      "sha256": "41b53143aa160b4ae562defbe3bde5552d44faa2a0babf45877294de1bcffb1c"
+    },
+    "fixed": {
+      "blob": "fdf427f7fed17b69930b8e4cd50ef868b4e56be9",
+      "sha256": "f6fc4345cb4d77e35dd246017c9a85e0da4f89a0e683b7f3f6e32d5ca62b9eea"
+    },
+    "helper": {
+      "blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "sha256": "969bed7ef9ecb2003ceef43595a9297a50752046f820a4fcd8cebdb74847a8ea"
+    },
+    "consumer": {
+      "blob": "3abafdc6aff08a313b4ef49b0edb040e7738431f",
+      "sha256": "ec0cc7d72fe15a4c12daad1801e5599ccd2289ef0b881d918caab04e8b559de6"
+    }
+  },
+  "source_fragment_hashes_independently_matched_to_github": true,
+  "fixture": {
+    "format": 1,
+    "synthetic": true,
+    "bytes": 461,
+    "sha256": "d20a56d8e8d9c890ac4abd4239c6a5fbe114743efc0d72b1eb0e1340105a1e33"
+  },
+  "baseline": {
+    "pass": 2,
+    "fail": 4
+  },
+  "corrected": {
+    "pass": 6,
+    "fail": 0
+  },
+  "cases": [
+    {
+      "version": "base",
+      "point": "descriptor_fstat",
+      "pass": false,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "base",
+      "point": "fdopen",
+      "pass": false,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "base",
+      "point": "read_stop",
+      "pass": false,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "base",
+      "point": "read_failure",
+      "pass": false,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "base",
+      "point": "close_only",
+      "pass": true,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "base",
+      "point": "healthy",
+      "pass": true,
+      "observed_errno": null,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "descriptor_fstat",
+      "pass": true,
+      "observed_errno": 5,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "fdopen",
+      "pass": true,
+      "observed_errno": 5,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "read_stop",
+      "pass": true,
+      "observed_errno": 4,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "read_failure",
+      "pass": true,
+      "observed_errno": 5,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "close_only",
+      "pass": true,
+      "observed_errno": 28,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    },
+    {
+      "version": "fixed",
+      "point": "healthy",
+      "pass": true,
+      "observed_errno": null,
+      "descriptor_closed": true,
+      "retained_bytes_equal": true,
+      "explicit_recovery_pass": true
+    }
+  ],
+  "replay": {
+    "script_commit": "d0bfaf208773ccfa3b37df2012bf917bb47149db",
+    "path": "carr-library/docs/release-control/evidence/res15-apstep28-evidence-draft-replay/replay.py",
+    "command": "python carr-library/docs/release-control/evidence/res15-apstep28-evidence-draft-replay/replay.py",
+    "note": "Saved script uses git show instead of manually copied, independently hash-verified excerpts; equivalent replay logic. Git checkout of both pinned commits required."
+  },
+  "pending_gate": {
+    "run": 49238214280,
+    "jobs": [
+      151478114890,
+      151478115262
+    ],
+    "state": "CI_PENDING"
+  },
+  "release_change": false
+}
