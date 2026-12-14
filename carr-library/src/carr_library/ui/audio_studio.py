@@ -2399,8 +2399,12 @@ class AudioStudioDialog:
                   lambda: controller.clip_editor(snapshot), selected)
 
     def add_effect(self, event=None):
+        if (self.closed or getattr(self, 'close_pending', False) or getattr(self, 'busy', False)):
+            return
         try:
             self._capture()
+            if self.closed or getattr(self, 'close_pending', False) or getattr(self, 'busy', False):
+                return
             controller = self.controller
             if controller.input_kind != 'script':
                 raise ValueError(_studio_text(self, 'Choose Structured production script before editing role or master effects.'))
@@ -2409,24 +2413,38 @@ class AudioStudioDialog:
             from .audio_effects import show_effect_editor
             editor = RoleEffectEditor(controller.script, voice=controller.voice, language=controller.language)
             draft = controller.draft
-            binding = (controller.project_id, controller.voice, controller.language, controller.input_kind)
+            window = self.dialog
+            job = getattr(self, '_job_token', None)
+            binding = (controller.project_id, controller.voice, controller.language, controller.input_kind,
+                       draft.edits, getattr(self, '_save_edit_generation', 0))
+
+            def current():
+                # Native text edits and a replacement job can retire the reviewed
+                # script without changing the controller's captured text yet.
+                if (self.closed or getattr(self, 'close_pending', False) or getattr(self, 'busy', False)
+                        or getattr(self, '_script_dirty', False) or self.dialog is not window
+                        or getattr(self, '_job_token', None) is not job
+                        or self.controller is not controller or controller.draft is not draft
+                        or controller.script != editor.original_script
+                        or binding != (controller.project_id, controller.voice, controller.language,
+                                       controller.input_kind, draft.edits, getattr(self, '_save_edit_generation', 0))):
+                    raise ValueError(_studio_text(self, 'The project changed while effect settings were open. Review its current chain again.'))
 
             def protect(destination):
+                current()
                 controller._protect_original(destination)
                 if controller.project_path is not None:
                     protect_original_path(str(controller.project_path), destination)
                     recovery = controller.project_path.with_name(controller.project_path.name + '.recovery.json')
                     protect_original_path(str(recovery), destination)
+                current()
 
-            updated = show_effect_editor(self.dialog, editor, private_root=controller.private_root,
+            updated = show_effect_editor(window, editor, private_root=controller.private_root,
                                          protect_destination=protect,
                                          language=getattr(getattr(self, 'parent', None), 'ui_language', 'en'))
             if updated is None:
                 return
-            if (self.closed or self.controller is not controller or controller.draft is not draft
-                    or controller.script != editor.original_script
-                    or (controller.project_id, controller.voice, controller.language, controller.input_kind) != binding):
-                raise ValueError(_studio_text(self, 'The project changed while effect settings were open. Review its current chain again.'))
+            current()
             controller.edit_script(updated)
             self._refresh_text()
             self.script.SetFocus()

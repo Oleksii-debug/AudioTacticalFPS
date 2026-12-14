@@ -184,3 +184,96 @@ def test_master_apply_uses_the_same_single_undoable_native_draft_edit(dialog, mo
     assert plan.roles == parse_script(original).roles
     assert window.controller.draft.source_text == original
     assert window.controller.draft.undo() and window.controller.script == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('retirement', ['native-text', 'edit-generation', 'job', 'busy', 'close-pending'])
+def test_effect_review_cannot_overwrite_a_newer_studio_revision(tmp_path, monkeypatch, language, retirement):
+    from carr_library.audio.production import parse_script
+
+    root = tmp_path / 'library'
+    root.mkdir()
+    controller = StudioController(private_root=root)
+    source = '[effect Narrator gain gain_db=-3]\nТочні слова.'
+    controller.new(source, input_kind='script')
+    controller.save_in_library()
+    saved = controller.project_path
+    before = saved.read_bytes()
+    errors, refreshed, messages = [], [], []
+    native = SimpleNamespace(value=source, SetFocus=lambda: None)
+    window = SimpleNamespace(controller=controller, closed=False, busy=False, close_pending=False,
+                             dialog=object(), parent=SimpleNamespace(ui_language=language),
+                             _script_dirty=False, _save_edit_generation=0, _job_token=object(),
+                             _error=errors.append, _message=lambda message, **kwargs: messages.append(message),
+                             script=native)
+
+    def capture():
+        if window._script_dirty:
+            controller.edit_script(native.value)
+            window._script_dirty = False
+
+    def refresh():
+        refreshed.append(True)
+        native.value = controller.script
+        window._script_dirty = False
+
+    window._capture, window._refresh_text = capture, refresh
+    original_job = window._job_token
+    newer = source + '\nНовий текст.'
+
+    def stale(parent, editor, **kwargs):
+        editor.bypass('Narrator', 0)
+        if retirement == 'native-text':
+            native.value = newer
+            window._script_dirty = True
+        elif retirement == 'edit-generation':
+            window._save_edit_generation += 1
+        elif retirement == 'job':
+            window._job_token = object()
+        elif retirement == 'busy':
+            window.busy = True
+        else:
+            window.close_pending = True
+        return editor.script()
+
+    monkeypatch.setattr(audio_effects, 'show_effect_editor', stale)
+    AudioStudioDialog.add_effect(window)
+    assert len(errors) == 1 and not refreshed and not messages
+    assert controller.script == source and not controller.draft.edits
+    assert native.value == (newer if retirement == 'native-text' else source)
+    assert window._script_dirty is (retirement == 'native-text')
+    assert saved.read_bytes() == before
+    assert StudioController(private_root=root).open(saved).script == source
+
+    # A fresh explicit review captures the newer native text, if any, before
+    # modifying the current chain. It does not reuse the stale result.
+    window.busy = window.close_pending = False
+    assert (window._job_token is not original_job) is (retirement == 'job')
+
+    def accept(parent, editor, **kwargs):
+        editor.bypass('Narrator', 0)
+        return editor.script()
+
+    monkeypatch.setattr(audio_effects, 'show_effect_editor', accept)
+    AudioStudioDialog.add_effect(window)
+    assert len(errors) == 1 and refreshed == [True] and messages
+    controller.save()
+    reopened = StudioController(private_root=root).open(saved)
+    assert reopened.draft.source_text == source
+    expected = newer if retirement == 'native-text' else source
+    assert parse_script(reopened.script).scenes == parse_script(expected).scenes
+    assert parse_script(reopened.script).roles[0].effects == (Effect('gain', (('gain_db', -3),), enabled=False),)
+    assert native.value == reopened.script
+
+
+@pytest.mark.parametrize('state', ['busy', 'close_pending', 'closed'])
+def test_effect_editor_refuses_late_admission_on_retired_studio(dialog, monkeypatch, state):
+    window, errors, messages, refreshed = dialog
+    before = window.controller.script
+    setattr(window, state, True)
+    entered = []
+    window._capture = lambda: entered.append('capture')
+    monkeypatch.setattr(audio_effects, 'show_effect_editor', lambda *args, **kwargs: entered.append('editor'))
+    AudioStudioDialog.add_effect(window)
+    assert entered == [] and not errors and not messages and not refreshed
+    assert window.controller.script == before and not window.controller.draft.edits
