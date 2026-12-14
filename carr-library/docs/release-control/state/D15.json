@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T13:23:00Z",
+  "updated_utc": "2026-12-14T13:25:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11347,48 +11347,49 @@
     "recorded_utc": "2026-12-14T13:23:00Z",
     "pr": 4318,
     "base_sha": "e528f8ee57321b7851c8948bde405363a6c27794",
-    "head_sha": "00d203345717e47740037e9002966106e8e048ab",
+    "head_sha": "cdc30a60c970fc4c91c4581917296facf5a58981",
     "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
     "receiver_preimages": {
       "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
       "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
     },
     "postimages": {
-      "carr-library/src/carr_library/backup_merge_history.py": "9a829059bb23ce4b478398a2fd6a55190218236f",
-      "carr-library/tests/storage/test_backup_merge.py": "f40987fe6b8e0c03338b8c8148e59951712f7006"
+      "carr-library/src/carr_library/backup_merge_history.py": "1c7ef1bd0ccbf095615cda0e846fdc88d4a2b9ca",
+      "carr-library/tests/storage/test_backup_merge.py": "92167ed322b1b97a2c83bf0dcf37b4c096275f54"
     },
     "root_cause": "state_paths and copy_checked checked Stop after a successful verified_reader context, but an ordinary read error skips the post-context check. Stop arriving during reader close could be hidden by the primary read/copy error.",
-    "corrected_contract": "After verified_reader closes, settle Stop on success or ordinary read failure. Preserve active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, carry notes for primary and existing cleanup diagnostics. Retained archive/source bytes remain unchanged and can be retried.",
+    "corrected_contract": "A shared _stop_after_close context wrapper settles Stop after successful or ordinary-failed close for verified manifest reads, payload copies, and all three os.scandir inventory scopes. Preserve active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, carry notes for the primary and existing cleanup diagnostics. Retained bytes remain unchanged and can be retried.",
     "regressions": [
-      "Manifest read failure plus Stop after reader close: validation must not start; original archive bytes unchanged; explicit retry succeeds.",
-      "Retained payload copy failure plus Stop after reader close: no archive publication; source bytes unchanged; explicit retry copies exact bytes."
+      "Manifest read failure plus Stop after verified-reader close: manifest validation must not start; original archive bytes unchanged; explicit retry succeeds.",
+      "Retained payload copy failure plus Stop after verified-reader close: no archive publication; source bytes unchanged; explicit retry copies exact bytes.",
+      "Iterator failure plus Stop after os.scandir close for archive-root, archive-child and payload inventories: retained tree unchanged and explicit retry succeeds."
     ],
     "exact_qualification": {
-      "run_id": 49296194083,
+      "run_id": 49296590338,
       "workflow": "RES-12 reviewed backup merge ownership and reopened library",
       "status": "queued",
       "jobs": {
-        "windows": {
-          "id": 151676128624,
-          "python": "3.11.9"
-        },
         "ubuntu": {
-          "id": 151676129089,
+          "id": 151677517620,
           "python": "3.11.18"
+        },
+        "windows": {
+          "id": 151677518673,
+          "python": "3.11.9"
         }
       },
       "collateral_run": {
-        "id": 49296194095,
+        "id": 49296591854,
         "workflow": "RES-12 durable import and Save All source acceptance",
         "status": "queued"
       },
-      "superseded_head": "bb57271da0ebe4329e5f82c7fdca091e09ffce16",
+      "superseded_head": "00d203345717e47740037e9002966106e8e048ab",
       "superseded_runs": [
-        49286328086,
-        49286328120
+        49296194083,
+        49296194095
       ]
     },
-    "next_action": "Consume exact run 49296194083; require Windows and Ubuntu jobs terminal PASS and inspect primary logs. Re-read both live receiver preimages, compose only the two verified hunks and tests onto the latest receiver, then qualify the exact combined SHA. Do not merge stale-base branch wholesale or promote any CEU.",
-    "scope_boundary": "D15-A/B/C historical DONE remain unchanged. This is regression hardening for retained merge-history reads, not whole-plan, physical/manual or final-release acceptance."
+    "next_action": "Consume exact run 49296590338 on head cdc30a60c970fc4c91c4581917296facf5a58981; require both Windows and Ubuntu jobs terminal PASS and inspect primary logs. Re-read both live receiver preimages, compose only the two verified hunks/tests onto the latest receiver, then qualify the exact combined SHA. Do not merge stale-base branch wholesale or promote any CEU.",
+    "scope_boundary": "D15-A/B/C historical DONE remain unchanged. This is regression hardening for retained merge-history reader and inventory Stop settlement, not whole-plan, physical/manual or final-release acceptance."
   }
 }
