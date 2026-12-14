@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:30:41.739Z",
+  "updated_utc": "2026-12-14T14:31:40.977Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "[object Object]\n\nAPSTEP19 live reconciliation (2026-12-14T14:20:30.343Z) supersedes older receiver snapshots: #2204 receiver 1043895 / tree 5ee9ebb; canonical 34f3299 / tree 1f40cc3; merge base c03bda; 2,099 receiver-only / 4 canonical-only commits, but all five canonical #3045 postimages are byte-identical in receiver. #4cdafe application is an ancestor (1,101 commits ahead, 0 behind; 300 changed paths are 49 workflow + 251 docs, zero src/tests/packaging). Accepted #2227 C12 merge 2dce22 is an ancestor. #3006 remains 10 exact / 8 evolved / 0 absent; keep current receiver. Current selector 55/55; two missing modules are owned by #4342/#4344. Parent run #49303383352 and exact source runs remain queued; no current-head product Source+Installed run. Live DNN count is 33/54 DONE, 9 IN_PROGRESS, 11 BLOCKED, 1 OPEN (do not repeat stale 34/54). Next: consume exact runs, rebase/recompose stale-base PRs after PASS, then add only missing selectors and trigger full current-head Source+Installed. No CEU promotion.\n\nAPSTEP20 2026-12-14: receiver advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 (+6 disjoint paths since 1043895). The exact parent product run 49307245062 is PENDING with zero direct jobs; 23 PR workflows are 3 pending, 12 queued, 8 skipped, zero terminal FAIL. Three source candidates are active: D03 #4344 head2e38793/run49307005104 (five Windows cohorts queued; _read Stop plus _snapshot cleanup process-control); D08 #4333 head7d76b19/run49306194898 (Windows/Linux queued; corrected 16-byte AVI fixture); D16 #4343 head7b08e7e/run49306921232 (Windows/Linux queued; 27 new regressions including native close process-control). All six changed-path preimages were re-read on 9161 and remain exact. No source CI PASS or CEU promotion. Consume exact runs, then re-read receiver and compose expected-head updates; keep D03-B IN_PROGRESS, D08-C BLOCKED, D16-B BLOCKED.\n\nAPSTEP19 run-status refresh: old product run 49296993642 on superseded 379e38d is now CANCELLED before any job materialized (not FAIL). Parent source-admission run 49303383352 remains QUEUED on exact receiver 1043895; exact #4341/#4342/#4343/#4344 source runs remain queued/pending. No current-head full product Source+Installed run exists.\n\nExact parent gate refresh: current receiver 9161bd33 has product completion push run49307245062 PENDING with zero direct jobs, and parent PR source-admission run49307257225 QUEUED (job151714952098; final build/install explicitly NOT_RUN). Consume the three exact D03/D08/D16 source runs and current parent admission independently; do not infer product installation or release acceptance from parent admission.",
+  "next_action": "[object Object]\n\nAPSTEP19 corrected full-tree reconciliation (2026-12-14T14:31:40.977Z): current receiver is 9161bd33 / tree 16292b; current full Source+Installed Windows/Linux product run 49307245062 is PENDING with zero jobs. The prior 4cdafe comparison used a capped Compare file list and was wrong; full recursive blob trees show 912 changed files (464 added, 448 modified, 0 deleted), including 168 modified + 5 added source files, 212 modified + 90 added tests, and 5 modified + 10 added packaging files. Historical 48504721558/48504721609 on 4cdafe and 48505173815 on c1208b are not current-head acceptance. #3045 five postimages remain exact; #3006 remains 10 exact / 8 evolved / 0 absent. Current product selector 55 unique; known missing paths: test_res14_exclusive_publication_process.py, test_transcription_exports.py, test_res02_state_cancel_timestamp.py. Local exact #4258 Linux replay is 2/2 PASS (repeat IDs, not new unique count); Windows/installed/manual NOT_RUN. No CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8437,14 +8437,17 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "observed_utc": "2026-12-14T14:26:29.726Z",
-    "status": "CURRENT_RECEIVER_9161_PARENT_PRODUCT_GATE_PENDING_ZERO_JOBS",
+    "observed_utc": "2026-12-14T14:31:40.977Z",
+    "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING; CANDIDATE_NOT_ACCEPTED",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
       "pr": 2204,
       "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
       "tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
-      "pr_base_reported_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+      "previous_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+      "previous_to_current_ahead": 6,
+      "previous_to_current_behind": 0,
+      "previous_to_current_changed_paths": 2
     },
     "canonical": {
       "branch": "carr-library",
@@ -8462,7 +8465,7 @@
         "34f3299ec880fcd076fa4d595ccf82587cf466c2"
       ],
       "canonical_changed_paths": 5,
-      "all_five_postimages_identical_in_receiver": true,
+      "all_five_postimages_identical_in_current_receiver": true,
       "tree_mutation_required_for_these_files": false
     },
     "canonical_postimages": [
@@ -8489,31 +8492,93 @@
     ],
     "application": {
       "commit_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
-      "receiver_ahead": 1101,
+      "tree_sha": "cacb92b4c39bb2de1eddeeb540a8478a4ffaf397",
+      "receiver_ahead": 1107,
       "receiver_behind": 0,
-      "changed_paths": 300,
-      "source_paths": 0,
-      "test_paths": 0,
-      "packaging_paths": 0,
-      "workflow_paths": 49,
-      "documentation_paths": 251,
-      "runtime_and_packaging_bytes_unchanged_since_application": true
+      "comparison_method": "full recursive Git tree blob comparison; not the truncated compare-commits file list",
+      "total_blobs": {
+        "same": 7133,
+        "added": 464,
+        "modified": 448,
+        "deleted": 0,
+        "changed": 912
+      },
+      "categories": {
+        "source": {
+          "same": 421,
+          "added": 5,
+          "modified": 168,
+          "deleted": 0
+        },
+        "tests": {
+          "same": 1879,
+          "added": 90,
+          "modified": 212,
+          "deleted": 0
+        },
+        "packaging": {
+          "same": 142,
+          "added": 10,
+          "modified": 5,
+          "deleted": 0
+        },
+        "scripts": {
+          "same": 301,
+          "added": 17,
+          "modified": 16,
+          "deleted": 0
+        },
+        "workflows": {
+          "same": 213,
+          "added": 9,
+          "modified": 41,
+          "deleted": 0
+        },
+        "docs": {
+          "same": 4117,
+          "added": 333,
+          "modified": 6,
+          "deleted": 0
+        }
+      },
+      "historical_runs": [
+        {
+          "id": 48504721558,
+          "head_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        },
+        {
+          "id": 48504721609,
+          "head_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        },
+        {
+          "id": 48505173815,
+          "head_sha": "c1208b826de7639ef22d0102aaa0e7ba627e3b95",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        }
+      ],
+      "interpretation": "4cdafe is an ancestor, but 912 blobs differ in the current receiver tree; historical source/native success is historical only and cannot qualify HEAD 9161bd."
     },
     "accepted_c12": {
       "pr": 2227,
       "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
-      "receiver_ahead": 2102,
-      "receiver_behind": 0,
+      "is_ancestor_of_current_receiver": true,
       "original_archive_sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f"
     },
     "donor_3006": {
       "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
-      "tree_sha": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
-      "receiver_tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
+      "base_tree_sha": "72bb83a7a6d10404a10768bfda4fddb980b63fe0",
+      "donor_tree_sha": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
+      "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
       "paths": 18,
       "exact": 10,
       "evolved": 8,
       "absent": 0,
+      "exact_detail": "4 donor blobs equal existing base/receiver blobs; 6 new donor tests have no base blob and are present byte-identically in receiver",
       "media_worker_evolved_functions": [
         "stream_hash",
         "_check_riff_wave_data_extent",
@@ -8529,63 +8594,58 @@
       ],
       "audio_studio_evolved_function_bodies": 47,
       "donor_test_functions_missing": 0,
-      "decision": "KEEP_RECEIVER; no wholesale transplant or donor cherry-pick justified"
+      "decision": "KEEP_RECEIVER; no wholesale transplant or donor cherry-pick"
     },
     "current_product_gate": {
       "workflow_id": 441406031,
       "workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "workflow_has_source_and_installed_matrix": true,
+      "workflow_has_windows_native_step": true,
       "selector_entries": 55,
       "unique_selector_entries": 55,
-      "selector_already_contains": [
-        "tests/ui/test_shared_progress.py",
-        "tests/audio/test_recording_monitor.py"
-      ],
-      "missing_selector_paths": [
+      "known_missing_selector_paths": [
         "tests/reader/test_res02_state_cancel_timestamp.py",
-        "tests/test_transcription_exports.py"
+        "tests/test_transcription_exports.py",
+        "tests/packaging/test_res14_exclusive_publication_process.py"
       ],
+      "current_run": {
+        "id": 49307245062,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "pending",
+        "jobs": 0,
+        "event": "push"
+      },
       "stale_product_run": {
         "id": 49296993642,
         "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
         "status": "cancelled",
         "jobs": 0,
-        "conclusion": "cancelled",
-        "note": "superseded head; cancelled before jobs materialized; not a product FAIL"
+        "note": "superseded; not FAIL"
       },
-      "current_head_product_completion_run": {
-        "id": 49307245062,
-        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-        "status": "pending",
-        "direct_jobs": 0,
-        "exact_head": true
-      },
-      "current_head_pr_workflow_runs": {
-        "total": 23,
-        "pending": 3,
-        "queued": 12,
-        "skipped": 8,
-        "terminal_fail": 0
+      "stale_parent_source_run": {
+        "id": 49303383352,
+        "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+        "status": "queued",
+        "note": "superseded receiver head; do not use as current acceptance"
       }
     },
     "exact_runs": {
-      "receiver_parent": {
-        "id": 49307245062,
-        "status": "pending",
-        "job_id": null,
-        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
-      },
       "pr4341": {
         "head": "af6d8fdcf8f30fd3167b5ad67af6ce47d918d656",
         "base": "379e38d635d90131831ce38ee3af8473e88e83de",
         "product_run": 49297390830,
         "source_run": 49297399692,
-        "all": "queued_or_pending"
+        "status": "queued_or_pending"
       },
       "pr4343": {
         "head": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
         "base": "1043895efd83b8c880a00e5285942c4e4692e077",
         "source_run": 49306921232,
-        "status": "queued"
+        "status": "queued",
+        "stale_base_ahead": 6,
+        "stale_base_behind": 0,
+        "receiver_delta_paths": 2,
+        "delta_disjoint": true
       },
       "pr4342": {
         "head": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
@@ -8594,17 +8654,23 @@
         "status": "queued"
       },
       "pr4344": {
-        "head": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+        "head": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
         "base": "379e38d635d90131831ce38ee3af8473e88e83de",
-        "source_run": 49307005104,
-        "status": "queued"
-      },
-      "pr4333": {
-        "head": "7d76b19c50cb6283332e89c88b30f98afc6424df",
-        "base": "ffb36bacaaf106f31879945262a114e3b6523487",
-        "source_run": 49306194898,
+        "source_run": 49301424570,
         "status": "queued"
       }
+    },
+    "d17_b_local_replay": {
+      "artifact_path": "carr-library/docs/acceptance/RES14_EXCLUSIVE_PUBLICATION_LOCAL_REPLAY_20261214.md",
+      "source_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "test_blob": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+      "source_sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+      "test_sha256": "8d8b4a6f38077c592f629d7e74f855cb4c99d7ea867ca0cf00cfaff62af408aa",
+      "environment": "Linux x86_64; Python 3.13.5; pytest 9.0.2",
+      "result": "2 passed in 0.10s; exit 0",
+      "scope": "exact existing file and directory concurrency tests; repeated test IDs not added to unique count",
+      "windows_installed_native_manual": "NOT_RUN",
+      "current_product_selector_includes_test": false
     },
     "release_ledger": {
       "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -8635,58 +8701,24 @@
         "BLOCKED"
       ]
     },
-    "verified_scope": "Live canonical/receiver ancestry, five #3045 blobs, 18 #3006 donor paths and function-level overlap, #4cdafe application ancestry/runtime delta, accepted #2227 C12 ancestry, current selector and exact run status. No source/native/install/quality/release acceptance newly claimed. Current 9161bd33 receiver advances six commits from 1043895 through only the RES-14 workflow and its publication regression test. Exact blob re-read confirms D03, D08, D16 and D04 source/test preimages are unchanged. Current product parent run 49307245062 is PENDING with zero direct jobs; 22 child PR workflows are 11 QUEUED, 3 PENDING, 8 SKIPPED, 0 FAIL.",
+    "verified_scope": "Live current receiver/canonical ancestry; all five #3045 postimages; current #3006 three-tree 18-path comparison; full recursive application-vs-receiver blob diff; historical source/native run identity; current product workflow and exact pending run; exact Linux replay with matching Git blob identities. No current-head product acceptance claimed.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4258",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721558",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721609",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505173815",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297390830",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399692",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
     ],
-    "next_action": "Do not mutate the live receiver/product workflow while exact-head parent product run 49307245062 is pending with zero direct jobs. Consume exact current source runs, inspect primary logs/JUnit, then re-read preimages at the then-current receiver and receive only scoped deltas with expected-head protection. Add only the two missing selectors after D03/D07 reception; then require full current-head Source+Installed qualification. Reconcile canonical ancestry only after parent gate terminal. No CEU promotion from queued/pending jobs.",
-    "receiver_branch": "resonance/product-completion-current-20261204",
-    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-    "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
-    "receiver_head_commit": "RES-14: receive qualified concurrent publication regression (#4258)",
-    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "canonical_merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-    "canonical_receiver_ahead": 2105,
-    "canonical_behind": 4,
-    "product_run": {
-      "id": 49307245062,
-      "status": "pending",
-      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "direct_jobs": 0
-    },
-    "receiver_advance_from_1043895": {
-      "commits": 6,
-      "changed_paths": [
-        ".github/workflows/res14-update-path-publication-source.yml",
-        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
-      ],
-      "relevant_D03_D08_D16_preimages_unchanged": true
-    },
-    "current_head_pr_workflow_runs": {
-      "total": 22,
-      "queued": 11,
-      "pending": 3,
-      "skipped": 8,
-      "terminal_fail": 0
-    },
-    "no_product_acceptance": true,
-    "parent_source_admission_run": {
-      "id": 49307257225,
-      "status": "queued",
-      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "job_id": 151714952098,
-      "scope": "source admission only; final build/install NOT_RUN"
-    }
+    "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint."
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -8919,14 +8951,17 @@
     }
   },
   "latest_apstep19_candidate_ancestry_reconciliation": {
-    "observed_utc": "2026-12-14T14:22:10.496Z",
-    "status": "CURRENT_RECEIVER_9161_PARENT_PRODUCT_GATE_PENDING_ZERO_JOBS",
+    "observed_utc": "2026-12-14T14:31:40.977Z",
+    "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING; CANDIDATE_NOT_ACCEPTED",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
       "pr": 2204,
-      "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-      "tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
-      "pr_base_reported_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+      "previous_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+      "previous_to_current_ahead": 6,
+      "previous_to_current_behind": 0,
+      "previous_to_current_changed_paths": 2
     },
     "canonical": {
       "branch": "carr-library",
@@ -8935,7 +8970,7 @@
     },
     "ancestry": {
       "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-      "receiver_ahead": 2099,
+      "receiver_ahead": 2105,
       "canonical_ahead": 4,
       "canonical_only_commits": [
         "75305665c366f9429c6c856e90ec1f6fe1dcce79",
@@ -8944,7 +8979,7 @@
         "34f3299ec880fcd076fa4d595ccf82587cf466c2"
       ],
       "canonical_changed_paths": 5,
-      "all_five_postimages_identical_in_receiver": true,
+      "all_five_postimages_identical_in_current_receiver": true,
       "tree_mutation_required_for_these_files": false
     },
     "canonical_postimages": [
@@ -8971,31 +9006,93 @@
     ],
     "application": {
       "commit_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
-      "receiver_ahead": 1101,
+      "tree_sha": "cacb92b4c39bb2de1eddeeb540a8478a4ffaf397",
+      "receiver_ahead": 1107,
       "receiver_behind": 0,
-      "changed_paths": 300,
-      "source_paths": 0,
-      "test_paths": 0,
-      "packaging_paths": 0,
-      "workflow_paths": 49,
-      "documentation_paths": 251,
-      "runtime_and_packaging_bytes_unchanged_since_application": true
+      "comparison_method": "full recursive Git tree blob comparison; not the truncated compare-commits file list",
+      "total_blobs": {
+        "same": 7133,
+        "added": 464,
+        "modified": 448,
+        "deleted": 0,
+        "changed": 912
+      },
+      "categories": {
+        "source": {
+          "same": 421,
+          "added": 5,
+          "modified": 168,
+          "deleted": 0
+        },
+        "tests": {
+          "same": 1879,
+          "added": 90,
+          "modified": 212,
+          "deleted": 0
+        },
+        "packaging": {
+          "same": 142,
+          "added": 10,
+          "modified": 5,
+          "deleted": 0
+        },
+        "scripts": {
+          "same": 301,
+          "added": 17,
+          "modified": 16,
+          "deleted": 0
+        },
+        "workflows": {
+          "same": 213,
+          "added": 9,
+          "modified": 41,
+          "deleted": 0
+        },
+        "docs": {
+          "same": 4117,
+          "added": 333,
+          "modified": 6,
+          "deleted": 0
+        }
+      },
+      "historical_runs": [
+        {
+          "id": 48504721558,
+          "head_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        },
+        {
+          "id": 48504721609,
+          "head_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        },
+        {
+          "id": 48505173815,
+          "head_sha": "c1208b826de7639ef22d0102aaa0e7ba627e3b95",
+          "conclusion": "success",
+          "applies_to_current_receiver": false
+        }
+      ],
+      "interpretation": "4cdafe is an ancestor, but 912 blobs differ in the current receiver tree; historical source/native success is historical only and cannot qualify HEAD 9161bd."
     },
     "accepted_c12": {
       "pr": 2227,
       "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
-      "receiver_ahead": 2102,
-      "receiver_behind": 0,
+      "is_ancestor_of_current_receiver": true,
       "original_archive_sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f"
     },
     "donor_3006": {
       "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
-      "tree_sha": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
-      "receiver_tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
+      "base_tree_sha": "72bb83a7a6d10404a10768bfda4fddb980b63fe0",
+      "donor_tree_sha": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
+      "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
       "paths": 18,
       "exact": 10,
       "evolved": 8,
       "absent": 0,
+      "exact_detail": "4 donor blobs equal existing base/receiver blobs; 6 new donor tests have no base blob and are present byte-identically in receiver",
       "media_worker_evolved_functions": [
         "stream_hash",
         "_check_riff_wave_data_extent",
@@ -9011,56 +9108,58 @@
       ],
       "audio_studio_evolved_function_bodies": 47,
       "donor_test_functions_missing": 0,
-      "decision": "KEEP_RECEIVER; no wholesale transplant or donor cherry-pick justified"
+      "decision": "KEEP_RECEIVER; no wholesale transplant or donor cherry-pick"
     },
     "current_product_gate": {
       "workflow_id": 441406031,
       "workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "workflow_has_source_and_installed_matrix": true,
+      "workflow_has_windows_native_step": true,
       "selector_entries": 55,
       "unique_selector_entries": 55,
-      "selector_already_contains": [
-        "tests/ui/test_shared_progress.py",
-        "tests/audio/test_recording_monitor.py"
-      ],
-      "missing_selector_paths": [
+      "known_missing_selector_paths": [
         "tests/reader/test_res02_state_cancel_timestamp.py",
-        "tests/test_transcription_exports.py"
+        "tests/test_transcription_exports.py",
+        "tests/packaging/test_res14_exclusive_publication_process.py"
       ],
+      "current_run": {
+        "id": 49307245062,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "pending",
+        "jobs": 0,
+        "event": "push"
+      },
       "stale_product_run": {
         "id": 49296993642,
         "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
         "status": "cancelled",
         "jobs": 0,
-        "conclusion": "cancelled",
-        "note": "superseded head; cancelled before jobs materialized; not a product FAIL"
+        "note": "superseded; not FAIL"
       },
-      "current_head_product_completion_run": "NOT_FOUND",
-      "current_head_pr_workflow_runs": {
-        "total": 23,
-        "pending": 3,
-        "queued": 12,
-        "skipped": 8,
-        "terminal_fail": 0
+      "stale_parent_source_run": {
+        "id": 49303383352,
+        "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+        "status": "queued",
+        "note": "superseded receiver head; do not use as current acceptance"
       }
     },
     "exact_runs": {
-      "receiver_parent": {
-        "id": 49303383352,
-        "status": "queued",
-        "job_id": 151701348707
-      },
       "pr4341": {
         "head": "af6d8fdcf8f30fd3167b5ad67af6ce47d918d656",
         "base": "379e38d635d90131831ce38ee3af8473e88e83de",
         "product_run": 49297390830,
         "source_run": 49297399692,
-        "all": "queued_or_pending"
+        "status": "queued_or_pending"
       },
       "pr4343": {
-        "head": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+        "head": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
         "base": "1043895efd83b8c880a00e5285942c4e4692e077",
-        "source_run": 49305402902,
-        "status": "queued"
+        "source_run": 49306921232,
+        "status": "queued",
+        "stale_base_ahead": 6,
+        "stale_base_behind": 0,
+        "receiver_delta_paths": 2,
+        "delta_disjoint": true
       },
       "pr4342": {
         "head": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
@@ -9074,6 +9173,18 @@
         "source_run": 49301424570,
         "status": "queued"
       }
+    },
+    "d17_b_local_replay": {
+      "artifact_path": "carr-library/docs/acceptance/RES14_EXCLUSIVE_PUBLICATION_LOCAL_REPLAY_20261214.md",
+      "source_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "test_blob": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+      "source_sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+      "test_sha256": "8d8b4a6f38077c592f629d7e74f855cb4c99d7ea867ca0cf00cfaff62af408aa",
+      "environment": "Linux x86_64; Python 3.13.5; pytest 9.0.2",
+      "result": "2 passed in 0.10s; exit 0",
+      "scope": "exact existing file and directory concurrency tests; repeated test IDs not added to unique count",
+      "windows_installed_native_manual": "NOT_RUN",
+      "current_product_selector_includes_test": false
     },
     "release_ledger": {
       "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -9104,51 +9215,24 @@
         "BLOCKED"
       ]
     },
-    "verified_scope": "Live canonical/receiver ancestry, five #3045 blobs, 18 #3006 donor paths and function-level overlap, #4cdafe application ancestry/runtime delta, accepted #2227 C12 ancestry, current selector and exact run status. No source/native/install/quality/release acceptance newly claimed.",
+    "verified_scope": "Live current receiver/canonical ancestry; all five #3045 postimages; current #3006 three-tree 18-path comparison; full recursive application-vs-receiver blob diff; historical source/native run identity; current product workflow and exact pending run; exact Linux replay with matching Git blob identities. No current-head product acceptance claimed.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4258",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721558",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721609",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505173815",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297390830",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399692",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
     ],
-    "next_action": "Do not mutate the live receiver/product workflow while parent source-admission run 49303383352 is queued and #4342/#4344 remain unreceived. Consume exact #4341/#4342/#4343/#4344 runs; after terminal PASS, recheck each live preimage and recompose stale-base PRs onto the then-current receiver. Receive qualified scopes with expected-head updates, then make only the required additive selector changes (current 55; no duplicate shared-progress/recording-monitor entries) and trigger a full current-head product Source+Installed qualification. Reconcile ancestry to canonical only after the queued parent gate is terminal; do not copy #3045/#3006 trees. No CEU promotion from this audit.",
-    "receiver_branch": "resonance/product-completion-current-20261204",
-    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-    "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
-    "receiver_head_commit": "RES-14: receive qualified concurrent publication regression (#4258)",
-    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "canonical_merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-    "canonical_receiver_ahead": 2105,
-    "canonical_behind": 4,
-    "product_run": {
-      "id": 49307245062,
-      "status": "pending",
-      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "direct_jobs": 0
-    },
-    "receiver_advance_from_1043895": {
-      "commits": 6,
-      "changed_paths": [
-        ".github/workflows/res14-update-path-publication-source.yml",
-        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
-      ],
-      "relevant_D03_D08_D16_preimages_unchanged": true
-    },
-    "current_head_pr_workflow_runs": {
-      "total": 23,
-      "pending": 3,
-      "queued": 12,
-      "skipped": 8,
-      "terminal_fail": 0
-    },
-    "no_product_acceptance": true
+    "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint."
   },
   "latest_apstep20_execution": {
     "recorded_utc": "2026-12-14T14:30:41.739Z",
