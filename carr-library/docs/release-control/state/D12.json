@@ -1911,7 +1911,7 @@
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
   },
-  "updated_utc": "2026-12-14T15:48:00Z",
+  "updated_utc": "2026-12-14T18:42:12.287Z",
   "latest_res15_20261214_p8_loopback_gate_failure_and_repair": {
     "status": "IN_PROGRESS",
     "candidate_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
@@ -2212,5 +2212,129 @@
     "blocker": "Exact dual-OS source gate queued; actual P8 and independent model/retrieval quality remain separate.",
     "next_action": "Consume natural run49333980710 once terminal; require all 31 original tests and both primary source logs/JUnit; inspect first subsequent causal failure if needed. Recheck live receiver test preimage, current evaluator and ranking contracts and union additive res11-convergence selectors with #4215/#4300. Integrate exact bounded fix only through normal expected-head PR. No duplicate manual dispatch, no model or CEU promotion.",
     "updated_utc": "2026-12-14T16:18:00Z"
+  },
+  "res15_apstep25_original_p8_quality_report_reaudit_20261214": {
+    "status": "ORIGINAL_ARTIFACT_HASH_VERIFIED_QUALITY_FAIL_REAUDITED_D12B_NOT_DECIDED",
+    "recorded_utc": "2026-12-14T18:42:12.287Z",
+    "artifact": {
+      "run_id": 48499847329,
+      "artifact_id": 16381300840,
+      "zip_sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+      "zip_bytes": 545122,
+      "selected_summary_sha256": "21b5b1752f36cd04d8f46787d1ab3314c6075a2176bfbd7c4f947d212c4dda6e",
+      "qualification_sha256": "1c3cc2ce544cb5d9cf8db0abc504031b077062823d83d15100010f10bd09c57",
+      "acquisition_process_sha256": "ac279c08314876e7dd472a4576adacaa9e09b4c1fbba7bf2b65b47feb22962b3"
+    },
+    "reaudited_results": {
+      "status": "FAIL",
+      "complete_scopes": 384,
+      "fully_evaluated_queries": 24,
+      "prediction_mismatches": [
+        19,
+        34,
+        53,
+        55,
+        70,
+        73,
+        78,
+        88,
+        100,
+        111,
+        121,
+        172,
+        176,
+        197,
+        210,
+        221,
+        266,
+        292,
+        302,
+        338,
+        339,
+        359,
+        367
+      ],
+      "source_primary_report_count": 21,
+      "quality_failures": [
+        {
+          "scope": "exposed-v1/selected/positive",
+          "metric": "selected_edition_recall_at_5",
+          "actual": 0.8333333333333334,
+          "minimum": 1
+        },
+        {
+          "scope": "exposed-v2/selected/positive",
+          "metric": "selected_edition_recall_at_5",
+          "actual": 0.7916666666666666,
+          "minimum": 1
+        },
+        {
+          "scope": "exposed-v3/selected/positive",
+          "metric": "selected_edition_recall_at_5",
+          "actual": 0.8333333333333334,
+          "minimum": 1
+        },
+        {
+          "scope": "exposed-v4/selected/positive",
+          "metric": "selected_edition_recall_at_5",
+          "actual": 0.6666666666666666,
+          "minimum": 1
+        },
+        {
+          "scope": "exposed-v3/topic/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.4166666666666667,
+          "maximum": 0.1
+        },
+        {
+          "scope": "exposed-v3/selected/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.16666666666666666,
+          "maximum": 0.1
+        },
+        {
+          "scope": "exposed-v4/topic/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.3333333333333333,
+          "maximum": 0.1
+        },
+        {
+          "scope": "exposed-v4/selected/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.25,
+          "maximum": 0.1
+        },
+        {
+          "scope": "exposed-v5/topic/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.16666666666666666,
+          "maximum": 0.1
+        },
+        {
+          "scope": "exposed-v5/selected/overall",
+          "metric": "negative_false_positive_rate",
+          "actual": 0.3333333333333333,
+          "maximum": 0.1
+        },
+        {
+          "scope": "calibration",
+          "metric": "frozen_calibration_gate",
+          "actual": "FAIL"
+        },
+        {
+          "scope": "ordinary-replay",
+          "metric": "exact_prediction_parity",
+          "actual": 23,
+          "expected": 0
+        }
+      ],
+      "d12_b_acceptance": "NOT_DECIDED"
+    },
+    "execution_limit": {
+      "p8_acquisition_process_exit_code": 0,
+      "p8_acquisition_process_model_calls": 0,
+      "note": "The archived acquisition receipt records zero model calls; this artifact does not establish the authorized native P8 stage trace or independent model-quality acceptance."
+    },
+    "next_action": "Only an authorized operator with both already-sealed model bundles and isolated native Linux execution may run the exact command in latest_p8_actual_trace_execution_contract_20261214. Preserve the original FAIL and all frozen thresholds/fixtures. Do not acquire models over network, transform weights, retry, tune thresholds, activate production, or promote D12-B from this report. D12-B remains IN_PROGRESS."
   }
 }
