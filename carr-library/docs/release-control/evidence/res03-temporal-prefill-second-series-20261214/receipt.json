@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-14T18:22:00Z",
+  "work_item": "D03-B / second-series before-and-after temporal/discourse review-prefill boundary",
+  "status": "EXTRACTED_SUGGEST_CONSUMER_REPLAY_PASS_FULL_PYTEST_AND_EXACT_CI_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_candidate": {
+    "pr": 4380,
+    "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+  },
+  "branch": "resonance/res03-temporal-followup-83-successor-20261214",
+  "parent_before_d03_extension": "6eb2f811f5ff80d358041a0d991c0698d301ae64",
+  "implementation_commit": "2cbd4e7d6224ecb2dd3b1215271fc16debaeffb6",
+  "source_blob": "1df9362ea5c69d01a5446f035a3a332bf82ac89b",
+  "test_blob": "bb56abbdf6754cd0202b56a43d6b2c6e53a3562a",
+  "changed_paths": [
+    "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+    "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+  ],
+  "correction": {
+    "existing_english_again_denial_retained": true,
+    "added_ukrainian_non_names": [
+      "знову",
+      "вперше",
+      "востаннє",
+      "нині",
+      "наразі",
+      "зараз"
+    ],
+    "scope": "Complete candidate name is rejected when it is a temporal/discourse expression; ordinary name tokens are not globally blacklisted."
+  },
+  "replay": {
+    "environment": "CPython 3.13.5 Linux x86_64",
+    "method": "Extracted exact suggest() consumer path plus current _REVIEW_BEFORE, _REVIEW_AFTER_SUBJECT, _REVIEW_AFTER_INVERTED, _review_name and _review_attribution fragments from the exact source blob; unrelated paragraph/period branches were no-op stubs for single-line quoted cases.",
+    "before_quote_temporal_negative_cases": 7,
+    "before_quote_pass": 7,
+    "after_quote_temporal_negative_cases": 7,
+    "after_quote_pass": 7,
+    "positive_proper_name_controls": 3,
+    "positive_pass": 3,
+    "invariants": "All 17 cases preserved exact raw source and matching SHA-256."
+  },
+  "saved_data": {
+    "regression_added": "test_temporal_review_prefill_does_not_mutate_saved_project",
+    "coverage": "CRLF source; StudioController new -> dialogue suggestions -> explicit partial approval -> save -> reopen; asserts original source_text and plan equality.",
+    "executed_locally": false,
+    "existing_round_trip_regression": "test_named_review_prefill_does_not_change_source_or_approve_automatically"
+  },
+  "ci": {
+    "full_repository_pytest": "NOT_RUN",
+    "exact_successor_source_run": "NOT_TRIGGERED",
+    "closed_donor_runs_not_acceptance": true,
+    "composite_pr_4380_product_run": 49350451540,
+    "composite_pr_4380_res08_run": 49350451297
+  },
+  "acceptance_limits": [
+    "No full pytest or exact-head Actions PASS for this successor.",
+    "No manual NVDA, listening, real-episode or language-quality acceptance.",
+    "D03-B remains IN_PROGRESS; no CEU, plan or release promotion."
+  ]
+}
