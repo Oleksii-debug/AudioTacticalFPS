@@ -1746,7 +1746,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T18:21:37Z",
+  "updated_utc": "2026-12-14T19:29:30Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2350,5 +2350,40 @@
         "conclusion": null
       }
     ]
+  },
+  "res07_live_receiver_preimage_refresh_apstep26_20261214": {
+    "status": "FIVE_PATH_RECEIVER_PREIMAGES_STILL_IDENTICAL_EXACT_HEAD_CI_QUEUED",
+    "updated_utc": "2026-12-14T19:29:30Z",
+    "pr": 4309,
+    "candidate_head": "ad8d9f2817e46767eb8976f0c179570c7b3097b3",
+    "candidate_base": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+    "live_receiver_head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "compare": {
+      "status": "diverged",
+      "ahead_by": 7,
+      "behind_by": 4,
+      "changed_paths": 5
+    },
+    "exact_live_preimages": {
+      "carr-library/src/carr_library/transcription_cli.py": "719f870d932cf3d08d4dbfc15e133da7bfec6d7c",
+      "carr-library/src/carr_library/transcription_quality.py": "a8b3119bb2834d065aec51e083668a1b30d649db",
+      "carr-library/tests/test_transcription_cli.py": "4ae18613d3a5d9bc01fb1c9709c8b217a05dfc63",
+      "carr-library/tests/test_transcription_quality.py": "18ac49049431d11f42d23f792a70f02b9e88c7f2",
+      ".github/workflows/res07-source-qualification.yml": "4557e46ca4d5efa242ce75fb211effd593055ee7"
+    },
+    "exact_candidate_postimages": {
+      "carr-library/src/carr_library/transcription_cli.py": "e48263e7428b9a9c7570fadab31c06a17849dfcc",
+      "carr-library/src/carr_library/transcription_quality.py": "c087367d255e3653829444eeb7b24576454aebca",
+      "carr-library/tests/test_transcription_cli.py": "76d68b68485552edfddeae82732c22b18b010b15",
+      "carr-library/tests/test_transcription_quality.py": "e33eb1dec48052041b3de3441b10a73eb756e3d0",
+      ".github/workflows/res07-source-qualification.yml": "4d30425739f7afce52c65e0dea06d02ed4dee738"
+    },
+    "run": {
+      "id": 49370947035,
+      "head_sha": "ad8d9f2817e46767eb8976f0c179570c7b3097b3",
+      "status": "QUEUED"
+    },
+    "verified_scope": "All five changed-path preimages on the current #2204 receiver are byte-identical to #4309's original base preimages. This proves no changed-path overlap with the four intervening receiver commits; it does not qualify or integrate the candidate.",
+    "next_action": "Consume run 49370947035 once terminal and inspect source, process-boundary and installed receipts. If required gates pass, re-read #2204 and these five live preimages, compose the exact five-path delta onto current receiver 26df3ea with expected-head protection, and require fresh exact-head RES-07 qualification. Preserve signed APT correction and shared workflow additions. D07-A/B remain IN_PROGRESS; D07-C remains BLOCKED; no CEU promotion."
   }
 }
