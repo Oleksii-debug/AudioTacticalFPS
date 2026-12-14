@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:28:44Z",
+  "updated_utc": "2026-12-14T16:34:30.531Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8362,5 +8362,119 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_apstep36_d17b_publication_provider_windows_job_composition_20261214": {
+    "date": "2026-12-14",
+    "observed_utc": "2026-12-14T16:34:30.531Z",
+    "status": "D17B_RECEIVER_COMPOSITION_UPDATED_EXACT_PRODUCT_SOURCE_INSTALLED_PENDING",
+    "direction": "D17-B",
+    "pr": 4364,
+    "base_branch": "resonance/product-completion-current-20261204",
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "candidate_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "candidate_tree": "a15bf66d1527988d8e987c8d756176d35d83ab26",
+    "parent_chain": [
+      "90c261486255a7d19a0c33de76de2f38cd8f587a",
+      "852a53a585b8a39c85e67e7a6acc52a26126d65a"
+    ],
+    "changed_files": 6,
+    "product_required_suites": {
+      "before": 55,
+      "after": 59,
+      "added": [
+        "tests/packaging/test_res14_exclusive_publication_process.py",
+        "tests/assistant/test_res09_local_header_budget.py",
+        "tests/e2e/test_res06_local_llm_wait.py",
+        "tests/audio/test_windows_job_limits.py"
+      ]
+    },
+    "windows_job_adaptation": {
+      "receiver_preimage": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "donor_blob": "fc5bcf60292fe070a0ea17c93fad35d17697dd5e",
+      "candidate_blob": "4936fd8cb3d8e1ba033c4ef02970e8aae8186d5a",
+      "test_blob": "b66453a5ef03a5d5b9a761efa5f3b88cb833e355",
+      "scope": "optional memory_limit_bytes/cpu_count, effective-affinity intersection, pre-CreateProcess job limits, exact QueryInformationJobObject verification and resource_limits receipt",
+      "preservation": "receiver process-family membership, termination, wait and cleanup lifecycle retained; candidate is 485 lines, same as donor, with only validation-message spacing corrected"
+    },
+    "candidate_qualification": {
+      "run_id": 49335737022,
+      "status": "pending",
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "jobs": [
+        {
+          "job_id": 151816939914,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "queued"
+        },
+        {
+          "job_id": 151816940498,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "queued"
+        }
+      ],
+      "previous_head_run": {
+        "run_id": 49334437845,
+        "head_sha": "90c261486255a7d19a0c33de76de2f38cd8f587a",
+        "status": "queued",
+        "disposition": "superseded head; not acceptance of current candidate"
+      }
+    },
+    "donor_runs": [
+      {
+        "pr": 4355,
+        "run_id": 49321549959,
+        "head_sha": "e7715df95573bee7525f01229034e732d83c7314",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784903,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784489,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784622,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      },
+      {
+        "pr": 3933,
+        "run_id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued"
+      },
+      {
+        "pr": 4324,
+        "run_id": 49330755094,
+        "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+        "status": "queued"
+      }
+    ],
+    "verified_scope": "Exact receiver preimages matched before composition. Source and test changes are committed; candidate Source+Installed Ubuntu/Windows jobs exist but remain queued. No production P8 staged paths, external model inputs, native model execution, Authenticode, installer, NVDA/manual, human quality or release acceptance completed.",
+    "next_action": "Consume run 49335737022; inspect Ubuntu and Windows primary logs/JUnit and confirm all four selected test modules execute in source and installed-wheel phases. Consume donor runs #4355/#4356/#3933 and #4324 without duplicate dispatch. Only after exact donor gates are terminal PASS, re-read current receiver preimages and integrate the five missing P8 staged paths with source-lock reseal. Native P8 execution requires explicit authorization and both pre-sealed external inputs. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "ceu": {
+      "D17-A": "DONE unchanged",
+      "D17-B": "IN_PROGRESS unchanged",
+      "D17-C": "BLOCKED unchanged",
+      "promoted": []
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784903",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784489",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784622",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
+    ]
   }
 }
