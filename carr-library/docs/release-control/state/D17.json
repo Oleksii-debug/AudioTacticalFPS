@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T20:18:26.170Z",
+  "updated_utc": "2026-12-14T20:20:36.404Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -12334,5 +12334,75 @@
     },
     "action_taken": "No cancellation, rerun, or receiver update. Existing exact-head evidence is preserved.",
     "next_action": "Wait for run 49371285069 to acquire jobs and reach terminal; inspect its jobs plus the same-head required source workflows. Do not push to #2204 while this pending product run remains, because that can replace the single pending run. Continue only with independent PR branches whose paths do not overlap this receiver."
+  },
+  "res15_apstep32_d17_live_receiver_queue_replacement_20261214": {
+    "recorded_utc": "2026-12-14T20:20:36.404Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "receiver_pr": 2204,
+    "receiver_branch": "resonance/product-completion-current-20261204",
+    "previous_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "live_receiver_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+    "receiver_base": "carr-library",
+    "replaced_product_run": {
+      "id": 49371285069,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "current_product_run": {
+      "id": 49383207228,
+      "status": "pending",
+      "head_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+      "jobs": []
+    },
+    "same_head_critical_runs": [
+      {
+        "id": 49383226794,
+        "scope": "RES-12 reviewed backup merge ownership",
+        "status": "queued"
+      },
+      {
+        "id": 49383226862,
+        "scope": "RES-12 durable import and Save All",
+        "status": "queued"
+      },
+      {
+        "id": 49383226897,
+        "scope": "RES-11 exact source convergence",
+        "status": "pending"
+      },
+      {
+        "id": 49383226762,
+        "scope": "RES-03 source-only chapter qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49383226700,
+        "scope": "RES-07 source qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49383226759,
+        "scope": "RES-09 local wire and literal receiver source qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49383226742,
+        "scope": "RES-14 provider profile source qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49383226803,
+        "scope": "RES-04 recording preview selection",
+        "status": "queued"
+      },
+      {
+        "id": 49383226774,
+        "scope": "RES-02 Windows reading qualification",
+        "status": "queued"
+      }
+    ],
+    "action_taken": "No cancellation, no receiver update. The cancellation of 49371285069 was observed from GitHub; no action by this executor caused it.",
+    "next_action": "Wait for 49383207228 to acquire jobs and finish; inspect its full Source+Installed evidence and same-head critical workflows. Keep all receiver-based PRs frozen while this product run is pending. Do not replace the pending run with a new push."
   }
 }
