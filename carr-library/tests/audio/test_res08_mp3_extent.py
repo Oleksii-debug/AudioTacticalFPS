@@ -118,7 +118,7 @@ class _MP3RestoreProbe:
 
 
 def _minimal_mp3_with_id3():
-    return b'ID3\x04\\x00\\x00\\x00\\x00\\x00\\x00' + _FRAME
+    return b'ID3\x04\x00\x00\x00\x00\x00\x00' + _FRAME
 
 
 def test_mp3_extent_preserves_primary_error_when_cursor_restore_fails_and_retries(
