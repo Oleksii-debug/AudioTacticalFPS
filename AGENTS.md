@@ -20,8 +20,13 @@ Chat history is temporary. Preserve meaningful progress in repository state.
 
 ## Resonance completion records
 
-Use the [eight release plans](carr-library/docs/RELEASE_PLAN_UK.md) to map work to the
-18 product directions and find the next acceptance criterion.
+Read the current completion records on the `resonance/release-control-v1` branch
+before choosing work: `carr-library/docs/release-control/PLAN.md`, the relevant
+`state/DNN.json`, `GATES.json`, and `RELEASE.json`. These branch-qualified records
+identify current accepted scopes, pending work, and the elected candidate SHA;
+the latest product branch head is not automatically that accepted candidate.
+The [eight release plans](carr-library/docs/RELEASE_PLAN_UK.md) map the original
+scope to 18 product directions, but their dated snapshot is not the live status.
 
 For changes under carr-library/, check [the shared status register](carr-library/docs/WORK_STATUS_UK.md)
 before taking a scope another worker may have finished. Mark each accepted scope `DONE` in GitHub
