@@ -90,11 +90,12 @@ _LONG_FRAMES = 4096
 
 
 class _MP3RestoreProbe:
-    def __init__(self, stream, position, *, fail_restore=False, stop_on_restore=False):
+    def __init__(self, stream, position, *, fail_restore=False, stop_on_restore=False, restore_error=None):
         self.stream = stream
         self.position = position
         self.fail_restore = fail_restore
         self.stop_on_restore = stop_on_restore
+        self.restore_error = restore_error
         self.failed = False
         self.restore_attempts = 0
         self.stop_requested = False
@@ -111,6 +112,9 @@ class _MP3RestoreProbe:
             self.restore_attempts += 1
             if self.stop_on_restore:
                 self.stop_requested = True
+            if self.restore_error is not None and not self.failed:
+                self.failed = True
+                raise self.restore_error
             if self.fail_restore and not self.failed:
                 self.failed = True
                 raise OSError('injected MP3 reader position restoration failure')
@@ -429,3 +433,36 @@ def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing
                 '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1',
             ])
             assert len(pcm) // (2 * row['channels']) == row['decoded_frames'] > 0
+
+
+def test_mp3_extent_does_not_swallow_keyboard_interrupt_during_cursor_restore(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / 'mp3-restore-interrupt.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+    primary = OSError('injected primary MP3 scan failure')
+    interrupt = KeyboardInterrupt('user interrupted cursor restoration')
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(stream, 2, restore_error=interrupt)
+
+        def fail_scan(*args, **kwargs):
+            raise primary
+
+        with monkeypatch.context() as patch:
+            patch.setattr(media_worker, '_mp3_check_frame_count', fail_scan)
+            with pytest.raises(KeyboardInterrupt) as caught:
+                check_mp3_extent(wrapped, cancelled=lambda: False)
+
+        assert caught.value is interrupt
+        assert wrapped.restore_attempts == 1
+        assert stream.tell() != 2
+
+        # The one-shot interruption is gone; an explicit retry restores the cursor.
+        stream.seek(2)
+        check_mp3_extent(wrapped, cancelled=lambda: False)
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data

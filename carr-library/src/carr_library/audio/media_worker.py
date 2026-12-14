@@ -889,7 +889,7 @@ def check_mp3_extent(stream, *, cancelled):
     finally:
         try:
             stream.seek(position)
-        except BaseException as cleanup:
+        except Exception as cleanup:
             if primary is None:
                 raise
             if cleanup is not primary:
