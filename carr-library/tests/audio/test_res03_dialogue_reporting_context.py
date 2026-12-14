@@ -483,3 +483,49 @@ def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
     assert restored.plan() == expected_plan
     reopened = restored.dialogue_suggestions()
     assert tuple(turn.review_role for turn in reopened.turns) == expected_roles
+
+@pytest.mark.parametrize('before,after', (
+    ('In June said:', ''), ('On January said:', ''),
+    ('Early Monday said:', ''), ('Late Friday said:', ''),
+    ('During May said:', ''),
+    ('', 'said In June.'), ('', 'said On January.'),
+    ('', 'said Early Monday.'), ('', 'said Late Friday.'),
+    ('', 'said During May.'),
+))
+def test_review_role_rejects_temporal_preposition_and_adverb_prefills(before, after):
+    from carr_library.audio.dialogue_suggestions import Turn
+    turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
+    assert turn.review_role == 'Dialogue'
+
+
+@pytest.mark.parametrize('source', (
+    'In June said: “Open the gate.”',
+    'On January said: “Open the gate.”',
+    'Early Monday said: “Open the gate.”',
+    'Late Friday said: “Open the gate.”',
+    'During May said: “Open the gate.”',
+    '“Open the gate.” said In June.',
+    '“Open the gate.” said On January.',
+    '“Open the gate.” said Early Monday.',
+    '“Open the gate.” said Late Friday.',
+    '“Open the gate.” said During May.',
+))
+def test_suggest_keeps_temporal_preposition_and_adverb_prefills_generic(source):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert turn.suggested_role == 'Dialogue'
+    assert turn.review_role == 'Dialogue'
+    assert turn.raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('label', ('In June', 'On January', 'Early Monday', 'Late Friday', 'During May'))
+def test_explicit_temporal_preposition_and_adverb_labels_are_not_names(label):
+    from carr_library.audio.dialogue_suggestions import _named
+    assert _named(f'{label}: Open the gate.') is None
+
+
+def test_may_remains_a_valid_single_word_character_name():
+    proposal = suggest('May said: “Open the gate.”\\n“Open the gate.” said May.')
+    assert tuple(turn.review_role for turn in proposal.turns) == ('May', 'May')
