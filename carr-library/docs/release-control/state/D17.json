@@ -1489,9 +1489,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
-      "blocker": "D17-B remains IN_PROGRESS. Exact donor gates are still QUEUED: #4355 Source+Installed run 49321549959; #4356 source runs 49321784903, 49321784489 and 49321784622; #4324 fixture-fix source run 49330755094 and dedicated CI run 49330126505; P8 native-policy donor #3933 run 49289548082. The original #4324 run 49263650054 is terminal FAILURE (Ubuntu failed, Windows passed) and must remain preserved, not counted as acceptance. #4357 run 49328842140 is a draft with an incomplete fixture and must not be merged. P8 parity remains FAIL and V3-08 independent quality remains FAIL. The one-time P8 diagnostic additionally requires an authorized isolated native Linux executor and both already-sealed local model bundles; no such execution evidence is present. D17-C signed/manual/update/rollback acceptance remains separate.",
-      "next_action": "Consume only the existing exact runs: #4355 49321549959 (Ubuntu 151765940802 and Windows 151765941246, Source+Installed); #4356 49321784903 (Linux 151766787240 / Windows 151766788255), 49321784489 (Windows 151766783260 / Ubuntu 151766784261), and 49321784622 (Windows 151766783221 / Ubuntu 151766783964); #4324 exact-head 49330755094 (Ubuntu 151798927043 / Windows 151798927446) and dedicated CI 49330126505 (Ubuntu 151796686254 / Windows 151796686889); plus #3933 native policy 49289548082 (Ubuntu 151653077404 / Windows 151653077604). Preserve original #4324 failure 49263650054. Keep #4357 draft 49328842140 unmerged because its fixture is incomplete. After all required exact donor gates PASS, re-read live #2204 head 852a53a585b8a39c85e67e7a6acc52a26126d65a and exact preimages, compose the three test selectors once (publication test plus both #4356 provider fixtures) into the fresh receiver workflow, preserve all existing selectors, and run full exact receiver Source+Installed on that SHA. Separately, the P8 trace contract already records the only permitted command: python -B scripts/run_p8_stage_trace.py --expected-source e8a968fd492c541def634ad41496ef48cbad771b --original-report \"$ORIGINAL_FAIL_REPORT\" --model-dir \"$SEALED_EMBEDDING_DIR\" --pair-model-dir \"$SEALED_PAIR_DIR\" --output \"$NEW_TRACE_REPORT\". Execute it only if the original report artifact 16381300840 is rehashed to the recorded 518183-byte SHA, both presealed model directories already exist locally and pass their pinned verifiers, and an authorized isolated native Linux executor has OS-level egress denial. No download/acquisition, no retry of the original ordinary FAIL, no quality acceptance or production activation. Do not promote D17-B/D17-C from source-only or fixture evidence.",
-      "updated_utc": "2026-12-14T16:28:44Z",
+      "blocker": "The selector composition has moved to candidate PR #4364 (base live receiver 852a53a, head 54a73024166f59b1471406f9efe6ffb80e26dd5e). Its exact Source+Installed run 49335737022 is pending with Ubuntu 151816939914 and Windows 151816940498 queued. Independent review found a truthful-receipt defect: CPU-only limits are accepted and applied, but _verify_job_limits still reports JOB_COMMITTED_MEMORY with job_memory_limit_bytes=0. Do not mark ready or merge even if this current run passes; fix the receipt and add a CPU-only regression after the queued run terminates, then run the new exact head. Donor runs remain queued: #4355 49321549959; #4356 49321784903, 49321784489, 49321784622; #3933 49289548082; #4324 49330755094. Historical #4324 run 49263650054 remains terminal Ubuntu FAILURE/Windows PASS. #4357 run 49328842140 remains a draft with an incomplete fixture. P8 parity and V3-08 independent quality remain FAIL; D17-C signed/manual/update/rollback acceptance remains separate.",
+      "next_action": "Do not create another selector-composition branch: PR #4364 already adds the four receiver suite selectors, both provider fixtures, publication regression, and Windows JobProcess resource-limit API on the current receiver. First consume exact Source+Installed run 49335737022 (Ubuntu 151816939914; Windows 151816940498) and inspect primary logs, JUnit and installed-origin receipt. After that run terminates, fix the CPU-only receipt defect in _verify_job_limits: either reject CPU-only mode explicitly or report the actually applied limit(s), and add a CPU-only regression proving the affinity flag/mask, zero memory limit and truthful metric. Keep #4364 DRAFT; run the new exact head Source+Installed after the fix. Separately consume donor gates #4355 run 49321549959, #4356 runs 49321784903/49321784489/49321784622, #3933 run 49289548082, and #4324 exact-head run 49330755094. Preserve #4324 historical failure 49263650054 and keep #4357 incomplete-fixture draft 49328842140 unmerged. Once exact donor and candidate gates PASS, re-read live #2204 head and all preimages, then perform the five-path P8 staged source-lock reseal atomically. P8 native trace remains blocked until the already-recorded original report artifact and both presealed model bundles are present locally and an authorized isolated native Linux executor has OS-level egress denial; use only the exact command in apstep16_p8_external_trace_execution_contract. No model downloads, no retry of original P8 FAIL, no D17-B/D17-C or CEU promotion.",
+      "updated_utc": "2026-12-14T16:40:17Z",
       "component_completions": [
         {
           "id": "pr3850-source-archive-native-inputs-20261210",
@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:39:59.079Z",
+  "updated_utc": "2026-12-14T16:40:17Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8514,5 +8514,97 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
     ],
     "next_action": "Keep #4364 head frozen while exact product Source+Installed run 49335737022 is pending (Ubuntu job 151816939914; Windows job 151816940498). After terminal state, inspect both primary logs/JUnit and installed-wheel receipts. Resolve the CPU-only receipt finding if CPU-only remains a supported API mode; otherwise reject it explicitly with a regression. Then rerun the exact full Source+Installed gate. Do not promote D17-B/D17-C or CEU from selector/source review alone; P8 native execution and authorization remain separate."
+  },
+  "res15_apstep37_d17_candidate_pr4364_cpu_only_receipt_review_20261214": {
+    "recorded_utc": "2026-12-14T16:40:17Z",
+    "status": "CANDIDATE_COMPOSED_CI_PENDING_REVIEW_BLOCKER_FOUND",
+    "pr": 4364,
+    "branch": "resonance/product-completion-d17b-compose-20261214",
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml",
+      "carr-library/src/carr_library/audio/windows_job.py",
+      "carr-library/tests/assistant/test_res09_local_header_budget.py",
+      "carr-library/tests/audio/test_windows_job_limits.py",
+      "carr-library/tests/e2e/test_res06_local_llm_wait.py",
+      "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+    ],
+    "exact_candidate_run": {
+      "id": 49335737022,
+      "status": "pending",
+      "jobs": [
+        {
+          "id": 151816939914,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151816940498,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "source_review": {
+      "production_blob_sha": "4936fd8cb3d8e1ba033c4ef02970e8aae8186d5a",
+      "finding": "_validate_limits accepts memory_limit_bytes=None with cpu_count=N; _job_limits applies JOB_OBJECT_LIMIT_AFFINITY only; _verify_job_limits still returns metric JOB_COMMITTED_MEMORY and job_memory_limit_bytes=0. This is a misleading resource receipt for CPU-only requests.",
+      "required_fix": "Reject CPU-only requests if intentionally unsupported, or return truthful applied limit(s), e.g. JOB_AFFINITY when memory is absent. Add CPU-only regression asserting affinity flag/mask, zero memory limit and correct metric.",
+      "review_comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706277590"
+    },
+    "independent_replays": {
+      "installed_publication": "2 PASS / 0 FAIL on exact test module with isolated selected-package site-packages; not a built wheel or GitHub Source+Installed receipt.",
+      "job_limits": "6 PASS / 0 FAIL with controlled native API doubles; not a native Windows Job Object execution.",
+      "windows_native_job": "Pending exact Windows job 151816940498."
+    },
+    "selector_audit": {
+      "workflow_blob_sha": "0a45b6cd62d73e42261f5c40384e8effd667a905",
+      "added_paths_once": [
+        "tests/packaging/test_res14_exclusive_publication_process.py",
+        "tests/assistant/test_res09_local_header_budget.py",
+        "tests/e2e/test_res06_local_llm_wait.py",
+        "tests/audio/test_windows_job_limits.py"
+      ]
+    },
+    "donor_runs": [
+      {
+        "pr": 4355,
+        "run": 49321549959,
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784903,
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784489,
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784622,
+        "status": "queued"
+      },
+      {
+        "pr": 3933,
+        "run": 49289548082,
+        "status": "queued"
+      },
+      {
+        "pr": 4324,
+        "run": 49330755094,
+        "status": "queued"
+      },
+      {
+        "pr": 4324,
+        "run": 49263650054,
+        "status": "completed_failure_preserve"
+      }
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
