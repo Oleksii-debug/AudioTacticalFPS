@@ -6254,5 +6254,73 @@
       },
       "result": "All seven existing cursor-restoration sites in the current receiver media_worker.py are mapped to a scoped correction lane. #4306/#4331 overlap one MP3 function and must be composed together; no other cursor restoration site in this file was left unassigned."
     }
+  },
+  "res15_d08_five_way_reader_settlement_review_20261214": {
+    "status": "INDEPENDENT_SOURCE_REVIEW_COMPLETE_FIVE_EXACT_DUAL_OS_RUNS_QUEUED",
+    "candidate_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "receiver_branch": "resonance/product-completion-current-20261204",
+    "reviewed_prs": [
+      {
+        "pr": 4284,
+        "head_sha": "5bbd505939617e1db10aeff2bcee2dcf0796446d",
+        "run_id": 49293843354,
+        "run_status": "QUEUED",
+        "superseded_run_id": 49284064569,
+        "review_comment_id": 7698758845
+      },
+      {
+        "pr": 4306,
+        "head_sha": "73cc175ac963d03a60e3b89a5fb7d21c55dba635",
+        "run_id": 49284968235,
+        "run_status": "QUEUED",
+        "review_comment_id": 6331247626
+      },
+      {
+        "pr": 4331,
+        "head_sha": "a8e895134a0879b657e208dbb394ff3d7c805650",
+        "run_id": 49293935183,
+        "run_status": "QUEUED",
+        "superseded_head_sha": "6e3457783788958c7de2deb071f59b377ab7bf94",
+        "superseded_run_id": 49283785949,
+        "review_comment_id": 6331239567
+      },
+      {
+        "pr": 4333,
+        "head_sha": "900a589f9bf891100a092db7e4af58552699669c",
+        "run_id": 49293614441,
+        "run_status": "QUEUED",
+        "superseded_head_sha": "5282e3bfbfd0627704c4ceacfae496755137f800",
+        "superseded_run_id": 49285613687,
+        "review_comment_id": 6331242839
+      },
+      {
+        "pr": 4339,
+        "head_sha": "01a733ddba77a9f9958b1f9465419a356eaab1cf",
+        "run_id": 49293438801,
+        "run_status": "QUEUED",
+        "superseded_head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
+        "superseded_run_id": 49292768591,
+        "review_comment_id": 6331253107
+      }
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4284",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293843354",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4306",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49284968235",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293935183",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293614441",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293438801",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331#pullrequestreview-6331239567",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333#pullrequestreview-6331242839",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339#pullrequestreview-6331253107"
+    ],
+    "verified_scope": "Independent source review completed for the five active reader-settlement PRs. #4306 adds MP3 fixed-header Stop checkpoints and physical frame-extent validation; #4331 adds MP3 cursor restoration/late-Stop/process-control semantics; #4333 applies the same settlement contract to declared extents; #4339 adds a shared restore helper for Ogg/Matroska/MOV; #4284 remains the independent ADTS/ASF lane. The reviewed function/test hunks are separable, but all change media_worker.py and must be composed on the live receiver only after each exact-head Windows and Linux run passes. Review comments are not test PASS or merge approval.",
+    "blocker": "All five current exact-head natural runs are QUEUED; superseded runs on older heads do not qualify current code. No combined receiver SHA has been tested. D08-C physical hearing, native playback and manual NVDA remain BLOCKED/NOT_RUN.",
+    "next_action": "Consume only the five current exact runs 49293843354 (#4284), 49284968235 (#4306), 49293935183 (#4331), 49293614441 (#4333), and 49293438801 (#4339); inspect both OS job logs and selected test receipts. Once all are terminal PASS, fetch fresh #2204 preimages and compose by function/test hunks (do not transplant whole media_worker.py postimages), then run one combined qualification on the exact composed SHA. Keep D08-A/B historical DONE and D08-C physical/manual acceptance separate.",
+    "whole_criterion_promoted": false
   }
 }
