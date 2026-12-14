@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T19:07:16.227Z",
+  "updated_utc": "2026-12-14T19:14:32.335Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -13495,5 +13495,125 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234275512",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7"
     ]
+  },
+  "res15_a01_apstep61_donor_reanchor_and_live_queue_refresh_20261214": {
+    "recorded_utc": "2026-12-14T19:14:32.335Z",
+    "status": "DONOR_REANCHOR_ONLY_CI_QUEUE_BLOCKED_NO_CEU_PROMOTED",
+    "receiver": {
+      "pr": 2204,
+      "head": "07ea1ff60795825f0aac30e6f75e126644024926"
+    },
+    "frozen_candidate": {
+      "pr": 4380,
+      "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": {
+        "id": 49361073977,
+        "status": "pending"
+      },
+      "res08_run": {
+        "id": 49361074496,
+        "status": "queued"
+      }
+    },
+    "successor_86": {
+      "pr": 4389,
+      "head": "f227a841ddcdc852e57181098d9ce1322c39097c",
+      "selectors": 86,
+      "unique": 86,
+      "product_run": {
+        "id": 49363896893,
+        "status": "queued"
+      }
+    },
+    "temporal_child": {
+      "pr": 4391,
+      "head": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+      "product_run": {
+        "id": 49366527154,
+        "status": "pending"
+      },
+      "res08_run": {
+        "id": 49366527358,
+        "status": "queued"
+      }
+    },
+    "d08_d17_composite": {
+      "branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+      "head": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "base": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "ahead_by": 3,
+      "behind_by": 0,
+      "helper_replay": "7 PASS / 12 subtests PASS",
+      "full_ci": "NOT_RUN"
+    },
+    "donor_reanchors": [
+      {
+        "pr": 4392,
+        "status": "OPEN_DRAFT_REANCHORED_MERGEABLE_CLEAN",
+        "base_branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+        "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+        "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+        "path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+        "base_blob": "932fc9cc45c959b72a2dbef4cae54026b2d1177e",
+        "donor_blob": "1276cad088122bfc2be2bf1b5812178edd090046",
+        "workflow": "Windows-only selector; push-triggered product workflow means no run from PR base edit",
+        "native_windows": "NOT_RUN"
+      },
+      {
+        "pr": 4386,
+        "status": "OPEN_DRAFT_REANCHORED_MERGEABLE_UNSTABLE_CHECKS_PENDING",
+        "base_branch": "resonance/product-completion-d01-d18-donor-union-20261214",
+        "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+        "head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "path": "carr-library/tests/search/test_res11_model_free_evaluation.py",
+        "base_blob": "5d0a2e156ceb74240819373978083a375113eee4",
+        "frozen_4380_preimage_blob": "5d0a2e156ceb74240819373978083a375113eee4",
+        "donor_blob": "dfa296049ed718c52a1c6cb97f5266ffba0ff3ba",
+        "exact_runs": [
+          49363431168,
+          49363431400,
+          49363431457
+        ],
+        "product_selector": "MISSING; add once after donor exact-head runs pass"
+      }
+    ],
+    "other_pending_runs": [
+      {
+        "pr": 4385,
+        "run": 49362182314,
+        "head": "7a333087261960798ac609b13f12fa86efab888b",
+        "status": "queued"
+      },
+      {
+        "pr": 4179,
+        "run": 49361069685,
+        "head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+        "status": "queued"
+      },
+      {
+        "pr": 4377,
+        "run": 49347325603,
+        "head": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+        "status": "queued"
+      }
+    ],
+    "disposition": "The A01 receiver/candidate reconciliation remains valid; no receiver branch or frozen #4380 head was modified. Two existing donor PRs were re-anchored to their current prepared successors without changing their heads. Their exact runs remain unqualified. No CEU, direction, plan or release status was promoted.",
+    "next_action": "Keep #4380 and #4389/#4391 frozen while their exact runs remain pending/queued. Consume runs 49361073977, 49361074496, 49363896893, 49366527154 and 49366527358; inspect job logs, JUnit and tested SHA. Consume #4386 runs 49363431168/31400/31457 and #4385 run 49362182314. After terminal PASS, re-read current #2204 and donor preimages; compose qualified postimages once, add missing selectors exactly once (including #4386 and #4179), include the D08/D17 successor and #4392 Windows-only test, then run fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Keep D17-B IN_PROGRESS and D17-C BLOCKED until native owner evidence.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4389",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363896893",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527154",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527358"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
