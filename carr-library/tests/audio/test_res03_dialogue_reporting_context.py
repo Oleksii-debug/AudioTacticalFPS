@@ -276,8 +276,28 @@ def test_named_review_prefill_does_not_change_source_or_approve_automatically(tm
     'Так сказав:', 'Тож сказав:', 'Отже сказав:', 'Однак сказав:',
     'Але сказала:', 'Як сказав:', 'Коли сказала:', 'Нарешті сказала:',
     'Врешті сказав:', 'Після сказав:',
+    'Today said:', 'Yesterday said:', 'Tomorrow said:',
+    'Сьогодні сказав:', 'Учора сказав:', 'Вчора сказала:', 'Завтра сказала:',
 ))
 def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     from carr_library.audio.dialogue_suggestions import Turn
     turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', clause, '')
     assert turn.review_role == 'Dialogue'
+
+@pytest.mark.parametrize('source', (
+    'Today said, “Open the gate.”',
+    'Yesterday said, “Open the gate.”',
+    'Tomorrow said, “Open the gate.”',
+    'Сьогодні сказав: «Відчини ворота.»',
+    'Учора сказав: «Відчини ворота.»',
+    'Вчора сказала: «Відчини ворота.»',
+    'Завтра сказала: «Відчини ворота.»',
+))
+def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert turn.suggested_role == 'Dialogue'
+    assert turn.review_role == 'Dialogue'
+    assert turn.raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
