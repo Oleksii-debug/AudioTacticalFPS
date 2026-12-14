@@ -147,7 +147,11 @@ def regenerate_citation_docx(source, destination, *, private_root,
 
     def source_unchanged():
         check()
-        if sha256(read_document(path, byte_budget=_MAX_DOCUMENT)).hexdigest() != original_hash:
+        digest = sha256(read_document(path, byte_budget=_MAX_DOCUMENT)).hexdigest()
+        # Stop may arrive during the bounded read/hash, including the final
+        # staged check immediately before create-only publication.
+        check()
+        if digest != original_hash:
             raise ValueError('The source document changed during regeneration; read it again.')
         return False
 

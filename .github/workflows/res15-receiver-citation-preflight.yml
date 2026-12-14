@@ -1,7 +1,7 @@
 name: RES-15 receiver citation preflight source
 on:
   push:
-    branches: ['resonance/res15-receiver-citation-preflight-20261209']
+    branches: ['resonance/res15-receiver-citation-preflight-20261209', 'resonance/res15-citation-regeneration-final-stop-20261214-apstep9']
     paths: ['carr-library/**', '.github/workflows/res15-receiver-citation-preflight.yml']
 permissions:
   contents: read
@@ -77,6 +77,7 @@ jobs:
             tests/research/test_res11_export_roundtrip.py \
             tests/storage/test_academic_edition_backup.py \
             tests/research/test_res11_export_preflight.py \
+            tests/citations/test_regeneration.py \
             2>&1 | tee res15-citation-preflight-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

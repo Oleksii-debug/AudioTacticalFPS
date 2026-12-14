@@ -232,3 +232,44 @@ def test_queued_destination_parent_replacement_is_rejected_before_render(tmp_pat
     with pytest.raises(ValueError, match='destination changed'):
         regenerate_citation_docx(source, target, private_root=private, approval=approval)
     assert not target.exists()
+
+
+@pytest.mark.parametrize('style', ['harvard', 'chicago-note'])
+def test_stop_during_final_staged_source_read_keeps_document_and_allows_retry(tmp_path, monkeypatch, style):
+    from threading import Event
+    source, _ = make_document(tmp_path, style=style, locator='12')
+    before = source.read_bytes()
+    snapshot = read_citation_docx(source)
+    target = tmp_path / 'new.docx'
+    stop = Event()
+    actual_read = regeneration.read_document
+    staged_reads = []
+
+    def read_then_stop(path, **kwargs):
+        data = actual_read(path, **kwargs)
+        stages = list(tmp_path.glob('.research-export-*'))
+        if stages:
+            assert len(stages) == 1 and not target.exists()
+            staged_reads.append(len(data))
+            # The create-only publisher has two source checks after staging:
+            # the pre-destination check and the last check before publication.
+            if len(staged_reads) == 2:
+                stop.set()
+        return data
+
+    monkeypatch.setattr(regeneration, 'read_document', read_then_stop)
+    with pytest.raises(TimeoutError, match='cancelled'):
+        regenerate(source, target, cancelled=stop.is_set)
+    assert staged_reads == [len(before), len(before)] and stop.is_set()
+    assert not target.exists() and not list(tmp_path.glob('.research-export-*'))
+    assert source.read_bytes() == before
+
+    monkeypatch.setattr(regeneration, 'read_document', actual_read)
+    stop.clear()
+    assert regenerate(source, target, cancelled=stop.is_set) == target.absolute()
+    assert source.read_bytes() == before and read_citation_docx(target) == snapshot
+    assert not list(tmp_path.glob('.research-export-*'))
+    with ZipFile(source) as old, ZipFile(target) as new:
+        assert new.read('word/document.xml') == old.read('word/document.xml')
+        if style == 'chicago-note':
+            assert new.read('word/endnotes.xml') == old.read('word/endnotes.xml')

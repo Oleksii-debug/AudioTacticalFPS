@@ -1,0 +1,68 @@
+{
+  "scope": "D13-A/C finite saved citation document regeneration Stop during final staged read; no CEU, whole-plan, native Word/NVDA, pinned QuickJS or installed-product promotion.",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-1:9",
+  "tested_parent": "ff3307e6003861c91436af5a8dd6d85d3dae1bcb",
+  "receiving_parent": "6c928406e43d2e6f52546503905fa9d3de6835af",
+  "production_before": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+  "production_after": "9a05d00adba0541e4c831488f70d9447aced25d1",
+  "archive": {
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "source_commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "zip_crc": "PASS 12 entries"
+  },
+  "material_git_blobs": {
+    "citations/regeneration.py": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+    "citations/documents.py": "37841c21b535cd14eec6638d6f06faed35cac403",
+    "citations/csl.py": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+    "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+    "reader/narration_text.py": "4904083f09c6032157f327b8d513c0f3d19ead90",
+    "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+    "file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "citations/bibliography_workbench.py": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121",
+    "citations/_vendor_citeproc/citeproc.js": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "node": "22.16.0",
+    "citation_engine": "actual bundled citeproc-js 2.4.63 reported 1.4.61 through local Node vm adapter, not pinned QuickJS. QuickJS unavailable locally; exact declared quickjs-ng==0.18.0.2 package installation failed (no available distribution). Actual python-docx, parsing, read/hash, stage and no-clobber publisher executed."
+  },
+  "old_data": {
+    "writer": "Separate process with historical extracted wheel, two records, Unicode title/prose, page locator 12, stable-first/stable-second occurrence IDs. Reused the same persisted DOCX bytes in separate baseline and corrected test roots.",
+    "harvard": {
+      "bytes": 38598,
+      "sha256": "e53ecaeb0b85cd8cde8ae99b2ac8cd3ad7150add13a1dddd57d61441826c6291"
+    },
+    "chicago_note": {
+      "bytes": 39155,
+      "sha256": "4a0167c8468c98e9c186afaaaa320af5e654163d65089dc69369a2352a963bfb"
+    }
+  },
+  "local_files": {
+    "test_sha256": "73e08b9d96a7abc794a2598922aa2a8590a8848f775faff97c47958a2ca16395",
+    "adapter_sha256": "277aed5c5140a6192acffb7922130d33ee252efb72b33092411e48fa4b91f736",
+    "writer_sha256": "77729366697451f7de5abc9b324a98d1e6ccb946836a6104e1a6b63ae29c3726"
+  },
+  "baseline": {
+    "exit": 1,
+    "pass": 0,
+    "fail": 2,
+    "seconds": 2.01,
+    "log_sha256": "b35404892da33e356e04412839459f7b2a0ece8a8b5840eacfb89eb2aca68871",
+    "junit_sha256": "fda4ccd5e397c075b81f18e94c80647fe1eb078e6ca426bb7aab3a334b35420b",
+    "observed": "Both cases DID NOT RAISE TimeoutError after Stop at the final actual source read. Both unauthorized new.docx files existed."
+  },
+  "corrected": {
+    "exit": 0,
+    "pass": 2,
+    "fail": 0,
+    "seconds": 3.94,
+    "log_sha256": "9f592c28e8caff11894576b7ed58b600666d321d5b1134264fd7b3621403d3fa",
+    "junit_sha256": "b3213c5168618efe6036d270f71d6b52f7aae6ae50a5a7ef25ecb73fd588861f",
+    "observed": "Both cancel before publication; no target or stage remains; input bytes unchanged. Retry succeeds, exact embedded snapshot and word/document.xml match; Chicago endnotes XML unchanged."
+  },
+  "repository_replay": "cd carr-library && PYTHONPATH=src python -m pytest -q tests/citations/test_regeneration.py -k stop_during_final_staged_source_read",
+  "next_action": "Consume exact dual-OS existing citation preflight gate with real declared QuickJS and all retained regeneration cases. Recheck live parent postimages and active claims before normal integration into #2204 only."
+}
