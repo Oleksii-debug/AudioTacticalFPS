@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "scope": "Local real consumer replay with controlled native dialog and translator doubles; real verified reader, approval snapshot, formatter and atomic file publication.",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-81xh8eq%3Achat%3Ageneration-1:8",
+  "current_parent": "23afea6db66c693585d43d03fd56134c94c4c3bf",
+  "current_parent_tree": "2cd9b70ab98d0653fca9d8685074daa41d69010c",
+  "later_parent": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+  "later_delta": "Only tests/research/test_res11_dossier_admission.py changed, 66 additions; no runtime changes.",
+  "historical_wheel_source": "9a237c43a2d30731df4d60496290525a967b627d",
+  "historical_wheel_run": 49192216388,
+  "historical_linux_artifact": 16709536867,
+  "zip_sha256": "a628da500ea50a76e85882ea627723619abb67a56231495fe6820ec32b8b4e25",
+  "wheel_sha256": "fc32bbcee2487f898d618de1b50f1b62dd4bee4b8218c722f86429aef9b22742",
+  "zip_crc": "PASS",
+  "wheel_record_hash_and_size_rows_verified": 627,
+  "source_receiving_overlays": {
+    "carr_library/extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+    "carr_library/extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+    "carr_library/extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda"
+  },
+  "pending_postimages": [
+    {
+      "pr": 4124,
+      "head": "14472f57173f914df7c7c5382b25be3eb5be416e",
+      "path": "carr_library/ui/document_conversion.py",
+      "blob": "a9a4f84fb34e2e8e9468ec1d189ade7096ed44f9",
+      "run": 49198432594
+    },
+    {
+      "pr": 4122,
+      "head": "dfa9de71738fc2754423ce993e3b9ebc4b4e9c69",
+      "path": "carr_library/reader/braille_export.py",
+      "blob": "d1a9a00101a5a3dca3c6454e3fc7b06cb2df0ebb",
+      "run": 49198132031
+    }
+  ],
+  "runtime_binding": {
+    "loaded_modules": 52,
+    "all_git_blobs_verified": true,
+    "baseline_manifest": "baseline-manifest.json",
+    "composed_manifest": "composed-manifest.json"
+  },
+  "local_environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "os": "Linux",
+    "command": "RES_ROOT=/absolute/overlay RES_MANIFEST=/absolute/manifest.json PYTHONPATH=/absolute/overlay PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q test_braille_composed.py",
+    "test_git_blob": "97fbb400727585bf4caff48474c5ea7e17cf416e",
+    "conftest_git_blob": "1e49e6cf295b3289c7c84cdca91b062826246969"
+  },
+  "results": {
+    "baseline": {
+      "pass": 2,
+      "fail": 18,
+      "skip": 0,
+      "log_sha256": "d49e064ba7a920a6d3fcecd85ecb071ccca94a902d1805945dac3a6ff3fc7617"
+    },
+    "composed": {
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "log_sha256": "4abac6ec9451c2d7e157c1ead2beaa160d8136e9a04ed90601b9d223d88b01d9"
+    },
+    "cases": {
+      "dual_failure_stop_reopen_both_locales_and_formats": 16,
+      "standalone_stop_reopen": 2,
+      "stale_confirmation_preserves_newer_work_and_retry": 2
+    },
+    "baseline_first_defect": "Primary ShowModal/GetPath OSError replaced by secondary Destroy RuntimeError.",
+    "baseline_second_defect": "Single read request 8388609 bytes, returned all 65563 bytes before Stop, instead of one bounded 65536-byte read.",
+    "warnings": "Python 3.13 pathlib.PurePath.is_reserved deprecation.",
+    "fixture": {
+      "input_size": 65563,
+      "input_sha256": "fce7ea40b88fd63eab9caf54fc06740790691e5d7f4171abdc40cb1b1aa4e98d",
+      "prior_target_sha256": "9e3808e8b62ffe3f935c497aed1c7530a5c3c87fe798a19dac7f4d1784ed8b84",
+      "newer_target_sha256": "93914d526d287913278e9e3d330e8830825323211f894057bb0d26e4c11841c1",
+      "unicode_sha256": "4d5640412d76860c0ed2adbb64365dbacbda8a9535076cb7d3d24e768432397f",
+      "brf_sha256": "c0bf45fb15fce4c91c0470ca41f741d319dd2cc22a85d01a7b16850828bae8f2"
+    }
+  },
+  "reproduce": "Extract the recorded historical Linux wheel into an isolated directory; verify archive and wheel hashes. Overlay three current-parent OCR dependency blobs exactly. For baseline use baseline-manifest.json; for composed add two exact pending PR runtime blobs. Put the evidence Python files in a separate test folder, run the command in both independent processes, compare captured module manifests. This is not a complete current wheel.",
+  "limitations": {
+    "actual_wx": "NOT_RUN",
+    "actual_liblouis": "NOT_RUN",
+    "actual_nvda": "NOT_RUN",
+    "physical_display": "NOT_RUN",
+    "current_product_installed": "NOT_RUN",
+    "whole_candidate": "NOT_CLAIMED",
+    "raw_logs": "Local log hashes retained; full local logs not uploaded."
+  },
+  "next_action": "Consume existing #4124 and #4122 exact CI once terminal; preserve all old failures, retire only temporary workflow after adequate gates, recheck current preimages. Reuse this composed compatibility proof, do not duplicate CI. Physical/manual and D17 common candidate remain open."
+}
