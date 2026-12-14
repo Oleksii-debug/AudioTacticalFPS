@@ -589,3 +589,176 @@ def test_export_initial_apply_error_remains_visible_for_current_input(export_dia
     h.dialog.export()
     assert h.dialog.status.GetValue() == ui._error_text(failure.value)
     assert h.controller.project == h.project and not h.frame.calls and not h.destination.exists()
+
+
+@pytest.fixture
+def open_saved_projects(project, tmp_path):
+    private = tmp_path / 'library'
+    private.mkdir()
+    dialog, frame, pump, closed = dialog_fixture(project, private)
+    controller, session = dialog.controller, dialog.session
+    session.report = dialog.report
+    old = tmp_path / 'Старий проєкт.json'
+    # Historical BOM/compact formatting is accepted but remains byte-pinned.
+    old_raw = b'\xef\xbb\xbf' + json.dumps(project, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    old.write_bytes(old_raw)
+    controller.accept_open(old, edits.load_project(old))
+    dialog.refresh()
+    target = tmp_path / 'Інший проєкт.json'
+    replacement = deepcopy(project)
+    replacement['id'] = 'd' * 32
+    replacement['source']['job_id'] = 'e' * 32
+    replacement['cues'][0]['text'] = 'Different retained project.'
+    edits.save_project(replacement, target, private_root=private)
+    target_raw = target.read_bytes()
+    dialog.fields['text'].SetValue('Previously reviewed unsaved words.')
+    dialog._file = Mock(return_value=target)
+    return SimpleNamespace(**locals())
+
+
+def _change_open_review(h, change):
+    if change == 'draft':
+        h.dialog.fields['text'].SetValue('New unreviewed words.')
+    elif change == 'revision':
+        h.controller.revise(0, text='New committed editor revision.', start='00:00:00.100',
+                            end='00:00:01.500', speakers='Олена')
+        h.dialog.refresh()
+    elif change == 'successor':
+        h.controller.accept_open(h.target, edits.load_project(h.target))
+        h.dialog.refresh()
+    else:
+        raise AssertionError(change)
+
+
+def _open_snapshot(h):
+    c = h.dialog.controller
+    return (c.project, deepcopy(c.project), c.path, c.saved_sha256, c.saved_project_sha256,
+            list(c.undo_stack), list(c.redo_stack), h.dialog.index,
+            {key: h.dialog.fields[key].GetValue() for key in ('start', 'end', 'speakers', 'text')})
+
+
+def _assert_open_snapshot(h, snapshot):
+    current = _open_snapshot(h)
+    assert current[0] is snapshot[0] and current[1:] == snapshot[1:]
+    assert h.old.read_bytes() == h.old_raw and h.target.read_bytes() == h.target_raw
+
+
+@pytest.mark.parametrize('phase', ['discard', 'picker'])
+@pytest.mark.parametrize('change', ['draft', 'revision', 'successor'])
+def test_open_never_discards_new_review_during_modal_choice(open_saved_projects, phase, change):
+    h = open_saved_projects
+    snapshots = []
+    def changed(*args, **kwargs):
+        _change_open_review(h, change)
+        snapshots.append(_open_snapshot(h))
+        return h.dialog.wx.YES if phase == 'discard' else h.target
+    if phase == 'discard':
+        h.dialog.wx.MessageBox.side_effect = changed
+    else:
+        h.dialog._file.side_effect = changed
+    h.dialog.open()
+    if h.frame.pending is not None:
+        h.frame.finish()
+        h.pump()
+    _assert_open_snapshot(h, snapshots[0])
+    assert not h.frame.calls
+    if phase == 'discard':
+        h.dialog._file.assert_not_called()
+    # A new explicit decision is allowed and opens the retained input exactly.
+    h.dialog.wx.MessageBox.side_effect = None
+    h.dialog._file.side_effect = None
+    h.dialog.open()
+    h.frame.finish(); h.pump()
+    assert h.controller.project == h.replacement
+    assert h.controller.saved_sha256 == sha256(h.target_raw).hexdigest()
+    assert not h.controller.dirty
+    assert h.old.read_bytes() == h.old_raw and h.target.read_bytes() == h.target_raw
+
+
+@pytest.mark.parametrize('change', ['draft', 'revision', 'successor', 'stop'])
+def test_open_late_delivery_cannot_discard_changed_review(open_saved_projects, change):
+    h = open_saved_projects
+    h.dialog.open()
+    operation, done, failed = h.frame.pending
+    result = operation()  # actual disk read; delivery has not occurred
+    if change == 'stop':
+        h.session.stop()
+    else:
+        _change_open_review(h, change)
+    snapshot = _open_snapshot(h)
+    h.frame.working = False
+    done(result); h.pump()
+    _assert_open_snapshot(h, snapshot)
+    assert not h.session.busy and not h.closed
+    h.dialog.open(); h.frame.finish(); h.pump()
+    assert h.controller.project == h.replacement and not h.controller.dirty
+    assert h.controller.saved_sha256 == sha256(h.target_raw).hexdigest()
+
+
+@pytest.mark.parametrize('phase', ['discard', 'picker'])
+def test_open_modal_reentry_is_not_a_second_request(open_saved_projects, phase):
+    h = open_saved_projects
+    called = []
+    def reenter(*args, **kwargs):
+        if not called:
+            called.append(True)
+            h.dialog.open()
+        return h.dialog.wx.YES if phase == 'discard' else h.target
+    if phase == 'discard':
+        h.dialog.wx.MessageBox.side_effect = reenter
+    else:
+        h.dialog._file.side_effect = reenter
+    h.dialog.open(); h.frame.finish(); h.pump()
+    assert h.dialog._file.call_count == 1 and h.dialog.wx.MessageBox.call_count == 1
+    assert len(h.frame.calls) == 1 and h.controller.project == h.replacement
+
+
+@pytest.mark.parametrize('decision', ['accept', 'decline', 'cancel'])
+def test_open_old_format_and_reviewed_draft_controls(open_saved_projects, decision):
+    h = open_saved_projects
+    h.dialog.fields['end'].SetValue('invalid time')
+    snapshot = _open_snapshot(h)
+    if decision == 'decline':
+        h.dialog.wx.MessageBox.return_value = h.dialog.wx.NO
+    if decision == 'cancel':
+        h.dialog._file.return_value = None
+    h.dialog.open()
+    if decision == 'accept':
+        h.frame.finish(); h.pump()
+        assert h.controller.project == h.replacement and not h.controller.dirty
+        assert h.controller.saved_sha256 == sha256(h.target_raw).hexdigest()
+    else:
+        _assert_open_snapshot(h, snapshot)
+        assert not h.frame.calls
+    assert h.old.read_bytes() == h.old_raw and h.target.read_bytes() == h.target_raw
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_open_late_worker_status_does_not_replace_new_visible_draft(open_saved_projects, outcome):
+    h = open_saved_projects
+    if outcome == 'failure':
+        invalid = h.tmp_path / 'malformed.json'
+        invalid.write_bytes(b'not JSON')
+        h.dialog._file.return_value = invalid
+    h.dialog.open()
+    operation, done, failed = h.frame.pending
+    if outcome == 'failure':
+        with pytest.raises(ValueError) as caught:
+            operation()
+        error = caught.value
+    else:
+        result = operation()
+    _change_open_review(h, 'draft')
+    h.dialog.report('New editor status.')
+    snapshot = _open_snapshot(h)
+    h.frame.working = False
+    if outcome == 'failure':
+        failed(error)
+    else:
+        done(result)
+    h.pump()
+    _assert_open_snapshot(h, snapshot)
+    assert h.dialog.status.GetValue() == 'New editor status.'
+    h.dialog._file.return_value = h.target
+    h.dialog.open(); h.frame.finish(); h.pump()
+    assert h.controller.project == h.replacement
