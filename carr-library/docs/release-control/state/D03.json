@@ -5662,14 +5662,16 @@
       ],
       "tests": {
         "normal_consumer": "test_suggest_keeps_date_adverbs_generic_in_normal_consumer",
-        "cases": 13,
+        "cases": 10,
         "assertions": [
           "suggest() returns one Dialogue turn",
           "review_role remains Dialogue for date adverbs",
           "original raw source and SHA-256 are unchanged"
         ],
         "positive_control": "Lena said: “Open the gate.” -> review_role Lena",
-        "saved_project": "Existing save/open/approval round-trip test remains in the selected module and asserts source preservation."
+        "saved_project": "Existing save/open/approval round-trip test remains in the selected module and asserts source preservation.",
+        "normal_consumer_cases": 10,
+        "bounded_fragment_replay_cases": 13
       },
       "limitations": [
         "Full pytest not yet observed.",
@@ -5703,14 +5705,44 @@
     ],
     "superseded_runs": [
       {
+        "id": 49344956886,
+        "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+        "reason": "Pre-correction head."
+      },
+      {
         "id": 49344956936,
         "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
-        "reason": "Old pre-correction head."
+        "reason": "Pre-correction head."
+      },
+      {
+        "id": 49344957085,
+        "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+        "reason": "Pre-correction head."
+      },
+      {
+        "id": 49344957059,
+        "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+        "reason": "Pre-correction head."
+      },
+      {
+        "id": 49350898775,
+        "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+        "reason": "Old PR #4371 retained stale base snapshot."
       },
       {
         "id": 49350898899,
         "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
-        "reason": "Same candidate head but old PR #4371 retained stale base snapshot 7d680; successor #4381 is anchored to live receiver d51f."
+        "reason": "Old PR #4371 retained stale base snapshot."
+      },
+      {
+        "id": 49350898635,
+        "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+        "reason": "Old PR #4371 retained stale base snapshot."
+      },
+      {
+        "id": 49350898669,
+        "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+        "reason": "Old PR #4371 retained stale base snapshot."
       }
     ],
     "receiver_mutated": false,
