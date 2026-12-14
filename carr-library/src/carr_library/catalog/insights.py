@@ -414,11 +414,22 @@ def format_overview(analysis, *, translate=None):
         tr('Sources outside active collections: {count}.', count=sum(not row.collections for row in rows)),
         tr('Sources with checklist items: {count}.', count=sum(bool(row.issues) for row in rows)),
     ])
-    languages = Counter(row.language if row.language and row.language.strip() else
-                        tr('Unknown language') for row in rows)
-    if languages:
-        parts.append(tr('Languages:') + '\n' + '\n'.join(tr('{name}: {count} source(s).',
-            name=display_value(name), count=count) for name, count in sorted(languages.items())))
+    # Missing metadata is a separate state, not a localized catalog value.
+    # Group raw recorded values before translating the missing-state caption.
+    languages = Counter(row.language for row in rows if row.language and row.language.strip())
+    unknown = len(rows) - sum(languages.values())
+    if languages or unknown:
+        recorded = [(display_value(name), count) for name, count in sorted(languages.items())]
+        lines = [tr('{name}: {count} source(s).', name=name, count=count)
+                 for name, count in recorded]
+        if unknown:
+            caption = tr('Unknown language')
+            # A literal stored value can equal the localized caption. Introduce
+            # an explicit missing-state heading without translating that value.
+            if any(name == caption for name, _ in recorded):
+                lines.append(tr('Not recorded'))
+            lines.append(tr('{name}: {count} source(s).', name=caption, count=unknown))
+        parts.append(tr('Languages:') + '\n' + '\n'.join(lines))
     collections = Counter(name for row in rows for name in row.collections)
     if collections:
         parts.append(tr('Active collection membership (a source can belong to several):') + '\n' + '\n'.join(

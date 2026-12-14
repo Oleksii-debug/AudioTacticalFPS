@@ -118,37 +118,58 @@ def _settings(value, maximum):
 
 def sources(library_root, *, cancelled=lambda: False):
     """List only metadata from the current root and typed inert archives."""
+    def check():
+        if cancelled():
+            raise InterruptedError('Historical queue listing cancelled.')
+
+    check()
     from ..backup_historical import DIRECTORY, _manifest, root_entries
+    check()
     root = checked_directory(library_root)
+    check()
     result, used = [], 0
     if optional_present(root / NAME):
+        check()
         raw = read_bytes(root / NAME, MAX_STATE_BYTES, cancelled=cancelled)
+        check()
         decode_queue(raw)
+        check()
         result.append(QueueSource('current-root', '', 'Saved canonical queue in this library'))
+    check()
     base = root / DIRECTORY
-    if not optional_present(base):
+    present = optional_present(base)
+    check()
+    if not present:
         return tuple(result)
     checked_directory(base)
+    check()
     selected = []
     with os.scandir(base) as entries:
         for entry in entries:
+            check()
             if len(selected) >= MAX_ARCHIVES or not _HASH.fullmatch(entry.name):
                 raise ValueError('Historical archive listing exceeds its typed namespace.')
             selected.append(Path(entry.path))
+    check()
     for archive in sorted(selected):
-        if cancelled():
-            raise InterruptedError('Historical queue listing cancelled.')
+        check()
         checked_directory(archive)
+        check()
         path = archive / 'manifest.json'
         used += regular_file(path).st_size
+        check()
         if used > MAX_LIST_BYTES:
             raise ValueError('Historical queue listing exceeds its metadata allowance.')
         _, manifest = _manifest(path, archive.name)
-        if any(row['filename'] == NAME for row in root_entries(manifest)):
-            result.append(QueueSource('archive', archive.name,
-                                      'Restored queue — archive ' + archive.name[:12]))
+        check()
+        for row in root_entries(manifest):
+            check()
+            if row['filename'] == NAME:
+                result.append(QueueSource('archive', archive.name,
+                                          'Restored queue — archive ' + archive.name[:12]))
+                break
+    check()
     return tuple(result)
-
 
 @contextmanager
 def _source_lock(source, *, live):

@@ -697,7 +697,10 @@ def install_media_overlay_actions(frame):
         raise ValueError('Install the Library menu before synchronized reading.')
     def open_reader(event=None):
         try:
-            return show_media_overlay(frame)
+            warning = show_media_overlay(frame)
+            if warning:
+                frame.report(warning)
+            return warning
         except Exception as exc:
             language = getattr(frame, 'ui_language', 'en')
             frame.report(publication_text(language, 'Synchronized reading could not open: {error}',

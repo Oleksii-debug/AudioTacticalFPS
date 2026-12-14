@@ -71,9 +71,10 @@ def route(monkeypatch, tmp_path):
     monkeypatch.setattr(research_actions, 'NativeDialogs', NativeDialogs)
     monkeypatch.setattr(export_destination, 'approve_export_destination', approve)
     monkeypatch.setattr(narration, 'protect_original_path', lambda *args: calls.append(('protect', *args)))
+    real_export = braille_export.export_reading_file
     monkeypatch.setattr(braille_export, 'export_reading_file', export)
     return SimpleNamespace(frame=frame, calls=calls, state=state, source=source, target=target,
-                           original=original, receipt=receipt, approval=approval)
+                           original=original, receipt=receipt, approval=approval, real_export=real_export)
 
 
 @pytest.mark.parametrize('language', ['uk', 'en'])
@@ -410,3 +411,108 @@ def test_revoked_picker_is_not_shown_or_queried_after_native_boundary(route, sta
     assert picker not in route.state.paths
     assert not any(c[0] == 'job' for c in route.calls)
     assert route.frame._braille_export_modal_active is False
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stage', ['source', 'source-path', 'target', 'target-path'])
+@pytest.mark.parametrize('failure', [OSError, ValueError, RuntimeError])
+def test_picker_dual_failure_preserves_primary_cleanup_and_safe_retry(route, language, stage, failure):
+    route.frame.ui_language = language
+    picker = stage.split('-')[0]
+    route.source.write_bytes(b'original')
+    route.target.write_bytes(b'prior output')
+    primary = 'primary {detail} Україна'
+    secondary = 'secondary {cleanup} &'
+
+    def mutate(current):
+        if current == stage:
+            raise failure(primary)
+        if current == picker + '-destroy':
+            raise RuntimeError(secondary)
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    prefix = ('Braille export could not start: ' if language == 'en' else
+              'Не вдалося розпочати експорт шрифтом Брайля: ')
+    cleanup = ('Braille file picker cleanup also failed: ' if language == 'en' else
+               'Також не вдалося закрити діалог вибору файла шрифту Брайля: ')
+    assert [c[1] for c in route.calls if c[0] == 'report'] == [
+        prefix + primary + ' ' + cleanup + secondary]
+    assert not any(c[0] in ('approve', 'job', 'export') for c in route.calls)
+    assert route.calls.count(('destroy', picker)) == 1
+    assert not route.frame._braille_export_modal_active
+    assert route.source.read_bytes() == b'original'
+    assert route.target.read_bytes() == b'prior output'
+
+    route.state.mutate = lambda stage: None
+    document_conversion.export_braille(route.frame)
+    jobs = [c for c in route.calls if c[0] == 'job']
+    assert len(jobs) == 1
+    jobs[0][3](jobs[0][2]())
+    exports = [c for c in route.calls if c[0] == 'export']
+    assert len(exports) == 1 and exports[0][1:3] == (route.source, route.target)
+    assert exports[0][3]['approval'] is route.approval
+    assert route.source.read_bytes() == b'original'
+    assert route.target.read_bytes() == b'prior output'
+
+
+@pytest.mark.parametrize('picker', ['source', 'target'])
+@pytest.mark.parametrize('decline', [False, True])
+def test_picker_cleanup_only_failure_blocks_export_and_allows_next_open(route, picker, decline):
+    route.state.stop = picker if decline else None
+
+    def mutate(stage):
+        if stage == picker + '-destroy':
+            raise RuntimeError('cleanup only')
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    assert route.calls[-1] == ('report', 'Braille export could not start: cleanup only')
+    assert not any(c[0] in ('approve', 'job', 'export') for c in route.calls)
+    assert route.calls.count(('destroy', picker)) == 1
+    assert not route.frame._braille_export_modal_active
+    route.state.stop = None
+    route.state.mutate = lambda stage: None
+    document_conversion.export_braille(route.frame)
+    assert sum(c[0] == 'job' for c in route.calls) == 1
+
+
+@pytest.mark.parametrize('output_format,expected', [
+    ('unicode', '⠁\n⠃\n'.encode('utf-8')), ('brf', b'A\r\nB\r\n'),
+])
+def test_real_file_publication_after_failed_picker_reopen(route, monkeypatch, output_format, expected):
+    from carr_library.research.export_file import capture_export_destination
+    route.original.root.mkdir()
+    original = b'first\r\nsecond\r\n'
+    route.source.write_bytes(original)
+    route.target.write_bytes(b'prior approved work')
+    route.state.output = int(output_format == 'brf')
+    monkeypatch.setattr(braille_export, 'export_reading_file', route.real_export)
+    monkeypatch.setattr(braille_export, 'translate_text', lambda *args, **kwargs: '⠁\n⠃\n')
+    monkeypatch.setattr(export_destination, 'approve_export_destination',
+        lambda parent, path, *, private_root: capture_export_destination(path, private_root=private_root))
+
+    def mutate(stage):
+        if stage == 'target-path':
+            raise OSError('primary target read')
+        if stage == 'target-destroy':
+            raise RuntimeError('secondary target cleanup')
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    assert 'primary target read' in route.calls[-1][1]
+    assert 'secondary target cleanup' in route.calls[-1][1]
+    assert not any(c[0] == 'job' for c in route.calls)
+    assert route.source.read_bytes() == original
+    assert route.target.read_bytes() == b'prior approved work'
+
+    route.state.mutate = lambda stage: None
+    document_conversion.export_braille(route.frame)
+    jobs = [c for c in route.calls if c[0] == 'job']
+    assert len(jobs) == 1
+    receipt = jobs[0][2]()
+    jobs[0][3](receipt)
+    assert receipt.path == route.target and receipt.cleanup_warning is None
+    assert route.target.read_bytes() == expected
+    assert route.source.read_bytes() == original
+    assert set(route.target.parent.iterdir()) == {route.original.root, route.source, route.target}

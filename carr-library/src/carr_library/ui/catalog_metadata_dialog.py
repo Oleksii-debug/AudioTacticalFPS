@@ -72,7 +72,19 @@ class MetadataDialog(wx.Dialog):
     def __init__(self, parent, current, *, save, executor):
         tr = dialog_translator(parent, _UK)
         super().__init__(parent, title=tr('Edit book metadata'), size=(620, 650))
-        self._initialize_metadata_state(parent, save=save, executor=executor)
+        try:
+            self._initialize_metadata_state(parent, save=save, executor=executor)
+            self._build_metadata_form(current)
+        except Exception:
+            # The caller cannot destroy an instance whose constructor failed.
+            # Preserve the original diagnostic even if native cleanup fails.
+            try:
+                self.Destroy()
+            except Exception:
+                pass
+            raise
+
+    def _build_metadata_form(self, current):
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self, label=self.tr(
             'Title and authors apply to every edition of this work.\n'

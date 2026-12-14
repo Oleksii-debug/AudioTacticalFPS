@@ -65,7 +65,8 @@ def _without_markers(script):
 
 
 def _audio(plan):
-    if any(scene.music and scene.music.direction for scene in plan.scenes):
+    if any(scene.music and (scene.music.direction or scene.music.description)
+           for scene in plan.scenes):
         return replace(plan, original_script='', markers=())
     return replace(plan, original_script='', schema_version=plan.render_schema_version,
                    markers=(), audio_schema_version=None)
