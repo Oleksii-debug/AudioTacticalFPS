@@ -4991,7 +4991,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:15:14Z",
+  "updated_utc": "2026-12-14T17:20:24.139Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9076,5 +9076,72 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
     ]
+  },
+  "res15_d17b_receiver_preimage_refresh_20261214": {
+    "recorded_utc": "2026-12-14T17:20:24.139Z",
+    "status": "RECEIVER_PREIMAGE_REFRESH_NO_PATH_CONFLICT_EXACT_CI_PENDING",
+    "direction": "D17-B",
+    "active_pr": 4364,
+    "active_head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_exact_run": 49335737022,
+    "active_jobs": {
+      "ubuntu": {
+        "id": 151816939914,
+        "status": "queued"
+      },
+      "windows": {
+        "id": 151816940498,
+        "status": "queued"
+      }
+    },
+    "preferred_successor_commit": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "preferred_successor_parent": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_tree": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+    "receiver_delta_from_previous": {
+      "previous_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "commits": 1,
+      "paths": [
+        "carr-library/src/carr_library/reader/_capture_original.py",
+        "carr-library/tests/reader/test_book_source.py"
+      ]
+    },
+    "receiver_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "donor_base_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "workflow_preimage_unchanged": true,
+    "existing_test_preimages_unchanged_on_receiver": {
+      "carr-library/tests/assistant/test_res09_local_header_budget.py": "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+      "carr-library/tests/e2e/test_res06_local_llm_wait.py": "43be96c8e71d16bde7becfad1f57418742352f16",
+      "carr-library/tests/packaging/test_res14_exclusive_publication_process.py": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1"
+    },
+    "new_receiver_paths_absent": [
+      "carr-library/src/carr_library/audio/windows_job.py",
+      "carr-library/tests/audio/test_windows_job_limits.py"
+    ],
+    "receiver_product_run": {
+      "id": 49345141653,
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "status": "pending",
+      "jobs": 0
+    },
+    "helper_replay": {
+      "status": "PASS",
+      "passed": 7,
+      "failed": 0,
+      "scope": "Existing APSTEP41 exact flags-based isolated CPython helper replay; four positive resource modes and three negative receipt mismatch cases."
+    },
+    "verified_scope": "Fresh receiver comparison after #2204 advanced to d51f87e. Current receiver workflow preimage is byte-identical to #4364 base. The three existing test paths changed by #4364 are byte-identical to their base preimages on the current receiver; the new windows_job.py and test_windows_job_limits.py paths are absent. This establishes no current path conflict for later composition, not integration or CI acceptance.",
+    "blocker": "Exact #4364 Ubuntu/Windows Source+Installed run 49335737022 remains pending with both jobs queued. Current product run 49345141653 is pending with zero jobs. Native Windows Job Object/child-process execution, installed-wheel qualification and current product qualification are NOT_RUN.",
+    "next_action": "Keep #4364 head frozen until 49335737022 is terminal. Then re-read live #2204 head and all six changed-path preimages. If both exact OS jobs PASS, compose qualified D17-B source/tests and selector plus preferred flags-based successor onto the fresh receiver; verify exact postimages and run fresh exact-head Ubuntu/Windows Source+Installed. Inspect primary logs, JUnit and installed origins. Preserve native Windows Job Object, owner authorization and D17-C as separate gates.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707617012"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
