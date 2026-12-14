@@ -263,11 +263,17 @@ def test_document_standalone_close_failure_is_not_success(tmp_path, monkeypatch)
             self.stream = stream
 
         def __enter__(self):
-            return self.stream
+            return self
 
         def __exit__(self, *args):
             self.stream.close()
             raise failure
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            return self.stream.read(size)
 
     def wrap(fd, *args, **kwargs):
         stream = original_fdopen(fd, *args, **kwargs)
