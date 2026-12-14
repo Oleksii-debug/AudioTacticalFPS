@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:40:55.020Z",
+  "updated_utc": "2026-12-14T16:40:34Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -11095,5 +11095,30 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "release_status_unchanged": "IN_PROGRESS"
+  },
+  "latest_apstep38_execution": {
+    "observed_at": "2026-12-14T16:40:34Z",
+    "status": "D17B_CPU_ONLY_RECEIPT_SUCCESSOR_PREPARED_CI_NOT_RUN",
+    "direction": "D17-B",
+    "pr": 4364,
+    "receiver_base": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "active_candidate_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_candidate_run": {
+      "id": 49335737022,
+      "status": "pending",
+      "jobs": [
+        151816939914,
+        151816940498
+      ]
+    },
+    "scratch_branch": "scratch/res15-cpu-only-receipt-20261214",
+    "scratch_commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/windows_job.py",
+      "carr-library/tests/audio/test_windows_job_limits.py"
+    ],
+    "result": "Receipt reports only actual applied limits; CPU-only uses CPU_AFFINITY and None for absent memory. Combined P8 memory+CPU remains JOB_COMMITTED_MEMORY with both values.",
+    "verification": "Focused CPython/Linux helper replay passed combined, memory-only, CPU-only and nine invalid inputs with controlled native API doubles. No repository pytest or native Windows acceptance.",
+    "next_action": "Wait for exact current #4364 run 49335737022 to become terminal. Inspect both OS and installed-wheel receipts. Then advance the same PR branch from expected head 54a730 to 7757d10 and rerun exact Source+Installed. Do not merge or promote D17-B/D17-C until candidate and donor gates pass."
   }
 }
