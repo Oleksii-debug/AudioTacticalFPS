@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:22:10.496Z",
+  "updated_utc": "2026-12-14T14:23:25Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "[object Object]\n\nAPSTEP19 live reconciliation (2026-12-14T14:20:30.343Z) supersedes older receiver snapshots: #2204 receiver 1043895 / tree 5ee9ebb; canonical 34f3299 / tree 1f40cc3; merge base c03bda; 2,099 receiver-only / 4 canonical-only commits, but all five canonical #3045 postimages are byte-identical in receiver. #4cdafe application is an ancestor (1,101 commits ahead, 0 behind; 300 changed paths are 49 workflow + 251 docs, zero src/tests/packaging). Accepted #2227 C12 merge 2dce22 is an ancestor. #3006 remains 10 exact / 8 evolved / 0 absent; keep current receiver. Current selector 55/55; two missing modules are owned by #4342/#4344. Parent run #49303383352 and exact source runs remain queued; no current-head product Source+Installed run. Live DNN count is 33/54 DONE, 9 IN_PROGRESS, 11 BLOCKED, 1 OPEN (do not repeat stale 34/54). Next: consume exact runs, rebase/recompose stale-base PRs after PASS, then add only missing selectors and trigger full current-head Source+Installed. No CEU promotion.\n\nAPSTEP20 2026-12-14: receiver advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 (+6 disjoint paths since 1043895). The exact parent product run 49307245062 is PENDING with zero direct jobs; 23 PR workflows are 3 pending, 12 queued, 8 skipped, zero terminal FAIL. Three source candidates are active: D03 #4344 head2e38793/run49307005104 (five Windows cohorts queued; _read Stop plus _snapshot cleanup process-control); D08 #4333 head7d76b19/run49306194898 (Windows/Linux queued; corrected 16-byte AVI fixture); D16 #4343 head7b08e7e/run49306921232 (Windows/Linux queued; 27 new regressions including native close process-control). All six changed-path preimages were re-read on 9161 and remain exact. No source CI PASS or CEU promotion. Consume exact runs, then re-read receiver and compose expected-head updates; keep D03-B IN_PROGRESS, D08-C BLOCKED, D16-B BLOCKED.\n\nAPSTEP19 run-status refresh: old product run 49296993642 on superseded 379e38d is now CANCELLED before any job materialized (not FAIL). Parent source-admission run 49303383352 remains QUEUED on exact receiver 1043895; exact #4341/#4342/#4343/#4344 source runs remain queued/pending. No current-head full product Source+Installed run exists.",
+  "next_action": "[object Object]\n\nAPSTEP19 live reconciliation (2026-12-14T14:20:30.343Z) supersedes older receiver snapshots: #2204 receiver 1043895 / tree 5ee9ebb; canonical 34f3299 / tree 1f40cc3; merge base c03bda; 2,099 receiver-only / 4 canonical-only commits, but all five canonical #3045 postimages are byte-identical in receiver. #4cdafe application is an ancestor (1,101 commits ahead, 0 behind; 300 changed paths are 49 workflow + 251 docs, zero src/tests/packaging). Accepted #2227 C12 merge 2dce22 is an ancestor. #3006 remains 10 exact / 8 evolved / 0 absent; keep current receiver. Current selector 55/55; two missing modules are owned by #4342/#4344. Parent run #49303383352 and exact source runs remain queued; no current-head product Source+Installed run. Live DNN count is 33/54 DONE, 9 IN_PROGRESS, 11 BLOCKED, 1 OPEN (do not repeat stale 34/54). Next: consume exact runs, rebase/recompose stale-base PRs after PASS, then add only missing selectors and trigger full current-head Source+Installed. No CEU promotion.\n\nAPSTEP20 2026-12-14: receiver advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 (+6 disjoint paths since 1043895). The exact parent product run 49307245062 is PENDING with zero direct jobs; 23 PR workflows are 3 pending, 12 queued, 8 skipped, zero terminal FAIL. Three source candidates are active: D03 #4344 head2e38793/run49307005104 (five Windows cohorts queued; _read Stop plus _snapshot cleanup process-control); D08 #4333 head7d76b19/run49306194898 (Windows/Linux queued; corrected 16-byte AVI fixture); D16 #4343 head7b08e7e/run49306921232 (Windows/Linux queued; 27 new regressions including native close process-control). All six changed-path preimages were re-read on 9161 and remain exact. No source CI PASS or CEU promotion. Consume exact runs, then re-read receiver and compose expected-head updates; keep D03-B IN_PROGRESS, D08-C BLOCKED, D16-B BLOCKED.\n\nAPSTEP19 run-status refresh: old product run 49296993642 on superseded 379e38d is now CANCELLED before any job materialized (not FAIL). Parent source-admission run 49303383352 remains QUEUED on exact receiver 1043895; exact #4341/#4342/#4343/#4344 source runs remain queued/pending. No current-head full product Source+Installed run exists.\n\nExact parent gate refresh: current receiver 9161bd33 has product completion push run49307245062 PENDING with zero direct jobs, and parent PR source-admission run49307257225 QUEUED (job151714952098; final build/install explicitly NOT_RUN). Consume the three exact D03/D08/D16 source runs and current parent admission independently; do not infer product installation or release acceptance from parent admission.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8666,7 +8666,14 @@
       "skipped": 8,
       "terminal_fail": 0
     },
-    "no_product_acceptance": true
+    "no_product_acceptance": true,
+    "parent_source_admission_run": {
+      "id": 49307257225,
+      "status": "queued",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "job_id": 151714952098,
+      "scope": "source admission only; final build/install NOT_RUN"
+    }
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -9149,11 +9156,11 @@
         "run_id": 49307005104,
         "run_status": "queued",
         "jobs": [
-          151694462674,
-          151694462919,
-          151694463062,
-          151694463077,
-          151694463168
+          151714045092,
+          151714045705,
+          151714045718,
+          151714045781,
+          151714045927
         ],
         "changed_paths": [
           "carr-library/src/carr_library/reader/reading_state.py",
@@ -9164,7 +9171,25 @@
           "test": "4540016507f2ca6184d43d689232d877facd6f9d"
         },
         "receiver_preimages_match": true,
-        "verified_scope": "_read Stop after snapshot error plus _snapshot descriptor/stream cleanup process-control propagation; six new cleanup signal cases; control-flow fragment replay 3/3 swallowed baseline -> 3/3 propagated after fix."
+        "verified_scope": "_read Stop after snapshot error plus _snapshot descriptor/stream cleanup process-control propagation; six new cleanup signal cases; control-flow fragment replay 3/3 swallowed baseline -> 3/3 propagated after fix.",
+        "job_names": [
+          "book-integrity",
+          "native",
+          "reader",
+          "media-integrity",
+          "paced"
+        ],
+        "superseded_run": {
+          "id": 49301424570,
+          "head_sha": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+          "jobs": [
+            151694462674,
+            151694462919,
+            151694463062,
+            151694463077,
+            151694463168
+          ]
+        }
       },
       {
         "direction": "D08",
@@ -9212,6 +9237,13 @@
       }
     ],
     "acceptance": "All three exact source runs remain queued; no CI PASS is claimed. D03-B remains IN_PROGRESS; D08-A/B historical DONE unchanged and D08-C BLOCKED; D16-B BLOCKED for physical keyboard/audio/NVDA. Current full product run pending with zero direct jobs. No CEU promotion or release acceptance.",
-    "next_action": "Consume exact current-head runs 49307005104 (#4344), 49306194898 (#4333), and 49306921232 (#4343). Inspect all platform jobs, primary logs and JUnit. Re-read the three sets of receiver preimages at 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 immediately before integration. Compose #4333's declared-extent function-level change with the other RES-08 cursor-restoration lanes only after all their exact gates pass; do not overwrite media_worker.py wholesale. After qualified source PRs are received, update only missing product selectors and require a full Source+Installed run on the exact receiver successor. No CEU promotion from queued runs."
+    "next_action": "Consume exact current-head runs 49307005104 (#4344), 49306194898 (#4333), and 49306921232 (#4343). Inspect all platform jobs, primary logs and JUnit. Re-read the three sets of receiver preimages at 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 immediately before integration. Compose #4333's declared-extent function-level change with the other RES-08 cursor-restoration lanes only after all their exact gates pass; do not overwrite media_worker.py wholesale. After qualified source PRs are received, update only missing product selectors and require a full Source+Installed run on the exact receiver successor. No CEU promotion from queued runs.\n\nAPSTEP20 queue refresh: exact D03 run49307005104 exposes five queued jobs 151714045092 (book-integrity), 151714045705 (native), 151714045718 (reader), 151714045781 (media-integrity), 151714045927 (paced). The earlier IDs 151694462674/151694462919/151694463062/151694463077/151694463168 belong only to superseded run49301424570. Parent receiver run49307257225 is queued on exact 9161bd33, but it is source-admission only; final build/install NOT_RUN. Product completion push run49307245062 remains PENDING with zero direct jobs. No acceptance.",
+    "parent_source_admission": {
+      "run_id": 49307257225,
+      "status": "queued",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "job_id": 151714952098,
+      "scope": "source admission only; final build and install NOT_RUN"
+    }
   }
 }
