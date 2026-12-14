@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T21:21:21.889Z",
+  "updated_utc": "2026-12-14T21:22:18.297Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12271,14 +12271,18 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285971204/job/151640605240",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49308770979/job/151720321298",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49308770979/job/151720321946",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ae166fe3b4902670cf187862e0c242b3488c58...f5c4923575fd4908012583166f60759b83e12e4a"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ae166fe3b4902670cf187862e0c242b3488c58...f5c4923575fd4908012583166f60759b83e12e4a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394392349"
     ],
-    "verified_scope": "Exact 10254d3 run49285971204 both jobs SUCCESS, independently read primary logs: Linux80 strict receipts/2019 passing executions, Windows85/2004, zero strict failed/skipped/nonzero; 6 writer and 47 desktop preferences cases per OS; Windows source-native 98 checks EN and 98 UK PASS. Live preimages of preferences.py and workflow identical to composed donor parent; audio/jobs.py, data_paths.py, desktop preferences test identical donor/live. Expected-head normal merge #4270 into #2204 f5c4923575fd4908012583166f60759b83e12e4a, exact live parent compare four intended paths, all four blobs identical donor/merge. PR closed merged readback. Later live source changes prevent whole native suite promotion. #4200 run49308770979 both jobs FAIL at shared progress JUnit receipt assertion, not pytest failure: 350 recording dialog,98 preview lifecycle,52 operation progress,24 shared progress + subtests each OS PASS, then assertion 0. No merge or PASS of that gate. Archive downloads/rehash NOT_RUN. Historical D15-A/B/C unchanged.",
+    "verified_scope": "Exact 10254d3 run49285971204 both jobs SUCCESS, independently read primary logs: Linux80 strict receipts/2019 passing executions, Windows85/2004, zero strict failed/skipped/nonzero; 6 writer and 47 desktop preferences cases per OS; Windows source-native 98 checks EN and 98 UK PASS. Live preimages of preferences.py and workflow identical to composed donor parent; audio/jobs.py, data_paths.py, desktop preferences test identical donor/live. Expected-head normal merge #4270 into #2204 f5c4923575fd4908012583166f60759b83e12e4a, exact live parent compare four intended paths, all four blobs identical donor/merge. PR closed merged readback. Later live source changes prevent whole native suite promotion. #4200 run49308770979 both jobs FAIL at shared progress JUnit receipt assertion, not pytest failure: 350 recording dialog,98 preview lifecycle,52 operation progress,24 shared progress + subtests each OS PASS, then assertion 0. No merge or PASS of that gate. Archive downloads/rehash NOT_RUN. Historical D15-A/B/C unchanged. Exact workflow requires 16 distinct named suppression races and five settlement cases. #4200 and live f5c4923 lack the race function entirely; both #4200 target preimages still match live (operation_progress.py 8291f2d3, test 45233787). D04/D16 state already documents #4349 predecessor 01a69f7 dual-OS 613 PASS each, but current successor ecf9e09a386bf32601d3f98fd90bd55458664c76 changed both dependency blobs and run49394392349 is queued, independently confirmed. Do not copy stale predecessor or duplicate owner patch.",
     "pending_pr": [
       4233,
       4224,
       4278,
-      4200
+      4200,
+      4349
     ],
     "pending_run": [
       49383376684,
@@ -12287,11 +12291,12 @@
       49345794848,
       49359557576,
       49359557561,
-      49359557578
+      49359557578,
+      49394392349
     ],
-    "blocker": "#4200 exact gate failed at receipt assertion; other listed runs queued. Physical NVDA, independent quality, final package separate.",
-    "next_action": "Do not remerge #4270. Inspect #4200 shared progress gate missing required race cases, compare live claim and test definitions; restore exact missing coverage without weakening assertion, then consume natural CI. Consume pending #4233/#4224/#4278 exact results. No common-candidate promotion.",
-    "updated_utc": "2026-12-14T21:21:21.889Z",
+    "blocker": "#4200 source gate failed because required 16 suppression cases absent; existing #4349 successor exact qualification queued, no competing patch. Other pending runs queued; physical NVDA, independent quality and final package separate.",
+    "next_action": "Consume current #4349 exact run49394392349; only after terminal qualification integrate its source/test dependency on live #2204, then reconcile #4200 two-path scope and qualify natural CI with unchanged strict assertion. Consume pending #4233/#4224/#4278. #4270 already merged; no repeat. No new CEU/common-candidate promotion.",
+    "updated_utc": "2026-12-14T21:22:18.297Z",
     "new_done_ceu_ids": []
   }
 }
