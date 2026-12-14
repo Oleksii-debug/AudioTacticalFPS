@@ -757,3 +757,50 @@ def test_merge_history_copy_late_stop_after_source_read_failure_and_close(
     assert target.read_bytes() == payload
     assert source.read_bytes() == payload
 
+@pytest.mark.parametrize('phase', ['base', 'archive', 'files'])
+def test_merge_history_late_stop_after_inventory_scan_failure_and_close(
+        tmp_path, monkeypatch, phase):
+    from threading import Event
+
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    base = archive.parent
+    target = {'base': base, 'archive': archive, 'files': archive / 'files'}[phase]
+    before = tree_bytes(tmp_path)
+    stop = Event()
+    scandir = history.os.scandir
+
+    class FailedInventory:
+        def __init__(self, path):
+            self.path = Path(path)
+            self.scan = scandir(path)
+
+        def __enter__(self):
+            self.scan.__enter__()
+            return self
+
+        def __iter__(self):
+            raise OSError('injected merge-history inventory failure')
+
+        def __exit__(self, *exc):
+            result = self.scan.__exit__(*exc)
+            stop.set()
+            return result
+
+    def observed_scandir(path):
+        if Path(path) == target:
+            return FailedInventory(path)
+        return scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history.os, 'scandir', observed_scandir)
+        with pytest.raises(InterruptedError) as caught:
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    assert any('also failed: OSError' in note for note in caught.value.__notes__)
+    assert archive.is_dir()
+    assert tree_bytes(tmp_path) == before
+
+    # Retry reads the same retained inventory after the caller handles Stop.
+    assert history.state_paths(tmp_path)
+    assert tree_bytes(tmp_path) == before
+
