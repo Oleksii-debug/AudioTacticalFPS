@@ -4575,7 +4575,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T16:20:44Z",
+  "updated_utc": "2026-12-14T16:25:02.310Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4908,5 +4908,68 @@
     },
     "updated_utc": "2026-12-14T16:20:44Z",
     "new_ceu": 0
+  },
+  "res04_legacy_dshow_complete_rows_apstep24_20261214": {
+    "status": "INDEPENDENT_EXACT_SOURCE_FRAGMENT_REPLAY_PASS_CI_PENDING",
+    "recorded_utc": "2026-12-14T16:25:02.310Z",
+    "pr": 4362,
+    "candidate_sha": "85220591b829133f070ac687426ff7387cc647f8",
+    "receiver_base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/recording.py",
+      "carr-library/tests/audio/test_res04_dshow_inventory_authority.py"
+    ],
+    "blobs": {
+      "source": "af9e26f133879b4e4ef2ce188d4227576ad06c65",
+      "tests": "d01ee166c867e416afe1d7b5f43de72abec0ffe5"
+    },
+    "independent_replay": {
+      "environment": "ChatGPT isolated CPython replay; exact parser function and row-matching branch from the fetched candidate source; no repository checkout, no physical/native device.",
+      "malformed_cases": 6,
+      "malformed_prefixes": [
+        "diagnostic:",
+        "unrecognized row:",
+        "warning:"
+      ],
+      "dimensions": [
+        "Alternative name suffix after a valid microphone row",
+        "Typed device-row suffix after a preceding microphone row"
+      ],
+      "baseline": "6/6 malformed cases admitted false data: either a diagnostic alternative was attached to the previous microphone or a diagnostic typed-row suffix was treated as a microphone.",
+      "candidate": "3/3 malformed alternative suffixes raise the expected ValueError; 3/3 malformed typed-row suffixes clear the stale selection and only the later complete Ukrainian microphone row is retained.",
+      "positive_controls": {
+        "count": 4,
+        "cases": [
+          "legacy section-based untyped device row",
+          "modern complete typed row",
+          "interleaved unowned diagnostic",
+          "video-to-audio transition"
+        ],
+        "result": "4/4 preserved"
+      },
+      "scope": "Exact parse_devices fragment replay only; not full pytest module, Windows DirectShow, physical capture, installed package, NVDA or D04-B/D04-C acceptance."
+    },
+    "exact_source_run": {
+      "id": 49333514236,
+      "head_sha": "85220591b829133f070ac687426ff7387cc647f8",
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151808881312,
+          "os": "ubuntu-24.04",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151808882106,
+          "os": "windows-2022",
+          "status": "QUEUED"
+        }
+      ]
+    },
+    "expected_ci": "43 collected inventory cases; require both exact-head OS jobs PASS and inspect primary logs/JUnit for full module execution.",
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume natural exact-head run 49333514236; require Ubuntu job 151808881312 and Windows job 151808882106 PASS, verify all 43 inventory cases including the six added assertions, then re-read receiver preimages before expected-head integration. Keep D04-B/C separate for physical/native capture, playback, installed app, keyboard/NVDA and independent listening."
   }
 }
