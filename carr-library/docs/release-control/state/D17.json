@@ -7353,5 +7353,97 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/StartLocalResearchModel.cmd"
     ],
     "next_action": "Do not move #4324 while its Windows job is still running. After run 49263650054 is terminal, inspect the Windows log/JUnit as well. Then apply the two-launcher fixture-only correction on a successor of #4324, rerun exact Ubuntu/Windows source qualification, and inspect all logs/JUnit. Keep the production embedded-NUL guard unaccepted until that exact gate passes. Separately keep #3933 policy run 49289548082 pending; only after both required donor gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before the narrow source-lock reseal. Preserve D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res15_d17_res14_prerequisite_first_causal_fail_20261214_1657z": {
+    "observed_at": "2026-12-14T16:57:00+01:00",
+    "run": {
+      "id": 49263650054,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "workflow": "RES-14 signed update path and publication source qualification",
+      "branch": "res14/publication-nul-ci-20261214",
+      "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+      "status": "in_progress"
+    },
+    "jobs": [
+      {
+        "id": 151563709846,
+        "os": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 151563710633,
+        "os": "windows-2022",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "first_causal_failure": {
+      "step": "Synthetic bundle admission and sealed setup source regression",
+      "step_number": 12,
+      "test_file": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "first_exception": "FileNotFoundError: fixture/packaging/SetupLocalResearchModel.cmd",
+      "failing_cases": 47,
+      "root_cause": "The synthetic layout fixture predates the research-model setup sources. It creates neither the two top-level .cmd files and setup_local_research_model.py nor the research-model-setup metadata directory/files. Its _SETUP_FILES inventory also omits those nine sources. Consequently all positive bundle tests and the negative missing-source parameter cases fail early on the same first missing file; this is one fixture defect, not 47 independent product failures.",
+      "cascading_step": "Require complete successful source qualification reports",
+      "earlier_passes": [
+        "Trusted paths: 44 passed, 0 failed, 0 skipped",
+        "Update admission: 60 passed, 0 failed, 0 skipped"
+      ],
+      "production_source_check": "All nine missing fixture inputs exist in the exact run revision; no production source file is missing.",
+      "production_file_shas": [
+        {
+          "path": "carr-library/packaging/SetupLocalResearchModel.cmd",
+          "sha": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563"
+        },
+        {
+          "path": "carr-library/packaging/StartLocalResearchModel.cmd",
+          "sha": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826"
+        },
+        {
+          "path": "carr-library/packaging/setup_local_research_model.py",
+          "sha": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/source-lock.json",
+          "sha": "1c57e69e25034332cfa967fde4cbfbfb07748e26"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/LLAMA_LICENSE.txt",
+          "sha": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/LLVM_LICENSE.txt",
+          "sha": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/QWEN3_LICENSE.txt",
+          "sha": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/QWEN3_MODEL_CARD.md",
+          "sha": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59"
+        },
+        {
+          "path": "carr-library/packaging/research-model-setup/QUANT_MODEL_CARD.md",
+          "sha": "fc6f1f0448ef9b72b0627f7241354dfa76e20966"
+        }
+      ]
+    },
+    "prepared_successor": {
+      "commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "parent": "da4069177a307a67f5e945e047b25af37e491a89",
+      "changed_path": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "old_blob": "c156eafde75b588866e9fb4e01c9a3970ef81d30",
+      "new_blob": "3f5621433e454e0d77003dc51a19c67bbba9451e",
+      "change": "Add the nine research-model setup inputs to the fixture directory, top-level placeholder creation and _SETUP_FILES exact-byte inventory. Existing positive exact-byte sealing and negative no-publication parameterized tests then cover these sources.",
+      "published_to_branch": false,
+      "ci_triggered": false
+    },
+    "ubuntu_artifact": {
+      "id": 16776205850,
+      "sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e"
+    },
+    "next_action": "Let Windows job 151563710633 reach terminal state. Then update existing branch res14/publication-nul-ci-20261214 from expected head da4069177a307a67f5e945e047b25af37e491a89 to prepared commit bdf89f81bfa92ee6ed689147bf3612aada68bccf. Consume the new exact source run on both OS; verify the nine added inputs are exercised by the positive byte/hash test and the negative no-publication matrix. Do not merge or promote D17-B until source, native and live receiver gates pass."
   }
 }
