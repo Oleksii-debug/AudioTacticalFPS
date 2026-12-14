@@ -1740,7 +1740,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T17:18:11Z",
+  "updated_utc": "2026-12-14T17:38:08Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2012,5 +2012,101 @@
     "blocker": "Windows production-source job151593211887 still in_progress; actual supplied ASR/acoustic quality, physical NVDA and common candidate unaccepted.",
     "next_action": "Consume remaining exact Windows production-source job; coordinate existing #4183, preserve integrated APT and parallel #4309 selectors. Use exact source/test postimages and compose permanent branch admission onto current receiver, retire temporary graph selector, target material dependency requalification without duplicate active runs; no broad merge.",
     "updated_utc": "2026-12-14T17:18:11Z"
+  }
+,
+  "res07_live_receiver_recomposition_apstep12_20261214": {
+    "recorded_utc": "2026-12-14T17:38:08Z",
+    "status": "CURRENT_RECEIVER_RECOMPOSED_EXACT_HEAD_SOURCE_QUALIFICATION_QUEUED",
+    "direction": "D07-A",
+    "candidate_sha": "7df3917c1c0f0228068f7a46f84afa44f0610b96",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+    "donor_sha": "de99845399f598271c574abef264bd59eb41b985",
+    "candidate_tree_sha": "07548bfb1baa44f933d6935d503e26bceaa9aa09",
+    "compare": {
+      "ahead_by": 6,
+      "behind_by": 0,
+      "changed_paths": [
+        ".github/workflows/res07-source-qualification.yml",
+        "carr-library/src/carr_library/transcription_subtitles.py",
+        "carr-library/tests/test_transcription_subtitles.py"
+      ]
+    },
+    "preimage_checks": {
+      "source": {
+        "receiver_preimage": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11",
+        "donor_postimage": "53edebcbb06ba289f0058d0a1be445ce528ae3b0"
+      },
+      "test": {
+        "receiver_preimage": "773c7c1c7efdbfb61deac4713800507599fb2233",
+        "donor_postimage": "423951862936414469abec64c79ed71485cf4b6c"
+      },
+      "runtime_dependencies_unchanged": {
+        "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368",
+        "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+        "transcription_timing.py": "7d80400aca9edfbf4048e297ae3f5d318e277b5d",
+        "ui/transcription_subtitle_editor.py": "89775bfac699d46a0629787af8ad8fc19791eea1",
+        "transcription_exports.py": "439330631c9dc53d442cf8e2ec80fc671be4f3a5",
+        "application.py": "d7fdb166ecdcb1639371ecd00f66e225ef46b389"
+      },
+      "current_workflow_preserved_and_product_base_added": true,
+      "temporary_graph_selector_not_carried": true
+    },
+    "source_run": {
+      "id": 49350160224,
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151868927860,
+          "name": "native-installed",
+          "status": "queued"
+        },
+        {
+          "id": 151868928392,
+          "name": "production-source (windows-2022)",
+          "status": "queued"
+        },
+        {
+          "id": 151868928589,
+          "name": "production-source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151868928866,
+          "name": "process-boundary (windows-2022)",
+          "status": "queued"
+        },
+        {
+          "id": 151868929118,
+          "name": "process-boundary (ubuntu-24.04)",
+          "status": "queued"
+        }
+      ]
+    },
+    "historical_donor_evidence": [
+      {
+        "run_id": 49272242967,
+        "status": "success",
+        "scope": "Windows/Ubuntu source and Windows installed/native; not current-head qualification."
+      },
+      {
+        "run_id": 49272231590,
+        "status": "success",
+        "scope": "Windows/Ubuntu graph tests; not current-head qualification."
+      }
+    ],
+    "verified_scope": "The exact four-path donor delta was reduced to three paths on live receiver d51f87. Source/test preimages and six direct runtime dependency blobs are identical across the donor merge base and live receiver. Donor logs show Linux 67/67 subtitle tests and 23/23 export tests; Windows source required suites passed; installed Windows probe loaded actual wx controls and installed-package modules. Inference and NVDA remain NOT_RUN. No CEU is promoted.",
+    "blocker": "Fresh exact-head source/native/process qualification 49350160224 is queued. The product push qualification has not run on the resulting receiver because this PR is not merged.",
+    "next_action": "Consume run 49350160224 once terminal; inspect Windows/Ubuntu primary logs and JUnit, native installed wheel identity and artifact. If all required jobs pass, merge PR #4183 using expected head 7df3917c1c0f0228068f7a46f84afa44f0610b96, then consume the push-triggered product completion run on the resulting receiver SHA. Keep D07-A IN_PROGRESS and D07-B/C separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4183",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350160224",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49272242967",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49272231590",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/d51f87eebcf2406aea7341f38c6686ce32a051da...7df3917c1c0f0228068f7a46f84afa44f0610b96"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "updated_utc": "2026-12-14T17:38:08Z"
   }
 }
