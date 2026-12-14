@@ -9,6 +9,10 @@ class QueryDialogs(NativeDialogs):
         import wx
         tr = saved_search_translator(parent)
         dialog = wx.Dialog(parent, title=title, size=(660, 460))
+        def destroy():
+            if dialog.Destroy() is False:
+                raise RuntimeError(tr('The saved search dialog did not confirm closure.'))
+
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
             controls = {}
@@ -38,15 +42,23 @@ class QueryDialogs(NativeDialogs):
             dialog.SetEscapeId(wx.ID_CANCEL)
             controls['name'].SetFocus()
             if dialog.ShowModal() != wx.ID_OK:
-                return None
-            index = field.GetSelection()
-            if type(index) is not int or index not in (0, 1):
-                raise ValueError(tr('Choose saved quotations or research notes.'))
-            return dict(name=controls['name'].GetValue().strip(),
-                        query=controls['query'].GetValue().strip(),
-                        field=('quote', 'note')[index], limit=limit.GetValue())
-        finally:
-            dialog.Destroy()
+                result = None
+            else:
+                index = field.GetSelection()
+                if type(index) is not int or index not in (0, 1):
+                    raise ValueError(tr('Choose saved quotations or research notes.'))
+                result = dict(name=controls['name'].GetValue().strip(),
+                              query=controls['query'].GetValue().strip(),
+                              field=('quote', 'note')[index], limit=limit.GetValue())
+        except BaseException as error:
+            try:
+                destroy()
+            except BaseException as cleanup:
+                error.add_note(tr('Saved search dialog cleanup also failed: {error}', error=cleanup))
+            raise
+        else:
+            destroy()
+            return result
 
 
 class QueryActions:
