@@ -4572,7 +4572,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T14:17:13.032Z",
+  "updated_utc": "2026-12-14T14:21:45Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4805,5 +4805,39 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303381984"
     ],
     "next_action": "Consume all four exact-head jobs from runs 49303368649 and 49303381984, require terminal PASS and inspect primary logs/JUnit. Re-read the three receiver preimages at the current #2204 head and receive only these three paths with expected-head protection. Keep D04-B and D04-C open until actual native microphone capture/playback, installed app and manual NVDA/listening evidence are recorded."
+  },
+  "res04_seven_path_composed_source_20261214": {
+    "status": "SOURCE_COMPOSITION_PREPARED_NOT_QUALIFIED_OR_INTEGRATED",
+    "candidate_sha": "a0c96c2996005c9e8ed3b95ed52355f931e6455c",
+    "tree_sha": "7c1759ad21de2c86ecfdf889f184a9b188ddef2c",
+    "receiver_base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "verified_scope": "Exact seven-path diff, ahead 1/behind 0, seven blob readbacks identical. Combined #4169 backup and PCM success cancellation, header donor 8f116eb17, #4316 PCM OSError precedence, #4340 two cleanup process-control catches. Preserved current receiver shared-progress 16+5 strict guard, 98 recording lifecycle and 25 backup minima; monitor minimum 48; separate native cleanup tests. No CI on this composition.",
+    "donor_heads": {
+      "4169": "a3a618f0ff6db25f8c93ea827fb8269e0f694e04",
+      "4316": "c3644194197ac50cbdc33df4b4340f909322f4e7",
+      "4340": "e8c0f7d8c32d75f8c6598f953e4567d4ca9c96b1",
+      "header": "8f116eb17dfb07c878cf6de4ebefe99bf82c6394"
+    },
+    "pending_pr": [
+      4169,
+      4316,
+      4340
+    ],
+    "pending_run": [
+      49289638718,
+      49289638887,
+      49297453957,
+      49297321339,
+      49303368649,
+      49303381984
+    ],
+    "blocker": "All listed source/native jobs queued when checked. No Windows real microphone, physical listening, NVDA or D04-B/C proof. No refs moved.",
+    "next_action": "Consume existing exact-head terminal primary logs/JUnit; re-read current receiver and expected owner heads; reconcile only seven source paths via #4169 owner lane, qualify exact combined head without duplicating CI. Keep D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a0c96c2996005c9e8ed3b95ed52355f931e6455c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2...a0c96c2996005c9e8ed3b95ed52355f931e6455c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169#issuecomment-7702331326"
+    ],
+    "updated_utc": "2026-12-14T14:21:45Z"
   }
 }
