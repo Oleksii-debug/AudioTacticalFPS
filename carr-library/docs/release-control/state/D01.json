@@ -988,7 +988,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T21:19:19Z",
+  "updated_utc": "2026-12-14T22:18:37Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1656,6 +1656,38 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026687"
     ],
     "updated_utc": "2026-12-14T21:19:19Z",
+    "new_done_ceu_ids": []
+  },
+  "res01_d01_scratch_d08_method_composition_20261214": {
+    "status": "COMPOSED_BLOB_READBACK_EXACT_NO_REF_MOVEMENT_DIALOGUE_PENDING",
+    "candidate_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+    "donor_sha": "bd9d0e419eccf168d400a14b08bf0a79018cf94a",
+    "receiver_sha": "f5c4923575fd4908012583166f60759b83e12e4a",
+    "pending_pr": [
+      4299,
+      4393,
+      4400
+    ],
+    "pending_run": [
+      49311217848,
+      49345937561,
+      49369257300,
+      49369257292
+    ],
+    "verified_scope": "Exact current #2204 has all 8 donor preimages. Frozen successor #4400 has 7 unchanged preimages; only audio_studio.py differs due to D08. Compared exact source bytes: receiver and successor kx47_voice method identical, donor differs exclusively inside this method. Composed donor method with successor prefix and suffix preserved byte-for-byte, wrote Git blob and read back full 197563-character content, verified exact equality. _run keyword stop_playback supported on successor. No branch or PR head modified; no new CI. Reconstruct by replacing unique method from its def line to next class method def, only if expected blob and method preimage still match. This is a staged blob, not an integrated or qualified commit.",
+    "path": "carr-library/src/carr_library/ui/audio_studio.py",
+    "base_blob": "ab4721814ed35f308d94e3c7b19d646f4f058553",
+    "successor_preimage": "e18e8f54a3ffeb9dfd30bb3df71cb3e23a974675",
+    "donor_postimage": "af0a55b89a88fda58daaabec1a5e982aaeb087b4",
+    "composed_blob": "94f85f4babf8eb7f223a9867d0bb26064a7bda86",
+    "blocker": "Both dialogue jobs 151961933482/151961933970 remain queued; #4373 and #4393 jobs also queued. Authorized OpenVoice runtime, model/reference/output rights and independent acoustic quality remain absent.",
+    "next_action": "Consume exact dialogue receipt, then receive 7 original donor postimages plus composed audio_studio blob (revalidate latest expected head and contract; recreate blob from deterministic method replacement if not retained). Preserve D08 prefix/suffix. Qualify affected recovery/Studio UI on integrated source. Do not duplicate queued CI or mutate frozen candidates. D01-A/C BLOCKED, B DONE.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217848"
+    ],
+    "updated_utc": "2026-12-14T22:18:37Z",
     "new_done_ceu_ids": []
   }
 }
