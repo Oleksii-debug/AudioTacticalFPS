@@ -802,7 +802,7 @@ def test_discover_languages_second_capture_allocation_failure_preserves_preset_a
 
     def command(args):
         if args[-1] == '--version':
-            output = 'tesseract 5.5.0\\n'
+            output = 'tesseract 5.5.0\n'
         else:
             output = report('eng', 'ukr')
         code = f'import sys; sys.stdout.write({output!r})'
