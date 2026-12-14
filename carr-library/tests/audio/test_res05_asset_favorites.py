@@ -355,3 +355,58 @@ def test_favorite_collision_reuse_preserves_distinct_metadata_after_each_reopen(
     saved = [entry.value for entry in ManagedProjects(app.root).audio_favorites()
              if entry.project_id == receiver.project_id]
     assert saved == retained
+
+
+@pytest.mark.parametrize('boundary', ['path', 'read-invalid', 'read-valid', 'invalid-without-stop'])
+def test_favorite_recipe_stop_preserves_saved_project_and_retry(project, monkeypatch, boundary):
+    from carr_library.assistant import models
+    from carr_library.reader import narration_text
+
+    app, studio, source, clip_id, fields, recipe = project
+    request = {'action': 'favorite', 'scene_id': 'scene-000001', 'clip_id': clip_id, 'fields': fields}
+    perform(studio, request)
+    studio.save()
+    project_path = studio.project_path
+    studio = StudioController(private_root=app.root).open(project_path)
+    before = deepcopy(studio.to_dict()), project_path.read_bytes(), source.read_bytes()
+    original_recipe = recipe.read_bytes()
+    if boundary in ('read-invalid', 'invalid-without-stop'):
+        recipe.write_bytes(b'\xff')
+    stopped, reads = False, []
+    original_path = models.local_path
+    original_read = narration_text.read_document
+
+    def resolve(path):
+        nonlocal stopped
+        selected = original_path(path)
+        if boundary == 'path' and str(selected) == str(recipe):
+            stopped = True
+        return selected
+
+    def read(path, **kwargs):
+        nonlocal stopped
+        payload = original_read(path, **kwargs)
+        if str(path) == str(recipe):
+            reads.append(path)
+            if boundary in ('read-invalid', 'read-valid'):
+                stopped = True
+        return payload
+
+    with monkeypatch.context() as patch:
+        patch.setattr(models, 'local_path', resolve)
+        patch.setattr(narration_text, 'read_document', read)
+        expected = UnicodeDecodeError if boundary == 'invalid-without-stop' else RenderCancelled
+        with pytest.raises(expected):
+            perform(studio, request, cancelled=lambda: stopped)
+    assert len(reads) == (0 if boundary == 'path' else 1)
+    assert studio.to_dict() == before[0] and not studio.dirty
+    assert project_path.read_bytes() == before[1] and source.read_bytes() == before[2]
+    reopened = StudioController(private_root=app.root).open(project_path)
+    assert reopened.to_dict() == before[0]
+    recipe.write_bytes(original_recipe)
+    perform(reopened, request)
+    reopened.save()
+    final = StudioController(private_root=app.root).open(project_path)
+    assert len(final.asset_favorites) == 2 and final.asset_favorites[0] == before[0]['asset_favorites'][0]
+    assert final.asset_favorites[-1]['recipe'].encode('utf-8') == original_recipe
+    assert source.read_bytes() == before[2] and not final.dirty
