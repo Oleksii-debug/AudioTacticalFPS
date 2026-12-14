@@ -1183,3 +1183,41 @@ def test_res08_prepare_honors_pure_stop_during_final_check(environment, monkeypa
     assert entered == [True] and service.jobs() == ()
     assert not list(service.root.glob('.prepare-*')) and broker.snapshot()['leases'] == []
     assert service.definition(prepared(environment))['inputs'][0]['sha256'] == selected.sha256
+
+
+@pytest.mark.parametrize('folder', ['inputs', 'results'])
+@pytest.mark.parametrize('cancel', [False, True])
+def test_res08_prepare_preserves_replaced_nested_stage(environment, folder, cancel):
+    """The outer stage still belongs to Prepare; the replaced child does not."""
+    _, service, source, broker = environment
+    original = source.read_bytes()
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    stop = threading.Event()
+    swapped = []
+
+    def progress(*_):
+        stage = next(service.root.glob('.prepare-*'))
+        child = stage / folder
+        retained = stage / ('retired-' + folder)
+        child.rename(retained)
+        child.mkdir()
+        (child / 'foreign.txt').write_bytes(b'foreign directory must survive')
+        swapped.append((stage, child, retained))
+        if cancel:
+            stop.set()
+
+    expected = InterruptedError if cancel else ValueError
+    with pytest.raises(expected):
+        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                        cancelled=stop.is_set, progress=progress)
+    assert len(swapped) == 1
+    stage, child, retained = swapped[0]
+    assert (child / 'foreign.txt').read_bytes() == b'foreign directory must survive'
+    assert retained.is_dir() and not (stage / 'job.json').exists()
+    if folder == 'inputs':
+        assert (retained / '000001.media').read_bytes() == original
+    assert service.jobs() == () and source.read_bytes() == original
+    assert broker.snapshot()['leases'] == []
+    job = prepared(environment)
+    assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
