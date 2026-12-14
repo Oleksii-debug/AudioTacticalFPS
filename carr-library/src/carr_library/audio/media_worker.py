@@ -967,6 +967,7 @@ def check_mov_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared MOV box is truncated or invalid.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -993,8 +994,19 @@ def check_mov_extent(stream, *, cancelled):
                 raise AudioError(error)
             offset += size
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
+        if primary is None:
+            check(cancelled)
 
 
 def check_adts_extent(stream, *, cancelled):
