@@ -154,7 +154,16 @@ def capture_close_notification(monkeypatch):
             try:
                 return self.stream.__exit__(*args)
             finally:
-                cldef test_successful_child_settles_capture_before_return(tmp_path, monkeypatch, processes,
+                closed.append(True)
+
+    def install(patch):
+        patch.setattr(ocr_process.tempfile, 'TemporaryFile',
+                      lambda *args, **kwargs: NotifyClose(real_temporary_file(*args, **kwargs)))
+    return closed, install
+
+
+@pytest.mark.parametrize('signal', [InterruptedError, TimeoutError])
+def test_successful_child_settles_capture_before_return(tmp_path, monkeypatch, processes,
                                                         capture_close_notification, signal):
     closed, install = capture_close_notification
     stop = signal('control signal during capture close')
