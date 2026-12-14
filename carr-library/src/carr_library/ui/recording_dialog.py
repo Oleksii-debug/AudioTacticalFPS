@@ -217,30 +217,52 @@ def show_recording(frame, *, on_selected=None):
         else:
             later(100, lambda: poll_cleanup(owner, future))
 
-    def display_record(event=None):
+    def display_record(event=None, *, publication_current=lambda: True):
         nonlocal generation
         if event is not None:
             generation += 1
             cancel_content_request()
+        if not publication_current():
+            return
         index = saved.GetSelection()
+        if not publication_current():
+            return
         if 0 <= index < len(records):
             value = records[index]
             audio = value['audio']
             details.SetValue(tr("{title}\n{seconds:.2f} seconds; {rate} Hz; {channels} channel(s).\n{path}\nPlayback and selection verify the retained bytes before use.", title=value['title'], seconds=audio['duration_seconds'], rate=audio['sample_rate'], channels=audio['channels'], path=value['path']))
+            if not publication_current():
+                return
             if value.get('schema') in ('carr-recording/2', 'carr-recording/3'):
                 monitoring = value['monitoring']
                 details.AppendText(tr("\n{timeline}\n{segments} retained segment(s). Monitoring {enabled}; {submitted} frames submitted, {dropped} frames dropped from monitoring only. Submitted frames do not prove audible delivery.", timeline=value['timeline'], segments=len(value['segments']), enabled=tr('enabled' if monitoring['enabled'] else 'disabled'), submitted=monitoring['submitted_frames'], dropped=monitoring['dropped_frames']))
-        controls()
+        if publication_current():
+            controls()
 
     def show_records(values, select_id=None):
         nonlocal records, generation
         generation += 1
+        publication_generation = generation
+        publication_future = active_future
+        publication_busy = busy
+
+        def authorized():
+            return (current() and not closing and generation == publication_generation
+                    and active_future is publication_future and busy == publication_busy)
+
         cancel_content_request()
+        if not authorized():
+            return False
         records = tuple(values)
         saved.SetItems([f"{row['title']} ({row['created'][:19]})" for row in records])
+        if not authorized():
+            return False
         selected = next((index for index, row in enumerate(records) if row['id'] == select_id), wx.NOT_FOUND)
         saved.SetSelection(selected)
-        display_record()
+        if not authorized():
+            return False
+        display_record(publication_current=authorized)
+        return authorized()
 
     def run(operation, complete, phase, *, prepared=False, measured=False, playback=False, admission=None):
         nonlocal busy, active_future, verifying_playback
@@ -341,11 +363,12 @@ def show_recording(frame, *, on_selected=None):
 
                 try:
                     result = future.result()
-                    complete(result)
+                    published = complete(result)
                     completion_generation = generation
 
                     def completion_current():
-                        return feedback_current(completion_generation) and not cancelled.is_set()
+                        return (published is not False and feedback_current(completion_generation)
+                                and not cancelled.is_set())
 
                     if token is not None:
                         observe('succeed', token=token)
@@ -701,8 +724,12 @@ def show_recording(frame, *, on_selected=None):
                     if alive:
                         dialog.EndModal(wx.ID_CANCEL)
                     return
+                settlement_generation = generation
+                settlement_future = active_future
                 controls()
-                status.SetValue(message)
+                if (current() and not closing and not busy and generation == settlement_generation
+                        and active_future is settlement_future):
+                    status.SetValue(message)
 
             def prepare():
                 nonlocal waiting, recording_state
@@ -738,8 +765,10 @@ def show_recording(frame, *, on_selected=None):
                             monitor_output=selected_monitor)
 
                     def complete(value):
-                        show_records((*records, value), value['id'])
+                        if not show_records((*records, value), value['id']):
+                            return False
                         status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
+                        return True
                     recording_state = 'opening'
                     run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
                         prepared=True, measured=True, admission=wait_current)
@@ -942,7 +971,8 @@ def show_recording(frame, *, on_selected=None):
         cancelled.clear()
         def loaded_records(result):
             values, unverified = result
-            show_records(values)
+            if not show_records(values):
+                return False
             if unverified:
                 status.SetValue(tr("{count} retained original(s) lack a verified receipt or a finalized capture. They remain unselected and unplayed in {root}. Complete backups preserve them for explicit recovery.", count=len(unverified), root=service.root))
             else:

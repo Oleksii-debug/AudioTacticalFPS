@@ -1976,3 +1976,76 @@ def test_retired_pause_notice_cannot_publish_native_feedback(view, boundary, act
         view.handlers.release_when_stopped()
     view.executor.finish()
     assert view.progress.holds[0].closed and view.parent.holds[0].closed
+
+
+@pytest.mark.parametrize('boundary', ['items', 'selection', 'details'])
+@pytest.mark.parametrize('action', ['refresh', 'close'])
+def test_retired_saved_recording_publication_preserves_new_owner(view, boundary, action):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    saved, details = view.values['saved'], view.values['details']
+    calls = []
+    original_items, original_selection, original_details = saved.SetItems, saved.SetSelection, details.SetValue
+
+    def retire():
+        getattr(view.handlers, action)()
+        view.values['status'].SetValue('New owner status')
+        view.values['progress_label'].SetLabel('New owner progress')
+        calls.append('retired')
+
+    def set_items(items):
+        original_items(items)
+        calls.append('items')
+        if boundary == 'items':
+            retire()
+
+    def set_selection(index):
+        original_selection(index)
+        calls.append('selection')
+        if boundary == 'selection':
+            retire()
+
+    def set_details(value):
+        original_details(value)
+        calls.append('details')
+        if boundary == 'details':
+            retire()
+
+    saved.SetItems, saved.SetSelection, details.SetValue = set_items, set_selection, set_details
+    view.executor.finish()
+    assert calls[-1] == 'retired'
+    assert view.values['status'].value == 'New owner status'
+    assert view.values['progress_label'].value == 'New owner progress'
+    assert saved.items == ['My recording (2026-11-27T01:00:00)']
+    assert view.progress.events[-1] == 'completed'
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if action == 'refresh' else 0)
+
+
+@pytest.mark.parametrize('action', ['refresh', 'close', 'ordinary'])
+def test_retired_silence_wait_feedback_preserves_new_owner(view, action):
+    discovered(view)
+    view.handlers.start()
+    view.handlers.stop_recording()
+    button = view.values['buttons']['refresh']
+    original_enable = button.Enable
+    entered = False
+
+    def enable(value):
+        nonlocal entered
+        original_enable(value)
+        if value and not entered and action != 'ordinary':
+            entered = True
+            getattr(view.handlers, action)()
+            view.values['status'].SetValue('New owner status')
+
+    button.Enable = enable
+    view.deferred.pop(0)()
+    assert not view.captures
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if action == 'refresh' else 0)
+    if action == 'ordinary':
+        assert 'Stopped before opening the microphone.' in view.values['status'].value
+    else:
+        assert entered and view.values['status'].value == 'New owner status'
