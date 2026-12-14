@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T04:15:31Z",
+  "updated_utc": "2026-12-14T05:18:08Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -5826,6 +5826,67 @@
       "whole_criterion_promoted": false,
       "common_candidate_changed": false,
       "state_receipt_blob": "834cc53fe14c749974b75648a31e0794c9f49069"
+    },
+    "latest_res15_20261214_playback_composed_reception_and_translation_windows": {
+      "status": "IN_PROGRESS",
+      "candidate_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "verified_scope": "Exact independent primary-log reception of integrated #4140 and #4144. #4140 tested 904c178cc48f8b36805a76d3267aec3d640a6d10 run49201363811: Linux job151359466384 58 strict receipts/5662 PASS and Windows151359466687 99/8559, zero fail/skip/nonzero. All three added final PCM Stop cases passed, retained processing module37. #4144 tested c4bc7f0c51a6931be151dee9a014622dfa822bfc run49201594781: Linux151360204959 58/5659, Windows151360205250 99/8562, zero fail/skip/nonzero, Windows playback controls36 PASS incl six new cleanup-only cases. Owner's independent archive/real FFmpeg+ResourceBroker+Workspace combined replay retained at #4140 review6324679738, baseline2/3 fixed3/3, original data/queue hashes and exact loaded dependencies preserved; controlled native device, not physical audio/NVDA. RES15 independently read original logs and all four tested/integrated blobs: playback_processing.py 8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed, test_playback_processing.py 4ce2353491070ddf123654f9f8f37b575d6c3542, playback_controls.py ed86970325b7a1f511915b8394509f80ce083301, test_playback_controls.py 06c45d3d9f2ccfa1e49d3c11f0d640dc3c5f70b3. #4140 integrated f2791c8c, #4144 integrated 106930d7; exact compare prior0367578a→106930d7 five ahead/zero behind and exactly those four paths. No duplicate merge or archive rehash by RES15. #4151 current ec33b5c1 run49211029645 Windows151390531612 exact original 11 receipts/411 PASS, zero fail/skip/nonzero, test_translation_structure23 PASS incl new modal close cases; Linux and second dual-OS source gate remain queued, no full acceptance. #4142/#4148/#4155/#4160/#4164/#4169 existing gates pending; #4196 owner already addresses separate pin primary reader exit, do not duplicate. #4167 existing permanent product selector owner coordinating #4204 and other additions; current workflow blob22b8a5057ecbe86283776e48c4170ce7b36a43e2 retains both language modules but does not include full playback processing/controls selectors. Current product natural push run49212102072 pending; prior run49211179652 superseded before jobs observed; do not infer PASS. #3933 prior installed decline retained, #3942 actual sealed trace and #3956 independent quality/reception remain open; no new signal in their latest comments. Elected candidate, prior directions, Plan7 and both routes unchanged. No new CEU, whole candidate acceptance or final package.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4140",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49201363811/job/151359466384",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49201363811/job/151359466687",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4140#pullrequestreview-6324679738",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4144",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49201594781/job/151360204959",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49201594781/job/151360205250",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0367578a18e9d7f28ece8bee532b45c076167a33...106930d7c12f8124fadab915d226b5aa086403dd",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49212102072",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4151",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49211029645/job/151390531612",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49211029665",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4196",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956"
+      ],
+      "pending_pr": [
+        2204,
+        4142,
+        4148,
+        4151,
+        4155,
+        4160,
+        4164,
+        4167,
+        4169,
+        4196,
+        4204,
+        3933,
+        3942,
+        3956
+      ],
+      "pending_run": [
+        49212102072,
+        49209801590,
+        49210779749,
+        49211029645,
+        49211029665,
+        49204722459,
+        49205066489,
+        49208725469,
+        49208725505,
+        49206443771,
+        49212883806
+      ],
+      "blocker": "Independent rights and held-out quality, P8/V3-08 (prior FAIL), physical Windows/NVDA/audio devices, common candidate and D17-B/C final authorization/signing remain. Current queued gates not PASS. No formal 203/12 mapping.",
+      "next_action": "Consume current natural source+installed49212102072 or material successor and require both language selectors; use #4151 complete gates before integration. Coordinate permanent playback selectors in existing #4167 only after exact material source/installed compatibility, preserve additive #4204 and existing owner requirements. Consume existing #4142/#4148/#4155/#4160/#4164/#4169/#4196 without duplicate CI; continue #3933/#3942/#3956 actual owner prerequisites. No final package before D17-B.",
+      "updated_utc": "2026-12-14T05:18:08Z",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false,
+      "common_candidate_changed": false,
+      "state_receipt_blob": "d66105557a084e49658a69f6e3faa2ff2fe9e612"
     }
   },
   "original_plan_requirements": {
