@@ -1,0 +1,57 @@
+name: RES-03 LitBank after4064 independent annotation diagnostic
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_res03_litbank_after4064.py', '.github/workflows/res03-litbank-after4064.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 79e70963f1e12f287707791ee52891fddee29cf5
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dbamman/litbank
+          ref: 3e50db0ffc033d7ccbb94f4d88f6b99210328ed8
+          path: litbank
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            quotations/README.md
+            original/345_dracula.txt
+            quotations/tsv/345_dracula_brat.txt
+            quotations/tsv/345_dracula_brat.ann
+      - name: Exact source and frozen corpus pilot (no synthesis)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "79e70963f1e12f287707791ee52891fddee29cf5"
+          test "$(git -C litbank rev-parse HEAD)" = "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8"
+          test "$(git -C candidate hash-object carr-library/src/carr_library/audio/dialogue_suggestions.py)" = "658caa2ec8a598d10da3e579df0bd9b652ffbfe4"
+          test "$(git hash-object carr-library/scripts/observe_res03_normalized_offsets.py)" = "20a48e07d53c0d54a513da9f0c018062380a5854"
+          python3 -B carr-library/scripts/observe_res03_normalized_offsets.py
+          PYTHONPATH="$PWD/candidate/carr-library/src" python3 -B carr-library/scripts/observe_res03_litbank_after4064.py litbank "$RUNNER_TEMP/litbank-after4064.json"
+          git -C candidate diff --exit-code HEAD -- carr-library/src
+          test -z "$(git -C candidate status --porcelain -- carr-library/src)"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-litbank-after4064-${{ github.sha }}
+          path: ${{ runner.temp }}/litbank-after4064.json
+          if-no-files-found: error
