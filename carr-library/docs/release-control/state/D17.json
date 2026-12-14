@@ -4936,7 +4936,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:44:02.110Z",
+  "updated_utc": "2026-12-14T15:01:43Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -6717,5 +6717,78 @@
       "promoted": []
     },
     "next_action": "Wait on the existing exact jobs only. Once started, inspect each exact job's primary log and JUnit; require both P8 runs terminal PASS before re-reading all 12 pinned inputs, 14 staged paths and current #2204 preimages. Then apply only the narrow two-file reseal and run the composed authorized source/native gate. Do not promote D17-B or D17-C from queue state."
+  },
+  "res15_apstep22_live_receiver_ancestry_and_donor_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T15:01:43Z",
+    "status": "LIVE_HEAD_GATE_PENDING_NO_CEU_PROMOTION",
+    "pr": 2204,
+    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "canonical_compare": {
+      "status": "diverged",
+      "ahead_by": 2105,
+      "behind_by": 4,
+      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+    },
+    "exact_product_run": {
+      "id": 49307245062,
+      "status": "pending",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "jobs": 0
+    },
+    "source_admission_run": {
+      "id": 49307257225,
+      "status": "queued",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "job_id": 151714952098
+    },
+    "merged_product_ancestors": {
+      "pr3307": {
+        "merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "verified_ancestor": true
+      },
+      "pr4059": {
+        "merge_sha": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+        "verified_ancestor": true
+      },
+      "pr4068": {
+        "merge_sha": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+        "verified_ancestor": true
+      }
+    },
+    "pr3045_content_reconciliation": {
+      "merge_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "result": "5/5 changed file blob SHAs are identical across #3045 head, current #2204 receiver, canonical carr-library, and #3307 merge tree; no content transfer required.",
+      "paths": [
+        "carr-library/packaging/windows_installer/maintenance.py",
+        "carr-library/packaging/windows_installer/managed_update.py",
+        "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+        "carr-library/tests/packaging/test_standard_installer.py"
+      ]
+    },
+    "pr3006_content_reconciliation": {
+      "base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "changed_paths": 18,
+      "already_identical_to_donor": 10,
+      "evolved_receiver_preimages": 8,
+      "absent_paths": 0,
+      "donor_tests_missing_from_receiver": 0,
+      "evolved_paths": [
+        ".github/workflows/res08-source-qualification.yml",
+        "carr-library/src/carr_library/audio/media_worker.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/studio_labels.py",
+        "carr-library/tests/audio/test_media_conversion.py",
+        "carr-library/tests/audio/test_res08_asf_extent.py",
+        "carr-library/tests/audio/test_res08_declared_extent.py",
+        "carr-library/tests/audio/test_res08_mp3_extent.py"
+      ],
+      "finding": "Receiver media_worker.py retains stronger cancellation checkpoints and primary-error/position-restoration handling than donor. Marker localization is already present. All donor test functions are present; two test bodies are further evolved in receiver. Donor workflow's extra player-queue selector is redundant because test_res03_master_playback_preflight.py is already selected in strict-studio-and-shared-recovery on Windows and Linux; donor branch trigger is temporary. Do not transplant whole donor files or workflow."
+    },
+    "verified_scope": "Read-only GitHub tree/blob SHA comparison, PR ancestry and current Actions state. No source/native/installed/quality acceptance; no candidate promotion.",
+    "next_action": "Do not mutate the live receiver or workflow while run 49307245062 is pending with zero jobs and source-admission run 49307257225 is queued. Once exact run 49307245062 is terminal, inspect all exact jobs/logs and first causal failure; only then re-read current base/head and any truly missing selector. #3006/#3045 content does not require reapplication. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
