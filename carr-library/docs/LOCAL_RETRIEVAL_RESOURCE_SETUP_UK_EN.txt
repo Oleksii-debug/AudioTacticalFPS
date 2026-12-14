@@ -1,0 +1,65 @@
+Локальні ресурси пошуку / Local retrieval resources
+
+Українською
+
+Після встановлення Resonance відкрийте SetupRetrievalResource.cmd у папці
+програми. Команда готує точні файли Qwen3-Reranker-0.6B для локального пошуку.
+Профіль пошуку залишається неактивним; його якість перевіряється окремо.
+
+1. Перегляньте розміри й ліцензію Apache-2.0. Її повний текст збережено в
+   tools\p8-setup\packaging\wheel-notices\flatbuffers-LICENSE.txt.
+2. Уведіть абсолютний шлях до нової зовнішньої папки ресурсів.
+3. Уведіть абсолютний шлях до іншої нової зовнішньої папки доказів і ліцензій.
+   Батьківські папки вже мають існувати на одному локальному диску. Папки
+   мають бути поза програмою й не можуть містити одна одну.
+4. Перевірте обидва шляхи. Лише YES підтверджує Apache-2.0 та початок роботи.
+   Порожній ввід шляху або інша відповідь скасовують операцію.
+
+Потрібні інтернет-з'єднання й щонайменше 6 GiB + 256 MiB вільного місця.
+Модель, вихідні відомості та приватні допоміжні пакети завантажуються за
+незмінними адресами й перевіряються. Обліковий запис або токен не потрібні.
+Допоміжні пакети встановлюються в окрему приватну папку. Середовище програми
+залишається незмінним. Підготовка використовує два ядра, має межу 8 GiB
+пам'яті процесів і загальне обмеження 900 секунд.
+
+Ctrl+C зупиняє операцію з завершенням лише її власного процесу. Програма
+зберігає початкову помилку й докази невдалої спроби. Наявні папки й попередні
+результати не замінюються; для нової спроби вибирайте дві нові папки.
+
+За успіху виконання показує execution_status COMPLETE та published true.
+Папка ресурсів містить лише model_no_yes.onnx і tokenizer.json. Інша папка
+містить preparation-receipt.json, metadata та notices. Зберігайте обидві папки
+разом: ліцензії, повідомлення видавця й записи походження потрібні при
+копіюванні або передачі ресурсу. Результати й файли не змінюйте.
+
+English
+
+After installing Resonance, open SetupRetrievalResource.cmd in the application
+folder. It prepares the exact Qwen3-Reranker-0.6B files for local retrieval.
+The search profile remains inactive; retrieval quality is qualified separately.
+
+1. Review the sizes and Apache-2.0 license. Its complete text is retained at
+   tools\p8-setup\packaging\wheel-notices\flatbuffers-LICENSE.txt.
+2. Enter an absolute path for a new external resource folder.
+3. Enter an absolute path for a separate new evidence and license folder.
+   Their parents must already exist on the same local volume. Both folders must
+   be outside the application and must not contain one another.
+4. Check both paths. Only YES accepts Apache-2.0 and starts preparation. Empty
+   path input or another response cancels the operation.
+
+Preparation needs internet access and at least 6 GiB + 256 MiB of free space.
+The model, original metadata and private preparation packages are acquired from
+fixed sources and verified, with no account or token. Preparation packages use
+a separate private directory; the application environment remains unchanged.
+The owned process uses two CPUs, an 8 GiB committed-memory bound and a total
+900-second limit.
+
+Ctrl+C stops the operation through cleanup of its owned process. First errors
+and failed-attempt evidence are retained. Existing folders and earlier results
+are never replaced; choose two new folders for a new attempt.
+
+Success is reported as execution_status COMPLETE and published true. The pair
+folder holds only model_no_yes.onnx and tokenizer.json. The separate evidence
+folder holds preparation-receipt.json, metadata and notices. Keep both folders
+together when copying or transferring the resource, preserving licenses,
+publisher notices and derivation records. Keep all completed files unchanged.
