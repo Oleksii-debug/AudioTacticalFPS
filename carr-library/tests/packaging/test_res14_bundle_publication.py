@@ -89,3 +89,36 @@ def test_complete_publication_inventory(layout):
     assert receipt['manifest_sha256'] == digest(manifest_path.read_bytes())
     assert originals == (dep.read_bytes(), app.read_bytes(), lock.read_bytes())
     assert not list(output.parent.glob('carr-bundle-*'))
+
+
+@pytest.mark.parametrize('kind', ['file', 'directory'])
+@pytest.mark.parametrize('field', ['stage', 'destination'])
+@pytest.mark.parametrize('representation', ['path', 'bytes'])
+def test_embedded_nul_never_publishes_truncated_path(tmp_path, kind, field, representation):
+    import os
+
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/file_publication.py'
+    spec = importlib.util.spec_from_file_location('fixture_publication', source)
+    publication = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publication)
+    stage = tmp_path / 'підготовка'
+    destination = tmp_path / 'результат'
+    data = b'private staged data\x00\xff'
+    if kind == 'directory':
+        stage.mkdir()
+        (stage / 'payload').write_bytes(data)
+    else:
+        stage.write_bytes(data)
+    malformed = stage if field == 'stage' else destination
+    malformed = (Path(str(malformed) + '\x00suffix') if representation == 'path'
+                 else os.fsencode(malformed) + b'\x00suffix')
+    operation = getattr(publication, 'publish_' + kind + '_no_replace')
+    with pytest.raises(ValueError):
+        operation(malformed if field == 'stage' else stage,
+                  malformed if field == 'destination' else destination)
+    assert stage.exists()
+    assert not destination.exists()
+    assert (stage / 'payload' if kind == 'directory' else stage).read_bytes() == data
+    operation(stage, destination)
+    assert not stage.exists()
+    assert (destination / 'payload' if kind == 'directory' else destination).read_bytes() == data

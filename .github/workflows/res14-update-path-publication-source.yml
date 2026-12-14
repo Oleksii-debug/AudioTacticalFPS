@@ -1,10 +1,11 @@
 name: RES-14 signed update path and publication source qualification
 on:
+  push:
+    branches: ['res14/publication-nul-ci-20261214', 'res14/publication-nul-authority-20261214']
   pull_request:
-    branches: [resonance/cloud-handoff]
+    branches: ['resonance/cloud-handoff', 'resonance/product-completion-current-20261204']
     paths:
       - '.github/workflows/res14-update-path-publication-source.yml'
-      - 'carr-library/src/carr_library/file_publication.py'
       - 'carr-library/tests/packaging/test_res14_exclusive_publication_process.py'
       - 'carr-library/src/carr_library/security/updates.py'
       - 'carr-library/src/carr_library/security/installation.py'
@@ -26,6 +27,7 @@ on:
       - 'carr-library/packaging/windows_installer/maintenance.py'
       - 'carr-library/tests/storage/test_res12_nested_pending_schema.py'
       - 'carr-library/tests/storage/test_res12_pending_cancel_admission.py'
+      - 'carr-library/src/carr_library/file_publication.py'
       - 'carr-library/packaging/build_windows_bundle.py'
       - 'carr-library/src/carr_library/security/academic_migration.py'
       - 'carr-library/src/carr_library/security/schema_transition_snapshot.py'
@@ -84,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -169,6 +171,19 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -ra -q tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_sbom_authority.py tests/packaging/test_res14_bundle_publication.py tests/packaging/test_res14_final_bundle_admission.py --junitxml=res14-update-results/bundle-fixtures.xml 2>&1 | tee res14-update-results/bundle-fixtures.txt
+      - name: Windows native malformed publication path refusal
+        if: ${{ !cancelled() && matrix.os == 'windows-2022' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_res14_bundle_publication.py -k embedded_nul_never_publishes_truncated_path --junitxml=res14-update-results/nul-windows.xml 2>&1 | tee res14-update-results/nul-windows.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-update-results/nul-windows.xml').getroot().iter('testcase'))
+          assert len(cases) == 8
+          assert all('test_embedded_nul_never_publishes_truncated_path' in case.get('name', '') for case in cases)
+          assert all(not any(case.find(tag) is not None for tag in ('skipped', 'failure', 'error')) for case in cases)
+          print('Windows malformed publication paths: 8 passed, 0 failed, 0 skipped.')
+          PY
       - name: Combined receiver delivery and pending recovery regression
         if: ${{ !cancelled() }}
         run: |
@@ -200,7 +215,7 @@ jobs:
               'pending': {'storage.test_res12_nested_pending_schema': 64, 'storage.test_res12_pending_cancel_admission': 104},
           }
           if sys.platform == 'linux':
-              minimum['bundle-fixtures'] = {'packaging.test_res14_staged_wheel_runtime': 39, 'packaging.test_res14_sbom_authority': 10, 'packaging.test_res14_bundle_publication': 6, 'packaging.test_res14_final_bundle_admission': 10}
+              minimum['bundle-fixtures'] = {'packaging.test_res14_staged_wheel_runtime': 39, 'packaging.test_res14_sbom_authority': 10, 'packaging.test_res14_bundle_publication': 14, 'packaging.test_res14_final_bundle_admission': 10}
           elif sys.platform != 'win32':
               raise SystemExit('Unexpected RES-14 qualification platform.')
           root = Path('res14-update-results')
@@ -236,7 +251,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-update-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: res14-update-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res14-update-results/
           if-no-files-found: error
           retention-days: 7

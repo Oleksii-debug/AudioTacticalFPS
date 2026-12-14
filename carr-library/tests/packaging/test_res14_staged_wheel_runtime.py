@@ -20,14 +20,16 @@ def layout(tmp_path, monkeypatch):
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
                    here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup/context-v1',
-                   here / 'omnivoice-cpu-setup', here.parent / 'scripts', docs):
+                   here / 'omnivoice-cpu-setup', here / 'research-model-setup',
+                   here.parent / 'scripts', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
-                 'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
+                 'SetupLocalResearchModel.cmd', 'StartLocalResearchModel.cmd',
+                 'setup_local_research_model.py', 'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
                  'setup_local_model.py', 'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
                  'setup_local_translation.py', 'SetupCpuVoice.cmd', 'setup_omnivoice_cpu.py',
                  'SetupOnThisPC.cmd', 'setup_local_install.py', 'local-install-helper.lock.json',
@@ -47,6 +49,9 @@ def layout(tmp_path, monkeypatch):
         (here / 'hymt3-setup/context-v1' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
         (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
+                 'QWEN3_LICENSE.txt', 'QWEN3_MODEL_CARD.md', 'QUANT_MODEL_CARD.md'):
+        (here / 'research-model-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
                  'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt', 'SAPI4_COMPATIBILITY_UK.md',
                  'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md',
@@ -298,6 +303,15 @@ _SETUP_FILES = (
     ('packaging/setup_omnivoice_cpu.py', 'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py'),
     ('packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json', 'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json'),
     ('packaging/omnivoice-cpu-setup/README_UK.txt', 'tools/omnivoice-cpu-setup/README_UK.txt'),
+    ('packaging/SetupLocalResearchModel.cmd', 'SetupLocalResearchModel.cmd'),
+    ('packaging/StartLocalResearchModel.cmd', 'StartLocalResearchModel.cmd'),
+    ('packaging/setup_local_research_model.py', 'tools/research-model-setup/setup_local_research_model.py'),
+    ('packaging/research-model-setup/source-lock.json', 'tools/research-model-setup/source-lock.json'),
+    ('packaging/research-model-setup/LLAMA_LICENSE.txt', 'tools/research-model-setup/LLAMA_LICENSE.txt'),
+    ('packaging/research-model-setup/LLVM_LICENSE.txt', 'tools/research-model-setup/LLVM_LICENSE.txt'),
+    ('packaging/research-model-setup/QWEN3_LICENSE.txt', 'tools/research-model-setup/QWEN3_LICENSE.txt'),
+    ('packaging/research-model-setup/QWEN3_MODEL_CARD.md', 'tools/research-model-setup/QWEN3_MODEL_CARD.md'),
+    ('packaging/research-model-setup/QUANT_MODEL_CARD.md', 'tools/research-model-setup/QUANT_MODEL_CARD.md'),
 )
 
 
