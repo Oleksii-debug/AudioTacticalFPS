@@ -675,3 +675,68 @@ def test_fb2_complete_root_retains_metadata_and_authored_second_body():
     assert texts(result) == ['One', 'Two']
     assert [r['logical_locator']['body'] for r in result['records']] == [1, 2]
 
+
+
+def _odf_visibility_fixture(place, flag):
+    row = '<table:table-row><table:table-cell><text:p>Контроль</text:p></table:table-cell></table:table-row>'
+    attr = f'table:display="{flag}"'
+    if place == 'rows':
+        return odf('.ods', f'<table:table><table:table-row-group {attr}>{row}</table:table-row-group>{row}</table:table>')
+    if place == 'columns':
+        return odf('.ods', f'<table:table><table:table-column-group {attr}><table:table-column/></table:table-column-group>{row}</table:table>')
+    if place == 'sheet':
+        return odf('.ods', f'<table:table {attr}>{row}</table:table><table:table>{row}</table:table>')
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:table="{TB}" style:name="hidden" style:family="table">'
+             f'<style:table-properties {attr}/></style:style>')
+    data = odf('.ods', f'<table:table table:style-name="hidden">{row}</table:table>')
+    return _odf_visibility_style_fixture(data, inner, place)
+
+
+def _odf_visibility_style_fixture(data, inner, place):
+    with ZipFile(BytesIO(data)) as archive:
+        entries = [(i.filename, archive.read(i)) for i in archive.infolist()]
+    if place == 'named':
+        entries.append(('styles.xml', f'<office:document-styles xmlns:office="{O}"><office:styles>{inner}</office:styles></office:document-styles>'))
+    else:
+        automatic = f'<office:automatic-styles>{inner}</office:automatic-styles>'.encode()
+        entries = [(name, value.replace(b'<office:body>', automatic + b'<office:body>')
+                    if name == 'content.xml' else value) for name, value in entries]
+    return zipped(entries)
+
+
+@pytest.mark.parametrize('place', ['rows', 'columns', 'sheet', 'named', 'automatic'])
+@pytest.mark.parametrize('flag', ['0', '1', ' false ', ' true ', 'FALSE', '', '&#x9;false&#xA;'])
+def test_res10_invalid_odf_display_never_promotes_text(place, flag):
+    # ODF 1.3 section 18.3.3 permits only true/false, unlike OOXML.
+    with pytest.raises(ValueError, match='visibility flag'):
+        extract_xml_document(_odf_visibility_fixture(place, flag), '.ods')
+
+
+@pytest.mark.parametrize('place', ['rows', 'columns', 'sheet', 'named', 'automatic'])
+def test_res10_valid_odf_display_true_retains_source(place):
+    source = _odf_visibility_fixture(place, 'true')
+    result = extract_xml_document(source, '.ods')
+    assert texts(result) == ['Контроль'] * (2 if place in ('rows', 'sheet') else 1)
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+@pytest.mark.parametrize('place', ['named', 'automatic'])
+@pytest.mark.parametrize('visibility', ['hidden', ' hidden ', 'invalid'])
+def test_res10_inherited_odp_visibility_requires_review(place, visibility):
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:presentation="{PRES}" style:name="page" style:family="drawing-page">'
+             f'<style:drawing-page-properties presentation:visibility="{visibility}"/></style:style>')
+    source = odf('.odp', '<draw:page draw:style-name="page"><draw:frame><draw:text-box><text:p>Не публікувати</text:p></draw:text-box></draw:frame></draw:page>')
+    with pytest.raises(ValueError, match='presentation visibility'):
+        extract_xml_document(_odf_visibility_style_fixture(source, inner, place), '.odp')
+
+
+@pytest.mark.parametrize('place', ['named', 'automatic'])
+def test_res10_inherited_odp_visible_preserves_text(place):
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:presentation="{PRES}" style:name="page" style:family="drawing-page">'
+             '<style:drawing-page-properties presentation:visibility="visible"/></style:style>')
+    source = odf('.odp', '<draw:page draw:style-name="page"><draw:frame><draw:text-box><text:p>Видимий текст</text:p></draw:text-box></draw:frame></draw:page>')
+    source = _odf_visibility_style_fixture(source, inner, place)
+    result = extract_xml_document(source, '.odp')
+    assert texts(result) == ['Видимий текст']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()

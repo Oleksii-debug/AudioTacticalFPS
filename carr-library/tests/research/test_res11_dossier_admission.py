@@ -205,3 +205,69 @@ def test_real_base_with_format_control_remains_exact_in_copied_citation():
     anchor, _, _ = _fixture(edition)
     assert 'edition ' + edition + ',' in format_citation(anchor)
     assert anchor.metadata.edition == edition
+
+
+@pytest.mark.parametrize('edition,display', [
+    ('\u034f', 'unknown'), ('\u2800', 'unknown'), ('\u3164', 'unknown'),
+    ('第２版', '第２版'),
+])
+def test_edition_visibility_survives_notebook_reopen_restore(tmp_path, edition, display):
+    """Actual public LibraryApp import, save, export, reopen and restore."""
+    from carr_library.application import LibraryApp
+    from carr_library.library_backup import restore_backup
+
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source metadata')
+    topic = app.create_topic(workspace, 'Exact citation')
+    source = tmp_path / 'Джерело.txt'
+    original = 'Ґрунт та citácia. Exact source marker.\r\n'.encode('utf-8')
+    source.write_bytes(original)
+    imported = app.import_file(workspace, source, title='Records', authors=('Автор',),
+                               edition=edition, volume='I')
+    assert imported['state'] == 'complete' and imported['verified'] is True
+    hit, = app.search(workspace, 'Ґрунт та citácia')
+    evidence_id = app.save_hit(workspace, topic, hit.ref, hit.revision, 'Separate annotation')
+    saved, = app.evidence(workspace, topic)
+    assert saved.anchor.metadata.edition == edition
+    assert saved.anchor.quote == 'Ґрунт та citácia'
+    assert app.assets.resolve(imported['asset']).read_bytes() == original
+
+    def checked_exports(current):
+        evidence, = current.evidence(workspace, topic)
+        assert evidence == saved and evidence.evidence_id == evidence_id
+        assert current.get_notebook_hit(workspace, topic, evidence_id).evidence == saved
+        assert current.assets.resolve(imported['asset']).read_bytes() == original
+        exports = {fmt: current.export_topic(workspace, topic, format=fmt)
+                   for fmt in ('csv', 'text', 'markdown', 'html', 'docx', 'ris', 'bibtex')}
+        record, = csv.DictReader(io.StringIO(exports['csv']))
+        assert json.loads(record['edition_json']) == edition
+        assert json.loads(record['quotation_json']) == saved.anchor.quote
+        assert json.loads(record['revision_id_json']) == saved.anchor.identity.revision
+        citation = f'Автор, Records, edition {display}, volume I, Segment 1 (unpaginated)'
+        assert json.loads(record['citation_json']) == citation
+        for fmt in ('text', 'markdown'):
+            assert json.dumps(citation, ensure_ascii=False) in exports[fmt]
+        visible = f'Edition {display}; volume I.'
+        assert visible in exports['html']
+        with ZipFile(io.BytesIO(exports['docx'])) as package:
+            assert package.testzip() is None
+            assert visible in package.read('word/document.xml').decode('utf-8')
+        for fmt in ('ris', 'bibtex'):
+            assert 'Separate annotation' not in exports[fmt]
+            assert saved.anchor.quote not in exports[fmt]
+        if display == 'unknown':
+            assert 'ET  - ' not in exports['ris'] and 'edition = ' not in exports['bibtex']
+            assert all('edition unknown' in exports[fmt] for fmt in ('ris', 'bibtex'))
+        else:
+            assert f'ET  - {edition}' in exports['ris']
+            assert f'edition = {{{edition}}}' in exports['bibtex']
+        return exports
+
+    before = checked_exports(app)
+    reopened = LibraryApp(app.root)
+    assert checked_exports(reopened) == before
+    backup = tmp_path / 'backup'
+    checksum = reopened.backup(backup)
+    source.unlink()
+    restored = LibraryApp(restore_backup(backup, tmp_path / 'restored', checksum))
+    assert checked_exports(restored) == before

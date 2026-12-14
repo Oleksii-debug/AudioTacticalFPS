@@ -62,6 +62,23 @@ def test_native_keyboard_cancel_refuses_queued_save_and_run(tmp_path, language):
             dispatch(settings.dialog.FindWindow(wx.ID_CANCEL))
             assert settings.dialog.IsModal() and not settings.dialog.IsShown()
             assert not settings._settled
+            before_rows = tuple(row.command_id for row in settings.rows)
+            before_draft = dict(settings.draft)
+            # Queue actual native selection/filter events while MSW is in the
+            # hidden-but-still-modal state. They must not touch the draft UI.
+            settings.search.ChangeValue('no-matching-command-fixture-12345')
+            def late_selection_events():
+                for control, event_type in ((settings.commands, wx.EVT_LISTBOX),
+                                            (settings.search, wx.EVT_TEXT)):
+                    event = wx.CommandEvent(event_type.typeId, control.GetId())
+                    event.SetEventObject(control)
+                    control.GetEventHandler().ProcessEvent(event)
+            wx.CallAfter(late_selection_events)
+            app.Yield()
+            assert settings.dialog.IsModal() and not settings.dialog.IsShown()
+            assert tuple(row.command_id for row in settings.rows) == before_rows
+            assert settings.draft == before_draft
+            assert settings.shortcut.GetValue() == 'Ctrl+J'
             queued_confirm(settings.dialog)
             assert settings.dialog.GetReturnCode() == wx.ID_CANCEL
             assert manager.store.path.read_bytes() == before

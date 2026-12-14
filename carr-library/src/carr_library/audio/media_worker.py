@@ -831,10 +831,12 @@ def check_mp3_extent(stream, *, cancelled):
             return
         flags = int.from_bytes(marker[4:8], 'big')
         if flags & ~15 or not flags & 3:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         offset += 8
         fields = 4 * (bool(flags & 1) + bool(flags & 2))
         if offset + fields > frame_size:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         stream.seek(start + offset)
         lengths = stream.read(fields)
@@ -857,6 +859,8 @@ def check_mp3_extent(stream, *, cancelled):
         if count:
             _mp3_check_frame_count(stream, start + frame_size, total, count,
                                    cancelled=cancelled)
+        else:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
         check(cancelled)
     finally:
         stream.seek(position)

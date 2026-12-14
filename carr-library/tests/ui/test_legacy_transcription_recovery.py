@@ -223,3 +223,69 @@ def test_historical_templates_and_canonical_progress_titles():
     for title in ["Reading earlier transcription projects","Verifying the saved historical transcript","Preparing selected historical originals as a new job","Exporting the accepted historical output"]:
         assert caption('en', title) == title
         assert caption('uk', title) != title
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'Choose a value for Speech task.'),
+    ('uk', 'Виберіть значення параметра «Завдання обробки мовлення».'),
+])
+def test_historical_prepare_invalid_typed_choice_is_localized(tmp_path, monkeypatch, language, expected):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.manifest_path = str(tmp_path / 'reviewed.json')
+    view.fields['task'].SetSelection(-1)
+    choices(monkeypatch, 0, 0, 3)
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=(row(),)))
+    imported = Mock()
+    monkeypatch.setattr(ui.recovery, 'import_as_new', imported)
+    view.historical()
+    finish()
+    assert expected in view.status.value
+    imported.assert_not_called()
+    assert view.current_job is None and not view.buttons['start'].enabled
+
+
+_LINK_EN = ('The new job was prepared. Reopen it by its ID to review the definition; '
+            'the historical recovery link could not be confirmed. The original archive is retained.')
+_LINK_UK = ('Нове завдання підготовлено. Повторно відкрийте його за ідентифікатором для перегляду визначення; '
+            'зв’язок з історичним відновленням не вдалося підтвердити. Оригінальний архів збережено.')
+_CLEAN_EN = 'The prepared job is retained; private temporary input cleanup needs attention.'
+_CLEAN_UK = 'Підготовлене завдання збережено; очищення приватних тимчасових джерел потребує уваги.'
+_RAW = 'Unknown warning {path} & Ω'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('readable', [False, True])
+@pytest.mark.parametrize('english, ukrainian', [
+    (_LINK_EN, _LINK_UK),
+    (_CLEAN_EN, _CLEAN_UK),
+    (_LINK_EN + ' ' + _CLEAN_EN, _LINK_UK + ' ' + _CLEAN_UK),
+    (_RAW, _RAW),
+])
+def test_historical_prepare_exact_warnings_and_review_gate(
+        tmp_path, monkeypatch, language, readable, english, ukrainian):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.manifest_path = str(tmp_path / 'reviewed.json')
+    choices(monkeypatch, 0, 0, 3, (0,))
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=(row(),)))
+    result = prepared()
+    if not readable:
+        result['definition'] = None
+    result['warning'] = english
+    imported = Mock(return_value=result)
+    monkeypatch.setattr(ui.recovery, 'import_as_new', imported)
+    view.historical()
+    finish()
+    finish()
+    expected = ukrainian if language == 'uk' else english
+    assert expected in view.status.value
+    if ukrainian != english and language == 'uk':
+        assert english not in view.status.value
+    assert result['id'] in view.status.value and result['warning'] == english
+    assert (view.current_job == result['id']) is readable
+    assert view.buttons['start'].enabled is readable
+    if not readable:
+        assert ('Оновіть збережені завдання' if language == 'uk' else 'Refresh saved jobs') in view.status.value
+    assert view.service.calls == []
+    assert imported.call_args.args[2] == ('1' * 32,)
