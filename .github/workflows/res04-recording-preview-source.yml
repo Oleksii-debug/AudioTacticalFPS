@@ -21,9 +21,12 @@ on:
       - 'carr-library/src/carr_library/operations/facade.py'
       - 'carr-library/tests/ui/test_recording_dialog.py'
       - 'carr-library/tests/ui/test_recording_preview_lifecycle.py'
+      - 'carr-library/tests/audio/test_res04_recording_reopen.py'
+      - 'carr-library/tests/storage/test_recording_backup.py'
       - 'carr-library/tests/ui/test_operation_progress.py'
       - 'carr-library/tests/audio/test_playback.py'
       - 'carr-library/tests/audio/test_res04_dshow_inventory_authority.py'
+      - 'carr-library/tests/audio/test_res04_monitor_cancel.py'
       - 'carr-library/tests/storage/test_res12_recording_inventory_settlement.py'
       - 'carr-library/scripts/ci_check.py'
       - 'carr-library/packaging/windows*-cp311.lock'
@@ -130,17 +133,37 @@ jobs:
             tests/ui/test_recording_dialog.py \
             tests/ui/test_recording_preview_lifecycle.py \
             tests/ui/test_operation_progress.py \
+            tests/storage/test_recording_backup.py \
             2>&1 | tee recording-preview-results/source-tests.txt
           python - <<'PY'
           import re
           from pathlib import Path
           log = Path('recording-preview-results/source-tests.txt').read_text(encoding='utf-8')
           for suite, minimum in (('test_recording_dialog', 247),
-                                 ('test_recording_preview_lifecycle', 2),
+                                 ('test_recording_preview_lifecycle', 98),
                                  ('test_operation_progress', 1)):
               rows = re.findall(r'^PASS: tests/ui/' + suite + r'\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
               if len(rows) != 1 or int(rows[0]) < minimum:
                   raise SystemExit('Missing complete recording source receipt: ' + suite)
+          backup = re.findall(r'^PASS: tests/storage/test_recording_backup\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          if len(backup) != 1 or int(backup[0]) < 25:
+              raise SystemExit('Missing complete retained recording backup source receipt')
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git diff --exit-code -- src tests scripts
+      - name: Require live monitor PCM read and cancellation settlement
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res04_monitor_cancel.py \
+            2>&1 | tee recording-preview-results/monitor-cancel.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('recording-preview-results/monitor-cancel.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^PASS: tests/audio/test_res04_monitor_cancel\\.py: junit_passed=(\\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          if len(rows) != 1 or int(rows[0]) < 22:
+              raise SystemExit('Missing complete live-monitor cancellation receipt (22 cases minimum).')
           PY
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           git diff --exit-code -- src tests scripts
