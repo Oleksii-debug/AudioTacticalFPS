@@ -1,0 +1,80 @@
+{
+  "schema": "resonance-scoped-integration/1",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-2:26]",
+  "scope": "Move exact 96 existing backend regressions to their ordinary import-based suite, preserve the current source PR gate by importing the same test into preview lifecycle. No productive source, fixture, assertion or workflow change.",
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "predecessor": "451ab5fa592f296a2d7d408cc6bfcef78983fffe",
+  "adjacent_4212": "b1166510d4e68656234d7c609c3482961d5bafa0",
+  "recording_blob": "ff5775c23209ea6fda4082744e0d3504fae8beb9",
+  "dialog_blob": "eac732c31dac2f36a94e0fbcb3b7a53c0bd6b40a",
+  "test_files": {
+    "backend": {
+      "preimage": "22edf6a68c251533c78c4591e3f0915b530cfc22",
+      "postimage": "6b039c8c234b6221be8c0f0a6d9c4a0c98febfe9",
+      "existing_cases": 267,
+      "added_cases": 96,
+      "added_function_chars": 1906,
+      "added_function_fnv": "676f695a"
+    },
+    "preview": {
+      "original": "231aaba56e3fa976891e3a1e5b555a4f05e5e698",
+      "predecessor": "dbafc46a0b8643976fca2ba8f3f699c98f7b3ddf",
+      "postimage": "f1f1ce826a79bbb6d71150afd91d1edc3624ba52",
+      "original_cases": 2,
+      "imported_cases": 96
+    }
+  },
+  "proof": {
+    "input_artifact": {
+      "run": 49197373574,
+      "id": 16713782749,
+      "sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+      "historical_source": "3c68c6363d8b696810e389d75f45e82e973618d4",
+      "original_outer_inner_crc": "PASS",
+      "original_record_hashed_entries": 627
+    },
+    "local_derivative_wheel": {
+      "bytes": 3309741,
+      "sha256": "49cb65503e929cded64526bc8f1d23b6a61372f3ab4fa752ef8a8cea5312e77c",
+      "method": "Repack verified historical wheel with exact #4227 recording.py and #4212 recording_dialog.py postimages, regenerate RECORD, pip install --no-deps --no-index --target into isolated directory. Not the official current-tree wheel."
+    },
+    "source": {
+      "pass": 363,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "3d744982973193c5d4b62eb29f5b3b80088182114975aedc002abe5d39a3361b",
+      "log_sha256": "0def256935bcb0d81ac2a456f7c0caee8a1c35168adc3d5c88f7d7bdb63b07ef"
+    },
+    "installed_layout": {
+      "pass": 363,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "2e50dba10cdc2efa3ef53d3b87e63f2ada6e40f1526df8e4c549be382e68b2be",
+      "log_sha256": "26d9cf6ca6761fc82720981c8b0beb248c395d776b1bca23b27e137813aa04dd",
+      "origin": "every actual carr_library Python module imported from isolated pip target, not checkout"
+    },
+    "module_manifest": {
+      "count": 24,
+      "sha256": "81cecf52dc9f1924038fbca47ae72f72a9ca594e53bd4733378ff4ada02bd2af",
+      "source_installed_identical": true,
+      "matched_exact_predecessor_4227": 24,
+      "canonical_matches": 10,
+      "canonical_differences": 14,
+      "qualification_transfer_to_canonical": false
+    },
+    "preview_source": {
+      "pass": 98,
+      "fail": 0,
+      "skip": 0,
+      "method": "Exact original two preview test definitions plus exact imported new backend function. Original AST recording fixture prefix and synthetic playback fixture prefix reconstructed; actual composed product paths and WavePlayer with synthetic boundary, not full helper test modules or physical device."
+    },
+    "official_current_candidate": "NOT_RUN: both full dual-OS source gate and fresh exact source+installed product build require terminal primary CI."
+  },
+  "commands": {
+    "source": "python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_recording_reopen.py",
+    "installed": "python -I -B scripts/ci_check.py --installed --jobs 2 tests/audio/test_res04_recording_reopen.py",
+    "existing_pr_selector": "tests/ui/test_recording_preview_lifecycle.py (98 cases; 2 original + 96 imported)"
+  },
+  "handoff": "Existing #4167 owner should add only tests/audio/test_res04_recording_reopen.py to permanent PRODUCT_REQUIRED_SUITES union after qualification/reception; do not select entire AST-dependent preview or dialog module in installed gate. Preserve every existing selector. No duplicate workflow or final package. D04-B IN_PROGRESS; D04-C BLOCKED."
+}
