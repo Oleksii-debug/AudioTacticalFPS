@@ -1775,7 +1775,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T20:23:03Z",
+  "updated_utc": "2026-12-14T21:13:09Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2896,5 +2896,34 @@
     "updated_utc": "2026-12-14T20:23:03Z",
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  },
+  "res13_notification_identity_terminal_predecessor_20261214": {
+    "status": "PREDECESSOR_SOURCE_PASS_EXISTING_PR_FAST_FORWARD",
+    "candidate_sha": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+    "qualified_predecessor": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "qualified_run": 49315603495,
+    "qualified_jobs": [
+      151744670455,
+      151744671580
+    ],
+    "pending_pr": 4349,
+    "pending_run": [
+      49394392349
+    ],
+    "receiver_observed": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "verified_scope": "Both OS 613 passed each (25 subtests additionally reported); shared progress 66 passed (15 subtests). Exact checkout and artifact metadata checked against upload digest; archive not independently rehashed. Same PR advanced by expected-head non-force fast-forward one commit, only progress_audio.py and test_shared_progress.py; voice identity checked after synthesis before playback, synthetic negative control and valid retry added. Receiver source/test preimages unchanged. Successor not yet qualified; no merge or CEU promotion.",
+    "postimages": {
+      "carr-library/src/carr_library/progress_audio.py": "04b53c44cb4ab844c5c4ce1dbecef5cc093b1166",
+      "carr-library/tests/ui/test_shared_progress.py": "d270e35f10f7157a3edbb70414445e4a26134d3a"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7714110719",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ecf9e09a386bf32601d3f98fd90bd55458664c76",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394392349"
+    ],
+    "blocker": "Successor exact dual-OS source gate pending; physical keyboard/audio/manual NVDA remains unproven.",
+    "next_action": "Consume exact successor run when visible/terminal; no duplicate trigger. Recheck receiver source/test/dependencies and selector coverage before integration into existing #2204. Keep D16-B BLOCKED and historical A/C DONE.",
+    "updated_utc": "2026-12-14T21:13:09Z"
   }
 }
