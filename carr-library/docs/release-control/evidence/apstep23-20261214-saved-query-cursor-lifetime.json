@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP23",
+  "status": "FIXED_ORDINARY_CURSOR_LOCAL_AND_DERIVATIVE_INSTALLED_PASS",
+  "directions": [
+    "D12-A",
+    "D15-A",
+    "D17-B"
+  ],
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "head_sha": "4ad14bf3dec7e657ac69082c103859ad27ad0e66",
+  "head_tree": "30f98684378223e34b42b4b62822d4d555856d14",
+  "pr": 4255,
+  "claim_scope": "QueryManager.list paginated SELECT only; reuse existing primary-preserving cursor cleanup. Distinct from #4253 SavedTopicQueries.list_queries, #4204 QueryManager.run, #4250 budget and #4235 shared post-read settlement.",
+  "cause": "Retained validation ValueError traceback keeps a live SELECT cursor and SQLite read lock after LibraryApp read rollback and close. A real separate writer in DELETE journal mode fails COMMIT with database is locked. New try/except/finally closes the specific cursor while preserving primary error and does not change validation, data, scope or schema.",
+  "changed_paths": [
+    {
+      "path": "carr-library/src/carr_library/research/query_manager.py",
+      "before": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+      "after": "62f7b38e2560e7e0e325c33d04691581106c2815"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res11_query_manager_cursor.py",
+      "after": "35f87ef0c2819b62ff2fb2d5e40a2ebbe9df7e95",
+      "sha256": "77353af92e7504a7d81ae3f86f1e04f9cf0cc2895dedfdf44a6582c86acd6834"
+    },
+    {
+      "path": ".github/workflows/res11-convergence-source.yml",
+      "before": "d02f0fc7f2fc263b3b60842c145105e1be72768a",
+      "after": "f11a978cd05c596106d8ce7b0c2374afbf040574"
+    }
+  ],
+  "local": {
+    "environment": "Linux Python3.13.5, actual LibraryApp, SQLite and ordinary QueryManager; prior verified historical package extraction with exact production overlays. No model or native Windows execution. Test corrupts only synthetic query after normal LibraryApp opening; actual data persisted, repaired by separate test writer, then reopened; no automatic recovery or user data changes.",
+    "initial_fixture": "Initial draft reopened invalid database and correctly hit startup Storage.check on both variants. Retained as fixture-development failure, not product reproduction. Final test opens first then injects invalid persisted definition, reproduces actual manager path.",
+    "baseline": {
+      "pass": 0,
+      "fail": 4,
+      "skip": 0,
+      "time_seconds": 0.94,
+      "all_failures": "sqlite3.OperationalError: database is locked at writer.commit()",
+      "manifest": {
+        "count": 59,
+        "bytes": 4594,
+        "fnv64": "613452ed96d3abbb",
+        "sha256": "cda9ac930947993c78d7cd0090a0ed1c0fea2b21727047b71c88b02d1e22cb77"
+      },
+      "junit_sha256": "6d90f42dd14bc8eee8676bc28521e0ffa70c8220f2c5d87007523be1adc6394d",
+      "log_sha256": "d8f655f4a91ae7f3640d2c3157c0c45352d50893c54f146c4b66c8c392c23ecd"
+    },
+    "narrow": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 0.79,
+      "manifest": {
+        "count": 59,
+        "bytes": 4594,
+        "fnv64": "242a6f6296f88eb8",
+        "sha256": "416900294eaca97b1615afe6ff89a7886c30c26c5a660669905549e52b8fcfa0"
+      },
+      "junit_sha256": "5dbd2186e09fa7fdbc01caffbf0d8b22d5fc84deb3d2af824c81abd7bf87d9f0",
+      "log_sha256": "2d724bd7508cc818679e599ac4be7c5168a384bbbadca9089aa395b9b32183f1"
+    },
+    "combined_prior": {
+      "pass": 100,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 13.43,
+      "manifest": {
+        "count": 72,
+        "bytes": 5613,
+        "fnv64": "8827acfb02cd8547",
+        "sha256": "36d6a9662db580b14db979ada9a8d8c760969ad6ebb3145aab43147e2fc5dad0"
+      },
+      "junit_sha256": "a8db7a7a39e63b343d6c50b03941ebc7662b696fee4a9320a9fe577a67bec3d7",
+      "log_sha256": "c0121ba11adc1a1be991d1abdd6dc93a93aa0e5b1a9ba29dd9e24e813cdfa1e1"
+    },
+    "combined_with_4253": {
+      "pass": 115,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 10.68,
+      "manifest": {
+        "count": 72,
+        "bytes": 5613,
+        "fnv64": "df7adf8764b9de3d",
+        "sha256": "7eb79bc2e23cb0dcf0e574bfb16a26a05e0a07bce40783793a62b9f3e1ebc3a8"
+      },
+      "junit_sha256": "0177d8c7a8c6c8528912551052463ec940688bbbc23152d483611fbffa6888b5",
+      "log_sha256": "46a57e4b61f2ed2c9016012411c95c6e6e42368fac79ac08e45d58c96370d522"
+    },
+    "installed": {
+      "pass": 115,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 11.01,
+      "prior_wheel_sha256": "dc071e24fe4ad5971d014439be5ed8204d1f188b8f819c336e81f4b8f9596090",
+      "wheel_sha256": "9bfd4793c7890198a6eb1c5c6fe88537fcdc23d6cbe5fbef4903dffaf63a9e0a",
+      "wheel_bytes": 3308692,
+      "record_rows": 628,
+      "verified_python_files": 539,
+      "loaded": 71,
+      "opened": 72,
+      "manifest_sha256": "7eb79bc2e23cb0dcf0e574bfb16a26a05e0a07bce40783793a62b9f3e1ebc3a8",
+      "junit_sha256": "f40becc1ea7e5233885b3936844893e4d62c2389811e532ef4d2b663227de027",
+      "log_sha256": "2860710a5501413b749149d8516492bae68cb9839490a7fba0cfc1b4629f0a3a",
+      "pip_log_sha256": "8f0f49ad3c28e5841798b49081763b15625e937b95dc5d4ce5808b744f8c2e2a",
+      "runner_sha256": "2190eee9e5accf0e4274f2ce2d854920908e61b843fd617a7203d51a77253838",
+      "method": "New isolated venv, pip --no-index --no-deps --no-compile; previous validated APSTEP22 derivative wheel with only two cursor modules and RECORD replaced. Verify CRC and all 628 RECORD rows before/after, all539 installed Python file bytes against wheel, 72 imported/opened paths equal to extracted run and full untruncated prepared Git tree. Not a full fresh official wheel; dependencies from existing local Python environment."
+    },
+    "tests": [
+      [
+        "test_res11_query_manager_cursor.py",
+        4
+      ],
+      [
+        "test_res11_saved_query_fts.py",
+        15
+      ],
+      [
+        "test_res11_search_observer_failure.py",
+        9
+      ],
+      [
+        "test_res11_search_read_settlement.py",
+        17
+      ],
+      [
+        "test_res11_combined_saved_query.py",
+        14
+      ],
+      [
+        "test_res11_saved_query_binding.py",
+        23
+      ],
+      [
+        "test_query_manager_actions.py",
+        33
+      ]
+    ],
+    "checked": "First and later page; active and archived; retained traceback alive after separate successful writer COMMIT; explicit retry and regular manager.update; fresh reopen; retained source bytes, exact evidence, other topic, archive flags, integrity_check. This proves same persisted valid library across reopen within the test, not automatic repair of old corrupted on-disk libraries at startup."
+  },
+  "prepared": {
+    "sha": "ee9684045f55be9724e7e7afe5fd6de5f90f70ce",
+    "tree": "b09a96b515a8aef54eeaa9c15c443fbefd182ff5",
+    "parents": [
+      "6859a53acdb356b0954e452f8768c2cb241636e6",
+      "dd3b5e3faa201d1b2d586986c2f8d326a03115ef",
+      "4ad14bf3dec7e657ac69082c103859ad27ad0e66",
+      "b455a06b18d4e60fb7814939f929952155991f6d"
+    ],
+    "paths": 13,
+    "query_manager_blob": "6cef80f14a126f2ad4fccec74592541e90bc9a63",
+    "saved_topic_query_blob": "e72a20f5cc13e7c6ffcef441af85dae132d34086",
+    "lower_test_blob": "661c53f03c4acfa06305a8f25ec9810144fec006",
+    "source_workflow_blob": "7d243008e902b155bca4a870cdc17c74affedd19",
+    "branch_updated": false,
+    "scope": "Retains all prior donor commits, additive source selectors and #4253 exact lower-level source/test; #4167 permanent selector union remains independent. Readback: 72 manifest paths match, exact 13 changed paths, no behind."
+  },
+  "ci": {
+    "new_run": 49227378687,
+    "jobs": [
+      {
+        "id": 151442914603,
+        "os": "ubuntu",
+        "status": "queued"
+      },
+      {
+        "id": 151442915218,
+        "os": "windows",
+        "status": "queued"
+      }
+    ],
+    "other_4253_run": 49226542796,
+    "prior_4250_run": 49225806376,
+    "prior_4235_run": 49220206266,
+    "prior_4204_run": 49217419319,
+    "official_current_full_wheel": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "decision": "D17-B IN_PROGRESS / D17-C BLOCKED; independent P8 and V3-08 actual quality not passed. Exact P8 handoff already published on #3942 comment7689496291; no duplicate model-free tests. Need authorized isolated native executor with sealed MiniLM/P8 and immutable original report. Original queued dual-OS source gates and #4167 in-progress must be preserved; no duplicate CI, active ref movement, merge or new CEU. Next consume terminal receipts then qualify reconciled composition.",
+  "new_ceu_done": 0,
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4255",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4253",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ee9684045f55be9724e7e7afe5fd6de5f90f70ce",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49227378687",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942#issuecomment-7689496291"
+  ]
+}
