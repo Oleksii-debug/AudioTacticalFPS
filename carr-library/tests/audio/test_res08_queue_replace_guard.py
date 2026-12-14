@@ -261,3 +261,62 @@ def test_present_null_queue_refused_on_reopen_and_snapshot(tmp_path, raw):
     state = p.inspect_queue(result['project_dir'], store.project_id)
     assert state == saved.state
     assert (Path(result['project_dir']) / 'assets' / state.items[0].asset).read_bytes() == original
+
+
+@pytest.mark.parametrize('raw', [b'null', b'\n null \t\r\n'], ids=['null', 'whitespace-null'])
+@pytest.mark.parametrize('operation', ['append', 'library-backup'])
+def test_present_null_queue_refuses_implicit_append_and_full_library_backup(tmp_path, raw, operation):
+    from carr_library.application import LibraryApp, open_existing_library
+    from carr_library.library_backup import restore_backup
+    from carr_library.ui.audio_studio import StudioController
+
+    app = LibraryApp(tmp_path / 'library')
+    controller = StudioController(private_root=app.root)
+    controller.new('Immutable source — розділ', title='Existing project')
+    project = controller.save_in_library()
+    project_bytes = project.read_bytes()
+    store = p.PlaylistStore(app.root, controller.project_id)
+    source = tmp_path / 'Розділ.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 100, 'NONE', 'PCM'))
+        stream.writeframes(b'\x11\x00' * 100)
+    saved = store.checkpoint(store.append([source]), index=0, frame=50,
+                             accuracy='driver_reported')
+    saved = store.add_bookmark(saved, label='Закладка {literal}', index=0, frame=20)
+    valid = store.path.read_bytes()
+    asset, = store.paths(saved)
+    pcm = asset.read_bytes()
+    store.path.write_bytes(raw)
+    invalid = tmp_path / 'invalid-library'
+    reopened = p.PlaylistStore(app.root, controller.project_id)
+    with pytest.raises(ValueError, match='queue is invalid'):
+        if operation == 'append':
+            # No retained review: the ordinary append must not mistake null for
+            # an empty queue and publish new metadata over the damaged file.
+            reopened.append([source])
+        else:
+            app.backup(invalid)
+    assert not (invalid / 'manifest.json').exists()
+    assert store.path.read_bytes() == raw and asset.read_bytes() == pcm
+    assert project.read_bytes() == project_bytes
+    with pytest.raises(ValueError, match='saved queue changed'):
+        store.checkpoint(saved, index=0, frame=70, accuracy='driver_reported')
+    assert store.path.read_bytes() == raw
+
+    # Explicitly restore the known-good state, then exercise the complete
+    # library backup/restore rather than only the standalone project ZIP.
+    store.path.write_bytes(valid)
+    with pytest.raises(jobs.RenderCancelled):
+        reopened.review(cancelled=lambda: True)
+    assert store.path.read_bytes() == valid and asset.read_bytes() == pcm
+    assert reopened.review().state == saved.state
+    backup = tmp_path / 'valid-library'
+    digest = app.backup(backup)
+    restored_root = restore_backup(backup, tmp_path / 'restored-library', digest)
+    restored = open_existing_library(restored_root)
+    restored_store = p.PlaylistStore(restored.root, controller.project_id)
+    review = restored_store.review()
+    assert review.state == saved.state and review.digest == saved.digest
+    assert restored_store.path.read_bytes() == valid
+    assert restored_store.paths(review)[0].read_bytes() == pcm
+    assert project.read_bytes() == project_bytes and store.path.read_bytes() == valid
