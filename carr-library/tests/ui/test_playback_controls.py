@@ -1403,4 +1403,99 @@ def test_audio_studio_inventory_callback_does_not_retain_closed_dialog(monkeypat
     future.set_result(())
     assert callbacks == []
 
+def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
+    import threading
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+    from carr_library.ui.audio_studio import _DaemonSingleWorkerExecutor
 
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class CallbackQueue:
+        def __init__(self):
+            self.callbacks = []
+            self.scheduled = threading.Event()
+
+        def call_after(self, callback):
+            self.callbacks.append(callback)
+            self.scheduled.set()
+
+    def make_dialog():
+        callbacks, messages = CallbackQueue(), []
+        dialog = object.__new__(AudioStudioDialog)
+        dialog.playback_device = Choice()
+        dialog.playback_device_bindings = [None]
+        dialog.playback_device_ids = [None]
+        dialog.wx = SimpleNamespace(CallAfter=callbacks.call_after)
+        dialog._message = lambda message, focus=False: messages.append((message, focus))
+        dialog._playback_inventory_executor = _DaemonSingleWorkerExecutor()
+        dialog._playback_device_generation = 0
+        dialog._playback_inventory_future = None
+        dialog.closed = False
+        dialog.close_pending = False
+        return dialog, callbacks, messages
+
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows inventory must use the shared identity path"))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+    monkeypatch.setattr(devices_module, "_INVENTORY_LOCK", threading.Lock())
+    monkeypatch.setattr(devices_module, "_winmm", lambda: object())
+
+    started, release = threading.Event(), threading.Event()
+    calls, active, peak = [0], [0], [0]
+    state_lock = threading.Lock()
+
+    def inventory(_library, *, check):
+        with state_lock:
+            calls[0] += 1
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+            call_number = calls[0]
+        try:
+            if call_number == 1:
+                started.set()
+                assert release.wait(timeout=1.5)
+            return ()
+        finally:
+            with state_lock:
+                active[0] -= 1
+
+    monkeypatch.setattr(devices_module, "_inventory", inventory)
+    first, first_callbacks, first_messages = make_dialog()
+    second, second_callbacks, second_messages = make_dialog()
+    try:
+        first.reload_playback_devices(event=object())
+        assert started.wait(timeout=1.5)
+
+        second.reload_playback_devices(event=object())
+        assert second_callbacks.scheduled.wait(timeout=1.5)
+        second_callbacks.callbacks.pop(0)()
+        assert second.playback_device_bindings == [None]
+        assert second.playback_device_ids == [None]
+        assert "already running" in second_messages[-1][0]
+
+    finally:
+        release.set()
+
+    assert first_callbacks.scheduled.wait(timeout=1.5)
+    first_callbacks.callbacks.pop(0)()
+    assert calls[0] == 2  # both passes belong to the first dialog only
+    assert peak[0] == 1
+    assert first.playback_device_bindings == [None]
+    assert first.playback_device.items == ["Windows default output"]
+    assert first_messages[-1] == ("Windows reports no audio output device.", True)
+
+    for dialog in (first, second):
+        dialog._shutdown_playback_inventory()
+        worker = dialog._playback_inventory_executor._thread
+        if worker is not None:
+            worker.join(timeout=1)
+            assert not worker.is_alive()
