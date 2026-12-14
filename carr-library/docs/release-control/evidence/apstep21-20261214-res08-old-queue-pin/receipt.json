@@ -1,0 +1,79 @@
+{
+  "step": "APSTEP21",
+  "scope": "D08-B historical restored queue / PR #4196; no CEU promotion",
+  "historical": {
+    "sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "package_tree": "52a2637065fe37bd844a98f3741156ee075b191d",
+    "files": 594,
+    "writer_loaded_modules": 165
+  },
+  "live": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "candidate": "c43285c0d16a6018c6a58bc1641cbcb7012941c6",
+  "source_package_trees": {
+    "base": "e0a5c6188aae93ff7c6c0e623738aa4712a17512",
+    "fixed": "637a45a7ecdf3db4f0e1ee1a9696cdfa780789e7"
+  },
+  "actual_execution": {
+    "environment": "Linux CPython 3.13.5, pytest 9.0.2, actual local FFmpeg; controlled native device and prepared-reader fault peers",
+    "baseline": {
+      "pass": 0,
+      "fail": 3,
+      "skip": 0,
+      "exit": 1,
+      "seconds": 1.12,
+      "log_sha256": "ae2867d6fb74c3c179560ab727c890409bdeb0801fb5ba25e5308bf8b7b0c9f2",
+      "junit_sha256": "d7699f653746bff2385c37696f8e5996ab01e772bf1d529665a4fe430de2f312"
+    },
+    "fixed": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 1.46,
+      "log_sha256": "5985aac6b850ced73c18c8f72c38cb15f0bb54fd87cbf4b7ced71ffaae7ccce6",
+      "junit_sha256": "1e6bcd33e8886651a1def7663e7a6971193812ba3b9d726394a70e7d7edf08a8"
+    },
+    "loaded_modules": 39,
+    "canonical_loaded_manifest_fnv1a": {
+      "base": "3a761154",
+      "fixed": "1e03f043"
+    },
+    "loaded_manifests_sha256": {
+      "writer": "ec5835ae9920ea05d2fdec0d0f3861b58c2dc071d1808a4a0d19d9a658373edf",
+      "base": "f95b9578f9676b3f772d66e26ffb8bd215405592484fc1a0b7b92c855cdd741f",
+      "fixed": "58389b66d031b02feef5c8e4f41342f16402796ef37f9fc389634fdedc336715"
+    }
+  },
+  "old_data": {
+    "original_root_deleted": true,
+    "restored_roots": 6,
+    "archive_files": 7,
+    "manifest_sha256": "b5bba4721d700db15424e31cafaf8af824a1106f8b174d1d3d51f617afb00ced",
+    "queue_digest": "c2c6ca4b9549cedb760de19c61238663b22d90406eaafcd0e78045d2da099098",
+    "project_id": "91c74d39c62d4de8bb5cb6698ede3406",
+    "bookmark_id": "99c5b6a417fb4c2b808f3dc3f794a864",
+    "cursor": {
+      "index": 1,
+      "frame": 6000,
+      "accuracy": "historical_cursor"
+    },
+    "document_sha256": "93f24bafa8f213fdf18d751ce4f9841efc55f77ac956b5dc22af3971157dcbd2",
+    "recording_hashes": [
+      "6b1012f52545b8113c46e6a7f8919813edfd31c124595c96c5b2a1289c22a9a7",
+      "e666cd05adf27d1895d816bae3203a97c17e0e11c9d885c06a2b8b4bacfd6a67"
+    ],
+    "old_receipt_sha256": "01b9c3e3a294f24cb7643165355e47f3ce12b272f5d32fe0061393180d207f9e",
+    "observations": "Source archive unchanged; old queue, document, WAV hashes and restored-file inodes unchanged. Original bookmark retained at 6000 frames; source 16000 frames to 12800 stereo, .75s maps to .6s; no implicit Play, retained stage or lease."
+  },
+  "scripts_sha256": {
+    "write_old.py": "6dbdbfa851a3cae97964b84ddafb7f6f3d5ea6b4fb957a54befe1723f08e300b",
+    "test_old_queue_pin.py": "0091f606075bb563553015901ad467f74ce37ad0cb49316a77bac40588988a9e",
+    "device_fixture.py": "4dd4c412b0f9077c4a30215e250fdc5572346a4b56ca9f3baa83397841d11ce6",
+    "prior_pin_fixture.py": "6bf151a8e914da844bc5c60afcc3518108fb3f3bf92fd5bba78805b04cf4b1ce"
+  },
+  "next": "Consume exact run49212883806, jobs151396458404/151396458707 queued. No duplicate CI or current candidate change. Product run49212102072 pending. D08-C physical hearing/manual NVDA and D17-B installed remain unqualified."
+}
