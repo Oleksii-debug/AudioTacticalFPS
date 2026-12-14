@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:41:18Z",
+  "updated_utc": "2026-12-14T16:43:33.109Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -11152,5 +11152,95 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_a01_apstep38_product_run_terminal_recheck_20261214": {
+    "observed_utc": "2026-12-14T16:43:33.109Z",
+    "status": "CURRENT_PRODUCT_RUN_CANCELLED_ZERO_JOBS_SOURCE_ADMISSION_STILL_QUEUED",
+    "exact_head": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "product_run": {
+      "run_id": 49330896983,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "jobs": 0,
+      "updated_at": "2026-12-14T16:38:30Z",
+      "acceptance": "NO_RESULT"
+    },
+    "source_admission": {
+      "run_id": 49330908288,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+      "status": "queued",
+      "job_id": 151799479021,
+      "job_status": "queued",
+      "final_build_install": "NOT_RUN"
+    },
+    "related_candidate_runs": [
+      {
+        "pr": 4364,
+        "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "run_id": 49335737022,
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151816939914,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151816940498,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "pr": 4366,
+        "head_sha": "1aa9d2d294f1e6ad125a42af42fb7635213908d9",
+        "run_id": 49335280548,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151815303442,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151815304316,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "pr": 4367,
+        "head_sha": "9635532c050623ded7c7fc8b153b1b119c65d552",
+        "run_id": 49336519776,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151819739435,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151819740171,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "verified_scope": "Re-fetched exact GitHub Actions run objects and latest-attempt jobs. Product run 49330896983 ended CANCELLED before any job was created; it is not PASS or FAIL evidence. Parent source-only admission remains queued. D17-B composed receiver run 49335737022 remains pending with both OS jobs queued. Additional product selector PRs #4366 and #4367 have their own queued exact-head runs and do not qualify #2204. No duplicate dispatch, rerun, branch mutation, CEU promotion or release status change.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335280548",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776"
+    ],
+    "next_action": "Preserve cancelled run 49330896983 as history. Consume source-only admission 49330908288 when it materializes; do not retry the cancelled product run without a material receiver change or explicit authorization. Consume exact #4364/#4366/#4367 candidate runs as their jobs execute; only after their required gates pass, integrate via the existing receiver and qualify the resulting exact head.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "release_status_unchanged": "IN_PROGRESS"
   }
 }
