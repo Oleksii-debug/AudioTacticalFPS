@@ -464,3 +464,88 @@ def test_res13_appearance_picker_exception_releases_command_guard(view, kind):
     assert not view.state.picks[0]
     view.dialog.on_save()
     assert saved_path(view).exists()
+
+
+@pytest.mark.parametrize('scenario', [
+    'normal', 'dispose', 'destroy', 'primary-destroy', 'refusal', 'destroy-after', 'reentry',
+])
+def test_res13_appearance_outer_cleanup_preserves_old_state_and_explicit_retry(view, monkeypatch, scenario):
+    # Existing real schema-v1 preferences and reading copy must survive a failed
+    # native close, retry of that exact peer, and a subsequent fresh modal.
+    view.dialog.zoom.SetValue(175)
+    view.dialog.on_save()
+    old = load_appearance(view.state.root)
+    path = saved_path(view)
+    raw, inode = path.read_bytes(), path.stat().st_ino
+    original = encode_project(view.document), view.control.value, view.control.selection
+    view.dialog.Destroy()
+    view.binding.active_dialog = None
+    created, focus, attempts = [], [], []
+    fault = [scenario]
+    original_factory = ui.create_appearance_dialog
+    native_destroy = view.wx.Dialog.Destroy
+
+    def destroy(window):
+        if created and window is created[0]:
+            attempts.append(window)
+            if fault[0] in ('destroy', 'primary-destroy', 'reentry'):
+                if fault[0] == 'reentry':
+                    view.binding.show()
+                raise OSError('Synthetic native destroy failed.')
+            if fault[0] == 'refusal':
+                return False
+            if fault[0] == 'destroy-after':
+                native_destroy(window)
+                raise OSError('Synthetic native destroy failed after close.')
+        return native_destroy(window)
+
+    def factory(binding, snapshot):
+        assert snapshot == old
+        dialog = original_factory(binding, snapshot)
+        created.append(dialog)
+        def modal():
+            if fault[0] == 'primary-destroy':
+                raise ValueError('Primary modal failed.')
+            return view.wx.ID_CANCEL
+        monkeypatch.setattr(dialog, 'ShowModal', modal)
+        if len(created) == 1 and fault[0] == 'dispose':
+            original_dispose = dialog.dispose
+            calls = []
+            def dispose():
+                calls.append(True)
+                if len(calls) == 1:
+                    raise OSError('Synthetic dispose failed.')
+                original_dispose()
+            monkeypatch.setattr(dialog, 'dispose', dispose)
+        return dialog
+
+    monkeypatch.setattr(view.wx.Dialog, 'Destroy', destroy)
+    monkeypatch.setattr(ui, 'create_appearance_dialog', factory)
+    monkeypatch.setattr(view.control, 'SetFocus', lambda: focus.append('text'))
+    view.binding.show()
+    assert len(created) == 1 and len(attempts) == 1
+    if scenario == 'normal':
+        assert not view.state.reports and focus == ['text']
+        assert view.binding.active_dialog is None and not created[0]
+    else:
+        assert len(view.state.reports) == 1 and not focus
+        expected = ('Primary modal failed.' if scenario == 'primary-destroy' else
+                    'could not be closed' if scenario == 'refusal' else 'failed')
+        assert expected in view.state.reports[0]
+        if scenario in ('destroy', 'primary-destroy', 'refusal', 'reentry'):
+            assert view.binding.active_dialog is created[0] and created[0]
+            assert not created[0].alive
+            fault[0] = 'normal'
+            view.binding.show()
+            assert len(created) == 1 and len(attempts) == 2
+            assert view.binding.active_dialog is None and not created[0]
+            assert focus == ['text']
+        else:
+            assert view.binding.active_dialog is None and not created[0]
+        fault[0] = 'normal'
+        view.binding.show()
+        assert len(created) == 2 and not created[1]
+        assert view.binding.active_dialog is None
+    assert path.read_bytes() == raw and path.stat().st_ino == inode
+    assert load_appearance(view.state.root) == old
+    assert (encode_project(view.document), view.control.value, view.control.selection) == original
