@@ -217,3 +217,139 @@ def test_pcm_read_settlement_before_classification_or_identity(tmp_path, monkeyp
         assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (100, 100, 0)
     assert sink.blocks == [payload]
     assert path.read_bytes() == initial
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_stop_during_pcm_read_oserror_wins_and_retries(tmp_path, monkeypatch, channels):
+    path, sink = tmp_path / 'record.wav', Sink()
+    payload = capture(path, 100, channels)
+    initial = path.read_bytes()
+    original_open = monitor._open_json_file
+    failure = OSError('injected PCM read failure during Stop')
+    failed = False
+
+    class Reader:
+        def __init__(self, raw):
+            self.raw = raw
+
+        def __getattr__(self, name):
+            return getattr(self.raw, name)
+
+        def read(self, size):
+            nonlocal failed
+            if size == len(payload) and not failed:
+                failed = True
+                sink.cancelled = True
+                raise failure
+            return self.raw.read(size)
+
+    monkeypatch.setattr(monitor, '_open_json_file', lambda p: Reader(original_open(p)))
+    tap = monitor.RecordingMonitorTap(path, 24000, channels, 24000, sink)
+    try:
+        with pytest.raises(AudioCancelled) as caught:
+            tap.poll(cancelled=lambda: sink.cancelled)
+        assert caught.value.__cause__ is failure
+        assert any(
+            'PCM read also failed: OSError' in note
+            for note in getattr(caught.value, '__notes__', ())
+        )
+        assert not sink.blocks
+        assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (0, 0, 0)
+        assert path.read_bytes() == initial
+    finally:
+        tap.close()
+
+    # Stop did not consume the retained PCM; a fresh reader can retry it once.
+    sink.cancelled = False
+    tap = monitor.RecordingMonitorTap(path, 24000, channels, 24000, sink)
+    try:
+        tap.poll(cancelled=lambda: sink.cancelled)
+        tap.poll(cancelled=lambda: sink.cancelled)
+        assert sink.blocks == [payload]
+        assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (100, 100, 0)
+    finally:
+        tap.close()
+    assert path.read_bytes() == initial
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_pcm_read_oserror_without_stop_preserves_original_exception_and_retries(
+    tmp_path, monkeypatch, channels
+):
+    path, sink = tmp_path / 'record.wav', Sink()
+    payload = capture(path, 100, channels)
+    initial = path.read_bytes()
+    original_open = monitor._open_json_file
+    failure = OSError('injected PCM read failure without Stop')
+    failed = False
+
+    class Reader:
+        def __init__(self, raw):
+            self.raw = raw
+
+        def __getattr__(self, name):
+            return getattr(self.raw, name)
+
+        def read(self, size):
+            nonlocal failed
+            if size == len(payload) and not failed:
+                failed = True
+                raise failure
+            return self.raw.read(size)
+
+    monkeypatch.setattr(monitor, '_open_json_file', lambda p: Reader(original_open(p)))
+    tap = monitor.RecordingMonitorTap(path, 24000, channels, 24000, sink)
+    try:
+        with pytest.raises(OSError) as caught:
+            tap.poll(cancelled=lambda: sink.cancelled)
+        assert caught.value is failure
+        assert not sink.blocks
+        assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (0, 0, 0)
+        assert path.read_bytes() == initial
+    finally:
+        tap.close()
+
+    tap = monitor.RecordingMonitorTap(path, 24000, channels, 24000, sink)
+    try:
+        tap.poll(cancelled=lambda: sink.cancelled)
+        assert sink.blocks == [payload]
+        assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (100, 100, 0)
+    finally:
+        tap.close()
+    assert path.read_bytes() == initial
+
+
+@pytest.mark.parametrize('error_type', [KeyboardInterrupt, SystemExit])
+def test_pcm_read_process_control_exceptions_are_not_reclassified_as_stop(
+    tmp_path, monkeypatch, error_type
+):
+    path, sink = tmp_path / 'record.wav', Sink()
+    payload = capture(path, 100, 1)
+    initial = path.read_bytes()
+    original_open = monitor._open_json_file
+    failure = error_type('injected process-control exception during PCM read')
+
+    class Reader:
+        def __init__(self, raw):
+            self.raw = raw
+
+        def __getattr__(self, name):
+            return getattr(self.raw, name)
+
+        def read(self, size):
+            if size == len(payload):
+                sink.cancelled = True
+                raise failure
+            return self.raw.read(size)
+
+    monkeypatch.setattr(monitor, '_open_json_file', lambda p: Reader(original_open(p)))
+    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
+    try:
+        with pytest.raises(error_type) as caught:
+            tap.poll(cancelled=lambda: sink.cancelled)
+        assert caught.value is failure
+        assert not sink.blocks
+        assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (0, 0, 0)
+        assert path.read_bytes() == initial
+    finally:
+        tap.close()
