@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:28:01.828Z",
+  "updated_utc": "2026-12-14T16:33:58Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7079,5 +7079,47 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Consume exact #4348 run 49312700623 on frozen head 56b44705447798c1eae2660dd7c06295420c4a67 without moving the PR branch. After terminal, re-read the current #4348 PR head, current #2204 receiver head and all five changed-file preimages; recompose the prepared successor only if no overlap or intervening changes invalidate it, then move the existing PR ref with expected-head protection and require a fresh exact-head Windows/Linux run. Keep D08-C physical listening and manual NVDA acceptance separate."
+  },
+  "res08_4359_cleanup_process_control_precedence_defect_20261214": {
+    "recorded_utc": "2026-12-14T16:33:58Z",
+    "status": "PROVEN_DEFECT_REVIEW_ONLY_CURRENT_EXACT_CI_QUEUED",
+    "pr": 4359,
+    "branch": "resonance/res08-qualification-output-identity-rebind-apstep19-20261214",
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "production_blob_sha": "0971ae848b28fbd59a0ef25572c864b72f5955a0",
+    "test_blob_sha": "32452e0b876c9d3cd768be7365e5404cefd08478",
+    "changed_scope": "carr-library/src/carr_library/audio/playback.py constructor cleanup precedence; no PR branch mutation.",
+    "finding": "_WinMMBackend.__init__ catches BaseException, calls self.close(), then catches ordinary Exception from cleanup and raises _PlaybackCleanupError. If a process-control primary (KeyboardInterrupt/SystemExit/GeneratorExit) is followed by ordinary cleanup failure (e.g. waveOutReset error 6), the cleanup error masks the original process-control signal. close() correctly retains the backend in _UNRELEASED_DEVICES, so resource retention remains, but the primary signal is lost.",
+    "reproduction": {
+      "command": "python /tmp/res08_cleanup_precedence_replay.py",
+      "result": "Observed _PlaybackCleanupError('Stop queued audio failed with code 6'), cause PlaybackError; native_calls=['open','reset']; handle_retained=true. Expected primary KeyboardInterrupt after cleanup failure.",
+      "harness_limit": "Focused replay of the exact constructor/close exception ordering with synthetic WinMM calls; not the full repository test module or a real Windows driver."
+    },
+    "expected_fix": "When the primary exception is KeyboardInterrupt, SystemExit or GeneratorExit, retain it as the raised exception and attach cleanup failure using add_note; leave the failed backend in _UNRELEASED_DEVICES so new native opens remain blocked. Preserve _PlaybackCleanupError for ordinary primary failures with ordinary cleanup failures. If cleanup itself raises process-control and no earlier process-control exists, propagate cleanup process-control with the original ordinary failure as a note.",
+    "required_regression": "Inject successful waveOutOpen, then KeyboardInterrupt immediately after open; make waveOutReset return a nonzero status; assert KeyboardInterrupt remains primary with a cleanup note, the backend remains in _UNRELEASED_DEVICES, a new backend open is refused, and the retained exact backend can be closed after the synthetic reset error is cleared.",
+    "exact_ci": {
+      "run_id": 49333691539,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151809571611,
+          "os": "Windows",
+          "status": "queued"
+        },
+        {
+          "id": 151809572021,
+          "os": "Linux",
+          "status": "queued"
+        }
+      ],
+      "note": "Do not mutate the PR head while this exact run is queued. The finding is a follow-up requirement; after the current run terminates, apply the correction on the existing PR successor and run the new exact head."
+    },
+    "review_comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359#issuecomment-7706227825",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "next_action": "Consume exact run 49333691539 on head e8e059da10129d1adecd5def42b81f63439dcb3e without moving the branch. After terminal, implement the process-control precedence fix and regression on the same owned PR lane, then require a fresh exact-head Windows/Linux run. Only after that and live receiver selector composition/installed Source+Installed qualification may this source scope be received. D08-C physical hearing and manual NVDA remain BLOCKED."
   }
 }
