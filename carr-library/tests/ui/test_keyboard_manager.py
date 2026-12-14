@@ -854,3 +854,39 @@ def test_change_library_migrates_canonical_map_and_keeps_original(manager, tmp_p
     manager.change_root(another)
     assert manager.overrides == {'library.import': 'F24'}
     assert path.read_bytes() == raw
+
+
+# Retained from the qualified bilingual #3016/#3080 handoff; use the live
+# diagnostic presentation boundary, not a direct translation-table lookup.
+@pytest.mark.parametrize("value, english, ukrainian", [
+    ("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "A shortcut must be text of at most 64 characters.", "Скорочення має бути текстом завдовжки не більше 64 символів."),
+    ("Ctrl+\tK", "A shortcut cannot contain control characters.", "Скорочення не може містити керівних символів."),
+    ("Ctrl++K", "Use a shortcut such as Ctrl+Shift+K, or leave it empty.", "Введіть скорочення, наприклад Ctrl+Shift+K, або залиште поле порожнім."),
+    ("Win+K", "Only Ctrl, Alt and Shift modifiers are supported.", "Підтримуються лише модифікатори Ctrl, Alt і Shift."),
+    ("Ctrl+Ctrl+K", "A shortcut cannot repeat a modifier.", "У скороченні не можна повторювати модифікатор."),
+    ("Ctrl+F25", "Unsupported key. Use a letter, digit, F1–F24 or a named navigation key.", "Непідтримувана клавіша. Використайте літеру, цифру, F1–F24 або названу клавішу навігації."),
+    ("Ctrl+C", "This key combination is reserved for native editing, navigation, screen-reader or operating-system controls.", "Цю комбінацію зарезервовано для редагування, навігації, програми екранного доступу або системного керування."),
+])
+def test_shortcut_error_localization(value, english, ukrainian):
+    from carr_library.ui.command_registry import normalize_shortcut
+    from carr_library.ui.keyboard_labels import diagnostic_argument
+    with pytest.raises(ShortcutError) as error:
+        normalize_shortcut(value)
+    assert str(error.value) == english
+    assert dialog_text("en", diagnostic_argument(error.value)) == english
+    assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
+
+
+@pytest.mark.parametrize("raw, english, ukrainian", [
+    (b"not-json", "The keyboard settings are not valid UTF-8 JSON.", "Налаштування клавіатури не є коректним JSON у кодуванні UTF-8."),
+    (b"{}", "The keyboard settings format is unsupported.", "Формат налаштувань клавіатури не підтримується."),
+    (b'{"version":1,"version":1,"bindings":{}}', "The keyboard settings contain a duplicate JSON key.", "Налаштування клавіатури містять повторюваний ключ JSON."),
+])
+def test_keymap_error_localization(raw, english, ukrainian):
+    from carr_library.keyboard_preferences import validate_keymap
+    from carr_library.ui.keyboard_labels import diagnostic_argument
+    with pytest.raises(KeymapError) as error:
+        validate_keymap(raw)
+    assert str(error.value) == english
+    assert dialog_text("en", diagnostic_argument(error.value)) == english
+    assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
