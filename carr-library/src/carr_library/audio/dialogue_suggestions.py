@@ -520,6 +520,59 @@ def _numeric_document_field(value):
     return False
 
 
+
+# A role prefill is a review suggestion, not a resolved character identity.
+# Use only the entire adjacent reporting clause, never a name in surrounding
+# prose, a pronoun antecedent, or a guessed alternating speaker sequence.
+_REVIEW_NAME = rf"{_NAME_WORD}(?:[ \t]+{_NAME_WORD}){{0,2}}"
+_REVIEW_BEFORE = re.compile(rf"(?P<name>{_REVIEW_NAME})[ \t]+(?i:{_REPORT_VERB})[ \t]*[:,]")
+_REVIEW_AFTER_SUBJECT = re.compile(
+    rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?P<name>{_REVIEW_NAME})[ \t]+(?i:{_REPORT_VERB})[ \t]*[.!?…]")
+_REVIEW_AFTER_INVERTED = re.compile(
+    rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
+_REVIEW_NON_NAMES = frozenset((
+    'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'someone', 'somebody',
+    'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
+    'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
+    'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
+    'then', 'now', 'there', 'here', 'the', 'a', 'an', 'narrator', 'dialogue',
+    'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
+    'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
+    'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
+    'потім', 'згодом', 'тоді', 'тепер', 'тут', 'там', 'щось', 'ніщо',
+    'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
+    'оповідач', 'діалог'))
+
+
+def _review_name(match):
+    if match is None:
+        return None
+    words = match.group('name').split()
+    name = ' '.join(words)
+    if len(name) > 80 or any(
+            word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+            or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
+            for word in words):
+        return None
+    return name
+
+
+def _review_attribution(before, after):
+    # Both nonempty sides must support the same exact label; contextual
+    # narration, titles, pronouns and conflicting attributions stay generic.
+    candidates = []
+    if before:
+        candidates.append(_review_name(_REVIEW_BEFORE.fullmatch(before)))
+    if after:
+        candidates.append(_review_name(_REVIEW_AFTER_SUBJECT.fullmatch(after)
+                                      or _REVIEW_AFTER_INVERTED.fullmatch(after)))
+    if candidates and candidates[0] and all(name == candidates[0] for name in candidates):
+        return candidates[0]
+    return None
+
+
+
 @dataclass(frozen=True)
 class Turn:
     line: int
@@ -530,6 +583,13 @@ class Turn:
     suggested_role: str
     narration_before: str = ''
     narration_after: str = ''
+
+    @property
+    def review_role(self):
+        """Editable role prefill based on literal attribution, never approval."""
+        if self.suggested_role != 'Dialogue':
+            return self.suggested_role
+        return _review_attribution(self.narration_before, self.narration_after) or self.suggested_role
 
 
 @dataclass(frozen=True)

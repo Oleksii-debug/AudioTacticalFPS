@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-# Resolve the real source without importing optional runtime dependencies.
-SOURCE = Path(__file__).resolve().parents[2] / 'src/carr_library/file_publication.py'
+# Standalone source qualification needs no optional runtime dependencies.
+CHECKOUT_SOURCE = Path(__file__).resolve().parents[2] / 'src/carr_library/file_publication.py'
 CHILD = '''
 import importlib.util
 from pathlib import Path
@@ -26,6 +26,17 @@ except FileExistsError:
 else:
     print('published', flush=True)
 '''
+
+
+def _publication_path():
+    # ci_check --installed has already imported and verified the isolated
+    # carr_library package. Both subprocesses and the retry must execute its
+    # publication primitive, never the source checkout in that mode.
+    package = sys.modules.get('carr_library')
+    if package is not None:
+        return Path(package.__file__).resolve(strict=True).with_name(
+            'file_publication.py').resolve(strict=True)
+    return CHECKOUT_SOURCE.resolve(strict=True)
 
 
 def _run_pair(source, operation, stages, destination):
@@ -66,6 +77,7 @@ def _run_pair(source, operation, stages, destination):
 
 @pytest.mark.parametrize('kind', ['file', 'directory'])
 def test_two_actual_publishers_preserve_winner_and_recover_loser(tmp_path, kind):
+    source = _publication_path()
     operation = 'publish_' + kind + '_no_replace'
     stages = [tmp_path / 'підготовка α', tmp_path / 'підготовка β']
     destination = tmp_path / 'результат'
@@ -78,7 +90,7 @@ def test_two_actual_publishers_preserve_winner_and_recover_loser(tmp_path, kind)
         if kind == 'directory':
             stage.mkdir()
         payload(stage).write_bytes(data)
-    results = _run_pair(SOURCE, operation, stages, destination)
+    results = _run_pair(source, operation, stages, destination)
     assert sorted(results) == ['collision', 'published']
     winner = results.index('published')
     loser = 1 - winner
@@ -88,7 +100,7 @@ def test_two_actual_publishers_preserve_winner_and_recover_loser(tmp_path, kind)
     before = hashlib.sha256(payload(destination).read_bytes()).digest()
     # Retry uses a separate destination; the accepted output is immutable.
     retry = tmp_path / 'повтор'
-    spec = importlib.util.spec_from_file_location('publication', SOURCE)
+    spec = importlib.util.spec_from_file_location('publication', source)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     with pytest.raises(FileExistsError):
