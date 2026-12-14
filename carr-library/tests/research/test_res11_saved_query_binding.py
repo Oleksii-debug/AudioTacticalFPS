@@ -136,3 +136,40 @@ def test_cancelled_and_invalid_callback_do_not_open_database(manager):
     with pytest.raises(ValueError):
         m.run(expected, cancelled=None)
     assert m.library.opens == before
+
+
+@pytest.mark.parametrize('stage', ['normal', 'stop', 'deadline'])
+def test_saved_search_honors_budget_after_read_cleanup(manager, monkeypatch, stage):
+    from carr_library import application
+
+    m, expected = manager
+    clock = [100.0]
+    stopped = [False]
+    calls = []
+    before = tuple(m.library.db.execute('SELECT * FROM research_saved_query ORDER BY workspace,topic,id'))
+    monkeypatch.setattr(application, 'monotonic', lambda: clock[0])
+
+    def search(*args, **kwargs):
+        calls.append(args[1:4])
+        return ('verified result',)
+
+    def finish_read():
+        if stage == 'stop':
+            stopped[0] = True
+        elif stage == 'deadline':
+            clock[0] += 10
+
+    monkeypatch.setattr(saved, 'search_topic', search)
+    m.library.on_exit = finish_read
+    if stage == 'normal':
+        assert m.run(expected, timeout=5, cancelled=lambda: stopped[0]) == ('verified result',)
+    else:
+        with pytest.raises(TimeoutError, match='cancelled or timed out'):
+            m.run(expected, timeout=5, cancelled=lambda: stopped[0])
+    assert calls == [('a', 't', 'точна фраза')]
+    assert tuple(m.library.db.execute('SELECT * FROM research_saved_query ORDER BY workspace,topic,id')) == before
+    # A new explicit run gets a fresh budget and the same reviewed definition.
+    m.library.on_exit = lambda: None
+    stopped[0] = False
+    assert m.get('id') == expected
+    assert m.run(expected, timeout=5, cancelled=lambda: stopped[0]) == ('verified result',)

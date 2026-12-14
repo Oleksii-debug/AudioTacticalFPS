@@ -117,10 +117,11 @@ def test_query_manager_paginates_native_selection_list(setup):
 
 
 def _native_formatter(monkeypatch):
-    # Use the exact current source formatter while keeping wx unavailable in
-    # headless acceptance. Only native widget construction is outside this test.
-    path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
-    nodes = [node for node in ast.parse(path.read_text()).body
+    # Bind the formatter to the imported package in source and installed mode.
+    # Native widget construction remains outside this headless test.
+    from carr_library import ui as ui_package
+    path = Path(ui_package.__file__).resolve().with_name('desktop_app.py')
+    nodes = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
              if isinstance(node, ast.FunctionDef) and node.name == 'format_topic_results']
     env = {'format_citation': format_citation}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), env)
