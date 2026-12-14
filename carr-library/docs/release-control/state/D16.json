@@ -2666,5 +2666,68 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7704753640"
     ],
     "next_action": "Consume exact dual-OS run 49315603495 and inspect full logs/JUnit. Then add a post-synthesis voice_fingerprint check and deterministic no-play regression on a successor; requalify exact Windows/Ubuntu source. Keep physical Windows audio, keyboard and NVDA acceptance NOT_RUN; no CEU promotion."
+  },
+  "res13_post_synthesis_identity_guard_prepared_20261214": {
+    "observed_at": "2026-12-14T16:34:00+01:00",
+    "status": "SUCCESSOR_COMMIT_PREPARED_NOT_PUBLISHED_EXACT_DUAL_OS_GATE_QUEUED",
+    "exact_head": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "prepared_commit": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+    "prepared_tree": "29a6e224764ba02b1d157f21f8786939a34d1524",
+    "changed_paths": [
+      {
+        "path": "carr-library/src/carr_library/progress_audio.py",
+        "old_blob": "5c6b9d0d630b96f35cc3ea3c8ba4f6001b91a826",
+        "new_blob": "04b53c44cb4ab844c5c4ce1dbecef5cc093b1166"
+      },
+      {
+        "path": "carr-library/tests/ui/test_shared_progress.py",
+        "old_blob": "6955fefb8a69b1d91e9d95fdfb9abff3c36f58f1",
+        "new_blob": "d270e35f10f7157a3edbb70414445e4a26134d3a"
+      }
+    ],
+    "prepared_change": "After local synthesis, honor cancellation and recompute voice_fingerprint before playback. If identity A changes to B, fail closed before player creation. Regression test asserts A→B prevents player factory/play and restoring A permits a successful retry.",
+    "exact_run": {
+      "id": 49315603495,
+      "workflow": "RES-04 recording preview selection",
+      "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151744670455,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151744671580,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ],
+      "actual_scope": "Runs tests/ui/test_shared_progress.py and asserts 16 notification suppression races plus five NotificationSettlementTests; this is valid shared-progress source evidence despite the RES-04 workflow name."
+    },
+    "prior_no_job_failures": [
+      {
+        "id": 49302849819,
+        "status": "failure",
+        "jobs": 0,
+        "meaning": "No test execution; workflow failed before job creation."
+      },
+      {
+        "id": 49303876812,
+        "status": "failure",
+        "jobs": 0,
+        "meaning": "No test execution; workflow failed before job creation."
+      }
+    ],
+    "publication": {
+      "published_to_pr_ref": false,
+      "ci_triggered_for_prepared_commit": false
+    },
+    "next_action": "Do not move the PR ref while run 49315603495 is queued. After both Ubuntu and Windows jobs terminate, inspect full logs and JUnit. If both pass, advance the same PR head with expected_sha=01a69f7bb293d941391c2145eb56ccf1a3537573 to prepared commit ecf9e09a386bf32601d3f98fd90bd55458664c76, then consume the new exact dual-OS run. If either fails, inspect the first causal failure and amend only that successor. Physical Windows keyboard/audio/NVDA and independent voice-quality acceptance remain NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7704753420",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ecf9e09a386bf32601d3f98fd90bd55458664c76"
+    ]
   }
 }
