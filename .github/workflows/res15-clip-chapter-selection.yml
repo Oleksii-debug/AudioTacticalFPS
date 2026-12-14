@@ -1,0 +1,84 @@
+name: RES-15 clip chapter selection and retained Studio retry
+on:
+  push:
+    branches: ['resonance/res15-clip-chapter-selection-20261214-apstep9']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p clip-chapter-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > clip-chapter-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > clip-chapter-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > clip-chapter-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['test'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          assert not list(metadata.distributions(name='universal-research-library'))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+      - name: Require existing clip contracts and four real saved-project regressions
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -rs tests/ui/test_audio_clips.py tests/ui/test_clip_labels.py tests/ui/test_res04_clip_chapter_selection.py --junitxml=clip-chapter-results/source.xml 2>&1 | tee clip-chapter-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('clip-chapter-results/source.xml').iter('testcase'))
+          assert sum('test_clip_command_refuses_new_chapter_with_old_visible_clip_and_retries' in case.attrib['name'] for case in cases) == 4
+          assert not any(case.find(kind) is not None for case in cases for kind in ('failure', 'error', 'skipped'))
+          print(len(cases), 'strict source cases passed; native wx, NVDA and physical devices NOT_RUN')
+          PY
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src tests
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-clip-chapter-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/clip-chapter-results/
+          if-no-files-found: error
+          retention-days: 7
