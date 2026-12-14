@@ -114,6 +114,11 @@ class ManagedProjects:
                 if previous is None:
                     publish_noreplace(temporary, selected, cancelled=check)
                 else:
+                    # The final cancellation callback may yield to other work.
+                    # Re-attest the saved bytes after it, without another caller
+                    # callback between this check and the replacement.
+                    if self._state(selected) != previous:
+                        raise ValueError('The saved project changed during Audio Studio save.')
                     os.replace(temporary, selected)
                 _sync_directory(selected.parent)
             finally:
