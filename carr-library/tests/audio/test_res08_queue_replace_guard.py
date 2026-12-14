@@ -206,3 +206,57 @@ def test_replacement_guard_rejects_changed_stage_bytes(queue, monkeypatch, phase
         store._write(saved, state, lambda: False)
     assert_previous(store, saved)
     assert asset.read_bytes() == original
+
+
+@pytest.mark.parametrize('raw', [b'null', b'\n null \t\r\n'], ids=['null', 'whitespace-null'])
+def test_present_null_queue_refused_on_reopen_and_snapshot(tmp_path, raw):
+    from carr_library.application import LibraryApp
+    from carr_library.audio.backup import backup_project, restore_project
+    from carr_library.ui.audio_studio import StudioController
+
+    app = LibraryApp(tmp_path / 'library')
+    controller = StudioController(private_root=app.root)
+    controller.new('Immutable narration', title='Retained playlist')
+    controller.save_in_library()
+    store = p.PlaylistStore(app.root, controller.project_id)
+    assert p.inspect_queue(store.audio, store.project_id) is None
+    initial = store.review()
+    assert initial.digest is None and not initial.state.items
+    source = tmp_path / 'Розділ.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 100, 'NONE', 'PCM'))
+        stream.writeframes(b'\x11\x00' * 100)
+    saved = store.checkpoint(store.append([source], review=initial), index=0,
+                             frame=50, accuracy='driver_reported')
+    saved = store.add_bookmark(saved, label='Закладка', index=0, frame=20)
+    valid = store.path.read_bytes()
+    assert sha256(valid).hexdigest() == saved.digest
+    asset, = store.paths(saved)
+    original = asset.read_bytes()
+    store.path.write_bytes(raw)
+    reopened = p.PlaylistStore(app.root, controller.project_id)
+    with pytest.raises(ValueError, match='queue is invalid'):
+        reopened.review()
+    with pytest.raises(ValueError, match='queue is invalid'):
+        p.inspect_queue(store.audio, store.project_id)
+    rejected = tmp_path / 'invalid.zip'
+    with pytest.raises(ValueError, match='queue is invalid'):
+        backup_project(controller.project_path, rejected, project_dir=store.audio,
+                       include_cache=False, include_audio=False)
+    assert not rejected.exists()
+    assert store.path.read_bytes() == raw and asset.read_bytes() == original
+
+    # Restore the known-good state explicitly; ordinary reopening must recover
+    # the original selection, measured cursor, bookmark and owned PCM bytes.
+    store.path.write_bytes(valid)
+    restored = p.PlaylistStore(app.root, controller.project_id)
+    review = restored.review()
+    assert review.state == saved.state and review.digest == saved.digest
+    assert restored.paths(review)[0].read_bytes() == original
+    snapshot = tmp_path / 'valid.zip'
+    backup_project(controller.project_path, snapshot, project_dir=store.audio,
+                   include_cache=False, include_audio=False)
+    result = restore_project(snapshot, tmp_path / 'restored-project')
+    state = p.inspect_queue(result['project_dir'], store.project_id)
+    assert state == saved.state
+    assert (result['project_dir'] / 'assets' / state.items[0].asset).read_bytes() == original

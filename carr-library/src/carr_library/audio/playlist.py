@@ -274,7 +274,8 @@ def inspect_queue(audio, project_id, *, cancelled=lambda: False):
     check_cancelled(cancelled)
     value, digest = _read(Path(audio) / NAME)
     check_cancelled(cancelled)
-    if value is None:
+    # Only an absent file has no digest; a present JSON null is invalid state.
+    if digest is None:
         return None
     state = parse_queue(value, project_id)
     verify_items(audio, state, cancelled=cancelled)
@@ -306,7 +307,7 @@ class PlaylistStore:
     def _review(self, cancelled):
         self._bound()
         value, digest = _read(self.path)
-        state = QueueState(self.project_id) if value is None else parse_queue(value, self.project_id)
+        state = QueueState(self.project_id) if digest is None else parse_queue(value, self.project_id)
         pins = verify_items(self.audio, state, cancelled=cancelled)
         return QueueReview(self, state, digest, pins)
 
