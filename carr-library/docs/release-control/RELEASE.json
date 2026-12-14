@@ -12804,5 +12804,111 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Consume exact-head product run 49350451540, RES-08 source push run 49350451297 and all five source workflow runs above; inspect complete primary logs, JUnit, installed-wheel origin and artifacts. Do not rerun duplicate 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS; then re-read current #2204 receiver and changed-path preimages and use expected-head protection. Separately consume #4377 run 49347325603 before deciding whether to add only the public discover_languages consumer regression; do not advance redundant ExitStack source commit 55cb795. No CEU or release promotion."
+  },
+  "scenario_mxmzo6r0_d7vz66j_generation2_apstep27_execution_20261214": {
+    "marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:27]",
+    "started_utc": "2026-12-14T17:25:32Z",
+    "recorded_utc": "2026-12-14T18:02:04.055Z",
+    "status": "IN_PROGRESS_EXACT_CI_QUEUED_NO_CEU_PROMOTION",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "control_branch": "resonance/release-control-v1",
+    "receiver_pr": 2204,
+    "receiver_head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "highest_impact_candidate": {
+      "pr": 4380,
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "changed_files": 19,
+      "selector_count_claim": 83,
+      "status": "draft",
+      "exact_runs": [
+        {
+          "id": 49350451540,
+          "workflow": "product Source+Installed",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350451297,
+          "workflow": "RES-08 source push",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350468259,
+          "workflow": "source qualification",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350468864,
+          "workflow": "source qualification",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350468285,
+          "workflow": "source qualification",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350468255,
+          "workflow": "source qualification",
+          "status": "queued",
+          "jobs": 2
+        },
+        {
+          "id": 49350468450,
+          "workflow": "source qualification",
+          "status": "queued",
+          "jobs": 2
+        }
+      ],
+      "duplicate_run_not_to_rerun": 49350468376,
+      "next_action": "Consume all seven exact-head runs; inspect complete primary logs, JUnit, installed-wheel origin and artifacts. Keep Draft until every required gate is terminal PASS; then re-read current #2204 receiver and all changed-path preimages before expected-head integration."
+    },
+    "independent_progress": {
+      "D03": {
+        "pr": 4381,
+        "superseded_pr": 4371,
+        "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+        "exact_run": 49351192780,
+        "run_status": "queued",
+        "change": "Reject English/Ukrainian date adverbs and reporting-verb colon prefixes as false speaker labels; add 10 full-suggest consumer cases and a positive named-speaker control.",
+        "baseline_fragment_replay": "13/13 temporal forms falsely prefilling before correction; 13/13 generic after correction."
+      },
+      "D01": {
+        "pr": 4373,
+        "head_sha": "d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
+        "exact_run": 49345937561,
+        "run_status": "queued",
+        "review": "Static source review confirmed transfer SHA-256 receipt, verified reader lifetime and final identity/ChangeTime/digest publication fence; no additional defect found in bounded scope."
+      },
+      "D10": {
+        "parent_pr": 4369,
+        "parent_run": 49340790383,
+        "child_pr": 4377,
+        "child_run": 49347325603,
+        "run_status": "both queued",
+        "review": "16-case real-child capture-close regression reviewed; existing backup test covers saved preset preservation. Consumer-level injected close-fault/retry test remains a follow-up after exact current runs."
+      },
+      "D07": {
+        "pr": 4183,
+        "receiver_candidate_head": "7df3917c1c0f0228068f7a46f84afa44f0610b96",
+        "exact_run": 49350160224,
+        "run_status": "queued",
+        "historical_donor_run": 49272242967,
+        "historical_donor_result": "success; independently inspected Windows/Ubuntu JUnit, native-installed artifact and synthetic bilingual fixture. Not current receiver acceptance."
+      }
+    },
+    "guardrails": {
+      "merged_prs": [],
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false,
+      "release_promoted": false,
+      "physical_or_manual_nvda_acceptance_claimed": false
+    },
+    "next_action": "First consume PR #4380 exact product run 49350451540, RES-08 source push run 49350451297 and the five exact source runs; all are queued and no job logs are yet available. Do not rerun duplicate 49350468376. In parallel, consume #4381, #4373, #4377/#4369 and #4183 exact runs as they become runnable. Only integrate exact-head, artifact-backed changes after re-reading current receiver preimages; do not mark the whole product done."
   }
 }
