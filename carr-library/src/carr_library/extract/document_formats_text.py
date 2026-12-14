@@ -845,6 +845,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['mime_root_authority_revision'] = 1
     elif suffix in ('.html', '.htm', '.xhtml'):
         provenance['html_preview_revision'] = 2
+    budget.check()
     return dict(status='review_required', records=budget.records,
                 warnings=sorted(budget.warnings), metadata=metadata,
                 provenance=provenance)

@@ -365,6 +365,7 @@ def extract_document(data, suffix, *, max_bytes=64 * 1024 * 1024,
             raise ValueError('The document reading preview exceeds its fidelity report budget.')
         result = dict(result, records=segmented,
                       warnings=[*result['warnings'], 'long_text_split_without_changing_characters'])
+    check()
     return result
 
 

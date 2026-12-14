@@ -908,9 +908,11 @@ def extract_xml_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 1024
     budget.check()
     if not budget.records:
         raise ValueError('Document contains no supported visible text.')
-    return {'status': 'review_required', 'records': budget.records,
+    result = {'status': 'review_required', 'records': budget.records,
             'warnings': sorted(budget.warnings),
             'provenance': {'asset_sha256': sha256(data).hexdigest(),
                            'engine': 'defusedxml-static-structure',
                            'version': '2' if suffix == '.xlsx' else '1',
                            'format': suffix.removeprefix('.')}}
+    budget.check()
+    return result
