@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:11:26.787Z",
+  "updated_utc": "2026-12-14T19:32:45.732Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11024,5 +11024,74 @@
       "qualification": "CPU_ONLY_NATIVE_TEST_DONOR_NO_NATIVE_RUN"
     },
     "next_action": "Consume exact #4393 and #4391 runs; after terminal, re-read live receiver and candidate refs, re-anchor the #4390 scanner test-adapter postimage, and compose #4392 native CPU-only plus corrected D03 source/test once into one successor. Require fresh exact-head Windows/Ubuntu Source+Installed and native Windows evidence. Do not promote D17-B/C from queued or stale runs."
+  },
+  "res15_apstep29_live_exact_run_refresh_20261214": {
+    "status": "D03_REPAIRED_HEAD_QUEUED_D17B_COMPOSITE_QUEUED_NO_PROMOTION",
+    "observed_at": "2026-12-14T19:32:45.732Z",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+      "tree_sha": "a280965f80427239d059ec1e4f6704fa7c98386b"
+    },
+    "pr4393": {
+      "branch": "resonance/product-completion-owner-union-89-20261214",
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "tree_sha": "6b2c6dbe773421e35b53d103344fd69566729a45",
+      "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49369257300,
+      "product_run_status": "QUEUED",
+      "res08_run": 49369257292,
+      "res08_run_status": "QUEUED",
+      "selector_count": 89,
+      "selector_unique_count": 89
+    },
+    "pr4391": {
+      "branch": "resonance/product-completion-d03-temporal-guard-20261214",
+      "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+      "tree_sha": "a3216d2af185374815fef68a3e8fa428c8afcf38",
+      "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+      "product_run": 49371512488,
+      "product_run_status": "QUEUED",
+      "res08_run": 49371512714,
+      "res08_run_status": "QUEUED",
+      "changed_scope": [
+        "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+      ]
+    },
+    "pr4390": {
+      "branch": "resonance/product-completion-res12-scan-close-fixture-20261214",
+      "head_sha": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+      "base_sha": "7a333087261960798ac609b13f12fa86efab888b",
+      "source_run": 49364486665,
+      "source_run_status": "PENDING",
+      "scope": "one test-adapter postimage; selector already present in the 89-selector candidate; exact donor postimage not yet received"
+    },
+    "pr4392": {
+      "branch": "resonance/d17b-cpu-only-native-test-20261214",
+      "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "status": "OPEN_DRAFT",
+      "scope": "native Windows CPU-only Job Object receipt test; no workflow run materialized on this branch"
+    },
+    "verified_scope": [
+      "Live PR refs and exact workflow run states re-read.",
+      "The 89-selector composite contains unique selectors; DShow inventory and RES12 directory-identity selector are present.",
+      "D03 repair head preserves old explicit-role and normal-consumer assertions; static review only.",
+      "No Windows installed-package, native Windows execution, physical device, NVDA, listening, or release acceptance is claimed."
+    ],
+    "next_action": "Wait for exact-head #4393 and #4391 product/RES-08 runs and #4390 source run to become terminal. Inspect primary job logs, JUnit, installed-source identity and exact test receipts. Then re-read current receiver and donor preimages; receive #4390's one test-adapter postimage, and compose #4392's native CPU-only test plus the corrected #4391 D03 source/test once into one successor using expected-head protection. Require fresh exact-head Windows/Ubuntu Source+Installed and native Windows evidence. Do not promote D17-B or D17-C from queued, pending, cancelled, or stale-head runs.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4390",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512488",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512714",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49364486665"
+    ]
   }
 }
