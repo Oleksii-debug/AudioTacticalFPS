@@ -668,3 +668,135 @@ def test_process_control_from_native_player_close_retains_handle_and_tempdir(sig
         for item in output._retained:
             if isinstance(item, TemporaryDirectory):
                 item.cleanup()
+
+@pytest.mark.parametrize('primary_fails', [False, True], ids=['cleanup-only', 'primary-playback-error'])
+def test_temporary_directory_cleanup_failure_is_retained_and_retried(
+        tmp_path, monkeypatch, primary_fails):
+    import shutil
+    from pathlib import Path
+    from carr_library import progress_audio
+
+    cleanup_error = OSError('Synthetic temporary notification cleanup failure')
+    primary = OSError('Synthetic notification playback failure')
+    created = []
+    plays = []
+
+    class Directory:
+        def __init__(self):
+            self.name = str(tmp_path / f'notification-{len(created)}')
+            Path(self.name).mkdir()
+            self.cleanup_attempts = 0
+
+        def cleanup(self):
+            self.cleanup_attempts += 1
+            if self.cleanup_attempts == 1:
+                raise cleanup_error
+            shutil.rmtree(self.name)
+
+    def make_directory(**kwargs):
+        directory = Directory()
+        created.append(directory)
+        return directory
+
+    class Player:
+        state = 'stopped'
+
+        def play(self, path):
+            plays.append(Path(path).read_bytes())
+            if primary_fails and len(plays) == 1:
+                raise primary
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(progress_audio, 'TemporaryDirectory', make_directory)
+    output = progress_audio.LocalNotificationOutput(player_factory=Player)
+    try:
+        with pytest.raises(OSError) as caught:
+            output.beep(b'first cue', cancelled=lambda: False)
+
+        if primary_fails:
+            assert caught.value is primary
+            assert any(
+                'Temporary notification directory cleanup also failed: OSError' in note
+                for note in primary.__notes__
+            )
+        else:
+            assert caught.value is cleanup_error
+
+        assert len(created) == 1
+        assert created[0].cleanup_attempts == 1
+        assert Path(created[0].name).is_dir()
+        assert output._retained == [created[0]]
+        assert output._retained_directories == [created[0]]
+        assert output.quiescent  # The device closed; only filesystem cleanup is pending.
+
+        # A later output retries the failed cleanup before opening another player.
+        output.beep(b'retry cue', cancelled=lambda: False)
+        assert created[0].cleanup_attempts == 2
+        assert not Path(created[0].name).exists()
+        assert len(created) == 2 and not Path(created[1].name).exists()
+        assert plays == [b'first cue', b'retry cue']
+        assert output._retained == []
+        assert output._retained_directories == []
+        assert output.quiescent
+    finally:
+        for directory in created:
+            if Path(directory.name).exists():
+                shutil.rmtree(directory.name)
+
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
+        tmp_path, monkeypatch, signal):
+    import shutil
+    from pathlib import Path
+    from carr_library import progress_audio
+
+    interrupted = signal('Temporary notification cleanup interrupted')
+    created = []
+
+    class Directory:
+        def __init__(self):
+            self.name = str(tmp_path / 'notification-process-control')
+            Path(self.name).mkdir()
+            self.cleanup_attempts = 0
+
+        def cleanup(self):
+            self.cleanup_attempts += 1
+            if self.cleanup_attempts == 1:
+                raise interrupted
+            shutil.rmtree(self.name)
+
+    directory = Directory()
+    monkeypatch.setattr(progress_audio, 'TemporaryDirectory', lambda **kwargs: directory)
+
+    class Player:
+        state = 'stopped'
+
+        def play(self, path):
+            assert Path(path).read_bytes() == b'cue'
+
+        def close(self):
+            pass
+
+    output = progress_audio.LocalNotificationOutput(player_factory=Player)
+    try:
+        with pytest.raises(signal) as caught:
+            output.beep(b'cue', cancelled=lambda: False)
+        assert caught.value is interrupted
+        assert directory.cleanup_attempts == 1
+        assert Path(directory.name).is_dir()
+        assert output._retained == [directory]
+        assert output._retained_directories == [directory]
+        assert output.quiescent
+
+        output.beep(b'retry', cancelled=lambda: False)
+        assert directory.cleanup_attempts == 2
+        assert not Path(directory.name).exists()
+        assert output._retained == []
+        assert output._retained_directories == []
+        assert output.quiescent
+    finally:
+        if Path(directory.name).exists():
+            shutil.rmtree(directory.name)
