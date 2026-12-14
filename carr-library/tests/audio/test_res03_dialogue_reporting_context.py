@@ -345,6 +345,9 @@ def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     ('Afterwards said:', ''), ('Afterward said:', ''), ('Subsequently said:', ''),
     ('Beforehand said:', ''), ('Eventually said:', ''), ('Shortly said:', ''),
     ('Last Week said:', ''), ('Last Month said:', ''), ('Next Morning said:', ''),
+    ('Next Week said:', ''), ('Next Tuesday said:', ''), ('Next Month said:', ''),
+    ('Last Friday said:', ''), ('Last Monday said:', ''), ('Following Weekend said:', ''),
+    ('Next Tuesday Morning said:', ''),
     ('At Night said:', ''), ('On Monday said:', ''), ('On Friday said:', ''),
     ('Long Before said:', ''), ('At Sunrise said:', ''),
     ('', 'said Long Ago.'), ('', 'At Dawn said.'), ('', 'said Last Night.'),
@@ -352,6 +355,9 @@ def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     ('', 'said Afterwards.'), ('', 'said Afterward.'), ('', 'said Subsequently.'),
     ('', 'said Beforehand.'), ('', 'said Eventually.'), ('', 'said Shortly.'),
     ('', 'said Last Week.'), ('', 'said Last Month.'), ('', 'said Next Morning.'),
+    ('', 'said Next Week.'), ('', 'said Next Tuesday.'), ('', 'said Next Month.'),
+    ('', 'said Last Friday.'), ('', 'said Last Monday.'), ('', 'said Following Weekend.'),
+    ('', 'said Next Tuesday Morning.'),
     ('', 'said At Night.'), ('', 'said On Monday.'), ('', 'said On Friday.'),
     ('', 'said Long Before.'), ('', 'said At Sunrise.'),
     ('Позавчора сказав:', ''), ('Післязавтра сказав:', ''),
@@ -368,6 +374,11 @@ def test_review_role_rejects_extended_temporal_prefills(before, after):
 
 
 @pytest.mark.parametrize('source', (
+    'Next Week said, “Open the gate.”',
+    'Last Friday said: “Open the gate.”',
+    'Next Tuesday said: “Open the gate.”',
+    '“Open the gate.” said Next Month.',
+    'Next Tuesday Morning said: “Open the gate.”',
     'Long Ago said, “Open the gate.”',
     'At Dawn said: “Open the gate.”',
     '“Open the gate.” said At Dawn.',
@@ -394,6 +405,8 @@ def test_suggest_keeps_extended_temporal_prefills_generic_in_normal_consumer(sou
     ('Monday said: “Open the gate.”', 'Monday'),
     ('“Open the gate.” said Dawn.', 'Dawn'),
     ('“Open the gate.” said Monday.', 'Monday'),
+    ('Friday said: “Open the gate.”', 'Friday'),
+    ('“Open the gate.” said Spring.', 'Spring'),
 ))
 def test_temporal_phrase_guard_preserves_single_word_character_names(source, expected):
     proposal = suggest(source)

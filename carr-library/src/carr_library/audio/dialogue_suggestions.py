@@ -545,16 +545,28 @@ _REVIEW_NON_NAMES = frozenset((
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
+_REVIEW_TEMPORAL_PREFIXES = frozenset((
+    'next', 'last', 'previous', 'following', 'coming', 'past', 'upcoming'))
+_REVIEW_TEMPORAL_UNITS = frozenset((
+    'day', 'week', 'month', 'year', 'morning', 'afternoon', 'evening', 'night', 'weekend',
+    'dawn', 'sunrise', 'sunset', 'midnight', 'noon', 'hour', 'minute', 'second',
+    'quarter', 'decade', 'century', 'fortnight', 'spring', 'summer', 'autumn', 'fall', 'winter',
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+    'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+    'september', 'october', 'november', 'december'))
+
 
 def _review_name(match):
     if match is None:
         return None
     words = match.group('name').split()
     name = ' '.join(words)
-    if len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES or any(
-            word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+    if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
+            or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
+                and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
+            or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
-            for word in words):
+            for word in words)):
         return None
     return name
 
