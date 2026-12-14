@@ -815,6 +815,7 @@ def check_mp3_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared MP3 byte extent is truncated.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -882,8 +883,23 @@ def check_mp3_extent(stream, *, cancelled):
         else:
             _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note(
+                    'MP3 reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
+        if primary is None:
+            check(cancelled)
+
 
 
 def lossless_pcm_recipe(source, row, preset, *, cancelled, verified_source_extent=None):
