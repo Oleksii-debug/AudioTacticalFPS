@@ -465,3 +465,36 @@ def test_declared_extent_restore_failure_settles_new_stop(tmp_path, late_stop):
         assert worker.check_declared_extent(raw, 'avi') is None
         assert raw.tell() == 7
     assert path.read_bytes() == payload
+
+@pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
+def test_declared_extent_late_stop_during_restore_wins_over_primary_read_failure(
+        tmp_path, restore_fails):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\\0' * 4
+    path = tmp_path / 'Звук Ω.avi'
+    path.write_bytes(payload)
+    primary = OSError('header read failed')
+    cleanup = OSError('position restoration failed') if restore_fails else None
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(
+            raw, stop_on_restore=True, restore_error=cleanup, read_error=primary
+        )
+        with pytest.raises(InterruptedError, match='Media conversion stopped') as exc:
+            worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+        notes = getattr(exc.value, '__notes__', ())
+        assert any('Media reader operation also failed: OSError' in note for note in notes)
+        if restore_fails:
+            assert any(
+                'Media reader position restoration also failed: OSError' in note
+                for note in notes
+            )
+        else:
+            assert not any('position restoration also failed' in note for note in notes)
+        assert stream.restores == 1 and raw.tell() == 7
+
+        # Retry the exact retained input after the caller handles Stop.
+        raw.seek(7)
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
+
