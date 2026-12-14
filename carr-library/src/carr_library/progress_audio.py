@@ -319,6 +319,9 @@ class NotificationWorker:
             self._preferences = preferences
             self._revision += 1
             self._error = ''
+            if not self._schedule.allowed(self._preferences,
+                    foreground=self._foreground, media_active=self._media_active):
+                self._schedule.suppress(tuple(self._events.values()), self._clock())
             self._condition.notify_all()
 
     def environment(self, *, foreground, media_active):

@@ -17,6 +17,8 @@ import unittest
 from unittest.mock import patch
 import wave
 
+import pytest
+
 from carr_library.progress import (FILENAME, MAX_BYTES, ProgressHub, ProgressPreferences,
     batch_progress, current_progress, decode_preferences, encode_preferences,
     finish_result, load_preferences, report_progress, save_preferences)
@@ -507,3 +509,43 @@ class NotificationSettlementTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@pytest.mark.parametrize('suppressed', [
+    {'quiet': True}, {'muted': True}, {'mode': 'off'}, {'volume': 0},
+], ids=['quiet', 'mute', 'off', 'zero-volume'])
+@pytest.mark.parametrize('boundary', ['complete', 'fail', 'cancel', 'pause'])
+def test_notification_configure_suppresses_retained_boundary_before_worker_wakes(suppressed, boundary):
+    hub = ProgressHub()
+    retained = hub.start('Retained operation')
+    if boundary == 'complete':
+        retained.complete(verified=True)
+    else:
+        getattr(retained, boundary)()
+    live = hub.start('Current operation', total=10)
+    active = ProgressPreferences(mode='beep')
+    expected = cue_wav(live.event, volume=active.volume)
+    assert expected != cue_wav(retained.event, volume=active.volume)
+    received, emitted = [], threading.Event()
+
+    class Output:
+        def beep(self, raw, *, cancelled):
+            received.append(raw)
+            emitted.set()
+
+    worker = NotificationWorker(active, output=Output(), clock=lambda: 100)
+    try:
+        # Hold the actual condition until the complete UI settings round trip.
+        # The worker cannot observe the intermediate suppressed preference.
+        with worker._condition:
+            worker.offer(hub.snapshot())
+            worker.configure(replace(active, **suppressed))
+            worker.configure(active)
+        assert emitted.wait(3), 'The current operation must still notify.'
+        assert received == [expected]
+        assert worker.error == ''
+    finally:
+        worker.close()
+        if worker._thread is not None:
+            worker._thread.join(3)
+            assert not worker._thread.is_alive()
