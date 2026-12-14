@@ -988,7 +988,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T20:26:43Z",
+  "updated_utc": "2026-12-14T21:19:19Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1556,15 +1556,14 @@
     "integrated_exact_status": "QUEUED_NOT_ACCEPTED"
   },
   "res01_private_scratch_source_receipt_20261214": {
-    "status": "EXACT_OPENVOICE_DUAL_OS_SOURCE_PASS_RECOVERY_AND_DIALOGUE_PENDING",
+    "status": "EXACT_OPENVOICE_AND_RECOVERY_DUAL_OS_PASS_DIALOGUE_PENDING",
     "candidate_sha": "bd9d0e419eccf168d400a14b08bf0a79018cf94a",
     "receiver_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
     "pending_pr": 4299,
     "pending_run": [
-      49311217835,
       49311217848
     ],
-    "verified_scope": "Primary job logs independently read: exact bd9d0e4 Windows and Ubuntu checkout and 2055 pytest passes each, no reported skip/failure; archive IDs and API digest metadata recorded, ZIP bytes/JUnit not independently parsed. Predecessor 68cd879 OmniVoice 2448 and VoiceWorkshop 283 passes on each OS; compare to bd9d0e4 changes kx47_voice_profile.py and its tests only, so preserve as predecessor scoped evidence rather than claim blanket compatibility. Exact effective donor comparison to live #2204 a6ae166: 8 ahead/64 behind, merge base 379e38d, eight paths, all eight receiver preimages unchanged. No whole-donor merge, no duplicate CI, no CEU promotion.",
+    "verified_scope": "Primary job logs independently read: exact bd9d0e4 Windows and Ubuntu checkout and 2055 pytest passes each, no reported skip/failure; archive IDs and API digest metadata recorded, ZIP bytes/JUnit not independently parsed. Predecessor 68cd879 OmniVoice 2448 and VoiceWorkshop 283 passes on each OS; compare to bd9d0e4 changes kx47_voice_profile.py and its tests only, so preserve as predecessor scoped evidence rather than claim blanket compatibility. Exact effective donor comparison to live #2204 a6ae166: 8 ahead/64 behind, merge base 379e38d, eight paths, all eight receiver preimages unchanged. No whole-donor merge, no duplicate CI, no CEU promotion.\n2026-12-14 21:19Z: independently read primary recovery logs on exact bd9d0e4: Windows 1880 pytest pass executions across 82 summary lines; Linux 1895 across 77; no failure summary or skips in matched summaries. Native Windows Save All/Ctrl+S/safe close EN/UK step succeeded; API confirms both artifacts unexpired, digest metadata only, ZIP bytes/JUnit not independently parsed. This is general recovery evidence, not actual cloned voice inference or user NVDA. #4393 e132fcb: seven donor preimages unchanged, audio_studio.py differs (e18e8f54a3ffeb9dfd30bb3df71cb3e23a974675, D08 composition); do not overwrite its changes.",
     "source_receipt": {
       "run": 49311217877,
       "windows": {
@@ -1604,11 +1603,17 @@
       "linux": {
         "job": 151728967544,
         "status": "success",
-        "artifact": 16804869017
+        "pytest_pass_executions": 1895,
+        "artifact": 16804869017,
+        "api_sha256": "42006a49a27700a01e9f4c9697a634e2888c0ebbf8c12eb2cca5d6d8388b6cf3"
       },
       "windows": {
         "job": 151728966847,
-        "status": "in_progress"
+        "status": "success",
+        "pytest_pass_executions": 1880,
+        "artifact": 16807360266,
+        "api_sha256": "d62aa114b4130c47bd59ddbf33c6324580cfa44f6c9ea2d338d3bbb284b08264",
+        "native_save_close_en_uk": "success"
       }
     },
     "dialogue": {
@@ -1639,8 +1644,8 @@
       "carr-library/tests/audio/test_res01_direct_stage_authority.py": "1374f68ad03d76e54c7b988d3ef4ab5a8c2520c2",
       "carr-library/tests/ui/test_audio_studio.py": "b3cb3b7bec7bafaee4f7e4bd2f813e824c1e1adc"
     },
-    "blocker": "Windows recovery still running and dialogue queued; donor draft/nonmergeable and 64 behind receiver. Authorized actual OpenVoice model/reference/output rights and independent held-out acoustic quality remain absent. #4373/#4389/#4393 and #4356 source/installed gates queued.",
-    "next_action": "Consume exact remaining Windows recovery and both dialogue jobs, verify primary JUnit/archive and check changed helper dependency against predecessor OmniVoice/VoiceWorkshop selectors. Once qualified, re-read exact eight preimages on current receiver and compose only scoped changes through permitted existing PR; no wholesale merge or duplicate run. Keep D01-A/C blocked and D01-B scoped DONE.",
+    "blocker": "Dialogue run 49311217848 remains queued on both OS; #4373/#4389/#4393 still queued. #4393 shares audio_studio.py with D01 donor and requires scoped reconciliation preserving D08. Authorized OpenVoice model/reference/output rights and independent held-out acoustic quality remain absent.",
+    "next_action": "Consume exact dialogue run 49311217848; reconcile #4299 eight scoped paths against active receiver and #4393, preserving D08 audio_studio.py changes by three-way composition, not full donor overwrite. Qualify affected UI paths on composed revision. No duplicate CI. D01-A/C blocked, D01-B scoped DONE.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
@@ -1650,7 +1655,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026666",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301026687"
     ],
-    "updated_utc": "2026-12-14T20:26:43Z",
+    "updated_utc": "2026-12-14T21:19:19Z",
     "new_done_ceu_ids": []
   }
 }
