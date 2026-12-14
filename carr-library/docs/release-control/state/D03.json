@@ -4799,7 +4799,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T14:12:53.560Z",
+  "updated_utc": "2026-12-14T14:17:14.635Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -4899,5 +4899,24 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
     ],
     "next_action": "Consume exact run 49301424570 only after all five jobs are terminal PASS and inspect primary logs/test counts. Immediately before reception, re-read both current receiver preimages; receive only these two paths, then qualify the exact receiver successor. Keep D03-B IN_PROGRESS until accepted; physical/manual NVDA and listening remain NOT_RUN."
+  },
+  "apstep15_parallel_pr_reconciliation_20261214": {
+    "status": "HOLD_DRAFT_PENDING_BOTH_EXACT_HEAD_RUNS",
+    "observed_at_utc": "2026-12-14T14:17:14.637Z",
+    "canonical_pr": 4330,
+    "canonical_head_sha": "42d777487172e597f7697b95e31bb1fcfa95099f",
+    "canonical_exact_head_run_id": 49273995497,
+    "parallel_candidate_pr": 4344,
+    "parallel_candidate_head_sha": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+    "parallel_exact_head_run_id": 49301424570,
+    "parallel_candidate_state": "open_draft",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "upstream_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "scope_relationship": "Same APSTEP15 scenario-level Stop-on-read-error behavior; distinct files and no direct file conflict. The existing owner record assigns the fragment to PR #4330 and says no competing PR.",
+    "current_receiver_preimages_verified": {
+      "carr-library/src/carr_library/reader/reading_state.py": "unchanged from PR #4344 base",
+      "carr-library/tests/reader/test_res02_state_cancel_timestamp.py": "unchanged from PR #4344 base"
+    },
+    "next_action": "Wait for both exact-head source runs #49273995497 and #49301424570 to become terminal. Then choose one canonical PR, fold the single verified ReadingState._read fragment into it, close or supersede the other PR, and run the combined source gate. Do not merge both independently."
   }
 }
