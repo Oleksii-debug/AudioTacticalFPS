@@ -4883,7 +4883,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T13:19:21.746Z",
+  "updated_utc": "2026-12-14T13:35:28.399Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T12:44:31.589Z",
@@ -5219,5 +5219,62 @@
     "next_action": "Reuse these five completed runs, no duplicate execution. After product-run settlement and independent quality/compatibility prerequisites, recheck current preimages and receive only the qualified 23-path delta into existing #2204, preserving new live paths; qualify material combined dependencies. No final build or release promotion.",
     "updated_utc": "2026-12-14T13:15:13Z",
     "new_done_ceu_ids": []
+  },
+  "apstep16_live_receiver_reconciliation": {
+    "status": "CURRENT_BRANCH_VERIFIED_PRODUCT_RUN_PENDING_ZERO_JOBS",
+    "recorded_utc": "2026-12-14T13:35:28.399Z",
+    "live_product_branch": "resonance/product-completion-current-20261204",
+    "live_receiver_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "product_run": {
+      "id": 49296993642,
+      "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "status": "PENDING",
+      "direct_jobs": 0
+    },
+    "superseded_cancelled_runs": [
+      {
+        "id": 49284159071,
+        "head_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+        "status": "CANCELLED",
+        "direct_jobs": 0
+      },
+      {
+        "id": 49295703775,
+        "head_sha": "9d74d662edea048b4ca6510476959e250a28c57c",
+        "status": "CANCELLED",
+        "direct_jobs": 0
+      },
+      {
+        "id": 49296436963,
+        "head_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+        "status": "CANCELLED",
+        "direct_jobs": 0
+      }
+    ],
+    "selector_workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+    "selector_union": {
+      "selectors": 55,
+      "unique_modules": 53
+    },
+    "d17b_exact_pending": {
+      "pr3933": {
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "run_id": 49289548082,
+        "status": "QUEUED"
+      },
+      "pr4324": {
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "run_id": 49263650054,
+        "status": "QUEUED"
+      }
+    },
+    "compatibility": "The live receiver is 379e38d. It is six commits ahead of the intermediate 9d74d observation; those six paths are reading_state.py, saved_topic_query.py, speech_preparation.py and their three tests. The eight #4341 RES-11 changed paths were re-read on 379e and match the exact PR base preimages. No conclusion that the whole product is accepted follows.",
+    "next_action": "Consume replacement product run49296993642 only on exact 379e38d, inspect its complete check-runs and primary logs after jobs materialize. Do not edit the live selector workflow while it is pending. Separately consume #3933 run49289548082 and #4324 run49263650054; only after both exact source gates PASS, re-read current receiver preimages and perform the coupled P8/publication reception atomically. No model resource download/acquisition/publication. D17-B remains IN_PROGRESS; D17-C BLOCKED; original P8 parity FAIL, V3-08 quality FAIL and physical/manual/rights gates remain.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341"
+    ]
   }
 }
