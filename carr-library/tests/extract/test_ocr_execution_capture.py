@@ -147,12 +147,13 @@ def capture_close_notification(monkeypatch):
         def __init__(self, stream):
             self.stream = stream
 
-        def __enter__(self):
-            return self.stream.__enter__()
+        def __getattr__(self, name):
+            # subprocess.Popen needs the real file descriptor and file methods.
+            return getattr(self.stream, name)
 
-        def __exit__(self, *args):
+        def close(self):
             try:
-                return self.stream.__exit__(*args)
+                return self.stream.close()
             finally:
                 closed.append(True)
 
