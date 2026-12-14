@@ -5804,5 +5804,60 @@
     "next_action": "Consume current #4349 run49394392349 and #4169 source/recovery runs49371376934/49371376997, verify all strict guards including 48 monitor, 98 lifecycle, 25 backup, 16 suppression races and five settlement cases. Reconcile latest owner postimages and current product with operations dependencies, then receive through current #4169/#2204 or existing union, no parallel merge. Preserve D04-A DONE, B IN_PROGRESS, C BLOCKED; do not transfer predecessor PASS to successor or duplicate runs.",
     "updated_utc": "2026-12-14T21:14:54Z",
     "whole_criterion_promoted": false
+  },
+  "res04_apstep33_dshow_guard_and_probe_repair_20261214": {
+    "status": "DSSOURCE_SCOPED_PASS_FULL_GUARD_FAIL_DIAGNOSTIC_SOURCE_REPAIR_PREPARED",
+    "candidate_sha": "1747b4aacbabd41dcee86beb78934ec92fdf14ca",
+    "tree_sha": "c190009613e575b6fbb51c6af711bee7fcb7d6d0",
+    "base_sha": "ce1d27a166e62be809d4f7e19ebe8277c9d0eefe",
+    "observed_product_sha": "f5c4923575fd4908012583166f60759b83e12e4a",
+    "verified_scope": "Exact #4362 run49333514236 checkout 85220591 on both OS: 43 inventory +6 recovery +98 lifecycle +50 operation progress +350 recording dialog +24 shared progress =571 PASS and 25 subtests per OS, then strict notification guard FAIL (AssertionError: 0 missing 16 named suppression races). No whole source acceptance. Both #4362 changed blobs are already exact in #4393 e132fcb; not in live product f5c4923 or #4169. Do not duplicate reception. #4169 and #4349 successor runs queued. Prepared a CI-only detached child of prior playback-first probe ce1d27a: restores exact #3853 capture_process.py sanitized marker/digest receipt, attaching it on nonzero process exit. Preimage e222575 and postimage a591181 match exact donor. Reversible three substitutions, Git compare ahead1/behind0 exactly one modified path (34 additions/1 deletion); readback byte-identical. No raw device identifiers/diagnostic output newly retained. No branch/head moved, no new CI/native invocation, no source test execution of new candidate. Previous source contracts and cleanup FAIL retained, actual native capture NOT_RUN. Checked D03,D05,D06,D08,D12,D16,D17; remaining active owner gates or physical/quality requirements prevent whole promotion.",
+    "postimages": {
+      "carr-library/src/carr_library/audio/capture_process.py": "a591181edb5c285822162ed078796060a4994061"
+    },
+    "preimages": {
+      "carr-library/src/carr_library/audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989"
+    },
+    "terminal_run": {
+      "id": 49333514236,
+      "head": "85220591b829133f070ac687426ff7387cc647f8",
+      "status": "FAIL_STRICT_SHARED_PROGRESS_GUARD",
+      "jobs": [
+        151808881312,
+        151808882106
+      ],
+      "passed_per_os": 571,
+      "subtests_per_os": 25
+    },
+    "pending_pr": [
+      4169,
+      4349,
+      4179,
+      4393,
+      3853
+    ],
+    "pending_run": [
+      49394392349,
+      49371376934,
+      49371376997,
+      49361069685,
+      49369257300,
+      49369257292,
+      49395768165
+    ],
+    "blocker": "Current exact composition CI not terminal; previous native diagnostic cleanup failed; no authorized physical supported input/monitor endpoint, manual NVDA or independent listening evidence. Raw artifacts not independently downloaded/rehashed.",
+    "next_action": "Consume current exact #4349/#4169/#4393 terminal runs, retain 16 suppression/five settlement assertions. Reconcile receiver composition once qualified; #4362 already carried in #4393. For CI-only playback-first probe, review restored exact diagnostic source and resolve cleanup failure before any authorized native run; first require complete source contracts on prepared child. Do not dispatch redundant or unauthorized runs. Preserve D04-A DONE/B IN_PROGRESS/C BLOCKED.",
+    "updated_utc": "2026-12-14T22:17:09Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1747b4aacbabd41dcee86beb78934ec92fdf14ca",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297321339",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236/job/151808881312",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236/job/151808882106",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169"
+    ]
   }
 }
