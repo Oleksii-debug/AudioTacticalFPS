@@ -652,9 +652,18 @@ class TranscriptionService:
             logs = checked_directory(job / 'logs', create=True)
             preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
             _recover_archival(job, cancelled=cancelled)
-            with self._admission(identity, cancelled=cancelled, controls_ready=controls_ready):
+            with self._admission(identity, cancelled=cancelled, controls_ready=controls_ready) as lease:
+                def check_resource_stop():
+                    # Poll the lease's owned safety state without re-entering the
+                    # admission callback: a user stop.flag remains the worker's
+                    # cooperative stop protocol while the child is running.
+                    if lease.observed_cancelled():
+                        raise InterruptedError('The transcription resource safety stop was requested.')
+
                 def run_cancelled():
+                    check_resource_stop()
                     requested = cancelled()
+                    check_resource_stop()
                     if type(requested) is not bool:
                         raise ValueError('The transcription cancellation state must be boolean.')
                     if requested:
@@ -744,7 +753,9 @@ class TranscriptionService:
                         execution.callback(stop_owned_process, process)
                         phase = 'running'
                         while True:
+                            check_resource_stop()
                             check_cancelled(cancelled)
+                            check_resource_stop()
                             if time.monotonic() - started >= timeout:
                                 reason = 'deadline_exceeded'
                                 raise TimeoutError('The local transcription exceeded its selected time budget.')
@@ -770,6 +781,9 @@ class TranscriptionService:
                                             # Cancellation has its separate checked signal.
                                             pass
                                     last_status = pair
+                            # Progress observers may take time; do not accept a
+                            # terminal child after the lease has latched a fault.
+                            check_resource_stop()
                             exit_code = process.poll()
                             if exit_code is not None:
                                 exit_observation = 'before_cleanup'
