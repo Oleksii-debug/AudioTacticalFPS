@@ -1262,7 +1262,7 @@
       ],
       "blocker": "D02-C: independent audible mixed-language pronunciation and full manual keyboard/NVDA reader route on an elected compatible common candidate remain absent. The #3927/#3930 source fixes are present in current #2204 receiver 9161bd33; elected candidate ab1f6ea still lacks them. Exact current receiver RES-02 source qualification 49307257140 is QUEUED.",
       "next_action": "Do not repeat the #3307→#2204 carry: it is already integrated. Consume exact current receiver run 49307257140 on 9161bd33 (reader/native/book-integrity/paced/media-integrity jobs) and parent product run 49307245062 only when terminal. Preserve historical failures and do not double-count older runs on different SHAs. Then, only on a newly elected compatible common candidate that includes the #3927/#3930 fixes, obtain independent audible mixed-language pronunciation assessment and full manual Windows keyboard/NVDA reader route. D02-C remains BLOCKED until both human gates pass; no final package/release.",
-      "updated_utc": "2026-12-14T14:18:34Z",
+      "updated_utc": "2026-12-14T15:20:28Z",
       "apstep11_original_view_read_stop_4171": {
         "verdict": "LOCAL_EXTRACTED_FUNCTION_REPRODUCED_FIXED_SOURCE_CI_PENDING",
         "base_sha": "0b0b8e9898b7703673bdf8c525be41763f19518f",
@@ -1766,6 +1766,51 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b5b392591a44ff3968039512db9e0eb3c9cd001d",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7698849932"
         ]
+      },
+      "dependency_reconciliation_20261214_1520": {
+        "status": "SCOPED_DEPENDENCIES_RECONCILED_GATES_PENDING",
+        "recorded_utc": "2026-12-14T15:20:28Z",
+        "receiver_sha": "bc6d6eb79408c69622e3bf85d5e285243be77b99",
+        "paced": {
+          "pr": 4129,
+          "donor_sha": "758262e2fca8a53ef28c5a84d6cfb2b27058608b",
+          "run": 49253394841,
+          "queued_final_job": 151712514784,
+          "appearance_preimage": "8e611daf8a33b3c1332aa250a9222f1dde2b144f",
+          "appearance_qualified_postimage": "3a077448ad492b8cf564d3ea630466125a8c85c1",
+          "appearance_qualified_sha": "df85975c166369069e5c46d2e9af75ad3aeaf663",
+          "appearance_qualified_run": 49207523713,
+          "verified": "Applying only three #4173 changes to donor appearance source gives entire current file exactly; qualified run 6/6 SUCCESS. Eight other dependency blobs equal: reader/pacing.py, ui/reader_appearance.py, ui/studio_dialog_language.py, ui/progress_labels.py, audio/jobs.py, backup_files.py, ingest/writer_guard.py, native_file_metadata.py. No combined runtime qualification inferred."
+        },
+        "write_settlement": {
+          "pr": 4310,
+          "donor_sha": "e552ddd56c578483dd0a2ec9482a4b4408bb72cd",
+          "run": 49251252983,
+          "queued_final_job": 151700606397,
+          "receiver_blob": "7f41f4989887c5b30c6e30295c22214a327091d5",
+          "expected_composed_sha": "b5b392591a44ff3968039512db9e0eb3c9cd001d",
+          "expected_composed_blob": "556a5aba2a8cc9ac5f676287b6a99c8c9dbd209e",
+          "verified": "Replacing only current _publish with donor method yields exact composed file, retains #4214 _snapshot. Previously unresolved dependency paths also equal: storage/revisions.py 9598c66df9f2e3eb8bec6565b1f410999a7a7079, ingest/pipeline.py fec10c9afd2e34a3cad8baba05e4f2f028138533, package __init__.py e1c00d8eef35e3406c7bf4240adea8fd61a2793f; writer_guard, native_file_metadata, offline_policy and pyproject (filelock==3.29.0) equal. Storage/Ingest imports are not on exclusive_writer path. No full installed/transitive runtime claim."
+        },
+        "pending_run": [
+          49307257140,
+          49307245062,
+          49253394841,
+          49251252983,
+          49267445772
+        ],
+        "verified_scope": "Exact source blob/whole-file comparisons and existing CI status. Current receiver five source jobs queued; parent no jobs returned. Existing source gate includes appearance and EPUB admission, combined source+installed #4167 selector does not; owner already notified. No new code, CI dispatch, merge or human checks.",
+        "next_action": "Consume terminal existing gates, verify fresh preimages and selector union before permitted reception. Independent mixed-language audible quality and manual keyboard/NVDA on elected compatible candidate mandatory. No final package.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bc6d6eb79408c69622e3bf85d5e285243be77b99",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4173",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49207523713",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4129",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b5b392591a44ff3968039512db9e0eb3c9cd001d",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257140"
+        ],
+        "new_done_ceu_ids": []
       }
     }
   ],
