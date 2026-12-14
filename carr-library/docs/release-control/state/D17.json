@@ -4890,7 +4890,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:11:00Z",
+  "updated_utc": "2026-12-14T14:15:58Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5502,7 +5502,10 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/cloud-handoff",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...resonance/cloud-handoff"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...resonance/cloud-handoff",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383425",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383441"
     ],
     "cloud_handoff_relation": {
       "branch": "resonance/cloud-handoff",
@@ -5522,6 +5525,54 @@
         "listing_capped": true
       },
       "decision": "Do not transplant or merge cloud-handoff wholesale. The branch is materially diverged from both canonical and receiver; select only independently reviewed domain files/functions after exact current preimage, ownership, and dependency checks. No files moved in this pass."
+    },
+    "current_head_ci_queue": {
+      "observed_receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+      "parent_admission_run": {
+        "id": 49303383352,
+        "status": "queued",
+        "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+        "job_id": 151701348707,
+        "job_name": "Source admission only / final build and install NOT_RUN"
+      },
+      "receiver_child_runs": [
+        {
+          "id": 49303383425,
+          "name": "RES-04 recording preview selection",
+          "status": "queued",
+          "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+          "jobs": [
+            151701348792,
+            151701349491
+          ]
+        },
+        {
+          "id": 49303383441,
+          "name": "RES-09 local wire and literal receiver source qualification",
+          "status": "queued",
+          "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+          "jobs": [
+            151701349250,
+            151701349893
+          ]
+        },
+        {
+          "id": 49303383373,
+          "name": "RES14 provider preferences and typed task source",
+          "status": "pending",
+          "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+          "jobs": []
+        }
+      ],
+      "recent_runs_first_page": {
+        "returned": 30,
+        "total_count": 27179,
+        "queued": 19,
+        "pending": 1,
+        "completed": 10,
+        "in_progress": 0
+      },
+      "decision": "Queue is active but no job in this recent first-page snapshot has started; do not duplicate dispatch or cancel shared runs. Parent run is source admission only and explicitly NOT_RUN for final build/install. It does not replace product completion qualification."
     }
   }
 }
