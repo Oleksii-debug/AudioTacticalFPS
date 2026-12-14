@@ -4818,7 +4818,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T16:28:35.263Z",
+  "updated_utc": "2026-12-14T16:26:25Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5186,21 +5186,21 @@
     "updated_utc": "2026-12-14T15:53:03.447Z"
   },
   "res03_explicit_attribution_review_role_20261214": {
-    "status": "SOURCE_CANDIDATE_CI_QUEUED",
-    "candidate_sha": "a68e1de24769182ff288327955d37083b85340ef",
+    "status": "SOURCE_CANDIDATE_FALSE_PREFILL_GUARD_COMMITTED_CI_PENDING",
+    "candidate_sha": "427e2b9ecd2d2c2da136151f6a3af26cb09e3120",
     "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
     "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4365",
-    "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335061429",
+    "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336551538",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4365",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335061429",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a68e1de24769182ff288327955d37083b85340ef"
     ],
-    "verified_scope": "Exact 3-path compare 3 ahead/0 behind and byte-exact readback. Existing Turn.review_role offers editable literal named role from complete adjacent EN/UK reporting clause(s), no pronoun resolution, alternation, contextual inference or conflicting-name selection. Existing generic suggested_role and historical metrics unchanged. Ordinary review dialog uses new property for both read-only review and editable numbered role prefill. Explicit correction/rejection/preview/application authority unchanged. 27 local bounded helper-fragment cases passed (not imported product or full suite); prototype 24 earlier cases. 13 additive authored pytest cases in existing selected test module NOT_RUN. No independent corpus-quality, native/NVDA, listening, whole CEU or plan acceptance.",
+    "verified_scope": "Exact 3-path compare 3 ahead/0 behind and byte-exact readback. Existing Turn.review_role offers editable literal named role from complete adjacent EN/UK reporting clause(s), no pronoun resolution, alternation, contextual inference or conflicting-name selection. Existing generic suggested_role and historical metrics unchanged. Ordinary review dialog uses new property for both read-only review and editable numbered role prefill. Explicit correction/rejection/preview/application authority unchanged. 27 local bounded helper-fragment cases passed (not imported product or full suite); prototype 24 earlier cases. 13 additive authored pytest cases in existing selected test module NOT_RUN. No independent corpus-quality, native/NVDA, listening, whole CEU or plan acceptance. Successor correction on exact head 427e2b9: the first review-role implementation falsely prefills English discourse markers ('That said', 'Well said') and Ukrainian demonstratives ('Той сказав', 'Та сказала') as names. The review-only exclusion set now rejects these forms; four end-to-end source cases were added. Independent isolated CPython replay of the exact review regex fragment: 6/6 PASS (four false-prefill controls rejected; Lena Brooks and Орися positive name controls retained). The module now contains 17 test cases including parametrized examples, but full repository execution remains NOT_RUN.",
     "paths": {
       "carr-library/src/carr_library/audio/dialogue_suggestions.py": {
         "pre": "eeea5b1425405b691eb1c006e915c2d5b349e341",
-        "post": "783aed6ffc43cb124c53709b1ec4b912e8ba116a"
+        "post": "d8b093c0bfb73ebbe344f4d208975df515a00f36"
       },
       "carr-library/src/carr_library/ui/audio_studio.py": {
         "pre": "ab4721814ed35f308d94e3c7b19d646f4f058553",
@@ -5208,25 +5208,55 @@
       },
       "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": {
         "pre": "d92f4a35c28bdb728551aae6854e6802c6291255",
-        "post": "edba60da0105fc53df34dbb20d697559d39bdffa"
+        "post": "0bbb47d9899c22dee26bc4e691f58839af481f48"
       }
     },
-    "exact_run_jobs": [
-      {
-        "id": 151814487572,
-        "name": "source (windows-2022)",
-        "status": "queued",
-        "conclusion": null
+    "exact_run_jobs": [],
+    "blocker": "Exact dual-OS source workflow run 49336551538 is pending and jobs are not yet materialized. Full module pytest, native Windows, NVDA and independent listening remain NOT_RUN.",
+    "next_action": "Consume only exact run 49336551538 on head 427e2b9; inspect Windows/Linux primary logs and JUnit for all 17 module cases plus retained strict suites. Preserve superseded run 49335061429 as non-qualifying prior-head evidence. After PASS, reconcile shared dialogue_suggestions.py preimage with #4354 and live receiver before any reception; score review_role separately in a future frozen diagnostic. No automatic approval or D03-B CEU promotion.",
+    "updated_utc": "2026-12-14T16:28:35.263Z",
+    "prior_candidate": {
+      "sha": "a68e1de24769182ff288327955d37083b85340ef",
+      "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335061429",
+      "disposition": "SUPERSEDED_BY_FALSE_PREFILL_GUARD_SUCCESSOR; prior queued run is not a failure and cannot qualify the new head."
+    }
+  },
+  "res03_review_role_false_prefill_guard_apstep20_20261214": {
+    "status": "PATCH_COMMITTED_EXACT_SOURCE_CI_PENDING",
+    "pr": 4365,
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "previous_head_sha": "a68e1de24769182ff288327955d37083b85340ef",
+    "head_sha": "427e2b9ecd2d2c2da136151f6a3af26cb09e3120",
+    "tree_sha": "05627ad3a5cf6028fa315266b4ff50474b63db05",
+    "changed_paths": {
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py": {
+        "blob": "d8b093c0bfb73ebbe344f4d208975df515a00f36",
+        "purpose": "Reject demonstrative/discourse tokens as review-name prefills; generic marker classification and approval authority unchanged."
       },
-      {
-        "id": 151814488496,
-        "name": "source (ubuntu-24.04)",
-        "status": "queued",
-        "conclusion": null
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": {
+        "blob": "0bbb47d9899c22dee26bc4e691f58839af481f48",
+        "purpose": "Four full suggest()/review_role regressions for That/Well said and Той/Та сказав(ла)."
       }
-    ],
-    "blocker": "Exact dual-OS source CI pending. #4354 has shared parser file but disjoint functions; exact composed source qualification required before receiver integration. UK diagnostic retry still queued; English severe recall gap remains; named hint is not proof of actual independent quality.",
-    "next_action": "Consume natural 49335061429 both OS exact head, inspect primary logs, all 13 new cases and retained suites. Reconcile #4354, live receiver, native review default and actual role authority; score actual review_role separately on future frozen independent diagnostic while preserving historical suggested_role score. No duplicate queued CI, no changes to #3991 current run or automatic approval.",
-    "updated_utc": "2026-12-14T16:28:35.263Z"
+    },
+    "reproduction": {
+      "baseline": "Exact _REVIEW_BEFORE accepted That said, and Well said, as literal speaker labels; likewise Той сказав: and Та сказала:.",
+      "candidate": "6/6 isolated exact-regex replay PASS: four false-prefill cases rejected; Lena Brooks and Орися positive controls retained.",
+      "limits": "Isolated standard-library regex fragment only; full repository pytest NOT_RUN."
+    },
+    "exact_source_run": {
+      "id": 49336551538,
+      "head_sha": "427e2b9ecd2d2c2da136151f6a3af26cb09e3120",
+      "status": "pending",
+      "jobs_materialized": false
+    },
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact run 49336551538; inspect both OS primary logs/JUnit; then reconcile #4354 and current receiver before integration.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4365",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/427e2b9ecd2d2c2da136151f6a3af26cb09e3120",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336551538"
+    ]
   }
 }
