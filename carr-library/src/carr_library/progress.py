@@ -167,7 +167,15 @@ def load_preferences(root):
                              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     except FileNotFoundError:
         return ProgressPreferences()
-    with os.fdopen(descriptor, 'rb') as stream:
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException as primary:
+        try:
+            os.close(descriptor)
+        except BaseException as cleanup:
+            primary.add_note('Progress settings descriptor cleanup failure: ' + type(cleanup).__name__)
+        raise
+    try:
         opened = os.fstat(stream.fileno())
         if (_identity(before) != _identity(opened) or not stat.S_ISREG(opened.st_mode)
                 or opened.st_nlink != 1 or opened.st_size > MAX_BYTES):
@@ -177,6 +185,14 @@ def load_preferences(root):
         after = os.fstat(stream.fileno())
         if stream_change_time(stream) != native_before:
             raise ValueError('Progress settings changed while reading.')
+    except BaseException as primary:
+        try:
+            stream.close()
+        except BaseException as cleanup:
+            primary.add_note('Progress settings stream cleanup failure: ' + type(cleanup).__name__)
+        raise
+    else:
+        stream.close()
     _checked_path(path)
     if (_identity(before) != _identity(after) or _identity(before) != _identity(path.lstat())
             or len(raw) != before.st_size):
