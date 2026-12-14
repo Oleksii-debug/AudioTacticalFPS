@@ -96,7 +96,10 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
         required = info.frames * 4 + 65536
         if reserve is not None:
             reserve(required)
-        if shutil.disk_usage(stage.parent).free < required + 16 * 1024**2:
+            check_cancelled(cancelled)
+        free = shutil.disk_usage(stage.parent).free
+        check_cancelled(cancelled)
+        if free < required + 16 * 1024**2:
             raise OSError('There is not enough free space for master loudness correction.')
         check_cancelled(cancelled)
         trial = audio._destination(stage.with_name('loudness-trial.wav'))
@@ -107,6 +110,7 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
         trial_identity = file_identity(regular_file(trial))
         with verified_reader(trial, expected_identity=trial_identity):
             result = audio.wav_info(trial)
+            check_cancelled(cancelled)
             if (result.frames, result.rate, result.channels) != (info.frames, info.rate, 2):
                 raise RuntimeError('Master loudness correction changed the measured programme timeline.')
             after = audio.measure_loudness(trial, ffmpeg=ffmpeg, cancelled=cancelled)

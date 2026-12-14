@@ -359,3 +359,60 @@ def test_explicit_peak_miss_respects_attenuation_bound(tmp_path, binary, monkeyp
     with pytest.raises(RuntimeError, match='excessive attenuation'):
         correct_master_loudness(stage, audio.wav_info(stage), ffmpeg=binary,
             effects=(effect(-18, -9),), mix=1)
+
+
+@pytest.mark.parametrize('boundary', ['reserve', 'disk', 'geometry'])
+@pytest.mark.parametrize('stopped', [False, True])
+def test_stop_precedes_negative_master_correction_observation(
+        tmp_path, monkeypatch, boundary, stopped):
+    from types import SimpleNamespace
+    from carr_library.audio.jobs import RenderCancelled
+
+    stage = pcm(tmp_path / 'Оригінал.wav')
+    original = stage.read_bytes()
+    info = audio.wav_info(stage)
+    state = {'stop': False, 'measure': 0, 'disk': 0, 'render': 0}
+    real_disk, real_probe = shutil.disk_usage, audio.wav_info
+
+    def reserve(required):
+        assert required == info.frames * 4 + 65536
+        if boundary == 'reserve':
+            state['stop'] = stopped
+
+    def disk(path):
+        state['disk'] += 1
+        if boundary == 'disk':
+            state['stop'] = stopped
+        if boundary in ('reserve', 'disk'):
+            return SimpleNamespace(free=0)
+        return real_disk(path)
+
+    def probe(path):
+        result = real_probe(path)
+        if boundary == 'geometry':
+            state['stop'] = stopped
+        return result
+
+    def measure(*args, **kwargs):
+        state['measure'] += 1
+        return {'integrated_lufs': -22, 'true_peak_dbfs': -12}
+
+    def render(binary, args, **kwargs):
+        state['render'] += 1
+        return pcm(Path(args[-1]), seconds=1)
+
+    monkeypatch.setattr(shutil, 'disk_usage', disk)
+    monkeypatch.setattr(audio, 'wav_info', probe)
+    monkeypatch.setattr(audio, 'measure_loudness', measure)
+    monkeypatch.setattr(audio, 'run_ffmpeg', render)
+    expected = RenderCancelled if stopped else (
+        RuntimeError if boundary == 'geometry' else OSError)
+    with pytest.raises(expected):
+        correct_master_loudness(stage, info, ffmpeg=None, effects=(effect(),),
+            mix=1, reserve=reserve, cancelled=lambda: state['stop'])
+    assert stage.read_bytes() == original
+    assert state['measure'] == 1
+    assert state['render'] == (1 if boundary == 'geometry' else 0)
+    if boundary == 'reserve' and stopped:
+        assert state['disk'] == 0
+    assert (tmp_path / 'loudness-trial.wav').exists() == (boundary == 'geometry')
