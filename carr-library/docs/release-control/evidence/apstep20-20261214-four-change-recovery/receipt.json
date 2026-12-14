@@ -1,0 +1,118 @@
+{
+  "status": "LOCAL_EXACT_SCOPED_PASS_FULL_PRODUCT_AND_WINDOWS_CI_PENDING",
+  "receiver": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "receiver_tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+  "receiver_src_tree": "07ff8d3243534922caaa9cb2afa978c7dce9e31f",
+  "receiver_bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "wheel": {
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "environment": "local Linux Python3.13.5 / pytest9.0.2; archived wheel extraction plus exact overlays, not a fresh full candidate build or Windows acceptance"
+  },
+  "changes": [
+    {
+      "pr": 4201,
+      "head": "8ffa898dedcfb54b559269d37ed28ca01289b0c1",
+      "source": "research/outline_export.py",
+      "blob": "8cea5328ebc5edae9aa05f6479e8bceb399f726d",
+      "test": "carr-library/tests/research/test_outline_export.py",
+      "test_blob": "eb8789790c50e683254713187c67d9ce3c6e9c63",
+      "run": 49214747126
+    },
+    {
+      "pr": 4207,
+      "head": "55bea90d5af6b9a97a41fb34efecadb11590a0ce",
+      "source": "research/saved_evidence.py",
+      "blob": "bc903859f96eedc34ee4407d569996eb82609227",
+      "test": "carr-library/tests/research/test_saved_evidence_read_bounds.py",
+      "test_blob": "95ea0d80d576b4e79d03426f521becf9eef63256",
+      "run": 49215331472
+    },
+    {
+      "pr": 4214,
+      "head": "05a6d4d30f9ea909a5432b545669df7e15ed817d",
+      "source": "reader/reading_state.py",
+      "blob": "7f41f4989887c5b30c6e30295c22214a327091d5",
+      "test": "carr-library/tests/reader/test_res02_state_cancel_timestamp.py",
+      "test_blob": "4540016507f2ca6184d43d689232d877facd6f9d",
+      "run": 49216409796
+    },
+    {
+      "pr": 4220,
+      "head": "9c14b2b9a692f4e187305e30ee4c588b232d1d75",
+      "source": "research/topic_literature_matrix.py",
+      "blob": "1c7bfdfb8058fcbec91b9fcbf5ade2f69702c3ec",
+      "test": "carr-library/tests/research/test_res11_export_roundtrip.py",
+      "test_blob": "f1de1fbdd07d3a3821e67519847ab4ad982226c3",
+      "run": 49217681866
+    }
+  ],
+  "receiver_audio_postimages": {
+    "audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+    "audio/media_worker.py": "94169e828d4f7b1cd222bd462fee111861009703",
+    "audio/playback_processing.py": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+    "audio/recording.py": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c"
+  },
+  "loaded_modules": {
+    "count": 167,
+    "exact_match": 167,
+    "mismatches": [],
+    "manifest_blob": "ca1298da77e2a33d0a1b243d3f3f89279e7d1b1e",
+    "sha256": "7b0ae4e047e5334a01f6b8fcab0ee0c447c5946ef4f28144c6bf57624ac71162",
+    "source_tree_entries": 621,
+    "bootstrap_tree_entries": 25,
+    "method": "Nontruncated Git trees plus 4 exact donor overrides, direct comparison of all 167 actual loaded file Git blob SHAs. 4 receiver audio files updated from archived wheel before final execution."
+  },
+  "local": {
+    "full_4220": {
+      "pass": 104,
+      "fail": 0,
+      "skip": 0,
+      "previously_not_run_retained": 64,
+      "full_test_sha256": "0745dbef5ba13f38a1c1c5306110700cfbd1565d71b0da12175a8a2b4b29802b"
+    },
+    "backup_restore": {
+      "baseline": {
+        "pass": 1,
+        "fail": 2
+      },
+      "fixed": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "baseline_detail": "Both controlled errors in ReadingState.snapshot during actual LibraryApp.backup were masked by secondary cleanup failure. No claim data loss.",
+      "scope": "Three actual library-backup/verify/restore cases with two workspaces and three imported synthetic TXT files, notes/tags/historical evidence and reading positions/bookmarks. Fault cases refuse completed manifest, preserve source data, close exactly once, explicit retry succeeds. Restored reports, database dump, reader sidecar, originals and input/backup hashes identical; integrity/FK and foreign scope checked.",
+      "test_blob": "72ec9752de38456521e151cfde976afffc3976d7",
+      "test_sha256": "e168893faa988b99016dc54beff90028eb3ade048bd2428873a62d188bc39b9b",
+      "baseline_log_sha256": "1ba086b81cbdfc0474e59dc9c336374742369ce6d4b4aa5312f6bc6661188b85",
+      "baseline_xml_sha256": "73b57880955b9176487e87d747de5fd54527aa85677037199ba8510136f76d4c"
+    },
+    "combined": {
+      "pass": 236,
+      "fail": 0,
+      "skip": 0,
+      "counts": {
+        "reading_state": 49,
+        "outline": 49,
+        "saved_evidence": 19,
+        "export_roundtrip": 104,
+        "public_outline": 12,
+        "backup_restore": 3
+      },
+      "elapsed_seconds": 13.104,
+      "log_sha256": "7414ce06a983b38773f5fe1570e25448c3a7136e5be0f175d68e523984dd1697",
+      "junit_sha256": "d93c5a9f81a3d0e4afcb4611801673f513b448062f326ad85201c42995088c3c",
+      "warnings": "207 pathlib.PurePath.is_reserved deprecation warnings on local Python3.13; no test failure; pinned Windows Python3.11 execution still pending"
+    }
+  },
+  "product_run": 49212102072,
+  "product_run_status": "pending",
+  "whole_criterion_promoted": false,
+  "actual_installed_native_manual_model": "NOT_RUN",
+  "new_production_change": false,
+  "next": "Consume existing exact terminal gates 49214747126, 49215331472, 49216409796, 49217681866; no duplicate CI. Check fresh parent preimages and material dependency compatibility, then expected-head integration to #2204. Re-run only affected composition on material drift. Keep D17-B IN_PROGRESS and D17-C BLOCKED; historical CEUs unchanged. The bounded local service evidence is not final installed or native acceptance.",
+  "reproduction": "Use verified archived wheel above, extract to a fresh local directory, overlay the four listed donor source files and four listed receiver audio source files, compare actual loaded file SHA1 Git blobs against loaded_modules.json. Fetch exact four published test modules by listed heads; additionally run test_public_outline.py and test_integrated_backup.py from this evidence directory. Local PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1, python -B -m pytest -q -p no:cacheprovider with extracted composition first on PYTHONPATH, six suites, --junitxml=receipt.xml. No model or private resource needed. Full wheel/source build and pinned Windows CI separate."
+}
