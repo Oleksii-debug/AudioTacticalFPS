@@ -118,7 +118,7 @@ class _MP3RestoreProbe:
 
 
 def _minimal_mp3_with_id3():
-    return b'ID3\\x04\\x00\\x00\\x00\\x00\\x00\\x00' + _FRAME
+    return b'ID3\x04\\x00\\x00\\x00\\x00\\x00\\x00' + _FRAME
 
 
 def test_mp3_extent_preserves_primary_error_when_cursor_restore_fails_and_retries(
@@ -148,6 +148,7 @@ def test_mp3_extent_preserves_primary_error_when_cursor_restore_fails_and_retrie
             for note in getattr(primary, '__notes__', ())
         )
         assert stream.tell() != 2
+        stream.seek(2)
 
         # The failed cleanup is one-shot; a clean retry restores the cursor.
         check_mp3_extent(wrapped, cancelled=lambda: False)
@@ -168,6 +169,7 @@ def test_mp3_extent_does_not_hide_cleanup_only_failure_and_retries(tmp_path):
         with pytest.raises(OSError, match='injected MP3 reader position restoration failure'):
             check_mp3_extent(wrapped, cancelled=lambda: False)
         assert wrapped.restore_attempts == 1
+        stream.seek(2)
 
         check_mp3_extent(wrapped, cancelled=lambda: False)
         assert wrapped.restore_attempts == 2
