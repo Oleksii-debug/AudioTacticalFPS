@@ -4669,7 +4669,7 @@
     }
   ],
   "res15_owner_controller_reconciliation_20261214": {
-    "status": "IN_PROGRESS_CURRENT_HEAD_QUALIFICATION_REQUIRED",
+    "status": "IN_PROGRESS_CURRENT_HEAD_QUALIFICATION_CANCELLED",
     "product_head": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
     "product_tree": "83c72606dc9d4afc240072c0c7a2f89056e7275f",
     "canonical_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
@@ -4693,15 +4693,18 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7697703462",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49275269391",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49275280254",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7697893011"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7697893011",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7698084702"
     ],
     "pending_run": [
-      49275269391,
       49275280254
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "blocker": "Current product source/native/install qualification has not run on exact c7dfa54. Historical owner and C12 package evidence is not transferable. Do not transplant historical owner defaults; D17-B remains IN_PROGRESS and D17-C remains BLOCKED.",
-    "next_action": "Consume current exact-head product and parent-admission runs. Resolve D17-B P8/source-lock and native policy gates on the exact live receiver. Only after exact current source/native PASS and explicit owner authorization, bind a fresh owner controller to the resulting current SHA and its own successful prerequisites, then execute actual Windows owner installation and collect its receipt. Keep historical C12/owner artifacts and identities unchanged."
+    "blocker": "Exact current-head full-product run 49275269391 completed CANCELLED with zero jobs, not PASS/FAIL. Parent admission 49275280254 remains QUEUED and is source-only with final build/install NOT_RUN. Historical owner/C12 evidence is not transferable. D17-B remains IN_PROGRESS and D17-C remains BLOCKED.",
+    "next_action": "Preserve 49275269391 as cancelled history; do not rerun without a material receiver change or explicit authorization. Consume parent admission 49275280254 and D17-B exact dependencies. After a permitted material receiver change and successful source/native prerequisites, bind a fresh owner controller to the resulting current SHA and its own successful prerequisites, then execute actual Windows owner installation and collect its receipt.",
+    "superseded_runs": [
+      49275269391
+    ]
   }
 }
