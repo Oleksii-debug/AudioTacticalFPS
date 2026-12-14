@@ -240,11 +240,13 @@ def test_metadata_stream_cleanup_preserves_primary_and_retry(tmp_path, monkeypat
     assert files.read_bibliography_file(path) == raw
 
 
-def test_metadata_descriptor_cleanup_does_not_suppress_keyboard_interrupt(tmp_path, monkeypatch):
+@pytest.mark.parametrize('cleanup_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_metadata_descriptor_cleanup_records_secondary_control_failure(tmp_path, monkeypatch,
+                                                                 cleanup_type):
     path = tmp_path / 'descriptor-cleanup.ris'
     path.write_bytes(b'first')
     primary = OSError('injected metadata read failure')
-    interrupt = KeyboardInterrupt('user interrupted descriptor cleanup')
+    interrupt = cleanup_type('user interrupted descriptor cleanup')
     state = {'fd': None, 'closes': 0}
     real_open, real_close = os.open, os.close
 
@@ -262,14 +264,19 @@ def test_metadata_descriptor_cleanup_does_not_suppress_keyboard_interrupt(tmp_pa
     def fail_change_time(stream):
         raise primary
 
-    monkeypatch.setattr(files.os, 'open', open_file)
-    monkeypatch.setattr(files.os, 'close', close_file)
-    monkeypatch.setattr(files, 'stream_change_time', fail_change_time)
-    with pytest.raises(KeyboardInterrupt) as got:
-        files.read_local_metadata_file(
-            path, max_bytes=1000, label='bibliography', size_message='size')
-    assert got.value is interrupt
-    assert state['closes'] == 1
-    with pytest.raises(OSError):
-        os.fstat(state['fd'])
+    with monkeypatch.context() as patch:
+        patch.setattr(files.os, 'open', open_file)
+        patch.setattr(files.os, 'close', close_file)
+        patch.setattr(files, 'stream_change_time', fail_change_time)
+        with pytest.raises(OSError) as got:
+            files.read_local_metadata_file(
+                path, max_bytes=1000, label='bibliography', size_message='size')
+        assert got.value is primary
+        assert any('descriptor cleanup also failed' in note
+                   and cleanup_type.__name__ in note
+                   for note in getattr(primary, '__notes__', ()))
+        assert state['closes'] == 1
+        with pytest.raises(OSError):
+            os.fstat(state['fd'])
     assert path.read_bytes() == b'first'
+    assert files.read_bibliography_file(path) == b'first'

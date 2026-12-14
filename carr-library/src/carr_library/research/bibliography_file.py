@@ -153,8 +153,11 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message,
         # have been released and reused by another thread.
         try:
             os.close(descriptor)
-        except Exception as cleanup:
-            error.add_note('Local metadata descriptor cleanup also failed; release could not be confirmed.')
+        except BaseException as cleanup:
+            # Keep the established first-failure identity, including cancellation.
+            # Record the secondary control/cleanup class without private details.
+            error.add_note('Local metadata descriptor cleanup also failed; '
+                           f'release could not be confirmed ({type(cleanup).__name__}).')
         raise
     else:
         os.close(descriptor)
