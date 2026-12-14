@@ -6,6 +6,7 @@ from io import BytesIO
 import json
 import os
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,6 +15,7 @@ from carr_library.ingest import source_profiles as profiles, streamed_text as te
 from carr_library.catalog.intake import MAX_BYTES
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest.file_pdf import _BoundedReader, MAX_READ_BYTES, inspect_pdf, open_pdf
+from carr_library.ingest.file_pdf_ingest import FilePdfIngest
 from carr_library.ingest.source_profiles import (
     LargeTextProfile, PdfProfile, profile_from_value, profile_from_config, is_large)
 from carr_library.ingest.streamed_text import TextProfile, inspect_text, FRAGMENT_CHARS
@@ -436,3 +438,135 @@ def test_exact_byte_boundary_and_unicode_offsets(tmp_path, stream_profile, n):
     assert [(f.field, f.offset, f.text) for f in items[-2:]] == [(2, 0, ''), (3, 0, 'ľšč\r\n')]
     assert all(f.offset == i * text.FRAGMENT_CHARS for i, f in enumerate(items[:-2]))
     assert path.read_bytes() == raw
+
+
+# Retained file-backed PDF attempt lifetime: original handoff regression cases.
+@pytest.fixture
+def pdf_attempt_harness(tmp_path):
+    obj = object.__new__(FilePdfIngest)
+    idle = lambda: False
+    obj._cancelled = idle
+    obj.profile = SimpleNamespace(maximum_checkpoint_bytes=1024)
+    db = sqlite3.connect(tmp_path / 'PDF-Ґанок.sqlite')
+    db.row_factory = sqlite3.Row
+    db.execute('CREATE TABLE job(id TEXT PRIMARY KEY, workspace, edition, asset, config, count, expected_active, state, error)')
+    db.execute('CREATE TABLE checkpoint(job, ordinal, payload, digest)')
+    obj.db = db
+    def job(workspace, key):
+        return db.execute('SELECT * FROM job WHERE workspace=? AND id=?', (workspace,key)).fetchone()
+    def set_state(key, state, error=None):
+        db.execute('UPDATE job SET state=?, error=? WHERE id=?', (state,error,key))
+    def failure(key, state, error, primary, **kwargs):
+        with db:
+            set_state(key, state, error)
+    @contextmanager
+    def opened(*args, **kwargs):
+        yield None, [None, None], SimpleNamespace(digest='asset')
+    obj._job = job
+    obj._set = set_state
+    obj._record_failure = failure
+    obj.inspect = lambda workspace, key: dict(job(workspace,key))
+    obj._active = lambda *_: None
+    obj._path = lambda *_: 'unused.pdf'
+    obj._settings = lambda _: 'settings'
+    obj._open = opened
+    obj._published = lambda _: False
+    obj._rows = lambda key: db.execute('SELECT * FROM checkpoint WHERE job=? ORDER BY ordinal', (key,))
+    obj._record = lambda saved, row, ordinal: {'raw_text':'Ґанок'}
+    obj._eligible = lambda _: True
+    obj.transaction = lambda: db
+    try:
+        yield obj, idle, opened
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize('point', ['close', 'transaction_entry', 'after_insert'])
+def test_start_stop_does_not_admit_job(pdf_attempt_harness, point):
+    obj, _, opened = pdf_attempt_harness
+    stop = False
+    def cancel(): return stop
+    if point == 'close':
+        @contextmanager
+        def stopped(*a, **kw):
+            nonlocal stop
+            with opened(*a, **kw) as result:
+                yield result
+            stop = True
+        obj._open = stopped
+    elif point == 'transaction_entry':
+        @contextmanager
+        def stopped():
+            nonlocal stop
+            with obj.db:
+                stop = True
+                yield
+        obj.transaction = stopped
+    else:
+        get_job = obj._job
+        def stopped(*a):
+            nonlocal stop
+            result = get_job(*a)
+            stop = True
+            return result
+        obj._job = stopped
+    with pytest.raises(InterruptedError):
+        obj.start('library','edition','root','file.pdf', cancelled=cancel)
+    assert obj.db.execute('SELECT count(*) FROM job').fetchone()[0] == 0
+
+
+def test_start_without_stop_admits_one_job(pdf_attempt_harness):
+    obj, _, _ = pdf_attempt_harness
+    key = obj.start('library','edition','root','file.pdf')
+    assert key == obj.start('library','edition','root','file.pdf')
+    assert obj.db.execute('SELECT count(*) FROM job').fetchone()[0] == 1
+
+
+def _seed_pdf_attempt(obj):
+    key = obj.start('library','edition','root','file.pdf')
+    payload = json.dumps({'raw_text': 'Ґанок'}, ensure_ascii=False)
+    with obj.db:
+        obj.db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',
+                       (key, 1, payload, sha256(payload.encode('utf-8')).hexdigest()))
+    return key
+
+
+def test_same_instance_retry_after_cancel_keeps_checkpoint(pdf_attempt_harness, tmp_path):
+    obj, idle, _ = pdf_attempt_harness
+    key = _seed_pdf_attempt(obj)
+    stop = lambda: True
+    assert obj.run('library',key,'root','file.pdf',cancelled=stop)['state'] == 'cancelled'
+    obj.retry('library', key)
+    assert obj._cancelled is idle
+    assert obj.inspect('library',key)['state'] == 'pending'
+    assert obj.db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] == 1
+    saved = obj.db.execute('SELECT ordinal,payload,digest FROM checkpoint').fetchone()
+    # A separately reopened file-backed connection sees the exact durable result.
+    with closing(sqlite3.connect(tmp_path / 'PDF-Ґанок.sqlite')) as reopened:
+        assert reopened.execute('SELECT state FROM job WHERE id=?', (key,)).fetchone() == ('pending',)
+        assert reopened.execute('SELECT ordinal,payload,digest FROM checkpoint').fetchall() == [tuple(saved)]
+        assert saved['digest'] == sha256(saved['payload'].encode('utf-8')).hexdigest()
+
+
+@pytest.mark.parametrize('mode', ['failure', 'already_terminal', 'recovered'])
+def test_attempt_releases_callback_on_all_exit_paths(pdf_attempt_harness, mode):
+    obj, idle, _ = pdf_attempt_harness
+    key = _seed_pdf_attempt(obj)
+    callback = lambda: False
+    if mode == 'failure':
+        def fail(*a): raise ValueError('synthetic source failure')
+        obj._settings = fail
+        with pytest.raises(ValueError, match='synthetic source failure'):
+            obj.run('library',key,'root','file.pdf',cancelled=callback)
+        assert obj.inspect('library',key)['state'] == 'failed'
+    else:
+        if mode == 'already_terminal':
+            with obj.db:
+                obj._set(key,'cancelled')
+            expected = 'cancelled'
+        else:
+            obj._published = lambda _: True
+            obj._active = lambda *_: key
+            expected = 'complete'
+        assert obj.run('library',key,'root','file.pdf',cancelled=callback)['state'] == expected
+    assert obj._cancelled is idle
