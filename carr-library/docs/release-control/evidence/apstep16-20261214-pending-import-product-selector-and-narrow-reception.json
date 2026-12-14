@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "work": "APSTEP16",
+  "scope": "D17-B/D15-A finite compatibility and permanent product-selector gap",
+  "status": "SCOPED_REVIEW_AND_PATCH_COORDINATION",
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "candidate_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "candidate_tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+  "carr_tree": "7921eb74603caed237da718c07e0c648f387477b",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "verified_scope": "All five named PR merges are ancestors; all ten original #3307 finite transfer files match exact blobs via complete recursive subtree inventory. #4059 direct files unchanged. #4066 exact restored tests retained and their original 31 distinct cases per OS passed; their product source/installed selector omission is confirmed, not a current functional failure. #4067 three named discovery functions and three named test function bodies match the accepted donor text; full source/test files evolved. #4068 three named regression function bodies exact, UI files unchanged since merge, Prepare evolved through #4075; no further changes to relevant files since #4075 merge. No blanket current installed/native/quality carry.",
+  "reception": [
+    {
+      "pr": 3307,
+      "merge": "2abdcd14a42d121d225e89a04004b5db51e67819",
+      "ancestor": true,
+      "ahead": 621,
+      "behind": 0,
+      "tested_transfer": "c2ce39fcfa2c103e8d7b75e1a8dcf7e7691ffe06",
+      "transfer_carr_tree": "f7b7d58dcfcf446e18689a616abedabdae82032c",
+      "inventory_entries": [
+        5974,
+        8354
+      ],
+      "inventory_truncated": [
+        false,
+        false
+      ],
+      "exact_blobs": {
+        "packaging/windows_installer/maintenance.py": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+        "packaging/windows_installer/managed_update.py": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+        "src/carr_library/security/maintenance.py": "678360bb2c291cf1bd7c823b1246488a8a3d2382",
+        "src/carr_library/security/update_http_worker.py": "6816ff3346b0134262f6739b92bc6351c7aa353f",
+        "src/carr_library/security/update_transport.py": "31bc640f1db78b1d933ef1062c1a148415840f83",
+        "src/carr_library/security/updates.py": "8fdf23674d9127cc868aabe85590c29c60218521",
+        "tests/packaging/test_managed_maintenance_host.py": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6",
+        "tests/packaging/test_res14_standalone_cli_privacy.py": "9e20428fd5d3bda3c3622837dd1267f3a389277a",
+        "tests/packaging/test_standard_installer.py": "bd761b83d0e9eb4edec9b6e59cef35664484330d",
+        "tests/security/test_update_https.py": "823b71b6dd14043f8d4400c7bbed9a5451320a8e"
+      },
+      "runtime": "NOT_RUN in this session"
+    },
+    {
+      "pr": 4059,
+      "merge": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+      "ahead": 210,
+      "behind": 0,
+      "compare_paths": 170,
+      "changed_original_paths": [],
+      "original_evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4059#issuecomment-7682552894"
+    },
+    {
+      "pr": 4066,
+      "merge": "27d66a22002a705c690d99752f12fcd6d88e240e",
+      "ahead": 205,
+      "behind": 0,
+      "tested": "30c923f49a1b637acdaef713ff91927417f7d50f",
+      "run": 49178779938,
+      "jobs": [
+        {
+          "os": "windows",
+          "id": 151286420745,
+          "counts": [
+            15,
+            16
+          ],
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "os": "linux",
+          "id": 151286421055,
+          "counts": [
+            15,
+            16
+          ],
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "exact_test_blobs": {
+        "tests/storage/test_res12_pending_final_callback.py": "0fc817da11483e88b1c187dba8af6a6d364f8ddb",
+        "tests/storage/test_res12_pending_inventory_final_stop.py": "ed6a3f1858786a6a53ef63ee36b318b3ccbdadf6"
+      },
+      "exact_runtime_blobs": {
+        "src/carr_library/pending_backup.py": "726a54a0816c18b0ba819198114821d21e45592e",
+        "src/carr_library/library_backup.py": "6927c2c70127d5ccd583655b00346f1b6a7165b9"
+      },
+      "changed_dependencies": "media_conversion.py changed but _cancellation_queries complete function text matches; page_ocr.py and source_profiles.py evolved; no complete dependency equivalence claim"
+    },
+    {
+      "pr": 4067,
+      "merge": "c5f465d4b222eb80675d0653770160e614ff7fcb",
+      "ahead": 207,
+      "behind": 0,
+      "source_run": 49178987906,
+      "source_jobs": [
+        151287105912,
+        151287106183
+      ],
+      "tested_source_blob": "eaaa80506039a099c37a51a9675fc1b84aaab0ad",
+      "current_source_blob": "f684bfbe1ca67acf30e1b27495c2e7020651ca69",
+      "tested_test_blob": "77f556567e5d5168d414f6a4f41a458f13c09be8",
+      "current_test_blob": "e720394bafd2433ebb8a7ba0fb17fee613679af5",
+      "exact_function_text": [
+        "discover_inventory",
+        "refresh",
+        "refresh_outputs",
+        "test_device_discovery_refuses_retirement_during_native_clear",
+        "test_device_discovery_refuses_retirement_before_worker_entry",
+        "test_cancel_during_native_discovery_publication_keeps_inventory_unselectable"
+      ],
+      "native_physical": "NOT_RUN"
+    },
+    {
+      "pr": 4068,
+      "merge": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+      "ahead": 196,
+      "behind": 0,
+      "source_tested": "79c940f1b958e196519a312c7a25a87544ab2ab9",
+      "source_run": 49179590097,
+      "source_jobs": [
+        151289031950,
+        151289032197
+      ],
+      "exact_test_function_text": [
+        "test_res08_prepare_rejects_changed_final_stage",
+        "test_res08_prepare_preserves_unowned_stage_on_stop",
+        "test_res08_prepare_honors_pure_stop_during_final_check"
+      ],
+      "successor": {
+        "pr": 4075,
+        "merge": "059cc3817d48a86fd67deebbfb12f92d01550cde",
+        "ahead": 169,
+        "behind": 0,
+        "relevant_changed_paths": []
+      },
+      "current_prepare_blob": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "current_test_blob": "40dde0ca4040524687c619d6ae3e6da591b15188"
+    }
+  ],
+  "product_selector_gap": {
+    "live_workflow": "22b8a5057ecbe86283776e48c4170ce7b36a43e2",
+    "existing_owner_pr": 4167,
+    "owner_head": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "owner_workflow": "a6a9307d2acad4337d530873f0904cae9c157bb8",
+    "other_pr": 4204,
+    "other_head": "28a6c81fa914f9bbff35c69da23b314f0870068e",
+    "other_workflow": "5bae400244a3f1999ef40c7a49f4e617e1bd32a5",
+    "selector_counts": [
+      20,
+      26,
+      22
+    ],
+    "missing": [
+      "tests/storage/test_res12_pending_final_callback.py",
+      "tests/storage/test_res12_pending_inventory_final_stop.py"
+    ],
+    "minimum_unique_union": 32,
+    "coordination": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7688556199",
+    "patch_applied": false,
+    "reason": "Existing owner source/installed run49206443771 queued; avoid overlapping branch write or cancellation. Exact patch and primary proof posted to owner.",
+    "command": "python -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/storage/test_res12_pending_final_callback.py tests/storage/test_res12_pending_inventory_final_stop.py",
+    "installed": "NOT_RUN; use same suites with --installed after fresh exact wheel"
+  },
+  "pending": {
+    "current_product": 49212102072,
+    "owner": 49206443771
+  },
+  "limitations": "No new local full checkout or test run: container cannot resolve github.com; GitHub connector read/write works. Historical target source logs inspected; no fresh current source, installed, native, physical NVDA, model, signing or final acceptance. D17-B IN_PROGRESS; D17-C BLOCKED. Existing statuses/old failures retained.",
+  "next_action": "Existing #4167 owner to union the two additive selectors with all independent requests after current queued gate; consume exact fresh source/installed results. Preserve D12-B P8/V3-08 FAIL, authorization, manual/physical and signing gates. Do not repeat qualified older donor merges.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7688556199",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178779938/job/151286420745",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178779938/job/151286421055",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c6d8bd37700be084f5efcc2cbaf6320aa37dd3d3...c2ce39fcfa2c103e8d7b75e1a8dcf7e7691ffe06",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/059cc3817d48a86fd67deebbfb12f92d01550cde...106930d7c12f8124fadab915d226b5aa086403dd",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49178987906",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49179590097",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49212102072"
+  ]
+}
