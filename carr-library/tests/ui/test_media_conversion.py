@@ -1433,3 +1433,129 @@ def test_res08_preset_picker_cannot_save_after_worker_admission(tmp_path):
     finish()
     assert not view.service.named
     assert view.service.calls == [('inspect', (str(tmp_path / 'input.wav'),))]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['arrival', 'outputs', 'controls', 'sync-failure', 'ordinary'])
+def test_res08_verified_result_stays_with_owning_saved_job(tmp_path, monkeypatch, language, boundary):
+    """An old verification cannot relabel a newly selected job or clear its evidence."""
+    import hashlib
+    import struct
+    import wave
+    from carr_library.application import LibraryApp
+    from carr_library.audio.media_conversion import MediaConversionService
+    from carr_library.audio.media_types import ConversionAllowance, MediaChoice
+    from carr_library.audio.runtime import resolve_ffmpeg
+    from carr_library.operations.broker import ResourceBroker
+    from carr_library.operations.models import ResourceLimits
+
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Synthetic media review Україна')
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(cpu_slots=2,
+        memory_bytes=1024**3, disk_bytes=256*1024**2, min_free_disk_bytes=0))
+    service = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    sources = [tmp_path / f'Оригінал Ω {index}.wav' for index in range(3)]
+    for index, source in enumerate(sources):
+        with wave.open(str(source), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(struct.pack('<h', 1000 + index * 1000) * 1200)
+
+    def prepare(title, files):
+        values = service.inspect(files)
+        identity = service.prepare([MediaChoice(row, row.streams[0].index, ConversionPreset()) for row in values],
+            title=title, allowance=ConversionAllowance(disk_bytes=32*1024**2))
+        assert service.run(identity)['status'] == 'complete'
+        return identity
+
+    first = prepare('First Україна', sources[:2])
+    second = prepare('Second Україна', sources[2:])
+    # Reopen the ordinary persisted application and service before using handlers.
+    app = LibraryApp(app.root)
+    service = MediaConversionService(app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    verified = {identity: service.verify(identity) for identity in (first, second)}
+    definitions = {identity: service.definition(identity) for identity in (first, second)}
+    originals = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
+    retained = {path: hashlib.sha256(path.read_bytes()).hexdigest()
+                for identity in (first, second) for path in (service.root / identity).rglob('*')
+                if path.is_file() and not path.name.endswith('.lock')}
+    view, finish = view_fixture(app.root, language)
+    view.frame.library = app
+    view.service = service
+    view.session = view._make_session(Mock())
+    view._selected(first, definitions[first])
+    calls = []
+    expected_notice = []
+
+    def select_second(*, verify_now):
+        if calls:
+            return
+        calls.append(boundary)
+        view._selected(second, definitions[second])
+        if verify_now:
+            view.verify()
+            if view.session.busy:
+                finish()
+        expected_notice.append(view.status.value)
+
+    if boundary == 'arrival':
+        actual = view.session.changed
+        def changed():
+            actual()
+            if not view.session.busy and view.current_job == first:
+                select_second(verify_now=False)
+        monkeypatch.setattr(view.session, 'changed', changed)
+    elif boundary == 'outputs':
+        actual = view.outputs.SetItems
+        def set_items(values):
+            actual(values)
+            if values and view.current_job == first:
+                select_second(verify_now=True)
+        monkeypatch.setattr(view.outputs, 'SetItems', set_items)
+    elif boundary == 'controls':
+        actual = view.controls
+        def controls():
+            actual()
+            if view.summary is not None and view.summary.get('id') == first:
+                select_second(verify_now=True)
+        monkeypatch.setattr(view, 'controls', controls)
+    elif boundary == 'sync-failure':
+        actual = service.verify
+        def verify(identity, **kwargs):
+            if identity == first:
+                raise ValueError('Controlled first verification failure')
+            return actual(identity, **kwargs)
+        monkeypatch.setattr(service, 'verify', verify)
+        run_job = view.frame.run_job
+        def immediate(*args, **kwargs):
+            run_job(*args, **kwargs)
+            finish()
+        monkeypatch.setattr(view.frame, 'run_job', immediate)
+        report = view.report
+        def reporting(message):
+            report(message)
+            if 'Controlled first verification failure' in message:
+                select_second(verify_now=True)
+        monkeypatch.setattr(view, 'report', reporting)
+
+    view.verify()
+    if view.session.busy:
+        finish()
+    assert not view.session.busy and not view.session.closed
+    if boundary == 'ordinary':
+        assert view.current_job == first and view.summary == verified[first]
+        assert view.buttons['export'].enabled
+    else:
+        assert calls == [boundary] and view.current_job == second
+        assert view.definition is definitions[second]
+        assert view.status.value == expected_notice[0]
+        if boundary == 'arrival':
+            assert view.summary is None and not view.outputs.items and not view.buttons['export'].enabled
+            view.verify()
+            if view.session.busy:
+                finish()
+        assert view.summary == verified[second]
+        assert len(view.outputs.items) == 1 and view.buttons['export'].enabled
+        assert verified[second]['outputs'][0]['path'] in view.outputs.items[0]
+    assert all(hashlib.sha256(path.read_bytes()).hexdigest() == value for path, value in retained.items())
+    assert all(hashlib.sha256(path.read_bytes()).hexdigest() == value for path, value in originals.items())
+    assert broker.snapshot()['leases'] == []

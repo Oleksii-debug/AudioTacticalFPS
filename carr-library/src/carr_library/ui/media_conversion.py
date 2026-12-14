@@ -815,11 +815,17 @@ class MediaConversionDialog:
         except Exception as error:
             self.report(self._t(_error_text(error, self._t)))
 
-    def _verified(self, summary):
+    def _verified(self, summary, *, current):
+        if not current():
+            return
         self.summary = summary
         self.outputs.SetItems([self._t('{path} — {bytes} bytes — {frames} decoded frames',
             path=row['path'], bytes=row['bytes'], frames=row['decoded_frames']) for row in summary['outputs']])
+        if not current() or self.summary is not summary:
+            return
         self.controls()
+        if not current() or self.summary is not summary:
+            return
         self.report(self._t('Verified {completed}/{total} outputs against retained originals, settings and actual audio bytes.',
                     completed=summary['completed'], total=summary['total']) +
                     _duration_note((row.get('codec') for row in summary['outputs']), self._t))
@@ -827,19 +833,30 @@ class MediaConversionDialog:
     def _submit_output_check(self, title, work, *, kind, total=None):
         # A refused dispatch must not erase the last verified result. An
         # admitted operation invalidates it, unless its completion already
-        # published fresh evidence synchronously.
+        # published fresh evidence synchronously. Native presentation can
+        # reenter the dialog, even before submit returns to its caller.
         completed = False
+        identity, definition, service = self.current_job, self.definition, self.service
+        generation = self.session.generation + 1
+
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and self.session.generation == generation
+                    and self.current_job == identity and self.definition is definition
+                    and self.service is service)
 
         def complete(summary):
             nonlocal completed
-            self._verified(summary)
+            self._verified(summary, current=current)
             completed = True
 
-        if self.session.submit(title, work, complete, kind=kind, total=total):
-            if not completed and self.session.current():
+        if self.session.submit(title, work, complete, kind=kind, total=total,
+                               delivery_current=current):
+            if not completed and current():
                 self.summary = None
                 self.outputs.SetItems([])
-                self.controls()
+                if current() and self.summary is None:
+                    self.controls()
 
     def start(self, event=None):
         if self.current_job is None:
