@@ -1388,7 +1388,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854/job/151526877895",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854/job/151526878436",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1043895efd83b8c880a00e5285942c4e4692e077...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1043895efd83b8c880a00e5285942c4e4692e077...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702324325"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
@@ -4824,9 +4825,29 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854/job/151526877895",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854/job/151526878436",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1043895efd83b8c880a00e5285942c4e4692e077...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/1043895efd83b8c880a00e5285942c4e4692e077...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702324325"
         ],
-        "verified_scope": "Original logs exact checkout and source/test byte binding; Linux and Windows each 2 real competing subprocess cases PASS, zero failure/skip. Artifacts 16759158882 and 16759653354; log digests only, not downloaded. Exact runtime blob 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8 and test fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1 verified unchanged after merge. Workflow 87764756fddff45ca401b0ee35ee8ee76ed1c2af: original source job retained; temporary push trigger retired; only 87 lines added. Exact compare two paths, no runtime changes. No full candidate/CEU acceptance. Rerun after #4324 modifies primitive, include permanent product selector when compatible."
+        "verified_scope": "Original logs exact checkout and source/test byte binding; Linux and Windows each 2 real competing subprocess cases PASS, zero failure/skip. Artifacts 16759158882 and 16759653354; log digests only, not downloaded. Exact runtime blob 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8 and test fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1 verified unchanged after merge. Workflow 87764756fddff45ca401b0ee35ee8ee76ed1c2af: original source job retained; temporary push trigger retired; only 87 lines added. Exact compare two paths, no runtime changes. No full candidate/CEU acceptance. Rerun after #4324 modifies primitive, include permanent product selector when compatible. Supplemental exact receiver Linux replay 2026-12-14: both source/test Git blob identities match the merged receiver; CPython3.13.5/pytest9.0.2 command exited 0, 2 passed/0 failed/0 skipped in 0.15s. This supplements the original exact Python3.11 Windows/Linux Actions run; no new CEU.",
+        "local_replay": {
+          "status": "PASS_SUPPLEMENTAL_EXACT_RECEIVER_SOURCE_REPLAY",
+          "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+          "platform": "Linux",
+          "python": "CPython 3.13.5",
+          "pytest": "9.0.2",
+          "command": "python -m pytest --noconftest -o xfail_strict=true -q tests/packaging/test_res14_exclusive_publication_process.py",
+          "exit_code": 0,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "elapsed": "0.15s",
+          "source_blob_sha": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+          "test_blob_sha": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+          "source_sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+          "test_sha256": "157e67529874c51427a6da5cf2a50eea9d2c1d063c1bf905bc05babd69bba3f0",
+          "scope": "Two actual subprocess cases (file and directory), Unicode staging paths, one winner/one collision, loser-stage preservation, explicit retry to a new destination, original winner bytes unchanged. Supplemental Linux source replay only; not Windows, installed/native, manual, quality or release acceptance.",
+          "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702324325"
+        }
       }
     },
     {
@@ -4912,7 +4933,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:27:44.884Z",
+  "updated_utc": "2026-12-14T14:29:28.789Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
