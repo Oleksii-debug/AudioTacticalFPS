@@ -46,10 +46,14 @@ def allows_empty(value):
 
 
 def state_paths(root, *, cancelled=lambda: False):
+    if cancelled():
+        raise InterruptedError('Provider history backup cancelled.')
     folder = Path(root) / DIRECTORY
     try:
         folder.lstat()
     except FileNotFoundError:
+        if cancelled():
+            raise InterruptedError('Provider history backup cancelled.')
         return ()
     directory(folder)
     paths, size, plans = [], 0, 0
@@ -59,6 +63,8 @@ def state_paths(root, *, cancelled=lambda: False):
         if count > MAX_FILES + 128:
             raise ValueError('Provider history exceeds its directory-entry budget.')
         info = file_info(path)
+        if cancelled():
+            raise InterruptedError('Provider history backup cancelled.')
         if _TRANSIENT.fullmatch(path.name):
             continue
         relative = path.relative_to(root).as_posix()
@@ -70,6 +76,8 @@ def state_paths(root, *, cancelled=lambda: False):
         plans += bool(_PLAN.fullmatch(path.name))
         if len(paths) > MAX_FILES or size > MAX_SNAPSHOT_BYTES or plans > MAX_JOBS:
             raise ValueError('Provider history exceeds its snapshot budget.')
+    if cancelled():
+        raise InterruptedError('Provider history backup cancelled.')
     return tuple(sorted(paths))
 
 
@@ -94,6 +102,8 @@ def snapshot_guard(root, *, cancelled=lambda: False):
 
 
 def _digest_file(path, *, cancelled):
+    if cancelled():
+        raise InterruptedError('Provider result verification cancelled.')
     before = file_info(path)
     digest, size = sha256(), 0
     with snapshot_reader(path, before) as stream:
@@ -101,12 +111,16 @@ def _digest_file(path, *, cancelled):
             if cancelled():
                 raise InterruptedError('Provider result verification cancelled.')
             block = stream.read(1024 * 1024)
+            if cancelled():
+                raise InterruptedError('Provider result verification cancelled.')
             if not block:
                 break
             size += len(block)
             if size > MAX_RESULT_BYTES:
                 raise ValueError('Provider result exceeds its byte budget.')
             digest.update(block)
+    if cancelled():
+        raise InterruptedError('Provider result verification cancelled.')
     return digest.hexdigest(), size
 
 
