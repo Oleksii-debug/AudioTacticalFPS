@@ -78,3 +78,10 @@ Live `resonance/cloud-handoff` HEAD remains `b628da741b6ba0f198e7acfbf5b04898f53
 The live release/control state currently reports 33/54 CEU DONE (four directions 3/3: D11, D13, D14, D15), while the supplied run prompt says 34/54. The discrepancy is unresolved; this checkpoint promotes no CEU. RELEASE candidate `ab1f6ea1874a17607c65e241ffc0e7f7f510cce9`, Plan 7 and both end-to-end routes remain historical accepted control points, not acceptance of current receiver `45d5af1`.
 
 **A01 result:** exact ancestry, donor overlap and first acceptance barrier established. Receiver retained; #3006/#3045 not re-transplanted; cloud-handoff not merged. Candidate remains OPEN / NOT ACCEPTED. Next action is exact current-head admission result, then full current-head Source+Installed qualification.
+
+
+## Current-head workflow census (observed after checkpoint creation)
+
+For exact receiver HEAD `45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa`, `fetch_commit_workflow_runs(event=pull_request)` returned 23 workflow runs: 12 QUEUED, 3 PENDING, 8 COMPLETED/SKIPPED, and 0 completed failures. The skipped workflows are not counted as failures or passes. The `push` event query returned no runs for this exact merge-head SHA.
+
+The 23-run census is supplemental to the exact run identities above. In particular, source-only parent admission 49321095437 is still QUEUED; the full product run 49321064000 is still PENDING with zero jobs on `277857a`, not `45d5af1`. Thus the census does not change the acceptance decision: current-head full Source+Installed qualification remains NOT_RUN.
