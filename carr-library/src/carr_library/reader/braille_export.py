@@ -165,7 +165,13 @@ def translate_text(text, table, *, cancelled=lambda: False):
                     if output.tell() > MAX_OUTPUT_CHARACTERS:
                         raise ValueError('Braille export exceeded its output size limit.')
                 result = output.getvalue()
-        finally:
+        except BaseException as error:
+            try:
+                translator.library.lou_free()
+            except BaseException:
+                error.add_note('Braille runtime cleanup also failed; release could not be confirmed.')
+            raise
+        else:
             translator.library.lou_free()
         _check_cancelled(cancelled)
         return result
