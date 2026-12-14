@@ -302,6 +302,15 @@ class _WinMMBackend:
                             + (": " + detail if detail else "")
                         )
                     raise cleanup from primary
+                if isinstance(primary, InterruptedError):
+                    if cleanup is not primary:
+                        detail = str(cleanup)
+                        primary.add_note(
+                            "Audio output cleanup also failed: "
+                            + type(cleanup).__name__
+                            + (": " + detail if detail else "")
+                        )
+                    raise
                 error = _PlaybackCleanupError(str(cleanup))
                 detail = str(primary)
                 error.add_note(
