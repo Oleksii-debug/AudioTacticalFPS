@@ -69,11 +69,13 @@ def review_cue_timing(reference, hypothesis, *, duration_ms, cancelled=lambda: F
                                 end_error_ms=actual_end - end))
     errors = [abs(row[key]) for row in differences for key in ('start_error_ms', 'end_error_ms')]
     _check(cancelled)
-    return dict(reference_cues=len(ref), hypothesis_cues=len(hyp),
+    result = dict(reference_cues=len(ref), hypothesis_cues=len(hyp),
                 matched_cues=len(differences), missing_ids=sorted(ref.keys() - hyp.keys()),
                 extra_ids=sorted(hyp.keys() - ref.keys()), differences=differences,
                 mean_absolute_boundary_error_ms=sum(errors) / len(errors) if errors else None,
                 max_absolute_boundary_error_ms=max(errors) if errors else None)
+    _check(cancelled)
+    return result
 
 
 def _events(rows, cancelled):
