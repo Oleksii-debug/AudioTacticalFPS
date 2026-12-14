@@ -1011,6 +1011,7 @@ def check_adts_extent(stream, *, cancelled):
             check(cancelled)
             stream.seek(offset)
             head = stream.read(10)
+            check(cancelled)
             if head[:3] == b'ID3':
                 if len(head) != 10:
                     raise AudioError(error)
