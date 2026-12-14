@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:23:31.447Z",
+  "updated_utc": "2026-12-14T16:24:40Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.\n\nRES-14 NUL guard follow-up: PathLike values bypass the current isinstance(str) check before os.fspath; Python rejects them later, so this is a validation gap rather than a demonstrated truncating write. Add PathLike source/destination regressions only after the exact #4324 run 49330755094 is terminal.",
+  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on current receiver 852a53 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.\n\nRES-14 NUL guard follow-up: PathLike values bypass the current isinstance(str) check before os.fspath; Python rejects them later, so this is a validation gap rather than a demonstrated truncating write. Add PathLike source/destination regressions only after the exact #4324 run 49330755094 is terminal.\n\nRES-08 D08 APSTEP19: PR #4359 (head e8e059da10129d1adecd5def42b81f63439dcb3e, base/current receiver 852a53a585b8a39c85e67e7a6acc52a26126d65a) is open Draft and mergeable. Exact RES-08 source run 49333691539 is queued (Windows 151809571611; Linux 151809572021). Older runs 49331110758 and 49333367492 are superseded heads and not acceptance. Consume only 49333691539; on both-OS PASS, mark ready and merge with expected head, then consume exact post-merge product Source+Installed run. D08-C physical listening/manual NVDA remains BLOCKED; no CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -10734,5 +10734,53 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
     ],
     "next_action": "Wait for run 49330755094 to become terminal. Then patch _as_path to validate the os.fspath-normalized value, add source and destination PathLike regressions asserting no filesystem side effects, rerun exact Ubuntu/Windows source and installed-wheel gates, and inspect logs/JUnit. Do not merge or promote D17-B until exact gates and live receiver integration pass."
+  },
+  "latest_apstep19_res08_output_identity_rebind_20261214": {
+    "status": "OPEN_PR_EXACT_RES08_SOURCE_GATE_QUEUED",
+    "direction": "D08",
+    "pr": 4359,
+    "superseded_pr": 4358,
+    "branch": "resonance/res08-qualification-output-identity-rebind-apstep19-20261214",
+    "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "ahead_by": 6,
+    "behind_by": 1,
+    "changed_paths": 6,
+    "mergeable": true,
+    "pending_run": 49333691539,
+    "jobs": [
+      {
+        "id": 151809571611,
+        "name": "Windows / pinned FFmpeg / native player controls",
+        "status": "queued"
+      },
+      {
+        "id": 151809572021,
+        "name": "Linux / isolated kernel ENOSPC / product source runner",
+        "status": "queued"
+      }
+    ],
+    "superseded_runs": [
+      {
+        "id": 49331110758,
+        "head_sha": "8f96062a8cd67955a2618b360a20ac578ad84e6c"
+      },
+      {
+        "id": 49333367492,
+        "head_sha": "81a0c259bb200b394455d74839080e569ebcd316"
+      }
+    ],
+    "scope": "Explicit Audio Studio output selection uses stable WinMM interface identity and fails closed on removed/recycled devices. The native constructor protects waveOutOpen, checks cooperative Stop after waveOutOpen and waveOutGetID, and closes handles on interruption. Audio Studio preview/master/independent/playlist consumers use the binding. WavePlayer.restore_configuration preserves selectable PlaybackDevice objects and legacy bounded numeric IDs; unselectable identities are rejected before mutation. Borrowed-controls restore/navigation regression is in tests/ui/test_playback_controls.py, which is already part of product Source+Installed.",
+    "blocker": "Exact RES-08 source run is queued. Physical listening/manual NVDA/focus D08-C remains NOT_RUN/BLOCKED. No CEU promoted.",
+    "next_action": "Consume only run 49333691539 and inspect both exact Windows/Linux primary logs and JUnit. If both PASS, mark PR #4359 ready and merge with expected head e8e059da10129d1adecd5def42b81f63439dcb3e into receiver 852a53a585b8a39c85e67e7a6acc52a26126d65a. Then consume the automatic post-merge product Source+Installed run and verify tests/ui/test_playback_controls.py, including stable-binding borrowed-restore/navigation, passed against the installed wheel. Keep D08-C physical/manual acceptance blocked; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/852a53a585b8a39c85e67e7a6acc52a26126d65a...e8e059da10129d1adecd5def42b81f63439dcb3e"
+    ],
+    "new_done_ceu_ids": []
   }
 }
