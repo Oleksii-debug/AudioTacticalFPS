@@ -9534,4 +9534,67 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161949"
     ]
   }
+,
+  "res15_apstep53_live_83_selector_coverage_audit_20261214": {
+    "date": "2026-12-14",
+    "status": "83_SELECTOR_UNION_AUDITED_TWO_DONOR_SCOPES_NOT_YET_INCLUDED",
+    "candidate_branch": "resonance/product-completion-live-ceu-union-83-20261214",
+    "candidate_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_count": 83,
+    "unique_count": 83,
+    "audit": "Compared the exact selector list with changed test paths in active donor PRs. No duplicate selector entries.",
+    "covered_donor_tests": {
+      "4354": [
+        "carr-library/tests/audio/test_res03_dialogue_narrative_context.py"
+      ],
+      "4364": [
+        "carr-library/tests/assistant/test_res09_local_header_budget.py",
+        "carr-library/tests/audio/test_windows_job_limits.py",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "4368": [
+        "carr-library/tests/audio/test_playback.py"
+      ],
+      "4372": [
+        "carr-library/tests/audio/test_playback.py"
+      ],
+      "4377": [
+        "carr-library/tests/extract/test_ocr_languages.py"
+      ],
+      "4381": [
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+      ]
+    },
+    "missing_donor_tests": {
+      "4323": {
+        "gate": "D18-B",
+        "paths": [
+          "carr-library/tests/language_qualification/test_catalog.py"
+        ],
+        "reason": "D18 donor is still unmerged; its test path is not present in the current receiver."
+      },
+      "4373": {
+        "gate": "D01-A",
+        "paths": [
+          "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+          "carr-library/tests/audio/test_res01_voice_final_admission.py"
+        ],
+        "reason": "D01 donor is still unmerged; these exact regression paths are not present in the current receiver."
+      }
+    },
+    "disposition": "Do not add absent donor test paths to the selector before their source PRs are received; doing so would make the current receiver workflow reference missing files. Once #4323 and #4373 have terminal exact-head source evidence and their scoped changes are safely received, add all three paths exactly once and re-run exact current-head Source+Installed on both OS.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381"
+    ],
+    "next_action": "Preserve the 83-suite branch as an unmerged candidate. After exact donor runs are terminal and scoped source postimages are received, add test_catalog.py, test_res01_named_openvoice_output_authority.py and test_res01_voice_final_admission.py once each, then re-run the exact composed receiver selector. Do not claim selector completeness from 83 unique entries alone."
+  }
 }
