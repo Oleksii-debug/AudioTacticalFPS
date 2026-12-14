@@ -1295,7 +1295,6 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3956",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3961",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4129",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4328",
@@ -1303,8 +1302,10 @@
       ],
       "pending_run": [
         49307257140,
-        49251252983,
-        49307005104
+        49307005104,
+        49384004025,
+        49281395160,
+        49369257300
       ],
       "blocker": "D02-C: independent audible mixed-language pronunciation and full manual keyboard/NVDA reader route on an elected compatible common candidate remain absent. The #3927/#3930 source fixes are present in current #2204 receiver 9161bd33; elected candidate ab1f6ea still lacks them. Exact current receiver RES-02 source qualification 49307257140 is QUEUED.",
       "next_action": "Do not repeat the #3307→#2204 carry: it is already integrated. Consume exact current receiver run 49307257140 on 9161bd33 (reader/native/book-integrity/paced/media-integrity jobs) and parent product run 49307245062 only when terminal. Preserve historical failures and do not double-count older runs on different SHAs. Then, only on a newly elected compatible common candidate that includes the #3927/#3930 fixes, obtain independent audible mixed-language pronunciation assessment and full manual Windows keyboard/NVDA reader route. D02-C remains BLOCKED until both human gates pass; no final package/release.\n2026-12-14: #4310 process-control successor 401b3666284efac74692b7b6c83642bc004ea364 prepared detached; After 49251252983 terminal, advance existing #4310 only with expected head and qualify all 34 cases. Compose _publish only into fresh receiver preserving #4214 and #4344 _read/_snapshot; no duplicate CI, no premature merge.\n#4203/#4211 terminal qualified and merged; retain scoped receipts, do not repeat. Current live product a376a291; #4129/#4310/#4328/#4344 queued. Coordinate existing selector union #4380 to include legacy_anchor_stop once in permanent product gate if absent; no duplicate CI. Human D02-C unchanged.\nConsume terminal aggregate jobs 151894676585 (#4328), 151712514784 (#4129), 151700606397 (#4310), and #4344; retain scoped receipts and resolve mergeability on fresh receiver. Include four integrated D02 selectors once in existing #4393 successor after frozen gates terminate; pending donor modules only after qualification. No duplicate CI. Human independent pronunciation and manual Windows/NVDA remain required.",
@@ -2304,6 +2305,38 @@
     "blocker": "Aggregate CI pending; GitHub mergeable=false; D02-C independent audible/manual acceptance remains absent.",
     "next_action": "Consume terminal aggregate jobs 151894676585 (#4328), 151712514784 (#4129), 151700606397 (#4310), and #4344; retain scoped receipts and resolve mergeability on fresh receiver. Include four integrated D02 selectors once in existing #4393 successor after frozen gates terminate; pending donor modules only after qualification. No duplicate CI. Human independent pronunciation and manual Windows/NVDA remain required.",
     "updated_utc": "2026-12-14T19:20:25Z",
+    "new_done_ceu_ids": []
+  },
+  "res02_paced_terminal_reception_write_successor_20261214": {
+    "status": "PACED_INTEGRATED_WRITE_SUCCESSOR_QUEUED",
+    "candidate_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4129",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49253394841/job/151528864344",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49253394841/job/151712514784",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a6ae166fe3b4902670cf187862e0c242b3488c58",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49251252983/job/151521613596",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49251252983/job/151700606397",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/401b3666284efac74692b7b6c83642bc004ea364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384004025"
+    ],
+    "verified_scope": "Exact #4129 head 758262e2fca8a53ef28c5a84d6cfb2b27058608b run49253394841 terminal 6/6 SUCCESS. Primary paced log verified exact SHA, 76/76 paced PASS and 2389 PASS across 24 invocations, 0 FAIL/SKIP; sixth job was Ubuntu aggregate checking COHORTS_RESULT=success, not additional actual native execution. Receiver bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5 retained both exact preimages and all nine previously reconciled dependencies (reader/pacing, ui/reader_appearance, studio_dialog_language, progress_labels, audio/jobs, backup_files, ingest/writer_guard, native_file_metadata, reader/appearance). Fresh fd71566dd81fbb29442ac6eb2bc04769968c1b59 delta only unrelated operations_dialog, operations_labels, test_operations_dialog. No review threads/reviews; marked ready and expected-head squash merged a6ae166fe3b4902670cf187862e0c242b3488c58, exactly two paths and both donor blobs a5d17d7c4e548b9ade468c71980e2e9023980415/81777597a087f5404f0210e25f55f3a19e6ea7d9 readback. #4310 old head e552ddd56c578483dd0a2ec9482a4b4408bb72cd run49251252983 terminal 6/6 SUCCESS; exact reader log 22/22 targeted, 1957 PASS across 53 invocations, zero FAIL/SKIP; sixth Ubuntu aggregate only. Previously prepared successor 401b3666284efac74692b7b6c83642bc004ea364 verified ahead1/behind0, exactly two paths (two catches narrowed, 12 additive tests), updated existing draft #4310 with expected old head and force=false; readback PR head and test blob c8cf3384d569aa6e418f52582e0b4ffe4b6307ad. Natural push run49384004025 queued; 34-case new head NOT qualified. #4328 and #4344 aggregate still queued; #4393 product Source+Installed still queued. No new whole candidate execution, artifact archive replay, physical/manual/audible acceptance, or final build.",
+    "pending_pr": [
+      4310,
+      4328,
+      4344,
+      4393
+    ],
+    "pending_run": [
+      49384004025,
+      49281395160,
+      49307005104,
+      49369257300
+    ],
+    "blocker": "D02-C independent audible/manual acceptance remains absent; new #4310 exact run and remaining donor/selector integration pending.",
+    "next_action": "Consume natural run49384004025 for all 34 reading-state cases and exact SHA; compose _publish alongside #4214/#4344 without discarding changes. Consume #4328/#4344 aggregate and shared selector runs; include qualified paced/reader regression suites exactly once in integrated product selector. Keep D02-A/B DONE and D02-C BLOCKED; no duplicate CI or final package.",
+    "updated_utc": "2026-12-14T20:21:13Z",
     "new_done_ceu_ids": []
   }
 }
