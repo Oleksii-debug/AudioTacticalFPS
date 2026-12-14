@@ -1,7 +1,7 @@
 name: RES-04 retained conversion authority and audio Stop
 on:
   push:
-    branches: [resonance/res04-receiver-retained-authority-stop-0ccf8cd]
+    branches: [resonance/res04-receiver-retained-authority-stop-0ccf8cd, resonance/res04-canonical-import-stop-20261214-apstep11]
 permissions:
   contents: read
 jobs:
@@ -87,6 +87,7 @@ jobs:
           python -m pip check
           python -m pip list --format=json > retained-authority-results/dependencies.json
       - name: Require exact donor blobs and complete conversion and audio regressions
+        if: github.ref_name != 'resonance/res04-canonical-import-stop-20261214-apstep11'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD:carr-library/src/carr_library/conversion/service.py)" = "a917b5c7f2a3ddfa54d3792b250809f38525725d"
@@ -95,6 +96,15 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/legacy_playlist_state.py)" = "22672fb1005e0389d86b094e4122f56b0174b161"
           test "$(git rev-parse HEAD:carr-library/tests/conversion/test_conversion.py)" = "30d35112379ecd3c816457add39fda0f7cd5b9af"
           python -B scripts/ci_check.py --jobs 2 tests/conversion/test_conversion.py tests/conversion/test_reading_handoff.py tests/reader/test_reading_state.py tests/reader/test_res02_reading_state_cancel.py tests/audio/test_book_plans.py tests/audio/test_res04_retained_authority_stop.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py 2>&1 | tee retained-authority-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - name: Require original canonical import and late Stop/retry regressions
+        if: github.ref_name == 'resonance/res04-canonical-import-stop-20261214-apstep11'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/legacy_studio_import.py)" = "89df00cc56410429b09451f81702ea59ad0d8eb9"
+          test "$(git rev-parse HEAD:carr-library/tests/ui/test_legacy_studio_import_stop.py)" = "c3930b111d241b12c1d133370c01d18b1384b947"
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_legacy_studio_import_stop.py tests/ui/test_legacy_studio_import.py tests/audio/test_canonical_project_import.py 2>&1 | tee retained-authority-results/canonical-import-stop.txt
           test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
