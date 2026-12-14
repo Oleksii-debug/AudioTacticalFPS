@@ -653,12 +653,14 @@ def check_ogg_extent(stream, *, cancelled):
         while stream.tell() < total:
             check(cancelled)
             head = stream.read(27)
+            check(cancelled)
             if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
                 raise AudioError(error)
             flags = head[5]
             serial = int.from_bytes(head[14:18], 'little')
             sequence = int.from_bytes(head[18:22], 'little')
             lacing = stream.read(head[26])
+            check(cancelled)
             if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
                 raise AudioError(error)
             if flags & 2:
@@ -681,6 +683,7 @@ def check_ogg_extent(stream, *, cancelled):
             else:
                 active[serial] = ((sequence + 1) & 0xffffffff, pending)
             payload = stream.read(sum(lacing))
+            check(cancelled)
             if len(payload) != sum(lacing):
                 raise AudioError(error)
             page = head[:22] + bytes(4) + head[26:] + lacing + payload
@@ -918,6 +921,7 @@ def check_matroska_extent(stream, *, cancelled):
     def integer(max_width, *, identifier=False):
         check(cancelled)
         first = stream.read(1)
+        check(cancelled)
         if not first:
             raise AudioError(error)
         width = 9 - first[0].bit_length()
@@ -925,6 +929,7 @@ def check_matroska_extent(stream, *, cancelled):
             raise AudioError(error)
         check(cancelled)
         tail = stream.read(width - 1)
+        check(cancelled)
         if len(tail) != width - 1:
             raise AudioError(error)
         value = int.from_bytes(first + tail, 'big')
