@@ -667,3 +667,67 @@ def test_real_checkpoint_retry_and_resume(tmp_path,monkeypatch):
         assert reopened.execute('SELECT state FROM job WHERE id=?',(key,)).fetchone()==('complete',)
         assert reopened.execute('SELECT ordinal,payload,digest FROM checkpoint ORDER BY ordinal').fetchall()[0]==checkpoint
     assert sha256(src.read_bytes()).hexdigest()==original
+
+
+# Actual retained checkpoint JSON validation and exact retry after restoring fixture bytes.
+
+@pytest.mark.parametrize('kind', ['nan', 'positive-infinity', 'negative-infinity', 'noncanonical', 'invalid-json', 'nested'])
+def test_real_pdf_checkpoint_json_retry(tmp_path, monkeypatch, kind):
+    src = make_pdf(tmp_path / 'source.pdf')
+    original = sha256(src.read_bytes()).hexdigest()
+    storage = Storage(tmp_path / 'catalog.sqlite')
+    importer = mod.FilePdfIngest(tmp_path / 'journal.sqlite', storage, profile=PdfProfile(1024**2))
+    extract = mod._extract_page_document
+    calls = []
+    def observed(reader, doc, ordinal, *args, **kwargs):
+        calls.append(ordinal)
+        return extract(reader, doc, ordinal, *args, **kwargs)
+    monkeypatch.setattr(mod, '_extract_page_document', observed)
+    try:
+        key = importer.start('library', 'edition', tmp_path, src.name)
+        first = importer.run('library', key, tmp_path, src.name, max_steps=1)
+        assert first['state'] == 'pending' and first['completed'] == 1
+        checkpoint = tuple(importer.db.execute('SELECT ordinal,payload,digest FROM checkpoint').fetchone())
+        valid = json.loads(checkpoint[1])
+        assert valid['raw_text'] == 'First retained page.'
+        assert checkpoint[2] == sha256(checkpoint[1].encode('utf-8')).hexdigest()
+        assert importer.run('library', key, tmp_path, src.name, cancelled=lambda: True)['state'] == 'cancelled'
+        if kind in ('nan', 'positive-infinity', 'negative-infinity'):
+            valid['provenance']['fixture_measurement'] = {'nan': float('nan'), 'positive-infinity': float('inf'), 'negative-infinity': -float('inf')}[kind]
+            malformed = mod.canonical(valid)
+        elif kind == 'noncanonical':
+            malformed = json.dumps(valid, ensure_ascii=False, indent=2)
+        elif kind == 'invalid-json':
+            malformed = '{'
+        else:
+            malformed = '[' * 1200 + 'null' + ']' * 1200
+        damaged = (malformed, sha256(malformed.encode('utf-8')).hexdigest())
+        with importer.transaction():
+            importer.db.execute('UPDATE checkpoint SET payload=?, digest=? WHERE job=? AND ordinal=1', (*damaged, key))
+        # A fresh transaction must reject the damaged row without changing it.
+        with pytest.raises(mod.IngestError, match=('invalid file-backed PDF checkpoint' if kind == 'nested' else
+                                                      'invalid file-backed PDF checkpoint JSON')):
+            importer.retry('library', key)
+        assert not importer.db.in_transaction
+        assert importer.inspect('library', key)['state'] == 'cancelled'
+        assert tuple(importer.db.execute('SELECT payload,digest FROM checkpoint').fetchone()) == damaged
+        assert calls == [1]
+        assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+        # Explicitly restore the saved original test record, not reconstruct it.
+        with importer.transaction():
+            importer.db.execute('UPDATE checkpoint SET payload=?, digest=? WHERE job=? AND ordinal=1', (*checkpoint[1:], key))
+        importer.retry('library', key)
+        result = importer.run('library', key, tmp_path, src.name)
+        assert result['state'] == 'complete' and result['completed'] == 2, result
+        assert calls == [1, 2]
+        storage.check()
+    finally:
+        importer.close()
+        storage.close()
+    with closing(sqlite3.connect(tmp_path / 'journal.sqlite')) as reopened:
+        assert reopened.execute('SELECT state FROM job WHERE id=?', (key,)).fetchone() == ('complete',)
+        assert reopened.execute('SELECT ordinal,payload,digest FROM checkpoint ORDER BY ordinal').fetchall()[0] == checkpoint
+    with closing(sqlite3.connect(tmp_path / 'catalog.sqlite')) as reopened:
+        assert reopened.execute('SELECT raw FROM page ORDER BY ordinal').fetchall() == [('First retained page.',), ('Second resumed page.',)]
+        assert reopened.execute('SELECT revision FROM sealed').fetchall() == [(key,)]
+    assert sha256(src.read_bytes()).hexdigest() == original
