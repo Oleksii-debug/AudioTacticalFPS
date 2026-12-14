@@ -1447,5 +1447,111 @@
   "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#issuecomment-7704632666",
   "next_action": "Consume exact #4350 source, RES-12 and candidate product jobs; require terminal Windows/Ubuntu PASS and inspect full logs/JUnit/artifacts. Then re-read receiver and compose #4350 plus #4352 workflow selectors once on a fresh receiver workflow. Receive #4342/#4344 only after their exact source gates pass and add their tests to PRODUCT_REQUIRED_SUITES. Run full exact receiver Source+Installed qualification. No CEU promotion.",
   "new_done_ceu_ids": []
-}
+},
+  "res15_d11_catalog_stop_current_head_recheck_20261214_1551z": {
+    "observed_at": "2026-12-14T16:51:35+01:00",
+    "status": "EXACT_C9FA6FC_SOURCE_AND_PRODUCT_GATES_QUEUED",
+    "pr": 4350,
+    "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+    "head_sha": "c9fa6fc54016a7401f6392658a54796b8459da34",
+    "original_base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "live_receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "merge_base_relation": {
+      "status": "diverged",
+      "candidate_ahead_of_receiver": 19,
+      "receiver_ahead_of_candidate": 11
+    },
+    "previous_head_f3eaeb": {
+      "status": "superseded",
+      "runs_cancelled": [
+        49323424226,
+        49323442414,
+        49323424263
+      ],
+      "meaning": "Cancellation followed successor head movement; not source-test failure and not PASS."
+    },
+    "current_runs": [
+      {
+        "id": 49326914312,
+        "event": "pull_request",
+        "workflow": "RES-11 exact source convergence",
+        "status": "queued",
+        "head_sha": "c9fa6fc54016a7401f6392658a54796b8459da34",
+        "jobs": [
+          {
+            "id": 151785185394,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151785186058,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49326887977,
+        "event": "push",
+        "workflow": "RES-11 exact source convergence",
+        "status": "pending",
+        "head_sha": "c9fa6fc54016a7401f6392658a54796b8459da34",
+        "jobs": [
+          {
+            "id": 151785076041,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151785076748,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ],
+        "dedupe": "Same SHA and source suite as PR event; count only one unique source execution."
+      },
+      {
+        "id": 49326887981,
+        "event": "push",
+        "workflow": "Resonance product completion qualification",
+        "status": "pending",
+        "head_sha": "c9fa6fc54016a7401f6392658a54796b8459da34",
+        "jobs": [
+          {
+            "id": 151785095694,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151785096476,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ],
+        "scope": "Candidate branch source+installed wheel; not live receiver qualification."
+      },
+      {
+        "id": 49326914152,
+        "event": "pull_request",
+        "workflow": "RES-12 durable import and Save All source acceptance",
+        "status": "queued",
+        "head_sha": "c9fa6fc54016a7401f6392658a54796b8459da34",
+        "jobs": [
+          {
+            "id": 151785153034,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151785153653,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ],
+        "scope": "Separate RES-12 route; do not double-count as D11 source or D12 P8."
+      }
+    ],
+    "latest_change": "Commit c9fa6fc adds the connection-open failure regression to tests/catalog/test_catalog_reports.py; the source and product workflows select this module.",
+    "next_action": "Consume exact c9fa6fc RES-11 source PR run and candidate product run. Treat push source run as a duplicate same-SHA receipt. Inspect both OS primary logs/JUnit and installed artifacts. After terminal PASS, re-read all nine candidate paths and the current receiver, rebase/compose onto the then-current live receiver, and obtain new exact source plus installed qualification. Keep PR draft and historical D11-A/B/C statuses unchanged; no CEU promotion."
+  }
 }
