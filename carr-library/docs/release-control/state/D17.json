@@ -10637,5 +10637,25 @@
     "disposition": "The earlier APSTEP55 wording that a separate production flags-based CPU-only correction is still missing is stale. No additional production-code patch is justified by this audit. The actual open work is exact-head full qualification and Windows-only test isolation; D17-B remains IN_PROGRESS and no CEU is promoted.",
     "exact_validation": "A local isolated replay of the seven portable test cases passed 7/7 with 12 subtests, but used a minimal import harness; it is NOT full repository pytest, not Actions evidence, not installed-wheel qualification and not native Windows evidence.",
     "next_action": "Keep #4380 frozen while run 49361073977, RES-08 run 49361074496 and donor runs remain pending/queued. Once terminal, inspect logs/JUnit and exact tested SHA, integrate only qualified donor postimages/selectors, retain the seven portable tests and Windows-only native test split, then run exact-head Windows/Linux Source+Installed. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
+  },
+  "res15_d17b_platform_split_helper_replay_apstep26_20261214": {
+    "id": "res15-d17b-platform-split-helper-replay-apstep26",
+    "status": "FOCUSED_LINUX_HELPER_REPLAY_PASS_7_TESTS_12_SUBTESTS_FULL_SOURCE_AND_NATIVE_WINDOWS_NOT_RUN",
+    "candidate_sha": "f2f1a959597107e6860f42edfec7d180deafa8ad",
+    "parent_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "source_blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+    "portable_test_blob": "96ef94714ba527cd87ac03bfe21afd4a813daccd",
+    "windows_only_test_blob": "932fc9cc45c959b72a2dbef4cae54026b2d1177e",
+    "branch": "resonance/d17b-platform-split-live-20261214",
+    "blocker": "Focused Linux replay covers the exact helper bodies _validate_limits, _job_limits and _verify_job_limits plus all seven portable test cases; JobProcess was bounded to its exact constructor pre-validation step so no native process is started. This is not the full repository pytest module, the installed-wheel phase or native Windows Job Object/child execution. The exact current #4380 candidate and D08/owner workflows remain queued/pending.",
+    "next_action": "Consume exact #4380 product run49361073977, RES-08 integrated run49361074496, D13 donor #4367 run49336519776, and the relevant D08 #4359/#4368, D11 #4386 and D12/D17 #4361/#4389 owner runs when terminal. Inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origins. Then re-read current #2204/#4380 preimages, compose the Windows-only selector split and only qualified donor scopes once, advance existing #4380 with expected-head protection, and require fresh exact-head Windows/Linux Source+Installed. Native Windows acceptance remains separate.",
+    "verified_scope": "On isolated CPython 3.11/Linux with pytest 9.0.2, ran the seven portable cases from test_windows_job_limits.py against the exact helper bodies from windows_job.py at source blob 02b767081bd3b58ec7b640a1b67376c34011cd51. Result: 7 passed, 12 subtests passed, 0 failed, 0 skipped. The JobProcess fixture executed only the exact first production constructor operation (_validate_limits), so invalid argument cases fail before any native process creation. Also read the exact workflow source: PRODUCT_REQUIRED_SUITES is selected on both OS; Windows appends PRODUCT_WINDOWS_REQUIRED_SUITES; Linux excludes those suites and records them in windows_only_not_applicable. Strict ci_check.py skip rejection remains unchanged. This is focused helper replay and workflow source inspection only, not full repository pytest, installed wheel, actual Windows Job Object or child process acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f2f1a959597107e6860f42edfec7d180deafa8ad",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/carr-library/src/carr_library/audio/windows_job.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/carr-library/tests/audio/test_windows_job_limits.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/.github/workflows/resonance-product-completion.yml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f2f1a959597107e6860f42edfec7d180deafa8ad/carr-library/scripts/ci_check.py"
+    ]
   }
 }
