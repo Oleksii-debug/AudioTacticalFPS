@@ -6090,7 +6090,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T13:26:00Z",
+  "updated_utc": "2026-12-14T13:28:41.976Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6422,5 +6422,31 @@
     "next_action": "After all five exact dual-OS gates pass, compose on re-read receiver. Keep all existing tests and both append blocks. In test_long_mp3_scan_bounded_checkpoints for non-cancel modes explicitly assert offsets[-1] == 2, set scan_offsets=offsets[:-1], then apply original 159 <= len(scan_offsets) <= 166 and original maximum forward spacing 32 * _FRAME_BYTES to scan_offsets. For cancel mode use offsets unchanged, assert original exact stop_after and range. Do not merely raise 166 to 167 or remove the bound. Qualify exact integrated SHA; no new DONE.",
     "updated_utc": "2026-12-14T13:13:05Z",
     "new_done_ceu_ids": []
+  },
+  "res08_ogg_matroska_mov_consumer_reconciliation_apstep16": {
+    "status": "NORMAL_CONSUMER_WIRING_VERIFIED_EXACT_DUAL_OS_CI_PENDING",
+    "recorded_utc": "2026-12-14T13:28:41.976Z",
+    "receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr": 4339,
+    "head_sha": "01a733ddba77a9f9958b1f9465419a356eaab1cf",
+    "source_blob": "fb5df2b14767ae9ac25355c45044075034501377",
+    "test_blob": "b2e2240c0c835a5bcb09190e2f1b6be37f6097d3",
+    "verified_scope": "In the real MediaWorker source-verification path, after retained bytes and declared extent are checked, check_matroska_extent/check_mov_extent/check_ogg_extent receive the same cancelled callback as the worker. The output-verification path also calls relevant Ogg/MOV checks with the same cancellation callback before final probe/verification. New shared helper therefore runs in normal input/output consumers, not only direct tests. Regression input is real temporary source file; ordinary primary parser failure + successful/failed final seek, late Stop, cleanup note, process-control propagation, byte identity and explicit retry are covered for Ogg/Matroska/MOV. This consumer-path review is static; no installed/native playback, physical listening, NVDA or D08-C acceptance.",
+    "exact_run": {
+      "id": 49293438801,
+      "head_sha": "01a733ddba77a9f9958b1f9465419a356eaab1cf",
+      "status": "QUEUED",
+      "jobs": {
+        "windows": 151666535441,
+        "linux": 151666536000
+      }
+    },
+    "composition_warning": "media_worker.py is shared with #4306/#4331 MP3, #4333 declared extent and #4284 ADTS/ASF. Preserve function-level hunks and distinct test modules; never receive whole-file postimages independently.",
+    "next_action": "Consume exact Windows/Linux jobs 151666535441 and 151666536000 on run49293438801. Require both PASS and inspect complete logs. After all shared parser lanes (#4306, #4331, #4333, #4284, #4339) have exact terminal PASS, re-read live receiver preimages and compose all function-level deltas onto the latest receiver, then qualify the exact composed receiver SHA. D08-C physical hearing/manual NVDA remains BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339#issuecomment-7700491923",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293438801"
+    ]
   }
 }
