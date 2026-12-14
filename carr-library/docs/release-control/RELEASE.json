@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T18:14:03.874Z",
+  "updated_utc": "2026-12-14T18:15:37.051Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12942,7 +12942,65 @@
       "res08_run": 49350451297,
       "res08_status": "queued",
       "includes_d03_reporting_context": true,
-      "missing_selectors": 3
+      "missing_selectors": 3,
+      "source_workflows": [
+        {
+          "id": 49350468285,
+          "name": "RES-03 source-bound dialogue review",
+          "status": "queued",
+          "jobs": [
+            151870049601,
+            151870052246
+          ]
+        },
+        {
+          "id": 49350468259,
+          "name": "RES-01 OmniVoice receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870047455,
+            151870048285
+          ]
+        },
+        {
+          "id": 49350468255,
+          "name": "RES-01 OpenVoice PCM receiver source qualification",
+          "status": "queued",
+          "jobs": [
+            151870056393,
+            151870056492
+          ]
+        },
+        {
+          "id": 49350468864,
+          "name": "RES-12 durable import and Save All source acceptance",
+          "status": "queued",
+          "jobs": [
+            151870053161,
+            151870054518
+          ]
+        },
+        {
+          "id": 49350468450,
+          "name": "RES-04 recording preview selection",
+          "status": "queued",
+          "jobs": [
+            151870048536,
+            151870049335
+          ]
+        },
+        {
+          "id": 49350468376,
+          "name": "RES-08 integrated player and converter source qualification",
+          "status": "pending",
+          "jobs": []
+        }
+      ],
+      "res08_integrated_source_run": {
+        "id": 49350468376,
+        "status": "pending",
+        "jobs_materialized": 0
+      }
     },
     "temporal_successor": {
       "branch": "resonance/res03-temporal-followup-83-successor-20261214",
