@@ -61,3 +61,63 @@ def test_dense_half_open_boundaries_do_not_create_false_overlap():
     assert result['reference_speaker_ms'] == 20
     assert result['reference_overlap_ms'] == 0
     assert result['der'] == 0
+
+
+@pytest.mark.parametrize('phase', ['missing', 'extra', 'sum', 'max'])
+def test_cue_report_stop_during_final_reduction(monkeypatch, phase):
+    import builtins
+    reference = [dict(id='Спільний', start_ms=0, end_ms=10),
+                 dict(id='Відсутній', start_ms=10, end_ms=20)]
+    hypothesis = [dict(id='Спільний', start_ms=1, end_ms=12),
+                  dict(id='Navyše', start_ms=12, end_ms=20)]
+    baseline = timing.review_cue_timing(reference, hypothesis, duration_ms=20)
+    assert baseline['mean_absolute_boundary_error_ms'] == 1.5
+    assert baseline['max_absolute_boundary_error_ms'] == 2
+    assert baseline['missing_ids'] == ['Відсутній'] and baseline['extra_ids'] == ['Navyše']
+    stopped = False
+    target = 'sorted' if phase in ('missing', 'extra') else phase
+    original = getattr(builtins, target)
+
+    def observe(values):
+        nonlocal stopped
+        result = original(values)
+        if (phase not in ('missing', 'extra')
+                or result == (['Відсутній'] if phase == 'missing' else ['Navyše'])):
+            stopped = True
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(timing, target, observe, raising=False)
+        with pytest.raises(InterruptedError, match='cancelled'):
+            timing.review_cue_timing(reference, hypothesis, duration_ms=20,
+                                     cancelled=lambda: stopped)
+    assert stopped
+    assert timing.review_cue_timing(reference, hypothesis, duration_ms=20) == baseline
+    with pytest.raises(ValueError, match='unique'):
+        timing.review_cue_timing(reference + reference[:1], hypothesis, duration_ms=20)
+
+
+@pytest.mark.parametrize('phase', ['missing', 'extra'])
+def test_cue_report_stop_with_no_matched_ids(monkeypatch, phase):
+    import builtins
+    reference = [dict(id='Відсутній', start_ms=0, end_ms=1)]
+    hypothesis = [dict(id='Navyše', start_ms=0, end_ms=1)]
+    stopped = False
+
+    def observe(values):
+        nonlocal stopped
+        result = builtins.sorted(values)
+        if result == (['Відсутній'] if phase == 'missing' else ['Navyše']):
+            stopped = True
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(timing, 'sorted', observe, raising=False)
+        with pytest.raises(InterruptedError, match='cancelled'):
+            timing.review_cue_timing(reference, hypothesis, duration_ms=1,
+                                     cancelled=lambda: stopped)
+    assert stopped
+    result = timing.review_cue_timing(reference, hypothesis, duration_ms=1)
+    assert result['matched_cues'] == 0
+    assert result['mean_absolute_boundary_error_ms'] is None
+    assert result['max_absolute_boundary_error_ms'] is None

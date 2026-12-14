@@ -1067,3 +1067,83 @@ def test_named_openvoice_pure_stop_during_final_authority(input_data, monkeypatc
     assert destination.exists()
     assert output.exists() == (operation == 'synthesize')
     assert store.snapshot() == initial
+
+
+@pytest.mark.parametrize('operation', ['enroll', 'transfer'])
+@pytest.mark.parametrize('error_type', [InterruptedError, OSError, ValueError, KeyboardInterrupt])
+def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data, monkeypatch, operation, error_type):
+    root, recording, embedding = input_data
+    before = recording.read_bytes()
+    if operation == 'transfer':
+        module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    embedding_before = embedding.read_bytes() if embedding.exists() else None
+    output = embedding if operation == 'enroll' else embedding.with_suffix('.wav')
+    stages, markers = [], []
+    primary = error_type('Original synthetic voice failure.')
+    original_cleanup = module.TemporaryDirectory.cleanup
+
+    def fail_child(*args, cwd, **kwargs):
+        marker = Path(cwd) / 'owned-private-scratch.bin'
+        marker.write_bytes(b'local synthetic scratch')
+        markers.append(marker)
+        raise primary
+
+    def fail_cleanup(stage):
+        if Path(stage.name).name.startswith('.kx47-'):
+            stages.append(stage)
+            raise PermissionError('Synthetic secondary cleanup failure.')
+        return original_cleanup(stage)
+
+    def invoke():
+        if operation == 'enroll':
+            return module.create_voice_profile(root, [recording], output, python=_reviewed_python())
+        return module.transfer_voice_profile(root, recording, embedding, output, python=_reviewed_python())
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module, 'run_engine', fail_child)
+        scoped.setattr(module.TemporaryDirectory, 'cleanup', fail_cleanup)
+        try:
+            with pytest.raises(error_type) as caught:
+                invoke()
+            assert caught.value is primary
+            assert caught.value.__notes__ == [
+                'KX-47 private scratch cleanup failed; local cleanup is still required.']
+            assert len(stages) == len(markers) == 1
+            assert markers[0].read_bytes() == b'local synthetic scratch'
+            assert not output.exists()
+            assert recording.read_bytes() == before
+            if embedding_before is not None:
+                assert embedding.read_bytes() == embedding_before
+        finally:
+            # Explicitly clean the same owned synthetic stage, not another path.
+            for stage in stages:
+                original_cleanup(stage)
+    assert not list(embedding.parent.glob('.kx47-*'))
+    receipt = invoke()
+    assert receipt['sha256'] == sha256(output.read_bytes()).hexdigest()
+    assert recording.read_bytes() == before
+    if embedding_before is not None:
+        assert embedding.read_bytes() == embedding_before
+    assert not list(embedding.parent.glob('.kx47-*'))
+
+
+def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_path, monkeypatch):
+    original_cleanup = module.TemporaryDirectory.cleanup
+    stages = []
+    failure = PermissionError('Synthetic cleanup failure without a primary error.')
+
+    def fail_cleanup(stage):
+        stages.append(stage)
+        raise failure
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.TemporaryDirectory, 'cleanup', fail_cleanup)
+        try:
+            with pytest.raises(PermissionError) as caught:
+                with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                    (Path(stage) / 'scratch.bin').write_bytes(b'local synthetic scratch')
+            assert caught.value is failure
+        finally:
+            for stage in stages:
+                original_cleanup(stage)
+    assert not list(tmp_path.iterdir())

@@ -11,7 +11,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.assistant.translation_structure import source_text
 from carr_library.ui.translation_sources import TranslationSourcesDialog
-from tests.ui.test_remaining_dialog_locale import native_double, preceding_label
+from tests.ui.test_remaining_dialog_locale import native_double
 
 
 @pytest.fixture
@@ -77,6 +77,34 @@ def source_picker(tmp_path, monkeypatch):
     return create
 
 
+def assert_native_caption(label, name, mnemonic, language):
+    # The visible wx caption owns a keyboard accelerator; the spoken name
+    # must preserve the literal localized wording without that accelerator.
+    assert name and '&' not in name
+    if mnemonic is None:
+        assert label == name
+    elif language == 'uk':
+        assert label == f'{name} (&{mnemonic})'
+    else:
+        assert label.count('&') == 1
+        index = label.index('&')
+        assert label[index + 1:index + 2].upper() == mnemonic
+        assert label[:index] + label[index + 1:] == name
+
+
+def assert_picker_captions(view, label_for, language):
+    fields = ((view.filter, 'F'), (view.books, 'B'), (view.kind, 'T'),
+              (view.first, 'I'), (view.last, 'L'), (view.selected, 'O'),
+              (view.status, None))
+    for field, mnemonic in fields:
+        assert_native_caption(label_for(field), field.name, mnemonic, language)
+    keys = {'search': 'S', 'previous': 'P', 'next': 'N', 'add': 'A',
+            'remove': 'R', 'up': 'U', 'down': 'D', 'prepare': 'C', 'close': 'E'}
+    assert set(view.buttons) == set(keys)
+    for key, button in view.buttons.items():
+        assert_native_caption(button.label, button.name, keys[key], language)
+
+
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_real_picker_builds_localized_controls_and_accessible_names(source_picker, language):
     view, app, workspace, widgets = source_picker(language)
@@ -102,10 +130,11 @@ def test_real_picker_builds_localized_controls_and_accessible_names(source_picke
     assert view.dialog.escape_id == view.wx.ID_CLOSE
     assert not view.buttons['prepare'].enabled and view.buttons['close'].enabled
     assert all('&' not in widget.name for widget in widgets)
-    for field in (view.filter, view.books, view.kind, view.first, view.last, view.selected, view.status):
+    def label_for(field):
         label = widgets[widgets.index(field) - 1]
-        assert isinstance(label, view.wx.StaticText) and label.label == field.name
-    assert all(button.name and button.name == button.label for button in view.buttons.values())
+        assert isinstance(label, view.wx.StaticText)
+        return label.label
+    assert_picker_captions(view, label_for, language)
     assert view.status.style & view.wx.TE_MULTILINE and view.status.style & view.wx.TE_READONLY
     assert view.result is None and not view.frame.jobs
     view.close()
@@ -132,7 +161,8 @@ def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(sou
     assert view.selections[0]['title'] == title
     assert view.selections[0]['kind'] == 'range'
     assert view.selections[0]['first'] == 2 and view.selections[0]['last'] == 3
-    assert view.selected.items == [f'1. {title} — ' + ('Діапазон позицій джерела включно' if language == 'uk' else 'Inclusive source-location range') + ' — 2..3']
+    range_caption = 'Позиції джерела 2–3' if language == 'uk' else 'Source locations 2–3'
+    assert view.selected.items == [f'1. {title} — {range_caption}']
     view.capture()
     assert view.dialog.modal_result == view.wx.ID_OK and not view.alive
     item, = view.result['documents']
@@ -244,10 +274,13 @@ def test_native_constructor_labels_and_spoken_names_use_the_owner_language(
     view, wx = source_view(language)
     assert view.dialog.title == title and view.dialog.name == spoken_name
     assert view.filter.name == filter_name and view.kind.items == selection_kinds
-    assert view.buttons['prepare'].name == view.buttons['prepare'].label == capture_name
-    for field in (view.filter, view.books, view.kind, view.first, view.last, view.selected, view.status):
-        preceding_label(field)
-    assert all(button.name and button.name == button.label for button in view.buttons.values())
+    assert view.buttons['prepare'].name == capture_name
+    def label_for(field):
+        siblings = field.parent.children
+        previous = siblings[siblings.index(field) - 1]
+        assert previous.kind == 'StaticText'
+        return previous.label
+    assert_picker_captions(view, label_for, language)
     assert view.status.style & wx.TE_MULTILINE and view.status.style & wx.TE_READONLY
     assert view.dialog.escape == wx.ID_CLOSE
     assert view.result is None and not view.frame.jobs
@@ -256,9 +289,9 @@ def test_native_constructor_labels_and_spoken_names_use_the_owner_language(
 
 
 @pytest.mark.parametrize('language,range_word,loading,capturing', [
-    ('en', 'Inclusive source-location range', 'Loading translation source choices',
+    ('en', 'Source locations 2–3', 'Loading translation source choices',
      'Capturing exact ordered translation sources'),
-    ('uk', 'Діапазон позицій джерела включно', 'Завантаження джерел перекладу',
+    ('uk', 'Позиції джерела 2–3', 'Завантаження джерел перекладу',
      'Підготовка точних джерел перекладу в заданому порядку'),
 ])
 def test_localized_ordered_selection_preserves_actual_source_and_capture_contract(
@@ -275,7 +308,8 @@ def test_localized_ordered_selection_preserves_actual_source_and_capture_contrac
     view.first.ChangeValue('2')
     view.last.ChangeValue('3')
     view.add()
-    assert view.selected.items == [f'1. {TITLE} — {range_word} — 2..3']
+    assert view.selected.items == [f'1. {TITLE} — {range_word}']
+    assert view.selections[0]['first'] == 2 and view.selections[0]['last'] == 3
     assert view.selections[0]['title'] == TITLE and view.selections[0]['kind'] == 'range'
     view.capture()
     assert view.frame.jobs == [loading, capturing]
@@ -313,7 +347,8 @@ def test_ukrainian_selection_errors_and_unknown_diagnostic_preserve_literal_valu
     assert view.status.value == diagnostic
     view.load(None, [])
     view.add()
-    assert view.selected.items == [f'1. {TITLE} — Увесь документ — 1..кінець']
+    assert view.selected.items == [f'1. {TITLE} — Увесь документ']
+    assert view.selections[0]['kind'] == 'document'
     view.frame.active = ('different-workspace', None)
     view.capture()
     assert view.result is None and view.alive

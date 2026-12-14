@@ -340,6 +340,158 @@ def _explicit_paragraph_segments(body, *, dash):
     return tuple(result)
 
 
+
+def _first_report_sentence_end(gap, spoken):
+    """Return a proven post-quotation reporting boundary, never a guess."""
+    # Only the first sentence can be directly attached to the quote. A later
+    # reporting verb in unrelated prose must not retroactively label it.
+    terminal = re.search(r'[.!?…](?=\s|$)', gap)
+    if terminal is None:
+        return None
+    clause = gap[:terminal.end()].strip()
+    if (_report_after(clause)
+            or (spoken.endswith((',', '.', '!', '?', '…'))
+                and _QUOTE_REPORT_AFTER_ADVERB.fullmatch(clause))):
+        return terminal.end()
+    return None
+
+
+def _segmented_report_before(text):
+    """For the fallback, require an exact report or completed prior prose."""
+    if _TEMPORAL_INTRO.match(text):
+        return False
+    if _REPORT_BEFORE.fullmatch(text):
+        return True
+    tail = _REPORT_BEFORE_TAIL.search(text)
+    return bool(tail and text[:tail.start()].rstrip().endswith(('.', '!', '?', '…')))
+
+
+def _segmented_quote_turns(body):
+    """Partition a prose row by quotation tokens, not whole-row report shape.
+
+    Every quotation needs its own adjacent explicit reporting evidence.
+    An intervening gap can contain a previous report, ordinary narration
+    and a next report. Keep that gap exactly once in the raw partition.
+    Do not infer identity or accept a partly evidenced paragraph.
+    """
+    if any(escape in body for escape in ('\\"', "\\'", '\\‘', '\\’')):
+        return ()
+    boundaries = _LEXICAL_APOSTROPHE.sub('', body)
+    double_count = sum(body.count(c) for c in '“”«»"')
+    single_count = sum(boundaries.count(c) for c in "'‘’")
+    if double_count:
+        if single_count:
+            return ()
+        matches = tuple(_QUOTE.finditer(body))
+        count = double_count
+    elif single_count and boundaries.count("'") == single_count:
+        matches = tuple(_SINGLE_QUOTE.finditer(body))
+        count = single_count
+    elif single_count and not boundaries.count("'"):
+        matches = tuple(_CURLY_SINGLE_QUOTE.finditer(body))
+        count = single_count
+    else:
+        return ()
+    if (not matches or len(matches) > MAX_SUGGESTIONS
+            or count != 2 * len(matches)
+            or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
+        return ()
+
+    speech, quote_ends, needs_post, exterior_commas = [], [], [], []
+    for match in matches:
+        spoken = body[match.start()+1:match.end()-1].strip()
+        outside = re.match(r'[.!?…]+', body[match.end():])
+        terminal = outside.group() if outside else ''
+        # An exterior comma in Ukrainian typography belongs to narration.
+        # Admit a non-terminal utterance only with a proven following report.
+        report_comma = not terminal and body[match.end():].startswith(',')
+        needs_report = not (spoken + terminal).endswith(('.', '!', '?', '…', ','))
+        if (not spoken or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))
+                or (needs_report and not report_comma)):
+            return ()
+        speech.append(spoken + terminal)
+        quote_ends.append(match.end() + len(terminal))
+        needs_post.append(needs_report or (spoken + terminal).endswith(',') or report_comma)
+        exterior_commas.append(report_comma)
+
+    cuts = [0]
+    prefix = body[:matches[0].start()].strip()
+    anchored = [_segmented_report_before(prefix)]
+    if prefix and not anchored[0]:
+        return ()
+    has_context = bool(prefix and not _REPORT_BEFORE.fullmatch(prefix))
+    has_post = False
+    anchored.extend(False for _ in matches[1:])
+    for index, right in enumerate(matches[1:]):
+        start, end = quote_ends[index], right.start()
+        gap = body[start:end]
+        if not gap or not (gap[0].isspace() or gap.startswith(',')):
+            return ()
+        report_end = _first_report_sentence_end(gap, speech[index])
+        if needs_post[index] and report_end is None:
+            return ()
+        if report_end is not None:
+            anchored[index] = True
+            has_post = True
+            remainder = gap[report_end:].strip()
+            if _segmented_report_before(remainder):
+                anchored[index+1] = True
+                has_context |= not bool(_REPORT_BEFORE.fullmatch(remainder))
+                cuts.append(start + report_end)
+            else:
+                # A dangling introducer (e.g. "Then") is not a completed
+                # narrative boundary and must not migrate to the prior turn.
+                if remainder and not remainder.endswith(('.', '!', '?', '…')):
+                    return ()
+                has_context |= bool(remainder)
+                cuts.append(end)
+        elif _segmented_report_before(gap.strip()):
+            # This gap belongs to the next quotation, not to the previous
+            # one. Do not use the same reporting clause to anchor both.
+            anchored[index+1] = True
+            has_context |= not bool(_REPORT_BEFORE.fullmatch(gap.strip()))
+            cuts.append(start)
+        else:
+            if gap.strip() and not gap.strip().endswith(('.', '!', '?', '…')):
+                return ()
+            has_context |= bool(gap.strip())
+            cuts.append(end)
+    tail = body[quote_ends[-1]:]
+    final_report = _first_report_sentence_end(tail, speech[-1])
+    if needs_post[-1] and final_report is None:
+        return ()
+    if final_report is not None:
+        anchored[-1] = True
+        has_post = True
+        remainder = tail[final_report:].strip()
+        if remainder and not remainder.endswith(('.', '!', '?', '…')):
+            return ()
+        has_context |= bool(remainder)
+    elif tail.strip():
+        return ()
+    # Do not let the fallback bypass the existing complete pre-attribution
+    # grammar or accept bare mixed clauses. Require actual narrative context
+    # or the explicit exterior-comma typography this path adds.
+    if not all(anchored) or not has_post or not (has_context or any(exterior_commas)):
+        return ()
+    # The single-quote extension is deliberately bounded to speech with
+    # explicit reporting punctuation. A closed declarative period followed
+    # by prose is an existing manual-review case, not an inferred utterance.
+    if len(matches) == 1 and (prefix or not has_context
+            or not (speech[0].endswith((',', '!', '?', '…')) or exterior_commas[0])):
+        return ()
+    cuts.append(len(body))
+    result = []
+    for index, match in enumerate(matches):
+        start, end = cuts[index:index+2]
+        if not (start <= match.start() < quote_ends[index] <= end):
+            return ()
+        result.append((start, end, speech[index],
+                       body[start:match.start()].strip(),
+                       body[quote_ends[index]:end].strip()))
+    return tuple(result)
+
+
 def _separated_role(value):
     # Distinct sentence-like speaker labels may contain full names. Do not
     # use a chapter/title/scene heading as separated-name corroboration.
@@ -632,7 +784,10 @@ def suggest(source):
             turns.append(Turn(index + 1, offset, offset + len(body), body,
                               value[1], value[0], before, after))
         elif index not in structural and named[index] is None and (not dash or not list_context):
-            for start, end, spoken, prior, following in _explicit_paragraph_segments(body, dash=bool(dash)):
+            segments = _explicit_paragraph_segments(body, dash=bool(dash))
+            if not segments and not dash and not line.startswith('['):
+                segments = _segmented_quote_turns(body)
+            for start, end, spoken, prior, following in segments:
                 turns.append(Turn(index + 1, offset + start, offset + end,
                                   body[start:end], spoken, 'Dialogue', prior, following))
         if len(turns) > MAX_SUGGESTIONS:

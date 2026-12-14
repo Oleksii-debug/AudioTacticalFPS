@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-14",
+  "gate": "D07-A",
+  "scope": "Independent current receiver compatibility of exact #4243 saved conversion review Stop; synthetic retained container identities, actual two PCM WAV tracks and 1000-file inventory. No new model, actual decoder, native accessibility or whole-product release acceptance.",
+  "receiver": "c7bddf832c4f3f16050b7e8169ce74c348edd2d6",
+  "receiver_tree": "64a9b1cb61882e5a5ae1188b6e46fd373b2dde47",
+  "original_donor": "106cfca96fc837588063897b939067fedf2de95b",
+  "original_donor_tree": "6e3b9af38ece4e361f9469b9314566e6a2a2b144",
+  "source_gate": {
+    "run": 49223203137,
+    "conclusion": "success",
+    "linux_job": 151429366869,
+    "windows_job": 151429367109,
+    "scope": "original immutable donor, both jobs success; prior strict receipts 12/12 each"
+  },
+  "historical_wheel": {
+    "run": 49207756513,
+    "artifact": 16725067562,
+    "source": "ca3234786fb43be5d14ced9e5967c15b9adc2376",
+    "tree": "5615449e3e9e1a3cbfb2b08ff8580bec39464126",
+    "zip_sha256": "eb6e2a9760e99344e5b583cd7d72e9a586e16af3de73ce03c013b92445c8fe84",
+    "wheel_sha256": "31950d57c3e0741e43faa09ee2cf274b8be7f1d6f9fb28c4733aa96f7cf3340f",
+    "scope": "extracted wheel overlaid with exact GitHub compare patches; not a current full installed package"
+  },
+  "preimages": {
+    "transcription_media.py": "e01df1821a1e0a33365a3ed487a9d884ac07ac76",
+    "tests/test_res07_input_batch.py": "40d123099ec28b1f89460f3392efe565f65e7d92"
+  },
+  "postimages": {
+    "transcription_media.py": "c443b3708200928adeb0dec7c43ed39d3eb261ab",
+    "tests/test_res07_input_batch.py": "921eda648a2fe10dd584e18072e972f169da18a9"
+  },
+  "current_overlaid_dependencies": {
+    "audio/media_conversion.py": "70e3b4da47afdf4ef5d8b09c7c0648c0bdb83c4b",
+    "audio/media_worker.py": "5f7d8d2b74cabc22fa2f9a87a42630634b7285f0",
+    "legacy_transcription.py": "b35832350a81934b4688e36f14d4ef631916b968",
+    "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+    "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368"
+  },
+  "binding": {
+    "expected_package_blobs": 47,
+    "all_matched": true,
+    "actual_loaded_modules_each": 35,
+    "unbound": 0,
+    "mismatches": 0,
+    "baseline_manifest_sha256": "be65743ca11817fed409457f2569425d3bb95607e1326b037b8ec190a7bd548a",
+    "fixed_manifest_sha256": "9dd5dca6d94565ee738619f092c830b3f7aff2eb3bb47687ad3b334168984e8e"
+  },
+  "local": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "platform": "Linux",
+    "command": "PYTHONPATH=$PWD/wheel PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B run_exact.py baseline|fixed (pytest -q tests/test_res07_input_batch.py --junitxml=<label>.xml)",
+    "baseline": {
+      "passed": 5,
+      "failed": 7,
+      "skipped": 0,
+      "exit": 1,
+      "junit_sha256": "61e932a28f64d4639e647bfae899d342bbc16f9b5af81fb1a5fe7ca9c63d7539"
+    },
+    "fixed": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "e5feee9c50d7a120c6a26359acd4a60881e1754d6daae566911a0aef72a5189a"
+    },
+    "note": "Initial baseline had same pytest 5 PASS/7 FAIL but post-run recorder hit namespace package __file__=None; reran after excluding namespace-only entries, retained complete baseline. Actual new candidate review preserves seven Stop errors corrected, genuine changed-metadata failures and retries."
+  },
+  "limitations": {
+    "windows_current": "NOT_RUN locally; original donor dual-platform source gate SUCCESS",
+    "native": "NOT_RUN",
+    "model_quality": "NOT_RUN",
+    "whole_ceu": "unchanged IN_PROGRESS"
+  },
+  "next_action": "Retire only #4243 temporary source workflow, keep permanent selector, use ordinary expected-head reception into existing #2204 after current path compatibility; no new CEU."
+}

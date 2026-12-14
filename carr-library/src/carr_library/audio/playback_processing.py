@@ -132,8 +132,15 @@ class PreparedPlayback:
                 raise ValueError('Prepared playback PCM changed; prepare it again.')
             if cancelled():
                 raise InterruptedError('Playback preparation cancelled.')
-        except BaseException:
-            owner.__exit__(None, None, None)
+        except BaseException as error:
+            # Settle the verified reader as a failed operation, not a
+            # successful read requiring another final identity observation.
+            try:
+                owner.__exit__(type(error), error, error.__traceback__)
+            except BaseException as cleanup:
+                if cleanup is error:
+                    raise
+                raise error from cleanup
             raise
         self._reader, self._stream, self._native_change = owner, stream, native
         return self
