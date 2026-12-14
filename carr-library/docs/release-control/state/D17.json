@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:26:57.782Z",
+  "updated_utc": "2026-12-14T16:29:06.619Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8211,5 +8211,22 @@
     ],
     "blocker": "Queued exact dual-OS jobs; no terminal acceptance. Receiver full product run has no jobs yet. No final package authorization or quality/physical/rights receipt inferred.",
     "next_action": "Consume terminal jobs and primary JUnit/logs, recheck live expected preimages, compose additive selector union once on current receiver retaining all trigger/phase semantics. Keep Plan 7/historical E2E and D17 statuses; no branch move or duplicate CI while queued."
+  },
+  "res15_apstep35_pathlike_nul_guard_recheck_20261214": {
+    "status": "APSTEP34_FALSE_POSITIVE_RETRACTED_EXACT_GUARD_REPLAY_4_OF_4_PASS",
+    "updated_utc": "2026-12-14T16:29:06.619Z",
+    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "pr": 4324,
+    "source_blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+    "test_blob": "c09109c9875ea70c65a8faee482cc102ef888564",
+    "verified_scope": "Re-read exact file_publication.py and test_res14_bundle_publication.py blobs. There is no _as_path in the changed publication module. publish_directory_no_replace calls os.fsencode on both operands before checking b'\\x00'; os.fsencode accepts os.PathLike through os.fspath and preserves the embedded NUL. Focused Linux CPython 3.13.5 replay of exact guard ordering: 4/4 PASS (PathLike/bytes × stage/destination), ValueError before native-call boundary, staged bytes unchanged, destination absent. This is not repository CI or Windows acceptance. APSTEP34 PathLike-bypass finding is superseded as a false positive; no production patch is justified.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/src/carr_library/file_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/tests/packaging/test_res14_bundle_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7706111034",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
+    ],
+    "next_action": "Do not move the #4324 branch while exact run 49330755094 is queued. Consume its Ubuntu and Windows jobs and inspect primary logs/JUnit. Retain original Ubuntu fixture FAIL from 49263650054; require complete current-head dual-OS PASS before any D17-B source promotion or live receiver composition."
   }
 }
