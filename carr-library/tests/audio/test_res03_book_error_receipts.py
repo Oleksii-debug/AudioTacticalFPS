@@ -295,3 +295,77 @@ def test_export_rechecks_managed_source_after_destination_validation(library, tm
     assert {p.name: p.read_bytes() for p in original_target.iterdir()} == before
     if not reuse:
         assert list(destination.iterdir()) == []
+
+
+@pytest.mark.parametrize('point', ['presence', 'identity', 'remove', 'none'])
+@pytest.mark.parametrize('kind', [OSError, InterruptedError, KeyboardInterrupt])
+def test_export_stage_cleanup_keeps_primary_failure_and_allows_retry(
+        library, tmp_path, monkeypatch, point, kind):
+    """A secondary filesystem failure must not mask a copy/Stop outcome."""
+    s = prepare(library, tmp_path)
+    plan = s.plans[0]
+    prior, = s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
+    previous = Path(prior['destination'])
+    before = {p.name: p.read_bytes() for p in previous.iterdir()}
+    before_calls = len(s.engine.calls)
+    destination = tmp_path / 'retry-reviewed-export'
+    destination.mkdir()
+    review = s.books.review(plan, destination)
+    target = destination / book_export.output_name(plan, 1)
+    failure = kind('Primary export copy or Stop failure')
+    original_copy = book_export.publish_new
+    original_present = book_export.optional_present
+    original_identity = book_export._directory_identity
+    original_remove = book_export.shutil.rmtree
+    stage, observed = [], []
+
+    def fail_copy(source, output, **kwargs):
+        original_copy(source, output, **kwargs)
+        stage.append(Path(output).parent)
+        raise failure
+
+    def presence(path):
+        if stage and Path(path) == stage[0] and point == 'presence':
+            observed.append(point)
+            raise OSError('Export volume unavailable during cleanup')
+        return original_present(path)
+
+    def identity(path):
+        if stage and Path(path) == stage[0] and point == 'identity':
+            observed.append(point)
+            raise ValueError('Export stage cannot be reviewed during cleanup')
+        return original_identity(path)
+
+    def remove(path):
+        if stage and Path(path) == stage[0] and point == 'remove':
+            observed.append(point)
+            raise OSError('Export stage removal unavailable')
+        return original_remove(path)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(book_export, 'publish_new', fail_copy)
+        faults.setattr(book_export, 'optional_present', presence)
+        faults.setattr(book_export, '_directory_identity', identity)
+        faults.setattr(book_export, 'shutil', SimpleNamespace(rmtree=remove))
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, destination, approval=review.fingerprint)
+        assert caught.value is failure
+    assert len(stage) == 1
+    assert observed == ([] if point == 'none' else [point])
+    assert not target.exists() and accepted_book_exports(failure) == {}
+    assert stage[0].exists() is (point != 'none')
+    assert {p.name: p.read_bytes() for p in previous.iterdir()} == before
+    assert len(s.engine.calls) == before_calls
+
+    # A fresh review uses the same retained managed production and publishes
+    # a new independent copy; uncertain abandoned stage bytes are not adopted.
+    reviewed = s.books.review(plan, destination)
+    retried, = s.books.run(plan.id, destination, approval=reviewed.fingerprint)
+    assert retried['status'] == 'complete' and retried['retained_completion']
+    assert not retried['reused'] and Path(retried['destination']) == target
+    assert {p.name: p.read_bytes() for p in target.iterdir()} == before
+    assert {p.name: p.read_bytes() for p in previous.iterdir()} == before
+    assert len(s.engine.calls) == before_calls
+    reviewed = s.books.review(plan, destination)
+    repeated, = s.books.run(plan.id, destination, approval=reviewed.fingerprint)
+    assert repeated['reused'] and len(s.engine.calls) == before_calls
