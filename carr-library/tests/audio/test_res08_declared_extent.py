@@ -469,7 +469,8 @@ def test_declared_extent_restore_failure_settles_new_stop(tmp_path, late_stop):
 @pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
 def test_declared_extent_late_stop_during_restore_wins_over_primary_read_failure(
         tmp_path, restore_fails):
-    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\\0' * 4
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    assert len(payload) == 16
     path = tmp_path / 'Звук Ω.avi'
     path.write_bytes(payload)
     primary = OSError('header read failed')
