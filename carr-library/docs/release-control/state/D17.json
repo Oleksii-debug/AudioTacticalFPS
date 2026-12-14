@@ -6844,5 +6844,25 @@
     "diagnosis": "No exact job has started for the product gate or the two P8 prerequisite runs. There are no job logs and no first causal FAIL to diagnose. The current-head PR matrix has zero failures; skipped workflows are not failures. Do not infer code failure, runner outage cause, or acceptance from pending/queued states.",
     "verified_scope": "Current-head GitHub Actions run metadata and job inventories only; no execution, source/native/installed test result.",
     "next_action": "Do not dispatch duplicate workflows or mutate the live receiver. Wait for exact jobs to materialize; then inspect the first failing step and complete primary logs/JUnit. If the queue remains stalled, the operator must restore/confirm GitHub Actions runner capacity or concurrency before any new CI dispatch."
+  },
+  "res15_apstep24_selected_candidate_ancestry_20261214": {
+    "recorded_utc": "2026-12-14T15:06:31Z",
+    "status": "SELECTED_CANDIDATE_ANCESTRY_VERIFIED_CURRENT_HEAD_NOT_YET_REACCEPTED",
+    "selected_release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "current_receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "selected_candidate_to_receiver": {
+      "status": "ahead",
+      "ahead_by": 1377,
+      "behind_by": 0,
+      "merge_base": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
+    },
+    "selected_candidate_to_current_canonical": {
+      "status": "diverged",
+      "ahead_by": 253,
+      "behind_by": 977,
+      "merge_base": "dace07e9b5388e0e3989e8a1d6fa43a0a8d088"
+    },
+    "verified_scope": "GitHub commit ancestry only. ab1f remains an ancestor/baseline of the current product receiver, not its exact HEAD. Current receiver 9161bd33 has 1377 commits after ab1f and needs exact-head release qualification; do not re-elect or discard the historical selected candidate from ancestry alone.",
+    "next_action": "Preserve ab1f as the recorded selected candidate and accepted historical evidence. Qualify the exact current receiver head after the pending product run materializes; do not infer current release acceptance from ancestor status."
   }
 }
