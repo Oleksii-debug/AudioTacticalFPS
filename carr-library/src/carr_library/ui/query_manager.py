@@ -177,21 +177,34 @@ class QueryActions:
                     and not frame.working and not getattr(frame, 'busy', False)
                     and not getattr(frame, '_closing', False))
 
+        def deliverable():
+            if not current():
+                return False
+            if frame.cancel_event.is_set():
+                frame.report(tr('Saved search cancelled. No results were displayed.'))
+                return False
+            return True
+
         def complete(rows):
             nonlocal settled
             if settled:
                 return
             settled = True
-            if not current():
+            if not deliverable():
                 return
-            if frame.cancel_event.is_set():
-                frame.report(tr('Saved search cancelled. No results were displayed.'))
+            definition = manager.get(expected.id)
+            # The last SQLite read/cleanup may settle after Stop or a scope
+            # change. Its result cannot authorize presentation in a stale host.
+            if not deliverable():
                 return
-            if manager.get(expected.id) != expected:
+            if definition != expected:
                 frame.report(tr('The saved search changed. Run its current definition again.'))
                 return
             from .desktop_app import format_topic_results
-            self.dialogs.show(frame, expected.name, format_topic_results(rows, tr=tr))
+            presentation = format_topic_results(rows, tr=tr)
+            if not deliverable():
+                return
+            self.dialogs.show(frame, expected.name, presentation)
             if current():
                 frame.status.SetFocus()
 
