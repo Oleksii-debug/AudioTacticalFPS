@@ -336,7 +336,10 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9fbab2996f239c5fe9ba39405c207bbad13c915a/carr-library/scripts/qualify_res03_full_episode.py",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9fbab2996f239c5fe9ba39405c207bbad13c915a/carr-library/scripts/prepare_piper_studio_runtime.py",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182/artifacts/16117306730",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182/artifacts/16115994132"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182/artifacts/16115994132",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700812241",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/replay.py",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/receipt.json"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182",
@@ -346,7 +349,7 @@
       "pending_pr": null,
       "pending_run": null,
       "blocker": null,
-      "next_action": "Reuse exact episode and existing full-episode harness on common receiver; D01 cloning/quality and D03-C shared candidate remain separate. Do not duplicate model route.\nOriginal archived final WAV/MP3/stems/SRT and cache receipts independently byte-verified; preserve before expiry, no unchanged rerun. Independent listening still required.",
+      "next_action": "Reuse exact episode and existing full-episode harness on common receiver; D01 cloning/quality and D03-C shared candidate remain separate. Do not duplicate model route.\nOriginal archived final WAV/MP3/stems/SRT and cache receipts independently byte-verified; preserve before expiry, no unchanged rerun. Independent listening still required.\nAPSTEP15 confirmed fragment replay 2026-12-14: Stop arriving during ordinary v1 sidecar snapshot OSError is missed by the exact ReadingState._read method used by available_bookmarks; baseline propagates OSError, while in-memory Exception-only check raises InterruptedError from it. Stop-false OSError identity and KeyboardInterrupt/SystemExit preserved; retained v1 sidecar unchanged; retry returns three bookmarks with current flags [false,true,true]. Proof: https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700812241. Do not mutate #4330 while exact-head run 49273995497 remains queued; extend same owner lane after terminal run.",
       "updated_utc": "2026-12-11T11:26:00Z"
     },
     {
@@ -4794,5 +4797,33 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T13:36:25.947Z"
+  "updated_utc": "2026-12-14T13:38:33.716Z",
+  "apstep15_bookmark_read_error_stop_replay_20261214": {
+    "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
+    "source_pr": 4330,
+    "source_head": "42d777487172e597f7697b95e31bb1fcfa95099f",
+    "source_blobs": {
+      "reading_state": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "book_landmarks": "cca87146a8c99e711d4c7dfc9618c97777a12b53",
+      "test": "388dbd2f6ea474733912fa99639c4a519ce72dda"
+    },
+    "evidence": {
+      "script": {
+        "path": "carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/replay.py"
+      },
+      "receipt": {
+        "path": "carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/receipt.json"
+      },
+      "pr_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700812241"
+    },
+    "observation": "On the normal available_bookmarks consumer path, an injected ordinary snapshot OSError that sets Stop is propagated unchanged by the exact ReadingState._read method; its post-snapshot cancellation check is skipped. In-memory Exception-only correction raises InterruptedError from the OSError. Stop-false OSError identity and KeyboardInterrupt/SystemExit are preserved. The retained v1 sidecar remains byte-identical; retry returns three bookmarks in order with current flags [false,true,true].",
+    "proposed_patch": "Wrap self._snapshot() in ReadingState._read with except Exception as read_error; if cancelled() then raise InterruptedError(...) from read_error; otherwise bare-raise. Do not catch BaseException.",
+    "queued_run": 49273995497,
+    "owner_lane": "Extend the same PR #4330 only after its exact-head workflow settles; no competing PR.",
+    "limitations": [
+      "Fragment replay with deterministic _snapshot fault injection and minimal v1 decoder on retry.",
+      "Not a full app import or repository pytest run.",
+      "No UI/NVDA/physical acceptance or CEU promotion."
+    ]
+  }
 }
