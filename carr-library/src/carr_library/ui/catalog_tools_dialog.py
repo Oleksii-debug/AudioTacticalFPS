@@ -106,6 +106,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.private_root = Path(self.library.root)
         self.pending = False
+        self._export_selecting = False
         self._closed = False
         self._close_when_idle = False
         self._request = 0
@@ -201,7 +202,7 @@ class LibraryToolsDialog(wx.Dialog):
         self.status.SetFocus()
 
     def _available(self):
-        if self._closed:
+        if self._closed or self._export_selecting:
             return False
         if self.pending or self.frame.working or getattr(self.frame, 'busy', False):
             self._message('An operation is already running. Wait or choose Cancel operation.')
@@ -322,64 +323,70 @@ class LibraryToolsDialog(wx.Dialog):
     def _export(self, kind, format, name, extension, button):
         if not self._available():
             return False
-        def same_scope():
-            if self._closed:
-                return False
-            try:
-                return self._same_host() and self._selected_collection() == collection
-            except ValueError:
-                return False
-
+        # Native picker and confirmation can process nested desktop events.
+        # Reserve admission until both have settled, without moving modal focus.
+        self._export_selecting = True
         try:
-            collection = self._selected_collection()
-            self._collection = collection
-            dialog = wx.FileDialog(self, self._tr('Export {name}', name=name), defaultFile=f'{kind}{extension}',
-                wildcard=f'{name} (*{extension})|*{extension}',
-                style=wx.FD_SAVE)
-
-            def destroy():
-                if dialog.Destroy() is False:
-                    raise RuntimeError(self._tr('The export destination dialog did not confirm closure.'))
+            def same_scope():
+                if self._closed:
+                    return False
+                try:
+                    return self._same_host() and self._selected_collection() == collection
+                except ValueError:
+                    return False
 
             try:
-                accepted = dialog.ShowModal() == wx.ID_OK
-                selected_path = dialog.GetPath() if accepted else None
-            except BaseException as error:
-                try:
-                    destroy()
-                except BaseException as cleanup:
-                    error.add_note(self._tr('Export destination dialog cleanup also failed: {error}', error=cleanup))
-                raise
-            else:
-                destroy()
+                collection = self._selected_collection()
+                self._collection = collection
+                dialog = wx.FileDialog(self, self._tr('Export {name}', name=name), defaultFile=f'{kind}{extension}',
+                    wildcard=f'{name} (*{extension})|*{extension}',
+                    style=wx.FD_SAVE)
 
-            # No overwrite question or work may outlive an unsettled picker.
-            if self._closed:
-                return False
-            if not accepted:
-                self.status.SetValue(self._tr('Export cancelled. No file was written.'))
-                button.SetFocus()
+                def destroy():
+                    if dialog.Destroy() is False:
+                        raise RuntimeError(self._tr('The export destination dialog did not confirm closure.'))
+
+                try:
+                    accepted = dialog.ShowModal() == wx.ID_OK
+                    selected_path = dialog.GetPath() if accepted else None
+                except BaseException as error:
+                    try:
+                        destroy()
+                    except BaseException as cleanup:
+                        error.add_note(self._tr('Export destination dialog cleanup also failed: {error}', error=cleanup))
+                    raise
+                else:
+                    destroy()
+
+                # No overwrite question or work may outlive an unsettled picker.
+                if self._closed:
+                    return False
+                if not accepted:
+                    self.status.SetValue(self._tr('Export cancelled. No file was written.'))
+                    button.SetFocus()
+                    return False
+                if not same_scope():
+                    self._message('The selected library or scope changed. Choose the export destination again.')
+                    return False
+                path = Path(selected_path)
+                approval = approve_export_destination(self, path, private_root=self.private_root)
+                if self._closed:
+                    return False
+                if approval is None:
+                    self.status.SetValue(self._tr('Export cancelled. No file was written.'))
+                    button.SetFocus()
+                    return False
+            except Exception as exc:
+                if not self._closed:
+                    detail = ' '.join((self._tr(str(exc)), *getattr(exc, '__notes__', ())))
+                    self._message(self._tr('Export was not started: {error}', error=detail))
                 return False
             if not same_scope():
-                self._message('The selected library or scope changed. Choose the export destination again.')
+                if not self._closed:
+                    self._message('The selected library or scope changed. Choose the export destination again.')
                 return False
-            path = Path(selected_path)
-            approval = approve_export_destination(self, path, private_root=self.private_root)
-            if self._closed:
-                return False
-            if approval is None:
-                self.status.SetValue(self._tr('Export cancelled. No file was written.'))
-                button.SetFocus()
-                return False
-        except Exception as exc:
-            if not self._closed:
-                detail = ' '.join((self._tr(str(exc)), *getattr(exc, '__notes__', ())))
-                self._message(self._tr('Export was not started: {error}', error=detail))
-            return False
-        if not same_scope():
-            if not self._closed:
-                self._message('The selected library or scope changed. Choose the export destination again.')
-            return False
+        finally:
+            self._export_selecting = False
 
         def publish(cancelled):
             if kind == 'review-matrix':

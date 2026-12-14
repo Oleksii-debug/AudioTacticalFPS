@@ -188,3 +188,81 @@ def test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens(tmp_path
         assert 'secondary picker cleanup failure' in status
     else:
         assert ('changed' if language == 'en' else 'змінилася') in status
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('phase', ['picker-show', 'picker-destroy', 'confirmation-show', 'confirmation-destroy'])
+@pytest.mark.parametrize('settlement', ['accepted', 'failed'])
+def test_catalog_export_reentrant_modal_keeps_single_admission(tmp_path, monkeypatch, language, phase, settlement):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Research')
+    collection = app.create_collection(workspace, 'Selected')
+    topic = app.create_topic(workspace, 'Тема')
+    app.add_text(workspace, 'Original edition', 'Exact source phrase. Україна.',
+                 edition_id='edition', language='uk', collections=(collection,))
+    hit, = app.search(workspace, 'Exact source phrase')
+    evidence = app.save_hit(workspace, topic, hit.ref, hit.revision, 'Reviewed note')
+    app.set_evidence_tags(workspace, topic, evidence, ('method', 'Їжак'))
+    expected = app.export_review_matrix(workspace, collection=collection).encode('utf-8')
+    hashes = asset_hashes(app)
+    with app.read(workspace) as db:
+        initial = tuple(db.iterdump())
+    destination = tmp_path / 'Дослідження.csv'
+    prior = b'previous approved export'
+    destination.write_bytes(prior)
+    wx, module = controls(monkeypatch, destination)
+    frame = Host(app, workspace, language)
+    form = module.LibraryToolsDialog(frame, workspace, ((collection, 'Selected'),), collection=collection)
+    wx.host, wx.form = frame, form
+    peer = wx.FileDialog if phase.startswith('picker-') else wx.MessageDialog
+    method = 'ShowModal' if phase.endswith('-show') else 'Destroy'
+    original = getattr(peer, method)
+    observations = []
+    armed = True
+
+    def reenter(self):
+        nonlocal armed
+        if not armed:
+            return original(self)
+        armed = False
+        nested_export = form.export_inventory()
+        while frame.jobs:
+            frame.finish()
+        nested_report = form.refresh_report()
+        while frame.jobs:
+            frame.finish()
+        observations.append((nested_export, nested_report, destination.read_bytes()))
+        if settlement == 'failed':
+            if method == 'ShowModal':
+                raise RuntimeError('controlled native modal failure')
+            original(self)
+            return False
+        return original(self)
+
+    monkeypatch.setattr(peer, method, reenter)
+    result = form.export_matrix()
+    submitted = len(frame.jobs)
+    while frame.jobs:
+        frame.finish()
+    final_bytes = destination.read_bytes()
+    first_counts = (len(wx.pickers), len(wx.questions))
+    # Retry the same dialog after both successful and failed modal settlement.
+    assert not form.pending
+    assert form.export_matrix()
+    assert len(frame.jobs) == 1
+    frame.finish()
+    assert destination.read_bytes() == expected
+    assert not form.pending and form.matrix_button.enabled
+    assert not list(tmp_path.glob('.research-export-*'))
+    reopened = LibraryApp(app.root)
+    assert reopened.export_review_matrix(workspace, collection=collection).encode('utf-8') == expected
+    assert asset_hashes(reopened) == hashes
+    with reopened.read(workspace) as db:
+        assert tuple(db.iterdump()) == initial
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+    assert observations == [(False, False, prior)]
+    assert first_counts == (1, 0 if settlement == 'failed' and phase.startswith('picker-') else 1)
+    assert result is (settlement == 'accepted')
+    assert submitted == (1 if settlement == 'accepted' else 0)
+    assert final_bytes == (expected if settlement == 'accepted' else prior)
