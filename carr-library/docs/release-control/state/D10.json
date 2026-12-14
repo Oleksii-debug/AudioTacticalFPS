@@ -1491,7 +1491,22 @@
       "junit_artifact": "ocr-capture-settlement.xml"
     },
     "blocker": "Exact-head Windows/Ubuntu source CI is queued. This does not establish OCR recognition accuracy, model/reference quality, installed-package behavior, real scanned-document quality, native NVDA or final product acceptance.",
-    "next_action": "Consume only run49306681766 on exact head e182be0bf65ad74f6556b6b9d9ce573ff32feb78. Require Ubuntu151712904208 and Windows151712904687 terminal PASS; inspect complete logs and both ocr-capture-settlement JUnit artifacts for zero failures/errors/skips. Then re-read live #2204 head and three changed-path preimages before integration. Preserve D10-B human diplomatic reference, rights, unseen corpus, glyph coverage and CER/typography gates as BLOCKED/OPEN."
+    "next_action": "Consume only run49306681766 on exact head e182be0bf65ad74f6556b6b9d9ce573ff32feb78. Require Ubuntu151712904208 and Windows151712904687 terminal PASS; inspect complete logs and both ocr-capture-settlement JUnit artifacts for zero failures/errors/skips. Then re-read live #2204 head and three changed-path preimages before integration. Preserve D10-B human diplomatic reference, rights, unseen corpus, glyph coverage and CER/typography gates as BLOCKED/OPEN.\nReceiver rebase preflight: current #2204 head 9161bd33 is six commits ahead of base 1043895; only res14-update-path-publication-source.yml and test_res14_exclusive_publication_process.py changed on receiver, with no overlap against the three OCR paths. After exact run PASS, re-read current preimages and requalify the rebased exact head.",
+    "receiver_rebase_preflight": {
+      "current_receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "commits_since_pr_base": 6,
+      "receiver_paths": [
+        ".github/workflows/res14-update-path-publication-source.yml",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "pr_paths": [
+        ".github/workflows/res10-stopped-import-recovery.yml",
+        "carr-library/src/carr_library/extract/ocr_process.py",
+        "carr-library/tests/extract/test_ocr_execution_capture.py"
+      ],
+      "overlap": false,
+      "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
+    }
   },
-  "updated_utc": "2026-12-14T14:19:32.205Z"
+  "updated_utc": "2026-12-14T14:24:19.123Z"
 }
