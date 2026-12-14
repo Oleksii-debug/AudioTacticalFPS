@@ -370,7 +370,8 @@ class RunEvidence:
                 or type(self.source_commit) is not str or not re.fullmatch('[a-f0-9]{40}', self.source_commit)
                 or type(self.proof_sha256) is not str or not re.fullmatch('[a-f0-9]{64}', self.proof_sha256)
                 or any(type(value) is not str or not value.strip() or len(value) > maximum
-                       or any(ord(character) < 32 for character in value)
+                       or any(ord(character) < 32 or 0xD800 <= ord(character) <= 0xDFFF
+                              for character in value)
                        for value, maximum in ((self.language_id, 160), (self.engine, 160),
                                               (self.runtime_identity, 512), (self.detail, 2000)))):
             raise CatalogError('Each language observation needs an exact source, proof hash and execution result.')

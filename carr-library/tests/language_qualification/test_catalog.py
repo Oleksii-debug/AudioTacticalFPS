@@ -199,3 +199,38 @@ def test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voic
         voices=[replace(voice, available=False)], bindings=bindings)
     assert unavailable.unmatched_voice_ids == (voice.id,)
     assert unavailable.summary()['entries_with_declared_voice_matches'] == 0
+
+
+def _execution_report(catalog, **changes):
+    row = dict(language_id=catalog.search('Українська')[0].id, capability='asr',
+               locale='uk-UA', engine='Synthetic metadata engine',
+               runtime_identity='Fixture runtime', source_commit='a' * 40,
+               proof_sha256='b' * 64, result='passed', detail='Synthetic report')
+    row.update(changes)
+    report = dict(schema='carr.language-run-evidence/1',
+                  catalog_sha256=catalog.source.sha256, observations=[row])
+    # Escaped surrogate code units survive JSON parsing; report admission must
+    # reject them before they can become native display or export metadata.
+    return json.loads(json.dumps(report, ensure_ascii=True)), row
+
+
+@pytest.mark.parametrize('field', ['language_id', 'engine', 'runtime_identity', 'detail'])
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_execution_report_rejects_unpaired_unicode_before_matrix_admission(field, code_unit):
+    catalog = load_catalog()
+    bundle, _ = _execution_report(catalog, **{field: 'Fixture' + code_unit})
+    with pytest.raises(CatalogError, match='exact source'):
+        module.parse_run_evidence(bundle, catalog)
+
+
+@pytest.mark.parametrize('detail', ['Доказ 𝄞 e\u0301', '普通话 👩‍💻', 'Українська 🇺🇦', 'A'])
+def test_execution_report_preserves_valid_unicode_roundtrip(detail):
+    catalog = load_catalog()
+    bundle, row = _execution_report(catalog, detail=detail)
+    report, = module.parse_run_evidence(bundle, catalog)
+    assert report.detail == row['detail']
+    # No normalization, truncation or replacement in retained observations.
+    matrix = build_capability_matrix(catalog=catalog, evidence=(report,))
+    encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+    assert detail.encode('utf-8') in encoded
+    assert matrix.summary()['qualified_entries'] == 0
