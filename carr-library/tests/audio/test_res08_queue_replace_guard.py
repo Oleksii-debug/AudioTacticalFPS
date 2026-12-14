@@ -320,3 +320,130 @@ def test_present_null_queue_refuses_implicit_append_and_full_library_backup(tmp_
     assert restored_store.path.read_bytes() == valid
     assert restored_store.paths(review)[0].read_bytes() == pcm
     assert project.read_bytes() == project_bytes and store.path.read_bytes() == valid
+
+
+@pytest.fixture
+def cleanup_project(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.ui.audio_studio import StudioController
+
+    app = LibraryApp(tmp_path / 'library')
+    controller = StudioController(private_root=app.root)
+    controller.new('Immutable narration — розділ', title='Queue cleanup')
+    controller.save_in_library()
+    store = p.PlaylistStore(app.root, controller.project_id)
+    paths = (tmp_path / 'Розділ.wav', tmp_path / 'Другий.wav')
+    for index, path in enumerate(paths):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 100, 'NONE', 'PCM'))
+            stream.writeframes(bytes((17 + index, 0)) * 100)
+    return store, paths
+
+
+@pytest.mark.parametrize('operation', ['create', 'replace', 'append'])
+@pytest.mark.parametrize('failure', ['stop', 'io'])
+def test_owned_queue_stage_cleanup_preserves_primary_and_explicit_retry(
+        cleanup_project, monkeypatch, operation, failure):
+    store, paths = cleanup_project
+    originals = tuple(path.read_bytes() for path in paths)
+    review = store.review()
+    if operation != 'create':
+        review = store.checkpoint(store.append([paths[0]], review=review), index=0,
+                                  frame=10, accuracy='driver_reported')
+        review = store.add_bookmark(review, label='Закладка', index=0, frame=5)
+    before = store.path.read_bytes() if store.path.exists() else None
+    retained = tuple(path.read_bytes() for path in store.paths(review))
+    primary = (jobs.RenderCancelled('Synthetic primary Stop') if failure == 'stop'
+               else OSError('Synthetic primary staging failure'))
+    secondary = OSError('Synthetic owned-stage unlink failure')
+    seal, cleanup = p._seal_stage, p._remove_owned_stage
+    residual = []
+
+    def fail_seal(*args, **kwargs):
+        seal(*args, **kwargs)
+        raise primary
+
+    def fail_cleanup(*args):
+        residual.append(args)
+        raise secondary
+
+    def invoke():
+        if operation == 'append':
+            return store.append([paths[1]], review=review)
+        if operation == 'replace':
+            return store.checkpoint(review, index=0, frame=20, accuracy='driver_reported')
+        return store.checkpoint(review)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(p, '_seal_stage', fail_seal)
+        patch.setattr(p, '_remove_owned_stage', fail_cleanup)
+        with pytest.raises(type(primary)) as caught:
+            invoke()
+        assert caught.value is primary
+    assert len(residual) == 1 and residual[0][0].is_file()
+    assert (store.path.read_bytes() if store.path.exists() else None) == before
+    assert store.review().state == review.state
+    assert tuple(path.read_bytes() for path in store.paths(review)) == retained
+    assert tuple(path.read_bytes() for path in paths) == originals
+    saved = invoke()
+    reopened = p.PlaylistStore(store.managed.library, store.project_id)
+    assert reopened.review().state == saved.state
+    assert saved.digest == sha256(store.path.read_bytes()).hexdigest()
+    if operation == 'append':
+        assert len(saved.state.items) == 2 and saved.state.bookmarks == review.state.bookmarks
+        assert tuple(path.read_bytes() for path in store.paths(saved)) == originals
+    elif operation == 'replace':
+        assert saved.state.frame == 20 and saved.state.bookmarks == review.state.bookmarks
+        assert tuple(path.read_bytes() for path in store.paths(saved)) == retained
+    else:
+        assert not saved.state.items
+    cleanup(*residual[0])
+    assert not residual[0][0].exists()
+    assert tuple(path.read_bytes() for path in paths) == originals
+
+
+@pytest.mark.parametrize('operation', ['create', 'replace'])
+@pytest.mark.parametrize('primary_fault', [False, True], ids=['cleanup-only', 'primary-and-cleanup'])
+def test_queue_publication_receipt_preserves_exact_primary_cause(
+        cleanup_project, monkeypatch, operation, primary_fault):
+    store, paths = cleanup_project
+    review = store.review()
+    if operation == 'replace':
+        review = store.append([paths[0]], review=review)
+    originals = tuple(path.read_bytes() for path in paths)
+    primary = OSError('Synthetic original publication or flush failure')
+    secondary = OSError('Synthetic secondary cleanup failure')
+    cleanup, publish = p._remove_owned_stage, p.publish_noreplace
+
+    def fail_cleanup(*args):
+        cleanup(*args)
+        raise secondary
+
+    def moved_then_failed(*args, **kwargs):
+        publish(*args, **kwargs)
+        raise primary
+
+    def fail_sync(*args):
+        raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(p, '_remove_owned_stage', fail_cleanup)
+        if primary_fault:
+            if operation == 'create':
+                patch.setattr(p, 'publish_noreplace', moved_then_failed)
+            else:
+                patch.setattr(p, '_sync_directory', fail_sync)
+        with pytest.raises(p.QueueChangeCommittedError) as caught:
+            if operation == 'create':
+                store.checkpoint(review)
+            else:
+                store.checkpoint(review, index=0, frame=20, accuracy='driver_reported')
+    assert caught.value.__cause__ is (primary if primary_fault else secondary)
+    assert caught.value.durability_confirmed is False
+    receipt = caught.value.review
+    reopened = p.PlaylistStore(store.managed.library, store.project_id)
+    assert reopened.review().state == receipt.state
+    assert receipt.digest == sha256(store.path.read_bytes()).hexdigest()
+    assert receipt.state.frame == (20 if operation == 'replace' else None)
+    assert tuple(path.read_bytes() for path in paths) == originals
+    assert not list(store.audio.glob('.queue-*'))
