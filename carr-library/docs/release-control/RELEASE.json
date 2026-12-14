@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP48: consume the exact queued donor runs; do not merge the one-path selector PRs independently. After the donor gates are terminal PASS, re-read the then-current #2204 head and compose the full 69-unique-suite selector union (55 current + qualified donor deltas + APSTEP46 missing paths + tests/reader/test_book_source.py), preserving all existing selectors, then require one exact Windows/Linux Source+Installed run. Current receiver is d51f87eebcf2406aea7341f38c6686ce32a051da; current product run49345141653 is PENDING with zero jobs, source admission49345161879 and reader matrix49345161949 are QUEUED. Keep #4364 frozen while run49335737022 is pending; after terminal, apply only the flag-derived CPU-only receipt fix on the then-current receiver and run fresh qualification. RES-08 #4359/#4368/#4372 remain frozen while their exact runs49333691539/49337162277/49345888948 are queued; then reconcile the Stop fix and single-inventory UI successor with expected-head protection. No CEU promotion and no D08-C physical/manual acceptance.\n\nAPSTEP50 D08 update: PR #4374 exact-head product Source+Installed run 49345908137 is CANCELLED before any steps (both jobs cancelled, empty step lists); this is not PASS or FAIL. RES-08 Windows/Linux run 49345908177 remains QUEUED. The 70-unique selector was verified, but its cancelled product run must remain historical. The prepared single-inventory scratch fix is not directly cherry-pickable onto d51f87: its audio_studio.py and playback test preimages differ from the live receiver. Recompose only after #4359/#4368/#4372 donor runs terminate, using fresh receiver preimages. No D08-B promotion or D08-C physical/manual acceptance.",
+  "next_action": "APSTEP49: current receiver product qualification is blocked behind stale workflow concurrency: older run49339015948 remains QUEUED on superseded head22651034 with Ubuntu151830754501 and Windows151830755366 queued; current exact run49345141653 on d51f87 is PENDING with zero jobs. Workflow cancel-in-progress is false for this receiver; authorized operator must cancel the stale run or wait for its jobs to terminate. Then consume the current run; do not rerun unchanged or treat pending/cancelled as PASS/FAIL. In parallel consume exact donor runs. After donor gates terminal PASS, re-read the then-current receiver and compose the full 69-unique-suite selector union before one exact Windows/Linux Source+Installed gate. Keep #4364 frozen until49335737022 terminal. RES-08 #4359/#4368/#4372 exact runs remain queued; integrate only with expected-head protection after their source receipts pass. No CEU promotion; D08-C physical/manual remains blocked.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -12178,7 +12178,36 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908137",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908177",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d51f87eebcf2406aea7341f38c6686ce32a051da/carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/receipt.json"
-    ]
+    ],
+    "concurrency_blocker": {
+      "status": "BLOCKED_BY_OLDER_QUEUED_RUN",
+      "group": "resonance-product-completion-refs/heads/resonance/product-completion-current-20261204",
+      "older_run": {
+        "id": 49339015948,
+        "status": "queued",
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "jobs": [
+          151830754501,
+          151830755366
+        ]
+      },
+      "current_run": {
+        "id": 49345141653,
+        "status": "pending",
+        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "jobs_materialized": 0
+      },
+      "workflow_setting": "cancel-in-progress: false for the current receiver branch",
+      "intermediate_run": {
+        "id": 49340321269,
+        "status": "completed",
+        "conclusion": "cancelled",
+        "jobs_materialized": 0
+      },
+      "action_required": "authorized operator cancellation of stale run49339015948, or wait for its queued jobs to terminate; then consume the exact current run49345141653",
+      "tool_limit": "available GitHub connector exposes no workflow-run cancellation action; no permission bypass attempted",
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7707569837"
+    }
   },
   "latest_apstep49_execution": {
     "recorded_utc": "2026-12-14T17:25:33.156Z",
