@@ -1,0 +1,182 @@
+{
+  "schema": "resonance-scoped-integration/1",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-2:27]",
+  "scope": "Final D04-B handoff; no product merge, no new CEU",
+  "test_completed_utc": "2026-12-14T05:44:04Z",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "common_candidate": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+  "product_pr": 2204,
+  "audited_receiver": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "audited_receiver_tree": "b22b5f8e2814ad5e1771db749db3e8d4f28a7780",
+  "latest_observed_receiver": "ed534b20a38ebf8297856d93a4e14339f9477d50",
+  "latest_receiver_tree": "494559f94b8921a54dde6ba710d3769f77937867",
+  "prior_receiver": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "receiver_delta": {
+    "commits_to_audited": 4,
+    "paths": 7,
+    "production": [
+      "carr-library/src/carr_library/citations/regeneration.py",
+      "carr-library/src/carr_library/ui/citation_styles_dialog.py"
+    ],
+    "overlap_with_children": [],
+    "all_ten_child_preimages_match": true,
+    "recording_workflow_unchanged": "2cda27be722074d369363b5b7e3540534cb6bb1b",
+    "latest_additional_commits": 2,
+    "latest_changed_paths": [
+      "carr-library/src/carr_library/ui/reader_labels.py",
+      "carr-library/src/carr_library/ui/reading_desk.py",
+      "carr-library/tests/ui/test_res02_bookmark_modal.py"
+    ],
+    "latest_delta_intersects_loaded_or_child_paths": false,
+    "latest_compatibility": "bounded carry only; not full integrated execution"
+  },
+  "children": [
+    {
+      "pr": 4212,
+      "head": "b1166510d4e68656234d7c609c3482961d5bafa0",
+      "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+      "run": 49219645301,
+      "jobs": [
+        151418082912,
+        151418083240
+      ],
+      "observed": "QUEUED",
+      "merged": false,
+      "production_blob": "eac732c31dac2f36a94e0fbcb3b7a53c0bd6b40a"
+    },
+    {
+      "pr": 4227,
+      "head": "dcf2bb65cdc5e71b0d9b32d2a25ba39ac12e0f70",
+      "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+      "run": 49220809143,
+      "jobs": [
+        151421769547,
+        151421769999
+      ],
+      "observed": "QUEUED",
+      "merged": false,
+      "production_blob": "ff5775c23209ea6fda4082744e0d3504fae8beb9"
+    }
+  ],
+  "new_consumer_test": {
+    "file": "test_retained_recording_handoff.py",
+    "git_blob": "35a5ef24c34ade5895748349a7bbf99257fd451d",
+    "sha256": "73c467c3a59f7655d264ca472c5b0b6adfda782b760916ff1e882e881382f301",
+    "matrix": {
+      "versions": [
+        1,
+        2,
+        3
+      ],
+      "targets": [
+        "receipt",
+        "pcm"
+      ],
+      "actions": [
+        "preview",
+        "use"
+      ],
+      "channels": [
+        1,
+        2
+      ],
+      "rate": 24000,
+      "frames": 257
+    },
+    "method": "Python 3.13.5 / pytest 9.0.2; actual RecordingService, real WAV+JSON and verified readers, real WavePlayer with synthetic output boundary, original controlled AST dialog fixture and original fixture/helper prefixes. Cancellation at successful outer verified reader close; check actual Future exception, no preview/selection, preserved old bytes, explicit retry, exact PCM or selected result, all resources closed. Not native/physical or full original module gate.",
+    "origin": "Historical first-party wheel artifact 16713782749, exact overlays of both children. Initial exploratory replay found stale player.py; applied exact existing live 4-line A-B clear delta from 3c68c636...106930d7; rechecked player blob 903316c03ce2beeea93b1225c8b9f70f9fd4d74b and reran both verdicts. Only corrected exact-scope verdicts count.",
+    "fixtures": {
+      "dialog_prefix": {
+        "source_blob": "81e3f508160a26db72f7e3e440ef1b8bb263ea9c",
+        "bytes": 7593,
+        "fnv": "bcf50bb6",
+        "sha256": "47b8a4c5810acfa5cac7714f39ff6ca8234584141edb24fda677331b1090eb53"
+      },
+      "player_prefix": {
+        "source_blob": "84607395fa9b9a658e212c6bba8d93c19c68c559",
+        "bytes": 3178,
+        "fnv": "868ae925",
+        "sha256": "d5ffcf74ec02ad3a1bfc079d16fb8521e90b49caae6a7cb8f3db34f6b030c0a7"
+      },
+      "backend_test_blob": "6b039c8c234b6221be8c0f0a6d9c4a0c98febfe9"
+    },
+    "baseline": {
+      "recording_blob": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c",
+      "pass": 0,
+      "fail": 24,
+      "skip": 0,
+      "exit": 1,
+      "reason": "Future returned dict after cancellation (UI's own guard does not change backend result)",
+      "junit_sha256": "d468ab67042980c3b2ac3a83f91c28bc5a1625d515d5962903f17794f1410b2c",
+      "manifest_sha256": "a007229f7647c5f8d44a1018b609c796a776abecaf628376aa6271e5410fe7c2",
+      "log_sha256": "0bf8336541f6513b2beda17aa5c53b61983d87fa05700585f7db8a347bfa98d2"
+    },
+    "fixed": {
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "junit_sha256": "f3d92bbdda85350e0c06fbea122a83ef41475299f60e4ac13c6ffbba1fac95e7",
+      "manifest_sha256": "46d65a043ccaaf98b4f83fb94404069db539a4ffbdd7191bf6a3c5a84ea1d5cb",
+      "log_sha256": "7bd0362c38539013fedea0051e669df2cea6220e0b99824e4c968bf0b7021a24"
+    },
+    "executed_module_blobs": 34,
+    "exact_audited_receiver_plus_child_match": 34,
+    "canonical_matches": 14,
+    "migration": "No schema change; tested existing v1/v2/v3 with unchanged bytes. No broad migration claim."
+  },
+  "previous_scope": {
+    "backend_source": 363,
+    "backend_installed_derivative": 363,
+    "ui_selected": 17,
+    "composition_selected": 113,
+    "preview98": "Historical reconstructed fixture result; APSTEP27 found stale player.py in that reconstruction, do not claim exact current preview route from it. New 24-case replay explicitly corrects player identity.",
+    "official_full_current_installed": "NOT_RUN",
+    "new_native": "NOT_RUN",
+    "physical": "NOT_RUN"
+  },
+  "product_gate": {
+    "run": 49221818350,
+    "observed": "PENDING",
+    "required_backend_selector_absent_on_audited_parent": true,
+    "owner_pr": 4167,
+    "owner_coordination": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7688817596"
+  },
+  "windows_package": {
+    "application": "18f265c072902911fa447387c6d0ae35bea57207",
+    "bootstrap": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+    "qualification_run": 48501472900,
+    "file": "Resonance_Setup_18f265c.zip",
+    "sha256": "ebeabdb11fcea4fda6133c21b5fa08a57bc393ee91f2065c500e6e4d48d4aac9",
+    "status": "historical owner delivery PASS only; not new/current signed release",
+    "signed_release": "NOT_CLAIMED"
+  },
+  "ceu": {
+    "new_accepted": 0,
+    "total": 54,
+    "done": 34,
+    "in_progress": 8,
+    "blocked": 11,
+    "open": 1,
+    "D04A": "DONE historical",
+    "D04B": "IN_PROGRESS",
+    "D04C": "BLOCKED",
+    "D17A": "DONE historical",
+    "D17B": "IN_PROGRESS",
+    "D17C": "BLOCKED"
+  },
+  "next_actions": [
+    {
+      "action": "Consume exact current primary jobs without new dispatch; require 43 inventory cases and 17 added UI cases in #4212; 98 preview including 96 backend cases in #4227. After terminal results compare live preimages and use expected-head normal reception into #2204.",
+      "file": "carr-library/tests/audio/test_res04_recording_reopen.py",
+      "command": "cd carr-library; python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_recording_reopen.py",
+      "expected": "363 PASS, 0 FAIL/SKIP. For the new shared consumer test copy the preserved test into tests/ui/test_retained_recording_handoff.py after both exact product overlays, run python -B -m pytest -q tests/ui/test_retained_recording_handoff.py; expected 24 PASS. Do not select AST-dependent UI suite in installed gate."
+    },
+    {
+      "action": "Coordinate #4167 permanent selector union after qualified reception, and require fresh exact source+installed product wheel; no direct canonical merge or unchanged CI restart."
+    },
+    {
+      "action": "Obtain new authorized supported Windows input/monitor endpoint evidence via existing #3846/#3853; exact command and prerequisites in #4227 comment 7688526312. Physical manual NVDA/audio and signed release remain separate."
+    }
+  ]
+}
