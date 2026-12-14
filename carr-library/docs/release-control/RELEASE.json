@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:42:05.161Z",
+  "updated_utc": "2026-12-14T17:47:52.589Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12561,6 +12561,92 @@
         }
       ]
     },
-    "next_action": "Consume exact-head product Source+Installed run 49350451540 (Windows job 151869985549; Ubuntu job 151869985974) and RES-08 source push run 49350451297 (Linux job 151869983811; Windows job 151869984450), plus the five exact PR source workflow runs recorded above. Inspect complete primary logs, JUnit, installed-origin receipts and artifact identity. Treat PR-triggered RES-08 run 49350468376 as a same-head duplicate route with no jobs; do not manually rerun it or count it as independent evidence. Keep PR #4380 Draft until all required exact-head gates are terminal PASS. Re-read #2204 and the receiver branch before any merge; use expected-head protection. No CEU promotion. D02-C keyboard/NVDA and audible acceptance, D03 linguistic/listening, D04 physical microphone/monitoring/listening, D08 physical output/listening/NVDA, D10 independent OCR/rights/human corpus/LibreOffice, and D17 P8/native/signed release remain separate."
+    "next_action": "Consume #4380 exact-head product and RES-08 gates and its five PR source workflows. In parallel, wait for exact donor runs #4372/49345888948, #4377/49347325603, #4337/49293246294 to become terminal. Do not reuse those runs for another SHA. After donor terminal PASS, re-read the then-current #2204 receiver and all listed preimages, compose only the qualified postimages into a new successor (do not move frozen #4380 while its runs are queued), then require fresh exact-head product Source+Installed plus the applicable source/native gates. Keep #4380 Draft; no CEU promotion.",
+    "coverage_boundary": "The 83-selector gate selects the current receiver versions of test_playback.py, test_ocr_languages.py and test_keyboard_manager.py. It does not contain the pending donor source/test postimages for the D08 cooperative Stop correction, D10 OCR capture-close correction, or D16 keymap-picker cleanup. Selector presence is not acceptance of those fixes.",
+    "pending_unintegrated_successors": [
+      {
+        "direction": "D08 / RES-08 cooperative Stop cleanup precedence",
+        "pr": 4372,
+        "head_sha": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09",
+        "base_head_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "run_id": 49345888948,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151853501651,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          },
+          {
+            "id": 151853502765,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          }
+        ],
+        "candidate_preimages": {
+          "playback_py": "fa4ffa7995d888f0be979b31d64b4d7d114e8bca",
+          "test_playback_py": "55ec85354f90a1a6dc9eb73919b404b8a4900d7d"
+        },
+        "donor_postimages": {
+          "playback_py": "d1ece1fe3c1f0ba4405b92be5e204f6e5e7a0c39",
+          "test_playback_py": "d01a4838258952dfacee13056a8fa907f9173ef6"
+        },
+        "note": "Not included in #4380. Apply only after exact donor run is terminal; then re-read current receiver and require a new exact-head source/product gate."
+      },
+      {
+        "direction": "D10 / RES-10 OCR inventory capture close and consumer retry",
+        "pr": 4377,
+        "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+        "run_id": 49347325603,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151858677391,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151858677999,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ],
+        "prepared_scratch_successor": "ca287b1408c004e0f501217d347e92a10c09925d",
+        "scratch_successor_status": "not executed",
+        "candidate_preimages": {
+          "ocr_languages_py": "225f009d5b807de336e0852dc10b89352df95d64",
+          "test_ocr_languages_py": "59c8748da35361033afddad18333052fd0dfec92"
+        },
+        "scratch_postimages": {
+          "ocr_languages_py": "a568ce3e5c542c35ca4097e30935a6654c034304",
+          "test_ocr_languages_py": "d95fcabce583a9b5306d6f9daf26d645a540450e"
+        },
+        "note": "The scratch successor includes the ExitStack second-allocation cleanup fix and public discover_languages consumer retry test. Run 49347325603 is on old PR head 58f6f4d and cannot qualify scratch head ca287b1."
+      },
+      {
+        "direction": "D16 / RES-13 keymap picker cleanup primary exception",
+        "pr": 4337,
+        "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+        "base_head_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+        "run_id": 49293246294,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151665862455,
+            "name": "source-native",
+            "status": "queued"
+          }
+        ],
+        "candidate_preimages": {
+          "keyboard_settings_py": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+          "test_keyboard_manager_py": "95ae25f9cd7a30a6c0320c49f596bfb9fe51175a"
+        },
+        "donor_postimages": {
+          "keyboard_settings_py": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
+          "test_keyboard_manager_py": "0bfc6ee2f3841726d5eeface9b196150ee06eb78"
+        },
+        "note": "Not included in #4380. Donor PR base is older than current receiver; re-read both preimages on the fresh receiver before composing a successor."
+      }
+    ]
   }
 }
