@@ -1,4 +1,5 @@
 """Native presentation of explicit local schedule choices; no executor or timer."""
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import json
 
@@ -56,6 +57,10 @@ _UK = {
     '&Arm selected for this window': 'Дозволити запуск вибраного в цьому вікні (&A)',
     '&Disable saved time': 'Вимкнути збережений розклад (&D)',
     '&Close review': 'Закрити перегляд (&C)',
+    'The schedule review dialog did not confirm closure.':
+        'Закриття діалогу перегляду розкладу не підтверджено.',
+    'Schedule review dialog cleanup also failed: {error}':
+        'Також не вдалося закрити діалог перегляду розкладу: {error}',
 }
 
 
@@ -104,6 +109,29 @@ def plan_text(plan):
     return value
 
 
+@contextmanager
+def _schedule_dialog_lifetime(dialog, translate, settled):
+    """Withhold modal authority until cleanup is acknowledged; preserve the primary error."""
+    def destroy():
+        if dialog.Destroy() is False:
+            raise RuntimeError(translate('The schedule review dialog did not confirm closure.'))
+
+    try:
+        yield
+    except BaseException as error:
+        settled[0] = True
+        try:
+            destroy()
+        except BaseException as cleanup:
+            error.add_note(translate('Schedule review dialog cleanup also failed: {error}', error=cleanup))
+        raise
+    else:
+        # Native Escape/close can return without invoking our finish callback.
+        # Never dispatch a queued button or selection event during destruction.
+        settled[0] = True
+        destroy()
+
+
 def choose_time(parent, plan, plan_sha256):
     """Return only a chosen UTC window after the exact plan is displayed."""
     import wx
@@ -114,7 +142,8 @@ def choose_time(parent, plan, plan_sha256):
         raise ValueError(_(str(error))) from error
     dialog = wx.Dialog(parent, title=_('Schedule this exact reviewed plan'),
                        size=(860, 720), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    try:
+    settled = [False]
+    with _schedule_dialog_lifetime(dialog, _, settled):
         dialog.SetName(_('Assistant schedule time'))
         layout = wx.BoxSizer(wx.VERTICAL)
         def field(label, value, style=0, proportion=0):
@@ -132,7 +161,7 @@ def choose_time(parent, plan, plan_sha256):
             'Saving a time does not run or arm the job. Open Local schedules and explicitly arm it for this window. '
             'Closing the assistant disarms it; missed or uncertain attempts need review.')), 0, wx.ALL | wx.EXPAND, 5)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        result, settled = [None], [False]
+        result = [None]
         def finish(code):
             if not settled[0]:
                 settled[0] = True
@@ -168,8 +197,6 @@ def choose_time(parent, plan, plan_sha256):
         dialog.SetEscapeId(wx.ID_CANCEL)
         preview.SetFocus()
         return result[0] if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
 
 
 def choose_schedule(parent, rows, armed=()):
@@ -182,7 +209,8 @@ def choose_schedule(parent, rows, armed=()):
         raise ValueError(_('No local schedules have been saved. Preview a plan, then choose Schedule reviewed plan.'))
     dialog = wx.Dialog(parent, title=_('Local schedules — foreground arming'),
                        size=(900, 760), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    try:
+    settled = [False]
+    with _schedule_dialog_lifetime(dialog, _, settled):
         dialog.SetName(_('Assistant local schedules'))
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(dialog, label=_('Saved concrete schedules')), 0, wx.ALL, 4)
@@ -198,7 +226,7 @@ def choose_schedule(parent, rows, armed=()):
             'Arm permits one attempt in the saved time window while this assistant stays open. '
             'There is no startup service or automatic replay. Restored, expired or uncertain jobs require explicit review.')),
             0, wx.EXPAND | wx.ALL, 5)
-        result, buttons, reviewed, settled = [None], {}, [None], [False]
+        result, buttons, reviewed = [None], {}, [None]
         def finish(code):
             if not settled[0]:
                 settled[0] = True
@@ -253,5 +281,3 @@ def choose_schedule(parent, rows, armed=()):
         refresh()
         choices.SetFocus()
         return result[0] if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
