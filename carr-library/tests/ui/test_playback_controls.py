@@ -1403,12 +1403,41 @@ def test_audio_studio_inventory_callback_does_not_retain_closed_dialog(monkeypat
     future.set_result(())
     assert callbacks == []
 
-def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
-    import threading
+def test_audio_studio_inventory_single_flight_is_shared_across_dialogs(monkeypatch):
+    import gc
+    import weakref
     import carr_library.audio.playback as playback_module
     import carr_library.audio.playback_devices as devices_module
     import carr_library.ui.audio_studio as studio_module
     from carr_library.ui.audio_studio import _DaemonSingleWorkerExecutor
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    library = SimpleNamespace(rows=(selected,))
+    first_entered = threading.Event()
+    release_first = threading.Event()
+    state_lock = threading.Lock()
+    calls = []
+    active = 0
+    peak_active = 0
+
+    def inventory(native, *, check):
+        nonlocal active, peak_active
+        with state_lock:
+            calls.append(threading.get_ident())
+            call_number = len(calls)
+            active += 1
+            peak_active = max(peak_active, active)
+        try:
+            check()
+            if call_number == 1:
+                first_entered.set()
+                if not release_first.wait(timeout=1.5):
+                    raise AssertionError("first inventory was not released by the test")
+            check()
+            return tuple(native.rows)
+        finally:
+            with state_lock:
+                active -= 1
 
     class Choice:
         def SetItems(self, values):
@@ -1417,85 +1446,107 @@ def test_audio_studio_two_dialogs_do_not_overlap_native_inventory(monkeypatch):
         def SetSelection(self, index):
             self.selection = index
 
-    class CallbackQueue:
-        def __init__(self):
-            self.callbacks = []
-            self.scheduled = threading.Event()
+    executors = []
 
-        def call_after(self, callback):
-            self.callbacks.append(callback)
-            self.scheduled.set()
-
-    def make_dialog():
-        callbacks, messages = CallbackQueue(), []
+    def make_dialog(name):
         dialog = object.__new__(AudioStudioDialog)
         dialog.playback_device = Choice()
         dialog.playback_device_bindings = [None]
         dialog.playback_device_ids = [None]
-        dialog.wx = SimpleNamespace(CallAfter=callbacks.call_after)
-        dialog._message = lambda message, focus=False: messages.append((message, focus))
-        dialog._playback_inventory_executor = _DaemonSingleWorkerExecutor()
         dialog._playback_device_generation = 0
         dialog._playback_inventory_future = None
         dialog.closed = False
         dialog.close_pending = False
-        return dialog, callbacks, messages
+        messages = []
+        message_applied = threading.Event()
+
+        def show_message(message, **kwargs):
+            messages.append(message)
+            message_applied.set()
+
+        dialog._message = show_message
+        dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+        executor = _DaemonSingleWorkerExecutor(thread_name_prefix=name)
+        dialog._playback_inventory_executor = executor
+        executors.append(executor)
+        return dialog, messages, message_applied, executor
 
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
-    monkeypatch.setattr(playback_module, "playback_capabilities",
-                        lambda: pytest.fail("Windows inventory must use the shared identity path"))
-    monkeypatch.setattr(studio_module, "_studio_text",
-                        lambda _studio, message, **values: message.format(**values))
     monkeypatch.setattr(devices_module, "_INVENTORY_LOCK", threading.Lock())
-    monkeypatch.setattr(devices_module, "_winmm", lambda: object())
-
-    started, release = threading.Event(), threading.Event()
-    calls, active, peak = [0], [0], [0]
-    state_lock = threading.Lock()
-
-    def inventory(_library, *, check):
-        with state_lock:
-            calls[0] += 1
-            active[0] += 1
-            peak[0] = max(peak[0], active[0])
-            call_number = calls[0]
-        try:
-            if call_number == 1:
-                started.set()
-                assert release.wait(timeout=1.5)
-            return ()
-        finally:
-            with state_lock:
-                active[0] -= 1
-
+    monkeypatch.setattr(devices_module, "_winmm", lambda: library)
     monkeypatch.setattr(devices_module, "_inventory", inventory)
-    first, first_callbacks, first_messages = make_dialog()
-    second, second_callbacks, second_messages = make_dialog()
+    monkeypatch.setattr(
+        playback_module, "playback_capabilities",
+        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+    monkeypatch.setattr(
+        studio_module, "_studio_text",
+        lambda _studio, message, **values: message.format(**values))
+
+    first_dialog = second_dialog = third_dialog = None
     try:
-        first.reload_playback_devices(event=object())
-        assert started.wait(timeout=1.5)
+        # The first UI request enters the shared native-enumerator boundary.
+        first_dialog, _, _, first_executor = make_dialog("test-inventory-first")
+        first_dialog.reload_playback_devices(event=object())
+        first_future = first_dialog._playback_inventory_future
+        assert first_entered.wait(timeout=1)
+        assert first_dialog.playback_device.items == ["Windows default output"]
 
-        second.reload_playback_devices(event=object())
-        assert second_callbacks.scheduled.wait(timeout=1.5)
-        second_callbacks.callbacks.pop(0)()
-        assert second.playback_device_bindings == [None]
-        assert second.playback_device_ids == [None]
-        assert "already running" in second_messages[-1][0]
+        # Closing the first dialog must not retain it while WinMM is blocked.
+        first_ref = weakref.ref(first_dialog)
+        first_dialog._shutdown_playback_inventory()
+        del first_dialog
+        first_dialog = None
+        gc.collect()
+        assert first_ref() is None
 
+        # A second dialog must be rejected by output_devices() before another
+        # _inventory call, while Windows default remains usable.
+        second_dialog, second_messages, second_applied, _ = make_dialog(
+            "test-inventory-second")
+        second_dialog.reload_playback_devices(event=object())
+        second_future = second_dialog._playback_inventory_future
+        with pytest.raises(TimeoutError, match="already running"):
+            second_future.result(timeout=1)
+        assert second_applied.wait(timeout=1)
+        assert second_dialog.playback_device.items == ["Windows default output"]
+        assert second_dialog.playback_device.selection == 0
+        assert second_dialog.playback_device_bindings == [None]
+        assert second_dialog.playback_device_ids == [None]
+        assert any("already running" in message for message in second_messages)
+        assert any("Windows default output remains available" in message
+                   for message in second_messages)
+        assert len(calls) == 1
+        assert peak_active == 1
+
+        # Once the original two-pass inventory completes, a third dialog retries.
+        release_first.set()
+        assert first_future.result(timeout=2) == (selected,)
+        first_executor._thread.join(timeout=2)
+        assert not first_executor._thread.is_alive()
+
+        third_dialog, _, third_applied, _ = make_dialog("test-inventory-third")
+        third_dialog.reload_playback_devices(event=object())
+        third_future = third_dialog._playback_inventory_future
+        assert third_future.result(timeout=2) == (selected,)
+        assert third_applied.wait(timeout=1)
+        assert third_dialog.playback_device_bindings == [None, selected]
+        assert third_dialog.playback_device_ids == [None, 3]
+        assert third_dialog.playback_device.items == [
+            "Windows default output", "Output 4: Headphones"]
+        # Each successful request performs two stable-inventory passes; the
+        # rejected second dialog performs no native inventory call.
+        assert len(calls) == 4
+        assert peak_active == 1
     finally:
-        release.set()
+        release_first.set()
+        for dialog in (second_dialog, third_dialog):
+            if dialog is not None:
+                dialog._shutdown_playback_inventory()
+        for executor in executors:
+            executor.shutdown(wait=False, cancel_futures=True)
+        for executor in executors:
+            thread = executor._thread
+            if thread is not None:
+                thread.join(timeout=2)
+                assert not thread.is_alive()
 
-    assert first_callbacks.scheduled.wait(timeout=1.5)
-    first_callbacks.callbacks.pop(0)()
-    assert calls[0] == 2  # both passes belong to the first dialog only
-    assert peak[0] == 1
-    assert first.playback_device_bindings == [None]
-    assert first.playback_device.items == ["Windows default output"]
-    assert first_messages[-1] == ("Windows reports no audio output device.", True)
-
-    for dialog in (first, second):
-        dialog._shutdown_playback_inventory()
-        worker = dialog._playback_inventory_executor._thread
-        if worker is not None:
-            worker.join(timeout=1)
-            assert not worker.is_alive()
