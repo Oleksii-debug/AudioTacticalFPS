@@ -16,6 +16,7 @@ import queue
 from pathlib import Path
 import shutil
 import threading
+import weakref
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -1022,6 +1023,19 @@ from ..audio.player import WavePlayer as LocalPlayback
 def _studio_text(studio, message, **values):
     language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
     return studio_text(language, message, **values)
+
+
+_PLAYBACK_INVENTORY_LOCK = threading.Lock()
+
+
+def _run_playback_inventory_single_flight(enumerator):
+    """Bound native WinMM discovery to one in-flight call per process."""
+    if not _PLAYBACK_INVENTORY_LOCK.acquire(blocking=False):
+        raise TimeoutError('Playback output discovery is already in progress. Retry later.')
+    try:
+        return enumerator()
+    finally:
+        _PLAYBACK_INVENTORY_LOCK.release()
 
 
 class _DaemonSingleWorkerExecutor:
@@ -3147,14 +3161,14 @@ class AudioStudioDialog:
             raise ValueError('Choose an available playback output.')
         return bindings[selected]
 
-    def _apply_playback_device_inventory(self, *, available, reason, identified, identity_error, event):
+    def _apply_playback_device_inventory(self, *, available, reason, identified, identity_error, notify):
         self.playback_device_bindings = [None, *identified]
         self.playback_device_ids = [None, *[row.index for row in identified]]
         self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
             [_studio_text(self, 'Output {number}: {name}', number=row.index + 1, name=row.name)
              for row in identified])
         self.playback_device.SetSelection(0)
-        if event is not None:
+        if notify:
             if not available:
                 message = reason
             elif identity_error:
@@ -3197,13 +3211,18 @@ class AudioStudioDialog:
             if previous is not None:
                 previous.cancel()
             try:
-                future = self._playback_inventory_executor.submit(identified_output_devices)
+                future = self._playback_inventory_executor.submit(
+                    lambda: _run_playback_inventory_single_flight(identified_output_devices))
             except RuntimeError as exc:
                 if not getattr(self, 'closed', False):
                     self._apply_playback_device_inventory(
-                        available=True, reason=None, identified=(), identity_error=str(exc), event=event)
+                        available=True, reason=None, identified=(), identity_error=str(exc), notify=event is not None)
                 return
             self._playback_inventory_future = future
+
+            dialog_ref = weakref.ref(self)
+            call_after = self.wx.CallAfter
+            notify = event is not None
 
             def completed(done):
                 try:
@@ -3213,17 +3232,20 @@ class AudioStudioDialog:
                     inventory, error = (), exc
 
                 def apply():
-                    if (getattr(self, 'closed', False) or getattr(self, 'close_pending', False)
-                            or generation != self._playback_device_generation):
+                    dialog = dialog_ref()
+                    if dialog is None:
                         return
-                    window = getattr(self, 'dialog', None)
+                    if (getattr(dialog, 'closed', False) or getattr(dialog, 'close_pending', False)
+                            or generation != dialog._playback_device_generation):
+                        return
+                    window = getattr(dialog, 'dialog', None)
                     try:
                         if window is not None and window.IsBeingDeleted():
                             return
                     except Exception:
                         return
-                    if getattr(self, '_playback_inventory_future', None) is done:
-                        self._playback_inventory_future = None
+                    if getattr(dialog, '_playback_inventory_future', None) is done:
+                        dialog._playback_inventory_future = None
                     if error is None:
                         available = bool(inventory)
                         reason = None if available else 'Windows reports no audio output device.'
@@ -3239,15 +3261,15 @@ class AudioStudioDialog:
                         available, reason, identified, identity_error = True, None, (), str(error)
                     else:
                         available, reason, identified, identity_error = True, None, (), str(error)
-                    self._apply_playback_device_inventory(
+                    dialog._apply_playback_device_inventory(
                         available=available, reason=reason, identified=identified,
-                        identity_error=identity_error, event=event)
+                        identity_error=identity_error, notify=notify)
 
                 try:
-                    self.wx.CallAfter(apply)
+                    call_after(apply)
                 except Exception:
-                    # The native window may be shutting down; the generation
-                    # and closed checks above remain the authority for updates.
+                    # The native window may be shutting down; the weak reference
+                    # and generation checks remain the authority for updates.
                     return
 
             future.add_done_callback(completed)
@@ -3256,7 +3278,7 @@ class AudioStudioDialog:
         capabilities = playback_capabilities()
         self._apply_playback_device_inventory(
             available=capabilities['available'], reason=capabilities['reason'],
-            identified=(), identity_error=None, event=event)
+            identified=(), identity_error=None, notify=event is not None)
 
     def _stop_for_project_change(self):
         self._cancel_content_request()

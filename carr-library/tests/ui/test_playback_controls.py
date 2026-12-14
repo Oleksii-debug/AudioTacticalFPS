@@ -3,6 +3,7 @@ from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import replace
 from hashlib import sha256
+import gc
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +11,7 @@ from tempfile import TemporaryDirectory
 import threading
 from types import SimpleNamespace
 import wave
+import weakref
 
 import pytest
 
@@ -61,6 +63,89 @@ def test_playback_inventory_worker_is_daemon_and_shutdown_does_not_wait():
     finally:
         release.set()
         executor.shutdown(wait=False, cancel_futures=True)
+
+
+def test_playback_inventory_single_flight_rejects_overlap_and_releases_after_error():
+    from carr_library.ui.audio_studio import (
+        _PLAYBACK_INVENTORY_LOCK, _run_playback_inventory_single_flight)
+
+    calls = []
+    assert _PLAYBACK_INVENTORY_LOCK.acquire(blocking=False)
+    try:
+        with pytest.raises(TimeoutError, match="already in progress"):
+            _run_playback_inventory_single_flight(lambda: calls.append("unexpected"))
+        assert calls == []
+    finally:
+        _PLAYBACK_INVENTORY_LOCK.release()
+
+    assert _run_playback_inventory_single_flight(lambda: ("first",)) == ("first",)
+
+    def fail():
+        raise OSError("native inventory failure")
+
+    with pytest.raises(OSError, match="native inventory failure"):
+        _run_playback_inventory_single_flight(fail)
+    assert _run_playback_inventory_single_flight(lambda: ("after-error",)) == ("after-error",)
+
+
+def test_audio_studio_inventory_callback_does_not_retain_closed_dialog(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class DeferredExecutor:
+        def __init__(self):
+            self.operation = None
+            self.future = Future()
+            self.shutdown_calls = 0
+
+        def submit(self, operation):
+            self.operation = operation
+            return self.future
+
+        def shutdown(self, wait=False, cancel_futures=True):
+            self.shutdown_calls += 1
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    callbacks = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog.playback_device_bindings = [None]
+    dialog.playback_device_ids = [None]
+    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    dialog._message = lambda *args, **kwargs: pytest.fail("closed dialog must not receive inventory messages")
+    dialog._playback_inventory_executor = DeferredExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+    monkeypatch.setattr(devices_module, "output_devices", lambda: (selected,))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    future = dialog._playback_inventory_executor.future
+    assert future.set_running_or_notify_cancel()
+    dialog_ref = weakref.ref(dialog)
+    dialog.closed = True
+    dialog._shutdown_playback_inventory()
+    del dialog
+    gc.collect()
+    assert dialog_ref() is None
+
+    future.set_result((selected,))
+    assert len(callbacks) == 1
+    callbacks.pop(0)()
 
 
 def recording(path):
