@@ -465,3 +465,156 @@ def test_speaker_import_honors_stop_between_read_and_decode(project, monkeypatch
     with pytest.raises(InterruptedError):
         edits.import_speakers(project, 'unused.json', cancelled=lambda: stopped)
     assert project == before
+
+
+@pytest.mark.parametrize('phase,expected', [
+    ('metadata', InterruptedError),
+    ('eof', InterruptedError),
+    ('limit', InterruptedError),
+    ('normal', None),
+    ('oversize', ValueError),
+    ('settlement_error', RuntimeError),
+])
+def test_load_project_settles_stop_before_final_read_diagnostics(
+        project, tmp_path, monkeypatch, phase, expected):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    path = tmp_path / 'субтитри.json'
+    raw = edits._bytes(project)
+    path.write_bytes(raw)
+    digest = sha256(raw).hexdigest()
+    stopped, finalized = False, []
+    real_regular, real_reader = edits.regular, edits.jobs.verified_reader
+
+    def observe_size(value):
+        nonlocal stopped
+        info = real_regular(value)
+        if phase == 'metadata':
+            stopped = True
+        if phase == 'limit':
+            # A file may grow after the initial size observation.
+            return SimpleNamespace(st_size=len(raw) - 1)
+        return info
+
+    @contextmanager
+    def reader(value):
+        nonlocal stopped
+        with real_reader(value) as stream:
+            class ReadBoundary:
+                def read(self, size):
+                    nonlocal stopped
+                    block = stream.read(size)
+                    if ((phase == 'eof' and not block)
+                            or (phase == 'limit' and block)):
+                        stopped = True
+                    return block
+
+            yield ReadBoundary()
+            finalized.append(True)
+            if ((phase in ('eof', 'limit') and stopped)
+                    or phase == 'settlement_error'):
+                raise RuntimeError('controlled final identity observation failure')
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(edits, 'regular', observe_size)
+        scoped.setattr(edits.jobs, 'verified_reader', reader)
+        if phase in ('metadata', 'limit', 'oversize'):
+            scoped.setattr(edits, 'MAX_BYTES', len(raw) - 1)
+        if expected is None:
+            assert edits.load_project(path, cancelled=lambda: stopped) == (project, digest)
+        else:
+            with pytest.raises(expected):
+                edits.load_project(path, cancelled=lambda: stopped)
+        if phase in ('eof', 'limit'):
+            assert not finalized
+
+    assert path.read_bytes() == raw
+    assert edits.load_project(path) == (project, digest)
+
+
+@pytest.mark.parametrize('kind', ['stop', 'io', 'validation'])
+@pytest.mark.parametrize('cleanup_mode', ['normal', 'remove', 'replace'])
+def test_edited_export_retains_primary_through_owned_stage_cleanup(
+        project, tmp_path, monkeypatch, kind, cleanup_mode):
+    root = tmp_path / 'library'
+    root.mkdir()
+    saved_path = tmp_path / 'Старий проєкт.json'
+    saved = edits.save_project(project, saved_path, private_root=root)
+    old_bytes = saved_path.read_bytes()
+    loaded, digest = edits.load_project(saved_path)
+    assert loaded == project and digest == saved['sha256']
+    target = tmp_path / 'Субтитри retry'
+    stopped = False
+    primary = {'stop': None, 'io': OSError('Primary subtitle I/O failure'),
+               'validation': ValueError('Primary subtitle validation failure')}[kind]
+    sync, remove = edits.jobs._sync_directory, shutil.rmtree
+    stages = []
+    displaced = tmp_path / 'retained-original-stage'
+
+    def fail_after_sync(path):
+        nonlocal stopped
+        sync(path)
+        if not path.name.startswith('.subtitle-export-'):
+            return
+        stages.append(path)
+        if cleanup_mode == 'replace':
+            path.rename(displaced)
+            path.mkdir()
+            (path / 'foreign.txt').write_bytes(b'Unrelated replacement must survive')
+        if kind == 'stop':
+            stopped = True
+            return
+        raise primary
+
+    def fail_stage_remove(path, *args, **kwargs):
+        if stages and Path(path) == stages[0]:
+            raise OSError('Synthetic owned-stage cleanup failure')
+        return remove(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(edits.jobs, '_sync_directory', fail_after_sync)
+        if cleanup_mode == 'remove':
+            patch.setattr(shutil, 'rmtree', fail_stage_remove)
+        with pytest.raises(InterruptedError if kind == 'stop' else type(primary)) as caught:
+            edits.export_project(loaded, target, private_root=root, cancelled=lambda: stopped)
+        if kind == 'stop':
+            assert 'Transcription stopped.' in str(caught.value)
+        else:
+            assert caught.value is primary
+        notes = getattr(caught.value, '__notes__', ())
+        assert any('stage cleanup also failed' in note for note in notes) == (cleanup_mode != 'normal')
+
+    assert not target.exists()
+    stage, = stages
+    retained = None
+    if cleanup_mode == 'normal':
+        assert not stage.exists()
+    elif cleanup_mode == 'replace':
+        assert (stage / 'foreign.txt').read_bytes() == b'Unrelated replacement must survive'
+        retained = displaced
+    else:
+        retained = stage
+    old_receipt = (retained / 'edited-export.json').read_bytes() if retained else None
+    assert saved_path.read_bytes() == old_bytes
+    assert edits.load_project(saved_path) == (project, digest)
+
+    stopped = False
+    result = edits.export_project(loaded, target, private_root=root, cancelled=lambda: stopped)
+    assert result['status'] == 'complete' and result['files'] == 6
+    receipt = json.loads((target / 'edited-export.json').read_bytes())
+    assert receipt['source'] == project['source'] and receipt['inference_performed'] is False
+    assert {row['path'] for row in receipt['outputs']} == {
+        'transcript.txt', 'transcript.srt', 'transcript.vtt', 'transcript.json', 'subtitle-project.json'}
+    for row in receipt['outputs']:
+        raw = (target / row['path']).read_bytes()
+        assert len(raw) == row['bytes'] and sha256(raw).hexdigest() == row['sha256']
+        expected = (edits._bytes(project) if row['path'] == 'subtitle-project.json'
+                    else edits.render(project, Path(row['path']).suffix[1:]))
+        assert raw == expected
+    assert edits.load_project(target / 'subtitle-project.json')[0] == project
+    assert saved_path.read_bytes() == old_bytes
+    if retained:
+        assert (retained / 'edited-export.json').read_bytes() == old_receipt
+    if cleanup_mode == 'replace':
+        assert (stage / 'foreign.txt').read_bytes() == b'Unrelated replacement must survive'
