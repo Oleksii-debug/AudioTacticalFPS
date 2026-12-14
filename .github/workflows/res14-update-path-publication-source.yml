@@ -301,7 +301,8 @@ jobs:
           (root / 'identity.json').write_text(json.dumps({'source_commit': head, 'files': hashes, 'scope': 'two real subprocesses, file and directory; not installation or release'}, indent=2) + '\n', encoding='utf-8')
           PY
       - name: Install only the standalone test runner
-        run: python -m pip install --only-binary=:all: pytest==9.0.2
+        run: |
+          python -m pip install --only-binary=:all: pytest==9.0.2
       - name: Execute both actual competing publication cases
         run: |
           set -euo pipefail
