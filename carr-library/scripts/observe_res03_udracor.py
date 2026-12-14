@@ -43,11 +43,27 @@ def flatten(node):
     return ' '.join(''.join(node.itertext()).split())
 
 
+def inline_stages(node):
+    # The pinned TEI corpus embeds stage directions inside spoken paragraphs.
+    # Preserve the mixed-content order; reject any other inline XML.
+    for child in node:
+        require(tag(child) == 'stage' and not list(child), 'unhandled inline markup: ' + tag(child))
+        yield child
+
+
+def spoken_part(node):
+    require(tag(node) in ('p', 'l'), 'not spoken content')
+    return ' '.join(''.join([node.text or '', *(child.tail or '' for child in inline_stages(node))]).split())
+
+
 def leaves(node, allowed_containers, allowed_leaves):
     for child in node:
         kind = tag(child)
         if kind in allowed_leaves:
-            require(not list(child), 'unhandled inline markup: ' + kind)
+            if kind in ('p', 'l'):
+                list(inline_stages(child))
+            else:
+                require(not list(child), 'unhandled inline markup: ' + kind)
             yield child
         elif kind in allowed_containers:
             require(not (child.text or '').strip(), 'unhandled container text')
@@ -105,9 +121,12 @@ def gold(elements):
         if tag(node) != 'sp':
             continue
         label, parts = speech_parts(node)
-        spoken = ' '.join(filter(None, (flatten(x) for x in parts if tag(x) in ('p', 'l'))))
+        spoken = ' '.join(filter(None, (spoken_part(x) for x in parts if tag(x) in ('p', 'l'))))
         require(bool(spoken), 'empty gold speech')
-        result.append((i, label, spoken, any(tag(x) == 'stage' for x in parts)))
+        has_stage = any(tag(x) == 'stage' or
+                        (tag(x) in ('p', 'l') and any(inline_stages(x)))
+                        for x in parts)
+        result.append((i, label, spoken, has_stage))
     return result
 
 
@@ -187,7 +206,20 @@ def self_test():
         pass
     else:
         raise ValueError('unsupported inline accepted')
-    print('6 harness checks PASS (synthetic only)')
+    mixed = nodes(xml.replace('<p>Так.</p><stage>(тихо)</stage><lg><l>Ні!</l></lg>',
+                              '<p>Так. <stage>(тихо)</stage> Ну<stage>(пауза)</stage>!</p>'
+                              '<lg><l><stage>(голосно)</stage>Ні!</l></lg>'))
+    require(projection(mixed)[1] == 'Анна: Так. (тихо) Ну(пауза)! (голосно)Ні!', 'mixed projection')
+    require(gold(mixed)[0] == (1, 'Анна', 'Так. Ну! Ні!', True), 'mixed gold')
+    only_stage = nodes(xml.replace('<p>Так.</p>', '<p><stage>(тихо)</stage></p>'))
+    require(gold(only_stage)[0] == (1, 'Анна', 'Ні!', True), 'stage-only paragraph')
+    try:
+        projection(nodes(xml.replace('<p>Так.</p>', '<p><stage><hi>Ні.</hi></stage></p>')))
+    except ValueError:
+        pass
+    else:
+        raise ValueError('unsupported nested markup accepted')
+    print('10 harness checks PASS (synthetic only)')
 
 
 def main():
