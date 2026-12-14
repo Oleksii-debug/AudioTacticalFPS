@@ -4996,7 +4996,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T18:14:03.874Z",
+  "updated_utc": "2026-12-14T18:15:37.051Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9976,12 +9976,6 @@
           "ubuntu_job": 151869983811,
           "windows_job": 151869984450
         },
-        "duplicate_run": {
-          "id": 49350468376,
-          "status": "pending",
-          "jobs_materialized": 0,
-          "independent_evidence": false
-        },
         "missing_selectors": [
           "test_catalog.py",
           "test_res01_named_openvoice_output_authority.py",
@@ -9992,7 +9986,66 @@
           "head": "0fc311d1a4b747b4d521a53c1bd04708f63c1968",
           "parent": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
           "files": 2
-        }
+        },
+        "res08_integrated_source_run": {
+          "id": 49350468376,
+          "status": "pending",
+          "jobs_materialized": 0,
+          "name": "RES-08 integrated player and converter source qualification"
+        },
+        "source_workflows": [
+          {
+            "id": 49350468285,
+            "name": "RES-03 source-bound dialogue review",
+            "status": "queued",
+            "jobs": [
+              151870049601,
+              151870052246
+            ]
+          },
+          {
+            "id": 49350468259,
+            "name": "RES-01 OmniVoice receiver source qualification",
+            "status": "queued",
+            "jobs": [
+              151870047455,
+              151870048285
+            ]
+          },
+          {
+            "id": 49350468255,
+            "name": "RES-01 OpenVoice PCM receiver source qualification",
+            "status": "queued",
+            "jobs": [
+              151870056393,
+              151870056492
+            ]
+          },
+          {
+            "id": 49350468864,
+            "name": "RES-12 durable import and Save All source acceptance",
+            "status": "queued",
+            "jobs": [
+              151870053161,
+              151870054518
+            ]
+          },
+          {
+            "id": 49350468450,
+            "name": "RES-04 recording preview selection",
+            "status": "queued",
+            "jobs": [
+              151870048536,
+              151870049335
+            ]
+          },
+          {
+            "id": 49350468376,
+            "name": "RES-08 integrated player and converter source qualification",
+            "status": "pending",
+            "jobs": []
+          }
+        ]
       },
       "donor_runs": [
         {
@@ -10046,6 +10099,6 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709142584"
     ],
-    "next_action": "Do not bulk-merge resonance/cloud-handoff: it diverges 2094 ahead and 441 behind canonical. Keep #4380 Draft and do not count queued runs. Consume the exact #2204, #4380 product/RES-08 and donor source runs; inspect primary logs, JUnit, checkout SHA and installed-wheel origin. The 83-selector set already includes D03 reporting-context; only three other selector files remain missing. After all required runs are terminal PASS and donor postimages are received, fast-forward #4380 to prepared D03 temporal successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b, then require fresh exact-head product Source+Installed and RES-08 runs. The current GitHub connector exposes no Actions cancel operation; an Actions-authorized maintainer must cancel only superseded queued run 49339015948 if desired. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
+    "next_action": "Do not bulk-merge resonance/cloud-handoff: it diverges 2094 ahead and 441 behind canonical. Keep #4380 Draft and do not count queued or pending runs. Consume exact #2204 product, #4380 product/RES-08/D03 and adjacent RES-01/04/12 source runs plus donor runs; inspect primary logs, JUnit, checkout SHA and installed-wheel origin. The 83-selector set already includes D03 reporting-context; only three other selector files remain missing. After all required exact-head runs are terminal PASS and donor postimages are received, fast-forward #4380 to prepared temporal successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b, then require fresh exact-head product Source+Installed, RES-08 and D03 source runs. The current GitHub connector exposes no Actions cancel operation; an Actions-authorized maintainer must cancel only superseded queued run 49339015948 if desired. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
   }
 }
