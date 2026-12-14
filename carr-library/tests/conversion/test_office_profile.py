@@ -1,11 +1,14 @@
 """Private profile ownership and independent resource bounds."""
+from hashlib import sha256
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import time
 
 import pytest
 
-from carr_library.conversion import office, office_profile
+from carr_library.conversion import ConversionService, office, office_profile
+from carr_library.conversion import service as service_module
 from carr_library.conversion.models import ConversionError
 
 
@@ -284,3 +287,102 @@ def test_profile_cleanup_process_control_precedence_and_retry(
         assert retry_path != path
     assert not retry_path.exists()
     assert original.read_bytes() == b'unchanged source'
+
+
+
+def test_conversion_service_keeps_legacy_source_after_profile_process_control_cleanup(
+        roots, monkeypatch):
+    root, stage = roots
+    source = stage / 'Старий-документ.doc'
+    original = bytes.fromhex('d0cf11e0a1b11ae1') + b'legacy-compound-document'
+    source.write_bytes(original)
+    output = stage / 'reading'
+    output.mkdir()
+
+    # A pinned-looking local inventory is sufficient for the service boundary:
+    # the worker is controlled below, while OfficeSelection still validates and
+    # hashes every ordinary installation component.
+    office_root = stage.parent / 'office-fixture'
+    for relative in (
+            'program/soffice', 'program/soffice.bin',
+            'share/registry/main.xcd', 'share/registry/writer.xcd',
+            'share/registry/calc.xcd', 'share/registry/impress.xcd'):
+        component = office_root / relative
+        component.parent.mkdir(parents=True, exist_ok=True)
+        component.write_bytes(('fixture:' + relative).encode('ascii'))
+    executable = office_root / 'program/soffice'
+
+    monkeypatch.setattr(office_profile, 'short_profile_root', lambda: root)
+    converter = ConversionService(output, input_roots=(source,), office=executable)
+
+    primary = InterruptedError('legacy Office worker stopped before publication')
+    cleanup = KeyboardInterrupt('private profile cleanup interrupted')
+    observed = {}
+    real_rmtree = office_profile.shutil.rmtree
+
+    def fail_only_the_owned_profile(value, *args, **kwargs):
+        if observed.get('failed_profile') is not None and Path(value) == observed['failed_profile']:
+            raise cleanup
+        return real_rmtree(value, *args, **kwargs)
+
+    def interrupted_worker(message, **kwargs):
+        profile, _ = office_profile.admit_profile(
+            message['adapter']['profile'], Path(message['source']).parent)
+        observed['failed_profile'] = profile
+        (profile / 'worker-owned').write_bytes(b'private worker state')
+        raise primary
+
+    monkeypatch.setattr(service_module, '_invoke', interrupted_worker)
+    monkeypatch.setattr(office_profile.shutil, 'rmtree', fail_only_the_owned_profile)
+
+    with pytest.raises(KeyboardInterrupt) as captured:
+        converter.extract(source, 'reading.txt')
+
+    assert captured.value is cleanup
+    assert any('Private LibreOffice profile operation also failed' in note
+               and 'InterruptedError' in note for note in cleanup.__notes__)
+    assert source.read_bytes() == original
+    assert list(output.iterdir()) == []
+    assert (observed['failed_profile'] / 'worker-owned').read_bytes() == b'private worker state'
+
+    # An explicit retry receives a new parent-owned profile. It publishes a
+    # normal reading result while leaving the failed operation's profile
+    # untouched until the test explicitly removes its synthetic residue.
+    monkeypatch.setattr(office_profile.shutil, 'rmtree', real_rmtree)
+
+    def successful_worker(message, **kwargs):
+        profile, _ = office_profile.admit_profile(
+            message['adapter']['profile'], Path(message['source']).parent)
+        observed['retry_profile'] = profile
+        assert profile != observed['failed_profile']
+        (profile / 'worker-owned').write_bytes(b'retry worker state')
+
+        text = 'Legacy Office reading copy.'
+        raw = text.encode('utf-8')
+        Path(message['output']).write_bytes(raw)
+        details = {
+            'engine': 'selected-libreoffice-doc',
+            'separator': '\\n\\n',
+            'segments': [{
+                'output_characters': [0, len(text)],
+                'text_sha256': sha256(raw).hexdigest(),
+                'printed_label': None,
+                'printed_label_verified': False,
+            }],
+            'warnings': [],
+            'source_sha256': message['sha256'],
+            'source_size': message['source_size'],
+        }
+        Path(message['report']).write_text(json.dumps(details), encoding='utf-8')
+        return {'state': 'complete', 'text_bytes': len(raw), 'records': 1}
+
+    monkeypatch.setattr(service_module, '_invoke', successful_worker)
+    result = converter.extract(source, 'reading.txt')
+
+    assert result.path.read_text(encoding='utf-8') == 'Legacy Office reading copy.'
+    assert result.report['source_sha256'] == sha256(original).hexdigest()
+    assert source.read_bytes() == original
+    assert len(list(output.iterdir())) == 2
+    assert not observed['retry_profile'].exists()
+    assert (observed['failed_profile'] / 'worker-owned').read_bytes() == b'private worker state'
+    real_rmtree(observed['failed_profile'])
