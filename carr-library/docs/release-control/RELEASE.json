@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:34:11Z",
+  "updated_utc": "2026-12-14T14:58:40Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -8437,7 +8437,7 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "observed_utc": "2026-12-14T14:31:40.977Z",
+    "observed_utc": "2026-12-14T14:58:40Z",
     "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING; CANDIDATE_NOT_ACCEPTED",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
@@ -8718,7 +8718,136 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
     ],
-    "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint."
+    "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint.",
+    "worker_review_checkpoint": {
+      "observed_utc": "2026-12-14T14:58:40Z",
+      "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+      "product_gate": {
+        "run_id": 49307245062,
+        "status": "pending",
+        "jobs": 0
+      },
+      "parent_source_admission": {
+        "run_id": 49307257225,
+        "status": "queued",
+        "job_id": 151714952098,
+        "scope": "source admission only; final build/install NOT_RUN"
+      },
+      "p8_prerequisites": [
+        {
+          "pr": 3933,
+          "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+          "run_id": 49289548082,
+          "status": "queued",
+          "jobs": [
+            151653077404,
+            151653077604
+          ]
+        },
+        {
+          "pr": 4324,
+          "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+          "run_id": 49263650054,
+          "status": "queued",
+          "jobs": [
+            151563709846,
+            151563710633
+          ]
+        }
+      ],
+      "reviewed_successors": [
+        {
+          "ceu": "D03-B",
+          "pr": 4344,
+          "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+          "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+          "run_id": 49307005104,
+          "status": "queued",
+          "jobs": [
+            151714045092,
+            151714045705,
+            151714045718,
+            151714045781,
+            151714045927
+          ],
+          "review_id": 6333230810,
+          "base_stale_ahead": 10
+        },
+        {
+          "ceu": "D08-C",
+          "pr": 4348,
+          "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+          "run_id": 49312700623,
+          "status": "queued",
+          "jobs": [
+            151734270594,
+            151734271224
+          ],
+          "review_id": 6333169398
+        },
+        {
+          "ceu": "D11-A follow-on",
+          "pr": 4350,
+          "head_sha": "7e0d8bfc1891cce4b21d8e71133b48dbac71c43c",
+          "run_id": 49314148518,
+          "status": "pending",
+          "jobs": [
+            151739444398,
+            151739445169
+          ],
+          "review_id": 6333155115
+        },
+        {
+          "ceu": "D16-B",
+          "pr": 4349,
+          "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+          "run_id": 49315603495,
+          "status": "queued",
+          "jobs": [
+            151744670455,
+            151744671580
+          ],
+          "review_id": 6333180006
+        }
+      ],
+      "accounting": {
+        "done": 33,
+        "in_progress": 9,
+        "blocked": 11,
+        "open": 1,
+        "total": 54,
+        "three_of_three_directions": [
+          11,
+          13,
+          14,
+          15
+        ]
+      },
+      "registry_changes": [
+        {
+          "file": "state/D03.json",
+          "commit": "45ad485ce58c258519e07e387e81adcaea40cd30"
+        },
+        {
+          "file": "state/D08.json",
+          "commit": "18ca1c28ee6edd1fb0052441ffcad80cc5576f09"
+        },
+        {
+          "file": "state/D11.json",
+          "commit": "0635d57530413bc003146655bdb67b2e08d47497"
+        },
+        {
+          "file": "state/D16.json",
+          "commit": "29ee252b94596a65ca3455b6c5f6c6594eb9631b"
+        },
+        {
+          "file": "state/D17.json",
+          "commit": "a7a0290430fb6b07da2dece9f8a76eeed8c891eb"
+        }
+      ],
+      "acceptance": "Static source review comments posted for PRs #4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+    }
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -9235,7 +9364,7 @@
     "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint."
   },
   "latest_apstep20_execution": {
-    "recorded_utc": "2026-12-14T14:30:41.739Z",
+    "recorded_utc": "2026-12-14T14:58:40Z",
     "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "receiver_tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
     "current_product_run": {
@@ -9334,7 +9463,7 @@
       }
     ],
     "acceptance": "One integrated source regression subgate is PASS: PR #4258 exact two-process file/directory publication test, both Linux and Windows, artifacts independently inspected and current receiver blob identities matched. This does not complete D17-B: the exact-head product parent run 49307245062 is still PENDING with zero jobs, and remaining source/native/installed/end-to-end/package/authorization criteria remain open. No CEU promotion.",
-    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.",
+    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.",
     "parent_source_admission": {
       "run_id": 49307257225,
       "status": "queued",
@@ -9399,6 +9528,135 @@
       ],
       "accepted_new_ceus": 0,
       "full_d17b_status": "IN_PROGRESS"
+    },
+    "worker_review_checkpoint": {
+      "observed_utc": "2026-12-14T14:58:40Z",
+      "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+      "product_gate": {
+        "run_id": 49307245062,
+        "status": "pending",
+        "jobs": 0
+      },
+      "parent_source_admission": {
+        "run_id": 49307257225,
+        "status": "queued",
+        "job_id": 151714952098,
+        "scope": "source admission only; final build/install NOT_RUN"
+      },
+      "p8_prerequisites": [
+        {
+          "pr": 3933,
+          "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+          "run_id": 49289548082,
+          "status": "queued",
+          "jobs": [
+            151653077404,
+            151653077604
+          ]
+        },
+        {
+          "pr": 4324,
+          "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+          "run_id": 49263650054,
+          "status": "queued",
+          "jobs": [
+            151563709846,
+            151563710633
+          ]
+        }
+      ],
+      "reviewed_successors": [
+        {
+          "ceu": "D03-B",
+          "pr": 4344,
+          "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+          "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+          "run_id": 49307005104,
+          "status": "queued",
+          "jobs": [
+            151714045092,
+            151714045705,
+            151714045718,
+            151714045781,
+            151714045927
+          ],
+          "review_id": 6333230810,
+          "base_stale_ahead": 10
+        },
+        {
+          "ceu": "D08-C",
+          "pr": 4348,
+          "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+          "run_id": 49312700623,
+          "status": "queued",
+          "jobs": [
+            151734270594,
+            151734271224
+          ],
+          "review_id": 6333169398
+        },
+        {
+          "ceu": "D11-A follow-on",
+          "pr": 4350,
+          "head_sha": "7e0d8bfc1891cce4b21d8e71133b48dbac71c43c",
+          "run_id": 49314148518,
+          "status": "pending",
+          "jobs": [
+            151739444398,
+            151739445169
+          ],
+          "review_id": 6333155115
+        },
+        {
+          "ceu": "D16-B",
+          "pr": 4349,
+          "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+          "run_id": 49315603495,
+          "status": "queued",
+          "jobs": [
+            151744670455,
+            151744671580
+          ],
+          "review_id": 6333180006
+        }
+      ],
+      "accounting": {
+        "done": 33,
+        "in_progress": 9,
+        "blocked": 11,
+        "open": 1,
+        "total": 54,
+        "three_of_three_directions": [
+          11,
+          13,
+          14,
+          15
+        ]
+      },
+      "registry_changes": [
+        {
+          "file": "state/D03.json",
+          "commit": "45ad485ce58c258519e07e387e81adcaea40cd30"
+        },
+        {
+          "file": "state/D08.json",
+          "commit": "18ca1c28ee6edd1fb0052441ffcad80cc5576f09"
+        },
+        {
+          "file": "state/D11.json",
+          "commit": "0635d57530413bc003146655bdb67b2e08d47497"
+        },
+        {
+          "file": "state/D16.json",
+          "commit": "29ee252b94596a65ca3455b6c5f6c6594eb9631b"
+        },
+        {
+          "file": "state/D17.json",
+          "commit": "a7a0290430fb6b07da2dece9f8a76eeed8c891eb"
+        }
+      ],
+      "acceptance": "Static source review comments posted for PRs #4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
     }
   }
 }
