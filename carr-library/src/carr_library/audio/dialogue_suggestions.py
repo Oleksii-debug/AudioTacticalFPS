@@ -4,12 +4,13 @@ This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels (including corroborated period-labelled play blocks),
 paragraph-initial literary dialogue dashes, and a single explicitly attributed
 quotation per line are recognized, plus a complete quotation directly bounded
-by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs and explicit single quotations
-crossing a physical soft line wrap within one paragraph. Multiple turns on one source
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs and explicitly attributed quotations
+crossing physical soft line wraps within one paragraph. Multiple turns on one source
 line require complete, explicit reporting clauses for every segment. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
+from bisect import bisect_right
 from dataclasses import dataclass
 import re
 
@@ -664,12 +665,14 @@ def _period_roles(lines, named):
 
 
 def _wrapped_quote_turns(lines, occupied, named, structural):
-    """Recognize a single explicitly reported quote crossing a soft line wrap.
+    """Recognize fully reported quote turns crossing a soft line wrap.
 
     The raw span is the complete contiguous paragraph, with its original
     physical line endings. Only the approved reading copy joins soft wraps.
     Never cross a blank paragraph boundary, consume an existing suggestion,
-    or infer how an end-of-line hyphen should be repaired.
+    or infer how an end-of-line hyphen should be repaired. Multiple turns
+    share the paragraph's first review row, just as same-line segments do;
+    their individual raw spans partition the original paragraph exactly.
     """
     start = offset = 0
     while start < len(lines):
@@ -708,6 +711,49 @@ def _wrapped_quote_turns(lines, occupied, named, structural):
                     raw = ''.join(block).rstrip('\r\n')
                     yield Turn(start + 1, offset, offset + len(raw), raw,
                                spoken, 'Dialogue', before, after)
+            else:
+                # The single-quote grammar deliberately abstains on multiple
+                # delimiters. Reuse the complete multi-turn reporting grammar
+                # on a soft-wrapped paragraph rather than treating each
+                # physical line as an independent dialogue boundary.
+                segments = (_explicit_paragraph_segments(paragraph, dash=False)
+                            or _segmented_quote_turns(paragraph))
+                if len(segments) > 1:
+                    normalized_starts, raw_starts, wraps = [], [], []
+                    normalized_pos = raw_pos = 0
+                    for physical, part in zip(block, parts, strict=True):
+                        normalized_starts.append(normalized_pos)
+                        raw_starts.append(raw_pos + len(physical) - len(physical.lstrip()))
+                        normalized_pos += len(part)
+                        wraps.append(normalized_pos)
+                        normalized_pos += 1
+                        raw_pos += len(physical)
+                    wraps.pop()
+                    # Require an actual quote crossing, not merely unrelated
+                    # already-complete lines next to one another.
+                    crosses = False
+                    for a, b, _, _, _ in segments:
+                        token = _quote_match(paragraph[a:b])
+                        if token is not None:
+                            k = bisect_right(wraps, a + token.start())
+                            if k < len(wraps) and wraps[k] < a + token.end() - 1:
+                                crosses = True
+                                break
+                    if crosses:
+                        raw = ''.join(block).rstrip('\r\n')
+
+                        def raw_boundary(position):
+                            if position == 0:
+                                return 0
+                            if position == len(paragraph):
+                                return len(raw)
+                            row = bisect_right(normalized_starts, position) - 1
+                            return raw_starts[row] + position - normalized_starts[row]
+
+                        for a, b, spoken, before, after in segments:
+                            first, last = raw_boundary(a), raw_boundary(b)
+                            yield Turn(start + 1, offset + first, offset + last,
+                                       raw[first:last], spoken, 'Dialogue', before, after)
         offset += sum(map(len, block))
         start = end
 
@@ -842,16 +888,18 @@ def approved_script(source, proposal, roles, *, title='Audio project',
             # When approved, emit the joined reading copy and consume only
             # those exact physical source rows. Rejected wraps fall through
             # to ordinary per-line narration, including their original breaks.
-            if len(reviewed) == 1:
-                role, turn = reviewed[0]
-                if role and ('\r' in turn.raw or '\n' in turn.raw):
-                    consumed_through = index + len(turn.raw.splitlines()) - 1
-                    final_raw = source_lines[consumed_through - 1]
-                    ending = final_raw[len(final_raw.rstrip('\r\n')):]
+            group_raw = ''.join(turn.raw for _, turn in reviewed)
+            if '\r' in group_raw or '\n' in group_raw:
+                consumed_through = index + len(group_raw.splitlines()) - 1
+                final_raw = source_lines[consumed_through - 1]
+                ending = final_raw[len(final_raw.rstrip('\r\n')):]
             parts = []
             for role, turn in reviewed:
                 if not role:
-                    parts.append(('Narrator', turn.raw.strip()))
+                    # In a mixed review a rejected wrapped segment remains
+                    # literal narration, never a multiline script directive.
+                    parts.extend(('Narrator', row.strip())
+                                 for row in turn.raw.splitlines() if row.strip())
                     continue
                 parts.extend((r, t) for r, t in (
                     ('Narrator', turn.narration_before), (role, turn.spoken),
