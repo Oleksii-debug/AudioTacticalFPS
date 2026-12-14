@@ -230,12 +230,14 @@ def _execute(command, cwd, remaining):
                 seconds_left()
                 result = subprocess.CompletedProcess(command, code, *captured)
                 result.check_returncode()
-                return result
             except BaseException:
                 if process.poll() is None:
                     process.kill()
                 process.wait()
                 raise
+    # A successful child result is not committed until capture resources settle.
+    seconds_left()
+    return result
 
 def normalize_ocr_query_output(data, directory):
     """Map only the real engine's validated relative header to its source."""
