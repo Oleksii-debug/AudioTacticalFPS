@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:58:40Z",
+  "updated_utc": "2026-12-14T15:19:52.823Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "[object Object]\n\nAPSTEP19 corrected full-tree reconciliation (2026-12-14T14:31:40.977Z): current receiver is 9161bd33 / tree 16292b; current full Source+Installed Windows/Linux product run 49307245062 is PENDING with zero jobs. The prior 4cdafe comparison used a capped Compare file list and was wrong; full recursive blob trees show 912 changed files (464 added, 448 modified, 0 deleted), including 168 modified + 5 added source files, 212 modified + 90 added tests, and 5 modified + 10 added packaging files. Historical 48504721558/48504721609 on 4cdafe and 48505173815 on c1208b are not current-head acceptance. #3045 five postimages remain exact; #3006 remains 10 exact / 8 evolved / 0 absent. Current product selector 55 unique; known missing paths: test_res14_exclusive_publication_process.py, test_transcription_exports.py, test_res02_state_cancel_timestamp.py. Local exact #4258 Linux replay is 2/2 PASS (repeat IDs, not new unique count); Windows/installed/manual NOT_RUN. No CEU promotion.",
+  "next_action": "[object Object]\n\nAPSTEP19 corrected full-tree reconciliation (2026-12-14T14:31:40.977Z): current receiver is 9161bd33 / tree 16292b; current full Source+Installed Windows/Linux product run 49307245062 is PENDING with zero jobs. The prior 4cdafe comparison used a capped Compare file list and was wrong; full recursive blob trees show 912 changed files (464 added, 448 modified, 0 deleted), including 168 modified + 5 added source files, 212 modified + 90 added tests, and 5 modified + 10 added packaging files. Historical 48504721558/48504721609 on 4cdafe and 48505173815 on c1208b are not current-head acceptance. #3045 five postimages remain exact; #3006 remains 10 exact / 8 evolved / 0 absent. Current product selector 55 unique; known missing paths: test_res14_exclusive_publication_process.py, test_transcription_exports.py, test_res02_state_cancel_timestamp.py. Local exact #4258 Linux replay is 2/2 PASS (repeat IDs, not new unique count); Windows/installed/manual NOT_RUN. No CEU promotion.\\n\\nAPSTEP21 (2026-12-14T15:19:52.823Z): current state verified at 33/54 DONE, 9 IN_PROGRESS, 11 BLOCKED, 1 OPEN. #3045/#3006 reconciliation complete at source level; D02 #3307 fixes already present in current receiver; one new D16 source fix and one D11 test-gate candidate committed with exact CI queued. Cloud-handoff is heavily diverged and will not be merged wholesale. No CEU promotion, candidate change, installed/native/manual acceptance, or release.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -9768,5 +9768,255 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2...b628da741b6ba0f198e7acfbf5b04898f53b0add"
       ]
     }
+  },
+  "latest_apstep21_execution": {
+    "recorded_utc": "2026-12-14T15:19:52.823Z",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
+    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "release_status": "IN_PROGRESS",
+    "ceu_accounting": {
+      "done": 33,
+      "in_progress": 9,
+      "blocked": 11,
+      "open": 1,
+      "total": 54,
+      "three_of_three_directions": [
+        11,
+        13,
+        14,
+        15
+      ]
+    },
+    "first_unit_reconciliation": {
+      "status": "SOURCE_ANCESTRY_AND_POSTIMAGES_VERIFIED; ACCEPTANCE_OPEN",
+      "receiver_pr": 2204,
+      "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "donor_3045": {
+        "exact_postimages": 5,
+        "total_paths": 5
+      },
+      "donor_3006": {
+        "total_paths": 18,
+        "exact": 10,
+        "evolved": 8,
+        "missing": 0,
+        "overlap_with_3045": 0
+      },
+      "decision": "No bulk transfer/cherry-pick. Eight evolved paths require behavior-based verification, not replacement. Existing receiver gate remains pending."
+    },
+    "additional_work": [
+      {
+        "scope": "D02-C #3307 source-fix reception",
+        "status": "CURRENT_RECEIVER_SOURCE_FIXES_PRESENT; HUMAN_ACCEPTANCE_BLOCKED",
+        "donor_merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "receiver_ancestry": {
+          "ahead_by": 881,
+          "behind_by": 0
+        },
+        "paths_checked": 9,
+        "exact_test_blobs": 6,
+        "evolved_files": 3,
+        "evolved_functions": [
+          "ui/live_reading.py: _on_language_edit/_fill_voice_language/_voice_controls",
+          "reader/live_speech.py: _mixed_prefix_before_cap/SpeechSession.render_next",
+          "res02-reader-completion.yml + res02-source-reading.yml selectors"
+        ],
+        "elected_candidate_missing_source_fixes": true,
+        "current_source_run": {
+          "id": 49307257140,
+          "status": "queued",
+          "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+          "jobs": [
+            151714948328,
+            151714948643,
+            151714948861,
+            151714948968,
+            151714949053
+          ]
+        },
+        "parent_product_run": {
+          "id": 49307245062,
+          "status": "pending",
+          "jobs": 0
+        },
+        "new_done_ceu_ids": []
+      },
+      {
+        "scope": "D16-B RES-13 native player exception precedence",
+        "status": "SOURCE_FIX_COMMITTED; DUAL_OS_CI_QUEUED",
+        "pr": 4349,
+        "commit": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+        "paths": [
+          "carr-library/src/carr_library/progress_audio.py",
+          "carr-library/tests/ui/test_shared_progress.py"
+        ],
+        "regression_cases": 4,
+        "run": {
+          "id": 49315603495,
+          "status": "queued",
+          "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+          "jobs": [
+            151744670455,
+            151744671580
+          ]
+        },
+        "new_done_ceu_ids": []
+      },
+      {
+        "scope": "D11 supplemental topic-tree read admission Windows pytest node ID",
+        "status": "SOURCE_CANDIDATE_COMMITTED; STRICT_DUAL_OS_CI_QUEUED",
+        "pr": 4352,
+        "commit": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+        "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "paths": [
+          ".github/workflows/res11-convergence-source.yml",
+          "carr-library/tests/reader/test_res11_topic_tree_read_admission.py"
+        ],
+        "run": {
+          "id": 49317346186,
+          "status": "queued",
+          "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+          "jobs": [
+            151750864756,
+            151750865577
+          ]
+        },
+        "duplicate_event_run": {
+          "id": 49317330278,
+          "status": "queued",
+          "same_sha": true,
+          "unique_test_count": 1
+        },
+        "superseded_duplicate_pr": {
+          "number": 4351,
+          "state": "closed",
+          "superseded_by": 4352
+        },
+        "new_done_ceu_ids": []
+      }
+    ],
+    "other_exact_head_runs": [
+      {
+        "direction": "D03-B",
+        "pr": 4344,
+        "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+        "run": 49307005104,
+        "status": "queued",
+        "jobs": [
+          151714045092,
+          151714045705,
+          151714045718,
+          151714045781,
+          151714045927
+        ]
+      },
+      {
+        "direction": "D08-C",
+        "pr": 4348,
+        "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+        "run": 49312700623,
+        "status": "queued",
+        "jobs": [
+          151734270594,
+          151734271224
+        ]
+      },
+      {
+        "direction": "D07-A",
+        "pr": 4342,
+        "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+        "run": 49305729033,
+        "status": "queued",
+        "jobs": [
+          151709533521,
+          151709534172
+        ]
+      },
+      {
+        "direction": "D11-A follow-on",
+        "pr": 4350,
+        "head_sha": "7e0d8bfc1891cce4b21d8e71133b48dbac71c43c",
+        "run": 49314148518,
+        "status": "pending",
+        "jobs": [
+          151739444398,
+          151739445169
+        ]
+      },
+      {
+        "direction": "D17-B P8 donor",
+        "pr": 3933,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "run": 49289548082,
+        "status": "queued",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      {
+        "direction": "D17-B P8 publication",
+        "pr": 4324,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "run": 49263650054,
+        "status": "queued",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      }
+    ],
+    "parent_gate": {
+      "run": 49307245062,
+      "status": "pending",
+      "direct_jobs": 0,
+      "parent_source_admission": {
+        "run": 49307257225,
+        "status": "queued",
+        "jobs": [
+          151714952098
+        ],
+        "scope": "source admission only; final build/install NOT_RUN"
+      }
+    },
+    "cloud_handoff_relation": {
+      "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "canonical": {
+        "sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "status": "diverged",
+        "ahead": 2094,
+        "behind": 445
+      },
+      "receiver": {
+        "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "diverged",
+        "ahead": 2094,
+        "behind": 2546
+      },
+      "compare_returned_files": 300,
+      "open_prs_from_exact_cloud_branch": 0,
+      "decision": "No wholesale merge or file transfer; individual donor paths require exact three-way reconciliation."
+    },
+    "ci_queue_diagnosis": {
+      "status": "QUEUED_OR_PENDING_WITHOUT_CAUSAL_FAIL",
+      "observation": "Independent Ubuntu and Windows workflows on different branches are queued; sample jobs have no started_at or steps. Parent product run is pending with zero jobs.",
+      "causal_failure": "NONE_OBSERVED",
+      "root_cause": "Not exposed by available GitHub run/job data; runner allocation/account quota/concurrency requires owner-side Actions diagnostics.",
+      "action": "Do not rerun or dispatch duplicates. Consume exact runs when terminal and inspect first causal failure."
+    },
+    "acceptance": {
+      "new_done_ceu_ids": [],
+      "source_candidates_committed": 2,
+      "source_reconciliations": 2,
+      "installed_native_manual_release": "NOT_RUN / BLOCKED",
+      "candidate_changed": false,
+      "canonical_merge": false,
+      "final_package": false,
+      "release": false
+    },
+    "next_action": "Consume exact current-head Actions runs without dispatching duplicates: D03 49307005104, D07 49305729033, D08 49312700623, D11 49317346186, D16 49315603495, D02 49307257140, D11-A follow-on 49314148518, and P8 prerequisites 49289548082/49263650054. Inspect every job and the first causal FAIL; no failure is currently observable because jobs are queued. Parent product run 49307245062 is PENDING with zero jobs. Do not mutate frozen PR heads #4344/#4348/#4349/#4352 while their exact runs are pending. After D17-B donor gates terminal PASS, re-read receiver preimages and staged P8 paths before narrow reception. D02-C still requires independent audible mixed-language assessment and manual keyboard/NVDA on a compatible candidate; D16-B still requires native/manual Windows acceptance. Candidate remains ab1f6ea; no CEU promoted and no release."
   }
 }
