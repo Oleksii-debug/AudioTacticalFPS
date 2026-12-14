@@ -532,7 +532,8 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'afterwards', 'afterward', 'subsequently', 'beforehand', 'eventually', 'shortly', 'someone', 'somebody',
+    'long ago', 'long before', 'at dawn', 'at sunrise', 'at sunset', 'at midnight', 'at noon', 'at night', 'last night', 'last evening', 'last week', 'last month', 'next morning', 'next evening', 'on monday', 'on tuesday', 'on wednesday', 'on thursday', 'on friday', 'on saturday', 'on sunday',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -540,9 +541,19 @@ _REVIEW_NON_NAMES = frozenset((
     'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
     'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
-    'потім', 'згодом', 'тоді', 'тепер', 'тут', 'там', 'щось', 'ніщо',
+    'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'позавчора', 'післязавтра', 'нині', 'незабаром', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'вранці', 'увечері', 'пізніше', 'зараз', 'опівночі', 'вночі', 'торік', 'надвечір', 'тут', 'там', 'щось', 'ніщо',
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
+
+_REVIEW_TEMPORAL_PREFIXES = frozenset((
+    'next', 'last', 'previous', 'following', 'coming', 'past', 'upcoming'))
+_REVIEW_TEMPORAL_UNITS = frozenset((
+    'day', 'week', 'month', 'year', 'morning', 'afternoon', 'evening', 'night', 'weekend',
+    'dawn', 'sunrise', 'sunset', 'midnight', 'noon', 'hour', 'minute', 'second',
+    'quarter', 'decade', 'century', 'fortnight', 'spring', 'summer', 'autumn', 'fall', 'winter',
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+    'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+    'september', 'october', 'november', 'december'))
 
 
 def _review_name(match):
@@ -550,10 +561,12 @@ def _review_name(match):
         return None
     words = match.group('name').split()
     name = ' '.join(words)
-    if len(name) > 80 or any(
-            word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+    if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
+            or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
+                and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
+            or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
-            for word in words):
+            for word in words)):
         return None
     return name
 
@@ -645,6 +658,7 @@ def _named(line):
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
+            or re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE)
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
