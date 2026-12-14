@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:28:43.613Z",
+  "updated_utc": "2026-12-14T15:32:08.602Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1992,8 +1992,8 @@
       }
     ],
     "verified_scope": "Static review confirms ConversionService.extract enters separate_profile through its ordinary OFFICE_SUFFIXES route and the selected LibreOffice worker calls admit_profile. Added a consumer-boundary regression using an OLE-signature .doc input and a controlled _invoke: the worker admission contract is exercised; an InterruptedError primary plus KeyboardInterrupt cleanup must surface the process-control signal with the primary noted; no derivative is published; source bytes remain identical; explicit retry gets a different profile and publishes a source-hash-bound reading result. The test uses a synthetic OfficeSelection inventory and controlled worker; it is not actual LibreOffice execution. Existing test_office_native.py separately exercises real selected LibreOffice with generated legacy binary formats and original-byte/provenance checks.",
-    "blocker": "PR #4353 exact-head run 49320569852 remains QUEUED on candidate 51b3f6b; duplicate push run 49320556949 is also queued and must not be counted twice. Live receiver has advanced to 45d5af1, so PR base 9161bd3 is stale by 11 commits (4 changed paths, no overlap in the two existing source/test preimages; workflow path is absent). Product run 49307245062 is CANCELLED with zero jobs on old head 9161bd3. New product run 49321064000 is PENDING with zero jobs on first parent 277857a, not current receiver 45d5af1. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. P8 prerequisites 49289548082 and 49263650054 remain QUEUED. No CEU promotion.",
-    "next_action": "Wait for exact PR #4353 source run 49320569852 on head 51b3f6b671a7412419278dc1df63b770f5fbd460; require Windows job 151762366009 and Ubuntu job 151762366157 terminal SUCCESS and inspect full logs/JUnit. Do not count duplicate push run 49320556949 twice. After PASS, re-read live #2204 receiver head (currently 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa) and the two unchanged preimages again, then compose the three PR paths on the then-current receiver with preserved two-parent ancestry and rerun exact source qualification. Do not receive or merge while product run 49321064000 is pending (even though its SHA is the receiver's first parent, not current head), while P8 runs 49289548082/49263650054 are queued, or before current-head product/native evidence exists. Parent admission 49321095437 on 45d5af1 is source-only; final build/install NOT_RUN. D10-B OCR references, rights and CER/typography quality remain human/model evidence, not satisfied by this PR.",
+    "blocker": "PR #4353 exact-head run 49320569852 remains QUEUED on candidate 51b3f6b; duplicate push run 49320556949 is also queued and must not be counted twice. Live receiver has advanced to 45d5af1, so PR base 9161bd3 is stale by 11 commits (4 changed paths, no overlap in the two existing source/test preimages; workflow path is absent). Product run 49307245062 is CANCELLED with zero jobs on old head 9161bd3. New product run 49321064000 is PENDING with zero jobs on first parent 277857a, not current receiver 45d5af1. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. P8 prerequisites 49289548082 and 49263650054 remain QUEUED. No CEU promotion. Native runtime proof remains explicitly NOT_RUN: the current candidate branch does not satisfy the exact-source workflow condition for the Windows actual-worker job; its run 49320556925 job 151762323499 is SKIPPED.",
+    "next_action": "Wait for exact PR #4353 source run 49320569852 on head 51b3f6b671a7412419278dc1df63b770f5fbd460; require Windows job 151762366009 and Ubuntu job 151762366157 terminal SUCCESS and inspect full logs/JUnit. Do not count duplicate push run 49320556949 twice. After PASS, re-read live #2204 receiver head (currently 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa) and the two unchanged preimages again, then compose the three PR paths on the then-current receiver with preserved two-parent ancestry and rerun exact source qualification. Do not receive or merge while product run 49321064000 is pending (even though its SHA is the receiver's first parent, not current head), while P8 runs 49289548082/49263650054 are queued, or before current-head product/native evidence exists. Parent admission 49321095437 on 45d5af1 is source-only; final build/install NOT_RUN. D10-B OCR references, rights and CER/typography quality remain human/model evidence, not satisfied by this PR. After the exact source unit gate passes, obtain the authorized Windows LibreOffice executor, set CARR_SOFFICE to the real program/soffice.exe, and run `python -m pytest -q tests/conversion/test_office_native.py` from carr-library. Require no skips and inspect the legacy-format source hashes/provenance. The controlled consumer replay does not replace this actual-worker proof.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/51b3f6b671a7412419278dc1df63b770f5fbd460",
@@ -2004,7 +2004,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
-    "updated_utc": "2026-12-14T15:28:43.613Z",
+    "updated_utc": "2026-12-14T15:32:08.602Z",
     "receiver_observation_after_candidate": {
       "observed_utc": "2026-12-14T15:28:43.613Z",
       "receiver_pr": 2204,
@@ -2041,6 +2041,15 @@
         }
       ],
       "result": "DISJOINT; safe to compose after exact candidate source CI is terminal PASS; do not rebase now while exact jobs are queued."
+    },
+    "native_worker_replay": {
+      "status": "NOT_RUN_ON_CANDIDATE_BRANCH",
+      "precondition": "A Windows 2022 executor with a real installed LibreOffice runtime; CARR_SOFFICE must be set to the absolute path of the installed program/soffice.exe; project Python environment/dependencies installed. The synthetic OfficeSelection inventory used by the new service-boundary test is not a substitute.",
+      "input": "The existing test_office_native.py generates synthetic legacy Office .doc/.ppt/.xls/.wpd/.pdb inputs locally. The targeted cancellation case uses a generated .doc containing 'The original must survive cancellation.' and verifies original bytes plus actual conversion-family settlement.",
+      "command": "From carr-library on Windows PowerShell: $env:CARR_SOFFICE = '<absolute path to installed LibreOffice program\\\\soffice.exe>'; python -m pytest -q tests/conversion/test_office_native.py",
+      "workflow_gate": "The Windows reading-text publication/actual-worker job in .github/workflows/res10-exact-source.yml runs only when github.ref_name starts with 'resonance/res10-reading-publication-' or on workflow_dispatch. This candidate branch does not match that prefix; job 151762323499 in run 49320556925 is SKIPPED.",
+      "expected": "Require all native tests to execute without skips; inspect exact worker logs and source/provenance assertions. This validates actual LibreOffice legacy conversion, but not OCR CER/typography or physical NVDA.",
+      "evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/51b3f6b671a7412419278dc1df63b770f5fbd460/carr-library/tests/conversion/test_office_native.py"
     }
   }
 }
