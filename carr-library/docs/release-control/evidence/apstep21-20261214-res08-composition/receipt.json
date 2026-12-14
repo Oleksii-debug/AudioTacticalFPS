@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "scope": "D08-A exact prospective product composition with merged #4157 and four pending compatible changes; no CEU promotion",
+  "product_base": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+  "product_base_tree": "e868c0568165623e1b75cd778e9b2bde7454b2c6",
+  "prospective_commit": "0a8a7d7c4fcd32e9600eee01aa5c4396fa35c925",
+  "prospective_tree": "2a4cfd28f5b8469fde847b5e753acb6d1b11639e",
+  "prospective_patch": "8f36f0dcf04174b22bdd336f614afebf2a68bfae",
+  "composition_manifest": "c4954e5957d76a8d2daebd7f8789a72fd5b14cb1",
+  "donors": [
+    {
+      "pr": 4157,
+      "head": "3d57cd8ae4c57f35b223ed30c31c931aa988ae28",
+      "merged": "7772647d628401252caf4bdcd1033254aa2ad739",
+      "run": 49204699944,
+      "jobs": [
+        151370132268,
+        151370132566
+      ],
+      "status": "SUCCESS; already in pinned product base"
+    },
+    {
+      "pr": 4234,
+      "head": "660d5dd1778c1680de23ac35504e55051db5f6c8",
+      "run": 49220186912,
+      "jobs": [
+        151419786095,
+        151419786352
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4197,
+      "head": "20720c02c09e2c7184c0754fcba4c48099212a4d",
+      "run": 49215251337,
+      "jobs": [
+        151404089049,
+        151404089277
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4242,
+      "head": "fbefe79cbe4a0ecf9d41b98abafb0317596e0cf5",
+      "run": 49223079816,
+      "jobs": [
+        151428969715,
+        151428970045
+      ],
+      "status": "QUEUED"
+    },
+    {
+      "pr": 4246,
+      "head": "b9ba8b0416ff25fc460fa9d68090edfb48283566",
+      "run": 49224091650,
+      "jobs": [
+        151432221606,
+        151432221877
+      ],
+      "status": "QUEUED"
+    }
+  ],
+  "local_runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16704924446,
+    "method": "Unpacked prior wheel and verified current source overlays. All 68 loaded modules matched 66 pinned base blobs and two composed runtime blobs in nontruncated tree comparison. Not a fresh installed candidate."
+  },
+  "runtime_blobs": {
+    "worker_current": "1df8f97a49c785133a68bdac2c219592949c7688",
+    "worker_previous_union": "19ff4ac4cb145b6d4af0158381835a6866db2c78",
+    "worker_composed": "0b39c5c05e82ef74da36000971600487836f3ae7",
+    "service_current": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+    "service_composed": "fcaae4e7e3ad89c71e17a11d1a2c9caceff92371",
+    "loaded_manifest": "c52e55ecbafd77ff87508f0f36d9356ac61020b3"
+  },
+  "new_test": {
+    "path": "carr-library/tests/audio/test_res08_header_settlement.py",
+    "blob": "09a63dff5b51b5ba26638d1796cefc5051e8dd3c",
+    "sha256": "6aaa3bf50dc605bf8d887380a7ec5d069078843aef049e41ba9ab0ff3d752e0e",
+    "cases": 6,
+    "scope": "Actual two-file WAV/RF64/AIFF conversion, Stop at retained final chunk header, cursor restoration failure and optional private stage removal failure; fresh LibraryApp reopen, Resume second only, verify and export."
+  },
+  "runs": [
+    {
+      "variant": "pinned product base including #4157",
+      "pass": 0,
+      "fail": 6,
+      "exit": 1,
+      "seconds": 11.49,
+      "log_sha256": "d95215daaa606a062b001f623ed5ef831573f13bd5f058b30ea255e69b94f241",
+      "finding": "outer cancellation but cause lost to cursor OSError or cleanup PermissionError"
+    },
+    {
+      "variant": "previous four-fix union without #4157",
+      "pass": 0,
+      "fail": 6,
+      "exit": 1,
+      "seconds": 11.11,
+      "log_sha256": "1ca8d71d904ac4695fa6426c578a78e2cee92fe3a3783a96051282c2dc8e8b8d",
+      "finding": "WAV/RF64 primary Stop lost and failed checkpoint; AIFF reads one more eight-byte prefix before Stop"
+    },
+    {
+      "variant": "current five-fix composition",
+      "pass": 6,
+      "fail": 0,
+      "exit": 0,
+      "seconds": 11.31,
+      "log": "composed.log",
+      "log_sha256": "7a2f79d04ca362e5033baa0ef1b0208d87a171df2e4037361cc19d50494bb955"
+    },
+    {
+      "variant": "all 28 in one tool invocation",
+      "status": "INCOMPLETE_TOOL_TIMEOUT",
+      "progress_dots": 26,
+      "counted_pass": 0,
+      "log": "all-composed-incomplete.log",
+      "log_sha256": "27c055695d9cea2f87a57147a29039c1dda077aeb17a32589e29fdaa7e5bb335"
+    },
+    {
+      "variant": "retained APSTEP18/19 grouped tests",
+      "pass": 17,
+      "fail": 0,
+      "exit": 0,
+      "seconds": 14.09,
+      "log": "retained-17.log",
+      "log_sha256": "014fa4da8982be0f0a27fa5702b883b306b032a0ba5eba835675a56627688d17"
+    },
+    {
+      "variant": "retained APSTEP20 inspection tests",
+      "pass": 5,
+      "fail": 0,
+      "exit": 0,
+      "seconds": 9.58,
+      "log": "retained-5.log",
+      "log_sha256": "6284e5ff6ef235a9c859871421a4edc6cc30a386f9423545cb461d7fe8902bcb"
+    }
+  ],
+  "distinct_success_cases": 28,
+  "observations": [
+    "All six new scenarios retained ResourceCancelled as primary, correct cancelled checkpoint, no additional read or encoder after Stop, preserved first committed output and receipt and both input byte sequences.",
+    "Resume through newly opened application converted only index 2; verified hashes in final export; no remaining broker leases.",
+    "Seven prospective changed paths assembled from exact pending PR patches over current base including merged #4157. All per-file compare patch additions/deletions verified. New test included in existing Windows/Linux source qualification selector only in prospective patch."
+  ],
+  "limits": "No new qualified Windows or installed artifact, physical audio, manual NVDA, full source test modules or CEU acceptance. Original four exact CI jobs queued. Prospective commit object and patch are not integrated; no new PR, workflow dispatch or product branch change. The full 28 test combined tool invocation timed out; independent completed groups (6+17+5) are the only counted successes.",
+  "next_action": "Consume original four exact CI runs; compare latest #2204 preimages and material dependencies; retain all compatible donor hunks, reconcile in ordinary existing PR path, then require exact combined source/installed gates including new six cases. D08-C physical/manual remains separate.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:21]"
+}

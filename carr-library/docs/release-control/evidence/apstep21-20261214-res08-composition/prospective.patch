@@ -1,0 +1,1024 @@
+diff --git a/.github/workflows/res08-source-qualification.yml b/.github/workflows/res08-source-qualification.yml
+index 5f762fa9ec5017e896ead28b3cfaa20ea0d60942..48fec0fc0f69cdcff0ecd0eea049f12bc0e07294 100644
+--- a/.github/workflows/res08-source-qualification.yml
++++ b/.github/workflows/res08-source-qualification.yml
+@@ -90,7 +90,7 @@ jobs:
+         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+         timeout-minutes: 15
+         run: |
+-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_long_conversion.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
++          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_header_settlement.py tests/audio/test_res08_long_conversion.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+       - name: Require structural media extent and truncated-source contracts
+         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+@@ -288,7 +288,7 @@ jobs:
+         timeout-minutes: 15
+         run: |
+           set -euo pipefail
+-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_long_conversion.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-received-media.txt
++          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_long_conversion.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_header_settlement.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-received-media.txt
+       - name: Require Studio frame preflight and shared recovery adjacency
+         if: ${{ !cancelled() }}
+         timeout-minutes: 15
+diff --git a/carr-library/src/carr_library/audio/media_conversion.py b/carr-library/src/carr_library/audio/media_conversion.py
+index 4d41a17ae26326d8ba4d846c7d650345da6682b6..fcaae4e7e3ad89c71e17a11d1a2c9caceff92371 100644
+--- a/carr-library/src/carr_library/audio/media_conversion.py
++++ b/carr-library/src/carr_library/audio/media_conversion.py
+@@ -282,6 +282,10 @@ def check():
+                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
+                 _notify(progress, number, len(paths), 'Inspected local audio streams')
+             media_worker.check(check)
++        # Release settles the native reservation before an inspection is
++        # delivered. Do not query the retired lease or return a stale library.
++        media_worker.check(cancelled)
++        self._current()
+         return tuple(result)
+ 
+     def inspect_metadata(self, source, *, budget=None, cancelled=lambda: False):
+@@ -357,6 +361,7 @@ def content_check():
+                     stage_info = regular(stage, directory=True)
+                     stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                     directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
++                    primary = None
+                     try:
+                         for folder in (stage / 'inputs', stage / 'results'):
+                             folder.mkdir()
+@@ -409,21 +414,29 @@ def content_check():
+                         _recheck_results(observed, directories, content_cancelled=content_check)
+                         publish_noreplace(stage, self.root / job_id, cancelled=content_check,
+                                           expected_parent_identity=root_owner)
++                    except BaseException as error:
++                        primary = error
++                        raise
+                     finally:
+                         # A progress/Stop observer may replace a nested input or
+                         # result directory while the outer stage remains ours.
+                         # Do not recursively delete that replacement on failure.
+-                        if optional_present(stage):
+-                            try:
+-                                owned = all(
+-                                    (info.st_dev, info.st_ino) == owner
+-                                    for folder, (owner, _) in directories.items()
+-                                    for info in (regular(folder, directory=True),)
+-                                )
+-                            except (OSError, ValueError):
+-                                owned = False
+-                            if owned:
+-                                shutil.rmtree(stage)
++                        try:
++                            if optional_present(stage):
++                                try:
++                                    owned = all(
++                                        (info.st_dev, info.st_ino) == owner
++                                        for folder, (owner, _) in directories.items()
++                                        for info in (regular(folder, directory=True),)
++                                    )
++                                except (OSError, ValueError):
++                                    owned = False
++                                if owned:
++                                    shutil.rmtree(stage)
++                        except OSError as cleanup:
++                            if primary is None:
++                                raise
++                            primary.add_note(f'Media preparation cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
+         return job_id
+ 
+     def _save(self, job, definition, status, count, run_id, message):
+@@ -564,6 +577,7 @@ def check():
+                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
+                         stage_info = regular(stage, directory=True)
+                         stage_owner = (stage_info.st_dev, stage_info.st_ino)
++                        primary = None
+                         try:
+                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
+                                 cancelled=check, budget=budget)
+@@ -603,11 +617,19 @@ def content_check():
+                             used += output['bytes']
+                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
+                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
++                        except BaseException as error:
++                            primary = error
++                            raise
+                         finally:
+-                            if optional_present(stage):
+-                                info = stage.lstat()
+-                                if (info.st_dev, info.st_ino) == stage_owner:
+-                                    shutil.rmtree(stage)
++                            try:
++                                if optional_present(stage):
++                                    info = stage.lstat()
++                                    if (info.st_dev, info.st_ino) == stage_owner:
++                                        shutil.rmtree(stage)
++                            except OSError as cleanup:
++                                if primary is None:
++                                    raise
++                                primary.add_note(f'Media conversion cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
+                     # A stop arriving after the last publication cannot erase
+                     # or falsely report failure for the completed batch.
+                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
+@@ -707,6 +729,7 @@ def export(self, job_id, destination, *, cancelled=lambda: False, content_cancel
+             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
+             stage_info = regular(stage, directory=True)
+             stage_owner = (stage_info.st_dev, stage_info.st_ino)
++            primary = None
+             try:
+                 observed, names = [], {'media-export.json'}
+                 for row, receipt in zip(definition['inputs'], results):
+@@ -736,9 +759,17 @@ def export(self, job_id, destination, *, cancelled=lambda: False, content_cancel
+                                  content_cancelled=content_cancelled)
+                 publish_noreplace(stage, destination, cancelled=content_cancelled,
+                                   expected_parent_identity=(before.st_dev, before.st_ino))
++            except BaseException as error:
++                primary = error
++                raise
+             finally:
+-                if optional_present(stage):
+-                    info = stage.lstat()
+-                    if (info.st_dev, info.st_ino) == stage_owner:
+-                        shutil.rmtree(stage)
++                try:
++                    if optional_present(stage):
++                        info = stage.lstat()
++                        if (info.st_dev, info.st_ino) == stage_owner:
++                            shutil.rmtree(stage)
++                except OSError as cleanup:
++                    if primary is None:
++                        raise
++                    primary.add_note(f'Media export cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
+         return destination
+diff --git a/carr-library/src/carr_library/audio/media_worker.py b/carr-library/src/carr_library/audio/media_worker.py
+index 1df8f97a49c785133a68bdac2c219592949c7688..0b39c5c05e82ef74da36000971600487836f3ae7 100644
+--- a/carr-library/src/carr_library/audio/media_worker.py
++++ b/carr-library/src/carr_library/audio/media_worker.py
+@@ -34,14 +34,18 @@ def check(cancelled):
+ 
+ 
+ def stream_hash(stream, cancelled):
++    check(cancelled)
+     checksum = sha256()
+     remaining = os.fstat(stream.fileno()).st_size
+     if not 1 <= remaining <= MAX_SNAPSHOT_BYTES:
++        check(cancelled)
+         raise ValueError('The selected media exceeds the supported local file budget.')
+     while remaining:
+         check(cancelled)
+         part = stream.read(min(1024**2, remaining))
+         if not part:
++            # A successful but empty read may coincide with Stop.
++            check(cancelled)
+             raise ValueError('The selected media was truncated while verifying it.')
+         checksum.update(part)
+         remaining -= len(part)
+@@ -503,6 +507,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
+     if container not in ('wav', 'aiff', 'flac', 'avi'):
+         return
+     position = stream.tell()
++    primary = None
+     try:
+         stream.seek(0)
+         head = stream.read(48)
+@@ -568,8 +573,19 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
+                 and head[8:12] in (b'AIFF', b'AIFC')):
+             _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
+                 head[8:12], cancelled=cancelled)
++    except BaseException as error:
++        primary = error
++        raise
+     finally:
+-        stream.seek(position)
++        try:
++            stream.seek(position)
++        except BaseException as cleanup:
++            if primary is None:
++                raise
++            if cleanup is not primary:
++                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
++        if primary is None:
++            check(cancelled)
+ 
+ 
+ def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
+diff --git a/carr-library/tests/audio/test_media_conversion.py b/carr-library/tests/audio/test_media_conversion.py
+index 40dde0ca4040524687c619d6ae3e6da591b15188..09724486b63a0e9504fef22129ce489136cba24b 100644
+--- a/carr-library/tests/audio/test_media_conversion.py
++++ b/carr-library/tests/audio/test_media_conversion.py
+@@ -53,6 +53,97 @@ def prepared(environment, *, preset=None, sources=None, allowance=None):
+     return service.prepare(choices, allowance=allowance or ConversionAllowance(disk_bytes=32 * 1024**2))
+ 
+ 
++@pytest.mark.parametrize('fault', ['normal', 'stop', 'deadline', 'retired-library', 'release-error'])
++def test_res08_inspect_settles_after_resource_release(environment, tmp_path, monkeypatch, fault):
++    """A completed probe must not deliver after Stop or library retirement in cleanup."""
++    from carr_library.operations.broker import ResourceLease
++
++    app, service, source, broker = environment
++    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
++    originals = [path.read_bytes() for path in (source, second)]
++    root = app.root
++    retired = root.with_name('Retired library Ω')
++    database = (root / 'library.sqlite').read_bytes()
++    stopped = threading.Event()
++    deadline = TimeoutError('Controlled deadline after resource release')
++    cleanup_error = OSError(errno.EIO, 'Controlled inspection resource release failure')
++    release = ResourceLease.release
++    released, progress = [], []
++
++    def observed_release(lease):
++        release(lease)
++        if not lease.operation_id.startswith('media:inspect:') or released:
++            return
++        assert lease._released and not lease._lock.held
++        released.append(lease.operation_id)
++        if fault == 'stop':
++            stopped.set()
++        elif fault == 'retired-library':
++            root.rename(retired)
++            root.mkdir()
++        elif fault == 'release-error':
++            raise cleanup_error
++
++    def cancelled():
++        if fault == 'deadline' and released:
++            raise deadline
++        return stopped.is_set()
++
++    value, error = None, None
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(ResourceLease, 'release', observed_release)
++            try:
++                value = service.inspect([source, second], cancelled=cancelled,
++                    progress=lambda done, total, state: progress.append((done, total)))
++            except Exception as exc:
++                error = exc
++    finally:
++        if retired.exists():
++            assert not list(root.iterdir())
++            root.rmdir()
++            retired.rename(root)
++    assert len(released) == 1 and progress == [(1, 2), (2, 2)]
++    assert broker.snapshot()['leases'] == []
++    assert (root / 'library.sqlite').read_bytes() == database
++    assert service.jobs() == ()
++    assert [path.read_bytes() for path in (source, second)] == originals
++
++    # Retry through a new ordinary application/service, then use the fresh
++    # inspections to prepare, encode, reopen and export the exact two inputs.
++    del app, service
++    reopened_app = LibraryApp(root)
++    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
++    inspections = reopened.inspect([source, second])
++    assert len(inspections) == 2
++    assert [i.sha256 for i in inspections] == [hashlib.sha256(raw).hexdigest() for raw in originals]
++    preset = ConversionPreset(sample_rate=24000, channels=1)
++    job = reopened.prepare([MediaChoice(i, i.streams[0].index, preset) for i in inspections],
++                           allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
++    assert reopened.run(job)['completed'] == 2
++    fresh = MediaConversionService(LibraryApp(root).root, ffmpeg=resolve_ffmpeg(), broker=broker)
++    result = fresh.verify(job)
++    assert result['status'] == 'complete' and result['completed'] == 2
++    destination = fresh.export(job, tmp_path / 'Готовий Ω експорт')
++    for row in result['outputs']:
++        assert hashlib.sha256((destination / row['path']).read_bytes()).hexdigest() == row['sha256']
++    assert [path.read_bytes() for path in (source, second)] == originals
++    assert broker.snapshot()['leases'] == []
++
++    if fault == 'normal':
++        assert error is None and value == inspections
++    else:
++        assert value is None
++        if fault == 'stop':
++            assert isinstance(error, InterruptedError)
++        elif fault == 'deadline':
++            assert error is deadline
++        elif fault == 'retired-library':
++            assert isinstance(error, ValueError) and 'library has changed' in str(error)
++        else:
++            assert error is cleanup_error
++
++
+ @pytest.mark.parametrize('format,bits', [('wav', 16), ('wav', 24), ('aiff', 16), ('aiff', 24),
+     ('flac', 16), ('flac', 24), ('mp3', 16), ('ogg', 16), ('opus', 16), ('m4a', 16),
+     ('m4b', 16), ('aac', 16), ('wma', 16)], ids=['wav16', 'wav24', 'aiff16', 'aiff24',
+@@ -1221,3 +1312,225 @@ def progress(*_):
+     assert broker.snapshot()['leases'] == []
+     job = prepared(environment)
+     assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
++
++
++@pytest.mark.parametrize('primary', ['stop', 'changed_input'])
++@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
++def test_res08_prepare_keeps_primary_when_cleanup_fails(environment, monkeypatch, primary, cleanup_phase):
++    """Retain Stop or failed input verification, even if cleanup also fails."""
++    _, service, source, broker = environment
++    original = source.read_bytes()
++    selected = service.inspect([source])[0]
++    choice = MediaChoice(selected, selected.streams[0].index)
++    stop = threading.Event()
++    cleanup_error = PermissionError(errno.EACCES, 'synthetic stage cleanup failure')
++    stages = []
++    real_rmtree = store.shutil.rmtree
++    real_optional = store.optional_present
++
++    def fail_stage_lookup(path):
++        if Path(path) in stages and cleanup_phase == 'lookup':
++            raise cleanup_error
++        return real_optional(path)
++
++    def fail_stage_cleanup(path, *args, **kwargs):
++        if Path(path) in stages and cleanup_phase == 'remove':
++            raise cleanup_error
++        return real_rmtree(path, *args, **kwargs)
++
++    def progress(*_):
++        stage = next(service.root.glob('.prepare-*'))
++        stages.append(stage)
++        if primary == 'stop':
++            stop.set()
++        else:
++            with (stage / 'inputs/000001.media').open('r+b') as out:
++                out.seek(-2, 2)
++                out.write(b'\x11\x22')
++
++    monkeypatch.setattr(store.shutil, 'rmtree', fail_stage_cleanup)
++    monkeypatch.setattr(store, 'optional_present', fail_stage_lookup)
++    expected = InterruptedError if primary == 'stop' else ValueError
++    with pytest.raises(expected) as raised:
++        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
++                        cancelled=stop.is_set, progress=progress)
++    # Admission translates ResourceCancelled to InterruptedError with its cause.
++    notes = tuple(getattr(raised.value, '__notes__', ())) + tuple(getattr(raised.value.__cause__, '__notes__', ()))
++    cleanup_fails = cleanup_phase != 'none'
++    assert any('Media preparation cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
++               for n in notes) is cleanup_fails
++    assert len(stages) == 1 and stages[0].exists() is cleanup_fails
++    assert service.jobs() == () and source.read_bytes() == original
++    assert broker.snapshot()['leases'] == []
++    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
++    monkeypatch.setattr(store, 'optional_present', real_optional)
++    # Retry while a failed private stage still exists; do not silently delete it.
++    job = prepared(environment)
++    assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
++    assert service.jobs()[0]['status'] == 'prepared' and source.read_bytes() == original
++    assert stages[0].exists() is cleanup_fails and broker.snapshot()['leases'] == []
++
++
++@pytest.mark.parametrize('primary', ['stop', 'worker'])
++@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
++def test_res08_run_preserves_primary_and_reopens_partial_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
++    """A second item fails after real encoding; first result remains reusable."""
++    app, service, source, broker = environment
++    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
++    originals = (source.read_bytes(), second.read_bytes())
++    job = prepared(environment, sources=[source, second])
++    root = service.root / job
++    stop = threading.Event()
++    primary_error = InterruptedError('Controlled second-item Stop') if primary == 'stop' else ValueError('Controlled second-item verification failure')
++    cleanup_error = PermissionError(errno.EACCES, 'Controlled stage cleanup failure')
++    real_convert = worker.convert_item
++    real_optional = store.optional_present
++    real_rmtree = store.shutil.rmtree
++    failed_stages, encoded = [], []
++
++    def convert_then_fail(job_dir, definition, row, stage, ffmpeg, **kwargs):
++        result = real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
++        encoded.append(row['index'])
++        if row['index'] == 2:
++            failed_stages.append(stage)
++            if primary == 'stop':
++                stop.set()
++            raise primary_error
++        return result
++
++    def fail_lookup(path):
++        if Path(path) in failed_stages and cleanup_phase == 'lookup':
++            raise cleanup_error
++        return real_optional(path)
++
++    def fail_remove(path, *args, **kwargs):
++        if Path(path) in failed_stages and cleanup_phase == 'remove':
++            raise cleanup_error
++        return real_rmtree(path, *args, **kwargs)
++
++    monkeypatch.setattr(worker, 'convert_item', convert_then_fail)
++    monkeypatch.setattr(store, 'optional_present', fail_lookup)
++    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
++    expected = InterruptedError if primary == 'stop' else ValueError
++    with pytest.raises(expected) as raised:
++        service.run(job, cancelled=stop.is_set)
++    if primary == 'stop':
++        assert raised.value.__cause__ is primary_error
++    else:
++        assert raised.value is primary_error
++    notes = getattr(primary_error, '__notes__', ())
++    assert any('Media conversion cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
++               for n in notes) is (cleanup_phase != 'none')
++    assert encoded == [1, 2] and len(failed_stages) == 1
++    assert failed_stages[0].exists() is (cleanup_phase != 'none')
++    assert broker.snapshot()['leases'] == []
++    monkeypatch.setattr(worker, 'convert_item', real_convert)
++    monkeypatch.setattr(store, 'optional_present', real_optional)
++    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
++    summary = service.verify(job)
++    assert summary['completed'] == 1 and len(summary['outputs']) == 1
++    assert service.jobs()[0]['status'] == ('cancelled' if primary == 'stop' else 'failed')
++    first_dir = root / 'results/000001'
++    first_audio = first_dir / summary['outputs'][0]['path']
++    first_receipt = (first_dir / 'receipt.json').read_bytes()
++    first_bytes = first_audio.read_bytes()
++    assert hashlib.sha256(first_bytes).hexdigest() == summary['outputs'][0]['sha256']
++    assert not (root / 'results/000002').exists()
++    # Reopen the ordinary persisted application and service, then resume only the missing item.
++    reopened_app = LibraryApp(app.root)
++    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
++    assert reopened.jobs()[0]['completed'] == 1
++    assert reopened.verify(job)['outputs'] == summary['outputs']
++    resumed = []
++    def track_resume(job_dir, definition, row, stage, ffmpeg, **kwargs):
++        resumed.append(row['index'])
++        return real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
++    monkeypatch.setattr(worker, 'convert_item', track_resume)
++    assert reopened.run(job)['completed'] == 2
++    assert resumed == [2]
++    assert first_audio.read_bytes() == first_bytes
++    assert (first_dir / 'receipt.json').read_bytes() == first_receipt
++    final = reopened.verify(job)
++    assert final['completed'] == 2 and reopened.jobs()[0]['status'] == 'complete'
++    destination = reopened.export(job, tmp_path / 'Готовий Ω експорт')
++    for result in final['outputs']:
++        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
++    assert (source.read_bytes(), second.read_bytes()) == originals
++    assert failed_stages[0].exists() is (cleanup_phase != 'none')
++    assert broker.snapshot()['leases'] == []
++
++
++@pytest.mark.parametrize('primary', ['stop', 'checksum'])
++@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
++def test_res08_export_preserves_primary_and_reopens_completed_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
++    """Export cannot hide Stop or a real byte-verification failure behind cleanup."""
++    app, service, source, broker = environment
++    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
++    originals = (source.read_bytes(), second.read_bytes())
++    job = prepared(environment, sources=[source, second])
++    assert service.run(job)['completed'] == 2
++    before = service.verify(job)
++    root = service.root / job
++    retained = {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
++    destination = tmp_path / 'Готовий Ω експорт'
++    stop = threading.Event()
++    error = PermissionError(errno.EACCES, 'Controlled export cleanup failure')
++    real_publish = store.publish_new
++    real_optional = store.optional_present
++    real_rmtree = store.shutil.rmtree
++    stages, copied = [], []
++
++    def copy_then_fail(source_path, target, **kwargs):
++        receipt = real_publish(source_path, target, **kwargs)
++        copied.append(target)
++        if len(copied) == 2:
++            stages.append(target.parent)
++            if primary == 'stop':
++                stop.set()
++            else:
++                with target.open('r+b') as out:
++                    out.seek(-1, 2)
++                    old = out.read(1)
++                    out.seek(-1, 2)
++                    out.write(bytes([old[0] ^ 1]))
++        return receipt
++
++    def fail_lookup(path):
++        if Path(path) in stages and cleanup_phase == 'lookup':
++            raise error
++        return real_optional(path)
++
++    def fail_remove(path, *args, **kwargs):
++        if Path(path) in stages and cleanup_phase == 'remove':
++            raise error
++        return real_rmtree(path, *args, **kwargs)
++
++    monkeypatch.setattr(store, 'publish_new', copy_then_fail)
++    monkeypatch.setattr(store, 'optional_present', fail_lookup)
++    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
++    expected = InterruptedError if primary == 'stop' else ValueError
++    message = 'Media conversion stopped' if primary == 'stop' else 'verified checksum'
++    with pytest.raises(expected, match=message) as raised:
++        service.export(job, destination, cancelled=stop.is_set)
++    assert any('Media export cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
++               for n in getattr(raised.value, '__notes__', ())) is (cleanup_phase != 'none')
++    assert len(copied) == 2 and len(stages) == 1
++    assert stages[0].exists() is (cleanup_phase != 'none') and not destination.exists()
++    monkeypatch.setattr(store, 'publish_new', real_publish)
++    monkeypatch.setattr(store, 'optional_present', real_optional)
++    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
++    # The completed batch is still reusable, including after opening it again.
++    reopened_app = LibraryApp(app.root)
++    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
++    assert reopened.jobs()[0]['status'] == 'complete'
++    assert reopened.verify(job) == before
++    assert reopened.export(job, destination) == destination
++    for result in before['outputs']:
++        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
++    manifest = json.loads((destination / 'media-export.json').read_text(encoding='utf-8'))
++    assert manifest['job'] == job and len(manifest['outputs']) == 2
++    assert str(source) not in json.dumps(manifest) and str(second) not in json.dumps(manifest)
++    assert all(path.read_bytes() == data for path, data in retained.items())
++    assert (source.read_bytes(), second.read_bytes()) == originals
++    assert stages[0].exists() is (cleanup_phase != 'none')
++    assert broker.snapshot()['leases'] == []
+diff --git a/carr-library/tests/audio/test_media_verification_coherence.py b/carr-library/tests/audio/test_media_verification_coherence.py
+index fda2a80a9c21430266c80905d78a239ce2855913..310ad8a321f46f4bf8dd641b43c349a7af36cbce 100644
+--- a/carr-library/tests/audio/test_media_verification_coherence.py
++++ b/carr-library/tests/audio/test_media_verification_coherence.py
+@@ -690,3 +690,188 @@ def sweep(files, directories, **options):
+             assert sha256(raw).hexdigest() == output['sha256']
+     assert fence == [True]
+     assert not list(tmp_path.glob('.media-export-*'))
++
++
++@pytest.mark.parametrize('boundary', ['pre-stop', 'empty-stat-stop', 'valid-stat-stop',
++    'empty-read-stop', 'empty-read', 'read-stop', 'read-error', 'normal'])
++def test_res08_worker_hash_honors_stop_before_classification(tmp_path, monkeypatch, boundary):
++    from carr_library.audio import media_worker as worker
++
++    path = tmp_path / 'Контроль Ω.media'
++    payload = b'' if boundary == 'empty-stat-stop' else b'AB' * (1024**2 + 17)
++    path.write_bytes(payload)
++    stopped = Event()
++    if boundary == 'pre-stop':
++        stopped.set()
++    fault = OSError('Controlled primary media read failure')
++    calls = []
++    with path.open('rb') as raw:
++        descriptor = raw.fileno()
++        original_stat = os.fstat
++
++        class Reader:
++            def fileno(self):
++                calls.append('fileno')
++                return descriptor
++
++            def read(self, size):
++                calls.append('read')
++                data = raw.read(size)
++                if boundary in ('empty-read-stop', 'read-stop', 'read-error'):
++                    stopped.set()
++                if boundary == 'read-error':
++                    raise fault
++                if boundary in ('empty-read-stop', 'empty-read'):
++                    return b''
++                return data
++
++        def observe_stat(fd):
++            value = original_stat(fd)
++            if fd == descriptor:
++                calls.append('stat')
++                if boundary in ('empty-stat-stop', 'valid-stat-stop'):
++                    stopped.set()
++            return value
++
++        with monkeypatch.context() as patch:
++            patch.setattr(worker.os, 'fstat', observe_stat)
++            if boundary.endswith('stop'):
++                with pytest.raises(InterruptedError):
++                    worker.stream_hash(Reader(), stopped.is_set)
++            elif boundary == 'empty-read':
++                with pytest.raises(ValueError, match='truncated'):
++                    worker.stream_hash(Reader(), stopped.is_set)
++            elif boundary == 'read-error':
++                with pytest.raises(OSError) as caught:
++                    worker.stream_hash(Reader(), stopped.is_set)
++                assert caught.value is fault
++            else:
++                assert worker.stream_hash(Reader(), stopped.is_set) == sha256(payload).hexdigest()
++        if boundary == 'pre-stop':
++            assert calls == []
++        elif boundary in ('empty-stat-stop', 'valid-stat-stop'):
++            assert calls == ['fileno', 'stat']
++        elif boundary != 'normal':
++            assert calls == ['fileno', 'stat', 'read']
++        else:
++            assert calls == ['fileno', 'stat', 'read', 'read', 'read']
++        raw.seek(0)
++        assert raw.read() == payload
++    assert path.read_bytes() == payload
++
++
++@pytest.mark.parametrize('fault', ['empty-read-stop', 'empty-read', 'read-error'])
++def test_res08_retained_hash_stop_survives_reopen(tmp_path, monkeypatch, fault):
++    import struct
++    import wave
++    from carr_library.application import LibraryApp
++    from carr_library.audio import media_worker as worker
++    from carr_library.audio.media_types import ConversionAllowance, ConversionPreset, MediaChoice
++    from carr_library.audio.runtime import resolve_ffmpeg
++    from carr_library.operations.broker import ResourceBroker
++    from carr_library.operations.models import ResourceLimits
++
++    app = LibraryApp(tmp_path / 'Бібліотека Ω')
++    app.create_workspace('Synthetic media hash recovery')
++    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(cpu_slots=2,
++        memory_bytes=1024**3, disk_bytes=256 * 1024**2, min_free_disk_bytes=0))
++    ffmpeg = resolve_ffmpeg()
++    assert ffmpeg is not None
++    service = conversion.MediaConversionService(app.root, ffmpeg=ffmpeg, broker=broker)
++    inputs = [tmp_path / 'Перший Ω.wav', tmp_path / 'Другий Ω.wav']
++    for path, value in zip(inputs, (1000, 3000)):
++        with wave.open(str(path), 'wb') as out:
++            out.setparams((1, 2, 24000, 0, 'NONE', ''))
++            out.writeframes(struct.pack('<h', value) * 4800)
++    originals = [p.read_bytes() for p in inputs]
++    preset = ConversionPreset(sample_rate=24000, channels=1)
++    job_id = service.prepare([MediaChoice(i, i.streams[0].index, preset)
++        for i in service.inspect(inputs)], allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
++    job = service.root / job_id
++    retained = [job / row['retained'] for row in service.definition(job_id)['inputs']]
++    definition = (job / 'definition.json').read_bytes()
++    stopped, observed = Event(), []
++    primary = OSError('Controlled primary media read failure')
++    native_reader, native_convert, native_run = worker.verified_reader, worker.convert_item, worker._run
++    active, encoded, processes = [], [], []
++
++    class Reader:
++        def __init__(self, stream):
++            self.stream = stream
++
++        def __getattr__(self, name):
++            return getattr(self.stream, name)
++
++        def read(self, size):
++            self.stream.read(size)
++            observed.append(size)
++            if fault == 'empty-read-stop':
++                stopped.set()
++            if fault == 'read-error':
++                raise primary
++            return b''
++
++    @contextmanager
++    def reader(path, **options):
++        with native_reader(path, **options) as stream:
++            yield Reader(stream) if Path(path) == retained[1] else stream
++
++    def convert(job_path, definition, row, *args, **kwargs):
++        active.append(row['index'])
++        try:
++            result = native_convert(job_path, definition, row, *args, **kwargs)
++            encoded.append(row['index'])
++            return result
++        finally:
++            active.pop()
++
++    def run(*args, **kwargs):
++        processes.extend(active)
++        return native_run(*args, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(worker, 'verified_reader', reader)
++        patch.setattr(worker, 'convert_item', convert)
++        patch.setattr(worker, '_run', run)
++        with pytest.raises(Exception) as caught:
++            service.run(job_id, cancelled=stopped.is_set)
++    error = caught.value
++    result = service.verify(job_id)
++    assert result['completed'] == 1 and not (job / 'results/000002').exists()
++    assert observed == [len(originals[1])] and encoded == [1] and 2 not in processes
++    first_dir = job / 'results/000001'
++    first_audio = first_dir / result['outputs'][0]['path']
++    first_bytes, first_receipt = first_audio.read_bytes(), (first_dir / 'receipt.json').read_bytes()
++    assert broker.snapshot()['leases'] == []
++    assert not list(job.glob('.work-*'))
++    del app, service
++    reopened_app = LibraryApp(job.parent.parent)
++    reopened = conversion.MediaConversionService(reopened_app.root, ffmpeg=ffmpeg, broker=broker)
++    assert reopened.verify(job_id) == result
++    resumed = []
++
++    def resume(job_path, definition, row, *args, **kwargs):
++        resumed.append(row['index'])
++        return native_convert(job_path, definition, row, *args, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(worker, 'convert_item', resume)
++        assert reopened.run(job_id)['completed'] == 2
++    final = reopened.verify(job_id)
++    assert resumed == [2] and final['status'] == 'complete'
++    assert first_audio.read_bytes() == first_bytes
++    assert (first_dir / 'receipt.json').read_bytes() == first_receipt
++    assert (job / 'definition.json').read_bytes() == definition
++    assert [p.read_bytes() for p in inputs] == [p.read_bytes() for p in retained] == originals
++    destination = reopened.export(job_id, tmp_path / 'Готовий Ω експорт')
++    for row in final['outputs']:
++        assert sha256((destination / row['path']).read_bytes()).hexdigest() == row['sha256']
++    assert broker.snapshot()['leases'] == []
++    # Classify the original failure only after proving durable recovery.
++    if fault == 'empty-read-stop':
++        assert isinstance(error, InterruptedError) and result['status'] == 'cancelled'
++    elif fault == 'empty-read':
++        assert isinstance(error, ValueError) and 'truncated' in str(error)
++        assert result['status'] == 'failed'
++    else:
++        assert error is primary and result['status'] == 'failed'
+diff --git a/carr-library/tests/audio/test_res08_declared_extent.py b/carr-library/tests/audio/test_res08_declared_extent.py
+index 13fff2b12f885c2709a8e63d375a5358b3568803..e715dd913e366300c06df552b37a1a3dd3d14bf7 100644
+--- a/carr-library/tests/audio/test_res08_declared_extent.py
++++ b/carr-library/tests/audio/test_res08_declared_extent.py
+@@ -73,6 +73,117 @@ def flac_header(rate, frames):
+     return b'fLaC\x80\x00\x00\x22' + b'\0' * 10 + ((rate << 44) | frames).to_bytes(8, 'big') + b'\0' * 16
+ 
+ 
++class _ExtentRestoreStream:
++    """Use a real retained file while controlling only its final seek."""
++
++    def __init__(self, stream, *, stop_on_restore=False, restore_error=None,
++                 read_error=None, stop_on_read=False):
++        self.stream = stream
++        self.position = stream.tell()
++        self.stop_on_restore = stop_on_restore
++        self.restore_error = restore_error
++        self.read_error = read_error
++        self.stop_on_read = stop_on_read
++        self.stopped = False
++        self.restores = 0
++
++    def tell(self):
++        return self.stream.tell()
++
++    def fileno(self):
++        return self.stream.fileno()
++
++    def read(self, size):
++        data = self.stream.read(size)
++        if self.stop_on_read:
++            self.stopped = True
++        if self.read_error is not None:
++            raise self.read_error
++        return data
++
++    def seek(self, offset):
++        result = self.stream.seek(offset)
++        if offset == self.position:
++            self.restores += 1
++            if self.stop_on_restore:
++                self.stopped = True
++            if self.restore_error is not None:
++                raise self.restore_error
++        return result
++
++
++@pytest.mark.parametrize('kind', ['flac-known', 'flac-unknown', 'flac-other',
++                                  'avi-short', 'avi-finite'])
++@pytest.mark.parametrize('settlement', ['normal', 'stop', 'restore-error'])
++def test_declared_extent_settles_success_after_reader_restore(tmp_path, kind, settlement):
++    payload, container, expected = {
++        'flac-known': (flac_header(48000, 48001), 'flac', (48000, 48001)),
++        'flac-unknown': (flac_header(48000, 0), 'flac', None),
++        'flac-other': (b'other prefix', 'flac', None),
++        'avi-short': (b'RIFF', 'avi', None),
++        'avi-finite': (b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4,
++                       'avi', None),
++    }[kind]
++    path = tmp_path / 'Звук Ω.media'
++    path.write_bytes(payload)
++    failure = OSError('position restoration failed')
++    with path.open('rb') as raw:
++        raw.seek(7)
++        stream = _ExtentRestoreStream(raw, stop_on_restore=settlement == 'stop',
++                                      restore_error=failure if settlement == 'restore-error' else None)
++        invoke = lambda: worker.check_declared_extent(stream, container,
++                                                       cancelled=lambda: stream.stopped)
++        if settlement == 'stop':
++            with pytest.raises(InterruptedError):
++                invoke()
++        elif settlement == 'restore-error':
++            with pytest.raises(OSError) as exc:
++                invoke()
++            assert exc.value is failure
++        else:
++            assert invoke() == expected
++        assert stream.restores == 1 and raw.tell() == 7
++        assert worker.check_declared_extent(raw, container) == expected
++        assert raw.tell() == 7
++    assert path.read_bytes() == payload
++
++
++@pytest.mark.parametrize('fault', ['invalid-header', 'read-error', 'stop-on-read'])
++@pytest.mark.parametrize('cleanup_fails', [False, True])
++def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault, cleanup_fails):
++    payload = b'fLaC' if fault == 'invalid-header' else flac_header(48000, 48001)
++    path = tmp_path / 'Запис Ω.flac'
++    path.write_bytes(payload)
++    primary = OSError('retained header read failed')
++    secondary = OSError('position restoration failed')
++    expected_type, message = {
++        'invalid-header': (AudioError, 'incomplete FLAC STREAMINFO'),
++        'read-error': (OSError, 'retained header read failed'),
++        'stop-on-read': (InterruptedError, 'Media conversion stopped'),
++    }[fault]
++    with path.open('rb') as raw:
++        raw.seek(7)
++        stream = _ExtentRestoreStream(raw, stop_on_restore=True,
++            restore_error=secondary if cleanup_fails else None,
++            read_error=primary if fault == 'read-error' else None,
++            stop_on_read=fault == 'stop-on-read')
++        with pytest.raises(expected_type, match=message) as exc:
++            worker.check_declared_extent(stream, 'flac', cancelled=lambda: stream.stopped)
++        if fault == 'read-error':
++            assert exc.value is primary
++        if cleanup_fails:
++            assert 'Media reader position restoration also failed: OSError' in exc.value.__notes__
++        assert stream.restores == 1 and raw.tell() == 7
++        if fault == 'invalid-header':
++            with pytest.raises(AudioError, match=message):
++                worker.check_declared_extent(raw, 'flac')
++        else:
++            assert worker.check_declared_extent(raw, 'flac') == (48000, 48001)
++        assert raw.tell() == 7
++    assert path.read_bytes() == payload
++
++
++
+ @pytest.mark.parametrize('rate,frames', [(8000, 1), (44100, 48001), (192000, 2**35 + 17), (48000, 0)])
+ def test_flac_streaminfo_frame_extent(tmp_path, rate, frames):
+     path = tmp_path / 'record.flac'
+diff --git a/carr-library/tests/audio/test_res08_header_settlement.py b/carr-library/tests/audio/test_res08_header_settlement.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..09a63dff5b51b5ba26638d1796cefc5051e8dd3c
+--- /dev/null
++++ b/carr-library/tests/audio/test_res08_header_settlement.py
+@@ -0,0 +1,175 @@
++"""Ordinary converter: retained chunk header Stop plus reader and stage settlement."""
++import errno
++from hashlib import sha256
++from pathlib import Path
++import struct
++import subprocess
++import threading
++import wave
++
++import pytest
++from carr_library.application import LibraryApp
++from carr_library.audio import media_conversion as store, media_worker as worker
++from carr_library.audio.media_conversion import MediaConversionService
++from carr_library.audio.media_types import ConversionAllowance, ConversionPreset, MediaChoice
++from carr_library.audio.runtime import resolve_ffmpeg
++from carr_library.operations.broker import ResourceBroker
++from carr_library.operations.models import ResourceCancelled, ResourceLimits
++
++
++def wav(path, value):
++    with wave.open(str(path), 'wb') as out:
++        out.setparams((1, 2, 24000, 0, 'NONE', ''))
++        out.writeframes(struct.pack('<h', value) * 4800)
++    return path
++
++
++@pytest.mark.parametrize('kind', ['wav', 'rf64', 'aiff'])
++@pytest.mark.parametrize('cleanup', ['normal', 'remove-error'])
++def test_res08_last_chunk_stop_survives_reader_and_stage_settlement(tmp_path, monkeypatch, kind, cleanup):
++    app = LibraryApp(tmp_path / 'Бібліотека Ω')
++    app.create_workspace('Synthetic header settlement')
++    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(cpu_slots=2,
++        memory_bytes=1024**3, disk_bytes=256 * 1024**2, min_free_disk_bytes=0))
++    ffmpeg = resolve_ffmpeg()
++    assert ffmpeg is not None
++    service = MediaConversionService(app.root, ffmpeg=ffmpeg, broker=broker)
++    first = wav(tmp_path / 'Перший Ω.wav', 1000)
++    pcm = wav(tmp_path / 'Джерело Ω.wav', 3000)
++    second = tmp_path / ('Другий Ω.aiff' if kind == 'aiff' else 'Другий Ω.wav')
++    if kind == 'wav':
++        second.write_bytes(pcm.read_bytes())
++    else:
++        opts = ['-c:a', 'pcm_s16be'] if kind == 'aiff' else ['-c:a', 'pcm_s16le', '-rf64', 'always']
++        subprocess.run([str(ffmpeg), '-hide_banner', '-nostdin', '-v', 'error', '-n',
++                        '-i', str(pcm), *opts, str(second)], check=True, timeout=30)
++    originals = [p.read_bytes() for p in (first, second)]
++    if kind == 'rf64':
++        assert originals[1][:4] == b'RF64'
++    tag = b'SSND' if kind == 'aiff' else b'data'
++    assert tag in originals[1]
++    preset = ConversionPreset(sample_rate=24000, channels=1)
++    job_id = service.prepare([MediaChoice(i, i.streams[0].index, preset)
++        for i in service.inspect([first, second])], allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
++    job = service.root / job_id
++    retained = [job / row['retained'] for row in service.definition(job_id)['inputs']]
++    original_definition = (job / 'definition.json').read_bytes()
++    event = threading.Event()
++    restore_error = OSError(errno.EIO, 'controlled cursor restoration failure')
++    remove_error = PermissionError(errno.EACCES, 'controlled stage removal failure')
++    convert, extent, runner, recipe = worker.convert_item, worker.check_declared_extent, worker._run, worker.lossless_pcm_recipe
++    rmtree = store.shutil.rmtree
++    active, stages, triggered, restores, extra_reads, processes, recipes, encoded = [], [], [], [], [], [], [], []
++
++    class Reader:
++        def __init__(self, stream):
++            self.stream = stream
++            self.position = stream.tell()
++            assert self.position == len(originals[1])
++
++        def __getattr__(self, name):
++            return getattr(self.stream, name)
++
++        def read(self, size):
++            if event.is_set():
++                extra_reads.append(size)
++            pos = self.stream.tell()
++            data = self.stream.read(size)
++            if size == 8 and data[:4] == tag and not triggered:
++                triggered.append(pos)
++                event.set()
++            return data
++
++        def seek(self, offset, *args):
++            value = self.stream.seek(offset, *args)
++            if not args and offset == self.position and event.is_set():
++                restores.append(offset)
++                raise restore_error
++            return value
++
++    def observed_extent(stream, container, **kwargs):
++        if active == [2] and not triggered:
++            return extent(Reader(stream), container, **kwargs)
++        return extent(stream, container, **kwargs)
++
++    def observed_convert(job_path, definition, row, stage, ffmpeg, **kwargs):
++        active.append(row['index'])
++        if row['index'] == 2:
++            stages.append(stage)
++        try:
++            result = convert(job_path, definition, row, stage, ffmpeg, **kwargs)
++            encoded.append(row['index'])
++            return result
++        finally:
++            active.pop()
++
++    def observed_run(*args, **kwargs):
++        if active == [2] and event.is_set():
++            processes.append(True)
++        return runner(*args, **kwargs)
++
++    def observed_recipe(*args, **kwargs):
++        if active == [2] and event.is_set():
++            recipes.append(True)
++        return recipe(*args, **kwargs)
++
++    def observed_remove(path, *args, **kwargs):
++        if cleanup == 'remove-error' and Path(path) in stages:
++            raise remove_error
++        return rmtree(path, *args, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(worker, 'check_declared_extent', observed_extent)
++        patch.setattr(worker, 'convert_item', observed_convert)
++        patch.setattr(worker, '_run', observed_run)
++        patch.setattr(worker, 'lossless_pcm_recipe', observed_recipe)
++        patch.setattr(store.shutil, 'rmtree', observed_remove)
++        with pytest.raises(Exception) as caught:
++            service.run(job_id, cancelled=event.is_set)
++    error = caught.value
++    chain = [error]
++    while chain[-1].__cause__ is not None:
++        chain.append(chain[-1].__cause__)
++    primary = chain[-1]
++    notes = getattr(primary, '__notes__', ())
++    result = service.verify(job_id)
++    first_dir = job / 'results/000001'
++    first_audio = first_dir / result['outputs'][0]['path']
++    before_audio, before_receipt = first_audio.read_bytes(), (first_dir / 'receipt.json').read_bytes()
++    assert result['completed'] == 1 and not (job / 'results/000002').exists()
++    assert len(triggered) == len(restores) == len(stages) == 1 and encoded == [1]
++    assert stages[0].exists() is (cleanup == 'remove-error')
++    assert not processes and not recipes
++    assert broker.snapshot()['leases'] == []
++    assert [p.read_bytes() for p in retained] == originals
++    del app, service
++    reopened_app = LibraryApp(job.parent.parent)
++    reopened = MediaConversionService(reopened_app.root, ffmpeg=ffmpeg, broker=broker)
++    assert reopened.verify(job_id) == result
++    resumed = []
++
++    def observed_resume(job_path, definition, row, *args, **kwargs):
++        resumed.append(row['index'])
++        return convert(job_path, definition, row, *args, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(worker, 'convert_item', observed_resume)
++        assert reopened.run(job_id)['completed'] == 2
++    final = reopened.verify(job_id)
++    assert final['status'] == 'complete' and resumed == [2]
++    assert first_audio.read_bytes() == before_audio and (first_dir / 'receipt.json').read_bytes() == before_receipt
++    assert (job / 'definition.json').read_bytes() == original_definition
++    output = reopened.export(job_id, tmp_path / 'Готовий Ω експорт')
++    for row in final['outputs']:
++        assert sha256((output / row['path']).read_bytes()).hexdigest() == row['sha256']
++    assert [p.read_bytes() for p in (first, second)] == [p.read_bytes() for p in retained] == originals
++    assert stages[0].exists() is (cleanup == 'remove-error') and broker.snapshot()['leases'] == []
++    # Distinguish cancellation from secondary errors, after proving recovery.
++    print(kind, cleanup, type(error).__name__, type(primary).__name__, result['status'],
++          'extra_reads', extra_reads, 'notes', notes, 'resumed', resumed, flush=True)
++    assert not extra_reads
++    assert isinstance(error, InterruptedError) and isinstance(primary, (InterruptedError, ResourceCancelled))
++    assert result['status'] == 'cancelled'
++    assert any('Media reader position restoration also failed: OSError' in note for note in notes)
++    assert any('Media conversion cleanup also failed (errno=' + str(errno.EACCES) + ')' in note
++               for note in notes) is (cleanup == 'remove-error')
