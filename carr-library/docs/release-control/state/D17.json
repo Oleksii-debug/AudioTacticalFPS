@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:38:06.748Z",
+  "updated_utc": "2026-12-14T19:39:12.775Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11096,7 +11096,7 @@
   },
   "res15_apstep29_live_receiver_ancestry_and_89_selector_gap_20261214": {
     "status": "LIVE_RECEIVER_DIVERGENCE_AND_FOUR_MERGED_READER_SELECTOR_GAPS_VERIFIED_EXACT_CI_PENDING",
-    "observed_at_utc": "2026-12-14T19:38:06.748Z",
+    "observed_at_utc": "2026-12-14T19:39:12.775Z",
     "a01": {
       "receiver_pr": 2204,
       "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
@@ -11142,7 +11142,27 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7711121596",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7711237238"
       ],
-      "disposition": "Ancestry and exact donor-path audit complete; no promotion and no duplicate transplant."
+      "disposition": "Ancestry and exact donor-path audit complete; no promotion and no duplicate transplant.",
+      "stale_queue_holder": {
+        "id": 49339015948,
+        "workflow_id": 441406031,
+        "status": "QUEUED",
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "branch": "resonance/product-completion-current-20261204",
+        "created_at": "2026-12-14T16:45:58Z"
+      },
+      "current_exact_run": {
+        "id": 49371285069,
+        "workflow_id": 441406031,
+        "status": "PENDING",
+        "jobs_materialized": 0,
+        "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+      },
+      "concurrency": {
+        "group": "resonance-product-completion-${{ github.ref }}",
+        "cancel_in_progress": false,
+        "interpretation": "Same workflow and branch; stale queued run and current pending zero-job run coexist. Treat as queue/concurrency blocker, not product failure; no cancel/dispatch action in this session."
+      }
     },
     "d17b": {
       "candidate_pr": 4393,
@@ -11306,7 +11326,10 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7711096396",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#pullrequestreview-6338031507",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4390#issuecomment-7711280837",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392#issuecomment-7711082801"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392#issuecomment-7711082801",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7711523231"
     ],
     "registry_metrics": {
       "observed_at_utc": "2026-12-14T19:36:58.080Z",
