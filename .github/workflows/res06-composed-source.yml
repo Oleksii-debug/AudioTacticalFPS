@@ -12,6 +12,7 @@ on:
     paths:
       - 'carr-library/src/carr_library/assistant/**'
       - 'carr-library/src/carr_library/ui/assistant_dialog.py'
+      - 'carr-library/src/carr_library/ui/assistant_schedule.py'
       - 'carr-library/tests/assistant/**'
       - 'carr-library/tests/test_res06_*'
       - '.github/workflows/res06-composed-source.yml'
@@ -119,6 +120,8 @@ jobs:
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_guided_editable.py \
             tests/assistant/test_res06_direct_operation_receipt.py \
+            tests/assistant/test_res13_schedule_review.py \
+            tests/ui/test_res13_schedule_status_locale.py \
             2>&1 | tee res06-source-results/offline.txt
       - name: Require the explicit numeric-loopback review and refusal fixture
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

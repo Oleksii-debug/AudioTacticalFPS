@@ -263,3 +263,89 @@ def test_uk_reopened_schedule_displays_localized_restored_state(native):
         assert native.dialog.destroyed
     assert opened[0] == opened[1]
     assert vars(view) == before_view and plan == before_plan
+
+
+@pytest.mark.parametrize('lang,action,label', [
+    ('en', 'time', 'Save time only'), ('uk', 'time', 'Зберегти лише час'),
+    ('en', 'arm', 'Arm selected for this window'), ('uk', 'arm', 'Дозволити запуск вибраного в цьому вікні'),
+    ('en', 'disable', 'Disable saved time'), ('uk', 'disable', 'Вимкнути збережений розклад'),
+])
+@pytest.mark.parametrize('failure', ['false', 'raise'])
+def test_schedule_unconfirmed_cleanup_withholds_action_and_allows_retry(native, monkeypatch, lang, action, label, failure):
+    selected = row('a')
+    view, plan = selected
+    before_view, before_plan = vars(view).copy(), plan.copy()
+    parent = native.parent(lang)
+    choose = (lambda: schedule.choose_time(parent, plan, view.plan_sha256)) if action == 'time' else (
+        lambda: schedule.choose_schedule(parent, [selected]))
+    def script(dialog):
+        if action == 'time':
+            dialog.find('Start time in UTC with Z or +00:00' if lang == 'en' else 'Час початку в UTC із Z або +00:00').value = '2026-12-03T07:00:00Z'
+            dialog.find('Start-window allowance in seconds; 1 to 86400' if lang == 'en' else 'Допустиме вікно запуску в секундах; від 1 до 86400').value = '60'
+        dialog.find(label).emit()
+    native.script = script
+    calls = []
+    def fail(dialog):
+        calls.append(dialog)
+        if failure == 'raise':
+            raise RuntimeError('synthetic cleanup failure')
+        return False
+    with monkeypatch.context() as patch:
+        patch.setattr(sys.modules['wx'].Dialog, 'Destroy', fail)
+        expected_error = ('synthetic cleanup failure' if failure == 'raise' else
+                          'did not confirm closure' if lang == 'en' else 'не підтверджено')
+        with pytest.raises(RuntimeError, match=expected_error):
+            choose()
+        failed = native.dialog
+        assert calls == [failed] and failed.ends == [1]
+    expected = (datetime(2026, 12, 3, 7, tzinfo=timezone.utc), 60) if action == 'time' else (
+        action, view.id, view.schedule_sha256)
+    assert choose() == expected
+    assert native.dialog is not failed and native.dialog.destroyed
+    assert vars(view) == before_view and plan == before_plan
+
+
+@pytest.mark.parametrize('lang,action,label', [
+    ('en', 'time', 'Save time only'), ('uk', 'time', 'Зберегти лише час'),
+    ('en', 'arm', 'Arm selected for this window'), ('uk', 'arm', 'Дозволити запуск вибраного в цьому вікні'),
+    ('en', 'disable', 'Disable saved time'), ('uk', 'disable', 'Вимкнути збережений розклад'),
+])
+def test_native_cancel_rejects_late_button_during_schedule_teardown(native, monkeypatch, lang, action, label):
+    selected = row('a')
+    view, plan = selected
+    parent = native.parent(lang)
+    choose = (lambda: schedule.choose_time(parent, plan, view.plan_sha256)) if action == 'time' else (
+        lambda: schedule.choose_schedule(parent, [selected]))
+    native.script = lambda dialog: None  # Native close returns CANCEL without an explicit button callback.
+    dialog_type = sys.modules['wx'].Dialog
+    original = dialog_type.Destroy
+    def teardown(dialog):
+        dialog.find(label).emit()
+        return original(dialog)
+    monkeypatch.setattr(dialog_type, 'Destroy', teardown)
+    assert choose() is None
+    assert native.dialog.destroyed and native.dialog.ends == []
+
+
+@pytest.mark.parametrize('route', ['time', 'schedule'])
+@pytest.mark.parametrize('lang', ['en', 'uk'])
+@pytest.mark.parametrize('failure', ['false', 'raise'])
+def test_schedule_primary_error_survives_cleanup_failure(native, monkeypatch, route, lang, failure):
+    parent = native.parent(lang)
+    choose = (lambda: schedule.choose_time(parent, {'text': 'unchanged'}, 'a'*64)) if route == 'time' else (
+        lambda: schedule.choose_schedule(parent, [row('a')]))
+    calls = []
+    def fail(dialog):
+        calls.append(dialog)
+        if failure == 'raise':
+            raise OSError('synthetic cleanup failure')
+        return False
+    def script(dialog):
+        raise ValueError('primary modal error')
+    native.script = script
+    monkeypatch.setattr(sys.modules['wx'].Dialog, 'Destroy', fail)
+    with pytest.raises(ValueError, match='primary modal error') as caught:
+        choose()
+    assert calls == [native.dialog]
+    assert any(('cleanup also failed' if lang == 'en' else 'Також не вдалося') in note
+               for note in caught.value.__notes__)
