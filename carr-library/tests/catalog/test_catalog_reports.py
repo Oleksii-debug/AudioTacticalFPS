@@ -440,3 +440,43 @@ def test_late_stop_does_not_replace_primary_report_failure(library):
                 raise primary
         assert caught.value is primary and state['stopped']
         assert db.execute('SELECT 7').fetchone()[0] == 7
+
+
+@pytest.mark.parametrize('cleanup_type', [OSError, KeyboardInterrupt],
+                         ids=['ordinary-cleanup-error', 'process-control-cleanup'])
+def test_primary_report_failure_survives_progress_handler_cleanup_failure(library, cleanup_type):
+    _, path = library
+    primary = ValueError('primary catalog report failure')
+    cleanup = cleanup_type('progress-handler cleanup failed')
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                raise cleanup
+
+    with snapshot(path) as db:
+        if cleanup_type is KeyboardInterrupt:
+            with pytest.raises(KeyboardInterrupt) as caught:
+                with catalog_reports._progress(ObserveCleanup(db),
+                        catalog_reports._Budget(lambda: False, 10)):
+                    raise primary
+            assert caught.value is cleanup
+            assert any('Catalog operation also failed before progress-handler cleanup: ValueError' in note
+                       for note in cleanup.__notes__)
+        else:
+            with pytest.raises(ValueError) as caught:
+                with catalog_reports._progress(ObserveCleanup(db),
+                        catalog_reports._Budget(lambda: False, 10)):
+                    raise primary
+            assert caught.value is primary
+            assert any('SQLite progress-handler cleanup also failed: OSError' in note
+                       for note in primary.__notes__)
+        # The handler was actually removed before the injected cleanup error.
+        assert db.execute('SELECT 11').fetchone()[0] == 11
