@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:23:25Z",
+  "updated_utc": "2026-12-14T14:26:29.726Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -8437,13 +8437,13 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "observed_utc": "2026-12-14T14:22:10.496Z",
+    "observed_utc": "2026-12-14T14:26:29.726Z",
     "status": "CURRENT_RECEIVER_9161_PARENT_PRODUCT_GATE_PENDING_ZERO_JOBS",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
       "pr": 2204,
-      "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-      "tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
       "pr_base_reported_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
     },
     "canonical": {
@@ -8453,7 +8453,7 @@
     },
     "ancestry": {
       "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-      "receiver_ahead": 2099,
+      "receiver_ahead": 2105,
       "canonical_ahead": 4,
       "canonical_only_commits": [
         "75305665c366f9429c6c856e90ec1f6fe1dcce79",
@@ -8552,7 +8552,13 @@
         "conclusion": "cancelled",
         "note": "superseded head; cancelled before jobs materialized; not a product FAIL"
       },
-      "current_head_product_completion_run": "NOT_FOUND",
+      "current_head_product_completion_run": {
+        "id": 49307245062,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "pending",
+        "direct_jobs": 0,
+        "exact_head": true
+      },
       "current_head_pr_workflow_runs": {
         "total": 23,
         "pending": 3,
@@ -8563,9 +8569,10 @@
     },
     "exact_runs": {
       "receiver_parent": {
-        "id": 49303383352,
-        "status": "queued",
-        "job_id": 151701348707
+        "id": 49307245062,
+        "status": "pending",
+        "job_id": null,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
       },
       "pr4341": {
         "head": "af6d8fdcf8f30fd3167b5ad67af6ce47d918d656",
@@ -8575,9 +8582,9 @@
         "all": "queued_or_pending"
       },
       "pr4343": {
-        "head": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+        "head": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
         "base": "1043895efd83b8c880a00e5285942c4e4692e077",
-        "source_run": 49305402902,
+        "source_run": 49306921232,
         "status": "queued"
       },
       "pr4342": {
@@ -8587,9 +8594,15 @@
         "status": "queued"
       },
       "pr4344": {
-        "head": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+        "head": "2e38793db368102610004b9b4cf0820a7a5ca83e",
         "base": "379e38d635d90131831ce38ee3af8473e88e83de",
-        "source_run": 49301424570,
+        "source_run": 49307005104,
+        "status": "queued"
+      },
+      "pr4333": {
+        "head": "7d76b19c50cb6283332e89c88b30f98afc6424df",
+        "base": "ffb36bacaaf106f31879945262a114e3b6523487",
+        "source_run": 49306194898,
         "status": "queued"
       }
     },
@@ -8622,7 +8635,7 @@
         "BLOCKED"
       ]
     },
-    "verified_scope": "Live canonical/receiver ancestry, five #3045 blobs, 18 #3006 donor paths and function-level overlap, #4cdafe application ancestry/runtime delta, accepted #2227 C12 ancestry, current selector and exact run status. No source/native/install/quality/release acceptance newly claimed.",
+    "verified_scope": "Live canonical/receiver ancestry, five #3045 blobs, 18 #3006 donor paths and function-level overlap, #4cdafe application ancestry/runtime delta, accepted #2227 C12 ancestry, current selector and exact run status. No source/native/install/quality/release acceptance newly claimed. Current 9161bd33 receiver advances six commits from 1043895 through only the RES-14 workflow and its publication regression test. Exact blob re-read confirms D03, D08, D16 and D04 source/test preimages are unchanged. Current product parent run 49307245062 is PENDING with zero direct jobs; 22 child PR workflows are 11 QUEUED, 3 PENDING, 8 SKIPPED, 0 FAIL.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
@@ -8636,7 +8649,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
     ],
-    "next_action": "Do not mutate the live receiver/product workflow while parent source-admission run 49303383352 is queued and #4342/#4344 remain unreceived. Consume exact #4341/#4342/#4343/#4344 runs; after terminal PASS, recheck each live preimage and recompose stale-base PRs onto the then-current receiver. Receive qualified scopes with expected-head updates, then make only the required additive selector changes (current 55; no duplicate shared-progress/recording-monitor entries) and trigger a full current-head product Source+Installed qualification. Reconcile ancestry to canonical only after the queued parent gate is terminal; do not copy #3045/#3006 trees. No CEU promotion from this audit.",
+    "next_action": "Do not mutate the live receiver/product workflow while exact-head parent product run 49307245062 is pending with zero direct jobs. Consume exact current source runs, inspect primary logs/JUnit, then re-read preimages at the then-current receiver and receive only scoped deltas with expected-head protection. Add only the two missing selectors after D03/D07 reception; then require full current-head Source+Installed qualification. Reconcile canonical ancestry only after parent gate terminal. No CEU promotion from queued/pending jobs.",
     "receiver_branch": "resonance/product-completion-current-20261204",
     "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
@@ -8660,9 +8673,9 @@
       "relevant_D03_D08_D16_preimages_unchanged": true
     },
     "current_head_pr_workflow_runs": {
-      "total": 23,
+      "total": 22,
+      "queued": 11,
       "pending": 3,
-      "queued": 12,
       "skipped": 8,
       "terminal_fail": 0
     },
@@ -9138,7 +9151,7 @@
     "no_product_acceptance": true
   },
   "latest_apstep20_execution": {
-    "recorded_utc": "2026-12-14T14:21:30Z",
+    "recorded_utc": "2026-12-14T14:26:29.726Z",
     "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "receiver_tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
     "current_product_run": {
@@ -9236,14 +9249,21 @@
         "verified_scope": "27 new regressions: 16 suppression boundary + 4 immediate Resume + 4 delayed Resume + 3 native player-close process-control; five existing settlement cases retained."
       }
     ],
-    "acceptance": "All three exact source runs remain queued; no CI PASS is claimed. D03-B remains IN_PROGRESS; D08-A/B historical DONE unchanged and D08-C BLOCKED; D16-B BLOCKED for physical keyboard/audio/NVDA. Current full product run pending with zero direct jobs. No CEU promotion or release acceptance.",
-    "next_action": "Consume exact current-head runs 49307005104 (#4344), 49306194898 (#4333), and 49306921232 (#4343). Inspect all platform jobs, primary logs and JUnit. Re-read the three sets of receiver preimages at 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2 immediately before integration. Compose #4333's declared-extent function-level change with the other RES-08 cursor-restoration lanes only after all their exact gates pass; do not overwrite media_worker.py wholesale. After qualified source PRs are received, update only missing product selectors and require a full Source+Installed run on the exact receiver successor. No CEU promotion from queued runs.\n\nAPSTEP20 queue refresh: exact D03 run49307005104 exposes five queued jobs 151714045092 (book-integrity), 151714045705 (native), 151714045718 (reader), 151714045781 (media-integrity), 151714045927 (paced). The earlier IDs 151694462674/151694462919/151694463062/151694463077/151694463168 belong only to superseded run49301424570. Parent receiver run49307257225 is queued on exact 9161bd33, but it is source-admission only; final build/install NOT_RUN. Product completion push run49307245062 remains PENDING with zero direct jobs. No acceptance.",
+    "acceptance": "All exact source runs remain queued/pending; current exact-head product run 49307245062 is PENDING with zero direct jobs. No terminal source/native/install PASS or FAIL is available. D03-B remains IN_PROGRESS; D08-C and D16-B remain BLOCKED on their manual/native scopes. No CEU promotion or release acceptance.",
+    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.",
     "parent_source_admission": {
       "run_id": 49307257225,
       "status": "queued",
       "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
       "job_id": 151714952098,
       "scope": "source admission only; final build and install NOT_RUN"
+    },
+    "current_head_pr_workflow_runs": {
+      "total": 22,
+      "queued": 11,
+      "pending": 3,
+      "skipped": 8,
+      "terminal_fail": 0
     }
   }
 }
