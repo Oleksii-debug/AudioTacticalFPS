@@ -630,6 +630,10 @@ _UK = {
     'Choose a recording in the current playlist.': 'Виберіть запис у поточному списку відтворення.',
     'Choose an available segment.': 'Виберіть доступний розділ.',
     'Choose an available playback output.': 'Виберіть доступний пристрій відтворення.',
+    'Playback output discovery is already running. Windows default output remains available.':
+        'Пошук пристроїв виведення вже триває. Виведення Windows за замовчуванням залишається доступним.',
+    'Playback output discovery could not start. Windows default output remains available. {reason}':
+        'Не вдалося запустити пошук пристроїв виведення. Виведення Windows за замовчуванням залишається доступним. {reason}',
     'Duration': 'Тривалість', 'Seed': 'Початкове число (seed)', 'Tempo': 'Темп',
     'Source level': 'Рівень джерела', 'Intensity': 'Інтенсивність',
     'Fade in': 'Плавний початок', 'Fade out': 'Плавне завершення',

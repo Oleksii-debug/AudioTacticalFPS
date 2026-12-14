@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 import threading
+import time
 from types import SimpleNamespace
 import wave
 
@@ -818,6 +819,24 @@ def test_unadmitted_playback_copy_retains_failed_cleanup_until_reset(workspace, 
 
 
 
+def _run_windows_inventory_inline(monkeypatch, dialog):
+    import carr_library.ui.audio_studio as studio_module
+
+    class InlineThread:
+        def __init__(self, target, *, daemon=False, name=None):
+            self.target = target
+            self.daemon = daemon
+            self.name = name
+
+        def start(self):
+            self.target()
+
+    monkeypatch.setattr(studio_module, '_PLAYBACK_DEVICE_INVENTORY_LOCK', threading.Lock())
+    monkeypatch.setattr(studio_module.threading, 'Thread', InlineThread)
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback, *args, **kwargs: callback(*args, **kwargs))
+    dialog.closed = False
+
+
 def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection(monkeypatch):
     import carr_library.audio.playback as playback_module
     import carr_library.audio.playback_devices as devices_module
@@ -835,6 +854,7 @@ def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection
 
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -877,6 +897,7 @@ def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(mon
 
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append(message)
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -909,6 +930,7 @@ def test_audio_studio_reports_no_windows_outputs_from_one_identity_inventory(mon
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1012,6 +1034,7 @@ def test_audio_studio_keeps_default_output_when_windows_identity_inventory_times
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1054,6 +1077,7 @@ def test_audio_studio_reports_windows_inventory_oserror_without_second_enumerati
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1091,6 +1115,7 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
 
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _run_windows_inventory_inline(monkeypatch, dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1110,3 +1135,181 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
         "Explicit output selection is unavailable. Windows default output remains available. invalid playback identity",
         True,
     )
+
+
+
+def _async_inventory_dialog(callbacks, callback_ready, messages):
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    dialog.wx = SimpleNamespace(
+        CallAfter=lambda callback, *args, **kwargs: (
+            callbacks.append((callback, args, kwargs)),
+            callback_ready.set(),
+        )
+    )
+    dialog.closed = False
+    return dialog
+
+
+def test_audio_studio_windows_inventory_is_nonblocking_and_applies_on_ui_callback(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    started = threading.Event()
+    release = threading.Event()
+    callback_ready = threading.Event()
+    callbacks, messages = [], []
+    dialog = _async_inventory_dialog(callbacks, callback_ready, messages)
+    lock = threading.Lock()
+    monkeypatch.setattr(studio_module, "_PLAYBACK_DEVICE_INVENTORY_LOCK", lock)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    def inventory():
+        started.set()
+        if not release.wait(5):
+            raise TimeoutError("test inventory release timed out")
+        return (selected,)
+
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    real_thread = threading.Thread
+    threads = []
+
+    def capture_thread(*args, **kwargs):
+        worker = real_thread(*args, **kwargs)
+        threads.append(worker)
+        return worker
+
+    monkeypatch.setattr(studio_module.threading, "Thread", capture_thread)
+    before = time.monotonic()
+    dialog.reload_playback_devices(event=object())
+    elapsed = time.monotonic() - before
+    try:
+        assert elapsed < 0.5
+        assert started.wait(1)
+        assert dialog.playback_device.items == ["Windows default output"]
+        assert dialog.playback_device.selection == 0
+        assert threads and threads[0].daemon is True
+        release.set()
+        assert callback_ready.wait(2)
+        threads[0].join(timeout=2)
+        assert not threads[0].is_alive()
+        # The worker may only schedule the UI mutation; it cannot mutate wx controls.
+        assert dialog.playback_device.items == ["Windows default output"]
+        callback, args, kwargs = callbacks.pop()
+        callback(*args, **kwargs)
+    finally:
+        release.set()
+        for worker in threads:
+            worker.join(timeout=1)
+
+    assert dialog.playback_device.items == ["Windows default output", "Output 3: Headphones"]
+    assert dialog.playback_device_bindings == [None, selected]
+    assert dialog.playback_device_ids == [None, 3]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == ("Playback devices refreshed. Select an output before Play.", True)
+    assert not lock.locked()
+
+
+def test_audio_studio_windows_inventory_ignores_late_result_after_dialog_closes(monkeypatch):
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    started = threading.Event()
+    release = threading.Event()
+    callback_ready = threading.Event()
+    callbacks, messages = [], []
+    dialog = _async_inventory_dialog(callbacks, callback_ready, messages)
+    lock = threading.Lock()
+    monkeypatch.setattr(studio_module, "_PLAYBACK_DEVICE_INVENTORY_LOCK", lock)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    def inventory():
+        started.set()
+        if not release.wait(5):
+            raise TimeoutError("test inventory release timed out")
+        return (selected,)
+
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    real_thread = threading.Thread
+    threads = []
+    monkeypatch.setattr(studio_module.threading, "Thread",
+                        lambda *args, **kwargs: (threads.append(real_thread(*args, **kwargs)) or threads[-1]))
+    dialog.reload_playback_devices()
+    assert started.wait(1)
+    dialog.closed = True
+    release.set()
+    assert callback_ready.wait(2)
+    threads[0].join(timeout=2)
+    assert not threads[0].is_alive()
+    callback, args, kwargs = callbacks.pop()
+    callback(*args, **kwargs)
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert messages == []
+    assert dialog._playback_device_inventory_pending is False
+    assert not lock.locked()
+
+
+def test_audio_studio_windows_inventory_coalesces_reloads_while_worker_is_pending(monkeypatch):
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    started = threading.Event()
+    release = threading.Event()
+    callback_ready = threading.Event()
+    callbacks, messages, calls = [], [], []
+    dialog = _async_inventory_dialog(callbacks, callback_ready, messages)
+    lock = threading.Lock()
+    monkeypatch.setattr(studio_module, "_PLAYBACK_DEVICE_INVENTORY_LOCK", lock)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    def inventory():
+        calls.append("inventory")
+        started.set()
+        if not release.wait(5):
+            raise TimeoutError("test inventory release timed out")
+        return (selected,)
+
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    real_thread = threading.Thread
+    threads = []
+    monkeypatch.setattr(studio_module.threading, "Thread",
+                        lambda *args, **kwargs: (threads.append(real_thread(*args, **kwargs)) or threads[-1]))
+    dialog.reload_playback_devices()
+    assert started.wait(1)
+    dialog.reload_playback_devices(event=object())
+    assert calls == ["inventory"]
+    assert messages[-1] == (
+        "Playback output discovery is already running. Windows default output remains available.",
+        True,
+    )
+    release.set()
+    assert callback_ready.wait(2)
+    threads[0].join(timeout=2)
+    assert not threads[0].is_alive()
+    callback, args, kwargs = callbacks.pop()
+    callback(*args, **kwargs)
+    assert dialog.playback_device.items == ["Windows default output", "Output 3: Headphones"]
+    assert calls == ["inventory"]
+    assert not lock.locked()
