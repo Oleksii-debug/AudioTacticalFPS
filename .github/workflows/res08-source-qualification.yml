@@ -17,13 +17,6 @@ on:
       - 'carr-library/packaging/**'
       - 'carr-library/pyproject.toml'
 
-permissions:
-  contents: read
-
-concurrency:
-  group: res08-source-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: false
-
   pull_request:
     types: [opened, reopened, synchronize]
     branches:
@@ -37,6 +30,13 @@ concurrency:
       - 'carr-library/scripts/**'
       - 'carr-library/packaging/**'
       - 'carr-library/pyproject.toml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res08-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   windows-source:
