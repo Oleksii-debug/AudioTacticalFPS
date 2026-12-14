@@ -3265,4 +3265,67 @@
     "receiver_mutated": false
   },
   "updated_utc": "2026-12-14T17:14:36Z"
+,
+  "res15_d05_live_receiver_selector_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T17:39:20Z",
+    "status": "LIVE_RECEIVER_GUARD_PRESENT_PRODUCT_UNION_INCLUDES_IT_EXACT_RUN_QUEUED",
+    "direction": "D05-C",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_runtime_path": "carr-library/src/carr_library/audio/music_binary.py",
+    "receiver_runtime_blob": "972e796d96ea7203a4213cb9c4924cee2c1f608a",
+    "receiver_regression_path": "carr-library/tests/audio/test_res05_music_binary_guard.py",
+    "receiver_regression_blob": "68a949f01e16fe11d383933fe859102d3a5e3f04",
+    "exact_blob_reconciliation": {
+      "runtime_matches_4350_and_4376": true,
+      "regression_matches_4350_and_4376": true,
+      "selector_current_receiver": {
+        "count": 55,
+        "unique": 55,
+        "includes_music_guard": false
+      },
+      "selector_pr4376": {
+        "head": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+        "count": 64,
+        "unique": 64,
+        "includes_music_guard": true,
+        "includes_book_source": false
+      }
+    },
+    "current_union_pr": 4376,
+    "current_union_run": {
+      "id": 49347099770,
+      "head_sha": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151857869056,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "queued"
+        },
+        {
+          "id": 151857869717,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "queued"
+        }
+      ]
+    },
+    "prior_pr4350": {
+      "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "status": "open-draft",
+      "note": "Its source selector includes the regression; its product selector does not. Its branch is stale versus live receiver and is not the preferred product-selector donor."
+    },
+    "verified_scope": "The music_binary runtime and regression test are already byte-identical on the live receiver, #4350 donor and #4376 selector candidate. The #4376 64-suite union includes tests/audio/test_res05_music_binary_guard.py exactly once, so the prior #4350 product-selector omission is covered by the newer 64-suite candidate. Current receiver's 55-suite selector omits it. The 64-suite candidate still omits tests/reader/test_book_source.py. No D05-C physical listening or CEU promotion is claimed.",
+    "blocker": "#4376 exact 64-suite Source+Installed run 49347099770 is queued; #4376 is closed and must remain frozen while this run is pending. Physical audio listening and independent manual acceptance remain NOT_RUN.",
+    "next_action": "Do not mutate #4376 while 49347099770 is queued. Once terminal, inspect Ubuntu/Windows JUnit and installed-wheel origin for the music guard. Recompose its qualified product-selector/runtime deltas onto the then-live receiver, retain tests/audio/test_res05_music_binary_guard.py exactly once, add tests/reader/test_book_source.py exactly once as the 65th selector, then require a fresh exact-head full Source+Installed run. Keep D05-C BLOCKED until actual device playback/Stop/retry and independent physical listening are accepted.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347099770",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "updated_utc": "2026-12-14T17:39:20Z"
+  }
 }
