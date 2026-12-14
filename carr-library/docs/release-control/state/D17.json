@@ -1489,9 +1489,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
-      "blocker": "Current #4324 complete-fixture dual-OS successor 49330755094 (18b79bae1c954bfd2b16edf47073f7a1da5553b6) and #3933 49289548082 (4134a16f28a0dd3713a2f4907d8abdd61a4a86b2) remain QUEUED. Original 49263650054 terminal FAIL on Ubuntu (73 failed/54 passed, shared fixture omission), Windows PASS (8 native NUL cases; bundle fixture skipped). #4357 run 49328842140 on incomplete fixture is not substitute evidence. Live #2204 852a53a585b8a39c85e67e7a6acc52a26126d65a product run 49330896983 pending, admission 49330908288 queued. P8 parity FAIL, V3-08 quality FAIL, rights/physical/manual/signing and whole-candidate prerequisites remain.",
-      "next_action": "Consume current exact #4324 49330755094 and #3933 49289548082 dual-OS source receipts, inspect strict JUnit/logs and keep original failure. After both PASS, re-read 12 P8 pins/14 staged paths/current receiver preimages; exact donor windows_job.py fc5bcf60 is already the narrow six-hunk composition if current preimage remains 64953a31 (do not reimplement or reseal its pin). Preserve #4258 workflow, apply publication.py paired source-lock/controller reseal, qualify composed receiver; only then receive. #4357: preserve its queued run as historical, recompose only product selector after complete #4324 fixture received, require current Source+Installed matrix. Consume exact current product run/admission; independent P8 and V3-08 quality, rights, physical/NVDA and final gates remain.",
-      "updated_utc": "2026-12-14T16:20:12Z",
+      "blocker": "D17-B remains IN_PROGRESS. Exact donor gates are still QUEUED: #4355 Source+Installed run 49321549959; #4356 source runs 49321784903, 49321784489 and 49321784622; #4324 fixture-fix source run 49330755094 and dedicated CI run 49330126505; P8 native-policy donor #3933 run 49289548082. The original #4324 run 49263650054 is terminal FAILURE (Ubuntu failed, Windows passed) and must remain preserved, not counted as acceptance. #4357 run 49328842140 is a draft with an incomplete fixture and must not be merged. P8 parity remains FAIL and V3-08 independent quality remains FAIL. The one-time P8 diagnostic additionally requires an authorized isolated native Linux executor and both already-sealed local model bundles; no such execution evidence is present. D17-C signed/manual/update/rollback acceptance remains separate.",
+      "next_action": "Consume only the existing exact runs: #4355 49321549959 (Ubuntu 151765940802 and Windows 151765941246, Source+Installed); #4356 49321784903 (Linux 151766787240 / Windows 151766788255), 49321784489 (Windows 151766783260 / Ubuntu 151766784261), and 49321784622 (Windows 151766783221 / Ubuntu 151766783964); #4324 exact-head 49330755094 (Ubuntu 151798927043 / Windows 151798927446) and dedicated CI 49330126505 (Ubuntu 151796686254 / Windows 151796686889); plus #3933 native policy 49289548082 (Ubuntu 151653077404 / Windows 151653077604). Preserve original #4324 failure 49263650054. Keep #4357 draft 49328842140 unmerged because its fixture is incomplete. After all required exact donor gates PASS, re-read live #2204 head 852a53a585b8a39c85e67e7a6acc52a26126d65a and exact preimages, compose the three test selectors once (publication test plus both #4356 provider fixtures) into the fresh receiver workflow, preserve all existing selectors, and run full exact receiver Source+Installed on that SHA. Separately, the P8 trace contract already records the only permitted command: python -B scripts/run_p8_stage_trace.py --expected-source e8a968fd492c541def634ad41496ef48cbad771b --original-report \"$ORIGINAL_FAIL_REPORT\" --model-dir \"$SEALED_EMBEDDING_DIR\" --pair-model-dir \"$SEALED_PAIR_DIR\" --output \"$NEW_TRACE_REPORT\". Execute it only if the original report artifact 16381300840 is rehashed to the recorded 518183-byte SHA, both presealed model directories already exist locally and pass their pinned verifiers, and an authorized isolated native Linux executor has OS-level egress denial. No download/acquisition, no retry of the original ordinary FAIL, no quality acceptance or production activation. Do not promote D17-B/D17-C from source-only or fixture evidence.",
+      "updated_utc": "2026-12-14T16:28:44Z",
       "component_completions": [
         {
           "id": "pr3850-source-archive-native-inputs-20261210",
@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:29:06.619Z",
+  "updated_utc": "2026-12-14T16:28:44Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8228,5 +8228,139 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
     ],
     "next_action": "Do not move the #4324 branch while exact run 49330755094 is queued. Consume its Ubuntu and Windows jobs and inspect primary logs/JUnit. Retain original Ubuntu fixture FAIL from 49263650054; require complete current-head dual-OS PASS before any D17-B source promotion or live receiver composition."
+  },
+  "scenario_mxmzo6r0_xjmtmqu_apstep20_d17_queue_and_selector_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T16:28:44Z",
+    "scenario_marker": "APSTEP:scenario-work%3Ascenario-mxmzo6r0-xjmtmqu%3Achat%3Ageneration-1:20",
+    "status": "RELEASE_BLOCKER_RECONCILED_NO_DUPLICATE_RUNS",
+    "live_receiver": {
+      "pr": 2204,
+      "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a"
+    },
+    "donor_runs": [
+      {
+        "pr": 4355,
+        "run_id": 49321549959,
+        "head_sha": "e7715df95573bee7525f01229034e732d83c7314",
+        "status": "queued",
+        "jobs": [
+          151765940802,
+          151765941246
+        ]
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784903,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued",
+        "jobs": [
+          151766787240,
+          151766788255
+        ]
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784489,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued",
+        "jobs": [
+          151766783260,
+          151766784261
+        ]
+      },
+      {
+        "pr": 4356,
+        "run_id": 49321784622,
+        "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued",
+        "jobs": [
+          151766783221,
+          151766783964
+        ]
+      },
+      {
+        "pr": 4324,
+        "run_id": 49330755094,
+        "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+        "status": "queued",
+        "jobs": [
+          151798927043,
+          151798927446
+        ]
+      },
+      {
+        "pr": 4324,
+        "run_id": 49330126505,
+        "head_sha": "e3471e83f7f6e586edd34ba262c700c8d89e4aa2",
+        "status": "queued",
+        "jobs": [
+          151796686254,
+          151796686889
+        ]
+      },
+      {
+        "pr": 3933,
+        "run_id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      {
+        "pr": 4324,
+        "run_id": 49263650054,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "completed_failure",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      },
+      {
+        "pr": 4357,
+        "run_id": 49328842140,
+        "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+        "status": "queued_incomplete_fixture_do_not_merge",
+        "jobs": [
+          151792116601,
+          151792117249
+        ]
+      }
+    ],
+    "receiver_selector_audit": {
+      "workflow_blob_sha": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "paths_present_on_receiver": true,
+      "selector_contains_publication_test": false,
+      "selector_contains_res09_header_budget_test": false,
+      "selector_contains_res06_llm_wait_test": false,
+      "receiver_test_preimages": {
+        "publication": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+        "res09_header_budget": "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+        "res06_llm_wait": "43be96c8e71d16bde7becfad1f57418742352f16"
+      },
+      "candidate_postimages": {
+        "res09_header_budget": "d70324489aa51a3246140f248e76cdd27557dea6",
+        "res06_llm_wait": "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+      },
+      "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4356#issuecomment-7706084917"
+    },
+    "p8_external_trace": {
+      "contract_key": "apstep16_p8_external_trace_execution_contract",
+      "status": "BLOCKED_UNTIL_AUTHORIZED_NATIVE_LINUX_EXECUTOR_AND_BOTH_PRESEALED_BUNDLES_EXIST",
+      "diagnostic_commit": "e8a968fd492c541def634ad41496ef48cbad771b",
+      "original_report_artifact_id": 16381300840,
+      "original_report_bytes": 518183,
+      "original_report_sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "required_embedding_bundle_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+      "required_pair_model_bundle_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db766f671f9c965971fd625d14",
+      "exact_command": "python -B scripts/run_p8_stage_trace.py --expected-source e8a968fd492c541def634ad41496ef48cbad771b --original-report \"$ORIGINAL_FAIL_REPORT\" --model-dir \"$SEALED_EMBEDDING_DIR\" --pair-model-dir \"$SEALED_PAIR_DIR\" --output \"$NEW_TRACE_REPORT\"",
+      "no_download_or_model_transform": true,
+      "no_native_egress": true
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
