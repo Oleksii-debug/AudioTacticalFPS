@@ -218,6 +218,7 @@ def test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows(tmp_path
         with closing(_engine(tmp_path / 'imports.sqlite', storage, route)) as ingest:
             job = ingest.start('A', 'edition', tmp_path, source.name)
             publish = storage.publish_revision
+            previous_cancelled = ingest._cancelled if route == 'file-pdf' else None
 
             def committed(*args, **kwargs):
                 nonlocal stopped
@@ -226,13 +227,19 @@ def test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows(tmp_path
                 raise primary
 
             monkeypatch.setattr(storage, 'publish_revision', committed)
-            result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
+            def cancelled():
+                return stopped
+
+            result = ingest.run('A', job, tmp_path, source.name, cancelled=cancelled)
             assert result['state'] == 'complete' and result['publication_recovered'] is True
             assert result['completed'] == result['total'] and result['error'] is None
             assert ingest.inspect('A', job)['state'] == 'complete'
             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
             if route == 'file-pdf':
-                assert ingest._cancelled() is True  # Preserve the caller's cancellation callback.
+                # Stop was observed, but its invocation must not poison future attempts.
+                assert cancelled() is True
+                assert ingest._cancelled is previous_cancelled
+                assert ingest._cancelled() is False
             storage.check()
 
 
