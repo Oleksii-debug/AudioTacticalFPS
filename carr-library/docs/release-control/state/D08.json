@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:20:03Z",
+  "updated_utc": "2026-12-14T16:22:20Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6858,27 +6858,28 @@
     "new_done_ceu_ids": []
   },
   "res08_apstep19_output_identity_rebind_20261214": {
-    "status": "PR_OPEN_EXACT_RES08_SOURCE_CI_QUEUED_RECEIVER_ONE_WORKFLOW_COMMIT_AHEAD",
+    "status": "PR_OPEN_EXACT_RES08_SOURCE_CI_QUEUED_WITH_BORROWED_PLAYER_RESTORE_FIX",
     "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
-    "head_sha": "8f96062a8cd67955a2618b360a20ac578ad84e6c",
+    "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
     "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
     "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
     "pending_pr": 4359,
     "superseded_pr": 4358,
-    "pending_run": 49331110758,
+    "pending_run": 49333691539,
     "jobs": {
-      "linux": {
-        "job_id": 151800221411,
+      "windows": {
+        "job_id": 151809571611,
         "status": "queued"
       },
-      "windows": {
-        "job_id": 151800222115,
+      "linux": {
+        "job_id": 151809572021,
         "status": "queued"
       }
     },
     "changed_paths": [
       "carr-library/src/carr_library/audio/playback.py",
       "carr-library/src/carr_library/audio/playback_devices.py",
+      "carr-library/src/carr_library/audio/player.py",
       "carr-library/src/carr_library/ui/audio_studio.py",
       "carr-library/tests/audio/test_playback.py",
       "carr-library/tests/ui/test_playback_controls.py"
@@ -6906,9 +6907,9 @@
         "mergeable": true
       }
     },
-    "verified_scope": "Explicit Audio Studio output selections are carried as immutable PlaybackDevice identities, re-resolved immediately before waveOutOpen, and checked against the actual waveOutGetID interface. Removed/recycled devices fail closed without switching outputs. The selected-device constructor cleanup now protects the waveOutOpen boundary; a process-control test requires open→reset→close immediately after successful open. UI preview/master/independent/playlist consumers use the identity binding. Source/consumer changes are in one active PR; old #4358 closed as superseded. No physical device/listening/NVDA acceptance and no CEU promotion.",
-    "blocker": "Exact RES-08 source run 49331110758 has not started; both Windows and Linux jobs are queued. The feature branch is one receiver-only workflow commit behind current #2204 head; the sole behind commit changes only the product workflow path filter. Current feature diff is five scoped paths and GitHub reports mergeable. Installed Source+Installed product gate must be consumed on the exact post-merge receiver head.",
-    "next_action": "Consume only run 49331110758 and inspect both exact Windows/Linux primary logs and JUnit. Require the full RES-08 source workflow PASS. If both pass, merge PR #4359 with expected head 8f96062a8cd67955a2618b360a20ac578ad84e6c into receiver head 852a53a585b8a39c85e67e7a6acc52a26126d65a. Then consume the automatic exact-head product-completion Source+Installed run; verify tests/ui/test_playback_controls.py ran against the installed wheel and exact wheel source proof. Keep D08-C physical hearing/manual NVDA BLOCKED.",
+    "verified_scope": "Explicit Audio Studio output selections are carried as immutable PlaybackDevice identities, re-resolved immediately before waveOutOpen, and checked against the actual waveOutGetID interface. Removed/recycled devices fail closed without switching outputs. The selected-device constructor cleanup now protects the waveOutOpen boundary; a process-control test requires open→reset→close immediately after successful open. UI preview/master/independent/playlist consumers use the identity binding. Source/consumer changes are in one active PR; old #4358 closed as superseded. No physical device/listening/NVDA acceptance and no CEU promotion. A follow-up consumer audit found WavePlayer.restore_configuration rejected the new PlaybackDevice object. The same PR now accepts only selectable PlaybackDevice bindings or legacy bounded numeric IDs; invalid/unselectable identities are rejected before mutation. The installed UI consumer test now round-trips stable identity through borrowed playback controls and subsequent playlist navigation, while also proving legacy numeric compatibility.",
+    "blocker": "Exact RES-08 source run 49333691539 has not started; Windows job 151809571611 and Linux job 151809572021 are queued. Earlier source runs 49331110758 (head 8f96062a) and 49333367492 (head 81a0c259) are superseded; preserve history but do not count them for current head. Current feature diff is six scoped paths, one receiver-only workflow commit behind, and GitHub reports mergeable. Installed Source+Installed product gate must be consumed on exact post-merge receiver head.",
+    "next_action": "Consume only run 49333691539 and inspect both exact Windows/Linux primary logs and JUnit. Require the full RES-08 source workflow PASS. If both pass, merge PR #4359 with expected head e8e059da10129d1adecd5def42b81f63439dcb3e into receiver head 852a53a585b8a39c85e67e7a6acc52a26126d65a. Then consume the automatic exact-head product-completion Source+Installed run; verify tests/ui/test_playback_controls.py ran against the installed wheel and its stable-binding borrowed-restore regression passed. Keep D08-C physical hearing/manual NVDA BLOCKED.",
     "new_done_ceu_ids": [],
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
@@ -6917,7 +6918,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...852a53a585b8a39c85e67e7a6acc52a26126d65a",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/852a53a585b8a39c85e67e7a6acc52a26126d65a...8f96062a8cd67955a2618b360a20ac578ad84e6c"
     ],
-    "updated_utc": "2026-12-14T16:14:45Z"
+    "updated_utc": "2026-12-14T16:22:20Z"
   },
   "res15_d08_playback_backend_installed_selector_review_20261214": {
     "observed_utc": "2026-12-14T16:16:00Z",
