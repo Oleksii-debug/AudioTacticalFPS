@@ -1076,6 +1076,9 @@ class RecordingService:
                 if cancelled():
                     raise AudioCancelled('Recording verification cancelled.')
                 self._validate_root()
+        # Closing either verified reader may be the final blocking step.
+        if cancelled():
+            raise AudioCancelled('Recording verification cancelled.')
         return {**value, 'path': str(output)}
 
     def list(self, *, cancelled=lambda: False):

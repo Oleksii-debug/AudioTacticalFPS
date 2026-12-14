@@ -1,0 +1,84 @@
+{
+  "schema": "resonance-scoped-local-replay/1",
+  "scope": "D04-B retained take service get() Stop after successful outer verified reader cleanup; independent from #4212 UI terminal ownership, #4169 recording backup, #4219 capture acquisition, #787 historical close_segment",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-2:24]",
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "source_tree": "07ff8d3243534922caaa9cb2afa978c7dce9e31f",
+  "source_preimage": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c",
+  "source_postimage": "ff5775c23209ea6fda4082744e0d3504fae8beb9",
+  "original_fixture": {
+    "path": "carr-library/tests/audio/test_res04_recording_reopen.py",
+    "blob": "22edf6a68c251533c78c4591e3f0915b530cfc22",
+    "prefix_chars": 2308,
+    "fnv1a32": "df2708b0",
+    "sha256": "1a666d23f73a1617ca4740b65ad22660ab8589049e1d3051aca7086527d31d6a"
+  },
+  "test": {
+    "path": "carr-library/tests/ui/test_recording_preview_lifecycle.py",
+    "preimage": "231aaba56e3fa976891e3a1e5b555a4f05e5e698",
+    "appended_chars": 1906,
+    "fnv1a32": "676f695a",
+    "sha256": "f71d44bb2d53a20b2d6f78ff79053d9d75469ff6fe217c0d85a2d4d3c5ebdb7a",
+    "command": "python -B -m pytest -q tests/ui/test_recording_preview_lifecycle.py -k reopen_settles_stop_after_outer_reader_exit",
+    "local_command": "PYTHONPATH=<reconstructed-src> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q <exact-fixture-prefix-plus-test-tail> --junitxml=<output>"
+  },
+  "artifact": {
+    "run": 49197373574,
+    "id": 16713782749,
+    "sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "historical_source": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "method": "Reused verified extracted first-party wheel; exact earlier recording.py delta restored base blob. Executed real RecordingService.get/list, real WAV and JSON, real immutable verified readers. Controlled context wrapper signals Stop only after selected outer reader exits successfully. Original fixture prefix and appended tests exact; no mocked product modules. Linux CPython 3.13.5, pytest 9.0.2. 24 imported product module Git blobs matched exact untruncated base source tree; successor changes only recording.py."
+  },
+  "matrix": {
+    "receipt_versions": [
+      1,
+      2,
+      3
+    ],
+    "rates": [
+      16000,
+      24000,
+      44100,
+      48000
+    ],
+    "channels": [
+      1,
+      2
+    ],
+    "targets": [
+      "receipt",
+      "pcm"
+    ],
+    "actions": [
+      "stop",
+      "clean"
+    ],
+    "total": 96,
+    "frames": 257,
+    "segments_for_v2_v3": [
+      17,
+      240
+    ],
+    "unicode_library": true,
+    "checks": "Stop after outer reader exit must raise AudioCancelled; clean succeeds; original receipt/WAV byte identity, explicit retry, service.list unchanged; no microphone or model."
+  },
+  "results": {
+    "baseline": {
+      "pass": 48,
+      "fail": 48,
+      "skip": 0,
+      "exit": 1,
+      "junit_sha256": "7f910eba6f79cef4a776145ccddc748fe642247badfb639048a5d48261d85856",
+      "module_manifest_sha256": "eeaace959a22a545f38df5871e100220350b536ffece8292e296af10547aac49"
+    },
+    "fixed": {
+      "pass": 96,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "junit_sha256": "42f04eb76ee086bff2bad445ee721462434294b27cc9eea1152731b299b36a27",
+      "module_manifest_sha256": "a7b1a2578e21fecbb1decda77c6dfdf0a86e906f6f3eb15817118f4a080a3bcc"
+    }
+  },
+  "limitations": "Local execution of exact selected test functions and original fixture prefix, not full preview module or source CI, installed product, native wx/Windows audio/physical NVDA. No CEU promotion. Existing natural PR workflow already selects preview lifecycle; do not modify overlapping workflow."
+}

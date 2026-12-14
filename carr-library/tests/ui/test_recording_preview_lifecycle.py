@@ -1,11 +1,15 @@
 """Recording callbacks keep the real PCM player reusable; no hardware claim."""
+from pathlib import Path
 from types import SimpleNamespace
 import wave
 
 import pytest
 
+from carr_library.audio import recording
+from carr_library.audio.capture_types import AudioCancelled
 from carr_library.audio.player import WavePlayer
 from tests.audio.test_playback import player_fixture, wait
+from tests.audio.test_res04_recording_reopen import CHANNELS, IDENTITY, RATES, VERSIONS, fixture
 from tests.ui.test_recording_dialog import discovered, handlers, view
 
 
@@ -89,3 +93,50 @@ def test_saved_take_remains_playable_after_repeated_capture(view, tmp_path, prev
     assert all(device.closed and not device.active for device in devices)
     assert all(request.closed for request in requests)
     assert all(path.read_bytes() == original for path, _, original in takes)
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('target', ['receipt', 'pcm'])
+@pytest.mark.parametrize('action', ['stop', 'clean'])
+def test_reopen_settles_stop_after_outer_reader_exit(tmp_path, monkeypatch, rate, version, channels, target, action):
+    from contextlib import contextmanager
+    library = tmp_path / 'Бібліотека'
+    library.mkdir()
+    service, marker, output, receipt = fixture(library, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    selected = marker if target == 'receipt' else output
+    original = recording.verified_reader
+    depth = 0
+    stopped = False
+    exits = []
+
+    @contextmanager
+    def reader(path, **kwargs):
+        nonlocal depth, stopped
+        chosen = Path(path) == selected
+        if chosen:
+            depth += 1
+        try:
+            with original(path, **kwargs) as stream:
+                yield stream
+        finally:
+            if chosen:
+                depth -= 1
+        if chosen and depth == 0:
+            exits.append(str(path))
+            stopped = action == 'stop'
+
+    monkeypatch.setattr(recording, 'verified_reader', reader)
+    if action == 'stop':
+        with pytest.raises(AudioCancelled, match='Recording verification cancelled'):
+            service.get(IDENTITY, cancelled=lambda: stopped)
+    else:
+        assert service.get(IDENTITY, cancelled=lambda: stopped) == {**receipt, 'path': str(output)}
+    assert exits == [str(selected)] and depth == 0
+    assert (marker.read_bytes(), output.read_bytes()) == before
+    monkeypatch.setattr(recording, 'verified_reader', original)
+    assert service.get(IDENTITY) == {**receipt, 'path': str(output)}
+    assert service.list() == ({**receipt, 'path': str(output)},)
+    assert (marker.read_bytes(), output.read_bytes()) == before
