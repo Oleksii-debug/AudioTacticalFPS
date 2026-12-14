@@ -332,3 +332,144 @@ def test_native_terminology_editor_has_distinct_access_keys_and_spoken_names():
         names = [accessible_caption(label) for label in captions]
         assert len(set(names)) == len(names)
         assert all(name and '&' not in name for name in names)
+
+
+def _terminology_modal_case(monkeypatch, language, scenario, fragments, previous):
+    import sys
+    from types import ModuleType, SimpleNamespace
+    from carr_library.ui.studio_dialog_language import dialog_translator, accessible_caption
+    from carr_library.ui.translation_labels import UK
+    from carr_library.ui.translation_terminology import edit_terminology
+
+    wx = ModuleType('wx')
+    widgets, buttons = [], {}
+    parent = SimpleNamespace(ui_language=language)
+    t = dialog_translator(parent, UK)
+    for i, name in enumerate(('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+            'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY', 'ID_ANY', 'ID_OK', 'ID_CANCEL',
+            'EVT_BUTTON', 'EVT_CHOICE')):
+        setattr(wx, name, 1 << i)
+
+    class Control:
+        def __init__(self, *args, **kwargs):
+            self.name = ''
+            self.value, self.label = kwargs.get('value', ''), kwargs.get('label', '')
+            self.items, self.selection, self.handlers = list(kwargs.get('choices', [])), -1, {}
+        def SetName(self, v): self.name = v
+        def SetSelection(self, v): self.selection = v
+        def GetSelection(self): return self.selection
+        def ChangeValue(self, v): self.value = v
+        def GetValue(self): return self.value
+        def SetItems(self, v): self.items = list(v)
+        def Bind(self, event, action): self.handlers[event] = action
+        def Add(self, *args): pass
+        def SetSizer(self, *args): pass
+        def SetEscapeId(self, *args): pass
+        def SetFocus(self): pass
+        def Destroy(self): self.destroyed = True
+
+    def action(label):
+        buttons[t(label)].handlers[wx.EVT_BUTTON](None)
+
+    def field(label):
+        return next(w for w in widgets if w.name == accessible_caption(t(label)))
+
+    class Dialog(Control):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.code, self.calls = None, 0
+        def EndModal(self, code):
+            self.calls += 1
+            if scenario == 'retry' and self.calls == 1:
+                raise RuntimeError('Synthetic native dismissal failure')
+            self.code = code
+            if code == wx.ID_OK and scenario == 'reentrant-clear':
+                action('C&lear terms')
+        def ShowModal(self):
+            if scenario == 'implicit':
+                field('Exact &source phrase').ChangeValue('steel plate')
+                field('Approved &target phrase').ChangeValue('сталева пластина')
+                return wx.ID_OK
+            if scenario == 'clear-approved':
+                action('C&lear terms')
+            action('Acce&pt terminology')
+            if scenario == 'retry':
+                assert self.code is None
+                assert 'Synthetic native dismissal failure' in field('Terminology status').value
+                action('Acce&pt terminology')
+            if scenario == 'late-clear':
+                action('C&lear terms')
+            elif scenario == 'late-remove':
+                field('Reviewed ter&ms').SetSelection(0)
+                action('&Remove selected term')
+            elif scenario == 'late-add':
+                field('Exact &source phrase').ChangeValue('steel plate')
+                field('Approved &target phrase').ChangeValue('сталева пластина')
+                action('&Add term')
+            return self.code
+
+    wx.Dialog = Dialog
+    for name in ('BoxSizer', 'StaticText', 'Choice', 'TextCtrl', 'ListBox', 'Button'):
+        def make(*args, _kind=name, **kwargs):
+            w = Control(*args, **kwargs)
+            widgets.append(w)
+            if _kind == 'Button':
+                buttons[w.label] = w
+            return w
+        setattr(wx, name, make)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    return edit_terminology(parent, t, fragments, previous)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('scenario', ['late-clear', 'late-remove', 'late-add', 'reentrant-clear',
+                                    'implicit', 'retry', 'clear-approved'])
+def test_terminology_modal_settlement_retains_exact_saved_review(tmp_path, monkeypatch, language, scenario):
+    import json
+    from copy import deepcopy
+    from carr_library.application import LibraryApp
+    from carr_library.assistant.translation_structure import capture_library, source_text
+    from carr_library.assistant.translation import terminology_fragments, translation_approval
+    from carr_library.providers import ProviderProfile, HYMT_CONTEXT_MODEL
+    from carr_library.ui.translation_terminology import checked_terms
+
+    root = tmp_path / 'library'
+    app = LibraryApp(root)
+    workspace = app.create_workspace('Retained terminology source')
+    book = app.add_text(workspace, 'Original Ω',
+        'The broken spring needs repair. Keep the exact manual and the steel plate in the original document.')
+    selection = [{'workspace': workspace, 'edition': book['edition'], 'kind': 'document',
+                  'first': 1, 'last': None}]
+    document = capture_library(app, selection)
+    value = source_text(document)
+    profile = ProviderProfile('local-translator', 'Local Hy-MT3', 'libretranslate-local',
+        'http://127.0.0.1:55123', HYMT_CONTEXT_MODEL, ('translation',), local=True)
+    fragments = terminology_fragments(profile, value, structure=document)
+    terms = [None] * len(fragments)
+    index = next(i for i, row in enumerate(fragments) if 'broken spring' in row['text'])
+    terms[index] = [['broken spring', 'зламана пружина']]
+    terms = checked_terms(fragments, terms)
+    approval = translation_approval(profile, value, 'en', 'uk', 0, structure=document, terminology=terms)
+    review = tmp_path / 'saved-review.json'
+    review.write_text(json.dumps({'document': document, 'fragments': fragments, 'terms': terms,
+                                 'request_hashes': approval.request_hashes}, ensure_ascii=False), encoding='utf-8')
+    before = review.read_bytes()
+    saved = json.loads(before)
+    reopened = LibraryApp(root)
+    restored = capture_library(reopened, selection)
+    assert restored == saved['document']
+    fragments = terminology_fragments(profile, source_text(restored), structure=restored)
+    assert fragments == saved['fragments']
+    previous = deepcopy(saved['terms'])
+
+    accepted, result = _terminology_modal_case(monkeypatch, language, scenario, fragments, previous)
+    if scenario == 'implicit':
+        assert (accepted, result) == (False, None)
+    elif scenario == 'clear-approved':
+        assert accepted and result is None
+    else:
+        assert accepted and result == saved['terms']
+        current = translation_approval(profile, source_text(restored), 'en', 'uk', 0,
+                                       structure=restored, terminology=result)
+        assert list(current.request_hashes) == saved['request_hashes']
+    assert previous == saved['terms'] and review.read_bytes() == before
