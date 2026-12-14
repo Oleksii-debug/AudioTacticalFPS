@@ -54,7 +54,7 @@ def ui(tmp_path):
     chooser = NS(ShowModal=Mock(return_value=1), GetSelection=Mock(return_value=0), Destroy=Mock())
     frame = NS(library=library, working=False, _closing=False, run_job=Mock())
     cancel = Event()
-    controller = NS(reviewed='old approval', task_policy=None)
+    controller = NS(reviewed='old approval', task_policy=None, terminology_selection=None)
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate', 'background')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),

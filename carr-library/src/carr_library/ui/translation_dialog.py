@@ -790,13 +790,32 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         original_job, original_structure = current_job, structured_source
         original_review, original_policy = controller.reviewed, controller.task_policy
         original_export, original_profiles = export_request, profiles
+        original_terminology = controller.terminology_selection
+        original_source_codes, original_target_codes = source_codes, target_codes
+        original_inputs = None
+
+        def input_snapshot():
+            # History can replace every editable input, even in an unsaved
+            # workspace with no job, structure or preview to invalidate.
+            return (selected.GetValue(), job_title.GetValue(), glossary.GetValue(),
+                    background.GetValue(), budget.GetValue(), rate.GetValue(),
+                    source.GetSelection(), target.GetSelection(), provider.GetSelection())
 
         def owns():
-            return (alive and not busy and history_request is request
+            if not (alive and not busy and history_request is request
                     and current_job == original_job and structured_source is original_structure
                     and controller.reviewed is original_review and controller.task_policy is original_policy
+                    and controller.terminology_selection is original_terminology
+                    and source_codes is original_source_codes and target_codes is original_target_codes
                     and export_request is original_export and profiles is original_profiles
-                    and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False))
+                    and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False)
+                    and original_inputs is not None):
+                return False
+            try:
+                return input_snapshot() == original_inputs
+            except Exception:
+                # A native control may have been destroyed by a parent callback.
+                return False
 
         def admitted():
             if not owns():
@@ -807,6 +826,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             return True
 
         try:
+            original_inputs = input_snapshot()
+            if not admitted():
+                return
             rows = service.list()
             if not admitted():
                 return
@@ -832,6 +854,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             if not admitted():
                 return
             job = service.jobs.load(result['id'])
+            if not admitted():
+                return
             # Rendering can reject an old oversized derivative even after
             # checkpoint loading succeeds. Prepare every fallible value
             # before changing the displayed inputs or the selected job.
@@ -901,6 +925,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             controls()
         except Exception as exc:
             if owns() and scope_current():
+                report(str(exc))
+            elif (original_inputs is None and alive and history_request is request
+                  and not busy and not getattr(frame, 'working', False)
+                  and not getattr(frame, '_closing', False) and scope_current()):
                 report(str(exc))
         finally:
             if history_request is request:
