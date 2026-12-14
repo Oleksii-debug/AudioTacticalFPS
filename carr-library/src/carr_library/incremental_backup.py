@@ -231,12 +231,16 @@ def list_snapshots(repository, *, cancelled=lambda: False):
     older parent stops history enumeration; explicit child-token restore remains
     independent of that parent and never replays a chain.
     """
-    _check(cancelled)
+    def check():
+        _check(cancelled)
+
+    check()
     vault = _vault(repository)
     identity = vault.head()
+    check()
     rows, seen = [], set()
     while identity is not None:
-        _check(cancelled)
+        check()
         if identity in seen or len(rows) >= MAX_HISTORY:
             raise RestoreError('Snapshot history is cyclic or exceeds its allowance.')
         seen.add(identity)
@@ -245,8 +249,10 @@ def list_snapshots(repository, *, cancelled=lambda: False):
         except FileNotFoundError:
             if not rows:
                 raise
+            check()
             rows[-1]['older_history_unavailable'] = True
             break
+        check()
         manifest = next((row for row in value['files'] if row['path'] == library_backup.MANIFEST), None)
         if manifest is None:
             raise RestoreError('This snapshot uses another Vault envelope; select its portable-transfer workflow.')
@@ -256,11 +262,19 @@ def list_snapshots(repository, *, cancelled=lambda: False):
                      'files': len(value['files']), 'payload_bytes': value['total_bytes'],
                      'payloads_verified': False})
         identity = value['parent']
+    check()
     return rows
 
 
 def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False, content_cancelled=None):
+    from .audio.media_conversion import _cancellation_queries
     _check(cancelled)
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+
+    def check():
+        _check(cancelled)
+
+    check()
     vault = _vault(repository)
     with file_jobs._close_stage_resource(
             TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent),
@@ -268,7 +282,12 @@ def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False, con
             close=lambda directory: directory.cleanup()) as temporary:
         digest = _full(vault, snapshot_sha256, Path(temporary.name) / 'full', cancelled,
                        content_cancelled=content_cancelled)
+        check()
         value = vault._manifest(snapshot_sha256, snapshot_sha256)
+        check()
+    # Verification has no public commit point. Stop during successful staging
+    # cleanup must still prevent an affirmative verification receipt.
+    check()
     return {'snapshot_sha256': snapshot_sha256, 'backup_manifest_sha256': digest,
             'files': len(value['files']), 'payload_bytes': value['total_bytes'],
             'payloads_verified': True, 'status': 'verified'}
@@ -277,6 +296,9 @@ def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False, con
 def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False,
                          content_cancelled=None):
     """Publish the validated ordinary backup through the shared exclusive rename."""
+    from .audio.media_conversion import _cancellation_queries
+    _check(cancelled)
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     _check(cancelled)
     vault = _vault(repository)
     destination = library_backup._destination(destination, vault.root)
@@ -286,6 +308,9 @@ def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=
         digest = _full(vault, snapshot_sha256, full, cancelled, content_cancelled=content_cancelled)
         _check(cancelled)
         vault._check_root()
+        # Do not invoke an arbitrary observer after the final root check.
+        # Only the existing pure Stop query may veto this final admission.
+        _check(content_cancelled)
         publish_directory_no_replace(full, destination)
     except BaseException:
         _cleanup(temporary)
