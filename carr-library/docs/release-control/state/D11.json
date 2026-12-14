@@ -761,5 +761,156 @@
       "primary_preserved": false,
       "scope": "isolated Python contextmanager/closing reproduction; not full application or project test"
     }
-  }
+  },
+  "res15_d11_receiver_overlap_apstep21_20261214": {
+  "recorded_utc": "2026-12-14T15:05:30Z",
+  "status": "OVERLAPPING_DRAFTS_CI_PENDING_DEPENDENCIES_NOT_RECEIVED",
+  "receiver": {
+    "branch": "resonance/product-completion-current-20261204",
+    "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+  },
+  "candidates": [
+    {
+      "pr": 4350,
+      "title": "RES-11: settle catalog Stop after SQLite cleanup on live receiver",
+      "state": "OPEN_DRAFT",
+      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "head_sha": "5e01dc94af923c1d21bd2d078a791981263291b3",
+      "changed_paths": [
+        ".github/workflows/res11-convergence-source.yml",
+        ".github/workflows/resonance-product-completion.yml",
+        "carr-library/src/carr_library/application.py",
+        "carr-library/src/carr_library/catalog/_progress.py",
+        "carr-library/src/carr_library/catalog/catalog_reports.py",
+        "carr-library/src/carr_library/catalog/quality.py",
+        "carr-library/tests/catalog/test_catalog_reports.py",
+        "carr-library/tests/catalog/test_quality.py",
+        "carr-library/tests/e2e/test_catalog_tools.py"
+      ],
+      "exact_runs": [
+        {
+          "id": 49316566611,
+          "event": "push",
+          "status": "queued",
+          "jobs": [
+            151748097423,
+            151748098129
+          ],
+          "scope": "product source and installed wheel"
+        },
+        {
+          "id": 49316582707,
+          "event": "pull_request",
+          "status": "queued",
+          "jobs": [
+            151748159596,
+            151748160300
+          ],
+          "scope": "RES-11 source"
+        },
+        {
+          "id": 49316582650,
+          "event": "pull_request",
+          "status": "queued",
+          "jobs": [
+            151748144161,
+            151748144777
+          ],
+          "scope": "RES-12 durable import and Save All"
+        }
+      ],
+      "focused_replay": "4/4 cleanup-precedence branches PASS on CPython 3.13.5/Linux; fragment replay only, not repository CI."
+    },
+    {
+      "pr": 4351,
+      "title": "RES-11: qualify topic-tree read admission and bound Windows pytest node ID",
+      "state": "OPEN_DRAFT",
+      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "head_sha": "6afa2e5aa2502da034851a71b32e4b3175c0ffd9",
+      "changed_paths": [
+        ".github/workflows/res11-convergence-source.yml",
+        "carr-library/tests/reader/test_res11_topic_tree_read_admission.py"
+      ],
+      "exact_runs": [
+        {
+          "id": 49316839884,
+          "event": "push",
+          "status": "queued",
+          "jobs": [
+            151749084853,
+            151749085630
+          ]
+        },
+        {
+          "id": 49316847798,
+          "event": "pull_request",
+          "status": "queued",
+          "jobs": [
+            151749097998,
+            151749098355
+          ]
+        }
+      ],
+      "superseded_run": {
+        "id": 49316703374,
+        "head_sha": "da1a0630c4fdffbcd12a4967b1eb484cb11859c0",
+        "status": "cancelled",
+        "reason": "head advanced; not acceptance evidence"
+      }
+    }
+  ],
+  "overlap": {
+    "shared_path": ".github/workflows/res11-convergence-source.yml",
+    "finding": "Both open candidates change the same workflow trigger/selector file. #4350 adds catalog test selectors and targets the exact product receiver branch; #4351 adds the topic-tree admission selector and broadens the product-receiver PR trigger to the resonance/product-completion-current-* family. Do not merge either workflow postimage independently; compose both changes once on a fresh receiver head and qualify that exact composite."
+  },
+  "prerequisites": {
+    "pr4258": {
+      "state": "merged",
+      "receiver_contains_process_test": true,
+      "verified_by_compare": "receiver 9161bd33 is 235 commits ahead of PR base 6859a53; current compare includes test_res14_exclusive_publication_process.py"
+    },
+    "pr4342": {
+      "state": "open_draft",
+      "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+      "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "exact_run": 49305729033,
+      "run_status": "queued",
+      "jobs": [
+        151709533521,
+        151709534172
+      ],
+      "scope_received": false
+    },
+    "pr4344": {
+      "state": "open_draft",
+      "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+      "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "exact_run": 49307005104,
+      "run_status": "queued",
+      "jobs": [
+        151714045092,
+        151714045705,
+        151714045718,
+        151714045781,
+        151714045927
+      ],
+      "scope_received": false
+    },
+    "receiver_compare_from_shared_base": {
+      "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "receiver_changed_paths": [
+        ".github/workflows/res04-recording-preview-source.yml",
+        ".github/workflows/res14-update-path-publication-source.yml",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "finding": "D07 export and D03 reading-state scopes remain absent from the current receiver; their PR paths are disjoint from the receiver's ten-commit advance."
+    }
+  },
+  "verified_scope": "Live PR metadata, exact changed-path lists, exact-head Actions runs/jobs, current receiver branch SHA, compare from the D03/D07 donor base, and PR discussion were re-read. No CEU status or product branch was changed. #4350/#4351 remain unqualified drafts; all listed exact runs are still queued and must be consumed without duplicate dispatch.",
+  "next_action": "Do not merge #4350 or #4351 separately. First consume existing exact runs for #4342 and #4344 and inspect full Windows/Ubuntu primary logs/JUnit; only after terminal PASS re-read current receiver preimages and receive their disjoint product/test paths by expected-head semantics. Then compose #4350 and #4351 workflow changes into one current-receiver selector/trigger postimage (retaining both test modules), run exact combined source and product qualification, inspect every job/artifact, and keep D11 historical CEU/Plan 6 statuses unchanged until the complete acceptance contract is met.",
+  "new_done_ceu_ids": []
+}
 }
