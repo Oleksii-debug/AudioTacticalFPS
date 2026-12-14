@@ -653,3 +653,42 @@ _Observed 2026-12-14T16:58:16.941Z. Append-only update; historical entries and f
 2. Consume #4393/#4397 exact queued runs before any D08 ref movement; then use only the D08 APSTEP33 designated parent and corrected fix, with expected-head protection.
 3. After parent gates terminate, re-read live #2204 and D17 donor preimages; compose #4392's corrected native test into the current receiver successor once and require fresh exact-head Windows/Ubuntu Source+Installed plus native Windows receipt.
 
+### A01 — точна інвентаризація donor paths #3006/#3045
+
+Three-way tree identity was recomputed against base `c03bda07538abcb40fefd5f7d52c33bffacfab98`, #3006 donor `4cf231eb2c3143fe894aea068e99b10e0601ce08`, and live #2204 receiver `26df3ea86ea86811ff74daa61021c1972ec66347`.
+
+**#3006: 18 paths, 10 exact donor/receiver matches, 8 evolved receiver postimages, 0 missing.**
+
+Exact matches (no transplant required):
+- `carr-library/scripts/windows_playback_controls_smoke.py`
+- `carr-library/tests/audio/test_res03_master_playback_preflight.py`
+- `carr-library/tests/audio/test_res08_aiff_comm_extent.py`
+- `carr-library/tests/audio/test_res08_aiff_sound_extent.py`
+- `carr-library/tests/audio/test_res08_duration_disclosure.py`
+- `carr-library/tests/audio/test_res08_long_conversion.py`
+- `carr-library/tests/audio/test_res08_rf64_unknown_outer.py`
+- `carr-library/tests/audio/test_res08_rf64_virtual_extent.py`
+- `carr-library/tests/audio/test_res08_riff_unknown_outer.py`
+- `carr-library/tests/ui/test_res08_overlay_intent.py`
+
+Evolved paths (receiver is present; do not replace whole files):
+- `.github/workflows/res08-source-qualification.yml` — job/selector and invocation changes; preserve the current receiver workflow.
+- `carr-library/src/carr_library/audio/media_worker.py` — donor adds `_check_rf64_wave_data_extent` and `_check_aiff_sound_extent`; changes `check_declared_extent`, `_mp3_check_frame_count`, `check_mp3_extent`, and `check_asf_extent`. Compare behavior against current receiver before any individual hunk is considered.
+- `carr-library/src/carr_library/ui/audio_studio.py` — donor hunk is `_play_after_progress`; receiver postimage has evolved.
+- `carr-library/src/carr_library/ui/studio_labels.py` — label registry data changed; no standalone function transplant.
+- `carr-library/tests/audio/test_media_conversion.py` — RF64/RIFF/MP3 fixtures and publication/cancellation tests added or reshaped, including `test_rf64_truncated_data_extent`, `test_rf64_valid_or_unknown_extent`, `test_rf64_extent_cancel_restores_position`, `test_rf64_finite_data_header`, `test_rf64_truncated_source_cannot_publish`, `test_finite_data_extent_rejects_complete_packet_prefix`, `test_finite_and_streaming_data_controls`, `test_odd_terminal_unpadded_data_is_admitted`, `test_cancellation_during_chunk_navigation_restores_cursor`, `test_finite_wave_data_extent_prevents_lossy_publication`, `test_unindexed_mp3_frame_extent`, and `test_unindexed_mp3_partial_frame_cannot_publish`.
+- `carr-library/tests/audio/test_res08_asf_extent.py` — `transform` helper changed.
+- `carr-library/tests/audio/test_res08_declared_extent.py` — adds `test_ds64_payload_and_optional_table_bounds`, `test_flac_extent_cancellation_precedes_admission`, `test_declared_extent_precancel_does_not_read_or_stat`, and `test_ds64_must_fit_finite_outer_even_with_physical_trailing_bytes`.
+- `carr-library/tests/audio/test_res08_mp3_extent.py` — `test_real_mp3_byte_extent` changed.
+
+Narrow receipt rule: #3006 is closed/unmerged. Reproduce a concrete missing behavior against the current receiver, then transplant only the necessary helper or test hunk using the current file preimage and fresh exact-head tests. No bulk cherry-pick or whole-file replacement.
+
+**#3045: five paths are already present byte-for-byte in the live receiver**, with PR head `230885ddbbe146282eaa0d341b7a9694c1be333c` merged as #3045 commit/base `34f3299ec880fcd076fa4d595ccf82587cf466c2`:
+- `carr-library/packaging/windows_installer/maintenance.py` — `_PrivateSetupParser.error`, `main(argv=None)`, `_cli(argv=None)`, and maintenance recovery/restore flow.
+- `carr-library/packaging/windows_installer/managed_update.py` — `_read_file`, `_load_reviewed_helper`, `_nested_loader`, `_reviewed_process_loader`, `_bootstrap_source_inventory`, `_loaded_origins`, `_ReviewedSourceLoader`, `_ReviewedPackageFinder`, and `_reviewed_package_imports`.
+- `carr-library/tests/packaging/test_managed_maintenance_host.py` — reviewed-source admission, exact bytes, nested import closure, bootstrap and installed-package tests.
+- `carr-library/tests/packaging/test_res14_standalone_cli_privacy.py` — private parser/operation failures, fixed diagnostics, recovery advice, interrupt, success receipt and public help.
+- `carr-library/tests/packaging/test_standard_installer.py` — `_invoke_setup_cli(..., argv=None)` and `test_setup_cli_passes_explicit_argument_vector`.
+
+For all five #3045 paths, PR-head blob SHA equals live receiver blob SHA. The PR base blobs differ because #3045 introduced the change; the merge commit is the receiver base. No reapplication is needed.
+
