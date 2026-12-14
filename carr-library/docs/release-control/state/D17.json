@@ -4992,7 +4992,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:21:21Z",
+  "updated_utc": "2026-12-14T17:25:12.776Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9185,5 +9185,93 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460"
     ],
     "new_done_ceu_ids": []
+  },
+  "res15_apstep27_live_receiver_refresh_after_res08_and_selector_work_20261214": {
+    "recorded_utc": "2026-12-14T17:25:12.776Z",
+    "status": "LIVE_RECEIVER_ADVANCED_PRODUCT_GATE_PENDING_P8_DONOR_RUNS_STILL_QUEUED_NO_CEU_PROMOTION",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "live_receiver_pr": 2204,
+    "live_receiver_base": "carr-library",
+    "current_receiver_runs": {
+      "product_source_installed": {
+        "id": 49345141653,
+        "head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "pending",
+        "jobs_materialized": false
+      },
+      "source_admission": {
+        "id": 49345161879,
+        "head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "queued"
+      }
+    },
+    "d17_candidate": {
+      "pr": 4364,
+      "base_branch": "resonance/product-completion-current-20261204",
+      "original_base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "exact_product_run": {
+        "id": 49335737022,
+        "status": "pending",
+        "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "jobs_materialized": false
+      }
+    },
+    "donor_runs": [
+      {
+        "pr": 4324,
+        "run": 49330755094,
+        "head": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+        "status": "pending"
+      },
+      {
+        "pr": 3933,
+        "run": 49289548082,
+        "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued"
+      },
+      {
+        "pr": 4355,
+        "run": 49321549959,
+        "head": "e7715df95573bee7525f01229034e732d83c7314",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784903,
+        "head": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784489,
+        "head": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      },
+      {
+        "pr": 4356,
+        "run": 49321784622,
+        "head": "51b6a0f1067819058903be645dc1407577f690b9",
+        "status": "queued"
+      }
+    ],
+    "selector_union": {
+      "pr": 4374,
+      "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+      "base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "product_run": 49345908137,
+      "res08_run": 49345908177,
+      "status": "queued",
+      "selector_count": 70,
+      "unique": 70
+    },
+    "ceu": {
+      "D17-A": "DONE unchanged",
+      "D17-B": "IN_PROGRESS unchanged",
+      "D17-C": "BLOCKED unchanged"
+    },
+    "promoted": [],
+    "next_action": "Consume current receiver product Source+Installed run 49345141653 and source admission 49345161879 when jobs materialize; consume exact donor runs without duplicate dispatch. After #4324 and #3933 terminal PASS, re-read all 12 P8 pins, 14 staged paths and current d51f87 receiver preimages before a narrow P8-specific reseal and fresh composed qualification. Native P8 model execution remains blocked until an authorized Windows staging environment and both pre-sealed external model inputs are present; do not download the 1.219GB ONNX model or tokenizer. D12-B remains separately blocked on its authorized isolated Linux trace. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
