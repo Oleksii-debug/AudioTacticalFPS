@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T15:44:00Z",
+  "updated_utc": "2026-12-14T17:20:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11640,8 +11640,7 @@
     "finding": "close-only test owner assertion still wrong; two connections are opened and close in reverse order [1,0].",
     "comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7704752523",
     "next_action": "Wait for all five exact-head workflows to terminate; inspect Windows/Ubuntu logs and JUnit. Then fix only the close-only owner expectation on the PR successor, rerun exact gates, and receive the four paths onto the current receiver by expected-head semantics. No CEU promotion."
-  }
-,
+  },
   "res15_apstep24_current_receiver_head_852a_acceptance_barrier_20261214": {
     "status": "A01_CURRENT_HEAD_852A_PRODUCT_PENDING_ZERO_JOBS_PARENT_ADMISSION_QUEUED",
     "recorded_utc": "2026-12-14T16:10:46.265Z",
@@ -11742,8 +11741,7 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:10:46.265Z"
-  }
-,
+  },
   "res15_apstep25_product_workflow_queue_recheck_852a_20261214": {
     "status": "CURRENT_PRODUCT_WORKFLOW_PENDING_NO_JOBS_NO_SAME_WORKFLOW_CONCURRENCY_HOLDER_OBSERVED",
     "recorded_utc": "2026-12-14T16:12:03.840Z",
@@ -11804,8 +11802,7 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:12:03.840Z"
-  }
-,
+  },
   "res12_4224_terminal_fae6_and_receiver_preimages_20261214": {
     "status": "IN_PROGRESS_EXACT_DONOR_CI_ACCEPTED_RECEIVER_COMPOSITION_PENDING",
     "candidate_sha": "fae6ea2d865622ac08eeeddab833fbcef85c30df",
@@ -11824,8 +11821,7 @@
     "next_action": "Verify live direct dependency contracts; compose only incremental_backup.py, two test modules and res15-receiver-backup-content-stop.yml onto live receiver in existing #4224 with expected-head nonforce semantics, qualify exact composite; no duplicate donor CI.",
     "updated_utc": "2026-12-14T16:20:40Z",
     "new_done_ceu_ids": []
-  }
-,
+  },
   "res12_4224_scoped_receiver_composition_20261214": {
     "status": "IN_PROGRESS_SCOPED_SUCCESSOR_COMPOSED_EXACT_CI_PENDING",
     "candidate_sha": "416587fd53847667f09cc4d2d37ea205083ee765",
@@ -11851,5 +11847,25 @@
     "next_action": "Consume natural exact successor CI when terminal, verify primary logs and test/source receipts. Refresh current receiver and exact four preimages, merge #4224 only if compatible and authorized; do not redispatch donor CI.",
     "updated_utc": "2026-12-14T17:15:07Z",
     "new_done_ceu_ids": []
+  },
+  "res09_d13_d15_evidence_draft_reception_20261214": {
+    "status": "ADJACENT_EXACT_DUAL_OS_PASS_CURRENT_RECEIVER_COMPOSED",
+    "candidate_sha": "84ec8ab262209ed7568ecd86c1ccec82b01d93ad",
+    "prior_tested_sha": "d0482c52d57fb9a760a014efa432ebf4030fc2fa",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4293#issuecomment-7707758207",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49270633867/job/151587703193",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49270633867/job/151587703637",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347156300"
+    ],
+    "verified_scope": "Linux 78 strict suites/1960 PASS; Windows 83/1945 PASS; no failed/skipped/nonzero; 3 new read-close and 44 recovery each. Four direct runtime dependencies identical. Exact five-path composed successor, additive two-line workflow union retains historical-state selector, branch/PR readback exact. No archive rehash, new CEU, native or final acceptance.",
+    "pending_pr": 4293,
+    "pending_run": [
+      49347156300
+    ],
+    "blocker": "New exact successor source gate queued; no product integration yet.",
+    "next_action": "Consume 49347156300 once terminal; reconcile current receiver and permissions before normal reception; no duplicate dispatch.",
+    "updated_utc": "2026-12-14T17:20:00Z"
   }
 }
