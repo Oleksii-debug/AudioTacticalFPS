@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import threading
+import weakref
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -26,6 +27,8 @@ from ..audio.jobs import checked_directory, publish_noreplace
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.managed import ManagedProjects
 from ..audio.studio_document import document_output_settings, is_book_part, validate_output_settings
+
+_PLAYBACK_DEVICE_INVENTORY_LOCK = threading.Lock()
 
 
 def _plain(value, label, *, limit=2048, empty=False):
@@ -3079,57 +3082,130 @@ class AudioStudioDialog:
         return bindings[selected]
 
     def reload_playback_devices(self, event=None):
-        from ..audio.playback import playback_capabilities
         from ..audio.playback_devices import IS_WINDOWS, output_devices as identified_output_devices
-        identity_error = None
-        reason = None
         if IS_WINDOWS:
-            # The stable inventory already reports whether any WinMM outputs
-            # exist. Do not run a separate, unbounded capabilities enumeration
-            # on the GUI thread during AudioStudio construction.
+            default_label = _studio_text(self, 'Windows default output')
+            self.playback_device_bindings = [None]
+            self.playback_device_ids = [None]
+            self.playback_device.SetItems([default_label])
+            self.playback_device.SetSelection(0)
+            if getattr(self, '_playback_device_inventory_pending', False):
+                if event is not None:
+                    self._message(_studio_text(
+                        self,
+                        'Playback output discovery is already running. Windows default output remains available.',
+                    ), focus=True)
+                return
+            inventory_lock = _PLAYBACK_DEVICE_INVENTORY_LOCK
+            if not inventory_lock.acquire(blocking=False):
+                if event is not None:
+                    self._message(_studio_text(
+                        self,
+                        'Playback output discovery is already running. Windows default output remains available.',
+                    ), focus=True)
+                return
+            generation = getattr(self, '_playback_device_inventory_generation', 0) + 1
+            self._playback_device_inventory_generation = generation
+            self._playback_device_inventory_pending = True
+            dialog_ref = weakref.ref(self)
+            wx = self.wx
+            notify = event is not None
+
+            def apply_inventory(available, reason, identified, identity_error):
+                dialog = dialog_ref()
+                if dialog is None:
+                    return
+                if generation != getattr(dialog, '_playback_device_inventory_generation', None):
+                    return
+                dialog._playback_device_inventory_pending = False
+                if getattr(dialog, 'closed', False):
+                    return
+                dialog.playback_device_bindings = [None, *identified]
+                dialog.playback_device_ids = [None, *[row.index for row in identified]]
+                dialog.playback_device.SetItems(
+                    [default_label] + [
+                        _studio_text(dialog, 'Output {number}: {name}', number=row.index, name=row.name)
+                        for row in identified
+                    ]
+                )
+                dialog.playback_device.SetSelection(0)
+                if notify:
+                    if not available:
+                        message = reason
+                    elif identity_error:
+                        message = _studio_text(
+                            dialog,
+                            'Explicit output selection is unavailable. Windows default output remains available. {reason}',
+                            reason=identity_error,
+                        )
+                    elif not identified:
+                        message = _studio_text(
+                            dialog,
+                            'No playback output with a stable identity is available. Windows default output remains available.',
+                        )
+                    else:
+                        message = _studio_text(dialog, 'Playback devices refreshed. Select an output before Play.')
+                    dialog._message(message, focus=True)
+
+            def discover_inventory():
+                available = True
+                reason = None
+                identified = ()
+                identity_error = None
+                try:
+                    try:
+                        inventory = tuple(identified_output_devices())
+                        available = bool(inventory)
+                        identified = tuple(row for row in inventory if row.selectable)
+                        if not available:
+                            reason = 'Windows reports no audio output device.'
+                    except TimeoutError as exc:
+                        identity_error = str(exc)
+                    except OSError as exc:
+                        available = False
+                        reason = str(exc)
+                    except (RuntimeError, ValueError) as exc:
+                        identity_error = str(exc)
+                    except Exception as exc:
+                        identity_error = str(exc)
+                finally:
+                    inventory_lock.release()
+                try:
+                    wx.CallAfter(apply_inventory, available, reason, identified, identity_error)
+                except Exception:
+                    # The native window may be shutting down; its weak reference
+                    # and closed flag prevent any late UI access.
+                    pass
+
             try:
-                inventory = tuple(identified_output_devices())
-                available = bool(inventory)
-                reason = None if available else 'Windows reports no audio output device.'
-                identified = tuple(row for row in inventory if row.selectable)
-            except TimeoutError as exc:
-                available = True
-                identified = ()
-                identity_error = str(exc)
-            except OSError as exc:
-                available = False
-                identified = ()
-                reason = str(exc)
-            except (RuntimeError, ValueError) as exc:
-                # A device exists but its stable identity could not be read.
-                # Keep only the explicit Windows-default choice.
-                available = True
-                identified = ()
-                identity_error = str(exc)
-        else:
-            capabilities = playback_capabilities()
-            available = capabilities['available']
-            reason = capabilities['reason']
-            identified = ()
-        self.playback_device_bindings = [None, *identified]
-        self.playback_device_ids = [None, *[row.index for row in identified]]
-        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
-            [_studio_text(self, 'Output {number}: {name}', number=row.index + 1, name=row.name)
-             for row in identified])
+                threading.Thread(
+                    target=discover_inventory,
+                    daemon=True,
+                    name='audio-studio-device-inventory',
+                ).start()
+            except Exception as exc:
+                inventory_lock.release()
+                self._playback_device_inventory_pending = False
+                if event is not None:
+                    self._message(_studio_text(
+                        self,
+                        'Playback output discovery could not start. Windows default output remains available. {reason}',
+                        reason=str(exc),
+                    ), focus=True)
+            return
+
+        from ..audio.playback import playback_capabilities
+        capabilities = playback_capabilities()
+        self.playback_device_bindings = [None]
+        self.playback_device_ids = [None]
+        self.playback_device.SetItems([_studio_text(self, 'Windows default output')])
         self.playback_device.SetSelection(0)
+        if not capabilities.get('available'):
+            if event is not None:
+                self._message(capabilities.get('reason') or 'No playback output is available.', focus=True)
+            return
         if event is not None:
-            if not available:
-                message = reason
-            elif identity_error:
-                message = _studio_text(self,
-                    'Explicit output selection is unavailable. Windows default output remains available. {reason}',
-                    reason=identity_error)
-            elif not identified:
-                message = _studio_text(self,
-                    'No playback output with a stable identity is available. Windows default output remains available.')
-            else:
-                message = _studio_text(self, 'Playback devices refreshed. Select an output before Play.')
-            self._message(message, focus=True)
+            self._message(_studio_text(self, 'Playback devices refreshed. Select an output before Play.'), focus=True)
 
     def _stop_for_project_change(self):
         self._cancel_content_request()
