@@ -1508,5 +1508,101 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T14:24:19.123Z"
+  "updated_utc": "2026-12-14T14:35:45.860Z",
+  "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
+    "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
+    "observed_at_utc": "2026-12-14T14:35:45.860Z",
+    "pr": 4205,
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "pr_base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "merge_base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "branch_head_sha": "66b476d9787adbbc548aea5746be0f4871548a52",
+    "compare": {
+      "status": "diverged",
+      "candidate_ahead": 10,
+      "receiver_ahead": 6,
+      "product_paths": [
+        "carr-library/src/carr_library/extract/ocr_process.py",
+        "carr-library/tests/extract/test_ocr_execution_capture.py"
+      ],
+      "temporary_workflow_paths": [
+        ".github/workflows/res10-ocr-capture-settlement-20261214.yml",
+        ".github/workflows/res10-stopped-import-recovery.yml"
+      ]
+    },
+    "exact_blobs": {
+      "ocr_process": "8d8c552ccde5e95d7b0d863a9aa85494e5577b88",
+      "test_ocr_execution_capture": "d627c72728d8710582d5ae981a03619e6eb13ee3"
+    },
+    "strict_source_run": {
+      "id": 49309543219,
+      "status": "QUEUED",
+      "head_sha": "66b476d9787adbbc548aea5746be0f4871548a52",
+      "jobs": [
+        {
+          "id": 151723079848,
+          "name": "Windows source",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151723080191,
+          "name": "Ubuntu source",
+          "status": "QUEUED"
+        }
+      ],
+      "suites": [
+        "tests/extract/test_ocr_execution_capture.py",
+        "tests/extract/test_ocr_staging_execution_contract.py",
+        "tests/extract/test_res10_runtime_control_signals.py"
+      ],
+      "runner": "scripts/ci_check.py strict source runner"
+    },
+    "adjacent_recovery_run": {
+      "id": 49309543358,
+      "status": "QUEUED",
+      "head_sha": "66b476d9787adbbc548aea5746be0f4871548a52",
+      "jobs": [
+        {
+          "id": 151723092318,
+          "name": "Ubuntu stopped-import recovery",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151723112797,
+          "name": "Windows stopped-import recovery",
+          "status": "QUEUED"
+        }
+      ],
+      "scope": "The same three OCR suites plus retained-source stopped-import/read-only recovery suites."
+    },
+    "superseded": {
+      "prior_exact_candidate_run": {
+        "id": 49306681766,
+        "head_sha": "e182be0bf65ad74f6556b6b9d9ce573ff32feb78",
+        "status": "CANCELLED_BEFORE_JOB_CREATION"
+      },
+      "original_run": {
+        "id": 49250472570,
+        "head_sha": "abe98cc3d1fbddd1bb1a9a86336c587cf848ed76",
+        "status": "SUCCESS_OLDER_TEST_BLOB_ONLY"
+      }
+    },
+    "selector_debt": {
+      "product_workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "selector_entries": 55,
+      "includes_capture_test": false,
+      "current_receiver_product_run": {
+        "id": 49307245062,
+        "status": "PENDING_ZERO_JOBS",
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+      },
+      "parent_source_admission_run": {
+        "id": 49307257225,
+        "status": "QUEUED_SOURCE_ADMISSION_ONLY"
+      },
+      "required_action": "After current product run 49307245062 is terminal, add tests/extract/test_ocr_execution_capture.py to the product selector union; do not edit selectors while the run is pending."
+    },
+    "cleanup": "After both exact-head runs are terminal and primary logs/JUnit are inspected, delete .github/workflows/res10-ocr-capture-settlement-20261214.yml and restore .github/workflows/res10-stopped-import-recovery.yml to receiver/base blob 4cdbfa698e6f8d6ac96c06fedeaf9ca797dbbe31. Final PR delta must contain only the production and test paths.",
+    "next_action": "Consume exact strict run 49309543219 and adjacent recovery run 49309543358; inspect Windows/Ubuntu logs and JUnit, require zero failures/errors/skips in all three OCR suites. Then remove/restore both temporary workflow paths, re-read current receiver preimages, compose the two productive paths onto the then-current receiver with expected-head protection, add the capture test selector only after the current product run is terminal, and require fresh exact receiver Source+Installed qualification. Keep PR #4205 Draft. D10-B OCR reference/rights/glyph/CER/typography quality remains IN_PROGRESS and separate; no native OCR or whole-product acceptance."
+  }
 }
