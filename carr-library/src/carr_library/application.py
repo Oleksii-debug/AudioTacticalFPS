@@ -386,8 +386,12 @@ class LibraryApp:
         """Inspect catalog completeness without granting source verification."""
         from .catalog.catalog_reports import catalog_report
         with self.read(workspace) as db:
-            return catalog_report(db, workspace, collection=collection,
-                                  cancelled=cancelled, timeout=60.0)
+            result = catalog_report(db, workspace, collection=collection,
+                                    cancelled=cancelled, timeout=60.0)
+        # A successful report is provisional until the caller's read closes.
+        if cancelled is not None and cancelled():
+            raise TimeoutError('Catalog report cancelled.')
+        return result
 
     def export_catalog(self, workspace, *, collection=None, format='csl-json',
                        cancelled=lambda: False):
