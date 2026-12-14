@@ -131,7 +131,10 @@ def test_reject_untrustworthy_receipt(tmp_path, languages, fault):
 class Registry:
     def cache_identity(self, voice, **kwargs): return voice, kwargs
     def segment_limit(self, voice): return 400
-    def synthesize(self, text, output, *, voice, language, **kwargs):
+    def synthesize_admitted(self, text, output, *, resource_lease, voice, language, **kwargs):
+        from carr_library.operations.broker import current_cpu_allowance
+        resource_lease.checkpoint()
+        assert current_cpu_allowance() == resource_lease.request.cpu_slots == 2
         if kwargs.get('cancelled',lambda:False)(): raise InterruptedError
         Path(output).write_text(text, encoding='utf-8')
         return output
@@ -139,20 +142,43 @@ class Registry:
 
 @pytest.mark.parametrize('languages', PAIRS)
 def test_registry_is_observer(tmp_path, languages):
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest, ResourceStateError
+
     wrapper = probe.CountingRegistry(Registry())
+    broker = ResourceBroker(tmp_path/'broker', limits=ResourceLimits(cpu_slots=2))
     v = 'local-abc:voice'
     assert wrapper.segment_limit(v) == 400
     assert wrapper.cache_identity(v, cancelled=None) == (v, {'cancelled':None})
-    for language in languages:
-        text = probe.CASES[language][0]
-        dest = tmp_path / (language+'.txt')
-        assert wrapper.synthesize(text, dest, voice=v, language=language) == dest
-        assert dest.read_text(encoding='utf-8') == text
-    assert wrapper.calls == [(v, l, probe.CASES[l][0]) for l in languages]
-    with pytest.raises(InterruptedError):
-        wrapper.synthesize('cancelled',tmp_path/'failed',voice=v,language=languages[0],cancelled=lambda:True)
+    rejected = tmp_path/'rejected'
+    kwargs = {'voice': v, 'language': languages[0]}
+    with pytest.raises(ValueError, match='production resource lease'):
+        wrapper.synthesize('rejected', rejected, **kwargs)
+    with pytest.raises(ValueError, match='Missing production resource lease'):
+        wrapper.synthesize_admitted('rejected', rejected, resource_lease=None, **kwargs)
+    with broker.reserve(ResourceRequest(cpu_slots=1), operation_id='observer-one-slot') as insufficient:
+        with pytest.raises(ValueError, match='both reviewed CPU slots'):
+            wrapper.synthesize_admitted('rejected', rejected, resource_lease=insufficient, **kwargs)
+    assert not rejected.exists()
+    assert wrapper.calls == []
+
+    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='observer-two-slots') as lease:
+        for language in languages:
+            text = probe.CASES[language][0]
+            dest = tmp_path / (language+'.txt')
+            assert wrapper.synthesize_admitted(text, dest, resource_lease=lease,
+                                               voice=v, language=language) == dest
+            assert dest.read_text(encoding='utf-8') == text
+        assert wrapper.calls == [(v, l, probe.CASES[l][0]) for l in languages]
+        with pytest.raises(InterruptedError):
+            wrapper.synthesize_admitted('cancelled', tmp_path/'failed', resource_lease=lease,
+                                        voice=v, language=languages[0], cancelled=lambda: True)
+        assert len(wrapper.calls) == 2
+        assert not (tmp_path/'failed').exists()
+    with pytest.raises(ResourceStateError):
+        wrapper.synthesize_admitted('rejected', rejected, resource_lease=lease, **kwargs)
+    assert not rejected.exists()
     assert len(wrapper.calls) == 2
-    assert not (tmp_path/'failed').exists()
+    assert broker.snapshot()['leases'] == []
 
 
 def test_clean_source_is_real_git(tmp_path):
