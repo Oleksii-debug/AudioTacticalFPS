@@ -382,3 +382,48 @@ def test_byte_allowance_refuses_before_native_processing(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='byte allowance'):
         module.prepare_playback(source, module.PlaybackControls(speed=.25), library_root=root,
                                 budget=AudioBudget(max_output_bytes=4096))
+
+
+@pytest.mark.parametrize('already_pinned', [False, True], ids=['new-pin', 'existing-pin'])
+def test_stop_during_final_prepared_pcm_identity_check(tmp_path, monkeypatch, already_pinned):
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+    temporary = TemporaryDirectory(dir=tmp_path)
+    path = tone(Path(temporary.name) / 'Аудіо.wav', frames=17)
+    original = path.read_bytes()
+    identity = module.file_identity(module.regular_file(path))
+    digest = sha256(original).hexdigest()
+    value = module.PreparedPlayback(path, identity, digest, 17, 8000,
+        module.PlaybackControls(), path, identity, digest, 17, {}, temporary)
+    stamp = module.stream_change_time
+    stopped = Event()
+    observed = []
+    try:
+        if already_pinned:
+            value.pin()
+        prior_reader, prior_stream = value._reader, value._stream
+
+        def observe(stream):
+            result = stamp(stream)
+            observed.append(stream)
+            if len(observed) == (1 if already_pinned else 2):
+                stopped.set()
+            return result
+
+        monkeypatch.setattr(module, 'stream_change_time', observe)
+        with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+            value.pin(cancelled=stopped.is_set)
+        assert stopped.is_set() and observed
+        assert value._reader is prior_reader and value._stream is prior_stream
+        assert all(stream.closed is (not already_pinned) for stream in observed)
+        assert path.read_bytes() == original
+        # A fresh explicit request may reuse the unchanged, still-owned PCM.
+        stopped.clear()
+        monkeypatch.setattr(module, 'stream_change_time', stamp)
+        assert value.pin(cancelled=stopped.is_set) is value
+        assert value.ready() == path
+        assert path.read_bytes() == original
+    finally:
+        value.release()
+        value.close()
+    assert not path.exists()
