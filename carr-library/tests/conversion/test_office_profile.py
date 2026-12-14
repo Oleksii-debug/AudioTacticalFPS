@@ -386,3 +386,46 @@ def test_conversion_service_keeps_legacy_source_after_profile_process_control_cl
     assert not observed['retry_profile'].exists()
     assert (observed['failed_profile'] / 'worker-owned').read_bytes() == b'private worker state'
     real_rmtree(observed['failed_profile'])
+
+def test_profile_cleanup_runs_when_interrupted_after_identity_capture(roots, monkeypatch):
+    import sys
+
+    root, stage = roots
+    state = {'armed': False, 'armed_once': False, 'path': None}
+    real_mkdtemp = office_profile.tempfile.mkdtemp
+    real_identity = office_profile._identity
+
+    def record_mkdtemp(*args, **kwargs):
+        value = real_mkdtemp(*args, **kwargs)
+        state['path'] = Path(value)
+        return value
+
+    def arm_identity(path):
+        identity = real_identity(path)
+        if not state['armed_once']:
+            state['armed'] = True
+            state['armed_once'] = True
+        return identity
+
+    profile_code = office_profile.separate_profile.__wrapped__.__code__
+
+    def interrupt_after_identity(frame, event, arg):
+        if frame.f_code is profile_code and event == 'line' and state['armed']:
+            state['armed'] = False
+            raise KeyboardInterrupt('interrupted after private profile identity capture')
+        return interrupt_after_identity
+
+    previous_trace = sys.gettrace()
+    with monkeypatch.context() as scoped:
+        scoped.setattr(office_profile.tempfile, 'mkdtemp', record_mkdtemp)
+        scoped.setattr(office_profile, '_identity', arm_identity)
+        sys.settrace(interrupt_after_identity)
+        try:
+            with pytest.raises(KeyboardInterrupt, match='after private profile identity capture'):
+                with office_profile.separate_profile(root, stage):
+                    pytest.fail('The private profile must not be yielded after interruption.')
+        finally:
+            sys.settrace(previous_trace)
+
+    assert state['path'] is not None
+    assert not state['path'].exists()
