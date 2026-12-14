@@ -6997,5 +6997,59 @@
     "diagnosis": "No current public GitHub Actions incident is published. A repository-wide Actions backlog is observed; this does not prove account concurrency, a workflow defect, or a product FAIL. The product run itself has no materialized jobs, while source admission is queued. Do not infer a test failure from this state.",
     "action": "Preserve the exact run identities; do not dispatch or rerun duplicates. Do not mutate receiver or elected candidate while required P8 and product gates have not materialized. Continue independent source/test work in other owner lanes.",
     "next_action": "Poll exact product run 49307245062 and source admission 49307257225, plus P8 runs 49289548082 and 49263650054. When jobs appear, inspect exact head, first causal failing step, primary logs and JUnit. Only after exact P8 PASS and current product gate completion may the narrow receiver reseal proceed. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res01_d17b_provider_profile_fixture_reconciliation_20261214": {
+    "status": "IN_PROGRESS",
+    "candidate_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "gate": "D17-B",
+    "source_failure_sha": "969d8f9acbf8a9e656dd8bc8ec567bc67ec3c5df",
+    "source_failure_run": 49260995043,
+    "source_failure_job": 151554651889,
+    "source_failure_observed": {
+      "header_budget": {
+        "passed": 21,
+        "failed": 3
+      },
+      "local_llm_wait": {
+        "passed": 5,
+        "failed": 23
+      },
+      "required_suite_group": {
+        "passed": 18,
+        "failed": 2
+      },
+      "first_cause": "AttributeError: types.SimpleNamespace has no attribute capabilities; DirectTransport._send requires the typed OCR/LLM capability distinction before the intended transport test can run."
+    },
+    "provider_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+    "preimages": {
+      "carr-library/tests/assistant/test_res09_local_header_budget.py": "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+      "carr-library/tests/e2e/test_res06_local_llm_wait.py": "43be96c8e71d16bde7becfad1f57418742352f16"
+    },
+    "postimages": {
+      "carr-library/tests/assistant/test_res09_local_header_budget.py": "d70324489aa51a3246140f248e76cdd27557dea6",
+      "carr-library/tests/e2e/test_res06_local_llm_wait.py": "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+    },
+    "verified_scope": "Original failure primary Linux logs read; actual receiver's two test preimages unchanged. Both synthetic test profiles now explicitly declare actual llm/translation capabilities; production OCR admission, all 52 original cases/assertions, deadlines, cancellation, retry and security checks unchanged. Candidate compare +1/0 exactly two test paths, both postimages read back. No checkout available (DNS failure), full local execution NOT_RUN; natural integrated source run queued. No CEU promotion, runtime/model inference or final package.",
+    "pending_pr": 4356,
+    "pending_run": [
+      49321784903,
+      49321784622,
+      49321784489
+    ],
+    "pending_primary_jobs": [
+      151766787240,
+      151766788255
+    ],
+    "blocker": "Exact dual-OS mandatory test gate must pass, then normal expected-head reception on fresh receiver. D17-B P8 parity/independent quality/native, rights and delivery preconditions remain; D17-C BLOCKED.",
+    "next_action": "Consume exact current #4356 natural source run49321784903 after terminal status, require all 52 retained cases and no new FAIL or unexpected skips; inspect both primary logs/JUnit; preserve original FAIL. Confirm live test preimages and provider contract, then receive only two test paths by expected-head merge. No duplicate manual dispatch, no relaxation of production OCR guard, no final package.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4356",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49260995043/job/151554651889",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49260995043/artifacts/16768058980",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/51b6a0f1067819058903be645dc1407577f690b9",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784903"
+    ],
+    "updated_utc": "2026-12-14T15:27:06Z"
   }
 }
