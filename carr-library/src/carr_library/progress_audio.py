@@ -148,7 +148,8 @@ class NotificationSchedule:
         present = {e.operation_id for e in events}
         self._sent = {key: value for key, value in self._sent.items() if key in present}
         for event in events:
-            if event.terminal or event.state == 'paused':
+            if (event.terminal or event.state == 'paused'
+                    or event.transition in ('pause', 'resume')):
                 self._sent[event.operation_id] = (now, self.signature(event))
 
     def choose(self, events, preferences, *, now, foreground=True, media_active=False):

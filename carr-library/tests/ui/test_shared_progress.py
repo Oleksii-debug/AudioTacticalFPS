@@ -549,3 +549,39 @@ def test_notification_configure_suppresses_retained_boundary_before_worker_wakes
         if worker._thread is not None:
             worker._thread.join(3)
             assert not worker._thread.is_alive()
+
+@pytest.mark.parametrize('suppressed', [
+    {'quiet': True}, {'muted': True}, {'mode': 'off'}, {'volume': 0},
+], ids=['quiet', 'mute', 'off', 'zero-volume'])
+def test_notification_configure_suppresses_retained_resume_before_worker_wakes(suppressed):
+    hub = ProgressHub()
+    retained = hub.start('Retained operation')
+    retained.pause()
+    retained.resume()
+    live = hub.start('Current operation', total=10)
+    active = ProgressPreferences(mode='beep')
+    expected = cue_wav(live.event, volume=active.volume)
+    assert expected != cue_wav(retained.event, volume=active.volume)
+    received, emitted = [], threading.Event()
+
+    class Output:
+        def beep(self, raw, *, cancelled):
+            received.append(raw)
+            emitted.set()
+
+    worker = NotificationWorker(active, output=Output(), clock=lambda: 100)
+    try:
+        # Keep the real worker behind its condition until settings are restored.
+        # The retained Resume event must be consumed; current work still notifies.
+        with worker._condition:
+            worker.offer(hub.snapshot())
+            worker.configure(replace(active, **suppressed))
+            worker.configure(active)
+        assert emitted.wait(3), 'The current operation must still notify.'
+        assert received == [expected]
+        assert worker.error == ''
+    finally:
+        worker.close()
+        if worker._thread is not None:
+            worker._thread.join(3)
+            assert not worker._thread.is_alive()
