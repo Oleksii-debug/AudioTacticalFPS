@@ -206,7 +206,12 @@ def _capture(runtime, option, remaining):
                     process.kill()
                 process.wait()
                 raise
-    return normalize_ocr_query_output(raw, report_directory).decode('utf-8')
+    # Observe Stop/deadline after child and capture-file cleanup, before
+    # decoding or returning the now-settled native observation.
+    remaining()
+    normalized = normalize_ocr_query_output(raw, report_directory)
+    remaining()
+    return normalized.decode('utf-8')
 
 
 def discover_languages(*, timeout=10, cancelled=lambda: False,
@@ -258,12 +263,17 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
         remaining()
         runtime = ManagedOcrRuntime(runtime, selection)
     try:
-        version_lines = _capture(runtime, '--version', remaining).splitlines()
+        version_report = _capture(runtime, '--version', remaining)
+        remaining()
+        version_lines = version_report.splitlines()
         version = version_lines[0] if version_lines else ''
         if not re.fullmatch(r'tesseract [0-9][A-Za-z0-9.\-+~]*', version):
             raise OcrLanguageError('The OCR engine returned an unsupported version.')
-        codes = parse_language_report(_capture(runtime, '--list-langs', remaining),
+        inventory_report = _capture(runtime, '--list-langs', remaining)
+        remaining()
+        codes = parse_language_report(inventory_report,
                                       expected_directory=getattr(runtime, 'tessdata', None))
+        remaining()
         if (runtime.portable or model_pack_path or model_profile != 'installed') and set(codes) != set(runtime.languages):
             raise OcrLanguageError('Installed OCR models do not match the verified portable inventory.')
         runtime.assert_unchanged(remaining)
