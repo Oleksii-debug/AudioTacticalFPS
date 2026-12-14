@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T19:18:32Z",
+  "updated_utc": "2026-12-14T19:29:53.065Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6572,5 +6572,81 @@
     ],
     "updated_utc": "2026-12-14T19:18:32Z",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep64_explicit_label_regression_repair_20261214": {
+    "status": "SOURCE_AND_TEST_REPAIR_COMMITTED_EXACT_PRODUCT_GATE_QUEUED",
+    "updated_utc": "2026-12-14T19:29:53.065Z",
+    "pr": 4391,
+    "branch": "resonance/product-completion-d03-temporal-guard-20261214",
+    "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+    "previous_head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+    "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "receiver_at_review": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "changed_blobs": {
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py": "7fe9678040ee9e98c7f8088f5bc9c5da0f108b46",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": "1943fe8d8f7384f2bd3488a5d6d45b6c722c32e3"
+    },
+    "verified_scope": [
+      "Existing PR branch advanced by non-force expected-head update; both changed file blobs read back from exact new commit.",
+      "Explicit uppercase SAID label and repeated/neighbor-corroborated Edward Said labels remain available through suggest().",
+      "Lowercase reporting clauses and temporal/discourse non-name labels remain rejected in the explicit-label path.",
+      "All 16 prior normal-consumer discourse cases restored through suggest(), not a manually constructed Turn.",
+      "Added normal-consumer assertions for explicit labels and a save/reopen regression preserving source bytes and approved result."
+    ],
+    "exact_runs": {
+      "product_source_installed": {
+        "run_id": 49371512488,
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151945295480,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151945296070,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          }
+        ],
+        "acceptance": "Only this exact-head product Source+Installed run can qualify the D03 change; inspect logs/JUnit and installed origins."
+      },
+      "collateral_res08": {
+        "run_id": 49371512714,
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151945291814,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          },
+          {
+            "id": 151945292535,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          }
+        ],
+        "acceptance": "Separate RES-08 workflow; not D03 acceptance."
+      }
+    },
+    "superseded_runs": [
+      {
+        "run_id": 49366527154,
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "cancelled"
+      },
+      {
+        "run_id": 49366527358,
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "queued",
+        "note": "Stale-head RES-08 run; no cancellation action exposed."
+      }
+    ],
+    "blocker": "Exact product run 49371512488 is queued. PR base f227a841 is behind the live receiver 26df3ea; no merge or receiver reception yet.",
+    "next_action": "Keep #4391 head frozen until run 49371512488 is terminal. Require both Ubuntu and Windows Source+Installed SUCCESS; inspect full primary logs/JUnit and installed-wheel origins. Treat 49371512714 only as RES-08 evidence, never D03 acceptance. After qualification, re-read #2204=26df3ea and owner-union #4393 preimages/ancestry, then receive only the scoped D03 postimages on the then-live receiver with expected-head protection. D03-B remains IN_PROGRESS; no CEU promotion.",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }

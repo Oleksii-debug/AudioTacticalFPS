@@ -1774,7 +1774,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T19:18:26Z",
+  "updated_utc": "2026-12-14T19:29:53.065Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2818,5 +2818,50 @@
       ],
       "pending_run": 49371498006
     }
+  },
+  "res15_apstep64_post_synthesis_model_binding_current_receiver_recheck_20261214": {
+    "status": "POST_SYNTHESIS_IDENTITY_GUARD_STATIC_REVIEWED_CURRENT_RECEIVER_PREIMAGES_EXACT_CI_FROZEN",
+    "updated_utc": "2026-12-14T19:29:53.065Z",
+    "pr": 4349,
+    "branch": "res13/notification-suppression-apstep16-20261214",
+    "active_head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "prepared_successor_sha": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+    "prepared_parent_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "prepared_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "04b53c44cb4ab844c5c4ce1dbecef5cc093b1166",
+      "carr-library/tests/ui/test_shared_progress.py": "d270e35f10f7157a3edbb70414445e4a26134d3a"
+    },
+    "receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8"
+    },
+    "exact_run": {
+      "run_id": 49315603495,
+      "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151744670455,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151744671580,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_scope": [
+      "Current receiver 26df3 retains both #4349 source/test preimages byte-for-byte; no path conflict found.",
+      "Prepared successor is exactly one commit ahead of current PR head and changes only progress_audio.py and test_shared_progress.py.",
+      "Static review confirms cancellation is rechecked after synthesis, voice_fingerprint is recomputed before player creation, A→B identity change fails closed, and valid A retry proceeds."
+    ],
+    "verification_limit": "Static GitHub diff and blob review only. No test execution, installed application, physical audio, keyboard, NVDA, or CEU acceptance.",
+    "blocker": "Run 49315603495 remains queued on both OS. D16-B remains BLOCKED pending physical Windows keyboard/audio and manual NVDA evidence.",
+    "next_action": "Do not move #4349 while run 49315603495 is queued. After both Ubuntu and Windows jobs terminate, inspect full logs/JUnit. If both pass, advance the same PR branch to prepared successor ecf9e09 using expected-head 01a69f7 and obtain fresh exact dual-OS source qualification; if either fails, inspect the first causal failure before amendment. Before receiver integration, re-read current receiver 26df3 preimages. Keep D16-B BLOCKED until physical keyboard, audible output and NVDA evidence.",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }

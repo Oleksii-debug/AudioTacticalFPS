@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T19:26:43.912Z",
+  "updated_utc": "2026-12-14T19:29:53.065Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP63 live receiver refresh (2026-12-14T19:26:43.912Z): #2204/current receiver HEAD is 26df3ea86ea86811ff74daa61021c1972ec66347 after #4337 keymap-picker cleanup; prior 4a9ca6 head is superseded. Current exact product Source+Installed run 49371285069 is PENDING with zero jobs materialized. The 4a9ca6 run 49370680671 and prior e1edeb run 49370431113 are CANCELLED, not FAIL/PASS. Stale run 49339015948 remains QUEUED on SHA 22651034 with two queued OS jobs in the same branch concurrency group; cancel-in-progress=false and no cancellation operation is exposed. #4380 (8256b5df) is diverged from current receiver (candidate +4 / receiver +13); #4389 (f227a841) is +5/+13; #4391 (942a544c) is +8/+13. Keep all frozen. Cloud-handoff b628da remains divergent (+2094/-2586); no bulk transplant. DNN state is 33/54 DONE, 9 IN_PROGRESS, 11 BLOCKED, 1 OPEN; D11/D13/D14/D15 are 3/3 DONE, while RELEASE accepted_directions lists 11/14/15, so preserve the discrepancy and do not auto-promote. Prior #3006/#3045 reconciliation remains valid for 4a9ca6; the new #4337 paths do not overlap. Donor #4392 remains draft on d1d440; #4386 remains draft on #4389; #4179 must not overwrite the 86-selector union. Next: consume current run 49371285069 when jobs materialize, inspect checkout SHA/logs/JUnit/installed wheel; do not retry unchanged SHA or advance frozen candidates. After terminal results, re-read current #2204=26df3 and donor preimages, compose one successor with expected-head protection, preserve the 86-selector union, re-anchor donor postimages once, and obtain fresh exact-head Windows/Ubuntu Source+Installed and RES-08. No CEU, direction, plan or release promotion.",
+  "next_action": "Consume exact-head runs without redispatch: #4391 product Source+Installed 49371512488; #4349 dual-OS source 49315603495; #4393 product/RES-08 49369257300/49369257292; current #2204 product 49371285069 when jobs materialize. Do not advance frozen PR heads while their exact runs are queued. For #4349, only after 49315603495 terminal SUCCESS may the existing branch advance to prepared ecf9e09 with expected-head protection and a new exact dual-OS run. For #4391, after 49371512488 terminal SUCCESS, re-anchor its scoped source/test postimages against live receiver 26df3 and the owner-union #4393; do not merge its stale base directly. Re-read all preimages and preserve the full selector union. D03-B and D16-B remain IN_PROGRESS/BLOCKED respectively; no CEU, direction, plan or release promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -14205,5 +14205,43 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_a01_apstep64_d03_d16_followup_20261214": {
+    "status": "D03_EXPLICIT_LABEL_REPAIR_COMMITTED_D16_MODEL_BINDING_SUCCESSOR_REVIEWED_NO_CEU",
+    "updated_utc": "2026-12-14T19:29:53.065Z",
+    "current_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "d03": {
+      "pr": 4391,
+      "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+      "product_run": 49371512488,
+      "product_run_status": "queued",
+      "old_head_product_run": 49366527154,
+      "old_head_product_status": "cancelled"
+    },
+    "d16": {
+      "pr": 4349,
+      "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "prepared_successor_sha": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+      "run": 49315603495,
+      "run_status": "queued",
+      "receiver_preimages_exact": true
+    },
+    "owner_union": {
+      "pr": 4393,
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49369257300,
+      "res08_run": 49369257292,
+      "both_status": "queued"
+    },
+    "current_product": {
+      "pr": 2204,
+      "receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "product_run": 49371285069,
+      "product_run_status": "pending_no_jobs"
+    },
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "next_action": "Consume exact-head runs without redispatch: #4391 product Source+Installed 49371512488; #4349 dual-OS source 49315603495; #4393 product/RES-08 49369257300/49369257292; current #2204 product 49371285069 when jobs materialize. Do not advance frozen PR heads while their exact runs are queued. For #4349, only after 49315603495 terminal SUCCESS may the existing branch advance to prepared ecf9e09 with expected-head protection and a new exact dual-OS run. For #4391, after 49371512488 terminal SUCCESS, re-anchor its scoped source/test postimages against live receiver 26df3 and the owner-union #4393; do not merge its stale base directly. Re-read all preimages and preserve the full selector union. D03-B and D16-B remain IN_PROGRESS/BLOCKED respectively; no CEU, direction, plan or release promotion."
   }
 }
