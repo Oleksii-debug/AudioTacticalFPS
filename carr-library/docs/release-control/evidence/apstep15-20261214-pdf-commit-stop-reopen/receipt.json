@@ -1,0 +1,72 @@
+{
+  "schema": "resonance.independent-catalog-commit-stop-reopen.v1",
+  "scope": "D10-A/D15-A finite #4095 actual committed publication, Stop callback lifetime and reopen; not whole source/installed/native/model or CEU acceptance",
+  "status": "PASS_BOUNDED",
+  "historical_wheel": {
+    "commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "src_tree": "882ac8242cb554578c88038725d6384df698879b",
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "zip_bytes": 3277322,
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "record_rows": 628,
+    "verified": "Both archives CRC clean; all wheel RECORD payload hashes and lengths verified"
+  },
+  "base_receiver": {
+    "commit": "423439ed59872ec6e622895b84dedb8849dd6ea6",
+    "src_tree": "3cb9581cb7d608fbe1e68065e2cb0914fef41533",
+    "loaded_modules": 32,
+    "all_loaded_match_historical": true
+  },
+  "candidate": {
+    "pr": 4095,
+    "commit": "79da1763268174937bea4baeddca6fbd7f809f87",
+    "root_tree": "13a4b96450c3ba9e1f8e5906984d91bb680ef51b",
+    "src_tree": "dc8783bb77977c207cf455922deee6545149d079",
+    "changed_loaded_module": "carr_library/ingest/file_pdf_ingest.py",
+    "before_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+    "after_blob": "00e471b4eab7fdaafd20447785f33ef12ff12303",
+    "method": "Applied exact runtime delta to isolated wheel copy; SHA1 git blob matched full candidate. Complete nontruncated Git src inventories confirm 31 other actually loaded Python modules identical across historical, live receiver, and candidate; no full-tree equality claim."
+  },
+  "test": {
+    "git_blob": "a7f5fc4b3d829cee617dedecfa2d5d542665c83e",
+    "sha256": "8ec850cd8d643ca0afdd6f9a191f71d7bfd30a281d24d4e8f61360c2e805da5f",
+    "runner_git_blob": "2a7c4132d578f924e55d3053f682b238fc9c7c6a",
+    "environment": "Linux Python3.13.5 pytest9.0.2; actual local pypdf/PDFium; no OCR/model or native Windows",
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_replay.py <isolated extracted wheel or one-file overlay> <loaded.json> -vv -p no:cacheprovider test_catalog_commit_stop_reopen.py --basetemp=<disposable> --junitxml=<result.xml>",
+    "baseline": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0,
+      "exit": 1,
+      "seconds": 0.79,
+      "log_sha256": "27f7f95c19bec84e3be7efe939362ea255efebf3b4a9999b052097b57390d6de",
+      "junit_sha256": "2bc8ac906209d8f3b371fca1d523dd49fbb691eaab74f3c1a7d258679c9e200c",
+      "manifest_sha256": "b99192f714be935cab474fe18f9ed1d8d866711d838a9e0db9b40ae2ed8bf44a",
+      "sorted_module_manifest_sha256": "b1ce109859d4e0193054fbc9450b7a8ef89847fd5b1e156d6dee00f1f223b14a",
+      "observed": "ordinary and streamed complete; real file-PDF catalog COMMIT and terminal receipt valid, but expired Stop callback still installed rather than previous idle callback"
+    },
+    "corrected": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 0.56,
+      "log_sha256": "fabec601a456dea2703fa424aff580a62c1de9ea68d2a4d9444b621e0955dcff",
+      "junit_sha256": "4d483158c52758a7bc32e4258fc774022c4676660aafed3af1472a964951b968",
+      "manifest_sha256": "f82690494272d7e224cfcb50587f6f6d0005ce1fd3b83f5a479e981e5c9bf39f",
+      "sorted_module_manifest_sha256": "f77d639f1e536e1f7a6cf55ee5311c7441f645949b91eeea10d6cebdbbf66cb6",
+      "observed": "Three ordinary actual ingest routes with synthetic TXT/PDF; genuine catalog COMMIT, injected acknowledgement InterruptedError and caller Stop; terminal complete and no error, previous PDF callback restored, same-instance repeat and two reopened repeats refuse any republication, exact graph/checkpoint/source bytes, no open transactions, separate SQLite integrity and single sealed revision, complete journal receipt."
+    }
+  },
+  "limitations": [
+    "Previous #4095 CI b9416e3053765d94fb403a4e5da2768e25ab4a0b run49196186063 FAIL preserved; corrected test-only successor79da... still needs actual complete dual-OS source gate. This is separate three-case independent test, not the full original 51-case suite.",
+    "No product file edit made in this step beyond local overlay; existing #4095 owns patch. No merge before source gate, no duplicate CI, no new CEU or common-candidate election."
+  ],
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4095#issuecomment-7686337653",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49196186063",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607"
+  ]
+}
