@@ -203,3 +203,33 @@ def test_profile_cleanup_failure_without_primary_is_not_success(roots, monkeypat
     with office_profile.separate_profile(root, stage) as retry:
         retry_path, _ = office_profile.admit_profile(retry, stage)
     assert not retry_path.exists()
+
+
+def test_initial_profile_admission_failure_survives_cleanup(roots, monkeypatch):
+    root, stage = roots
+    primary = InterruptedError('initial profile admission stopped')
+    real_check = office_profile.check_profile
+    observed = {}
+
+    def replace_on_first_check(path, identity):
+        if not observed:
+            moved = path.with_name(path.name + '-moved')
+            path.rename(moved)
+            path.mkdir()
+            (path / 'foreign').write_bytes(b'preserve')
+            observed.update(path=path, moved=moved)
+            raise primary
+        return real_check(path, identity)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(office_profile, 'check_profile', replace_on_first_check)
+        with pytest.raises(InterruptedError) as captured:
+            with office_profile.separate_profile(root, stage):
+                pytest.fail('The profile was never admitted.')
+    assert captured.value is primary
+    assert any('profile cleanup also failed' in note for note in primary.__notes__)
+    assert (observed['path'] / 'foreign').read_bytes() == b'preserve'
+    assert observed['moved'].is_dir()
+    with office_profile.separate_profile(root, stage) as retry:
+        retry_path, _ = office_profile.admit_profile(retry, stage)
+    assert not retry_path.exists()
