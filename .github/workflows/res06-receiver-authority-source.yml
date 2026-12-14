@@ -1,5 +1,7 @@
 name: RES-06 integrated assistant source and recovery
 on:
+  push:
+    branches: ['resonance/res06-receiver-manual-direct-parity-20261214']
   pull_request:
     branches: ['res14/receive-product-privacy-https-20261208']
     paths:
@@ -28,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -40,7 +42,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -52,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -154,6 +156,7 @@ jobs:
             tests/assistant/test_resume_control_ownership.py \
             tests/assistant/test_execution_deadline.py \
             tests/assistant/test_res06_renderer_identity.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
             tests/audio/test_res03_snapshot_content_authority.py \
             tests/audio/test_res03_retained_asset_review.py \
             tests/audio/test_res04_output_inventory.py \
@@ -179,7 +182,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: receiver-authority-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: receiver-authority-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/receiver-authority-results/
           if-no-files-found: error
           retention-days: 7
