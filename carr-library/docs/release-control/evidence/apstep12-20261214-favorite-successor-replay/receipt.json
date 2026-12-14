@@ -1,0 +1,65 @@
+{
+  "scope": "D05-C bounded real consumer and relocated saved-library replay; not whole CEU, installed current package, native/physical or model/rights acceptance",
+  "original_donor": {
+    "sha": "5a8e13f99737baea15e2ad310c0cc693260359f0",
+    "run": 49202440460,
+    "linux_job": 151362891115,
+    "windows_job": 151362891480,
+    "strict_per_os": 773,
+    "suites": 11,
+    "fail": 0,
+    "skip": 0,
+    "linux_zip": {
+      "id": 16716181595,
+      "sha256": "ea838a08108ae917f69bf443f274a592a5e50887cb5e76e3d51008dfccc2b91a"
+    },
+    "windows_zip": {
+      "id": 16716507783,
+      "sha256": "2c3751ec5a5d8a231656044558be54410a1f1e3d16964a2772f2e40e330ae569"
+    }
+  },
+  "wheel": {
+    "artifact": 16713782749,
+    "source_commit": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "record_rows": 628
+  },
+  "baseline": {
+    "sha": "0367578a18e9d7f28ece8bee532b45c076167a33",
+    "src_tree": "f230d3f20627883dceecaafadaac17e36151b5cc",
+    "pass": 2,
+    "fail": 2,
+    "skip": 0,
+    "log_sha256": "85299240ead96633363f4fc48b22a72cd201f88c6360eac0770d07ce8b470a7f",
+    "junit_sha256": "4122b3d5161f441462223a2239228ccd5bacda63b09cbcbaa9e826806872d0f2",
+    "loaded_manifest_sha256": "74005d04f1a6df8ecc18bca4dad874ff75c1b4d667ad2f19953b9f570e3eda1f",
+    "fnv": "7518269d"
+  },
+  "fixed": {
+    "sha": "6bb20fdc7d6d69a31b52b4f5c35719b8a44b738b",
+    "src_tree": "b8117223ca0dba2981253bfb76d3c57b35f47f94",
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "61558dc755763ed2e5f7a44b175e2fe26691ad305ab21ef14038a724e4a028e0",
+    "junit_sha256": "d1d62bb01d292b5c5d19b96e09540d8cacd64b70ad40c78dd4af2d12ba9f3449",
+    "loaded_manifest_sha256": "98f99c602689b8f4b36aa0ce45c6ebd3b11a11adce076310044c85ce3ee642fb",
+    "fnv": "ca4e451d"
+  },
+  "loaded_count": 168,
+  "loaded_manifest_bytes": 14220,
+  "overlays": {
+    "audio/managed.py": "aeb20a46cb9fc52c7ae7c3ac6f57ab271a160f0d",
+    "audio/markers.py": "4dc0e1f74bad9efc49d8196f6bfbd73c64e3c33f",
+    "audio/player.py": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+    "audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+    "audio/media_worker.py": "94169e828d4f7b1cd222bd462fee111861009703",
+    "audio/recording.py": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c",
+    "fixed-only ui/audio_studio.py": "ab4721814ed35f308d94e3c7b19d646f4f058553"
+  },
+  "test_sha256": "dc4091549cde7c08fa797049326b42576791e638f1a82e6d90da750ca77ac4ba",
+  "hook_sha256": "d2d5f1ec94672d9966ff262ad0fc64e99de663bcf1855c400fb70749d69c6901",
+  "reproduce": "Extract the verified wheel into two independent folders; replace the six listed files in both from baseline commit; replace only ui/audio_studio.py in fixed from successor. From this evidence directory, in Python 3.13.5/pytest9.0.2: MANIFEST=$PWD/arm-manifest.json PYTHONPATH=/absolute/path/to/arm PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q --junitxml=arm.xml test_favorite_reopen.py. New synthetic temporary library only. Compare loaded manifests against exact Git source trees. Expected baseline rights/provenance fail at 3 vs2 favorites, controls pass; fixed all four pass after backup verification/restore/fifth clip. No user-data access.",
+  "review": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4152#pullrequestreview-6324679387",
+  "successor_run": 49211403251
+}
