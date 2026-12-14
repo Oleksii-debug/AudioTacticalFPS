@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T20:20:26Z",
+  "updated_utc": "2026-12-14T21:24:00Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3118,6 +3118,74 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4095#issuecomment-7712726140",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5...e19b1310ba9cdcf125d9c7e904e0f58d80086b5e",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383974521"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_capture_settlement_terminal_clean_receiver_20261214": {
+    "status": "EXACT_DONOR_SOURCE_PASS_CLEAN_RECEIVER_SUCCESSOR_READBACK",
+    "candidate_sha": "1f4106405ae952b1b4dba7c2bebc12ad9eee445d",
+    "candidate_tree": "e8bbd3c1a4d1a065f5cfa6aeeb254324db2a4180",
+    "updated_utc": "2026-12-14T21:24:00Z",
+    "donor_sha": "ab8ff99bb7ee94ef367b9de6a689a88ff9143a75",
+    "receiver_base": "f5c4923575fd4908012583166f60759b83e12e4a",
+    "verified_scope": {
+      "source_runs": [
+        49318643200,
+        49318643158
+      ],
+      "jobs": [
+        151755446456,
+        151755447054,
+        151755461033,
+        151755461732
+      ],
+      "ocr_passed_each_os": 152,
+      "ocr_failed_each_os": 0,
+      "ocr_skipped_each_os": 0,
+      "ocr_suite_counts": [
+        8,
+        40,
+        104
+      ],
+      "recovery_passed_each_os": 89,
+      "recovery_skipped_each_os": 2,
+      "recovery_skip_reason": "local OCR engine unavailable: test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication; test_reviewed_import_rejects_changed_approval_without_publishing",
+      "independent_artifact_custody": {
+        "16807741248": "b9ff24c92597d2e26a9e4a4ba5c5e77bd3b27e99228b97f18cfb31d0289b37c2",
+        "16806794258": "745087c744d7364a1e47e1b865017a2e599a670ac11500c090343da258139657",
+        "16807781664": "d8e35594c77fc8ebb392ee74b8e92df78af79c2f2ad540e1ba1969b443e76a28",
+        "16806303497": "e95144f1e10a5f42587f0c31c2b6234b1ffd1114ce0503b543e815c426f60314"
+      },
+      "summary": "All four original ZIP lengths, SHA256 and CRC match; XML inspected. Existing #4205 draft fast-forward with donor + live receiver parents, exact receiver tree plus two paths; compare 13 ahead/0 behind and exact postimage readback. Both temporary workflows removed/restored to receiver. ocr_languages.py changed, model_ids body identical; full dependency equivalence not claimed. No successor run yet; no installed/native/manual OCR claim.",
+      "postimages": {
+        "carr-library/src/carr_library/extract/ocr_process.py": "606f61cea46965e753a0e3832bf805ba8ed471c3",
+        "carr-library/tests/extract/test_ocr_execution_capture.py": "7f16e73e92817798ebd1ee5d8aeec8ca45875ddb"
+      }
+    },
+    "pending_pr": [
+      4205,
+      4095,
+      4097,
+      4314,
+      4377,
+      4369,
+      4380
+    ],
+    "pending_run": [
+      49383974521,
+      49332676805,
+      49334450685,
+      49347325603,
+      49340790383,
+      49361073977
+    ],
+    "blocker": "New clean candidate not exact Source+Installed qualified; #4380 shared union gate queued; two recovery cases skipped on both OS due to unavailable local OCR; D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "RES-15/11/12 handoff: incorporate exactly two #4205 paths into next compatible existing #4380/#2204 receiver after pending gates; add existing tests/extract/test_ocr_execution_capture.py exactly once to permanent product Source+Installed selector. Do not duplicate queued CI; keep #4205 draft until compatible exact source/installed qualification. Recheck two skipped recovery scenarios with available licensed local OCR. No CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49318643200",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49318643158",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4205#issuecomment-7714305950",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/f5c4923575fd4908012583166f60759b83e12e4a...1f4106405ae952b1b4dba7c2bebc12ad9eee445d"
     ],
     "new_done_ceu_ids": []
   }
