@@ -8450,7 +8450,7 @@
       "parent_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
       "selected_head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
       "test_comparison": "All 30 test functions and 194 assertions from #4396 are retained; #4397 adds one daemon-worker shutdown regression, for 31 test functions and 198 assertions. No existing test function is missing.",
-      "duplicate_control": "PR #4396 was closed as superseded by #4397; comment 1500000000+ is not used as evidence. Its branch/history remains available. #4395 is a separate broad scratch branch and was not altered.",
+      "duplicate_control": "PR #4396 was closed as superseded by #4397; its branch/history remains available. #4395 is a separate broad scratch branch and was not altered.",
       "local_replay": "PASS for daemon worker, non-blocking shutdown, running-task settlement, queued-task cancellation, idempotent shutdown and rejection of submit after shutdown. This was an isolated Python harness using the executor algorithm; not full repository pytest, wx, WinMM or native Windows execution.",
       "limitations": "The running native call is not cancellable and may keep the daemon worker occupied until the OS returns. It no longer holds interpreter exit. Exact Actions and installed-wheel origin remain NOT_RUN pending queued jobs."
     }
