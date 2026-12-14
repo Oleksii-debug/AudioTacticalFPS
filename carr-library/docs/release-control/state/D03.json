@@ -6446,5 +6446,66 @@
     ],
     "disposition": "No CEU promotion. D03-B remains IN_PROGRESS; D03-C/manual listening/NVDA remains separate. This correction only repairs the test fixture and strengthens pronoun coverage; it does not establish independent dialogue quality.",
     "next_action": "Consume exact-head runs 49366527154 and 49366527358 on 942a544c7f269ced0c90b40cfdd8dc1780a32ea1. Inspect both OS primary logs, JUnit and checkout SHA; confirm all new pronoun cases execute and pass. Then reconcile #4391 with the current receiver and #4389 composite only after all parent gates are terminal PASS. Keep D03-B IN_PROGRESS pending independent real-episode/listening/quality evidence; D03-C remains a separate native/manual gate."
+  },
+  "res01_d03_terminal_donor_intake_20261214": {
+    "status": "IN_PROGRESS_TWO_TERMINAL_SOURCE_DONORS_REVIEWED_RECEIVER_REQUALIFICATION_REQUIRED",
+    "candidate_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7710860196",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49273995497",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49264697723"
+    ],
+    "verified_scope": {
+      "pr4330": {
+        "head": "42d777487172e597f7697b95e31bb1fcfa95099f",
+        "run": 49273995497,
+        "jobs": [
+          151599245620,
+          151599246280
+        ],
+        "result": "both OS terminal success; primary logs retrieved",
+        "artifacts": [
+          16791240912,
+          16789113391
+        ],
+        "source_postimage": "cca87146a8c99e711d4c7dfc9618c97777a12b53",
+        "test_postimage": "388dbd2f6ea474733912fa99639c4a519ce72dda",
+        "preimages": "3/3 match receiver",
+        "receiver_dependency_delta": "reading_state.py changed since donor base (14 additions / 3 deletions); book_export.py also changed; require current combined gate"
+      },
+      "pr4265": {
+        "head": "fda8e1d57a3a54464969c298911c21853d7c6ac9",
+        "run": 49264697723,
+        "jobs": [
+          151567282002,
+          151567282762
+        ],
+        "result": "both OS terminal success; primary logs retrieved; inventory 6/6 PASS 0 skips each OS",
+        "artifacts": [
+          16777013014,
+          16778635877
+        ],
+        "source_postimage": "da95924c5eedc6206d04d7be76b9928dd5b9e089",
+        "test_postimage": "f18918fb9d2b6fc725be8cd0446c14a62c0b215b",
+        "preimages": "source and workflow exact; two added paths absent as expected",
+        "receiver_dependency_delta": "book_plan.py, recording_backup.py, backup_legacy_state.py and restore tests evolved since donor base; require combined gate"
+      }
+    },
+    "pending_pr": [
+      4330,
+      4265,
+      4380,
+      4389,
+      4391
+    ],
+    "pending_run": [
+      49361073977,
+      49363896893,
+      49366527154
+    ],
+    "blocker": "Both qualified donors remain draft, receiver dependencies materially changed; no exact combined candidate qualification; artifact ZIPs not independently rehashed. No new CEU.",
+    "next_action": "Retain exact donor source/test postimages; retire only temporary branch triggers; preserve FFmpeg admission correction and selector union. Compose once into current receiver successor after frozen composite gates settle, require exact-head dual-OS source+installed qualification, then receive with expected-head protection. No duplicate CI.",
+    "updated_utc": "2026-12-14T19:12:25Z",
+    "new_done_ceu_ids": []
   }
 }
