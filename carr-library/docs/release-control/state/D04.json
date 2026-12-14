@@ -4575,7 +4575,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T16:59:20.365Z",
+  "updated_utc": "2026-12-14T17:03:57.237Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5148,5 +5148,73 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Keep #4362 head 85220591 frozen until run49333514236 is terminal. Then re-read current receiver 7d68011 preimages and both primary OS logs/JUnit. If PASS, compose only the two disjoint parser paths onto current receiver and require fresh exact-head product source+installed qualification. Physical DirectShow input, native keyboard/UIA, NVDA and independent listening remain NOT_RUN; D04-B IN_PROGRESS and D04-C BLOCKED."
+  },
+  "res15_d04_consolidation_selector_apstep44_20261214": {
+    "recorded_utc": "2026-12-14T17:03:57.237Z",
+    "status": "PRODUCT_SELECTOR_PR_OPEN_EXACT_WINDOWS_LINUX_SOURCE_INSTALLED_CI_QUEUED",
+    "gate": "D04-B",
+    "receiver_pr": 2204,
+    "receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_tree": "67a90bc415958838a86bfa575272571e52c34d9c",
+    "selector_pr": 4370,
+    "selector_branch": "resonance/product-completion-res04-consolidation-selector-apstep44-20261214",
+    "selector_head_sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+    "selector_base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml"
+    ],
+    "workflow_preimage_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "workflow_postimage_blob": "718003b72051b2d42c33740a22de599abb9196c7",
+    "added_selector": "tests/audio/test_res04_consolidation_settlement.py",
+    "selector_occurrences": 1,
+    "receiver_source_blob": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+    "donor_source_blob": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+    "receiver_test_blob": "74454d2280b1aa851eca12f6e54d8a186861ff35",
+    "donor_test_blob": "74454d2280b1aa851eca12f6e54d8a186861ff35",
+    "donor_source_run": {
+      "id": 49219093126,
+      "head_sha": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+      "job_id": 151416315066,
+      "status": "SUCCESS",
+      "target_test": "tests/audio/test_res04_consolidation_settlement.py",
+      "passed": 374,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126/job/151416315066"
+    },
+    "exact_product_run": {
+      "id": 49342567763,
+      "head_sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151841591162,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151841591964,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "QUEUED"
+        }
+      ]
+    },
+    "verified_scope": "The exact test module was absent from the live receiver PRODUCT_REQUIRED_SUITES. The one-line additive selector is now in PR #4370 on a branch based exactly on receiver 7d68011. The production source and test blobs on the receiver are byte-identical to the donor blobs exercised by the successful Windows job; primary job log explicitly reports 374 passed, 0 failed, 0 skipped, pytest exit 0. The new exact selector branch has a product Source+Installed run queued on Ubuntu and Windows. No source/test code changed in PR #4370; no CEU promoted.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4370",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49342567763",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126/job/151416315066"
+    ],
+    "limitations": [
+      "PR #4370 is open, not merged.",
+      "Exact current selector branch Source+Installed run is queued; no installed-wheel result yet.",
+      "No final Windows package, physical microphone/monitoring, manual NVDA or human listening acceptance.",
+      "D04-B and D04-C remain IN_PROGRESS/BLOCKED respectively; whole CEU not promoted."
+    ],
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "next_action": "Consume exact run 49342567763; inspect both Ubuntu and Windows primary logs/JUnit, including the selected settlement module in source and installed-wheel phases. If both pass, re-read #2204 current head and #4370 head/base, then merge only with expected head. Verify the selector postimage in the receiver and consume the natural post-merge product Source+Installed run. Keep D04-B IN_PROGRESS until its full criterion is accepted; do not claim D04-C physical/manual acceptance."
   }
 }
