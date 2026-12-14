@@ -4571,7 +4571,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T17:19:43.386Z",
+  "updated_utc": "2026-12-14T18:30:46Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5467,5 +5467,65 @@
     "updated_utc": "2026-12-14T18:17:43Z",
     "whole_criterion_promoted": false,
     "new_done_ceu_ids": []
+  },
+  "res04_canonical_import_stop_live_receiver_apstep25_20261214": {
+    "status": "REBASED_ON_LIVE_RECEIVER_EXACT_DUAL_OS_SOURCE_CI_QUEUED",
+    "recorded_utc": "2026-12-14T18:30:46Z",
+    "base_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "head_sha": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+    "tree_sha": "e2fbe97698fbbca98a039a42b3066d0b63e8c59c",
+    "pr": 4179,
+    "run": {
+      "id": 49361069685,
+      "head_sha": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151907999352,
+          "name": "graph (windows-2022)",
+          "status": "queued"
+        },
+        {
+          "id": 151907999797,
+          "name": "graph (ubuntu-24.04)",
+          "status": "queued"
+        }
+      ]
+    },
+    "donor_evidence": {
+      "run_id": 49209066408,
+      "tested_head_sha": "e84c987834e0ce476d4aff713bc633355ce28a59",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 151384237622,
+          "os": "windows-2022",
+          "conclusion": "success"
+        },
+        {
+          "id": 151384237914,
+          "os": "ubuntu-24.04",
+          "conclusion": "success"
+        }
+      ],
+      "suite_counts_each_os": [
+        12,
+        24,
+        38
+      ],
+      "stop_retry_cases_each_os": 24,
+      "source_blob": "89df00cc56410429b09451f81702ea59ad0d8eb9",
+      "test_blob": "c3930b111d241b12c1d133370c01d18b1384b947"
+    },
+    "changed_paths": [
+      ".github/workflows/res04-receiver-retained-authority-stop.yml",
+      ".github/workflows/resonance-product-completion.yml",
+      "carr-library/docs/acceptance/res04-canonical-import-stop-20261214/local-replay.json",
+      "carr-library/src/carr_library/ui/legacy_studio_import.py",
+      "carr-library/tests/ui/test_legacy_studio_import_stop.py"
+    ],
+    "product_selector_added": "tests/ui/test_legacy_studio_import_stop.py",
+    "blocker": "Fresh exact-current-receiver dual-OS source run 49361069685 is queued. Existing donor PASS is on earlier base; no current receiver qualification yet. Native Windows/physical microphone, keyboard/NVDA and independent listening remain separate.",
+    "next_action": "Consume only exact run 49361069685 on head f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd. Require Windows and Ubuntu jobs to complete SUCCESS; inspect full primary logs/JUnit and tested SHA. Then mark PR #4179 ready and merge with expected head f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd, provided live receiver base remains 07ea1ff60795825f0aac30e6f75e126644024926. Verify all five postimages on #2204 and consume the natural post-merge product Source+Installed run. Preserve D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED until native input/monitoring and physical/manual NVDA/listening are separately accepted."
   }
 }
