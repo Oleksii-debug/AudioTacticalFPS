@@ -884,10 +884,17 @@ class StudioController:
             source, value = managed.resolve_audio_favorite(selected, cancelled=cancelled)
             # Keep rights and the exact recipe with the independent copied PCM.
             value = {**value, 'clip': {**value['clip'], 'asset': value['sha256'] + '.wav'}}
-            if not any(favorite_encoding(row) == favorite_encoding(value) for row in favorites):
-                if any(row['id'] == value['id'] for row in favorites):
-                    value = {**value, 'id': uuid4().hex}
-                favorites = validate_favorites([*favorites, value])
+            encoded = favorite_encoding(value)
+            if not any(favorite_encoding(row) == encoded for row in favorites):
+                collision = any(row['id'] == value['id'] for row in favorites)
+                # A prior import may have remapped this exact conflicting
+                # variant to another ID. Reuse its retained metadata on
+                # subsequent imports, including after saving and reopening.
+                if not collision or not any(favorite_encoding({**row, 'id': value['id']}) == encoded
+                                            for row in favorites):
+                    if collision:
+                        value = {**value, 'id': uuid4().hex}
+                    favorites = validate_favorites([*favorites, value])
             controls = {key: item for key, item in value['clip'].items() if key not in ('id', 'asset')}
             controls['start'] = request['position']
             result = editor.apply({'action': 'add', 'scene_id': request['scene_id'],
