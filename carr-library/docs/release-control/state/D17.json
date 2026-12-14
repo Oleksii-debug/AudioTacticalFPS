@@ -10863,5 +10863,70 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_d17b_owner_union_scanner_and_explicit_role_reception_20261214": {
+    "status": "IN_PROGRESS_EXACT_DONOR_RECEPTION_DEFECTS_REPRODUCED",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "receiver_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7710886119",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7710886968",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4390",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49364486665"
+    ],
+    "verified_scope": {
+      "scanner": {
+        "superseded_pr": 4361,
+        "old_blob": "2987d654ae9d312613508148b260cdb40cf9f4c7",
+        "current_pr": 4390,
+        "current_head": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+        "new_blob": "b4de76616df2987795063fd6980caea82195f29b",
+        "focused_real_scandir_close_then_exit_callback_counts": [
+          2,
+          1
+        ]
+      },
+      "dialogue": {
+        "pr": 4391,
+        "head": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "base_blob": "b02f23d596f4f67f9bfd25a86231d3308df536f3",
+        "candidate_blob": "bf7206413a1c954ac174b63efb61573d889e0534",
+        "focused_named_helper_regression": [
+          "SAID: Open the gate.",
+          "Edward Said: Open the gate."
+        ],
+        "old": "returns explicit label",
+        "new": "returns None",
+        "controls": "LENA unchanged, lowercase reporting verb Today said remains rejected by _named",
+        "limit": "Focused helper replay with non-numbered-label branch bound, not full suggest/pytest; consumer acceptance established by source inspection only. Prior 16 normal-consumer discourse cases replaced by Turn-only cases."
+      },
+      "native": {
+        "pr": 4392,
+        "union_blob": "932fc9cc45c959b72a2dbef4cae54026b2d1177e",
+        "donor_blob": "1276cad088122bfc2be2bf1b5812178edd090046",
+        "status": "NOT_RUN"
+      }
+    },
+    "pending_pr": [
+      4393,
+      4390,
+      4391,
+      4392,
+      4367
+    ],
+    "pending_run": [
+      49369257300,
+      49369257292,
+      49364486665,
+      49366527154,
+      49336519776
+    ],
+    "blocker": "Both current union dual-OS jobs and both current scanner donor jobs queued. #4393 has stale non-idempotent fixture and lacks #4392 native receipt test; D03 donor has explicit-role regression. No full module execution, no native or final package acceptance.",
+    "next_action": "Repair #4391 in its existing scope and preserve old consumer assertions; independently qualify exact #4390 and receive its one test postimage, not closed #4361; once qualified compose #4392 Windows-only test once and corrected D03 source/test, retain all other selectors. Re-read live refs and use expected head; no duplicate CI or competing product line.",
+    "updated_utc": "2026-12-14T19:12:52Z",
+    "new_done_ceu_ids": []
   }
 }
