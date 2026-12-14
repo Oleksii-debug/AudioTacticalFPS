@@ -545,3 +545,11 @@ def test_single_word_calendar_tokens_remain_valid_character_names(name):
     assert tuple(turn.review_role for turn in proposal.turns) == (name, name)
     assert tuple(turn.raw for turn in proposal.turns) == tuple(
         source[turn.start:turn.end] for turn in proposal.turns)
+@pytest.mark.parametrize('name', ('May', 'Dawn', 'Spring'))
+def test_post_quote_subject_single_word_calendar_names_remain_valid(name):
+    source = f'“Open the gate.” {name} said.'
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    assert proposal.turns[0].review_role == name
+    assert proposal.turns[0].raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
