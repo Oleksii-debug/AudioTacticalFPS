@@ -23,12 +23,14 @@ def page_coverage_status(baseline, candidate, budget):
         # Distinct candidate boxes cannot prove independent coverage when the
         # baseline itself assigns several words to identical coordinates.
         if source_box in baseline_boxes:
+            budget()
             return 'page_candidate_incomplete_geometry'
         baseline_boxes.add(source_box)
         x, y, w, h = source_box
         for alternative in candidate:
             comparisons += 1
             if comparisons > MAX_COVERAGE_COMPARISONS:
+                budget()
                 return 'page_candidate_geometry_budget'
             if comparisons % 256 == 0:
                 budget()
@@ -42,6 +44,7 @@ def page_coverage_status(baseline, candidate, budget):
                 used_boxes.add(box)
                 break
         else:
+            budget()
             return 'page_candidate_incomplete_geometry'
     budget()
     return 'single_language_page_candidate'
@@ -65,6 +68,7 @@ def page_replacement_status(baseline, candidate, budget):
             budget()
         box = tuple(word['bbox'])
         if box in boxes:
+            budget()
             return 'page_candidate_incomplete_geometry'
         boxes.add(box)
     # Release the inventory before the separate, bounded coverage scan.

@@ -22,6 +22,7 @@ def _review_pinpoint_rows(wx, parent, review):
     tr = dialog_translator(parent, WORD_UK)
     dialog = wx.Dialog(parent, title=tr('Recheck changed Word pinpoints'), size=(900, 760),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    finished = False
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(dialog, label=tr('Current source scope and references for every changed pinpoint')), 0, wx.ALL, 4)
@@ -41,14 +42,24 @@ def _review_pinpoint_rows(wx, parent, review):
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         dialog.confirm = wx.Button(dialog, wx.ID_OK, tr('Con&tinue with checked pinpoints'))
         cancel = wx.Button(dialog, wx.ID_CANCEL, tr('&Cancel'))
+        def finish(result):
+            nonlocal finished
+            if finished or not dialog.IsModal():
+                return
+            finished = True
+            dialog.EndModal(result)
+
         def accept(event=None):
+            if finished or not dialog.IsModal():
+                return
             if tuple(dialog.pinpoints.GetCheckedItems()) != tuple(range(len(review.labels))):
                 dialog.notice.SetLabel(tr('Every listed pinpoint needs an individual source check.'))
                 dialog.pinpoints.SetFocus()
                 return
-            dialog.EndModal(wx.ID_OK)
+            finish(wx.ID_OK)
         dialog.confirm.Bind(wx.EVT_BUTTON, accept)
-        cancel.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_CANCEL))
+        cancel.Bind(wx.EVT_BUTTON, lambda event: finish(wx.ID_CANCEL))
+        dialog.Bind(wx.EVT_CLOSE, lambda event: finish(wx.ID_CANCEL))
         buttons.Add(dialog.confirm, 0, wx.ALL, 4)
         buttons.Add(cancel, 0, wx.ALL, 4)
         layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
@@ -59,6 +70,7 @@ def _review_pinpoint_rows(wx, parent, review):
             return False
         return tuple(dialog.pinpoints.GetCheckedItems()) == tuple(range(len(review.labels)))
     finally:
+        finished = True
         dialog.Destroy()
 
 
@@ -81,6 +93,21 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
         def __init__(self):
             super().__init__(parent, title=tr('Already-open Word document'), size=(900, 830),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            try:
+                self._build()
+            except BaseException:
+                # The worker is borrowed; only this partially built window is ours.
+                self.alive = False
+                cancelled = getattr(self, 'cancelled', None)
+                if cancelled is not None:
+                    cancelled.set()
+                try:
+                    self.Destroy()
+                except Exception:
+                    pass
+                raise
+
+        def _build(self):
             self._owner_window_id = self.GetId()
             self.alive = True
             self.pending = None
@@ -92,6 +119,8 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.target_ids = []
             self.capture = None
             self.locator_review_token = None
+            self._review_epoch = 0
+            self._confirmation_active = False
             layout = wx.BoxSizer(wx.VERTICAL)
             notice = wx.StaticText(self, label=tr("Keep the intended Word document active. Inspect is read-only. Preview holds one finite Word session for at most 60 seconds of approval. Apply needs your explicit confirmation. Only Resonance-managed citation ranges change; foreign fields and legacy metadata remain. The bridge never opens, saves or closes a Word document."))
             notice.Wrap(840)
@@ -249,6 +278,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             return {'action': action, 'citation_id': target, 'items': items}
 
         def invalidate_locator_review(self, event=None):
+            self._review_epoch += 1
             self.locator_review_token = None
             if event is not None:
                 event.Skip()
@@ -265,9 +295,11 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             return locator_review(self.capture, intent, records=current_records, source_scope=scope)
 
         def on_review_locators(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self._confirmation_active or self.pending is not None:
                 return
             self.invalidate_locator_review()
+            epoch = self._review_epoch
+            self._confirmation_active = True
             try:
                 intent = self.intent()
                 review = self.current_locator_review(intent)
@@ -281,7 +313,8 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                     return
                 self.check_current()
                 current = self.current_locator_review(self.intent())
-                if current is None or current.token != review.token:
+                if (self._review_epoch != epoch or self.pending is not None
+                        or current is None or current.token != review.token):
                     raise ValueError(tr('The document, sources or requested change changed during pinpoint review.'))
                 question = wx.MessageDialog(self,
                     tr("Confirm that you personally rechecked every selected pinpoint against its displayed current source? This approves only the next exact preview request; Word has not been changed."),
@@ -292,7 +325,8 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                     question.Destroy()
                 self.check_current()
                 current = self.current_locator_review(self.intent())
-                if current is None or current.token != review.token:
+                if (self._review_epoch != epoch or self.pending is not None
+                        or current is None or current.token != review.token):
                     raise ValueError(tr('The document, sources or requested change changed during confirmation.'))
                 if answer != wx.ID_YES:
                     self.report(tr('Pinpoint review was not confirmed. Word was not changed.'))
@@ -303,9 +337,11 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.invalidate_locator_review()
                 if self.usable():
                     self.report(tr('Pinpoint review was not retained: ') + str(error))
+            finally:
+                self._confirmation_active = False
 
         def begin(self, intent):
-            if self.pending is not None:
+            if not self.alive or self._confirmation_active or self.pending is not None:
                 return
             try:
                 self.check_current()
@@ -351,11 +387,13 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                     self.report(tr('Word operation did not start: ') + str(error))
 
         def on_inspect(self, event=None):
+            if not self.alive or self._confirmation_active or self.pending is not None:
+                return
             self.invalidate_locator_review()
             self.begin(None)
 
         def on_preview(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self._confirmation_active or self.pending is not None:
                 return
             try:
                 self.check_current()
@@ -380,8 +418,11 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
 
         def on_apply(self, event=None):
             decision, view, generation = self.decision, self.view, self.generation
-            if self.pending is None or decision is None or view is None or self.cancelled.is_set():
+            if (not self.alive or self._confirmation_active or self.pending is None
+                    or decision is None or view is None or self.cancelled.is_set()
+                    or decision.closed or decision.state(view.token)):
                 return
+            self._confirmation_active = True
             try:
                 self.check_current()
                 question = wx.MessageDialog(self,
@@ -403,6 +444,8 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             except Exception as error:
                 if self.usable():
                     self.report(tr('Word approval was not granted: ') + str(error))
+            finally:
+                self._confirmation_active = False
 
         def on_ready(self, generation, decision, future):
             if self.pending is not future or generation != self.generation:
@@ -442,7 +485,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.controls(False)
 
         def on_copy_references(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self._confirmation_active or self.pending is not None:
                 return
             try:
                 self.check_current()

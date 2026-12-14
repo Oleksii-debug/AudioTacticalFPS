@@ -1661,3 +1661,53 @@ def test_cancel_during_native_discovery_publication_keeps_inventory_unselectable
     assert not view.values['buttons']['start'].enabled
     view.handlers.start()
     assert view.executor.pending == [] and view.captures == []
+
+
+@pytest.mark.parametrize('next_operation', ['start', 'refresh'])
+def test_retired_recording_progress_cannot_replace_new_operation_feedback(view, next_operation):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.start()
+    view.executor.finish()
+    assert len(queued) == 2
+    old_progress, completed = queued
+    queued.clear()
+    completed()
+    getattr(view.handlers, next_operation)()
+    assert len(view.executor.pending) == 1
+    view.values['progress_label'].SetLabel('New operation')
+    view.values['gauge'].Pulse = Mock()
+    old_progress()
+    view.values['gauge'].Pulse.assert_not_called()
+    assert view.values['progress_label'].value == 'New operation'
+
+
+def test_recording_progress_rechecks_authority_after_native_gauge_reentry(view):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.start()
+    view.executor.finish()
+    assert len(queued) == 2
+    view.values['progress_label'].SetLabel('Cancellation feedback')
+    view.values['gauge'].Pulse = view.handlers.cancel_recording
+    queued[0]()
+    assert view.values['cancelled'].is_set()
+    assert view.values['progress_label'].value == 'Cancellation feedback'
+
+
+def test_current_recording_progress_still_updates_native_feedback(view):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    queued = []
+    view.values['wx'].CallAfter = queued.append
+    view.handlers.start()
+    view.executor.finish()
+    assert len(queued) == 2
+    view.values['gauge'].Pulse = Mock()
+    queued[0]()
+    view.values['gauge'].Pulse.assert_called_once_with()
+    assert 'Recorded 1.0 seconds' in view.values['progress_label'].value

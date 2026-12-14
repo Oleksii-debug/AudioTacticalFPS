@@ -1,7 +1,7 @@
 name: RES-01 VoiceWorkshop PCM and contour source qualification
 on:
   pull_request:
-    branches: [resonance/cloud-handoff, res14/receive-product-privacy-https-20261208]
+    branches: [resonance/cloud-handoff, res14/receive-product-privacy-https-20261208, resonance/product-completion-current-20261204, carr-library]
     paths:
       - '.github/workflows/res01-voiceworkshop-pcm-source.yml'
       - 'carr-library/src/carr_library/audio/voiceworkshop_*.py'
@@ -72,6 +72,12 @@ jobs:
           cases = ET.parse('res01-source-results/source.xml').findall('.//testcase')
           if not cases or any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped')):
               raise SystemExit('VoiceWorkshop source contracts must pass without skipped cases.')
+          measurement = [case for case in cases if case.get('classname', '').endswith('test_voiceworkshop_measurement')]
+          fence = [case for case in cases if case.get('classname', '').endswith('test_voiceworkshop_measurement_fence.MeasurementFenceTests')]
+          if len(measurement) < 74 or len(fence) < 8:
+              raise SystemExit('All 74 measurement and 8 immutable-input cases are required.')
+          if len({(case.get('classname'), case.get('name')) for case in cases}) != len(cases):
+              raise SystemExit('Duplicate VoiceWorkshop test receipt.')
           publication = [case for case in cases if case.get('classname', '').endswith('test_voiceworkshop_report_publication.ReportPublicationTests')]
           if len(publication) != 12 or len({case.get('name') for case in publication}) != 12:
               raise SystemExit('All 12 final report-publication cases are required.')

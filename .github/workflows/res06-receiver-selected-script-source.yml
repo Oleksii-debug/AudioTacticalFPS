@@ -1,7 +1,7 @@
 name: RES-06 receiver selected script qualification
 on:
   push:
-    branches: ['resonance/res06-receiver-selected-script-c02ab97']
+    branches: ['resonance/res06-receiver-selected-script-c02ab97', 'resonance/res06-receiver-selected-summary-20261214']
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
         run: |
           python -B -c "from pathlib import Path; import carr_library; import importlib.metadata as m; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); assert not list(m.distributions(name='universal-research-library'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_selected_script_binding.py tests/assistant/test_res06_receiver_proposal_summary.py tests/assistant/test_local_llm.py tests/ui/test_res13_assistant_shell_locale.py 2>&1 | Tee-Object receiver-authority-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_selected_script_binding.py tests/assistant/test_res06_receiver_proposal_summary.py tests/assistant/test_res06_selected_script_summary.py tests/assistant/test_local_llm.py tests/ui/test_res13_assistant_shell_locale.py 2>&1 | Tee-Object receiver-authority-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require only the allowlisted synthetic numeric-loopback proposal fixture
         run: |
