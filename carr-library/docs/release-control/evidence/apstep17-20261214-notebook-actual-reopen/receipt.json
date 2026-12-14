@@ -1,0 +1,54 @@
+{
+  "schema": "resonance.actual-notebook-read-reopen.v1",
+  "scope": "D13-A/C existing #4160 actual ordinary LibraryApp search and reopen, bounded source proof",
+  "status": "PASS_BOUNDED",
+  "historical_wheel": {
+    "commit": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "run": 49197373574,
+    "artifact": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "wheel_sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "record_rows": 628,
+    "verified": "Both archives CRC clean; every wheel RECORD hash and size verified"
+  },
+  "receiver": {
+    "commit": "0b0b8e9898b7703673bdf8c525be41763f19518f",
+    "root": "8a490fa4ad935ad4b3e2034cceff46dec5b9e4e7",
+    "src": "309593371d70d3dd684efb1dba93ed684cd4c657"
+  },
+  "candidate": {
+    "pr": 4160,
+    "commit": "46dd73b516d64a0904f247284f6c523a01fff4d7",
+    "root": "c375b1d3267a09d824e58b901480f2a1ee710781",
+    "src": "72eb387562f574cff90d343a19b39f1a76eec9b8",
+    "loaded": 55,
+    "old_blob": "1788899682b6556aa4ae7934bc234c4d5dab104e",
+    "new_blob": "8494b69c6b613c417d0ee0fc6be4fecacfdd8185",
+    "method": "All 55 actually loaded modules equal receiver on baseline and candidate on exact one-file overlay; complete nontruncated Git src inventories confirm 54 other modules unchanged."
+  },
+  "test": {
+    "blob": "77f938d27dd8c829e3f92dba6ef3501414171f9a",
+    "sha256": "69b875d911808758d89de852655ea78d579ce7cd2874c52ef0f0850b95822dae",
+    "runner_blob": "2a7c4132d578f924e55d3053f682b238fc9c7c6a",
+    "environment": "Linux Python3.13.5 pytest9.0.2; actual LibraryApp, SQLite and synthetic TXT sources",
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_replay.py <isolated extracted wheel or exact one-file overlay> <loaded.json> -q -p no:cacheprovider test_notebook_actual_reopen.py --basetemp=<disposable> --junitxml=<result.xml>",
+    "baseline": {
+      "pass": 8,
+      "fail": 16,
+      "skip": 0,
+      "log": "b823f2886b5949a28c6b6e1a5a72752ae8ae7090fe69070f5db9aa8162edcb67",
+      "junit": "340d6e0dc058936ec051eac3a018be1e9e26eb37a17d30cf962c33f912ee87f8",
+      "module_manifest": "ab404abab50401e88be322289b03edc01c4fd1560eb9cf0156cb854bcb4fb790"
+    },
+    "corrected": {
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "log": "208e27a5fb6b3718ea6b05c581f7c26a7a50584c1ec6579fd0b3f782b45d3b7b",
+      "junit": "9f67c327e7fd0c49f821f7541f5fe545758e087d734421228253174032d3e4f1",
+      "module_manifest": "b306b660b5eaf36366a2cfde8e0fab2dde770cc295c618d70aa6928d93abfeea"
+    }
+  },
+  "verified_scope": "Four actual LibraryApp fresh/search/visible/tag-only routes, two inner cursor phases, three failure modes. Primary RuntimeError/SQLite OperationalError identity preserved instead of secondary close failure; cleanup-only still fails; one real cursor close. Same-library retry and newly opened LibraryApp preserve exact evidence, hierarchy, Unicode tags, local/foreign isolation, note, authenticated quote and all SQLite dump rows; integrity and foreign-key checks pass.",
+  "remaining": "Existing exact strict two-OS source gate49205066489 queued. No fresh native Windows, installed candidate, manual NVDA, model, whole-direction or CEU acceptance. Existing PR owns patch; no duplicate CI/merge."
+}
