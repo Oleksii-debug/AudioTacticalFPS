@@ -1508,7 +1508,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T14:35:45.860Z",
+  "updated_utc": "2026-12-14T14:44:40.801Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1604,5 +1604,60 @@
     },
     "cleanup": "After both exact-head runs are terminal and primary logs/JUnit are inspected, delete .github/workflows/res10-ocr-capture-settlement-20261214.yml and restore .github/workflows/res10-stopped-import-recovery.yml to receiver/base blob 4cdbfa698e6f8d6ac96c06fedeaf9ca797dbbe31. Final PR delta must contain only the production and test paths.",
     "next_action": "Consume exact strict run 49309543219 and adjacent recovery run 49309543358; inspect Windows/Ubuntu logs and JUnit, require zero failures/errors/skips in all three OCR suites. Then remove/restore both temporary workflow paths, re-read current receiver preimages, compose the two productive paths onto the then-current receiver with expected-head protection, add the capture test selector only after the current product run is terminal, and require fresh exact receiver Source+Installed qualification. Keep PR #4205 Draft. D10-B OCR reference/rights/glyph/CER/typography quality remains IN_PROGRESS and separate; no native OCR or whole-product acceptance."
+  },
+  "apstep19_ocr_capture_settlement_replay_20261214": {
+    "recorded_utc": "2026-12-14T14:44:40.801Z",
+    "status": "SUPPLEMENTAL_LOCAL_SOURCE_REPLAY_CI_PENDING",
+    "pr": 4205,
+    "head": "66b476d9787adbbc548aea5746be0f4871548a52",
+    "source": {
+      "path": "carr-library/src/carr_library/extract/ocr_process.py",
+      "blob": "8d8c552ccde5e95d7b0d863a9aa85494e5577b88"
+    },
+    "test": {
+      "path": "carr-library/tests/extract/test_ocr_execution_capture.py",
+      "blob": "d627c72728d8710582d5ae981a03619e6eb13ee3"
+    },
+    "local_replay": {
+      "python": "3.13.5",
+      "result": "PASS",
+      "cases": "6/6",
+      "scope": "Baseline reproduced late InterruptedError/TimeoutError false-success twice; current exact _execute propagated both only after two file-backed capture streams closed; normal success and primary exit-7 CalledProcessError remained correct."
+    },
+    "exact_head_runs": [
+      {
+        "id": 49309543219,
+        "status": "QUEUED",
+        "head": "66b476d9787adbbc548aea5746be0f4871548a52"
+      },
+      {
+        "id": 49309543358,
+        "status": "PENDING",
+        "head": "66b476d9787adbbc548aea5746be0f4871548a52"
+      }
+    ],
+    "product_selector_debt": {
+      "workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "missing_path": "tests/extract/test_ocr_execution_capture.py",
+      "parent_admission_run": 49307257225,
+      "rule": "Add only after parent admission is terminal, then run exact receiver Source+Installed product gate."
+    },
+    "cleanup_after_runs": {
+      "remove_workflow": ".github/workflows/res10-ocr-capture-settlement-20261214.yml",
+      "restore_workflow": ".github/workflows/res10-stopped-import-recovery.yml",
+      "restore_blob": "4cdbfa698e6f8d6ac96c06fedeaf9ca797dbbe31"
+    },
+    "ceu_effect": {
+      "D10_A": "PRESERVE_HISTORICAL_DONE",
+      "D10_B": "IN_PROGRESS",
+      "new_done": []
+    },
+    "next_action": "Wait for both existing exact-head runs; inspect Windows/Ubuntu logs and JUnit artifacts; remove temporary workflow scaffolding and restore the stopped-import workflow preimage; after parent admission is terminal add the missing product selector and run exact receiver Source+Installed qualification. No additional dispatch.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4205#issuecomment-7702770402",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309543219",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309543358",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225"
+    ]
   }
 }
