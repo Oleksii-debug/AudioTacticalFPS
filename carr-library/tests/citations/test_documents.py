@@ -155,3 +155,49 @@ def test_xml_expansion_cannot_create_a_snapshot_the_reader_rejects(tmp_path, mon
     monkeypatch.setattr(documents, '_MAX_METADATA', limit)
     with pytest.raises(ValueError, match='Serialized citation provenance'):
         citation_document(RECORDS[:1], paragraphs=body)
+
+@pytest.mark.parametrize('prose', ['', 'Текст дослідження'])
+def test_in_text_bookmarks_are_disjoint_occurrence_ranges(tmp_path, prose):
+    from hashlib import sha256
+    style = load_custom_style(b'''<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text">
+    <info><title>Synthetic occurrence ranges</title><id>urn:synthetic:occurrences</id></info>
+    <citation><layout prefix="(" suffix=")"><text variable="title" font-style="italic"/></layout></citation>
+    <bibliography><layout><text variable="title"/></layout></bibliography>
+    </style>''')
+    clusters = [[{'id': 'source-one'}], [{'id': 'source-two'}]]
+    ids = citation_ids(clusters)
+    content = citation_document(RECORDS, style=style, citations=clusters,
+                                paragraphs=[CitationParagraph(prose, ids)])
+    w = '{' + NS['w'] + '}'
+    expected = {str(i): 'carr_' + sha256(identity.encode('utf-8')).hexdigest()[:30]
+                for i, identity in enumerate(ids, 1)}
+    with ZipFile(BytesIO(content)) as archive:
+        root = etree.fromstring(archive.read('word/document.xml'))
+        body = next(p for p in root.findall('.//w:body/w:p', NS)
+                    if any(node.get(w + 'name') == expected['1']
+                           for node in p.findall('w:bookmarkStart', NS)))
+        active = None
+        ranges, names = {}, {}
+        for node in body:
+            if node.tag == w + 'bookmarkStart':
+                assert active is None, 'citation bookmarks must not nest or overlap'
+                active = node.get(w + 'id')
+                names[active] = node.get(w + 'name')
+                ranges[active] = []
+            elif node.tag == w + 'bookmarkEnd':
+                assert active == node.get(w + 'id')
+                active = None
+            elif active is not None:
+                ranges[active].extend(node.xpath('.//w:t/text()', namespaces=NS))
+        assert active is None
+        assert names == expected
+        assert {k: ''.join(v) for k, v in ranges.items()} == {
+            '1': '(Synthetic source)', '2': '(Second synthetic source)'}
+        assert body.xpath('string(.)').strip() == (
+            (prose + ' ' if prose else '') + '(Synthetic source) (Second synthetic source)')
+    reopened = Document(BytesIO(content))
+    assert any(p.text == (prose + ' ' if prose else '') +
+               '(Synthetic source) (Second synthetic source)' for p in reopened.paragraphs)
+    snapshot = read_citation_docx(save(tmp_path, content))
+    assert snapshot['citation_ids'] == list(ids)
+    assert snapshot['quotation_verified'] is snapshot['visible_edits_verified'] is False

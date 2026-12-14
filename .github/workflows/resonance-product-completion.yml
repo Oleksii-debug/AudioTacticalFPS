@@ -5,6 +5,7 @@ on:
     branches: ['resonance/product-completion-*']
     paths:
       - '.github/workflows/resonance-product-completion.yml'
+      - '.github/workflows/res07-source-qualification.yml'
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
       - 'carr-library/scripts/**'
@@ -55,6 +56,41 @@ env:
     tests/language_qualification/test_late_cancel.py
     tests/language_qualification/test_picker_admission.py
     tests/packaging/test_local_private_qualification.py
+    tests/reader/test_publication_state.py
+    tests/ui/test_media_overlay.py
+    tests/ui/test_res02_publication_close_notice.py
+    tests/audio/test_markers.py
+    tests/audio/test_res03_marker_music_description.py
+    tests/reader/test_brf_export.py
+    tests/reader/test_res02_braille_bounded_stop.py
+    tests/ui/test_res13_braille_dialog.py
+    tests/audio/test_recording_monitor.py
+    tests/audio/test_res03_book_export_unicode.py
+    tests/audio/test_res03_book_store_cleanup.py
+    tests/audio/test_playback_processing.py
+    tests/ui/test_playback_controls.py
+    tests/storage/test_res12_pending_final_callback.py
+    tests/storage/test_res12_pending_inventory_final_stop.py
+    tests/citations/test_regeneration.py
+    tests/ui/test_citation_styles_jobs.py
+    tests/ui/test_res02_bookmark_modal.py
+    tests/ui/test_res13_keyboard_dialog_cleanup.py
+    tests/storage/test_res12_final_pending_recheck.py
+    tests/ui/test_res12_save_final_probe.py
+    tests/test_res07_input_batch.py
+    tests/test_res07_input_control.py
+    tests/test_res07_input_identity.py
+    tests/test_res07_legacy_schema_types.py
+    tests/audio/test_res08_queue_replace_guard.py
+    tests/audio/test_res04_recording_reopen.py
+    tests/audio/test_res03_dialogue_narrative_context.py
+    tests/audio/test_res05_asset_favorites.py
+    tests/ui/test_res05_favorite_picker.py
+    tests/catalog/test_res11_ris_stop_boundaries.py
+    tests/ui/test_res13_task_settlement.py
+    tests/audio/test_span_speech.py
+    tests/ui/test_clipboard_reading.py
+    tests/ui/test_shared_progress.py
 
 jobs:
   source-and-installed:
@@ -187,8 +223,15 @@ jobs:
               binary = destination / 'ffmpeg.exe'
           else:
               if shutil.which('ffmpeg') is None:
-                  subprocess.run(['sudo', 'apt-get', 'update', '-q'], check=True)
-                  subprocess.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], check=True)
+                  # Ubuntu's FFmpeg does not need the runner's unrelated vendor repositories.
+                  # Keep the runner's official signed Ubuntu source configuration intact.
+                  ubuntu_sources = Path('/etc/apt/sources.list.d/ubuntu.sources')
+                  if not ubuntu_sources.is_file() or ubuntu_sources.stat().st_size == 0:
+                      raise RuntimeError('The Ubuntu runner is missing its official APT source list.')
+                  apt = ['sudo', 'apt-get', '-o', f'Dir::Etc::sourcelist={ubuntu_sources}',
+                         '-o', 'Dir::Etc::sourceparts=-']
+                  subprocess.run([*apt, '-o', 'APT::Update::Error-Mode=any', 'update', '-q'], check=True)
+                  subprocess.run([*apt, 'install', '-y', '--no-install-recommends', 'ffmpeg'], check=True)
               binary = Path(shutil.which('ffmpeg')).resolve(strict=True)
           assert binary.is_file(), 'Actual FFmpeg is required; no skipped media tests'
           with (evidence / 'ffmpeg-version.txt').open('wb') as output:

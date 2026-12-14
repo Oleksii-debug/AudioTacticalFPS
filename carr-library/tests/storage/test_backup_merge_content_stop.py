@@ -183,7 +183,7 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
                 assert sum('close also failed' in note for note in caught.value.__notes__) == count
             else:
                 assert pending.preview(*paths, cancelled=lambda: stopped) == expected
-            owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open', 'close-only') else [0, 1])
+            owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open') else [0, 1])
             assert opened == owners and closed == list(reversed(owners))
             for db in connections:
                 with pytest.raises(sqlite3.ProgrammingError):

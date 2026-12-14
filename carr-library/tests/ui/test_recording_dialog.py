@@ -1711,3 +1711,341 @@ def test_current_recording_progress_still_updates_native_feedback(view):
     queued[0]()
     view.values['gauge'].Pulse.assert_called_once_with()
     assert 'Recorded 1.0 seconds' in view.values['progress_label'].value
+
+
+@pytest.mark.parametrize('boundary', ['observer-refresh', 'gauge-refresh', 'gauge-close'])
+def test_recording_completion_feedback_cannot_replace_new_owner(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+
+    def reenter():
+        if boundary.endswith('refresh'):
+            view.handlers.refresh()
+        else:
+            view.handlers.close()
+        view.values['progress_label'].SetLabel('New owner feedback')
+
+    if boundary.startswith('observer'):
+        original = view.progress.succeed
+
+        def succeed(*args, **kwargs):
+            original(*args, **kwargs)
+            reenter()
+
+        view.progress.succeed = succeed
+    else:
+        original = view.values['gauge'].SetValue
+
+        def set_value(value):
+            original(value)
+            reenter()
+
+        view.values['gauge'].SetValue = set_value
+
+    view.executor.finish()
+    assert view.values['progress_label'].value == 'New owner feedback'
+    assert len(view.executor.pending) == (1 if boundary.endswith('refresh') else 0)
+    assert view.values['saved'].GetSelection() == 0
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+    assert view.progress.events[-1] == 'completed'
+
+
+def test_current_recording_completion_still_reports_verified_success(view):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    assert view.executor.pending == []
+    assert view.values['saved'].GetSelection() == 0
+    assert view.values['gauge'].value == 100
+    assert view.values['progress_label'].value.endswith(': complete')
+    assert view.progress.events[-1] == 'completed'
+
+
+@pytest.mark.parametrize('kind', ['failure', 'cancel'])
+@pytest.mark.parametrize('boundary', ['refresh', 'close', 'ordinary'])
+def test_recording_terminal_error_feedback_preserves_owner_and_saved_take(view, kind, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    previous = list(view.values['saved'].items)
+    assert previous == ['My recording (2026-11-27T01:00:00)']
+
+    error = (AudioCancelled('Stop before new recording') if kind == 'cancel'
+             else RuntimeError('Damaged new recording'))
+    view.service.capture = Mock(side_effect=error)
+    method = 'cancel' if kind == 'cancel' else 'fail'
+    original = getattr(view.progress, method)
+
+    if boundary != 'ordinary':
+        def terminal(*args, **kwargs):
+            original(*args, **kwargs)
+            getattr(view.handlers, boundary)()
+            view.values['status'].SetValue('New owner feedback')
+
+        setattr(view.progress, method, terminal)
+
+    view.handlers.start()
+    if kind == 'cancel':
+        view.handlers.cancel_recording()
+    view.executor.finish()
+    assert view.progress.events[-1] == ('cancelled' if kind == 'cancel' else 'failed')
+    assert view.values['saved'].items == previous
+    assert len(view.executor.pending) == (1 if boundary == 'refresh' else 0)
+
+    if boundary == 'ordinary':
+        expected = ('Cancelled. Previous saved recordings are preserved.'
+                    if kind == 'cancel' else 'Damaged new recording')
+        assert view.values['status'].value == expected
+    else:
+        assert view.values['status'].value == 'New owner feedback'
+
+    if boundary == 'close':
+        return
+    if boundary == 'refresh':
+        view.executor.finish()
+        view.values['microphone'].SetSelection(0)
+    view.service.capture = Mock(return_value=dict(view.result, id='retry', title='Retried recording'))
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.values['saved'].items == previous + ['Retried recording (2026-11-27T01:00:00)']
+    assert view.values['saved'].GetSelection() == 1
+    assert view.progress.events[-1] == 'completed'
+
+
+@pytest.mark.parametrize('boundary', ['refresh', 'close', 'ordinary'])
+def test_quiescent_cleanup_feedback_cannot_retire_new_operation(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    previous = list(view.values['saved'].items)
+    owner = PendingOwner()
+    owner.confirm()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    original = view.progress.fail
+
+    def terminal(*args, **kwargs):
+        original(*args, **kwargs)
+        if boundary != 'ordinary':
+            getattr(view.handlers, boundary)()
+            view.values['status'].SetValue('New owner feedback')
+
+    view.progress.fail = terminal
+    view.handlers.start()
+    view.executor.finish()
+    assert view.progress.events[-1] == 'failed'
+    assert view.values['saved'].items == previous
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if boundary == 'refresh' else 0)
+    assert not view.deferred
+    if boundary == 'ordinary':
+        assert 'cleanup confirmed' in view.values['status'].value
+    else:
+        assert view.values['status'].value == 'New owner feedback'
+    if boundary == 'refresh':
+        assert not view.values['buttons']['refresh'].enabled
+        view.executor.finish()
+        view.values['microphone'].SetSelection(0)
+    if boundary == 'close':
+        return
+    view.service.capture = Mock(return_value=dict(view.result, id='retry', title='Retried recording'))
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.values['saved'].items == previous + ['Retried recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('late_callback', ['timer', 'owner-notification'])
+def test_retired_cleanup_callback_cannot_release_new_capture_holds(view, late_callback):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    owner = PendingOwner()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    view.handlers.start()
+    view.executor.finish()
+    assert len(view.deferred) == 1 and len(owner.callbacks) == 1
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    assert not view.values['buttons']['start'].enabled
+    poll = view.deferred.pop(0)
+    notify = owner.callbacks.pop(0)
+    # The real CleanupOwner publishes the quiescent event before its notifications.
+    owner.quiescent_event.set()
+    if late_callback == 'timer':
+        notify()
+    poll()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert view.values['buttons']['start'].enabled
+    view.service.capture = Mock(return_value=view.result)
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    assert not view.progress.holds[1].closed and not view.parent.holds[1].closed
+    view.values['status'].SetValue('New capture owns feedback')
+    (poll if late_callback == 'timer' else notify)()
+    assert not view.progress.holds[1].closed and not view.parent.holds[1].closed
+    assert not view.values['buttons']['start'].enabled
+    assert view.values['status'].value == 'New capture owns feedback'
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.progress.holds[1].closed and view.parent.holds[1].closed
+    assert view.values['saved'].GetSelection() == 0
+
+
+@pytest.mark.parametrize('boundary', ['ordinary', 'close'])
+def test_nonquiescent_cleanup_retains_holds_until_confirmation(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    owner = PendingOwner()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    view.handlers.start()
+    view.executor.finish()
+    assert 'not confirmed silence' in view.values['status'].value
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    assert not view.values['buttons']['start'].enabled
+    poll = view.deferred.pop(0)
+    poll()
+    assert len(view.deferred) == 1
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    if boundary == 'close':
+        view.handlers.close()
+        view.handlers.detach()
+        view.values['dialog'].EndModal.assert_called_once_with(2)
+    owner.confirm()
+    view.deferred.pop(0)()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert not view.executor.pending
+    if boundary == 'ordinary':
+        assert view.values['buttons']['start'].enabled
+        assert 'cleanup confirmed' in view.values['status'].value
+
+
+@pytest.mark.parametrize('boundary', ['status', 'label'])
+@pytest.mark.parametrize('action', ['resume_recording', 'stop_recording', 'cancel_recording',
+                                     'close', 'detach', 'ordinary'])
+def test_retired_pause_notice_cannot_publish_native_feedback(view, boundary, action):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.handlers.pause_recording()
+    log = []
+    status = view.values['status']
+    label = view.values['progress_label']
+    start_button = view.values['buttons']['start']
+    original_status, original_label = status.SetValue, label.SetLabel
+    original_enable = start_button.Enable
+
+    def retire():
+        if action != 'ordinary':
+            getattr(view.handlers, action)()
+            log.append('retired')
+
+    def report(message):
+        original_status(message)
+        log.append('status')
+        if boundary == 'status' and message.startswith('Paused.'):
+            retire()
+
+    def set_label(message):
+        original_label(message)
+        log.append('label')
+        if boundary == 'label':
+            retire()
+
+    def enable(value):
+        original_enable(value)
+        log.append('controls')
+
+    status.SetValue, label.SetLabel, start_button.Enable = report, set_label, enable
+    view.handlers.capture_notice(RecordingState('paused', 2400, 24000, 1), 2)
+    if action == 'ordinary':
+        assert 'Paused at 0.10 retained seconds' in label.value
+        assert view.values['buttons']['resume'].enabled
+        assert log[-1] == 'controls'
+    else:
+        assert log[-1] == 'retired'
+        if boundary == 'status':
+            assert 'label' not in log
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+
+    status.SetValue, label.SetLabel, start_button.Enable = original_status, original_label, original_enable
+    if action == 'detach':
+        view.values['cancelled'].set()
+        view.handlers.release_when_stopped()
+    view.executor.finish()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+
+
+@pytest.mark.parametrize('boundary', ['items', 'selection', 'details'])
+@pytest.mark.parametrize('action', ['refresh', 'close'])
+def test_retired_saved_recording_publication_preserves_new_owner(view, boundary, action):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    saved, details = view.values['saved'], view.values['details']
+    calls = []
+    original_items, original_selection, original_details = saved.SetItems, saved.SetSelection, details.SetValue
+
+    def retire():
+        getattr(view.handlers, action)()
+        view.values['status'].SetValue('New owner status')
+        view.values['progress_label'].SetLabel('New owner progress')
+        calls.append('retired')
+
+    def set_items(items):
+        original_items(items)
+        calls.append('items')
+        if boundary == 'items':
+            retire()
+
+    def set_selection(index):
+        original_selection(index)
+        calls.append('selection')
+        if boundary == 'selection':
+            retire()
+
+    def set_details(value):
+        original_details(value)
+        calls.append('details')
+        if boundary == 'details':
+            retire()
+
+    saved.SetItems, saved.SetSelection, details.SetValue = set_items, set_selection, set_details
+    view.executor.finish()
+    assert calls[-1] == 'retired'
+    assert view.values['status'].value == 'New owner status'
+    assert view.values['progress_label'].value == 'New owner progress'
+    assert saved.items == ['My recording (2026-11-27T01:00:00)']
+    assert view.progress.events[-1] == 'completed'
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if action == 'refresh' else 0)
+
+
+@pytest.mark.parametrize('action', ['refresh', 'close', 'ordinary'])
+def test_retired_silence_wait_feedback_preserves_new_owner(view, action):
+    discovered(view)
+    view.handlers.start()
+    view.handlers.stop_recording()
+    button = view.values['buttons']['refresh']
+    original_enable = button.Enable
+    entered = False
+
+    def enable(value):
+        nonlocal entered
+        original_enable(value)
+        if value and not entered and action != 'ordinary':
+            entered = True
+            getattr(view.handlers, action)()
+            view.values['status'].SetValue('New owner status')
+
+    button.Enable = enable
+    view.deferred.pop(0)()
+    assert not view.captures
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if action == 'refresh' else 0)
+    if action == 'ordinary':
+        assert 'Stopped before opening the microphone.' in view.values['status'].value
+    else:
+        assert entered and view.values['status'].value == 'New owner status'

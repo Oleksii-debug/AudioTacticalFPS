@@ -32,7 +32,8 @@ class Control:
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('boundary', ['busy', 'closing', 'library', 'retired',
-    'picker_error', 'start_refused', 'cancel', 'normal'])
+    'picker_error', 'destroy_refused', 'destroy_error', 'picker_and_destroy_error',
+    'cancel_destroy_error', 'start_refused', 'cancel', 'normal'])
 def test_evidence_picker_admission_retains_old_report_and_allows_retry(
         tmp_path, monkeypatch, language, boundary):
     controller = module.LanguageMatrixController()
@@ -76,15 +77,19 @@ def test_evidence_picker_admission_retains_old_report_and_allows_retry(
                 host.library = SimpleNamespace(root=tmp_path / 'other')
             elif attempt == 'retired':
                 dialog._alive = False
-            elif attempt == 'picker_error':
+            elif attempt in ('picker_error', 'picker_and_destroy_error'):
                 raise RuntimeError('Original picker failure {literal}')
-            return 0 if attempt == 'cancel' else 1
+            return 0 if attempt in ('cancel', 'cancel_destroy_error') else 1
 
         def GetPath(self):
             return str(new)
 
         def Destroy(self):
             destroyed.append(self)
+            if attempt == 'destroy_refused':
+                return False
+            if attempt in ('destroy_error', 'picker_and_destroy_error', 'cancel_destroy_error'):
+                raise RuntimeError('Original cleanup failure {literal}')
 
     monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(Dialog=object,
         FileDialog=Picker, ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4))
@@ -105,8 +110,17 @@ def test_evidence_picker_admission_retains_old_report_and_allows_retry(
         assert not dialog.cancel_button.enabled and not dialog.status.focused
         if boundary in ('cancel', 'retired'):
             assert dialog.status.value == 'Prior view status'
-        elif boundary == 'picker_error':
-            assert dialog.status.value.endswith('Original picker failure {literal}')
+        elif boundary in ('picker_error', 'picker_and_destroy_error'):
+            expected = dialog.tr('Local evidence was not updated. ') + 'Original picker failure {literal}'
+            if boundary == 'picker_and_destroy_error':
+                expected += dialog.tr(' Dialog cleanup also failed: ') + 'Original cleanup failure {literal}'
+            assert dialog.status.value == expected
+        elif boundary == 'destroy_refused':
+            assert dialog.status.value == (dialog.tr('Local evidence was not updated. ')
+                + dialog.tr('The native dialog could not close.'))
+        elif boundary in ('destroy_error', 'cancel_destroy_error'):
+            assert dialog.status.value == (dialog.tr('Local evidence was not updated. ')
+                + 'Original cleanup failure {literal}')
         elif boundary == 'library':
             assert dialog.status.value.endswith('The library changed.' if language == 'en' else 'Бібліотека змінилася.')
         elif boundary == 'start_refused':
@@ -230,3 +244,53 @@ def test_inventory_refresh_refusal_preserves_records_and_retry(
     assert dialog.refresh_button.enabled and dialog.evidence_button.enabled
     assert not dialog.status.focused
     assert dialog.status.value.startswith(dialog.tr('Local inventory updated: {count} voices. Use Ctrl+Tab for details. No exact bindings or acoustic tests were added.', count=1))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['normal', 'modal_error', 'destroy_refused',
+    'destroy_error', 'shutdown_error', 'modal_and_cleanup_error'])
+def test_language_evidence_view_settles_native_lifetime_and_keeps_primary_error(
+        monkeypatch, language, boundary):
+    events, reports = [], []
+    host = SimpleNamespace(ui_language=language, report=reports.append)
+    tr = dialog_translator(host, MATRIX_UK)
+
+    class Dialog:
+        def ShowModal(self):
+            events.append('show')
+            if boundary in ('modal_error', 'modal_and_cleanup_error'):
+                raise RuntimeError('Original modal failure {literal}')
+
+        def shutdown(self):
+            events.append('shutdown')
+            if boundary in ('shutdown_error', 'modal_and_cleanup_error'):
+                raise RuntimeError('Original shutdown failure {literal}')
+
+        def Destroy(self):
+            events.append('destroy')
+            if boundary == 'destroy_refused':
+                return False
+            if boundary in ('destroy_error', 'modal_and_cleanup_error'):
+                raise RuntimeError('Original destroy failure {literal}')
+
+    monkeypatch.setattr(module, '_native_dialog_type', lambda: lambda *args: Dialog())
+    module.show_language_matrix(host)
+    assert events == ['show', 'shutdown', 'destroy']
+    if boundary == 'normal':
+        assert not reports
+        return
+    assert len(reports) == 1
+    if boundary in ('modal_error', 'modal_and_cleanup_error'):
+        expected = tr('Language evidence view could not open. ') + 'Original modal failure {literal}'
+        if boundary == 'modal_and_cleanup_error':
+            expected += (tr(' Dialog cleanup also failed: ') + 'Original shutdown failure {literal}'
+                + tr(' Dialog cleanup also failed: ') + 'Original destroy failure {literal}')
+    else:
+        expected = tr('Language evidence view did not close cleanly. ')
+        if boundary == 'destroy_refused':
+            expected += tr('The native dialog could not close.')
+        elif boundary == 'destroy_error':
+            expected += 'Original destroy failure {literal}'
+        else:
+            expected += 'Original shutdown failure {literal}'
+    assert reports == [expected]
