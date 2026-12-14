@@ -10578,4 +10578,35 @@
     "updated_utc": "2026-12-14T06:13:30Z",
     "new_done_ceu_ids": []
   }
+,
+  "res12_4127_dual_os_and_receiver_composition_20261214": {
+    "status": "IN_PROGRESS_CORRECTED_SCAN_DUAL_OS_PASS_RECEIVER_RECONCILED",
+    "candidate_sha": "00ca1774bc893da35bbf9e67eaf88b9bfba24ed8",
+    "observed_product_head": "6859a53acdb356b0954e452f8768c2cb241636e6",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Exact corrected #4127 donor942914890cdee026ef41bb17218d7a23eb29d8a0 run49206256057: Windows151375230784 78 strict receipts/1804 PASS, Linux151375231200 72/1815 PASS; zero failed/skipped/nonzero; 68 individual restored scan cases per OS including original leases-limit failure now PASS. Native source EN/UK 98 checks each; physical keyboard/NVDA/package NOT_RUN. Direct runtime blobs audio/backup.py be1441c0, audio/jobs.py 3c8054ad, operations/broker.py bc3b0d1d and backup_files.py fc2ef14d unchanged on live6859a53. Reconciled conflicting #4127 with latest observed product parent by nonforce expected-head update; exact two-parent composition00ca1774, tree0dffdb53357991b784bc5d0776e19aa224288516, diff vs6859a53 exactly +556/-0 two files, corrected test4d8b6d0071478504f95d643d9c6147c6dfb0cd43 and current workflow with two additive selectors c4e4855977b0a3adbf8cb3a4ef699916ee83149d. Ref, PR, both blobs read back; mergeable true. No runtime edits or forced updates. #4156 successor49222741468 and #4142 corrected49209801590 still queued; #4142 now mergeable. No duplicate CI dispatched; successor #4127 run pending observation.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4127#issuecomment-7690824402",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49206256057/job/151375230784",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49206256057/job/151375231200",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/6859a53acdb356b0954e452f8768c2cb241636e6...00ca1774bc893da35bbf9e67eaf88b9bfba24ed8"
+    ],
+    "pending_pr": [
+      4127,
+      4156,
+      4142,
+      2204
+    ],
+    "pending_run": [
+      49222741468,
+      49209801590,
+      49211187364,
+      49212110645
+    ],
+    "blocker": "New exact reconciled #4127 natural CI must complete before reception; prior corrected donor dual-OS PASS is bounded and does not qualify whole current candidate. Physical NVDA, independent quality and exact final package unconfirmed.",
+    "next_action": "Consume natural #4127 successor for exact 00ca1774 and #4156/#4142 terminal receipts; compare live receiver and integrate permissible compatible PRs. No duplicate CI, no new final package before D17-B/permission.",
+    "compatibility": "D15-A/B/C 3/3 and historical Plan7 on elected ab1f6ea unchanged; no new DONE CEU. Exact receiver composition is not election or full product acceptance.",
+    "updated_utc": "2026-12-14T07:17:58Z",
+    "new_done_ceu_ids": []
+  }
 }
