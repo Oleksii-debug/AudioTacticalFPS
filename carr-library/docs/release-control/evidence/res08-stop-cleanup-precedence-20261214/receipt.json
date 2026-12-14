@@ -6,7 +6,7 @@
   "successor_pr": 4372,
   "candidate_commit": "890053067f02d14dd1f7da985db0216a9ff6e8af",
   "source_blob_sha": "d1ece1fe3c1f0ba4405b92be5e204f6e5e7a0c39",
-  "test_blob_sha": "d01a4838258952dfacee13056a8fa907f9173ef6",
+  "test_blob_sha": "6cb7fa666c929bd84c5a02a23c8f3a29108ed519",
   "observed_reproduction": {
     "trigger": "cooperative Stop raises InterruptedError after successful waveOutOpen; waveOutReset then fails",
     "prior_behavior": "ordinary cleanup failure replaced the primary cooperative Stop with _PlaybackCleanupError",
@@ -20,29 +20,34 @@
       "InterruptedError + ordinary reset failure",
       "InterruptedError + cleanup KeyboardInterrupt",
       "retained handle blocks a subsequent open until reset recovers",
-      "retained handle closes using the original synthetic reset callback"
+      "retained handle closes using the original synthetic reset callback",
+      "cooperative Stop + each cleanup process-control signal: KeyboardInterrupt, SystemExit and GeneratorExit"
     ]
   },
   "focused_replay": {
     "result": "PASS",
     "passed": 5,
     "failed": 0,
-    "environment": "CPython on Linux; exact version and command were not retained in the linked record",
+    "environment": "CPython 3.13.5 Linux x86_64",
+    "method": "Extracted the exact _WinMMBackend constructor exception-precedence branch and close/retained-handle behavior into a synthetic control-flow replay; no native WinMM calls were made.",
     "cases": [
-      "InterruptedError + OSError",
-      "InterruptedError + KeyboardInterrupt",
-      "KeyboardInterrupt + OSError",
-      "OSError + SystemExit",
-      "ordinary OSError + OSError"
+      "InterruptedError + ordinary reset failure preserves InterruptedError and attaches cleanup note",
+      "InterruptedError + KeyboardInterrupt cleanup preserves KeyboardInterrupt with InterruptedError as cause",
+      "InterruptedError + SystemExit cleanup preserves SystemExit with InterruptedError as cause",
+      "InterruptedError + GeneratorExit cleanup preserves GeneratorExit with InterruptedError as cause",
+      "ordinary initialization error + ordinary cleanup error yields _PlaybackCleanupError with cleanup cause"
     ],
-    "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368#issuecomment-7706625925"
+    "retention_retry": "PASS: failed reset retains exact handle; subsequent open is blocked; retry close releases retained handle; subsequent open is allowed."
   },
   "not_run": [
     "repository pytest suite",
+    "exact scratch successor GitHub Actions",
     "Windows WinMM driver execution",
     "installed-wheel execution",
     "physical playback/listening",
     "manual NVDA and physical keyboard"
   ],
-  "acceptance": "component candidate only; no CEU promotion and no D08-C acceptance"
+  "acceptance": "component candidate only; no CEU promotion and no D08-C acceptance",
+  "recorded_utc": "2026-12-14T18:04:00Z",
+  "successor_commit": "0f536363d1fdf8ef1f0c06d9d1ad05c9e0f113f9"
 }
