@@ -148,7 +148,7 @@
       "pending_run": null,
       "blocker": null,
       "next_action": "Reuse the verified 18f265c / 98307a7d owner handoff for this exact runtime. Continue the separate D17-B original mandatory and canonical convergence work and D17-C signed/manual/updater/rollback acceptance. Do not relabel later HTML, Studio or recording-parser changes as present in this package. Do not repeat unchanged owner setup.",
-      "updated_utc": "2026-12-10T08:45:53Z",
+      "updated_utc": "2026-12-14T16:06:19.519Z",
       "component_completions": [
         {
           "id": "pr3757-online-owner-installation-20261210",
@@ -7514,5 +7514,85 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:00:54.973Z"
+  }
+,
+  "res15_apstep30_res14_dual_os_terminal_reconcile_20261214": {
+    "status": "D17B_DONOR_RUN_4324_TERMINAL_LINUX_FIXTURE_FAILURE_WINDOWS_BUNDLE_STEP_SKIPPED",
+    "recorded_utc": "2026-12-14T16:06:19.519Z",
+    "pr": 4324,
+    "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+    "run": {
+      "id": 49263650054,
+      "status": "completed",
+      "conclusion": "failure",
+      "ubuntu_job": {
+        "id": 151563709846,
+        "conclusion": "failure",
+        "test_module": "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "failed": 73,
+        "passed": 54,
+        "skipped": 0,
+        "first_cause": "Fixture omits packaging/SetupLocalResearchModel.cmd; the missing first launcher prevents positive bundle tests and all parameterized missing-source cases from reaching their intended target."
+      },
+      "windows_job": {
+        "id": 151563710633,
+        "conclusion": "success",
+        "bundle_suite_step": "skipped",
+        "step_name": "Synthetic bundle admission and sealed setup source regression",
+        "interpretation": "Windows job's other source suites passed, but this run supplied no Windows execution of the staged bundle admission suite."
+      }
+    },
+    "successor": {
+      "pr": 4357,
+      "base_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+      "changed_paths": [
+        ".github/workflows/resonance-product-completion.yml",
+        "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py"
+      ],
+      "correction": [
+        "Add SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to fixture creation.",
+        "Add both exact source/destination pairs to _SETUP_FILES.",
+        "Select the suite in PRODUCT_REQUIRED_SUITES for both OS source and installed-wheel qualification."
+      ],
+      "exact_run": {
+        "id": 49328842140,
+        "status": "queued",
+        "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+        "jobs": [
+          {
+            "id": 151792116601,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151792117249,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      }
+    },
+    "separate_prerequisite": {
+      "pr": 3933,
+      "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+      "run_id": 49289548082,
+      "status": "queued"
+    },
+    "blocker": "No exact successor Source+Installed PASS. #4324's Windows bundle suite was skipped, not passed. #3933 native policy run remains queued. No P8 parity/V3-08 quality, installed/manual acceptance, or D17-B/D17-C promotion.",
+    "next_action": "Consume exact #4357 run 49328842140; require Windows job 151792116601 and Ubuntu job 151792117249 terminal SUCCESS and verify the selected suite ran in source and installed-wheel modes. After #4357 is accepted into the receiver, update the #4324 CI and PR refs with the fixture correction and rerun the exact dual-OS source gate. Separately consume #3933 run 49289548082. Only after both donor gates pass, re-read all 12 P8 pins, 14 staged paths and current #2204 preimages; compose the narrow P8 delta with the #4324 publication fix and atomically reseal source-lock.json and prepare_p8_windows.py. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "verified_scope": "Terminal job/log inspection on the exact #4324 head. Ubuntu JUnit recorded 127 tests: 73 failed, 54 passed, zero skipped; all failures share the missing synthetic research-model launcher. Windows job completed successfully for its other suites but skipped the staged bundle admission step, so it does not supply Windows evidence for this fixture. PR #4357 source diff readback confirms both launchers are added to fixture and manifest inventory, and the product selector contains the suite exactly once. Static source comparison confirms all 15 builder-required root launchers are now created by the fixture. No runtime test or CEU acceptance inferred.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/job/151563709846",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/job/151563710633",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T16:06:19.519Z"
   }
 }
