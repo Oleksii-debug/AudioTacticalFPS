@@ -4,7 +4,7 @@ on:
     branches: ['resonance/res11-convergence-*']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   pull_request:
-    branches: [carr-library]
+    branches: [carr-library, resonance/product-completion-current-20261204]
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
@@ -148,6 +148,9 @@ jobs:
             tests/research/test_saved_evidence_read_bounds.py \
             tests/research/test_res11_export_roundtrip.py \
             tests/catalog/test_res11_catalog_topic_preflight.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_catalog_reports.py \
+            tests/e2e/test_catalog_tools.py \
             tests/citations/test_res11_underline_exports.py \
             tests/e2e/test_res11_topic_export_cancellation.py \
             tests/search/test_thematic_budget.py \
