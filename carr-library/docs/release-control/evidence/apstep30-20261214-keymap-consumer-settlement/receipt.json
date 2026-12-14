@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "criterion": "D16-A",
+  "related": "D17-B",
+  "status": "ACTUAL_COMPOSED_LOCAL_STORAGE_AND_CONSUMER_PASS_WINDOWS_QUEUED",
+  "whole_criterion_promoted": false,
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-85i2b9t%3Achat%3Ageneration-3:30",
+  "pr": 4259,
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "prior_sha": "79d0c7e823c3f36d4c0fd38bff7b03c5cabf509d",
+  "candidate_sha": "e08f45affba1886bc5edb7724683b5ea600afa0c",
+  "candidate_tree": "71738d33addfebf169fb65d42967185ea9c95f65",
+  "source_subtree": "0776a99dd78eceb9f25204fb737625f82719ef14",
+  "scope": "Normal KeyboardManager and KeyboardSettingsDialog save consumer: preserve prior live state before publication, retain acknowledged committed map after cleanup failure, preserve original error and secondary rollback diagnostic, accurate EN/UK committed-cleanup notification. Real file store and locks, controlled menu/parser/dialog doubles. No new shortcut, schema, lock or product release policy.",
+  "local": {
+    "environment": "Linux CPython 3.13.5, pytest 9.0.2, filelock 3.29.0, historical first-party wheel extracted with exact material source overlays; not a new installed artifact or native Windows run.",
+    "archive_id": 16715140965,
+    "archive_run": 49199833949,
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "baseline": {
+      "selected": 18,
+      "pass": 2,
+      "fail": 16,
+      "log_sha256": "da77453542c7b8f4623f18628962b304ddcc1a844debacc33d839a094d1e631d",
+      "junit_sha256": "320608f7f846b531be051bb47d226a0e1a1b38dc33bebcc9a875d06e1ca0b2a3",
+      "loaded_manifest_sha256": "cfedc5cc6181c2d6e0f8e167c710c717b427fd40e6eeaf66583075eb64d7259b",
+      "loaded": {
+        "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "carr_library/keyboard_preferences.py": "5efae6de2fca816ad200246ae4ec8c074bdfe166",
+        "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+        "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+        "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "carr_library/ui/builtin_keyboard_commands.py": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+        "carr_library/ui/command_registry.py": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+        "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+        "carr_library/ui/keyboard_labels.py": "cfe24349697fd2c3c458214007b6b625e3b59ed0",
+        "carr_library/ui/keyboard_settings.py": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+        "carr_library/ui/menu_localization.py": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+        "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+        "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+      },
+      "summary": "16 failed, 2 passed in 0.34s",
+      "fail_breakdown": "4 precommit KeyboardInterrupt/SystemExit; 2 postcommit ordinary errors with inconsistent live state; 4 postcommit control cases missing committed receipt; 4 rollback error precedence/diagnostic cases; 2 EN/UK committed-dialog cases."
+    },
+    "corrected": {
+      "selected": 68,
+      "pass": 68,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "modules": {
+        "tests/storage/test_keyboard_preferences.py": 50,
+        "tests/ui/test_res13_keymap_consumer_settlement.py": 18
+      },
+      "log_sha256": "af32759557a7ac9a7f15ef56c58d72d594b834975d536e30ed638b69fdfc24cb",
+      "junit_sha256": "52470df7f7501b1a1387535293d91b9d47c1c05bf460fed16003dc7e714801d5",
+      "loaded_manifest_sha256": "5e4a21049f3d43bf55dbd485e4d6c5b2cd56d69aaaf0a743cef8d80a9146d77e",
+      "loaded": {
+        "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "carr_library/keyboard_preferences.py": "619443b8805aa4ad0a22c65b0c9729870e65f5a0",
+        "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+        "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+        "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "carr_library/ui/builtin_keyboard_commands.py": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+        "carr_library/ui/command_registry.py": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f",
+        "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+        "carr_library/ui/keyboard_labels.py": "47afd946d3cfa573983a77095c399219a9812da5",
+        "carr_library/ui/keyboard_settings.py": "d1f0e2e43d6c265505a0c899d6752ce02926a62a",
+        "carr_library/ui/menu_localization.py": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+        "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+        "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+      },
+      "summary": "68 passed in 0.41s",
+      "git_identity": "All 15 actually loaded first-party modules matched nontruncated 621-entry candidate source subtree."
+    },
+    "tests": {
+      "tests/storage/test_keyboard_preferences.py": {
+        "git_blob": "96f77328eedba30aa9f5f42d957afab9550a13fc",
+        "sha256": "6fc9de710f44477365dbecbdd50bf041dd95676bdef23a8ce4b51c880b4f256e"
+      },
+      "tests/ui/test_res13_keymap_consumer_settlement.py": {
+        "git_blob": "52df04217cc8b49dddd07022b2dbed47103996af",
+        "sha256": "6c7f3d66818948c31cc89193f87b0bef00ee98c3120113ca0cc172b29fd5341c"
+      }
+    },
+    "reproduce": "From carr-library using exact corresponding source package or exact historical wheel overlay, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=<exact-source-or-overlay> python -B -m pytest -q tests/storage/test_keyboard_preferences.py tests/ui/test_res13_keymap_consumer_settlement.py --junitxml=combined.xml. For baseline use previous candidate package and new consumer module only. Local proof additionally records loaded carr_library module Git hashes at session finish."
+  },
+  "windows": {
+    "run": 49229930193,
+    "job": 151451219092,
+    "status": "QUEUED",
+    "previous_candidate_run": 49228527337,
+    "previous_status": "QUEUED",
+    "workflow": ".github/workflows/res13-keyboard-modal-lifetime.yml",
+    "workflow_blob": "d856e3dc6f168a6ca67215782f3769a1ea9376c6",
+    "source_selectors": 10,
+    "native_existing_selector_retained": true
+  },
+  "prior_independent": {
+    "pr": 4245,
+    "run": 49224350256,
+    "status": "QUEUED",
+    "jobs": [
+      151433056663,
+      151433057087
+    ]
+  },
+  "observed_product": {
+    "pr": 2204,
+    "head": "6859a53acdb356b0954e452f8768c2cb241636e6",
+    "run": 49225697599,
+    "status": "PENDING_AT_OBSERVATION"
+  },
+  "limits": "Controlled faults before publication and after the recorded atomic replacement; not arbitrary asynchronous crash-instruction window or actual hardware/NVDA proof. No current full installed, native Windows, physical/manual or CEU promotion. Prior D16-A DONE unchanged. D16-B BLOCKED, D17-B IN_PROGRESS, D17-C BLOCKED.",
+  "next_action": "Consume exact current run49229930193 and review all ten existing/additive source selectors plus retained native EN/UK suite. Do not treat earlier head/run as successor proof. Recheck live parent, independently review, then normal expected-head integration. Prior #4245 still queued; no unchanged duplicate run.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4259",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e08f45affba1886bc5edb7724683b5ea600afa0c",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49229930193",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49228527337",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49199833949/artifacts/16715140965"
+  ]
+}
