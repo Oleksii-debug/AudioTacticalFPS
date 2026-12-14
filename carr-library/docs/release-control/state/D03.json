@@ -4832,7 +4832,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:15:37.051Z",
+  "updated_utc": "2026-12-14T18:17:59.264Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6116,5 +6116,61 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4382"
     ],
     "next_action": "Keep #4380 frozen while its exact product run 49350451540, RES-08 run 49350451297, D03 source run 49350468285, adjacent RES-01/04/12 runs and donor runs remain queued/pending. After every required exact-head run is terminal and primary logs/JUnit pass, fast-forward #4380 to prepared successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b. Then require fresh exact-head product Source+Installed, RES-08 and D03 source workflows. No CEU promotion."
+  },
+  "res15_apstep34_extended_temporal_false_prefill_guard_20261214": {
+    "status": "ADDITIONAL_TEMPORAL_FALSE_PREFILLS_REPRODUCED_AND_REJECTED_IN_SCRATCH_FRAGMENT_REPLAY_PASS",
+    "gate_id": "D03-B",
+    "recorded_at_utc": "2026-12-14T18:17:59.264Z",
+    "product_parent": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "donor_pr": 4382,
+    "donor_head": "7f8b533217cba23f26389d7b802ac10c76f57569",
+    "scratch_branch": "scratch/res03-prefill-temporal-extended-20261214",
+    "scratch_head": "0de94c892d16fadea392b27c379b6e295d8fd395",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "postimages": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "sha": "1bade26deef0cfdd3d7004f826fbbdf62ba2f77b"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+        "sha": "ea974bf0d9c8ed2d1cfb26a2686cd6313b6af94a"
+      }
+    ],
+    "verified_scope": "Independent adversarial replay found 52 remaining temporal/discourse attribution forms across before/after reporting clauses. The scratch successor adds exact denials for long ago/at dawn/last night/at midnight/at noon/at sunset/afterwards/afterward/subsequently/beforehand/eventually/shortly/last week/last month/next morning/at night/weekday phrases and Ukrainian позавчора/післязавтра/опівночі/вночі/торік/надвечір. Fragment-level replay on CPython 3.13.5/Linux rejected all 52 negative before/after cases and retained all 5 positive proper-name controls (Dawn, Monday, Lena Brooks, including after-quote forms). The branch is one commit ahead of PR #4382 and exactly two files changed; source and test blobs were read back. The scratch test file also prepares 10 normal suggest() consumer regressions and 4 single-word-name positive controls. Full repository pytest, exact dual-OS Source+Installed, product selector, native UI, NVDA, real episode/listening and quality acceptance are NOT_RUN. No CEU promoted.",
+    "fragment_replay": {
+      "runtime": "CPython 3.13.5 / Linux",
+      "negative_cases": 52,
+      "negative_rejected": 52,
+      "positive_controls": 5,
+      "positive_retained": 5,
+      "result": "PASS"
+    },
+    "prepared_tests": {
+      "direct_review_negative_cases": 52,
+      "normal_consumer_regressions": 10,
+      "single_word_name_positive_controls": 4,
+      "execution": "NOT_RUN"
+    },
+    "pending_pr": [
+      4382
+    ],
+    "pending_run": [
+      49356311104
+    ],
+    "blocker": "PR #4382 exact dual-OS source run 49356311104 remains QUEUED; scratch fragment replay is not full pytest or CI evidence.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4382",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0de94c892d16fadea392b27c379b6e295d8fd395",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/scratch/res03-prefill-temporal-extended-20261214",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49356311104"
+    ],
+    "next_action": "Keep PR #4382 head 7f8b533 frozen while exact run 49356311104 is queued. After it becomes terminal, inspect Windows/Linux primary logs and JUnit. If both pass, re-read current #2204 receiver and all three #4382 path preimages; advance the existing #4382 branch with expected-head protection to scratch successor 0de94c8, then run fresh exact-head dual-OS Source+Installed. Add test_res03_dialogue_reporting_context.py exactly once to the combined product selector. Keep D03-B IN_PROGRESS: independent real-episode/listening/quality evidence remains separate; D03-C native/NVDA/manual acceptance remains separate.",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "ceu_promoted": false
   }
 }
