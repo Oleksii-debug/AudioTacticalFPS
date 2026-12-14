@@ -10435,5 +10435,40 @@
     "compatibility": "D15-A/B/C 3/3 and historical Plan7 on elected ab1f6ea unchanged. Bounded direct blob carry only; not election of observed head or whole release. New DONE CEU none.",
     "updated_utc": "2026-12-14T04:19:18Z",
     "new_done_ceu_ids": []
+  },
+  "res12_4156_independent_linux_43_cases_20261214": {
+    "status": "IN_PROGRESS_BOUNDED_LOCAL_43_PASS_DUAL_OS_PENDING",
+    "candidate_sha": "d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+    "observed_product_head": "106930d7c12f8124fadab915d226b5aa086403dd",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Downloaded actual historical artifact 16709536867, ZIP/wheel CRC clean and SHA256 verified; source9a237c43. Executed both exact added test suffixes (2529/10854 bytes, verified FNV64 and SHA256) with necessary imports on extracted unmodified historical development wheel, Python3.13.5/pytest9.0.2. 43 PASS, 0 FAIL/ERROR/SKIP, exit0, JUnit sha256 bd1580c5513c758c24bdc680358f923c6bbb2953295509dcc9afd1e80a3b8291. Nine direct production blobs identical on historical wheel, #4156 donor and observed product; 90-commit delta includes other imported modules, so only bounded local execution, not exact whole candidate or Windows acceptance. #2204 prior0367578a→106930d7 five commits/four playback paths; both test preimages unchanged. Detailed hashes, reproducible command and limitations in existing #4156 comment. All five observed dual-OS recovery runs still queued. No duplicate CI or new product edits.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4156#issuecomment-7688496385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49192216388/artifacts/16709536867",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/9a237c43a2d30731df4d60496290525a967b627d...d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0367578a18e9d7f28ece8bee532b45c076167a33...106930d7c12f8124fadab915d226b5aa086403dd",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49204275061",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49206256057",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49209801590",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49212110645"
+    ],
+    "pending_pr": [
+      4156,
+      4127,
+      4142,
+      2204
+    ],
+    "pending_run": [
+      49204275061,
+      49206256057,
+      49209801590,
+      49211187364,
+      49212110645
+    ],
+    "blocker": "Both exact Windows/Linux jobs still queued for all pending PRs; historical wheel direct scope PASS does not substitute full exact run. Physical NVDA, independent quality and signed final package not established.",
+    "next_action": "Consume exact #4156 dual-OS full recovery run and all 43 individual cases, then verify live preimages and permitted reception to existing #2204. Reuse bounded local results without repeat; consume corrected #4127 and composed #4142 in their existing owner lanes. No new final package before D17-B/permission.",
+    "compatibility": "D15-A/B/C 3/3 and historical Plan7 on elected ab1f6ea preserved; nine direct blob equality only, not election of observed head. No new DONE.",
+    "updated_utc": "2026-12-14T05:19:16Z",
+    "new_done_ceu_ids": []
   }
 }
