@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:53:55.182Z",
+  "updated_utc": "2026-12-14T14:03:24.970Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1950,5 +1950,80 @@
     "verified_scope": "Bounded local replay on extracted actual NotificationSchedule/NotificationWorker with real threading: baseline 0/16, candidate 16/16 for quiet/mute/off/zero-volume crossed with retained complete/failed/cancelled/paused event; current running cue must be selected first. Permanent test module adds 16 ProgressHub/cue_wav/worker regressions and preserves five prior settlement tests. Source/test blobs unchanged from initial donor. PR #4346 merged exact Windows/Linux RES-04 pull_request gate extension; current receiver workflow runs test_shared_progress.py and requires all 16 unique suppression cases plus five existing settlement cases with no failures/errors/skips. Exact run 49303582226 is queued on current PR head 61feb (Windows and Ubuntu); no result yet. Normal consumer test_operation_progress.py remains in same workflow. Historical D16-A/C DONE and D16-B BLOCKED preserved.",
     "blocker": "Exact Windows/Ubuntu source and consumer run is queued, not PASS. PR branch is two commits behind current receiver and includes two additional workflow-file changes outside the notification claim; these need ownership/scope reconciliation before merge. No installed, native audio, physical keyboard, audible NVDA or CEU acceptance.",
     "next_action": "Consume run49303582226 on exact head61feb; require both OS PASS, inspect full job logs and JUnit/artifacts for 16 suppression cases, five settlement cases and test_operation_progress consumer. Then re-read current #2204 head and compare/preimages; reconcile the two-commit lag and either separate or explicitly accept the additional keyboard-modal and RES15 workflow deltas before merging PR4343 by expected head. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence; do not promote any CEU."
+  },
+  "res13_notification_suppression_receiver_rebase_audit_20261214": {
+    "status": "SOURCE_SCOPE_IN_OTHER_WORKFLOW_PENDING_PARENT_HEAD_EXACT_HEAD_GATE_NOT_RUN",
+    "recorded_utc": "2026-12-14T14:03:24.970Z",
+    "gate_id": "D16-B",
+    "pr": 4343,
+    "base_branch": "resonance/product-completion-current-20261204",
+    "base_sha": "5dd2ec5d3c25542458c3ad02c16f97bee386f5ad",
+    "head_sha": "61feb0e2e48b9dde823e713d96f66f3361f8debb",
+    "tree_sha": "9e215afdc39f71f88bf1bb433faaaf73f8a5fcc0",
+    "source_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "c41882db2fd594f3e60e361549b193aaf49d12e4",
+      "carr-library/src/carr_library/progress.py": "4dfb724d84fc00787f8723e6638f2381ae18b953",
+      "carr-library/tests/ui/test_shared_progress.py": "1aa19d801b39a302f463455bc551cc72c5ad1492"
+    },
+    "workflow_blobs": {
+      ".github/workflows/res13-keyboard-modal-lifetime.yml": "62a872bd12156d1239f6edf12cbca7efee746419"
+    },
+    "compare_from_previous_head": {
+      "base_sha": "378b37f337a9a582dcd35ff218b36f75c952602e",
+      "status": "ahead",
+      "ahead_by": 1,
+      "changed_files": [
+        ".github/workflows/res13-keyboard-modal-lifetime.yml"
+      ],
+      "conclusion": "progress_audio.py, progress.py and test_shared_progress.py are unchanged across 378b→61feb0"
+    },
+    "runs": [
+      {
+        "id": 49303567514,
+        "head_sha": "61feb0e2e48b9dde823e713d96f66f3361f8debb",
+        "event": "push",
+        "workflow": ".github/workflows/res13-keyboard-modal-lifetime.yml",
+        "status": "completed",
+        "conclusion": "failure",
+        "job_count": 0
+      },
+      {
+        "id": 49303582226,
+        "head_sha": "61feb0e2e48b9dde823e713d96f66f3361f8debb",
+        "event": "pull_request",
+        "workflow": "RES-04 recording preview selection",
+        "status": "queued",
+        "relevance": "unrelated to D16 shared-progress source scope"
+      },
+      {
+        "id": 49303490795,
+        "head_sha": "378b37f337a9a582dcd35ff218b36f75c952602e",
+        "event": "push",
+        "workflow": "RES-15 receiver recovery and audio source regressions",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151701705198,
+            "name": "windows-2022 / exact source recovery",
+            "status": "queued"
+          },
+          {
+            "id": 151701707819,
+            "name": "ubuntu-24.04 / exact source recovery",
+            "status": "queued"
+          }
+        ],
+        "relevance": "workflow includes tests/ui/test_shared_progress.py; source/test blobs match current head, but run SHA is not exact current head"
+      }
+    ],
+    "verified_scope": "The branch-only res13-progress-notification-settlement.yml has been deleted from the current PR head. Current PR head 61feb0 differs from 378b only by .github/workflows/res13-keyboard-modal-lifetime.yml; the three product/test blobs under test are identical. The current-head push run fails with zero jobs and the current-head PR run is the unrelated RES-04 workflow. A dual-OS RES-15 source run is pending on parent head 378b and includes tests/ui/test_shared_progress.py; it can provide bounded source/test evidence if PASS, but it is not exact-head qualification. No D16-B CEU promotion.",
+    "blocker": "No qualifying exact-current-head D16 source run yet. The RES-15 run 49303490795 is queued on 378b; the current-head push workflow 49303567514 failed before job creation (0 jobs). Physical keyboard, audio output, NVDA and installed/native acceptance remain NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303567514",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303582226",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303490795"
+    ],
+    "next_action": "Consume the two jobs in run 49303490795; inspect exact source/test selector, logs, JUnit and identity artifact. If both PASS, retain it as bounded evidence for the unchanged source/test blobs but still obtain an exact-current-head qualification on 61feb0. Diagnose why the current-head PR event does not schedule RES-13 source job; do not add another branch-only workflow. Keep D16-B BLOCKED until physical keyboard/audio/NVDA manual evidence."
   }
 }
