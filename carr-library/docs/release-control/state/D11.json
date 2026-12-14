@@ -748,8 +748,18 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#pullrequestreview-6333246924"
     ],
-    "verified_scope": "Static review of the exact PR head found one untested combined failure path: catalog_report raises a primary exception while Application.read teardown (rollback/connection close) raises a cleanup exception. The existing PR tests exercise primary and cleanup failures separately, not together. Inline review comment 6333246924 records the reproduction logic and required regression. No local test execution or CI PASS is claimed.",
+    "verified_scope": "Static review of the exact PR head found one untested combined failure path: catalog_report raises a primary exception while Application.read teardown (rollback/connection close) raises a cleanup exception. The existing PR tests exercise primary and cleanup failures separately, not together. Inline review comment 6333246924 records the reproduction logic and required regression. No local test execution or CI PASS is claimed. A local isolated replay of the exact contextmanager/closing/finally teardown pattern reproduced the combined case: body ValueError, rollback OSError, close OSError; observed exception chain was OSError(close) -> OSError(rollback) -> ValueError(body), so the primary was not the raised exception. This is a minimal structural reproduction, not a full application test.",
     "next_action": "Add a regression where catalog_report raises ValueError and read teardown raises OSError; preserve ValueError as primary and attach cleanup as a note. Re-run the exact Windows and Ubuntu source gates on the corrected head, inspect full logs/JUnit, then re-read live receiver preimages before expected-head reception. Do not promote D11 CEUs or count queued CI.",
-    "blocker": "Exact candidate qualification remains queued; combined primary-plus-read-teardown cleanup behavior is not yet covered or fixed."
+    "blocker": "Exact candidate qualification remains queued; combined primary-plus-read-teardown cleanup behavior is not yet covered or fixed.",
+    "local_replay": {
+      "scenario": "catalog_report body raises ValueError while read teardown rollback and close both raise OSError",
+      "observed_exception_chain": [
+        "OSError: injected close failure",
+        "OSError: injected rollback failure",
+        "ValueError: primary catalog report failure"
+      ],
+      "primary_preserved": false,
+      "scope": "isolated Python contextmanager/closing reproduction; not full application or project test"
+    }
   }
 }
