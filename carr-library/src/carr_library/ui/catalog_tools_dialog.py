@@ -52,6 +52,8 @@ CATALOG_TOOLS_UK = {
     "Export {name}": "Експорт: {name}",
     "Export cancelled. No file was written.": "Експорт скасовано. Файл не записано.",
     "Export was not started: {error}": "Експорт не розпочато: {error}",
+    "The export destination dialog did not confirm closure.": "Закриття діалогу вибору місця експорту не підтверджено.",
+    "Export destination dialog cleanup also failed: {error}": "Також не вдалося закрити діалог вибору місця експорту: {error}",
     "The selected library or scope changed. Choose the export destination again.": "Вибрана бібліотека або область змінилася. Виберіть місце експорту знову.",
     "Export cancelled; the destination was not changed.": "Експорт скасовано; файл призначення не змінено.",
     "Verified quotations and research notes are in separate columns.": "Перевірені цитати та дослідницькі нотатки містяться в окремих стовпцях.",
@@ -320,35 +322,63 @@ class LibraryToolsDialog(wx.Dialog):
     def _export(self, kind, format, name, extension, button):
         if not self._available():
             return False
-        dialog = None
+        def same_scope():
+            if self._closed:
+                return False
+            try:
+                return self._same_host() and self._selected_collection() == collection
+            except ValueError:
+                return False
+
         try:
             collection = self._selected_collection()
             self._collection = collection
             dialog = wx.FileDialog(self, self._tr('Export {name}', name=name), defaultFile=f'{kind}{extension}',
                 wildcard=f'{name} (*{extension})|*{extension}',
                 style=wx.FD_SAVE)
-            if dialog.ShowModal() != wx.ID_OK:
+
+            def destroy():
+                if dialog.Destroy() is False:
+                    raise RuntimeError(self._tr('The export destination dialog did not confirm closure.'))
+
+            try:
+                accepted = dialog.ShowModal() == wx.ID_OK
+                selected_path = dialog.GetPath() if accepted else None
+            except BaseException as error:
+                try:
+                    destroy()
+                except BaseException as cleanup:
+                    error.add_note(self._tr('Export destination dialog cleanup also failed: {error}', error=cleanup))
+                raise
+            else:
+                destroy()
+
+            # No overwrite question or work may outlive an unsettled picker.
+            if self._closed:
+                return False
+            if not accepted:
                 self.status.SetValue(self._tr('Export cancelled. No file was written.'))
                 button.SetFocus()
                 return False
-            path = Path(dialog.GetPath())
+            if not same_scope():
+                self._message('The selected library or scope changed. Choose the export destination again.')
+                return False
+            path = Path(selected_path)
             approval = approve_export_destination(self, path, private_root=self.private_root)
+            if self._closed:
+                return False
             if approval is None:
                 self.status.SetValue(self._tr('Export cancelled. No file was written.'))
                 button.SetFocus()
                 return False
         except Exception as exc:
-            self._message(self._tr('Export was not started: {error}', error=self._tr(str(exc))))
+            if not self._closed:
+                detail = ' '.join((self._tr(str(exc)), *getattr(exc, '__notes__', ())))
+                self._message(self._tr('Export was not started: {error}', error=detail))
             return False
-        finally:
-            if dialog is not None:
-                dialog.Destroy()
-        try:
-            same_scope = self._same_host() and self._selected_collection() == collection
-        except ValueError:
-            same_scope = False
-        if not same_scope:
-            self._message('The selected library or scope changed. Choose the export destination again.')
+        if not same_scope():
+            if not self._closed:
+                self._message('The selected library or scope changed. Choose the export destination again.')
             return False
 
         def publish(cancelled):
