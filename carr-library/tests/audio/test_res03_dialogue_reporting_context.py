@@ -553,3 +553,9 @@ def test_post_quote_subject_single_word_calendar_names_remain_valid(name):
     assert proposal.turns[0].review_role == name
     assert proposal.turns[0].raw == source
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+def test_post_quote_subject_article_bearing_character_name_remains_valid():
+    source = '“Open the gate.” The King said.'
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    assert proposal.turns[0].review_role == 'The King'
+    assert proposal.turns[0].raw == source
