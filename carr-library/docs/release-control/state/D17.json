@@ -10114,7 +10114,7 @@
       "duplicate_count": 0,
       "missing_file_paths_in_candidate_tree": 0
     },
-    "correction": "The three donor test paths are present in the current receiver and candidate tree as older preimages. The gap is donor postimage integration and selector inclusion, not path existence.",
+    "correction": "Four donor test paths are present in the current receiver and candidate tree as older preimages. The gap is donor postimage integration and selector inclusion, not path existence.",
     "donor_postimages": {
       "D18_B_PR4323": {
         "path": "carr-library/tests/language_qualification/test_catalog.py",
@@ -10153,6 +10153,26 @@
         "donor_run_status": "queued_at_readback",
         "receiver_path_exists": true,
         "donor_postimages_received": false
+      },
+      "D16_B_PR4298": {
+        "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+        "receiver_blob": "63ee2c67352b1901f999ccc2e07779a397446d97",
+        "candidate_blob": "63ee2c67352b1901f999ccc2e07779a397446d97",
+        "donor_blob": "fa08ab26103417fa83effcf7cdcafae8a4f43813",
+        "donor_head": "dd733b521eebb622a7fbcbd7e7b6839a6fa57ccc",
+        "donor_base": "615e279a75beff9849664130ccd8a6c4c6493952",
+        "donor_head_relation_to_receiver": {
+          "status": "ahead",
+          "ahead_by": 3,
+          "behind_by": 0,
+          "merge_base": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+        },
+        "prior_success_run": 49244542546,
+        "prior_success_run_head": "7d748631677be8dff8739dda37a1b0a3e2b417c8",
+        "prior_success_run_status": "completed_success_but_not_current_pr_head",
+        "selector_in_83_candidate": false,
+        "receiver_path_exists": true,
+        "donor_postimage_received": false
       }
     },
     "related_fixture_reconciliation": {
@@ -10171,7 +10191,7 @@
       ],
       "no_runtime_patch_required": true
     },
-    "disposition": "Keep #4380 frozen. Do not describe the three donor paths as absent; the current receiver contains older blobs. After #4323 and #4373 exact donor runs are terminal and their postimages are safely received, add the three selector paths once, refresh exact postimages, and run a fresh composed Source+Installed gate on both OS. Do not promote a CEU from this audit.",
+    "disposition": "Keep #4380 frozen. Do not describe the donor paths as absent; the receiver contains older blobs. After #4323 and #4373 exact donor runs are terminal, and #4298's current head dd733 has a fresh exact-head source gate, receive the required postimages, add each missing selector exactly once (D18-B test_catalog, D01-A two tests, D16-B test_res13_job_control_state), refresh the selector count, and run a fresh composed Source+Installed gate on both OS. Do not promote a CEU from this audit.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
@@ -10182,7 +10202,9 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4298",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49244542546"
     ]
   },
   "res15_d17b_83_selector_d13_cross_pr_union_20261214": {
