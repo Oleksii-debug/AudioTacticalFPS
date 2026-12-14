@@ -281,6 +281,8 @@ def test_named_review_prefill_does_not_change_source_or_approve_automatically(tm
     'Сьогодні сказав:', 'Учора сказав:', 'Вчора сказала:', 'Завтра сказала:',
     'Tonight said:', 'Soon said:', 'Незабаром сказав:', 'Вранці сказала:',
     'Увечері відповів:', 'Нині мовив:', 'Пізніше запитав:', 'Зараз сказав:',
+    'Recently said:', 'Earlier said:', 'Previously said:', 'Once said:', 'At Last said:', 'Meanwhile said:',
+    'Невдовзі сказав:', 'Нещодавно сказав:', 'Щойно сказав:', 'Раніше сказав:',
 ))
 def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     from carr_library.audio.dialogue_suggestions import Turn
@@ -296,6 +298,18 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Tomorrow said: “Open the gate.”',
     'Tonight said, “Open the gate.”',
     'Soon said, “Open the gate.”',
+    'Recently said, “Open the gate.”',
+    'Earlier said, “Open the gate.”',
+    'Previously said, “Open the gate.”',
+    'Once said, “Open the gate.”',
+    'At Last said, “Open the gate.”',
+    'Meanwhile said, “Open the gate.”',
+    '“Open the gate.” said Recently.',
+    '“Open the gate.” said Earlier.',
+    '“Open the gate.” said Previously.',
+    '“Open the gate.” said Once.',
+    '“Open the gate.” said At Last.',
+    '“Open the gate.” said Meanwhile.',
     'Сьогодні сказав: «Відчини ворота.»',
     'Учора сказав: «Відчини ворота.»',
     'Вчора сказала: «Відчини ворота.»',
@@ -305,7 +319,15 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Увечері відповів: «Відчини ворота.»',
     'Нині мовив: «Відчини ворота.»',
     'Пізніше запитав: «Відчини ворота.»',
-    'Зараз сказав: «Відчини ворота.»'
+    'Зараз сказав: «Відчини ворота.»',
+    'Невдовзі сказав: «Відчини ворота.»',
+    'Нещодавно сказав: «Відчини ворота.»',
+    'Щойно сказав: «Відчини ворота.»',
+    'Раніше сказав: «Відчини ворота.»',
+    '«Відчини ворота.» сказав Невдовзі.',
+    '«Відчини ворота.» сказав Нещодавно.',
+    '«Відчини ворота.» сказав Щойно.',
+    '«Відчини ворота.» сказав Раніше.'
 ))
 def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     proposal = suggest(source)
