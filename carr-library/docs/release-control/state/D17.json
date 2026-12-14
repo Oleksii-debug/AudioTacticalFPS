@@ -10617,5 +10617,25 @@
     ],
     "disposition": "The literal defect is corrected and the review thread is resolved. Do not receive #4386 until fresh exact-head qualification is terminal PASS and the primary logs/JUnit are inspected. No production behavior or CEU acceptance is claimed.",
     "next_action": "Consume fresh #4386 runs 49363431168, 49363431457 and 49363431400 on exact head 6e7e225; inspect primary logs/JUnit. Then receive only the qualified test-adapter postimage into the composite candidate, preserving #4380's exact-head pending gates."
+  },
+  "res15_apstep58_cpu_only_receipt_live_blob_audit_20261214": {
+    "status": "PRIOR_CPU_ONLY_RECEIPT_BLOCKER_RECHECKED_FLAGS_BASED_SOURCE_AND_REGRESSION_ALREADY_PRESENT",
+    "recorded_date": "2026-12-14",
+    "receiver_pr": 2204,
+    "receiver_head": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "composite_pr": 4380,
+    "composite_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "production_file": "carr-library/src/carr_library/audio/windows_job.py",
+    "production_blob_on_candidate": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+    "production_blob_on_prepared_split_predecessor": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+    "production_audit": "_verify_job_limits derives memory_applied from JOB_OBJECT_LIMIT_JOB_MEMORY (0x200) and affinity_applied from JOB_OBJECT_LIMIT_AFFINITY (0x10), then derives metric, applied_limits, job_memory_limit_bytes, affinity_mask and cpu_count from those actual returned flags. Candidate and prepared split predecessor have identical production blob.",
+    "candidate_test_blob": "5398601cc0f1b3c95f68a0cda61b1a6267a18f56",
+    "candidate_cpu_only_regression": "test_cpu_only_limit_reports_affinity_without_memory_claim",
+    "candidate_test_assertions": "CPU_AFFINITY metric; applied_limits=['CPU_AFFINITY']; job_memory_limit_bytes is None; affinity mask 0b00101; cpu_count 2.",
+    "prepared_portable_test_blob": "96ef94714ba527cd87ac03bfe21afd4a813daccd",
+    "prepared_portable_test": "The same CPU-only regression remains in the seven-test portable module; the native child-observation case is separated into the Windows-only module.",
+    "disposition": "The earlier APSTEP55 wording that a separate production flags-based CPU-only correction is still missing is stale. No additional production-code patch is justified by this audit. The actual open work is exact-head full qualification and Windows-only test isolation; D17-B remains IN_PROGRESS and no CEU is promoted.",
+    "exact_validation": "A local isolated replay of the seven portable test cases passed 7/7 with 12 subtests, but used a minimal import harness; it is NOT full repository pytest, not Actions evidence, not installed-wheel qualification and not native Windows evidence.",
+    "next_action": "Keep #4380 frozen while run 49361073977, RES-08 run 49361074496 and donor runs remain pending/queued. Once terminal, inspect logs/JUnit and exact tested SHA, integrate only qualified donor postimages/selectors, retain the seven portable tests and Windows-only native test split, then run exact-head Windows/Linux Source+Installed. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
   }
 }
