@@ -31,7 +31,7 @@ def checked_checkpoint(row, asset, identity, ordinal):
         raise IngestError('invalid streamed checkpoint')
     text = value['raw_text']
     wanted = checkpoint(Fragment(text, identity.field, identity.offset), asset)
-    if (value != wanted or canonical(value) != raw or len(text) != identity.characters
+    if (canonical(wanted) != raw or len(text) != identity.characters
             or digest(text) != identity.sha256):
         raise IngestError('streamed checkpoint differs from exact original bytes')
     return value
@@ -59,7 +59,9 @@ class StreamedTextIngest(Ingest):
         _, plan = self._source(root, relative, cancelled=cancelled)
         settings = canonical(self.profile.configuration())
         job = digest(canonical([workspace, edition, plan.digest, settings]))
+        check_cancelled(cancelled)
         with self.transaction():
+            check_cancelled(cancelled)
             self.db.execute('INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
                 (job, workspace, edition, plan.digest, settings, len(plan.fragments),
                  self._active(workspace, edition), 'pending', None))
@@ -67,6 +69,7 @@ class StreamedTextIngest(Ingest):
             if (previous['edition'], previous['asset'], previous['config'], previous['count']) != (
                     edition, plan.digest, settings, len(plan.fragments)):
                 raise IngestError('streamed journal identity changed')
+            check_cancelled(cancelled)
         return job
 
     def retry(self, workspace, job):
