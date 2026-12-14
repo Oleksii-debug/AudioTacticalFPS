@@ -40,6 +40,9 @@ def omit_enumerated_identity(monkeypatch, *, on_close=lambda path: None,
             return Entry(next(self.scan))
 
         def __exit__(self, *exc):
+            self.close()
+
+        def close(self):
             self.scan.close()
             on_close(self.path)
 
