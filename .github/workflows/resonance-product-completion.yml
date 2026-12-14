@@ -187,8 +187,15 @@ jobs:
               binary = destination / 'ffmpeg.exe'
           else:
               if shutil.which('ffmpeg') is None:
-                  subprocess.run(['sudo', 'apt-get', 'update', '-q'], check=True)
-                  subprocess.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], check=True)
+                  # Ubuntu's FFmpeg does not need the runner's unrelated vendor repositories.
+                  # Keep the runner's official signed Ubuntu source configuration intact.
+                  ubuntu_sources = Path('/etc/apt/sources.list.d/ubuntu.sources')
+                  if not ubuntu_sources.is_file() or ubuntu_sources.stat().st_size == 0:
+                      raise RuntimeError('The Ubuntu runner is missing its official APT source list.')
+                  apt = ['sudo', 'apt-get', '-o', f'Dir::Etc::sourcelist={ubuntu_sources}',
+                         '-o', 'Dir::Etc::sourceparts=-']
+                  subprocess.run([*apt, '-o', 'APT::Update::Error-Mode=any', 'update', '-q'], check=True)
+                  subprocess.run([*apt, 'install', '-y', '--no-install-recommends', 'ffmpeg'], check=True)
               binary = Path(shutil.which('ffmpeg')).resolve(strict=True)
           assert binary.is_file(), 'Actual FFmpeg is required; no skipped media tests'
           with (evidence / 'ffmpeg-version.txt').open('wb') as output:
