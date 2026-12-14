@@ -158,4 +158,6 @@ class QueryManager:
                                  cancelled=budget.stopped)
             self._bound()
         self._bound()
+        # Read cleanup can consume the remaining deadline or receive Stop.
+        budget.check()
         return result
