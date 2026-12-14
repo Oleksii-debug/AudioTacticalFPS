@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:51:07.510Z",
+  "updated_utc": "2026-12-14T16:54:32.566Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8788,5 +8788,106 @@
     ],
     "next_action": "Do not move #4364 while 49335737022 is pending. Consume its Ubuntu/Windows primary logs and installed-wheel receipts. Then re-read #2204 at the then-current live head, compose the CPU-only receipt fix and four D17 selector additions on top of that exact receiver, preserve the newer D08/RES-04 changes, and run a fresh exact Windows+Ubuntu Source+Installed gate. Keep D17-B IN_PROGRESS and D17-C BLOCKED until authorized P8/native/resource gates are independently complete.",
     "blocker": "Exact #4364 run pending; current receiver product run pending with zero jobs. Authorized P8 native trace requires pre-sealed models and isolated Linux executor; not available in this session. Final package/signing/physical/manual acceptance remains separate."
+  },
+  "res15_apstep40_live_receiver_and_handle_list_retraction_20261214": {
+    "recorded_utc": "2026-12-14T16:54:32.566Z",
+    "status": "D17B_CANDIDATE_FROZEN_EXACT_RUN_PENDING_LIVE_RECEIVER_ADVANCED_FALSE_HANDLE_FINDING_RETRACTED",
+    "direction": "D17-B",
+    "active_pr": 4364,
+    "active_head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_exact_run": {
+      "id": 49335737022,
+      "status": "pending",
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "jobs": [
+        {
+          "id": 151816939914,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151816940498,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "current_receiver": {
+      "pr": 2204,
+      "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+      "tree_sha": "eb9d97f6ab94d7022a53cb2b788ec55997e3966e",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+    },
+    "receiver_delta": {
+      "base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+      "ahead_by": 4,
+      "behind_by": 0,
+      "changed_paths": 19,
+      "overlap_with_4364_paths": 0
+    },
+    "cpu_only_receipt_successors": [
+      {
+        "commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+        "parent": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "branch": "scratch/res15-cpu-only-receipt-20261214",
+        "status": "prepared_and_helper_replayed"
+      },
+      {
+        "commit": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+        "parent": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "branch": null,
+        "status": "prepared_unpushed_preferred",
+        "tree_sha": "0ed7d8d94df4479c1d2d171c69a6e4c11ec9eba1",
+        "implementation": "derive applied_limits/metric/nullable values from observed QueryInformationJobObject flags"
+      }
+    ],
+    "process_handle_review": {
+      "comment_id": 7706669121,
+      "status": "RETRACTED_AFTER_SOURCE_VERIFICATION",
+      "source_blob": "4936fd8cb3d8e1ba033c4ef02970e8aae8186d5a",
+      "finding": "False positive. child_fds always contains input_fd, stdout_write and stderr_write; the exact three handles populate STARTUPINFO and PROC_THREAD_ATTRIBUTE_HANDLE_LIST and are marked inheritable. Explicit streams are duplicated; default stdin is os.devnull; no GetStdHandle or empty-list path exists.",
+      "code_change_required": false,
+      "corrected_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706669121"
+    },
+    "adjacent_selector": {
+      "pr": 4366,
+      "head_sha": "1aa9d2d294f1e6ad125a42af42fb7635213908d9",
+      "path": "tests/audio/test_res05_music_binary_guard.py",
+      "status": "open",
+      "decision": "Compose selector with #4364 only on fresh current receiver after exact gates terminate."
+    },
+    "receiver_qualification": {
+      "product_run": {
+        "id": 49339945387,
+        "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "jobs": 0
+      },
+      "source_admission": {
+        "id": 49339970227,
+        "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+        "status": "queued",
+        "job_id": 151832195830,
+        "scope": "Source admission only / final build and install NOT_RUN"
+      }
+    },
+    "verified_scope": "Re-read current #2204 receiver and #4364 metadata. The receiver is now 0aa311, four commits ahead of #4364's 852a base, with 19 changed paths and zero overlap with the six #4364 paths. Exact #4364 product Source+Installed run remains pending with both OS jobs queued. The CPU-only receipt mismatch is a valid source-contract defect; two exact-parent successors exist, with 4dde2cc the preferred flags-based version. The separate process-handle finding was retracted after exact source inspection because the allow-list exactly matches all three STARTUPINFO handles. Current receiver push qualification was cancelled before jobs; source-only admission is queued. No D17-B/D17-C or CEU promotion is supported.",
+    "next_action": "Keep #4364 head 54a730 frozen until run 49335737022 is terminal. Inspect Ubuntu and Windows primary logs, JUnit and installed-wheel receipts. Then re-read the active head and recompose the preferred CPU-only receipt correction onto the latest receiver (0aa311 or newer), not by directly advancing to an old-base scratch commit. Reconcile the shared workflow selector with #4366 and all other exact accepted selector changes; preserve the intervening D08/OCR commits. Require a fresh exact Windows+Ubuntu Source+Installed run on the recomposed head. Consume the current source admission separately; it cannot satisfy final build/install. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706669121",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706472124",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0aa3118405d39112d898a778f0b16005a65ed6ef",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339945387",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339970227",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4366"
+    ]
   }
 }
