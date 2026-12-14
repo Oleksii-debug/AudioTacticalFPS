@@ -1,0 +1,63 @@
+name: RES-07 exact selected-video scoring source qualification
+on:
+  push:
+    branches: [resonance/res07-video-score-binding-20261214]
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source and actual local decoder
+        run: |
+          set -euo pipefail
+          mkdir -p res07-video-score-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res07-video-score-results/source.txt
+          git rev-parse HEAD:carr-library >> res07-video-score-results/source.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          ffmpeg -version > res07-video-score-results/ffmpeg.txt
+          ffprobe -version > res07-video-score-results/ffprobe.txt
+      - name: Run exact legacy, selected-track, settlement and neighboring scoring suites
+        run: |
+          set -euo pipefail
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' --junitxml=res07-video-score-results/results.xml scripts/qualification/res07/test_score_observation.py scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_video_process_limits.py scripts/qualification/res07/test_observation_final_authority.py scripts/qualification/res07/test_score_pcm_observation.py scripts/qualification/res07/test_score_batch_observations.py scripts/qualification/res07/test_score_speaker_repeatability.py
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          cases = ET.parse(Path('res07-video-score-results/results.xml')).findall('.//testcase')
+          assert cases, 'No cases executed'
+          identities = {(case.attrib.get('classname'), case.attrib.get('name')) for case in cases}
+          assert len(identities) == len(cases), 'Duplicate test cases'
+          assert not any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped')), 'Incomplete qualification'
+          print(f'{len(cases)} distinct source cases PASS, no failures or skips')
+          PY
+          git diff --exit-code -- src scripts tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res07-selected-video-score-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res07-video-score-results/
+          if-no-files-found: error
+          retention-days: 14

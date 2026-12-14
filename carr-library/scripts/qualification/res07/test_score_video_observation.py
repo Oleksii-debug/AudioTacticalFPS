@@ -297,3 +297,294 @@ def test_probe_json_real_video_snapshot(tmp_path, codec, ext):
     assert result['declared_pcm_frames'] == 16000
     assert result['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
     assert result['decoded_gapless_accuracy'] == 'NOT_CERTIFIED'
+
+
+@pytest.mark.parametrize('which', range(3))
+@pytest.mark.parametrize('stage', ['probe_snapshot', 'score'])
+def test_same_bytes_replacement_during_video_settlement(decoded_clips, tmp_path, monkeypatch, which, stage):
+    ffmpeg, ffprobe, files = decoded_clips
+    media = tmp_path / 'fixture.mov'
+    shutil.copyfile(files['pcm16'], media)
+    paths = annotations(tmp_path, media, 1402)
+    original = getattr(video, stage)
+
+    def replaced(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[which]
+        staged = path.with_suffix('.replacement')
+        staged.write_bytes(path.read_bytes())
+        staged.replace(path)
+        return result
+
+    monkeypatch.setattr(video, stage, replaced)
+    with pytest.raises(ValueError, match='changed during video qualification'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.mark.parametrize('which', range(3))
+def test_late_changed_content_during_video_settlement(decoded_clips, tmp_path, monkeypatch, which):
+    ffmpeg, ffprobe, files = decoded_clips
+    media = tmp_path / 'fixture.mov'
+    shutil.copyfile(files['pcm16'], media)
+    paths = annotations(tmp_path, media, 1402)
+    original = video.score
+
+    def modified(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[which]
+        path.write_bytes(path.read_bytes() + b'x')
+        return result
+
+    monkeypatch.setattr(video, 'score', modified)
+    with pytest.raises(ValueError, match='changed during video qualification'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.fixture(scope='module')
+def selected_stream_fixture(tmp_path_factory):
+    root = tmp_path_factory.mktemp('selected_audio')
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    path = root / 'selected.mov'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=2',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=1.5',
+                    '-f', 'lavfi', '-i', 'sine=frequency=660:sample_rate=16000:duration=1',
+                    '-map', '0:v', '-map', '1:a', '-map', '2:a', '-map', '3:a',
+                    '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', str(path)], check=True, timeout=30)
+    return path, ffprobe, ffmpeg, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('index,rate,frames,ms', [(1, 16000, 16000, 1000),
+                                                    (2, 48000, 72000, 1500),
+                                                    (3, 16000, 16000, 1000)])
+def test_selected_track_exact_pcm(selected_stream_fixture, index, rate, frames, ms):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    report = video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+    raw = subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error', '-i', str(path),
+                                  '-map', '0:' + str(index), '-c:a', 'pcm_s16le',
+                                  '-f', 's16le', '-'], timeout=30)
+    assert report['media_sha256'] == digest
+    assert report['audio_stream_index'] == index
+    assert report['decoded_sample_rate_hz'] == rate
+    assert report['decoded_pcm_frames'] == frames
+    assert report['duration_ms'] == ms
+    assert report['decoded_pcm_s16le_sha256'] == hashlib.sha256(raw).hexdigest()
+    assert report['annotation_binding'] == report['inference'] == 'NOT_RUN'
+    assert report['acceptance'] == 'NOT_CERTIFIED'
+
+
+def test_equal_duration_tracks_have_distinct_pcm_identity(selected_stream_fixture):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    first, third = [video.verify_selected_audio(path, digest, i, ffprobe=ffprobe, ffmpeg=ffmpeg)
+                    for i in (1, 3)]
+    assert first['duration_ms'] == third['duration_ms']
+    assert first['decoded_pcm_s16le_sha256'] != third['decoded_pcm_s16le_sha256']
+
+
+@pytest.mark.parametrize('index', [0, 4, True, '1', -1, 65536, None])
+def test_invalid_selected_track_rejected(selected_stream_fixture, index):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    with pytest.raises(ValueError):
+        video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_unselected_multi_track_still_rejected(selected_stream_fixture):
+    path, ffprobe, ffmpeg, _ = selected_stream_fixture
+    with pytest.raises(ValueError, match='exactly one'):
+        video.probe_snapshot(path.read_bytes(), ffprobe, lambda: False, ffmpeg)
+
+
+def test_duplicate_absolute_stream_indices_rejected():
+    a = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+             duration_ts=16000, time_base='1/16000')
+    v = dict(index=0, codec_type='video', start_pts=0)
+    with pytest.raises(ValueError, match='ambiguous stream indices'):
+        video.timeline({'streams': [v, a, dict(a, codec_type='subtitle')]}, audio_stream_index=1)
+
+
+def test_selected_track_wrong_digest_rejected(selected_stream_fixture, monkeypatch):
+    path, ffprobe, ffmpeg, _ = selected_stream_fixture
+    monkeypatch.setattr(video, 'probe_snapshot', lambda *args, **kwargs: pytest.fail('decoder reached'))
+    with pytest.raises(ValueError, match='digest mismatch'):
+        video.verify_selected_audio(path, '0' * 64, 1, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_selected_track_cancellation(selected_stream_fixture, monkeypatch):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    original = video._run
+    stopped = False
+    def run(command, cancelled, label):
+        nonlocal stopped
+        result = original(command, cancelled, label)
+        if label == 'FFprobe':
+            stopped = True
+        return result
+    monkeypatch.setattr(video, '_run', run)
+    with pytest.raises(InterruptedError):
+        video.verify_selected_audio(path, digest, 1, ffprobe=ffprobe, ffmpeg=ffmpeg,
+                                    cancelled=lambda: stopped)
+
+
+def test_selected_track_requires_both_decoders(selected_stream_fixture):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    with pytest.raises(ValueError, match='requires FFprobe and FFmpeg'):
+        video.verify_selected_audio(path, digest, 1, ffprobe=ffprobe, ffmpeg=None)
+
+
+def _selected_annotations(tmp_path, fixture, index):
+    path, ffprobe, ffmpeg, digest = fixture
+    receipt = video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+    keys = ('audio_stream_index', 'decoded_pcm_s16le_sha256', 'decoded_sample_rate_hz',
+            'decoded_channels', 'decoded_pcm_frames')
+    row = dict(schema='res07-selected-video-observation-v1', origin='synthetic_control',
+               media_sha256=digest, duration_ms=receipt['duration_ms'], text='добрий день',
+               cues=None, speakers=None, selected_audio={key: receipt[key] for key in keys})
+    paths = [tmp_path / (role + '.json') for role in ('reference', 'hypothesis')]
+    for target, role in zip(paths, ('reference', 'hypothesis')):
+        target.write_text(json.dumps(dict(row, role=role)), encoding='utf-8')
+    return paths
+
+
+def _score_selected(fixture, paths, index, **kwargs):
+    media, ffprobe, ffmpeg, digest = fixture
+    return video.score_selected_video(media, *paths, expected_media_sha256=digest,
+                                      audio_stream_index=index, ffprobe=ffprobe, ffmpeg=ffmpeg,
+                                      **kwargs)
+
+
+@pytest.mark.parametrize('index', [1, 2, 3])
+def test_score_selected_track_bound_annotations(selected_stream_fixture, tmp_path, index):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, index)
+    report = _score_selected(selected_stream_fixture, paths, index, include_cer=True)
+    assert report['selected_audio']['audio_stream_index'] == index
+    assert report['video_verification']['annotation_binding'] == 'MATCHED_DECLARED_IDENTITY'
+    assert report['metrics']['wer']['status'] == report['metrics']['cer']['status'] == 'MEASURED'
+    assert report['inference'] == report['listening'] == 'NOT_RUN'
+    assert report['acceptance'] == 'NOT_CERTIFIED'
+
+
+@pytest.mark.parametrize('which', [0, 1])
+@pytest.mark.parametrize('key,value', [('audio_stream_index', True), ('audio_stream_index', 3),
+                                       ('decoded_pcm_s16le_sha256', '0' * 64),
+                                       ('decoded_sample_rate_hz', 48000), ('decoded_channels', 2),
+                                       ('decoded_pcm_frames', 16001), ('unexpected', 1)])
+def test_score_selected_rejects_wrong_binding(selected_stream_fixture, tmp_path, which, key, value):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    row = json.loads(paths[which].read_text(encoding='utf-8'))
+    row['selected_audio'][key] = value
+    paths[which].write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='different selected audio'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_equal_duration_other_track(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    with pytest.raises(ValueError, match='different selected audio'):
+        _score_selected(selected_stream_fixture, paths, 3)
+
+
+def test_score_selected_rejects_legacy_annotation(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    row = json.loads(paths[0].read_text(encoding='utf-8'))
+    row['schema'] = 'res07-observation-v1'
+    del row['selected_audio']
+    paths[0].write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='annotation schema'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_wrong_duration(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    for path in paths:
+        row = json.loads(path.read_text(encoding='utf-8'))
+        row['duration_ms'] = 999
+        path.write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='duration differs'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_late_replacement(selected_stream_fixture, tmp_path, monkeypatch):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    original = video.score
+    def replaced(*args, **kwargs):
+        report = original(*args, **kwargs)
+        staged = tmp_path / 'replacement.json'
+        staged.write_bytes(paths[1].read_bytes())
+        staged.replace(paths[1])
+        return report
+    monkeypatch.setattr(video, 'score', replaced)
+    with pytest.raises(ValueError, match='changed during selected video'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_cancelled_after_scoring(selected_stream_fixture, tmp_path, monkeypatch):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    original = video.score
+    stopped = False
+    def stopped_score(*args, **kwargs):
+        nonlocal stopped
+        report = original(*args, **kwargs)
+        stopped = True
+        return report
+    monkeypatch.setattr(video, 'score', stopped_score)
+    with pytest.raises(InterruptedError):
+        _score_selected(selected_stream_fixture, paths, 1, cancelled=lambda: stopped)
+
+
+def test_generic_score_refuses_selected_schema(selected_stream_fixture, tmp_path):
+    from score_observation import score
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    with pytest.raises(ValueError, match='annotation schema'):
+        score(selected_stream_fixture[0], *paths)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(0,), (1,), (2, 2), (True,), ('2',),
+                                          (-1,), (65536,), (None,)])
+def test_all_stream_indices_are_valid_and_unique(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    with pytest.raises(ValueError, match='ambiguous stream indices'):
+        video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(), (2,), (65535, 2)])
+def test_nonconflicting_auxiliary_streams_remain_supported(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    result = video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+    assert result['audio_stream_index'] == 1
+    assert result['duration_ms'] == 1000
+
+
+def test_actual_subtitle_track_does_not_change_audio_binding(tmp_path):
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    subtitle = tmp_path / 'subtitle.srt'
+    subtitle.write_text('1\n00:00:00,000 --> 00:00:00,750\nДобрий день / Hello\n',
+                        encoding='utf-8')
+    media = tmp_path / 'with-subtitles.mp4'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-i', str(subtitle), '-map', '0:v', '-map', '1:a', '-map', '2:s',
+                    '-c:v', 'mpeg4', '-c:a', 'aac', '-c:s', 'mov_text', str(media)],
+                   check=True, timeout=30)
+    raw = media.read_bytes()
+    implicit = video.probe_snapshot(raw, ffprobe, lambda: False, ffmpeg)
+    explicit = video.probe_snapshot(raw, ffprobe, lambda: False, ffmpeg, audio_stream_index=1)
+    assert implicit == explicit
+    assert implicit['duration_ms'] == 1000
+    assert implicit['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
+    pcm = subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error', '-i', str(media),
+                                   '-map', '0:1', '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
+                                  timeout=30)
+    assert implicit['decoded_pcm_frames'] == len(pcm) // 2
+    assert implicit['decoded_pcm_s16le_sha256'] == hashlib.sha256(pcm).hexdigest()
