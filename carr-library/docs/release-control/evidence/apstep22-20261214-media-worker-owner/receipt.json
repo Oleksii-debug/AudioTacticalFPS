@@ -1,0 +1,81 @@
+{
+  "scope": "APSTEP22 actual local media review worker admission and historical partial-snapshot recovery",
+  "original_product_base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "previous_pr_head": "a2600f2337e28adfe9bb93219c5cc10dea81be3d",
+  "candidate": "b833db7688c58f6e1d20a61af6c1309d1173f35c",
+  "candidate_tree": "192e12562d1fce46a9ccc71ad26d4a64e3205980",
+  "source_tree": "02e1ff5a0d0aefc38594a384ddd38bb8ef7b5e75",
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "source_blob": "853fc9c39dc3623b68c09bc916f86050d247cb5d",
+  "test_blob": "f6809120f6bdd656e78c251e21ce30b5b5548296",
+  "appended_test_fragment_blob": "cc5de361fc85dcc741c6ba0d00d5f349940afdf4",
+  "appended_test_fragment_sha256": "d7e49760169718a37d8df03697c4e986f531f4996b2a124bfb7b895615935901",
+  "old_partial_probe_blob": "0683f3a4f5e4b223cb1074f4c7d2f0841e518d5a",
+  "old_partial_probe_sha256": "ff1d9eb3a51c5b626990ff5492fdf1c41920e6a0672daa22a4f2c2ac0d7ceb78",
+  "historical_input_generator": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/9fc03ac19ba9b3e94bb3414c5e669801932f862b/carr-library/docs/release-control/evidence/apstep18-20261214-media-process-restore",
+  "historical_case_names": [
+    "exact-stop-lookup",
+    "exact-worker-remove",
+    "exact-worker-lookup",
+    "exact-stop-remove"
+  ],
+  "execution": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16715140965,
+    "original_wheel_source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "method": "Local historical wheel package copy with exact loaded source overlays; real LibraryApp and actual conversion backend, controlled UI dispatcher. Backend remains original product 4d41a17, independent of pending #4197."
+  },
+  "baseline": {
+    "new_pass": 4,
+    "new_fail": 8,
+    "old_partial_pass": 0,
+    "old_partial_fail": 4,
+    "total_pass": 4,
+    "total_fail": 12,
+    "log_sha256": "8ca2cb930e2e49d453f9e43acedc56a10c0b7d848ff32df59900dcc8243b91dd",
+    "junit_sha256": "e8b32dde51f46cd5053069a48e0768c8b36fab83dde6173309d7f8b3155c08aa"
+  },
+  "fixed": {
+    "new_pass": 12,
+    "old_partial_pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "d1c8d62358ac26f0b13b79c22dedf888209e185e17d52636578d4a1f7f938652",
+    "junit_sha256": "66167390c998706a00d481d96279aa85f7a4636900b6f1790e903de5b8fa4298"
+  },
+  "retained": {
+    "pass": 24,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "0bcf03d9dcdb351e4c41035daa8782f70d11c1923e4a610053e01ac86745fce9",
+    "junit_sha256": "6d7caad01237d95c7e298016d2787eca35dbd82662ef4f28eecaf7f3eb2e0ea3"
+  },
+  "distinct_total": {
+    "pass": 40,
+    "fail": 0,
+    "skip": 0
+  },
+  "loaded_replay": {
+    "pass": 4,
+    "not_added_to_distinct_total": true,
+    "count": 159,
+    "matching": 159,
+    "manifest_blob": "16e6dab66dff60c8e2085e15bb8a94077b35fda6",
+    "manifest_sha256": "c5ba7f2f320e2135f81e0b46c59428bf45d2d8fdd62ac6ed269cfe46c4632f02",
+    "log_sha256": "f681e10163424a6134eaeeca153fa737445db2f4f7d15d6e3129bfb72b7501e3",
+    "junit_sha256": "1c7d240b2dc3932c7e14dec65aa6fcaae511f3675f4e6273e664e7692d93de56"
+  },
+  "observed_product": "ed534b20a38ebf8297856d93a4e14339f9477d50",
+  "observed_product_tree": "494559f94b8921a54dde6ba710d3769f77937867",
+  "observed_product_source_tree": "8cedf3706d55f081f8f3facefb1cfe766ba62e52",
+  "product_matching_unchanged_loaded": 158,
+  "only_loaded_difference": "carr_library/ui/media_conversion.py (intended fix)",
+  "natural_source_run": 49222395503,
+  "limitations": [
+    "Longer combined invocation interrupted by timeout; two separate completed groups of 16 and 24 are authoritative. Repeated four-case import inventory capture is not counted twice.",
+    "Existing Python 3.13 PurePath.is_reserved deprecation warnings.",
+    "Exact local controlled native boundary and extracted equivalent fixtures; full source suite, official installed current wheel, physical Windows/NVDA NOT_RUN.",
+    "Four old synthetic snapshots retained unchanged; actual backup restore, first output and receipt hashes preserved, explicit retry encoded only item 2; no CEU or release promotion."
+  ]
+}
