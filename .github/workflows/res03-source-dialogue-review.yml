@@ -119,7 +119,18 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            if [[ ! -f "$ubuntu_sources" || ! -s "$ubuntu_sources" ]]; then
+              echo 'Required Ubuntu APT sources file is missing or empty.' >&2
+              exit 1
+            fi
+            apt_options=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-' -o 'APT::Update::Error-Mode=any')
+            sudo apt-get "${apt_options[@]}" update
+            sudo apt-get "${apt_options[@]}" install -y ffmpeg
+          fi
+          command -v ffmpeg >/dev/null
+          command -v ffprobe >/dev/null
           echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
       - name: Record actual decoder identities
         run: |

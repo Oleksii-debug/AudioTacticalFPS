@@ -282,6 +282,10 @@ class MediaConversionService:
                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
             media_worker.check(check)
+        # Release settles the native reservation before an inspection is
+        # delivered. Do not query the retired lease or return a stale library.
+        media_worker.check(cancelled)
+        self._current()
         return tuple(result)
 
     def inspect_metadata(self, source, *, budget=None, cancelled=lambda: False):

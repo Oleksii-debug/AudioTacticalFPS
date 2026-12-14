@@ -286,7 +286,8 @@ if os.name != 'nt':
         def cancelled():
             nonlocal calls
             calls += 1
-            if calls == 3:
+            # After the payload hash and EOF read, before final identity checks.
+            if calls == 5:
                 with path.open('r+b') as stream:
                     stream.seek(-2, os.SEEK_END)
                     sample = stream.read(2)
@@ -297,7 +298,7 @@ if os.name != 'nt':
         try:
             with pytest.raises((ValueError, RuntimeError), match='changed'):
                 value.pin(cancelled=cancelled)
-            assert calls == 3 and value._reader is None and value._stream is None
+            assert calls == 5 and value._reader is None and value._stream is None
         finally:
             value.release()
             value.close()
@@ -617,3 +618,69 @@ def test_prepare_playback_failed_pin_keeps_stop_and_allows_fresh_preparation(
     assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
     assert source.read_bytes() == original
     assert module.file_identity(module.regular_file(source)) == original_identity
+
+
+@pytest.mark.parametrize('phase,replacement,expected_reads', [
+    (1, None, 1), (1, b'', 1), (2, None, 2), (2, b'!', 2),
+], ids=['payload-data', 'payload-empty', 'tail-eof', 'tail-extra'])
+def test_stop_at_prepared_pcm_reads_keeps_primary_and_allows_retry(
+        tmp_path, monkeypatch, phase, replacement, expected_reads):
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+    from carr_library.audio import jobs
+
+    temporary = TemporaryDirectory(dir=tmp_path)
+    path = tone(Path(temporary.name) / 'prepared.wav', frames=17)
+    raw = path.read_bytes()
+    identity = module.file_identity(module.regular_file(path))
+    digest = sha256(raw).hexdigest()
+    value = module.PreparedPlayback(path, identity, digest, 17, 8000,
+        module.PlaybackControls(), path, identity, digest, 17, {}, temporary)
+    stopped = Event()
+    reads, opened, closed = [], [], []
+    real_open = jobs._open_payload_file
+
+    class Stream:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            data = self.stream.read(size)
+            reads.append(size)
+            if len(reads) == phase:
+                stopped.set()
+                if replacement is not None:
+                    return replacement
+            return data
+
+        def close(self):
+            self.stream.close()
+            closed.append(self)
+
+    def opening(selected):
+        stream = Stream(real_open(selected))
+        opened.append(stream)
+        return stream
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(jobs, '_open_payload_file', opening)
+            with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+                value.pin(cancelled=stopped.is_set)
+            assert stopped.is_set()
+            assert reads == ([len(raw)] if expected_reads == 1 else [len(raw), 1])
+            assert len(opened) == 1 and opened == closed and opened[0].stream.closed
+            assert value._reader is None and value._stream is None
+            assert path.read_bytes() == raw
+
+        stopped.clear()
+        assert value.pin(cancelled=stopped.is_set) is value
+        assert value.ready() == path
+        assert path.read_bytes() == raw
+    finally:
+        value.release()
+        value.close()
+    assert not path.exists()

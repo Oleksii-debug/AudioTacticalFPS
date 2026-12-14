@@ -67,7 +67,7 @@ class DryMonitor:
         except BaseException as opening_error:
             try:
                 self.close()
-            except BaseException as cleanup_error:
+            except Exception as cleanup_error:
                 raise opening_error from cleanup_error
             raise
 
@@ -112,10 +112,12 @@ class DryMonitor:
         self.started = False
 
 
-def _capture_header(stream, sample_rate, channels):
+def _capture_header(stream, sample_rate, channels, cancelled=lambda: False):
     """Inspect a bounded, still-growing RIFF header written by our owned child."""
     stream.seek(0)
     data = stream.read(_MAX_HEADER_BYTES)
+    if cancelled():
+        raise AudioCancelled('Monitoring cancelled.')
     if len(data) < 12:
         return None
     if data[:4] != b'RIFF' or data[8:12] != b'WAVE':
@@ -201,14 +203,14 @@ class RecordingMonitorTap:
             except BaseException as opening_error:
                 try:
                     self.close()
-                except BaseException as cleanup_error:
+                except Exception as cleanup_error:
                     raise opening_error from cleanup_error
                 raise
             self.identity = (before.st_dev, before.st_ino)
         opened = self._same()
         if cancelled():
             raise AudioCancelled('Monitoring cancelled.')
-        header = _capture_header(self.stream, self.sample_rate, self.channels)
+        header = _capture_header(self.stream, self.sample_rate, self.channels, cancelled)
         if cancelled():
             raise AudioCancelled('Monitoring cancelled.')
         if header is None:
@@ -234,7 +236,17 @@ class RecordingMonitorTap:
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled.')
             count = min(remaining, block_frames)
-            data = self.stream.read(count * width)
+            try:
+                data = self.stream.read(count * width)
+            except OSError as read_error:
+                if cancelled():
+                    cancellation = AudioCancelled('Monitoring cancelled.')
+                    cancellation.add_note(
+                        'The private recording PCM read also failed: '
+                        + type(read_error).__name__
+                    )
+                    raise cancellation from read_error
+                raise
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled.')
             if len(data) != count * width:

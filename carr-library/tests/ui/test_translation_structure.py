@@ -194,6 +194,7 @@ def translation_run_callbacks():
     factory = ast.parse('''
 def callbacks(frame, controller, service, chosen, document, wx, completed):
     alive, busy, current_job = True, False, None
+    closing = False
     scoped_library, structured_source = frame.library, document
     cancel = Event()
     status = Control()
