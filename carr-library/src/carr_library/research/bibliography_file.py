@@ -82,7 +82,8 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message,
     # Keep descriptor ownership explicit even if the buffered wrapper fails.
     try:
         check_cancelled()
-        with os.fdopen(descriptor, 'rb', closefd=False) as source:
+        source = os.fdopen(descriptor, 'rb', closefd=False)
+        try:
             check_cancelled()
             info = os.fstat(source.fileno())
             check_cancelled()
@@ -138,6 +139,14 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message,
             check_cancelled()
             if _linked(after) or _state(after) != _state(before):
                 raise ValueError(f'The {label} file changed while reading. Choose it again.')
+        except BaseException as error:
+            try:
+                source.close()
+            except BaseException:
+                error.add_note('Local metadata stream cleanup also failed; release could not be confirmed.')
+            raise
+        else:
+            source.close()
     except BaseException as error:
         # Do not let a secondary descriptor-close failure replace the read or
         # cancellation failure. Never retry close: the descriptor may already

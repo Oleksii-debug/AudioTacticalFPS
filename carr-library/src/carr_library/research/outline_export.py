@@ -114,7 +114,13 @@ def _tags(db, workspace, topic, evidence, *, check=lambda: None):
                 raise ValueError('Research outline evidence exceeds the tag limit.')
             _id(identity)
             names.append(_name(name))
-    finally:
+    except BaseException as error:
+        try:
+            cursor.close()
+        except BaseException:
+            error.add_note('Research outline tag cursor cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         cursor.close()
     check()
     if len(set(names)) != len(names):

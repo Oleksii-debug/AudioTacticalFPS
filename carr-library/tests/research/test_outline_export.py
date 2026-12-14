@@ -307,3 +307,62 @@ def test_requires_caller_transaction_and_existing_authorized_scope(library):
     library.db.commit()
     with pytest.raises(ValueError, match='consistent transaction'):
         export(library)
+
+
+@pytest.mark.parametrize('kind', ['stop', 'iteration', 'keyboard', 'close', 'normal'])
+def test_outline_tag_cursor_cleanup_preserves_primary_and_retry(library, kind):
+    before = list(library.db.iterdump())
+    expected = outline._tags(library.db, 'A', 'root', 'root-evidence')
+    assert set(expected) == {'transport', 'Україна'}
+    state = {'row': False, 'closes': 0}
+    error = {'stop': InterruptedError('stop'), 'iteration': OSError('read'),
+             'keyboard': KeyboardInterrupt(), 'close': OSError('close'),
+             'normal': None}[kind]
+    cleanup = error if kind == 'close' else OSError('close')
+
+    class Cursor:
+        def __init__(self, cursor):
+            self.cursor = cursor
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            row = next(self.cursor)
+            state['row'] = True
+            if kind in ('iteration', 'keyboard'):
+                raise error
+            return row
+
+        def close(self):
+            state['closes'] += 1
+            self.cursor.close()
+            if kind != 'normal':
+                raise cleanup
+
+    class DB:
+        def execute(self, *args):
+            return Cursor(library.db.execute(*args))
+
+    def check():
+        if kind == 'stop' and state['row']:
+            raise error
+
+    def run():
+        return outline._tags(DB(), 'A', 'root', 'root-evidence', check=check)
+
+    if error is None:
+        assert run() == expected
+    else:
+        with pytest.raises(type(error)) as got:
+            run()
+        assert got.value is error
+        if kind in ('stop', 'iteration', 'keyboard'):
+            assert any('tag cursor cleanup also failed' in note
+                       for note in getattr(error, '__notes__', ()))
+    assert state['closes'] == 1
+    assert outline._tags(library.db, 'A', 'root', 'root-evidence') == expected
+    result = export(library)
+    assert 'Україна' in result or '\\u0423\\u043a' in result
+    assert 'PRIVATE TAG' not in result
+    assert list(library.db.iterdump()) == before
