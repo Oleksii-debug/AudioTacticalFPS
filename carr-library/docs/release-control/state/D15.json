@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T18:20:44Z",
+  "updated_utc": "2026-12-14T20:15:09.776Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12069,5 +12069,116 @@
     "next_action": "Check #4233 dependency and exact scope, retarget to current product receiver if safe and consume its own natural CI; accept existing #4224/#4278 runs when terminal. No duplicate dispatch.",
     "updated_utc": "2026-12-14T19:17:41.584Z",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep31_d15_sqlite_stop_receiver_rebase_and_owner_assertion_fix_20261214": {
+    "recorded_utc": "2026-12-14T20:15:09.776Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "status": "LIVE_RECEIVER_RECOMPOSED_TEST_ASSERTION_CORRECTED_EXACT_FIVE_RUNS_QUEUED",
+    "pr": 4308,
+    "branch": "resonance/res15-merge-preview-sqlite-settlement-20261214-apstep4",
+    "previous_head": "af1216505485d86b71bc698344c77cc14f920041",
+    "live_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "new_head": "2c757807560996063cc76dac582fe86d5e3826e7",
+    "base_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/jobs.py",
+      "carr-library/src/carr_library/backup_merge_catalog.py",
+      "carr-library/src/carr_library/backup_merge_pending.py",
+      "carr-library/tests/storage/test_backup_merge_content_stop.py"
+    ],
+    "previous_exact_head_runs": {
+      "primary": {
+        "id": 49295279561,
+        "status": "completed",
+        "conclusion": "failure",
+        "windows_job": 151672894363,
+        "ubuntu_job": 151672895044,
+        "observation": "Both OS failed only test_pending_merge_preview_sqlite_settlement[close-only]: expected owners [0], actual opened [0,1] and closed [1,0]. 17 passed, 1 failed, 0 skipped in the targeted suite on each OS."
+      },
+      "durable_import": {
+        "id": 49295279427,
+        "status": "completed",
+        "conclusion": "failure",
+        "windows_job": 151672894581,
+        "ubuntu_job": 151672895149,
+        "observation": "The targeted D15 test suite passed except the same close-only assertion; the broader RES-12 selector also failed because the stale donor tree lacked tests/storage/test_res12_historical_state_settlement.py and tests/audio/test_res12_restore_scan_cleanup.py. The live receiver composition now includes the current receiver tree."
+      },
+      "collateral": [
+        {
+          "id": 49295279621,
+          "status": "completed",
+          "conclusion": "success",
+          "scope": "RES-01 OpenVoice PCM"
+        },
+        {
+          "id": 49295279742,
+          "status": "completed",
+          "conclusion": "success",
+          "scope": "RES-01 VoiceWorkshop PCM and contour"
+        },
+        {
+          "id": 49295279870,
+          "status": "completed",
+          "conclusion": "success",
+          "scope": "RES-01 OmniVoice"
+        }
+      ]
+    },
+    "correction": {
+      "file": "carr-library/tests/storage/test_backup_merge_content_stop.py",
+      "previous_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open', 'close-only') else [0, 1])",
+      "corrected_assertion": "owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open') else [0, 1])",
+      "meaning": "Both SQLite connections are opened; close order is [1,0]. In close-only, the second cleanup failure remains primary and the first cleanup failure is retained as a note. No production code weakened."
+    },
+    "current_preimages": {
+      "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
+    },
+    "exact_new_head_runs": [
+      {
+        "id": 49382270709,
+        "scope": "RES-12 reviewed backup merge ownership and reopened library",
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7",
+        "primary": true
+      },
+      {
+        "id": 49382270766,
+        "scope": "RES-12 durable import and Save All",
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7",
+        "primary": false
+      },
+      {
+        "id": 49382270695,
+        "scope": "RES-01 OpenVoice PCM receiver source qualification",
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7",
+        "primary": false
+      },
+      {
+        "id": 49382270724,
+        "scope": "RES-01 VoiceWorkshop PCM and contour source qualification",
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7",
+        "primary": false
+      },
+      {
+        "id": 49382270775,
+        "scope": "RES-01 OmniVoice receiver source qualification",
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7",
+        "primary": false
+      }
+    ],
+    "receiver_product_run": {
+      "id": 49371285069,
+      "status": "pending",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "do_not_replace": true
+    },
+    "next_action": "Consume all five exact-head runs for 2c757807560996063cc76dac582fe86d5e3826e7. Require the two RES-12 workflows to pass on Windows and Ubuntu; inspect original logs and JUnit for the close-only phase, late Stop, primary-error preservation, actual SQLite preview/merge/reopen and retry. Confirm the two missing RES-12 selector suites are present in this live-receiver tree. Keep the three RES-01 collateral runs separate. Do not merge to or update #2204 while its product run 49371285069 remains pending. After exact runs terminate, re-read #2204 head and all four file preimages, then receive only these four compatible paths and require fresh exact-head Source+Installed product qualification. No D15 CEU or Plan7 promotion."
   }
 }
