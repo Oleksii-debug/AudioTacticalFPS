@@ -52,7 +52,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         find_buttons = wx.BoxSizer(wx.HORIZONTAL)
         find_start = wx.Button(dialog, label=t('Find from &start'))
         find_next = wx.Button(dialog, label=t('Find ne&xt (F3)'))
-        for button in (find_start, find_next):
+        find_previous = wx.Button(dialog, label=t('Find pre&vious (Shift+F3)'))
+        for button in (find_start, find_next, find_previous):
             button.SetName(accessible_caption(button.GetLabel()))
             find_buttons.Add(button, 0, wx.ALL, 6)
         layout.Add(find_buttons, 0, wx.EXPAND)
@@ -87,7 +88,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
             report.ChangeValue('')
             chapters.Clear()
             contents.Clear()
-            for control in (chapters, contents, previous, following, query, find_start, find_next):
+            for control in (chapters, contents, previous, following, query, find_start, find_next, find_previous):
                 control.Enable(False)
             say(t('Electronic-book text unavailable. {error}\nClose this reader and open the selected EPUB again.',
                   error=t(str(error))))
@@ -125,7 +126,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     contents.SetSelection(wx.NOT_FOUND)
                 previous.Enable(ordinal > 1)
                 following.Enable(ordinal < len(session.chapters))
-                for control in (query, find_start, find_next):
+                for control in (query, find_start, find_next, find_previous):
                     control.Enable(bool(session.raw_text))
                 positioned = True
                 try:
@@ -146,13 +147,15 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 unavailable(exc)
 
         def request_cancel(event=None):
-            if pending is None:
+            if not alive or pending is None:
                 return
             cancel_event.set()
             cancel.Enable(False)
             say(t('Cancellation requested. Wait for chapter loading to stop.'))
 
         def close_requested(event):
+            if not alive:
+                return
             if pending is None:
                 event.Skip()
                 return
@@ -176,7 +179,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     return
                 ticket = object()
                 pending = ticket
-                for control in (chapters, contents, previous, following, query, find_start, find_next):
+                for control in (chapters, contents, previous, following, query, find_start, find_next, find_previous):
                     control.Enable(False)
                 reader.ChangeValue('')
                 cancel.Enable(True)
@@ -232,7 +235,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
             except Exception as exc:
                 unavailable(exc)
 
-        def find(*, again=False):
+        def find(*, again=False, backwards=False):
             try:
                 if not guard():
                     return
@@ -241,7 +244,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     say(session.chapter_status(t) + '\n' + t('Enter text to find in this chapter.'), focus=False)
                     query.SetFocus()
                     return
-                match = session.find(value, next_match=again)
+                match = session.find(value, next_match=again, previous_match=backwards)
                 if match is None:
                     say(session.chapter_status(t) + '\n' + t('Text not found in this chapter. '
                         'Find searches literal text and ignores case.'))
@@ -250,7 +253,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     t('Found at extracted character {position}. '
                       'This is a text position, not a printed-page reference.', position=match.start + 1))
                 if match.wrapped:
-                    information += '\n' + t('Search wrapped to the beginning of this chapter.')
+                    information += '\n' + t('Search wrapped to the end of this chapter.' if backwards else
+                                            'Search wrapped to the beginning of this chapter.')
                 try:
                     position(match.start, match.end)
                 except ValueError as exc:
@@ -263,9 +267,14 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 unavailable(exc)
 
         def keyboard(event):
+            if not alive:
+                return
             key = event.GetKeyCode()
             if key == wx.WXK_F3:
-                find(again=True)
+                if event.ShiftDown():
+                    find(backwards=True)
+                else:
+                    find(again=True)
             elif event.ControlDown() and key in (ord('F'), ord('f')):
                 try:
                     if guard():
@@ -282,6 +291,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         following.Bind(wx.EVT_BUTTON, lambda event: render(session.ordinal + 1))
         find_start.Bind(wx.EVT_BUTTON, lambda event: find())
         find_next.Bind(wx.EVT_BUTTON, lambda event: find(again=True))
+        find_previous.Bind(wx.EVT_BUTTON, lambda event: find(backwards=True))
         query.Bind(wx.EVT_TEXT_ENTER, lambda event: find())
         dialog.Bind(wx.EVT_CHAR_HOOK, keyboard)
         cancel.Bind(wx.EVT_BUTTON, request_cancel)
@@ -303,6 +313,10 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         dialog.ShowModal()
     finally:
         alive = False
-        if pending is not None:
-            cancel_event.set()
-        dialog.Destroy()
+        was_pending = pending is not None
+        pending = None
+        try:
+            if was_pending:
+                cancel_event.set()
+        finally:
+            dialog.Destroy()

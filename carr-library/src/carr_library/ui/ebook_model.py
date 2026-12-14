@@ -229,19 +229,36 @@ class EbookSession:
             raise ValueError('Choose an item from the contents list.')
         return self.toc[index]
 
-    def find(self, query, *, next_match=False):
+    def find(self, query, *, next_match=False, previous_match=False):
         self.check_current()
         if self.raw_text is None:
             raise ValueError('Open a chapter before finding text.')
         if not isinstance(query, str) or not query:
             raise ValueError('Enter text to find in the current chapter.')
-        start = self.match.end if next_match and self.query == query and self.match else 0
+        if next_match and previous_match:
+            raise ValueError('Choose only one search direction.')
+        current = self.match if self.query == query else None
         pattern = re.compile(re.escape(query), re.IGNORECASE)
-        found = pattern.search(self.raw_text, start)
         wrapped = False
-        if found is None and start > 0:
-            found = pattern.search(self.raw_text, 0, start)
-            wrapped = found is not None
+        if previous_match:
+            # Stream the existing literal, Unicode-aware matches rather than
+            # allocating a list or transforming the source's character offsets.
+            def last_before(end):
+                last = None
+                for candidate in pattern.finditer(self.raw_text, 0, end):
+                    last = candidate
+                return last
+
+            found = last_before(current.start if current is not None else len(self.raw_text))
+            if found is None and current is not None:
+                found = last_before(len(self.raw_text))
+                wrapped = found is not None
+        else:
+            start = current.end if next_match and current is not None else 0
+            found = pattern.search(self.raw_text, start)
+            if found is None and start > 0:
+                found = pattern.search(self.raw_text, 0, start)
+                wrapped = found is not None
         self.check_current()
         self.query = query
         self.match = None if found is None else Match(found.start(), found.end(), wrapped)
