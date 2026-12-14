@@ -21,21 +21,29 @@ THEMATIC_CHARS = 1600
 _BREAK = re.compile(r'''([.!?。！？]["'”’»)]*)(?:\s+|$)|\n[ \t]*\n''')
 
 
-def _cluster_start(raw, position):
+def _cluster_start(raw, position, check=lambda: None):
+    steps = 0
     while position > 0 and position < len(raw) and (
             category(raw[position]).startswith('M') or raw[position] == '\u200d'
             or raw[position - 1] == '\u200d'
             or raw[position - 1:position + 1] == '\r\n'):
         position -= 1
+        steps += 1
+        if steps % 256 == 0:
+            check()
     return position
 
 
-def _cluster_end(raw, position):
+def _cluster_end(raw, position, check=lambda: None):
+    steps = 0
     while 0 < position < len(raw) and (
             category(raw[position]).startswith('M') or raw[position] == '\u200d'
             or raw[position - 1] == '\u200d'
             or raw[position - 1:position + 1] == '\r\n'):
         position += 1
+        steps += 1
+        if steps % 256 == 0:
+            check()
     return position
 
 
@@ -180,7 +188,7 @@ def _lexical_focus(raw, start, end, query, budget, check, *, groups_override=Non
         _close_owned(index, primary, 'excerpt index')
 
 
-def _window(raw, start, end, budget, *, sentence):
+def _window(raw, start, end, budget, *, sentence, check=lambda: None):
     # Never truncate an exact literal match or a token-bounded semantic window.
     # A short semantic result can therefore exceed the preferred character size.
     budget = max(budget, end - start)
@@ -198,7 +206,7 @@ def _window(raw, start, end, budget, *, sentence):
                           len(raw) if right == len(raw) else None)
         if (sentence_left is not None and sentence_right is not None
                 and sentence_left <= start < end <= sentence_right):
-            return _cluster_start(raw, sentence_left), _cluster_end(raw, sentence_right)
+            return _cluster_start(raw, sentence_left, check), _cluster_end(raw, sentence_right, check)
 
     # Keep words at the outer boundaries when space permits, without losing the
     # required source span. All whitespace inside the final slice stays intact.
@@ -210,7 +218,7 @@ def _window(raw, start, end, budget, *, sentence):
         boundaries = list(re.finditer(r'\s+', raw[end:right]))
         if boundaries:
             right = end + boundaries[-1].start()
-    return _cluster_start(raw, left), _cluster_end(raw, right)
+    return _cluster_start(raw, left, check), _cluster_end(raw, right, check)
 
 
 def presentation_span(raw, hit, query, result_mode, *, check=lambda: None):
@@ -256,6 +264,6 @@ def presentation_span(raw, hit, query, result_mode, *, check=lambda: None):
         if focus is not None:
             start, end = focus
     check()
-    result = _window(raw, start, end, budget, sentence=result_mode == 'short')
+    result = _window(raw, start, end, budget, sentence=result_mode == 'short', check=check)
     check()
     return result
