@@ -8517,7 +8517,19 @@
         "Weakref-only dialog completion handoff; avoid retaining closed dialog while native WinMM call remains blocked.",
         "Regression for process-wide single-flight, asynchronous no-device UI fallback, and collection of closed dialog."
       ],
-      "review_status": "Diff inspected; not merged, not pushed to #4397, and not qualified by full CI."
+      "review_status": "Four-path diff inspected; proposed lock and weakref design passes separate minimal harness. Full repository tests and exact-head CI have not run.",
+      "helper_replay": {
+        "process_wide_nonblocking_lock": {
+          "result": "PASS",
+          "peak_concurrent_calls": 1,
+          "competing_request": "bounded TimeoutError rejection while first call owns lock"
+        },
+        "weakref_callback_lifetime": {
+          "result": "PASS",
+          "closed_dialog_collectible_while_future_remains_pending": true
+        },
+        "scope": "separate minimal Python harness of the prepared successor's lock/weakref design; not execution of commit 542663b, repository pytest, GitHub Actions, native WinMM or Windows device acceptance"
+      }
     }
   },
   "res15_apstep31_d08_process_lock_and_weakref_prepared_successor_20261214": {
