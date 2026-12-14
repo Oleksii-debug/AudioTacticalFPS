@@ -166,7 +166,8 @@ class NotificationSchedule:
                 continue
             signature = self.signature(event)
             last_time, last_signature = self._sent.get(event.operation_id, (-math.inf, None))
-            repeating = event.state == 'running' and event.percent is None
+            repeating = (event.state == 'running' and event.percent is None
+                         and event.transition not in ('pause', 'resume'))
             if signature == last_signature and not repeating:
                 continue
             boundary = event.terminal or event.transition in ('pause', 'resume')

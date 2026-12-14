@@ -585,3 +585,44 @@ def test_notification_configure_suppresses_retained_resume_before_worker_wakes(s
         if worker._thread is not None:
             worker._thread.join(3)
             assert not worker._thread.is_alive()
+
+@pytest.mark.parametrize('suppressed', [
+    {'quiet': True}, {'muted': True}, {'mode': 'off'}, {'volume': 0},
+], ids=['quiet', 'mute', 'off', 'zero-volume'])
+def test_notification_configure_does_not_replay_retained_resume_after_throttle_window(suppressed):
+    hub = ProgressHub()
+    retained = hub.start('Retained operation')
+    retained.pause()
+    retained.resume()
+    live = hub.start('Current operation', total=10)
+    active = ProgressPreferences(mode='beep')
+    expected = cue_wav(live.event, volume=active.volume)
+    received, emitted = [], threading.Event()
+    ticks = iter((100.0, 100.0, 100.3))
+
+    def clock():
+        return next(ticks, 100.6)
+
+    class Output:
+        def beep(self, raw, *, cancelled):
+            received.append(raw)
+            emitted.set()
+
+    worker = NotificationWorker(active, output=Output(), clock=clock)
+    try:
+        # First clock value belongs to the suppressed configure operation.
+        # The first worker tick is still within the 250ms transition throttle;
+        # the next tick crosses it and must not replay the retained Resume cue.
+        with worker._condition:
+            worker.offer(hub.snapshot())
+            worker.configure(replace(active, **suppressed))
+            worker.configure(active)
+        assert emitted.wait(3), 'The current operation must still notify.'
+        time.sleep(.35)
+        assert received == [expected]
+        assert worker.error == ''
+    finally:
+        worker.close()
+        if worker._thread is not None:
+            worker._thread.join(3)
+            assert not worker._thread.is_alive()
