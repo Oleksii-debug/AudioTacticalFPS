@@ -4480,7 +4480,7 @@
     "pr": 4340,
     "branch": "res04/monitor-process-control-cleanup-20261214",
     "base_branch": "resonance/product-completion-current-20261204",
-    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "base_sha": "9d74d662edea048b4ca6510476959e250a28c57c",
     "head_sha": "0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
     "tree_sha": "c931731517914fb872e6a4640546edd433932ad1",
     "blobs": {
@@ -4516,13 +4516,20 @@
     "verified_scope": "Both cleanup handlers now catch ordinary Exception only. Ordinary cleanup failures remain chained under the original startup/validation failure; process-control exceptions raised by cleanup propagate. Existing native reserve workflow selects test_recording_monitor.py and now triggers on this branch.",
     "not_verified": "Full repository pytest, exact Windows/Linux source job receipts, physical microphone, native output/listening, installed application, NVDA and D04-B/D04-C acceptance.",
     "overlap": "Disjoint from #4169/#4316 PCM-read settlement changes and from merged #4138's ordinary cleanup-retry behavior. Reconcile by exact function preimages when composing; do not merge competing copies.",
-    "next_action": "Inspect Windows and Ubuntu jobs for runs 49295507018 and 49295522865, preserve any failures, then re-read current #2204 preimages and compose this exception-boundary fix with #4169/#4316 only after exact gates pass. Keep D04-B/D04-C open.",
+    "next_action": "Inspect Windows and Ubuntu jobs for runs 49295507018 and 49295522865, preserve any failures, then re-read current #2204 preimages at 9d74d662edea048b4ca6510476959e250a28c57c and compose this exception-boundary fix with #4169/#4316 only after exact gates pass. Keep D04-B/D04-C open.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295507018",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295522865"
-    ]
+    ],
+    "previous_base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr_api_reported_base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "verified_current_receiver_preimages": {
+      "carr-library/src/carr_library/audio/recording_monitor.py": "ddd57a58ad137017b5a4886a531b7c5b107dae5c",
+      "carr-library/tests/audio/test_recording_monitor.py": "d7748b2482613c2ba0ff8ed39acdc3a1803b6dc1",
+      ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
+    }
   },
   "updated_utc": "2026-12-14T13:20:33.288Z"
 }
