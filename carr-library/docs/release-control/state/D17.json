@@ -5017,7 +5017,12 @@
       "run_id": 49263650054,
       "status": "QUEUED"
     },
-    "next_action": "Consume exact-head run 49289548082; require both Windows and Ubuntu source jobs to pass and inspect their primary logs. Separately consume #4324 run 49263650054. Only after both gates PASS, re-read current #2204 preimages, compose the qualified P8 delta and #4324 file_publication change, then atomically reseal source-lock.json and prepare_p8_windows.py. Do not receive stale donor directly, download resources, or promote D17-B/D17-C from source-only evidence."
+    "next_action": "Consume exact-head run 49289548082; require both Windows and Ubuntu source jobs to pass and inspect their primary logs. Separately consume #4324 run 49263650054. Only after both gates PASS, re-read current #2204 preimages, compose the qualified P8 delta and #4324 file_publication change, then atomically reseal source-lock.json and prepare_p8_windows.py. Do not receive stale donor directly, download resources, or promote D17-B/D17-C from source-only evidence. Preserve review 6331318968; do not promote until exact dual-OS run 49289548082 passes and #4324 run 49263650054 passes, followed by live receiver preimage reconciliation and atomic two-file P8 reseal.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#pullrequestreview-6331318968"
+    ],
+    "verified_scope": " Independent scoped source review 6331318968 confirmed bounded_close records process-control interruption and parent publication gate rejects any recorded process_control even after a successful cleanup retry; review is limited to the P8 cleanup/publication files, not the 326-file receiver PR.",
+    "review_status": "SCOPED_SOURCE_REVIEW_NO_BLOCKER_ON_CURRENT_FIX"
   },
   "res15_p8_reseal_preflight_after_cancel_20261214": {
     "status": "READ_ONLY_PREFLIGHT_COMPLETE_CI_PENDING",
