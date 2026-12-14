@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:26:29.726Z",
+  "updated_utc": "2026-12-14T14:30:41.739Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -9151,7 +9151,7 @@
     "no_product_acceptance": true
   },
   "latest_apstep20_execution": {
-    "recorded_utc": "2026-12-14T14:26:29.726Z",
+    "recorded_utc": "2026-12-14T14:30:41.739Z",
     "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "receiver_tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
     "current_product_run": {
@@ -9249,7 +9249,7 @@
         "verified_scope": "27 new regressions: 16 suppression boundary + 4 immediate Resume + 4 delayed Resume + 3 native player-close process-control; five existing settlement cases retained."
       }
     ],
-    "acceptance": "All exact source runs remain queued/pending; current exact-head product run 49307245062 is PENDING with zero direct jobs. No terminal source/native/install PASS or FAIL is available. D03-B remains IN_PROGRESS; D08-C and D16-B remain BLOCKED on their manual/native scopes. No CEU promotion or release acceptance.",
+    "acceptance": "One integrated source regression subgate is PASS: PR #4258 exact two-process file/directory publication test, both Linux and Windows, artifacts independently inspected and current receiver blob identities matched. This does not complete D17-B: the exact-head product parent run 49307245062 is still PENDING with zero jobs, and remaining source/native/installed/end-to-end/package/authorization criteria remain open. No CEU promotion.",
     "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.",
     "parent_source_admission": {
       "run_id": 49307257225,
@@ -9264,6 +9264,57 @@
       "pending": 3,
       "skipped": 8,
       "terminal_fail": 0
+    },
+    "integrated_source_regression": {
+      "status": "PASS_INTEGRATED_SUBGATE_ONLY",
+      "pr": 4258,
+      "source_head_sha": "fdd062c2935a20d2a032e3a5603fab795cd738c3",
+      "receiver_merge_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "run_id": 49252808854,
+      "artifacts": [
+        {
+          "id": 16759158882,
+          "os": "ubuntu-24.04",
+          "sha256": "fe19c51eb5d95c543d24526658ddf8096ffab780bc99f6b06448f52c7704e547",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "duration_seconds": 0.09
+        },
+        {
+          "id": 16759653354,
+          "os": "windows-2022",
+          "sha256": "ecbcb7746e982579a7783c8469382ac29676c5376c6d29c13f8a966ef1cb9ad8",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "duration_seconds": 0.2
+        }
+      ],
+      "tested_blobs": {
+        "carr-library/src/carr_library/file_publication.py": {
+          "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+          "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+        },
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py": {
+          "git_blob": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+          "sha256": "8d8b4a6f38077c592f629d7e74f855cb4c99d7ea867ca0cf00cfaff62af408aa"
+        }
+      },
+      "junit_cases": [
+        "test_two_actual_publishers_preserve_winner_and_recover_loser[file]",
+        "test_two_actual_publishers_preserve_winner_and_recover_loser[directory]"
+      ],
+      "verified_scope": "Both artifact ZIPs were downloaded and inspected; identity.json source commit and Git blob IDs match the current receiver. JUnit: 2 tests, 0 failures, 0 errors, 0 skips on each OS. This is a two-real-subprocess source regression only, not installation or release.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4258",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+      ],
+      "accepted_new_ceus": 0,
+      "full_d17b_status": "IN_PROGRESS"
     }
   }
 }
