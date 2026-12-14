@@ -59,7 +59,9 @@ class StreamedTextIngest(Ingest):
         _, plan = self._source(root, relative, cancelled=cancelled)
         settings = canonical(self.profile.configuration())
         job = digest(canonical([workspace, edition, plan.digest, settings]))
+        check_cancelled(cancelled)
         with self.transaction():
+            check_cancelled(cancelled)
             self.db.execute('INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
                 (job, workspace, edition, plan.digest, settings, len(plan.fragments),
                  self._active(workspace, edition), 'pending', None))
@@ -67,6 +69,7 @@ class StreamedTextIngest(Ingest):
             if (previous['edition'], previous['asset'], previous['config'], previous['count']) != (
                     edition, plan.digest, settings, len(plan.fragments)):
                 raise IngestError('streamed journal identity changed')
+            check_cancelled(cancelled)
         return job
 
     def retry(self, workspace, job):
