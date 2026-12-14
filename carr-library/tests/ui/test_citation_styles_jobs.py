@@ -727,3 +727,99 @@ def test_close_during_regeneration_never_submits(form, stage):
     assert len(calls) == {'consent': 0, 'source': 1, 'destination': 2}[stage]
     for picker in calls:
         picker.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('stage', ['consent', 'source', 'destination'])
+@pytest.mark.parametrize('change', ['different', 'restored'])
+def test_superseded_regeneration_requires_new_consent(form, tmp_path, stage, change):
+    from zipfile import ZipFile
+    from carr_library.application import LibraryApp
+    from carr_library.citations.bibliography_workbench import BibliographyWorkbench
+    from carr_library.citations.documents import read_citation_docx
+    from tests.citations.test_regeneration import make_document
+
+    style = 'harvard' if change == 'different' else 'chicago-note'
+    source, _ = make_document(tmp_path, style=style, locator='12')
+    before, snapshot = source.read_bytes(), read_citation_docx(source)
+    target = tmp_path / 'regenerated.docx'
+    app = LibraryApp(form.private)
+    workspace = app.create_workspace('Retained citation library')
+    dialog = form.dialog
+    dialog.workbench.regenerate_document = BibliographyWorkbench(
+        N(workspace=workspace, library=app)).regenerate_document
+    old_selection = dialog.style_choice.GetSelection()
+    stale, pickers = True, []
+
+    def mutate(name):
+        if stale and name == stage:
+            dialog.style_choice.SetSelection((old_selection + 1) % len(dialog.styles))
+            dialog.on_options_changed()
+            if change == 'restored':
+                dialog.style_choice.SetSelection(old_selection)
+                dialog.on_options_changed()
+
+    def question(*args, **kwargs):
+        def accept():
+            mutate('consent')
+            return form.wx.ID_YES
+        picker = N(ShowModal=accept, Destroy=Mock())
+        pickers.append(picker)
+        return picker
+
+    def file_picker(*args, **kwargs):
+        name = 'source' if kwargs['style'] == (form.wx.FD_OPEN | form.wx.FD_FILE_MUST_EXIST) else 'destination'
+        def accept():
+            mutate(name)
+            return form.wx.ID_OK
+        picker = N(ShowModal=accept, GetPath=lambda: str(source if name == 'source' else target),
+                   Destroy=Mock())
+        pickers.append(picker)
+        return picker
+
+    form.wx.MessageDialog.side_effect = question
+    form.wx.FileDialog.side_effect = file_picker
+    dialog.on_regenerate()
+    for picker in pickers:
+        picker.Destroy.assert_called_once_with()
+    # Observe the real consumer if the obsolete request was incorrectly queued.
+    if form.executor.calls:
+        form.executor.finish(0)
+        form.drain()
+    assert not target.exists(), 'superseded modal actually published DOCX'
+    assert not form.executor.calls and dialog.pending is None and dialog.regenerate_button.enabled
+    assert source.read_bytes() == before
+
+    stale = False
+    pickers.clear()
+    dialog.on_regenerate()
+    assert len(form.executor.calls) == 1
+    form.executor.finish(0)
+    form.drain()
+    assert target.exists() and dialog.pending is None and dialog.regenerate_button.enabled
+    assert source.read_bytes() == before and read_citation_docx(target) == snapshot
+    with ZipFile(source) as old, ZipFile(target) as new:
+        assert old.read('word/document.xml') == new.read('word/document.xml')
+        if style == 'chicago-note':
+            assert old.read('word/endnotes.xml') == new.read('word/endnotes.xml')
+    for picker in pickers:
+        picker.Destroy.assert_called_once_with()
+
+
+def test_old_regeneration_picker_failure_preserves_new_preview(form):
+    dialog = form.dialog
+    accepted = N(ShowModal=lambda: form.wx.ID_YES, Destroy=Mock())
+    form.wx.MessageDialog.return_value = accepted
+
+    def fail():
+        dialog.style_choice.SetSelection(1)
+        dialog.on_options_changed()
+        dialog.on_preview()
+        raise RuntimeError('Old native picker failed')
+
+    picker = N(ShowModal=fail, Destroy=Mock())
+    form.wx.FileDialog.return_value = picker
+    dialog.on_regenerate()
+    assert len(form.executor.calls) == 1 and dialog.pending is form.executor.calls[0][3]
+    assert not dialog.generate.enabled and 'Old native picker failed' not in dialog.status.value
+    picker.Destroy.assert_called_once_with()
+    accepted.Destroy.assert_called_once_with()
