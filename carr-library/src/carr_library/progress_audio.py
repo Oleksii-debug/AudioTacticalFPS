@@ -404,40 +404,50 @@ class NotificationWorker:
                         foreground=self._foreground, media_active=self._media_active))
 
     def _run(self):
-        while True:
+        try:
+            while True:
+                with self._condition:
+                    if self._closed:
+                        return
+                    preferences = self._preferences
+                    event = self._schedule.choose(tuple(self._events.values()), preferences,
+                        now=self._clock(), foreground=self._foreground, media_active=self._media_active)
+                    if event is None:
+                        self._condition.wait(timeout=.25 if self._events else None)
+                        continue
+                    revision = self._revision
+                    self._active_output = True
+                cancelled = lambda: self._cancelled(revision, event)
+                try:
+                    if preferences.mode in ('beep', 'beep_speech') and not cancelled():
+                        self._output.beep(cue_wav(event, volume=preferences.volume), cancelled=cancelled)
+                    if preferences.mode in ('speech', 'beep_speech') and not cancelled():
+                        self._output.speak(speech_text(event, preferences.voice_language or 'en'),
+                            volume=preferences.volume, cancelled=cancelled,
+                            selection=(preferences.voice_id, preferences.voice_language, preferences.voice_fingerprint))
+                except Exception as exc:
+                    # Expected preemption (quiet, new operation, content playback)
+                    # is not a failed voice and must not overwrite newer settings.
+                    # Settle the cancellation decision and preference write under
+                    # the same lock so a concurrent configure cannot be overwritten.
+                    with self._condition:
+                        if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
+                            self._error = 'Progress audio unavailable: ' + ' '.join(str(exc).split())[:300]
+                            self._preferences = replace(self._preferences, mode='off')
+                            self._revision += 1
+                finally:
+                    with self._condition:
+                        self._active_output = False
+                        self._condition.notify_all()
+        finally:
+            # Process-control signals deliberately escape the audio worker. If
+            # one terminates it unexpectedly, clear only the dead worker slot so
+            # a later progress event can start a fresh worker. Normal close keeps
+            # the thread reference available for its caller to join.
             with self._condition:
-                if self._closed:
-                    return
-                preferences = self._preferences
-                event = self._schedule.choose(tuple(self._events.values()), preferences,
-                    now=self._clock(), foreground=self._foreground, media_active=self._media_active)
-                if event is None:
-                    self._condition.wait(timeout=.25 if self._events else None)
-                    continue
-                revision = self._revision
-                self._active_output = True
-            cancelled = lambda: self._cancelled(revision, event)
-            try:
-                if preferences.mode in ('beep', 'beep_speech') and not cancelled():
-                    self._output.beep(cue_wav(event, volume=preferences.volume), cancelled=cancelled)
-                if preferences.mode in ('speech', 'beep_speech') and not cancelled():
-                    self._output.speak(speech_text(event, preferences.voice_language or 'en'),
-                        volume=preferences.volume, cancelled=cancelled,
-                        selection=(preferences.voice_id, preferences.voice_language, preferences.voice_fingerprint))
-            except Exception as exc:
-                # Expected preemption (quiet, new operation, content playback)
-                # is not a failed voice and must not overwrite newer settings.
-                # Settle the cancellation decision and preference write under
-                # the same lock so a concurrent configure cannot be overwritten.
-                with self._condition:
-                    if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
-                        self._error = 'Progress audio unavailable: ' + ' '.join(str(exc).split())[:300]
-                        self._preferences = replace(self._preferences, mode='off')
-                        self._revision += 1
-            finally:
-                with self._condition:
-                    self._active_output = False
-                    self._condition.notify_all()
+                if not self._closed and self._thread is threading.current_thread():
+                    self._thread = None
+                self._condition.notify_all()
 
     def close(self):
         with self._condition:
