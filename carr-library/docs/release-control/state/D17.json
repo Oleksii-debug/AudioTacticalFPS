@@ -1482,8 +1482,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320266779",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959"
       ],
-      "blocker": "D17-B IN_PROGRESS: original P8 parity FAIL and independent V3-08 quality FAIL remain. Exact #3933 run49289548082 and #4324 run49263650054 are still QUEUED; coupled reseal has not been performed. Current #2204 receiver is 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; product completion run49307245062 is PENDING with zero direct jobs, parent source-admission run49307257225 is QUEUED but final build/install NOT_RUN. D18 linguistic/rights evidence, already-sealed model bundles, authorized native Linux executor, physical/manual gates and final permission remain. D17-C BLOCKED.\nConfirmed live receiver incompatibility: windows_job.py contains _kernel() but lacks GetCurrentProcess/GetProcessAffinityMask declarations, _job_limits(), _verify_job_limits(), and JobProcess memory_limit_bytes/cpu_count kwargs; P8 source-lock.json, prepare_p8_windows.py, p8_resource_transform.py, semantic_p8_registry.py, prepare_p8_qwen3_scoring_head.py and test_windows_job_limits.py are absent from receiver. Exact donor runs #3933/49289548082 and #4324/49263650054 remain QUEUED. Do not transplant the broad donor; compose only the P8 delta after both exact gates pass.",
-      "next_action": "Use current receiver #2204 SHA 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2/tree 16292b340bd6c080ac85c962676d064ac4141a1c; canonical remains 34f3299ec880fcd076fa4d595ccf82587cf466c2. Consume exact P8 source gates #3933 run49289548082 (4134a16f...) and #4324 run49263650054 (da406917...) and inspect both OS primary logs. Then re-read all 12 pins, 14 staged paths and live receiver preimages; compose only P8-specific delta with file_publication.py, atomically reseal source-lock.json and prepare_p8_windows.py, and run the composed source/native gate on authorized executor. Parent admission 49307257225 is only source admission; final build/install NOT_RUN. Product run49307245062 is pending zero jobs. Do not acquire/download model resources; preserve original P8 parity FAIL and V3-08 quality FAIL. Keep D17-B IN_PROGRESS and D17-C BLOCKED. No transplant of the five #3045 postimages is required; they are already byte-identical in the receiver. Do not blindly merge the four canonical ancestry commits.\n\n2026-12-14T14:56Z — superseding live receiver diagnosis from #2204 comments 7703114631/7703173197. Exact receiver windows_job.py blob 64953a31f6949c9f85ff5a2c6426f6126715e473 contains _kernel() but its WinDLL signatures omit GetCurrentProcess and GetProcessAffinityMask; it lacks _job_limits(), _verify_job_limits(), and JobProcess(memory_limit_bytes=..., cpu_count=...). The #3933 donor supplies these APIs; three additional pinned P8 source/test files are absent from the receiver. Do not transplant the 326-file donor. Exact #3933 run 49289548082 and #4324 run 49263650054 remain the required pending gates. After both terminal PASS, inspect both OS primary logs, re-read all 12 pins/14 staged paths and live receiver preimages, compose only the P8-specific source/test/API delta plus publication-NUL fix, atomically reseal source-lock.json via prepare_p8_windows.py, and run the composed source/native gate on the authorized executor. Product run 49307245062 remains PENDING/zero jobs; parent admission 49307257225 remains QUEUED and is source-admission only. No final build/install.\n\n2026-12-14T14:58Z — correction to the previous API diagnosis, independently verified by exact GitHub blobs. Receiver windows_job.py DOES contain _kernel() (blob 64953a31f6949c9f85ff5a2c6426f6126715e473, line 65); its WinDLL signature table omits GetCurrentProcess and GetProcessAffinityMask, and the receiver has no _job_limits(), _verify_job_limits(), or JobProcess memory_limit_bytes/cpu_count kwargs. Donor #3933 adds these. Exact receiver 9161bd33 was checked for all donor P8 inputs: source-lock.json, prepare_p8_windows.py, p8_resource_transform.py, semantic_p8_registry.py, prepare_p8_qwen3_scoring_head.py, and tests/audio/test_windows_job_limits.py are all absent (donor paths exist). #4324 file_publication.py NUL guard is also absent from receiver blob 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8; donor adds explicit encoded-path NUL rejection. The P8 lock pins the pre-fix file digest, so after both exact donor gates PASS, apply only verified P8 paths plus publication fix, then run prepare_p8_windows.py to reseal source-lock and qualify the composed source/native head. Correction comment: https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7703475821.\n2026-12-14 RES-14: superseding exact #3933 controller reseal after process-control correction. Current donor 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2, #4324 da4069177a307a67f5e945e047b25af37e491a89, live product 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2. Current lock preimage 2428085413f5b4191e7d9848d0ec58bb435d904e remains exact; controller now a204a3c8079b7ca4c5eac71c8f1269a3841ff45a / SHA256 e59cb6b38c6ddb370f9030969798058444d63f1ee3899352d6964525b1f8b923 / 50422 UTF-8 bytes. Computed and reversibly verified updated lock digest dfe0769f1b09853b553594a08f8bb01b5b9719bc5f0de0919755a6a723872fb8 and CURRENT controller postimage SHA256 776050735650aca9e071619b31377ca3d30b2b2f69db8e5d74b0c579398214b1 (50422 bytes). Old controller postimage 90dca1d8 is superseded; never copy it over the newer cleanup fix. Only one lock row and one constant change. Exact jobs 49289548082 and 49263650054 still queued; no applied reseal, code integration, model download, final build or CEU. https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7703914478 Require terminal PASS for both exact donor runs, then current 12-pin/14-staged-path composition and dependent source/native gate; preserve process-control guard and existing exclusive publication workflow.\n\n2026-12-14T15:20Z — new receiver-side staging PR #4354 inspected. Exact base is receiver HEAD 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; head 50e0d3f3f6e39d4a2f2a2c1a68d9b9c7a0c4f7a1; diff is exactly three paths: resonance-product-completion workflow selector, packaging/prepare_p8_windows.py, and file_publication.py NUL guard. This is a preparation/publication candidate only: it does not add the missing P8 windows_job compatibility methods or the three pinned P8 source modules/test, so it cannot close D17-B. Exact source-admission run 49320266779 remains PENDING with zero jobs. Keep #4354 as candidate; after #3933/#4324 prerequisites pass, re-read all 12 pins/14 staged paths, compose the exact P8 source delta, reseal source-lock with prepare_p8_windows.py, and run the composed source/native gate.\nConsume exact #4355 product source/installed/native results when terminal; preserve #4324 and #4350 additive changes, recheck current #2204 and package-origin contract before expected-head reception. Do not separately re-dispatch. #4354 live metadata is RES-03 dialogue at 36f2c5bb, not P8; do not rely on the inconsistent earlier #4354 attribution without rechecking exact PR/run identity.",
+      "blocker": "Original P8 parity FAIL and independent V3-08 quality FAIL remain. Exact P8 runs #3933 (49289548082; Windows/Ubuntu jobs 151653077404/151653077604) and #4324 (49263650054; Ubuntu/Windows jobs 151563709846/151563710633) remain QUEUED. Product run 49321064000 is PENDING with zero jobs on first parent 277857a, not live receiver 45d5af1; old run 49307245062 is CANCELLED with zero jobs on 9161bd3. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. Live receiver advanced to 45d5af1 / tree 85e029a. D17-B remains IN_PROGRESS.",
+      "next_action": "Consume only the existing exact P8 runs 49289548082 and 49263650054; inspect both Windows/Ubuntu primary logs and JUnit and require terminal PASS. Then re-read all 12 pinned inputs, 14 staged paths and live #2204 receiver preimages. Live receiver is now 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa / tree 85e029a39a6aaf243b7254ad43ca56f67957cbbf; canonical remains 34f3299ec880fcd076fa4d595ccf82587cf466c2. Do not reseal while product run 49321064000 remains pending (it is on first parent 277857a, not current head) or while either P8 run is queued. Current-head parent admission 49321095437 is source-only; final build/install NOT_RUN. After both P8 PASS, compose only the P8-specific delta with file_publication.py, atomically reseal source-lock.json and prepare_p8_windows.py, then run the composed source/native gate on an authorized executor. Do not acquire/download model resources; preserve original P8 parity FAIL and V3-08 quality FAIL. Keep D17-B IN_PROGRESS and do not promote D17-C.",
       "updated_utc": "2026-12-14T15:26:18Z",
       "component_completions": [
         {
@@ -4913,8 +4913,8 @@
       "verified_scope": "Historical #2227 owner installation does not certify the final candidate. The #3866 signed-copy verification component is DONE at c74f6407; native trust was exercised only on an exact pinned upstream fixture. Production signing and actual final-product acceptance remain NOT_RUN.",
       "pending_pr": null,
       "pending_run": null,
-      "blocker": "D17-B incomplete; no exact final signed artifact with actual installation, NVDA, update and rollback evidence. D17-B remains IN_PROGRESS; full product run49307245062 is pending zero jobs and parent admission49307257225 is source-only with final build/install NOT_RUN. Signing, physical/listening and original final acceptance remain unfulfilled.",
-      "next_action": "After D17-B, qualify the exact signed Windows package and preserve user-data hashes through clean install, offline startup, NVDA and rollback. Proceed with already authorized development and native installation while recording the actual scope of each result.",
+      "blocker": "D17-B remains IN_PROGRESS: exact P8 gates 49289548082 and 49263650054 are still QUEUED. Current receiver 45d5af1 has no observed current-head full product run; product run 49321064000 is pending with zero jobs on parent 277857a, and parent admission 49321095437 is queued source-only with final build/install NOT_RUN. No exact final signed artifact, clean install, offline startup, NVDA, update or rollback evidence.",
+      "next_action": "Only after D17-B is accepted on an exact receiver SHA, qualify the exact signed Windows package. Preserve user-data hashes through clean install, offline startup, NVDA, A-to-B update, interrupted recovery, repair and rollback. Record actual environment and artifacts; do not infer completion from source-only admission or ancestor success.",
       "updated_utc": "2026-12-10T08:46:55Z",
       "component_completions": [
         {
@@ -4978,7 +4978,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:21:09.812Z",
+  "updated_utc": "2026-12-14T15:29:13.062Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7051,5 +7051,91 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784903"
     ],
     "updated_utc": "2026-12-14T15:27:06Z"
+  },
+  "res15_apstep26_live_receiver_reconcile_after_res07_merge_20261214": {
+    "status": "LIVE_RECEIVER_MOVED_45D5; PRODUCT_RUN_PENDING_ON_STALE_FIRST_PARENT; P8_GATES_QUEUED; NO_CEU_PROMOTION",
+    "observed_utc": "2026-12-14T15:29:13.062Z",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "parents": [
+        "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "e71955e8ab49587a3f261060de4f5db5e2b88c96"
+      ],
+      "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+    },
+    "movement_from_previous_observation": {
+      "previous_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "ahead_by": 11,
+      "behind_by": 0,
+      "changed_paths": 4,
+      "commit": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "commit_message": "RES-07: receive qualified official Ubuntu APT fixture admission"
+    },
+    "runs": {
+      "stale_cancelled_product": {
+        "id": 49307245062,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "jobs": 0
+      },
+      "product_on_first_parent": {
+        "id": 49321064000,
+        "head_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "status": "pending",
+        "jobs": 0,
+        "current_head": false
+      },
+      "current_head_parent_admission": {
+        "id": 49321095437,
+        "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151764291356,
+            "name": "Source admission only / final build and install NOT_RUN",
+            "status": "queued"
+          }
+        ]
+      },
+      "p8_prerequisites": [
+        {
+          "pr": 3933,
+          "run_id": 49289548082,
+          "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+          "status": "queued",
+          "jobs": [
+            151653077404,
+            151653077604
+          ]
+        },
+        {
+          "pr": 4324,
+          "run_id": 49263650054,
+          "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+          "status": "queued",
+          "jobs": [
+            151563709846,
+            151563710633
+          ]
+        }
+      ]
+    },
+    "decision": "Do not mutate #2204, do not reseal P8 and do not promote D17-B/D17-C. The current receiver has moved; the only product run is pending on its first parent and has no jobs, while P8 exact runs remain queued. Parent admission on live head is source-only.",
+    "next_action": "Wait on the existing P8 jobs and source admission. Once P8 runs are terminal PASS, re-read all 12 pins, 14 staged paths and live receiver preimages, then perform only the narrow P8-specific two-file reseal and authorized source/native qualification. Require a full current-head product gate and installed/manual evidence before D17-C.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321064000",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321095437",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
+    ],
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
