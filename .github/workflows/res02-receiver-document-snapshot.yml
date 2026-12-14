@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - resonance/res02-receiver-document-snapshot-20261209
+      - resonance/res02-receiver-original-view-stop-20261214-apstep11
 
 permissions:
   contents: read
@@ -90,6 +91,9 @@ jobs:
               stream.write('PYTHONPATH=' + os.pathsep.join((str(source), str(root))) + '\n')
           paths = ('src/carr_library/native_file_metadata.py',
                    'src/carr_library/reader/narration_text.py',
+                   'src/carr_library/reader/source_file.py',
+                   'tests/reader/test_res02_source_view_cancel.py',
+                   'tests/reader/test_streamed_source_view.py',
                    'tests/reader/test_res02_document_native_freshness.py',
                    'tests/test_reader_document_admission.py')
           receipt = {'commit': os.environ['EXPECTED_SOURCE_SHA'], 'python': sys.version,
@@ -112,6 +116,8 @@ jobs:
             tests/reader/test_narration_empty_and_digest.py \
             tests/reader/test_res02_draft_metadata_publication.py \
             tests/reader/test_narration.py \
+            tests/reader/test_res02_source_view_cancel.py \
+            tests/reader/test_streamed_source_view.py \
             tests/ui/test_narration_editor.py \
             tests/audio/test_res04_managed_admission.py \
             tests/citations/test_documents.py \

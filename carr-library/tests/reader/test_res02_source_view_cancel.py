@@ -128,3 +128,79 @@ def test_successful_held_reader_preserves_bytes(tmp_path, monkeypatch):
     with m._held_verified_file(path, sha256(data).hexdigest(), len(data), lambda: False) as check:
         check()
     assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('route', ['held', 'copy'])
+@pytest.mark.parametrize('observation', ['short', 'extra', 'digest', 'valid'])
+@pytest.mark.parametrize('stop', [False, True])
+def test_original_read_settles_stop_before_classifying_bytes(tmp_path, monkeypatch, route, observation, stop):
+    data = 'Український оригінал. English.\r\n'.encode()
+    path = tmp_path / 'original.txt'
+    path.write_bytes(data)
+    directory = tmp_path / 'views'
+    directory.mkdir()
+    target = directory / 'copy.txt'
+    digest = sha256(data).hexdigest()
+    stopped, inject, seen, handed = [False], [True], [], []
+    real_reader = m.verified_reader
+
+    @contextmanager
+    def reader(selected, **kwargs):
+        with real_reader(selected, **kwargs) as stream:
+            class Observed:
+                def fileno(self):
+                    return stream.fileno()
+
+                def read(self, size):
+                    if stopped[0]:
+                        forbidden()
+                    result = stream.read(size)
+                    boundary = size != 1 if observation == 'short' else size == 1
+                    if inject[0] and boundary:
+                        seen.append(size)
+                        stopped[0] = stop
+                        if observation == 'short':
+                            return b''
+                        if observation == 'extra':
+                            return b'!'
+                    return result
+            yield Observed()
+
+    monkeypatch.setattr(m, 'verified_reader', reader)
+    # The native timestamp API is independent of this injected read boundary.
+    monkeypatch.setattr(m, 'stream_change_time', lambda stream: 0)
+
+    def consume(expected):
+        if route == 'held':
+            with m._held_verified_file(path, expected, len(data), lambda: stopped[0]) as check:
+                check()
+                handed.append(True)
+        else:
+            original = m._FileOriginal(path, expected, 'text/plain', len(data), None,
+                                       m.file_identity(path.stat()))
+            m._prepare_streamed_view(directory, target, original, lambda: stopped[0])
+
+    expected = '0' * 64 if observation == 'digest' else digest
+    if stop or observation != 'valid':
+        with pytest.raises(InterruptedError if stop else ValueError):
+            consume(expected)
+        assert not handed and not list(directory.iterdir())
+    else:
+        consume(expected)
+        assert handed == ([True] if route == 'held' else [])
+        if route == 'copy':
+            assert target.read_bytes() == data
+            target.unlink()
+    assert len(seen) == 1
+    assert path.read_bytes() == data
+
+    # Explicit retry must still use the same intact source bytes.
+    stopped[0], inject[0] = False, False
+    handed.clear()
+    consume(digest)
+    if route == 'held':
+        assert handed == [True] and not list(directory.iterdir())
+    else:
+        assert list(directory.iterdir()) == [target]
+        assert target.read_bytes() == data and not target.samefile(path)
+    assert path.read_bytes() == data
