@@ -107,14 +107,17 @@ def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
     with path.open('rb') as stream:
         stream.seek(2)
 
+        # Fixed-header Stop checkpoints run before the bounded frame walk.
+        stop_after = 36 + (4 if indexed else 3)
+
         def cancelled():
             offsets.append(stream.tell())
-            return mode == 'cancel' and len(offsets) == 36
+            return mode == 'cancel' and len(offsets) == stop_after
 
         if mode == 'cancel':
             with pytest.raises(InterruptedError):
                 check_mp3_extent(stream, cancelled=cancelled)
-            assert len(offsets) == 36
+            assert len(offsets) == stop_after
             assert 32 * _FRAME_BYTES < offsets[-1] <= 4 * 32 * _FRAME_BYTES + _FRAME_BYTES
         elif mode == 'partial' or (mode == 'missing' and indexed):
             with pytest.raises(AudioError, match='declared MP3'):
@@ -122,11 +125,20 @@ def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
         else:
             check_mp3_extent(stream, cancelled=cancelled)
         assert stream.tell() == 2
-    if mode != 'cancel':
+    if mode == 'cancel':
+        scan_offsets = offsets
+    else:
+        # The cursor-restoration settlement performs one final cancellation
+        # poll after seek(position); it is not a frame-scan checkpoint.
+        assert offsets[-1] == 2
+        scan_offsets = offsets[:-1]
         # Eager first-block checks preserve short-scan Stop behavior; later
         # full checks are bounded to one per 32 frames, including final checks.
-        assert 159 <= len(offsets) <= 166
-    assert all(b - a <= 32 * _FRAME_BYTES for a, b in zip(offsets, offsets[1:]))
+        assert 159 <= len(scan_offsets) <= 166
+    assert all(
+        b - a <= 32 * _FRAME_BYTES
+        for a, b in zip(scan_offsets, scan_offsets[1:])
+    )
     assert path.read_bytes() == data
 
 
@@ -197,3 +209,69 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
     else:
         validate(path)
     assert path.read_bytes() == data
+
+class _StopAfterMP3HeaderRead:
+    def __init__(self, stream, at, short):
+        self.stream = stream
+        self.at = at
+        self.short = short
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size):
+        self.reads += 1
+        raw = self.stream.read(size)
+        if self.reads == self.at:
+            self.stopped = True
+            return raw[:-1] if self.short else raw
+        return raw
+
+
+@pytest.mark.parametrize('at', [1, 2, 3, 4], ids=['id3', 'frame', 'info', 'lengths'])
+@pytest.mark.parametrize('short', [False, True], ids=['full', 'short'])
+def test_stop_during_mp3_fixed_header_read(tmp_path, at, short):
+    ffmpeg = shutil.which('ffmpeg')
+    assert ffmpeg, 'local FFmpeg required for this test'
+    path = tmp_path / 'реальний потік Ω.mp3'
+    subprocess.run([ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=440:sample_rate=24000:duration=2', '-ac', '1',
+        '-c:a', 'libmp3lame', '-b:a', '64k', '-write_xing', '1', str(path)],
+        check=True, capture_output=True)
+    original = path.read_bytes()
+    assert original[:3] == b'ID3'
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _StopAfterMP3HeaderRead(stream, at, short)
+        with pytest.raises(InterruptedError):
+            check_mp3_extent(wrapped, cancelled=lambda: wrapped.stopped)
+        assert wrapped.stopped and wrapped.reads == at
+        assert stream.tell() == 2
+        check_mp3_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 2
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize('flags', [1, 3])
+@pytest.mark.parametrize('cut', [29, _FRAME_BYTES - 1])
+def test_indexed_first_frame_cannot_be_physically_partial(tmp_path, flags, cut):
+    # The first MPEG-2 frame itself has a known 192-byte extent, even
+    # when the Info count describes only following audio frames.
+    info = bytearray(_FRAME)
+    info[13:29] = (b'Info' + flags.to_bytes(4, 'big')
+                   + (1).to_bytes(4, 'big') + bytes(4))
+    path = tmp_path / 'неповний початковий кадр.mp3'
+    full = bytes(info) + _FRAME
+    path.write_bytes(full)
+    validate(path)
+    damaged = bytes(info[:cut])
+    path.write_bytes(damaged)
+    with pytest.raises(AudioError, match='declared MP3 byte extent is truncated'):
+        validate(path)
+    assert path.read_bytes() == damaged
+    path.write_bytes(full)
+    validate(path)
+    assert path.read_bytes() == full
+

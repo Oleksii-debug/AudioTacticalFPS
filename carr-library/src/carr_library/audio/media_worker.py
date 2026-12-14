@@ -820,6 +820,7 @@ def check_mp3_extent(stream, *, cancelled):
         total = os.fstat(stream.fileno()).st_size
         stream.seek(0)
         tag = stream.read(10)
+        check(cancelled)
         start = 0
         if tag[:3] == b'ID3':
             if len(tag) != 10 or tag[3] not in (2, 3, 4) or any(b & 128 for b in tag[6:10]):
@@ -832,6 +833,7 @@ def check_mp3_extent(stream, *, cancelled):
                 raise AudioError(error)
         stream.seek(start)
         head = stream.read(4)
+        check(cancelled)
         if len(head) != 4:
             return
         value = int.from_bytes(head, 'big')
@@ -839,6 +841,9 @@ def check_mp3_extent(stream, *, cancelled):
         frame_size = _mp3_frame_size(value)
         if frame_size is None:
             return
+        if frame_size > total - start:
+            check(cancelled)
+            raise AudioError(error)
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
         offset = 4 + side
@@ -846,6 +851,7 @@ def check_mp3_extent(stream, *, cancelled):
         if value & 0x10000 and offset + 8 <= frame_size:
             stream.seek(start + offset)
             marker = stream.read(8)
+            check(cancelled)
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
             _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
@@ -860,6 +866,7 @@ def check_mp3_extent(stream, *, cancelled):
             return
         stream.seek(start + offset)
         lengths = stream.read(fields)
+        check(cancelled)
         if len(lengths) != fields:
             raise AudioError(error)
         count = int.from_bytes(lengths[:4], 'big') if flags & 1 else 0
