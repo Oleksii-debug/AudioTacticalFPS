@@ -226,3 +226,29 @@ def test_host_guard_rejects_unavailable_or_wrong_scope_before_read(module, editi
     elif problem == 'no_library': frame.book = None
     module.edit_selected_book(frame)
     assert not calls and not forms and len(frame.reports) == 1
+
+@pytest.mark.parametrize('stage', ['state', 'form'])
+@pytest.mark.parametrize('cleanup_raises', [False, True])
+def test_failed_metadata_construction_destroys_once_and_preserves_error(
+        module, edition, monkeypatch, stage, cleanup_raises):
+    destroyed = []
+    error = ValueError('original construction failure')
+
+    def fail(*args, **kwargs):
+        raise error
+
+    def destroy(self):
+        destroyed.append(self)
+        if cleanup_raises:
+            raise RuntimeError('native cleanup failure')
+
+    monkeypatch.setattr(module.MetadataDialog, 'Destroy', destroy)
+    if stage == 'state':
+        monkeypatch.setattr(module.MetadataDialog, '_initialize_metadata_state', fail)
+    else:
+        monkeypatch.setattr(module.wx, 'BoxSizer', fail)
+
+    with pytest.raises(ValueError) as caught:
+        module.MetadataDialog(None, edition, save=lambda **values: None, executor=Executor())
+    assert caught.value is error
+    assert len(destroyed) == 1
