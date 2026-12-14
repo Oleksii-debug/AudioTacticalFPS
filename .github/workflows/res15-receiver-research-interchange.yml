@@ -1,7 +1,7 @@
 name: RES-15 receiver research interchange source
 on:
   push:
-    branches: ['resonance/res15-receiver-research-interchange-20261209', 'resonance/plan6-zotero-csl-render-20261209']
+    branches: ['resonance/res15-receiver-research-interchange-20261209', 'resonance/plan6-zotero-csl-render-20261209', 'resonance/res15-ris-reviewed-selection-20261214-apstep11']
     paths: ['carr-library/**', '.github/workflows/res15-receiver-research-interchange.yml']
 permissions:
   contents: read
@@ -75,6 +75,7 @@ jobs:
             tests/catalog/test_bibliography.py \
             tests/catalog/test_ris_preview.py \
             tests/catalog/test_ris_apply.py \
+            tests/ui/test_bibliography_import.py \
             tests/research/test_export_path_syntax.py \
             tests/research/test_csl_author_boundaries.py \
             tests/research/test_outline_export.py \

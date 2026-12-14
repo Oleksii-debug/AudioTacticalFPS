@@ -195,7 +195,9 @@ def read_definition(job, *, cancelled=lambda: False):
     check_cancelled(cancelled)
     value, checksum = _read_json_snapshot(definition_path, max_bytes=MAX_JSON_BYTES)
     check_cancelled(cancelled)
-    if file_identity(regular(definition_path)) != definition_identity:
+    current = file_identity(regular(definition_path))
+    check_cancelled(cancelled)
+    if current != definition_identity:
         raise ValueError('The transcription definition changed during verification.')
     validate_definition(value, identity=job.name, cancelled=cancelled)
     observed = []
@@ -205,11 +207,15 @@ def read_definition(job, *, cancelled=lambda: False):
         info = regular(path)
         identity = file_identity(info)
         check_cancelled(cancelled)
-        if (info.st_size != row['bytes']
-                or digest_file(path, cancelled=cancelled, max_bytes=row['bytes']) != row['sha256']):
+        if info.st_size != row['bytes']:
             raise ValueError('A retained transcription input failed its content check.')
+        actual = digest_file(path, cancelled=cancelled, max_bytes=row['bytes'])
         check_cancelled(cancelled)
-        if file_identity(regular(path)) != identity:
+        if actual != row['sha256']:
+            raise ValueError('A retained transcription input failed its content check.')
+        current = file_identity(regular(path))
+        check_cancelled(cancelled)
+        if current != identity:
             raise ValueError('A retained transcription input changed during verification.')
         # The receipt is inert, but its declared PCM geometry must still
         # describe the hash-verified owned bytes, even after converter removal.
@@ -219,16 +225,21 @@ def read_definition(job, *, cancelled=lambda: False):
             check_cancelled(cancelled)
         observed.append((path, identity))
     check_cancelled(cancelled)
-    if digest_file(definition_path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
-        raise ValueError('The transcription definition changed during verification.')
+    actual = digest_file(definition_path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES)
     check_cancelled(cancelled)
+    if actual != checksum:
+        raise ValueError('The transcription definition changed during verification.')
     # Detect persistent replacements of an earlier input while later inputs
     # or the definition were being checked. This is not a filesystem lock.
     for path, identity in observed:
         check_cancelled(cancelled)
-        if file_identity(regular(path)) != identity:
+        current = file_identity(regular(path))
+        check_cancelled(cancelled)
+        if current != identity:
             raise ValueError('A retained transcription input changed during verification.')
-    if file_identity(regular(definition_path)) != definition_identity:
+    current = file_identity(regular(definition_path))
+    check_cancelled(cancelled)
+    if current != definition_identity:
         raise ValueError('The transcription definition changed during verification.')
     check_cancelled(cancelled)
     return value

@@ -1,7 +1,9 @@
-"""Opt-in RES-06 handoff for a previously registered local OmniVoice profile.
+"""Opt-in RES-06 handoff for a registered local OmniVoice or OpenVoice profile.
 
 Use an isolated RES-01 test library, never the owner's everyday library.
 No model download, external service, upload or native GUI test.
+Both engine routes remain isolated noncommercial diagnostics; distribution rights
+for the actual model, carriers, dependencies and reference are separate.
 Default: labelled synthetic JSON. Optional: one approved local model request.
 Only an exact synthetic fixture is eligible for the automated test handoff.
 --execute-render is explicit; human review and listening remain separate.
@@ -330,11 +332,52 @@ def admit_handoff_paths(library, ffmpeg, output, repo):
     checked_directory(output.parent)
     return private, binary, output
 
+def select_registered_voice(private, binary, profile_id, engine_name, languages):
+    """Select one concrete named engine; never let a carrier become the narrator."""
+    from carr_library.audio.engines import VoiceRegistry
+    from carr_library.audio.kx47_omnivoice import ENGINE as OMNI, OmniVoiceEngine
+    from carr_library.audio.kx47_named_voice import ENGINE as OPEN, NamedOpenVoiceEngine
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+    require(engine_name in (OMNI, OPEN), 'Choose a supported registered cloning engine.')
+    require(isinstance(profile_id, str) and re.fullmatch(r'[0-9a-f]{32}', profile_id),
+            'Choose an exact registered profile identity.')
+    store = EngineProfileStore(private)
+    profile = store.snapshot().profile(profile_id)
+    require(profile.id == profile_id and profile.enabled is True and profile.engine == engine_name,
+            'Choose an enabled reviewed profile for the selected cloning engine.')
+    engine_id = 'local-' + profile_id
+    voice_id = engine_id + ':voice'
+    if engine_name == OMNI:
+        engine = OmniVoiceEngine(store, profile)
+    else:
+        # Reuse the normal carrier discovery and the named OpenVoice adapter.
+        # The outer production registry must expose only this named clone.
+        configured = configured_voice_registry(private, ffmpeg=binary)
+        engine = configured.engines.get(engine_id)
+        require(isinstance(engine, NamedOpenVoiceEngine),
+                'The selected OpenVoice registration is not available.')
+    require(engine.id == engine_id and engine.voice_id == voice_id and engine.profile_id == profile_id,
+            'The selected cloning engine changed its voice identity.')
+    registry = VoiceRegistry([engine])
+    voices = registry.voices(refresh=True)
+    require(len(voices) == 1 and voices[0].id == voice_id and voices[0].available is True
+            and set(languages) <= set(voices[0].languages), 'Profile does not declare both languages.')
+    identity = registry.cache_identity(voice_id)
+    require(isinstance(identity, dict) and identity.get('engine') == engine_name
+            and identity.get('local_profile_id') == profile_id
+            and identity.get('manifest_sha256') == profile.manifest_sha256,
+            'The selected cloning profile changed during admission.')
+    return profile, registry, voice_id, identity
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('library', 'ffmpeg', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--profile', required=True, help='Exact registered profile ID in the isolated library')
+    parser.add_argument('--voice-engine', choices=('kx47-omnivoice', 'kx47-openvoice'),
+                        default='kx47-omnivoice', help='Exact registered cloning engine; default preserves OmniVoice')
     parser.add_argument('--languages', nargs=2, choices=tuple(CASES), default=('uk', 'en'))
     parser.add_argument('--reference-language', required=True)
     for name in ('isolated-library', 'authorized', 'personal-noncommercial',
@@ -346,7 +389,7 @@ def main():
     args = parser.parse_args()
     require(bool(args.local_model_profile) == args.authorize_local_proposal,
             'Select a local model and explicitly authorize its one request together.')
-    require(os.name == 'nt', 'Use the reviewed local Windows OmniVoice runtime.')
+    require(os.name == 'nt', 'Use the reviewed local Windows cloning runtime.')
     require(args.isolated_library and args.authorized and args.personal_noncommercial
             and args.reference_is_monolingual, 'Explicit isolated-library, consent and terms attestations required.')
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language)
@@ -354,9 +397,6 @@ def main():
             and any(lang != args.reference_language for lang in args.languages),
             'Choose two target languages, at least one absent from the reference.')
     from carr_library.application import LibraryApp
-    from carr_library.audio.engines import VoiceRegistry
-    from carr_library.audio.kx47_omnivoice import ENGINE, OmniVoiceEngine
-    from carr_library.runtime_settings import EngineProfileStore
 
     repo = Path(__file__).resolve().parents[2]
     import carr_library
@@ -364,28 +404,21 @@ def main():
             'Use the exact source checkout.')
     source_sha = clean_source(repo)
     private, binary, output = admit_handoff_paths(args.library, args.ffmpeg, args.output, repo)
-    store = EngineProfileStore(private)
-    profile = store.snapshot().profile(args.profile)
-    require(profile.enabled and profile.engine == ENGINE, 'Choose an enabled reviewed OmniVoice profile.')
-    engine = OmniVoiceEngine(store, profile)
-    registry = VoiceRegistry([engine])  # No fallback to a different engine or voice.
-    voices = registry.voices(refresh=True)
-    require(len(voices) == 1 and voices[0].id == engine.voice_id
-            and set(args.languages) <= set(voices[0].languages), 'Profile does not declare both languages.')
-    initial_identity = registry.cache_identity(engine.voice_id)
+    profile, registry, voice_id, initial_identity = select_registered_voice(
+        private, binary, args.profile, args.voice_engine, args.languages)
     binary_sha = sha(binary)
     output.mkdir()
     proposal_receipt = {}
-    handoff = prepare_handoff(LibraryApp(private), registry, binary, engine.voice_id, args.languages, output,
+    handoff = prepare_handoff(LibraryApp(private), registry, binary, voice_id, args.languages, output,
                               local_model_profile=args.local_model_profile, proposal_receipt=proposal_receipt)
-    receipt = {'source_sha': source_sha, 'engine': ENGINE, 'profile_manifest_sha256': profile.manifest_sha256,
+    receipt = {'source_sha': source_sha, 'engine': args.voice_engine, 'profile_manifest_sha256': profile.manifest_sha256,
                'ffmpeg_sha256': binary_sha, 'target_languages': args.languages, 'reference_language': args.reference_language,
                **proposal_receipt, 'handoff': 'PASS', 'human_review': 'NOT_RUN',
                'manual_render': 'NOT_RUN', 'direct_render': 'NOT_RUN', 'listening': 'NOT_RUN',
                'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     if args.execute_render:
-        receipt.update(render_checked(handoff, engine.voice_id, args.languages))
-    require(registry.cache_identity(engine.voice_id) == initial_identity
+        receipt.update(render_checked(handoff, voice_id, args.languages))
+    require(registry.cache_identity(voice_id) == initial_identity
             and sha(binary) == binary_sha and clean_source(repo) == source_sha, 'Runtime or checkout changed.')
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
         json.dump(receipt, stream, ensure_ascii=False, indent=2)
