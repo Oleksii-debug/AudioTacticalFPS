@@ -1,0 +1,104 @@
+{
+  "status": "PASS_EXACT_BOUNDED_CONSUMER",
+  "apstep": 28,
+  "criterion": "D08-B historical DONE; D17-B IN_PROGRESS; D08-C BLOCKED",
+  "product_base": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "original_pr_base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "pr": 4232,
+  "pr_head": "3fd0852fbe0aec25dc7902dfc1424abe1207a92e",
+  "pr_tree": "e2adf588b01b1932317808264eb454a05ea5c0a5",
+  "artifact": {
+    "id": 16704924446,
+    "run": 49184318344,
+    "sha256": "fbe068ee54960c1f5337fda3ae3b3e88d17253ab7610731c60253daf105d37ac",
+    "wheel_sha256": "b9b9288b9866394f990c1b0cbf42f3b52f163ace0b350350f35f9fc6138ddf98",
+    "application": "79e70963f1e12f287707791ee52891fddee29cf5"
+  },
+  "overlay": {
+    "base_player": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+    "fixed_player": "1c416beba22c3105f5d1a03af32d7cf9f09253bc",
+    "workspace": "ed86970325b7a1f511915b8394509f80ce083301",
+    "processing": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+    "sources": "Apply exact #4100, #4144, #4140 to historical wheel; then replace only player.py with #4232. Base all 33 loaded blobs matched nontruncated current source tree 1e5a6652ce360e3764ed1bab9f422d07ebfbf337 (620 entries); fixed differs solely by candidate player.py.",
+    "loaded_base": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+      "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+      "audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+      "audio/playback.py": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "audio/playback_processing.py": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+      "audio/player.py": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+      "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+      "operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+      "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+      "ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "ui/accessible_edit_name.py": "02a4dd6874ed1389c64443606297ad1c609104ca",
+      "ui/playback_controls.py": "ed86970325b7a1f511915b8394509f80ce083301",
+      "ui/playback_labels.py": "fc578aa2e5c30037b9ee06280b23928ca48966f7",
+      "ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "ui/publication_labels.py": "08aef2825d5eb6d787045b98fe5bfe1863344309"
+    }
+  },
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "native_device": "controlled existing Device fixture; no physical hearing/NVDA"
+  },
+  "fixture": {
+    "path": "carr-library/tests/audio/test_playback_configuration.py",
+    "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d"
+  },
+  "command": "Copy exact fixture into replay directory alongside the two scripts. PRODUCT_OVERLAY=/path/to/unpacked-wheel-overlay PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python run_product.py test_workspace_route.py (separately for base and fixed).",
+  "test": {
+    "sha256": "cb6bfa46899b7abe639d4f74d4de726fc69aaf8dcf6cba6236bf16cd784f10ed",
+    "runner_sha256": "bbab761f224a7100258184413a75eed2d826e2e53afe89b6204b2fe38959f882",
+    "base": {
+      "pass": 1,
+      "fail": 2,
+      "skip": 0,
+      "exit": 1,
+      "log_sha256": "ae2f1006e4cd74717a9b1f08e0821af8c439397ed01a8eeebb9c4da3f2166ac3",
+      "failure": [
+        "Cancelled capture still enters first _snapshot_item reader.",
+        "During second Stop close loses selection authority but publishes stale original playlist and returns empty warnings."
+      ]
+    },
+    "fixed": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "50ecf9068108b3dc583b049315f2c6a8f2dbe76823c99bec34f9494bb34236dd"
+    },
+    "scope": "Actual PlaybackWorkspace.begin/prepare/play/close, real WAV readers/hash, native FFmpeg PCM conversion, private derivative deletion, explicit reopen, revoked close warning/empty queue, no silent resume and unchanged three source WAV hashes. Ordinary close restores original queue, loop, segments and unextended sleep timer. The successful retry is explicit selection review after authority revocation."
+  },
+  "pending": {
+    "run": 49219783934,
+    "jobs": [
+      151418534192,
+      151418534596
+    ],
+    "status": "QUEUED",
+    "next": "Consume exact primary CI, independent review, fresh parent preimages and normal expected-head reception. Do not duplicate queued CI."
+  },
+  "limitations": "Historical wheel with exact overlays, not a fresh full installed candidate. Actual local Linux process; Windows native/manual/physical and full product release NOT_RUN. No new CEU."
+}
