@@ -8872,7 +8872,21 @@
           "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim.",
+      "p8_staging_candidate": {
+        "pr": 4354,
+        "head_sha": "50e0d3f3f6e39d4a2f2a2c1a68d9b9c7a0c4f7a1",
+        "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "changed_paths": [
+          ".github/workflows/resonance-product-completion.yml",
+          "carr-library/packaging/prepare_p8_windows.py",
+          "carr-library/src/carr_library/file_publication.py"
+        ],
+        "run_id": 49320266779,
+        "status": "pending",
+        "jobs": 0,
+        "scope": "P8 preparation/source-lock script plus publication-NUL guard and selector; no P8 windows_job controller or missing pinned source modules/test; not D17-B acceptance."
+      }
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
@@ -9526,7 +9540,7 @@
       }
     ],
     "acceptance": "One integrated source regression subgate is PASS: PR #4258 exact two-process file/directory publication test, both Linux and Windows, artifacts independently inspected and current receiver blob identities matched. This does not complete D17-B: the exact-head product parent run 49307245062 is still PENDING with zero jobs, and remaining source/native/installed/end-to-end/package/authorization criteria remain open. No CEU promotion.",
-    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.\n\nD07-A successor checkpoint (2026-12-14T14:58:40Z): #4342 transcript-export process-control patch received independent source review; exact Windows/Ubuntu run 49305729033 is QUEUED. Its base 379e38d... is 10 commits behind live receiver 9161bd..., with disjoint changed paths; rebase and rerun after exact jobs pass. D07-A remains IN_PROGRESS; no CEU promotion.\n\nD11-A follow-on implementation checkpoint (2026-12-14T15:20:57Z): #4350 head advanced to 2a79f091 with LibraryApp.read teardown settlement, all cleanup operations attempted, secondary cleanup notes preserved, and a 9-case SQLite-backed focused logic replay PASS. Exact source run 49320453832 and product run 49320453833 are PENDING with all four OS jobs QUEUED. D11-A remains historical DONE; this receiver follow-on is not accepted until both exact runs pass and the receiver is requalified.",
+    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.\n\nD07-A successor checkpoint (2026-12-14T14:58:40Z): #4342 transcript-export process-control patch received independent source review; exact Windows/Ubuntu run 49305729033 is QUEUED. Its base 379e38d... is 10 commits behind live receiver 9161bd..., with disjoint changed paths; rebase and rerun after exact jobs pass. D07-A remains IN_PROGRESS; no CEU promotion.\n\nD11-A follow-on implementation checkpoint (2026-12-14T15:20:57Z): #4350 head advanced to 2a79f091 with LibraryApp.read teardown settlement, all cleanup operations attempted, secondary cleanup notes preserved, and a 9-case SQLite-backed focused logic replay PASS. Exact source run 49320453832 and product run 49320453833 are PENDING with all four OS jobs QUEUED. D11-A remains historical DONE; this receiver follow-on is not accepted until both exact runs pass and the receiver is requalified.\n\nD17-B staging candidate checkpoint: #4354 is based on the live receiver and changes only the product workflow selector, prepare_p8_windows.py and file_publication.py NUL guard. Its source-admission run 49320266779 is pending with zero jobs. It does not contain the P8 controller API or missing pinned source/test files and is not D17-B acceptance. Keep #3933/#4324 as prerequisites; do not merge or mark done based on the prep script alone.",
     "parent_source_admission": {
       "run_id": 49307257225,
       "status": "queued",
@@ -9745,7 +9759,21 @@
           "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Independent source reviews recorded for PRs #4342/#4344/#4348/#4349/#4350. #4350 has a new read-teardown implementation commit and 9/9 focused SQLite logic replay; exact source/product CI remains PENDING/QUEUED. No CEU promotion, merge, installed/native/manual acceptance or release claim.",
+      "p8_staging_candidate": {
+        "pr": 4354,
+        "head_sha": "50e0d3f3f6e39d4a2f2a2c1a68d9b9c7a0c4f7a1",
+        "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "changed_paths": [
+          ".github/workflows/resonance-product-completion.yml",
+          "carr-library/packaging/prepare_p8_windows.py",
+          "carr-library/src/carr_library/file_publication.py"
+        ],
+        "run_id": 49320266779,
+        "status": "pending",
+        "jobs": 0,
+        "scope": "P8 preparation/source-lock script plus publication-NUL guard and selector; no P8 windows_job controller or missing pinned source modules/test; not D17-B acceptance."
+      }
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
