@@ -3,7 +3,7 @@ import socket
 from types import SimpleNamespace
 import unittest
 from observe_p8_ordinary_stages import digest, trace_search, compare_first_pair
-from run_p8_stage_trace import block_python_connection_paths
+from run_p8_stage_trace import block_python_connection_paths, reproduction_summary
 
 
 class StageTrace(unittest.TestCase):
@@ -150,6 +150,58 @@ class OriginalReportBinding(unittest.TestCase):
                 with self.subTest(changed=changed):
                     with self.assertRaisesRegex(ValueError, 'byte identity differs'):
                         driver.verify_original_report(changed)
+
+
+class OriginalAdmissionReproduction(unittest.TestCase):
+    def rows(self):
+        return [dict(ordinal=i, status='COMPLETE', development_admitted=i % 2 == 0,
+                     original_ordinary_admitted=(i % 2 == 0) != (i <= 23),
+                     admitted=(i % 2 == 0) != (i <= 23)) for i in range(1, 385)]
+
+    def test_exact_reproduction_preserves_all_original_mismatches(self):
+        report = reproduction_summary(self.rows(), list(range(1, 24)))
+        self.assertEqual(report['status'], 'EXACT_ORIGINAL_ADMISSION_REPRODUCED')
+        self.assertEqual(report['reproduced_mismatch_ordinals'], list(range(1, 24)))
+        self.assertEqual(report['instrumented_mismatch_ordinals'], list(range(1, 24)))
+        self.assertEqual(report['changed_ordinary_admission_ordinals'], [])
+        self.assertEqual(report['quality_acceptance'], 'NOT_ASSESSED')
+
+    def test_same_mismatch_count_does_not_hide_changed_ordinals(self):
+        rows = self.rows()
+        for i in (0, 23):
+            rows[i]['admitted'] = not rows[i]['admitted']
+        report = reproduction_summary(rows, list(range(1, 24)))
+        self.assertEqual(report['status'], 'ORIGINAL_ADMISSION_DRIFT')
+        self.assertEqual(len(report['instrumented_mismatch_ordinals']), 23)
+        self.assertEqual(report['reproduced_mismatch_ordinals'], list(range(2, 24)))
+        self.assertEqual(report['no_longer_reproduced_ordinals'], [1])
+        self.assertEqual(report['new_mismatch_ordinals'], [24])
+        self.assertEqual(report['changed_ordinary_admission_ordinals'], [1, 24])
+        self.assertEqual(report['quality_acceptance'], 'NOT_ASSESSED')
+
+    def test_no_longer_reproduced_is_not_quality_acceptance(self):
+        rows = self.rows()
+        for row in rows:
+            row['admitted'] = row['development_admitted']
+        report = reproduction_summary(rows, list(range(1, 24)))
+        self.assertEqual(report['status'], 'ORIGINAL_ADMISSION_DRIFT')
+        self.assertEqual(report['no_longer_reproduced_ordinals'], list(range(1, 24)))
+        self.assertEqual(report['instrumented_mismatch_ordinals'], [])
+        self.assertEqual(report['quality_acceptance'], 'NOT_ASSESSED')
+
+    def test_rejects_incomplete_reordered_non_boolean_and_changed_original(self):
+        for mutate in (lambda rows: rows.pop(),
+                       lambda rows: rows[0].update(ordinal=2),
+                       lambda rows: rows[0].update(status='INCOMPLETE'),
+                       lambda rows: rows[0].update(admitted=1),
+                       lambda rows: rows[0].update(original_ordinary_admitted=rows[0]['development_admitted'])):
+            with self.subTest(mutate=mutate):
+                rows = self.rows()
+                mutate(rows)
+                with self.assertRaises(ValueError):
+                    reproduction_summary(rows, list(range(1, 24)))
+        with self.assertRaises(ValueError):
+            reproduction_summary(self.rows(), list(range(2, 25)))
 
 
 class ConnectionGuard(unittest.TestCase):

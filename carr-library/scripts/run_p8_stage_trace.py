@@ -31,6 +31,37 @@ def verify_original_report(raw):
     return raw
 
 
+def reproduction_summary(scopes, original_mismatches):
+    """Keep the new instrumented trace distinct from the original ordinary FAIL."""
+    if len(scopes) != 384:
+        raise ValueError('Diagnostic reproduction requires all 384 completed scopes.')
+    archived, current, changed = [], [], []
+    for ordinal, row in enumerate(scopes, 1):
+        if (row.get('status') != 'COMPLETE' or type(row.get('ordinal')) is not int
+                or row['ordinal'] != ordinal or any(type(row.get(key)) is not bool for key in (
+                    'development_admitted', 'original_ordinary_admitted', 'admitted'))):
+            raise ValueError('Diagnostic reproduction scope identity differs.')
+        predicted, original, live = (row[key] for key in (
+            'development_admitted', 'original_ordinary_admitted', 'admitted'))
+        if original != predicted:
+            archived.append(ordinal)
+        if live != predicted:
+            current.append(ordinal)
+        if live != original:
+            changed.append(ordinal)
+    if len(archived) != 23 or archived != original_mismatches:
+        raise ValueError('Archived diagnostic mismatch inventory differs.')
+    old, new = set(archived), set(current)
+    return {'status': 'EXACT_ORIGINAL_ADMISSION_REPRODUCED' if not changed else 'ORIGINAL_ADMISSION_DRIFT',
+            'original_mismatch_ordinals': archived,
+            'instrumented_mismatch_ordinals': current,
+            'reproduced_mismatch_ordinals': sorted(old & new),
+            'no_longer_reproduced_ordinals': sorted(old - new),
+            'new_mismatch_ordinals': sorted(new - old),
+            'changed_ordinary_admission_ordinals': changed,
+            'quality_acceptance': 'NOT_ASSESSED'}
+
+
 def inventory(replay):
     values = replay.source_inventory()
     for name in ('run_p8_stage_trace.py', 'observe_p8_ordinary_stages.py',
@@ -161,6 +192,7 @@ def run(args, checkpoint):
                            first_direct_comparison=compare_first_pair(stages, direct, PAIR_SCORE_CUTOFF))
                 checkpoint(report)
             verify(len(report['scopes']) == 384, 'Incomplete diagnostic scope.')
+            report['original_admission_reproduction'] = reproduction_summary(report['scopes'], mismatches)
             report['status'] = 'COMPLETE_DEVELOPMENT_TRACE'
     except (Exception, KeyboardInterrupt) as exc:
         # Exception strings can contain source text or local paths.
