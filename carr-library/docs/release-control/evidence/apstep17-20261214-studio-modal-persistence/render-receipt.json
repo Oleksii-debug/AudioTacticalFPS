@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-bounded-render-replay/1",
+  "parent_receipt": "0657abb71a6f33c1468eb653d0e0d74253b63e53",
+  "pr": 4202,
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "candidate": "5ce5f81e1b2b663f063a4b914daab17d347884b7",
+  "scope": "Supplemental actual StudioController + render_project + VoiceRegistry + FFmpeg with deterministic synthetic waveform fixture and inert wx controls; historical saved project from parent replay. Distinct from installed or native audio acceptance.",
+  "environment": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46"
+  },
+  "base_result": {
+    "pass": 1,
+    "fail": 2,
+    "skip": 0,
+    "exit": 1,
+    "failures": [
+      "failed_then_ok",
+      "nested"
+    ],
+    "log_sha256": "699c343c8a45c3d84bc4b832af17144510566beca071fe0e35c4ccd506c16f45",
+    "loaded_modules": 71,
+    "canonical_git_manifest_sha256": "29cbee0288394a04be13291254bf0af9a281234963871b004d7ca02e33cff822"
+  },
+  "candidate_result": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "log_sha256": "4ebe9874c9c765d0e510c00076f5676c5fbc6f8beca42a8639ce2038f6545c45",
+    "loaded_modules": 71,
+    "canonical_git_manifest_sha256": "81a0710e04975043f7bae40343380c163364c80cae059a63ca5e4cb46a2d805b",
+    "initial_calls_each": 4,
+    "additional_calls": {
+      "failed_then_ok": [],
+      "failed_then_retry": [
+        [
+          "голос",
+          "fixture:voice",
+          "uk",
+          -2,
+          0,
+          1
+        ]
+      ],
+      "nested": [
+        [
+          "голос",
+          "fixture:voice",
+          "uk",
+          3,
+          0,
+          1
+        ]
+      ]
+    },
+    "initial_wav_sha256": "e2f2277f7c08dabdaf1d33188d67c56ed488f7e116458ad30c7e3666309b9995",
+    "output_wav_sha256": {
+      "failed_then_ok": "e2f2277f7c08dabdaf1d33188d67c56ed488f7e116458ad30c7e3666309b9995",
+      "failed_then_retry": "956b946f85c12e5af54ed4e8412a41da64bd3e80798d4f4b4c13d6b3eac02e91",
+      "nested": "56b57bfe7d8a7f4e8cc8dd3ae93a46b8d4adff6d28fd5a6cab1c5305909acf42"
+    },
+    "old_wav_bytes_retained": true,
+    "repeat_render_additional_calls": 0
+  },
+  "identity": "All 70 loaded blobs from parent inventory unchanged in this run; extra audio/windows_job.py 64953a31f6949c9f85ff5a2c6426f6126715e473 fetched and matches both exact Git trees. No extra changed loaded dependencies.",
+  "test_sha256": "d0d7104c0a7adfe4b0565d455ec04735be09f31c2ce3a55f4529fd85dfc38826",
+  "runner_sha256": "a556bc4aece4b5af3bea9f1f223460b85b3f6868840c2b9147d064737e0c197b",
+  "run": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_render_inventory.py <base or candidate source root or verified overlay>; generate historical/studio.json by parent receipt first. Expect base exit1 and candidate exit0; do not aggregate with overlapping persistence scenarios.",
+  "limits": "No real voice model, physical playback, full wx, manual NVDA, current packaged installed wheel, full release or new CEU. Deprecation warnings only in this replay.",
+  "next": "Existing run 49214163835 queued Windows/Linux, do not duplicate. Integrate after required exact qualification and current preimage check."
+}
