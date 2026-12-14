@@ -129,6 +129,11 @@ def main():
         click('Find next (F3)')
         assert reader.GetStringSelection() == 'Alpha'
         assert 'wrapped' in named('Chapter and navigation status').GetValue()
+        click('Find previous (Shift+F3)')
+        assert reader.GetStringSelection() == 'alpha'
+        assert 'wrapped to the end' in named('Chapter and navigation status').GetValue()
+        click('Find previous (Shift+F3)')
+        assert reader.GetStringSelection() == 'Alpha'
         click('Next chapter')
         assert reader.GetValue() == texts[1]
         assert reader.GetValue().endswith(long_tail), 'The native control lost the long chapter tail.'
@@ -168,7 +173,8 @@ def main():
                     'grouping and linked contents entries', 'chapter navigation and button bounds',
                     'multiline and non-BMP exact caret mapping', 'literal case-insensitive find and wrap',
                     'complete chapter beyond 64 KiB and exact tail search',
-                    'native find selection and focus', 'separate unverified image descriptions',
+                    'native find selection and focus', 'native previous-match button and reverse wrap',
+                    'separate unverified image descriptions',
                     'stale callback blocked and source text cleared', 'unchanged unsaved parent note'],
             chapter_loads=loads, source_services='synthetic callbacks', windows_nvda='NOT_RUN',
             ebook_dialog_sha256=sha256(Path(ebook_dialog.__file__).read_bytes()).hexdigest(),
