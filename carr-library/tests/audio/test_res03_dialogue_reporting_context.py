@@ -247,6 +247,19 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
+    # Common discourse/temporal openers satisfy the capitalized token grammar,
+    # but are not speaker identities in an editable review prefill.
+    for before in (
+        'As said:', 'Thus said:', 'Indeed said:', 'Later said:',
+        'Finally said:', 'First said:',
+        'Так сказав:', 'Тож сказав:', 'Отже сказав:', 'Однак сказав:',
+        'Але сказала:', 'Як сказав:', 'Коли сказала:', 'Нарешті сказала:',
+        'Врешті сказав:', 'Після сказав:',
+    ):
+        proposal = suggest(before + ' “Open the gate.”')
+        assert len(proposal.turns) == 1
+        assert proposal.turns[0].suggested_role == 'Dialogue'
+        assert proposal.turns[0].review_role == 'Dialogue'
     turn = Turn(1, 0, 0, '', 'Wait.', 'Explicit role', 'Never said,', '')
     assert turn.review_role == 'Explicit role'
 
