@@ -737,3 +737,61 @@ def test_native_backend_stop_after_open_before_identity_check_closes_handle(tmp_
     assert api.interface_calls == []
     assert api.calls == ["open", "reset", "close"]
     assert retained == []
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("stop_at", ["open", "getID"])
+def test_native_backend_cooperative_stop_prevents_next_native_query(
+        tmp_path, monkeypatch, explicit, stop_at):
+    """Stop observed during a native call permits cleanup, not another query."""
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: device)
+
+    stopped = False
+    original_open = api.waveOutOpen
+    original_get_id = api.waveOutGetID
+    original_caps = api.waveOutGetDevCapsW
+
+    def open_then_stop(*args):
+        nonlocal stopped
+        status = original_open(*args)
+        if stop_at == "open":
+            stopped = True
+        return status
+
+    def get_id_then_stop(*args):
+        nonlocal stopped
+        api.calls.append("getID")
+        status = original_get_id(*args)
+        if stop_at == "getID":
+            stopped = True
+        return status
+
+    def caps(*args):
+        api.calls.append("caps")
+        return original_caps(*args)
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_stop)
+    monkeypatch.setattr(api, "waveOutGetID", get_id_then_stop)
+    monkeypatch.setattr(api, "waveOutGetDevCapsW", caps)
+
+    with pytest.raises(InterruptedError, match="cancelled"):
+        playback._WinMMBackend(
+            playback.wav_info(source(tmp_path / "cooperative-stop.wav")),
+            selected if explicit else None,
+            cancelled=lambda: stopped,
+        )
+
+    expected = ["open"] + (["getID"] if stop_at == "getID" else []) + ["reset", "close"]
+    assert api.calls == expected
+    assert api.interface_calls == []
+    assert retained == []

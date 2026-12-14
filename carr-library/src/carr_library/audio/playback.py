@@ -251,8 +251,12 @@ class _WinMMBackend:
             # Stop/KeyboardInterrupt immediately after return must still close it.
             _check(self.dll, self.dll.waveOutOpen(C.byref(self.handle), 0xffffffff if device_id is None else device_id,
                    C.byref(fmt), 0, 0, 0), "Open audio output", opening=True)
+            if cancelled():
+                raise InterruptedError("Playback output selection was cancelled.")
             actual = U32()
             _check(self.dll, self.dll.waveOutGetID(self.handle, C.byref(actual)), "Identify audio output")
+            if cancelled():
+                raise InterruptedError("Playback output selection was cancelled.")
             if requested_device is not None:
                 try:
                     actual_interface = output_interface(self.dll, actual.value, cancelled=cancelled)
