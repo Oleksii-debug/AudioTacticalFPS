@@ -4093,7 +4093,7 @@
         "whole_criterion_promoted": false
       },
       "res04_saved_publication_wait_guard_20261214": {
-        "status": "PRODUCT_SOURCE_PATCH_WRITTEN_CI_PENDING",
+        "status": "EXACT_FRAGMENT_REPLAY_PASS_PRODUCT_CI_PENDING",
         "candidate_sha": "a44cec238f6e826d125ba118f4bc32a430682770",
         "base_sha": "a3ff30210b0df8dc6fb8e6c04bbf9c4fe960c98c",
         "tree_sha": "a1fe37dace4f2909bad3c57dccf9e82bdc4a3779",
@@ -4101,9 +4101,10 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4212",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a44cec238f6e826d125ba118f4bc32a430682770",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49243434910",
-          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4212#issuecomment-7690916236"
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4212#issuecomment-7690916236",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4212#issuecomment-7692259970"
         ],
-        "verified_scope": "Material successor of existing #4212. Prior controlled proposal promoted to actual source patch, NOT to acceptance. show_records retains generation/Future/busy authority across cancel_content_request, SetItems, SetSelection, details publication; the capture and initial-load callers skip stale saved status and successful terminal native gauge publication when retired, retaining completed token event. Deferred silence-wait settlement rechecks authority after native controls. Preserve original busy-inventory replacement fixture behavior; nine additive cases in original extracted dialog fixture (six publication refresh/Close at items/selection/details, three silence wait cases). Expected-head non-force atomic two-file update; exact source/test byte readback. New full fixture suite and native/physical tests NOT_RUN locally. Natural CI queued, previous proposal isolated 8 PASS is not new fixture execution.",
+        "verified_scope": "Material successor of existing #4212. Prior controlled proposal promoted to actual source patch, NOT to acceptance. show_records retains generation/Future/busy authority across cancel_content_request, SetItems, SetSelection, details publication; the capture and initial-load callers skip stale saved status and successful terminal native gauge publication when retired, retaining completed token event. Deferred silence-wait settlement rechecks authority after native controls. Preserve original busy-inventory replacement fixture behavior; nine additive cases in original extracted dialog fixture (six publication refresh/Close at items/selection/details, three silence wait cases). Expected-head non-force atomic two-file update; exact source/test byte readback. New full fixture suite and native/physical tests NOT_RUN locally. Natural CI queued, previous proposal isolated 8 PASS is not new fixture execution. Local exact postimage closure replay extended to 14 cases including same-Future selection generation retirement and busy inventory replacement; 3/11 baseline vs 14/0 fixed. No inference to full app.",
         "postimages": {
           "carr-library/src/carr_library/ui/recording_dialog.py": "edbb39d11f655cdbf3aa3d4b6e22b2e9f78befec",
           "carr-library/tests/ui/test_recording_dialog.py": "9cdafd5fa5b4b6638aef0fbbd6d7ecb65d4304a1"
@@ -4112,8 +4113,66 @@
         "pending_run": 49243434910,
         "blocker": "New source gate queued; #4212 and #4227 had nonmergeable states before successor. Require exact dual-OS qualification and current-parent reconciliation, not premature merge. D04-B actual supported physical recording/monitoring endpoint and D04-C physical keyboard/NVDA and independent acoustic acceptance still absent.",
         "next_action": "Consume natural exact successor 49243434910 and independent #4227 49220809143; review both strict logs and current receiver conflicts; preserve all prior tests and retained data, merge only qualified exact head into existing #2204. No duplicate CI. Adjacent D05/D06/D08/D16/D17 physical/quality or active pending scopes and D03/D15 DONE checked; no whole CEU promoted.",
-        "updated_utc": "2026-12-14T08:18:00Z",
-        "whole_criterion_promoted": false
+        "updated_utc": "2026-12-14T08:23:00Z",
+        "whole_criterion_promoted": false,
+        "local_replay": {
+          "python": "3.13.5",
+          "baseline": {
+            "pass": 3,
+            "fail": 11
+          },
+          "successor": {
+            "pass": 14,
+            "fail": 0
+          },
+          "fragments_before": [
+            [
+              "1627",
+              "ec327d00",
+              "f3ab62b84f7846a21b5f54311a18965cc16da9cea3bfdb2b6d1c9719bf321a3c"
+            ],
+            [
+              "705",
+              "da26a3d4",
+              "7280b444d59c7184f2d430d2a0e8e652e7ecf2843332f78ec6cb076f2e96dcbd"
+            ],
+            [
+              "225",
+              "1dc120da",
+              "c276f251cde5aa784dfc346c43e315c123a98343371ad955e48e5fa454e4e5d5"
+            ],
+            [
+              "851",
+              "d2fc1b81",
+              "0772b85649311c5c7845957f0acf3d0595fd3c46634068cdfeb1f575e0993dc3"
+            ]
+          ],
+          "fragments_after": [
+            [
+              "2425",
+              "edac67f7",
+              "87fd3720624a67f385a25e5d6eb68d428cc63ee9c49046651ccc48203373a6be"
+            ],
+            [
+              "974",
+              "ee8bfa82",
+              "8bad379ba660268c60e01dc4feba17739d07327b882c73632606ef7a341a40e6"
+            ],
+            [
+              "310",
+              "46e87eb7",
+              "78726c8b3670f3bcfecd3c22dc569beeecacd4ac5eae8a3e71024c693f09e29b"
+            ],
+            [
+              "924",
+              "186e6794",
+              "94d5e20cf57a11ef3b651fd7ca092f99d09fdf5a342514127b55b44662442a66"
+            ]
+          ],
+          "harness_sha256": "6add6c4bb162241da78ea00c04a6e21a55c9d3239fa2d799bf1ebd4dac4372e8",
+          "stdout_sha256": "937bcb142dcc951fc4c69de70c61f71e397ccd9d7589946c15ff1c070846ce00",
+          "scope": "Four exact Python fragments, real Future and controlled native state; modeled hold settlement once, no full native or full source fixture execution. Source and test blobs already committed. Local script/log not uploaded; actual regression cases are in existing test module."
+        }
       }
     },
     {
