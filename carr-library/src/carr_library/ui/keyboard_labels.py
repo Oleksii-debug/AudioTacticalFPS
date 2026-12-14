@@ -108,6 +108,7 @@ _TEXT_UK = {
     'Keymap not exported. ': 'Скорочення не експортовано. ',
     'The active library folder changed. Close and reopen keyboard settings.': 'Папку активної бібліотеки змінено. Закрийте й повторно відкрийте налаштування клавіатури.',
     'Shortcuts were not saved. ': 'Скорочення не збережено. ',
+    'Shortcuts were saved, but cleanup failed. ': 'Скорочення збережено, але завершення операції не вдалося. ',
     'Find a command': 'Знайти команду',
     'Search commands. Use Tab to choose a result, then Run command.': 'Шукайте команди. Натисніть Tab, виберіть результат і виконайте команду.',
     'Search commands by name': 'Пошук команд за назвою', 'Matching commands and shortcuts': 'Знайдені команди та скорочення',

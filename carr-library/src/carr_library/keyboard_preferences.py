@@ -168,6 +168,12 @@ class KeymapStore:
     def __init__(self, path):
         self.path = Path(path).absolute()
         self._observed = _UNOBSERVED
+        self._commit_generation = 0
+
+    @property
+    def commit_generation(self):
+        """Count acknowledged atomic replacements, including later cleanup failures."""
+        return self._commit_generation
 
     def load(self, *, require_existing=False):
         """Read without modifying any file; malformed settings remain intact.
@@ -223,6 +229,7 @@ class KeymapStore:
                                              'Reload them before saving your changes.')
                 os.replace(temporary, self.path)
                 self._observed = _digest(raw)
+                self._commit_generation += 1
                 # Directory fsync is not supported by every Windows filesystem.
                 # The file itself was flushed before the atomic replacement.
                 if hasattr(os, 'O_DIRECTORY'):

@@ -262,17 +262,37 @@ class KeyboardManager:
             if shortcut:
                 accelerator_tuple(shortcut, 1)
         previous = dict(self.overrides)
+        store = None
+        generation = None
         self.overrides = normalized
         try:
             self.refresh()
-            if self.store is not None:
+            store = self.store
+            if store is not None:
+                generation = getattr(store, 'commit_generation', None)
                 if source_guard is None:
-                    self.store.save(normalized, self.registry)
+                    store.save(normalized, self.registry)
                 else:
-                    self.store.save(normalized, self.registry, source_guard=source_guard)
-        except Exception:
-            self.overrides = previous
-            self._render()
+                    store.save(normalized, self.registry, source_guard=source_guard)
+        except BaseException as primary:
+            # The disk replacement is the commit boundary. A later cleanup
+            # error must not roll the live shortcuts back behind the saved map.
+            if (store is not None and type(generation) is int
+                    and store.commit_generation != generation):
+                self.load_notice = ''
+                self._pending_saved = None
+                primary.keymap_committed = True
+            else:
+                self.overrides = previous
+                try:
+                    self._render()
+                except BaseException as cleanup:
+                    if isinstance(primary, Exception) and not isinstance(cleanup, Exception):
+                        cleanup.add_note('Keyboard settings operation failed before rollback: '
+                                         + type(primary).__name__)
+                        raise
+                    primary.add_note('Keyboard settings rollback also failed: '
+                                     + type(cleanup).__name__)
             raise
         self.load_notice = ''
         self._pending_saved = None
@@ -658,7 +678,15 @@ class KeyboardSettingsDialog:
                     self.draft = self.manager.validate(proposed)
                 self.manager.apply_overrides(self.draft)
             except (ValueError, OSError) as exc:
-                self._message(self.tr('Shortcuts were not saved. ') + self.tr(diagnostic_argument(exc)))
+                if getattr(exc, 'keymap_committed', False):
+                    # Do not advertise a failed save when the atomic file
+                    # replacement succeeded before cleanup failed.
+                    self.original_overrides = dict(self.manager.overrides)
+                    detail = exc.__cause__ if exc.__cause__ is not None else exc
+                    self._message(self.tr('Shortcuts were saved, but cleanup failed. ')
+                                  + self.tr(diagnostic_argument(detail)))
+                else:
+                    self._message(self.tr('Shortcuts were not saved. ') + self.tr(diagnostic_argument(exc)))
                 return
             self._settled = True
             self.dialog.EndModal(self.wx.ID_OK)
