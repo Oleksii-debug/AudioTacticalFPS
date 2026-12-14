@@ -544,9 +544,13 @@ def test_inventory_child_observes_stop_after_capture_files_close(monkeypatch, fa
     class CaptureFile:
         def __init__(self, *args, **kwargs):
             self.file = real_temporary(*args, **kwargs)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
         def __enter__(self):
-            return self.file
+            return self
         def __exit__(self, *args):
+            self.close()
+        def close(self):
             self.file.close()
             closed.append(self.file.closed)
 
@@ -593,3 +597,54 @@ def test_discovery_settles_returned_capture_before_classification(monkeypatch, o
     result = models.discover_languages(cancelled=lambda: stopped)
     assert result.codes == ('eng', 'ukr') and result.engine_version == 'tesseract 5.5.0'
     native.assert_unchanged.assert_called_once()
+
+@pytest.mark.parametrize('stream_index', [0, 1], ids=['stdout', 'stderr'])
+@pytest.mark.parametrize('exit_code', [0, 7], ids=['child-success', 'child-failure'])
+@pytest.mark.parametrize('fault_type', [OSError, KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_inventory_capture_close_failure_preserves_primary_child_outcome(
+        monkeypatch, stream_index, exit_code, fault_type):
+    # Real file-backed captures and real synthetic child, no OCR model change.
+    raw = report('eng', 'ukr')
+    real_temporary = models.tempfile.TemporaryFile
+    streams, closed = [], []
+    fault = fault_type('injected capture close fault')
+    armed = True
+
+    class CaptureFile:
+        def __init__(self):
+            self.file = real_temporary()
+            self.index = len(streams)
+            streams.append(self)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+        def close(self):
+            self.file.close()
+            closed.append(self.index)
+            if armed and self.index == stream_index:
+                raise fault
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', CaptureFile)
+    def command(args):
+        code = f'import sys; sys.stdout.write({raw!r}); sys.exit({exit_code if armed else 0})'
+        return [sys.executable, '-S', '-B', '-c', code]
+
+    native = SimpleNamespace(executable=sys.executable, root=None, command=command)
+    if exit_code and fault_type is OSError:
+        with pytest.raises(subprocess.CalledProcessError) as caught:
+            models._capture(native, '--list-langs', lambda: 2)
+        assert caught.value.returncode == 7
+        assert any('close also failed' in note for note in caught.value.__notes__)
+    else:
+        with pytest.raises(fault_type) as caught:
+            models._capture(native, '--list-langs', lambda: 2)
+        assert caught.value is fault
+    assert closed == [1, 0] and all(stream.file.closed for stream in streams)
+
+    # A fresh attempt on the same runtime must not carry the cleanup fault.
+    armed = False
+    assert models._capture(native, '--list-langs', lambda: 2) == raw
+    assert closed == [1, 0, 3, 2] and all(stream.file.closed for stream in streams)
