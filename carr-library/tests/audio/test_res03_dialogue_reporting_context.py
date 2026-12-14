@@ -279,6 +279,8 @@ def test_named_review_prefill_does_not_change_source_or_approve_automatically(tm
     'Врешті сказав:', 'Після сказав:',
     'Today said:', 'Yesterday said:', 'Tomorrow said:',
     'Сьогодні сказав:', 'Учора сказав:', 'Вчора сказала:', 'Завтра сказала:',
+    'Tonight said:', 'Soon said:', 'Незабаром сказав:', 'Вранці сказала:',
+    'Увечері відповів:', 'Нині мовив:', 'Пізніше запитав:', 'Зараз сказав:',
 ))
 def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     from carr_library.audio.dialogue_suggestions import Turn
@@ -292,10 +294,18 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Today said: “Open the gate.”',
     'Yesterday said: “Open the gate.”',
     'Tomorrow said: “Open the gate.”',
+    'Tonight said, “Open the gate.”',
+    'Soon said, “Open the gate.”',
     'Сьогодні сказав: «Відчини ворота.»',
     'Учора сказав: «Відчини ворота.»',
     'Вчора сказала: «Відчини ворота.»',
     'Завтра сказала: «Відчини ворота.»',
+    'Незабаром сказав: «Відчини ворота.»',
+    'Вранці сказала: «Відчини ворота.»',
+    'Увечері відповів: «Відчини ворота.»',
+    'Нині мовив: «Відчини ворота.»',
+    'Пізніше запитав: «Відчини ворота.»',
+    'Зараз сказав: «Відчини ворота.»'
 ))
 def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     proposal = suggest(source)
