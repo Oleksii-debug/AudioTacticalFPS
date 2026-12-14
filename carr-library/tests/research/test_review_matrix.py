@@ -245,7 +245,7 @@ def test_review_matrix_tag_cursor_retains_primary_and_reopens(library, monkeypat
             self.real = real
 
         def execute(self, sql, params):
-            assert 'FROM research_evidence_tag e JOIN research_tag t' in sql
+            assert 'FROM research_evidence_tag e LEFT JOIN research_tag t' in sql
             assert params[:3] == (workspace, child, evidence)
             return Cursor(self.real.execute(sql, params))
 
@@ -289,3 +289,50 @@ def test_review_matrix_tag_cursor_retains_primary_and_reopens(library, monkeypat
         assert tuple(db.iterdump()) == dump
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+
+
+@pytest.mark.parametrize('missing_count', [1, 2])
+def test_matrix_refuses_missing_retained_tags_without_mutation(library, missing_count):
+    import sqlite3
+
+    app, workspace, collection, parent, child, outside, evidence, raw, foreign = library
+    expected = app.export_review_matrix(workspace, collection=collection)
+    expected_foreign = app.export_review_matrix(foreign)
+    hashes = {path.name: sha256(path.read_bytes()).hexdigest()
+              for path in app.assets_dir.iterdir()}
+    # Damage only a disposable synthetic library to model an incomplete retained graph.
+    with sqlite3.connect(app.database) as db:
+        db.execute('PRAGMA foreign_keys=OFF')
+        missing = db.execute('SELECT workspace,id,name FROM research_tag WHERE workspace=? '
+                             'ORDER BY name LIMIT ?', (workspace, missing_count)).fetchall()
+        assert len(missing) == missing_count
+        db.executemany('DELETE FROM research_tag WHERE workspace=? AND id=?',
+                       [(scope, tag) for scope, tag, _ in missing])
+    with app.read(workspace) as db:
+        damaged = tuple(db.iterdump())
+        assert len(db.execute('PRAGMA foreign_key_check').fetchall()) == missing_count
+
+    with pytest.raises(ValueError, match='Invalid stored tags in review matrix'):
+        app.export_review_matrix(workspace, collection=collection)
+    # The ordinary opener already rejects an inconsistent retained database.
+    with pytest.raises(ValueError, match='database integrity failure'):
+        LibraryApp(app.root)
+    assert app.export_review_matrix(foreign) == expected_foreign
+    with app.read(workspace) as db:
+        assert tuple(db.iterdump()) == damaged
+        assert len(db.execute('PRAGMA foreign_key_check').fetchall()) == missing_count
+    assert {path.name: sha256(path.read_bytes()).hexdigest()
+            for path in app.assets_dir.iterdir()} == hashes
+
+    # Restore the exact removed fixture records; the product never repairs them implicitly.
+    with sqlite3.connect(app.database) as db:
+        db.execute('PRAGMA foreign_keys=ON')
+        db.executemany('INSERT INTO research_tag(workspace,id,name) VALUES(?,?,?)', missing)
+    recovered = LibraryApp(app.root)
+    assert recovered.export_review_matrix(workspace, collection=collection) == expected
+    assert recovered.export_review_matrix(foreign) == expected_foreign
+    with recovered.read(workspace) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+    assert {path.name: sha256(path.read_bytes()).hexdigest()
+            for path in recovered.assets_dir.iterdir()} == hashes
