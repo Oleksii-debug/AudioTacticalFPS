@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T20:04:30.796Z",
+  "updated_utc": "2026-12-14T20:10:11.286Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP67: A01 live receiver reconciliation is committed. D03-B has a new three-commit prepared successor 81b889d9de6f3219ff915731b6bae6732f070797 addressing the newly reproduced In June / On January / Early Monday / Late Friday / During May speaker-prefill false positives; 29 extracted guard assertions PASS, while the full test module and Actions are NOT_RUN. Keep #4391 frozen at f2cc6f79 until exact runs 49371512488 and 49371512714 terminate; then re-anchor the prepared successor against the then-live #2204 receiver and require full module + fresh dual-OS Source+Installed + RES-08 qualification. Do not claim D03-B DONE or promote a CEU. Separately, #2204 product run 49371285069 remains pending with zero jobs behind stale queued run 49339015948; an authorized operator must cancel only the stale run. D08 #4397 exact runs remain independent and frozen.",
+  "next_action": "APSTEP68: A01 live receiver/canonical/handoff reconciliation is committed. D03-B has prepared temporal-prefill successor 81b889d9de6f3219ff915731b6bae6732f070797 (3 commits ahead / 0 behind frozen #4391); 29 extracted guard assertions PASS, full module and Actions NOT_RUN. Keep #4391 frozen until exact runs 49371512488/49371512714 terminate, then re-anchor and qualify full module + fresh dual-OS Source+Installed + RES-08. D08: #4393 runs 49369257300/57292 and #4397 runs 49371979226/244 remain QUEUED; prepared cross-dialog successor branch head 9bd71cf0e8eb87283d6c4866694a0f5871aa717c has push runs 49380521205 PENDING (jobs queued) and 49380521244 QUEUED. #4399 PR is closed/unmerged; do not count it as accepted. Deterministic test timing fix 6db4d003c34605672b49d86ff2c0174816499ef4 is a sibling of 9bd71, not included; after current exact runs terminate, reapply the monotonic-clock/5s wait adjustment narrowly and requalify. Do not use divergent D08 branch 2361d620. D08-C physical Windows playback/hearing/keyboard/NVDA remains BLOCKED. Current #2204 product run 49371285069 is PENDING with zero jobs behind stale queued run 49339015948; authorized operator must cancel only the stale run, then consume exact current-head run. No CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -14453,6 +14453,36 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512488",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512714"
+    ]
+  },
+  "res15_apstep68_d08_cross_dialog_successor_run_reconciliation_20261214": {
+    "status": "D08_SUCCESSOR_CHAIN_RECONCILED_ALL_EXACT_RUNS_QUEUED_NO_CEU_PROMOTION",
+    "observed_at_utc": "2026-12-14T20:10:11.286Z",
+    "parent_runs": [
+      49369257300,
+      49369257292
+    ],
+    "child_runs": [
+      49371979226,
+      49371979244
+    ],
+    "prepared_successor_head": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+    "prepared_successor_runs": [
+      49380521205,
+      49380521244
+    ],
+    "timing_fix_sibling": "6db4d003c34605672b49d86ff2c0174816499ef4",
+    "manual_scope": "D08-C remains BLOCKED; physical playback/hearing/keyboard/NVDA NOT_RUN",
+    "ceu_promoted": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4399",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371979226",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371979244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521205",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521244"
     ]
   }
 }
