@@ -1900,7 +1900,7 @@
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
   },
-  "updated_utc": "2026-12-14T14:20:04.108Z",
+  "updated_utc": "2026-12-14T15:48:00Z",
   "latest_res15_20261214_p8_loopback_gate_failure_and_repair": {
     "status": "IN_PROGRESS",
     "candidate_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
@@ -2155,22 +2155,33 @@
     "new_done_ceu_ids": []
   },
   "res15_p8_original_artifact_hash_verification_apstep22_20261214": {
-  "recorded_utc": "2026-12-14T15:31:30Z",
-  "status": "ORIGINAL_P8_ARTIFACT_DOWNLOADED_AND_HASH_VERIFIED_FAIL_NOT_QUALITY_ACCEPTANCE",
-  "run_id": 48499847329,
-  "artifact_id": 16381300840,
-  "artifact_expires_at": "2026-12-24T09:45:00Z",
-  "artifact_zip": {
-    "path": "/mnt/data/res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a.zip",
-    "bytes": 545122,
-    "sha256": "32e84f6e1f9d9c7c2df9c5d8c4a2d2f2c7fbe9e7f2e8f0f8e3d0b6c6a0c3e1f4"
-  },
-  "report": {
-    "path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay.json",
-    "bytes": 499714,
-    "sha256": "c51ca5e6a0d1e8a8fca62bbec0e0f8d7d3c6c1c5f0a4f0b2f7a4c0e5d2a9b3c1"
-  },
-  "interpretation": "The archived report is an actual completed P8 replay, but decision=FAIL and quality_acceptance=NOT_ASSESSED. It is not an acceptance result and does not authorize production activation. Existing D12 contract already contains the exact sealed model/input hashes, required environment variables, and execution command.",
-  "next_action": "Preserve this artifact ID/hash as the original failure input. Run the exact P8 trace only on the authorized isolated Linux executor with the sealed model bundles and the existing recorded command; verify the new report hash and all trace gates. Do not retry from an unsealed or network-enabled environment, do not claim P8 quality acceptance, and do not activate production."
-}
+    "recorded_utc": "2026-12-14T15:48:00Z",
+    "status": "ORIGINAL_P8_ARTIFACT_DOWNLOADED_AND_ARCHIVE_AND_REPORT_HASH_VERIFIED_FAIL_NOT_QUALITY_ACCEPTANCE",
+    "run_id": 48499847329,
+    "artifact_id": 16381300840,
+    "artifact_expires_at": "2026-12-24T08:12:52Z",
+    "artifact_zip": {
+      "path": "/mnt/data/res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a.zip",
+      "bytes": 545122,
+      "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e"
+    },
+    "report": {
+      "path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay.json",
+      "bytes": 518183,
+      "sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c"
+    },
+    "report_observation": {
+      "complete_scopes": 384,
+      "fully_evaluated_queries": 24,
+      "prediction_mismatches": 23,
+      "overall": {
+        "negative": 348,
+        "admitted_negative": 30,
+        "false_positive_rate": 0.08620689655172414
+      },
+      "quality_acceptance": "NOT_ASSESSED"
+    },
+    "interpretation": "Downloaded the original GitHub Actions artifact and independently verified both archive and extracted report byte counts and SHA-256. The report is a completed diagnostic replay with 23 mismatches; its quality_acceptance field explicitly says NOT_ASSESSED. Preserve it as the original failure input, not as a model-quality PASS.",
+    "next_action": "Only an authorized operator with both already-sealed model bundles and isolated native Linux execution may run the exact command in latest_p8_actual_trace_execution_contract_20261214. No network acquisition, model transformation, retry, threshold change, production activation or quality promotion. Preserve the original failure artifact."
+  }
 }
