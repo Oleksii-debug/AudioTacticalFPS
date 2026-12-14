@@ -190,7 +190,7 @@ def request_voice_inventory(frame, controller, *, completed, failed):
         controller.set_inventory(inventory)
         completed(inventory)
 
-    frame.run_job("Enumerating configured local voices", lambda: collect_installed_voices(
+    return frame.run_job("Enumerating configured local voices", lambda: collect_installed_voices(
         library, cancelled=frame.cancel_event.is_set), done, failed)
 
 
@@ -328,7 +328,7 @@ def _native_dialog_type():
                 self.details.SetInsertionPoint(0)
 
         def refresh(self, event=None):
-            if self.pending:
+            if self.pending or not self._alive:
                 return
             self.pending = True
             self.refresh_button.Disable()
@@ -358,12 +358,17 @@ def _native_dialog_type():
                     self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + self.tr(str(error)))
 
             try:
-                request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
+                started = request_voice_inventory(self.GetParent(), self.controller,
+                                                  completed=completed, failed=failed)
+                # Refusal without a callback is a terminal result, but do not
+                # overwrite a synchronous success or its original failure.
+                if (started is None or started is False) and self.pending:
+                    failed(ValueError("The voice inventory refresh could not start."))
             except Exception as error:
                 failed(error)
 
         def open_evidence(self, event=None):
-            if self.pending:
+            if self.pending or not self._alive:
                 return
             from ..audio.jobs import read_json
             from ..audio.model_manifest import local_path
@@ -371,15 +376,30 @@ def _native_dialog_type():
             if getattr(frame, "_closing", False) or getattr(frame, "working", False) or getattr(frame, "busy", False):
                 self.status.ChangeValue(self.tr("Finish or cancel the current operation before loading evidence."))
                 return
-            picker = wx.FileDialog(self, self.tr("Choose a local language execution report"),
-                wildcard=self.tr("JSON execution report (*.json)|*.json"), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-            try:
-                if picker.ShowModal() != wx.ID_OK:
-                    return
-                path = Path(picker.GetPath())
-            finally:
-                picker.Destroy()
             library = frame.library
+            try:
+                picker = wx.FileDialog(self, self.tr("Choose a local language execution report"),
+                    wildcard=self.tr("JSON execution report (*.json)|*.json"), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+                try:
+                    if picker.ShowModal() != wx.ID_OK:
+                        return
+                    path = Path(picker.GetPath())
+                finally:
+                    picker.Destroy()
+            except Exception as error:
+                if self._alive and not self.pending:
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + self.tr(str(error)))
+                return
+            # A native file picker pumps events. Its result belongs to the
+            # original live dialog and library, not a later operation or view.
+            if not self._alive or self.pending:
+                return
+            if frame.library is not library:
+                self.status.ChangeValue(self.tr("Local evidence was not updated. ") + self.tr("The library changed."))
+                return
+            if getattr(frame, "_closing", False) or getattr(frame, "working", False) or getattr(frame, "busy", False):
+                self.status.ChangeValue(self.tr("Finish or cancel the current operation before loading evidence."))
+                return
             self.pending = True
             self.evidence_button.Disable()
             self.refresh_button.Disable()
@@ -420,8 +440,12 @@ def _native_dialog_type():
                 return observations
 
             try:
-                frame.run_job("Reading local language execution evidence", work,
-                              ready, lambda error: ready(error=error))
+                started = frame.run_job("Reading local language execution evidence", work,
+                                        ready, lambda error: ready(error=error))
+                # The desktop returns a Future only when it admits the job.
+                # A refusal need not invoke either completion callback.
+                if (started is None or started is False) and self.pending:
+                    ready(error=ValueError("The evidence load could not start."))
             except Exception as exc:
                 ready(error=exc)
 
