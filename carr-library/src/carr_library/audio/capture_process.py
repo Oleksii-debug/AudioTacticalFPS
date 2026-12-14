@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
@@ -23,6 +24,36 @@ class AudioWorkerExit(AudioError):
         self.returncode = returncode
         self.stopped = stopped
         super().__init__(f'Local audio worker failed (exit {returncode}).')
+
+
+# CI-only owned-fixture observation: never export diagnostic text, device
+# names, command arguments or local paths. A marker is not a root cause.
+def _diagnostic_exit_receipt(stderr):
+    lower = stderr.lower()
+    markers = (
+        ('graph_run', b'could not run graph'),
+        ('graph_build', b'could not build graph'),
+        ('audio_device_open', b'could not open audio device'),
+        ('audio_device_find', b'could not find audio'),
+        # Stage-specific upstream DirectShow messages. Never retain their payload.
+        ('moniker_bind', b'unable to bindtoobject'),
+        ('pin_query', b'could not query pin id'),
+        ('pin_options', b'could not set audio options'),
+        ('pin_missing', b'could not find output pin from audio capture device'),
+        ('pin_connect', b'could not renderstream to connect pins'),
+        ('device_filter_add', b'could not add device filter to graph'),
+        ('capture_filter_add', b'could not add capture filter to graph'),
+        ('capture_graph_create', b'could not create capture graph'),
+        ('device_enum', b'could not enumerate system devices'),
+        ('input_open', b'error opening input'),
+        ('io_error', b'input/output error'),
+        ('access_denied', b'access is denied'),
+        ('invalid_argument', b'invalid argument'),
+        ('unsupported_format', b'unsupported'),
+        ('no_samples', b'no samples'),
+    )
+    return dict(stderr_bytes=len(stderr), stderr_sha256=sha256(stderr).hexdigest(),
+                observed_markers=[label for label, marker in markers if marker in lower])
 
 
 @dataclass(frozen=True)
@@ -392,7 +423,9 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
         check()
         if process.returncode and not allow_failure:
             # Device names, local paths and captured metadata never enter UI errors.
-            raise AudioWorkerExit(process.returncode, stopped=stopped_at is not None)
+            failure = AudioWorkerExit(process.returncode, stopped=stopped_at is not None)
+            failure.diagnostic_exit_receipt = _diagnostic_exit_receipt(bytes(buffers['stderr']))
+            raise failure
         return ProcessResult(bytes(buffers['stdout']), bytes(buffers['stderr']),
                              time.monotonic() - started, process.returncode,
                              stopped_at is not None)
