@@ -269,6 +269,38 @@
           "windows_artifact": 16389285198,
           "windows_digest": "sha256:6ebe1a4b2d6c2a59acc55a0db9dfe00bc65be50d28518c9d9f224cd1ffca9afe",
           "received_sha": "a9b58099245334178fd397d342c202697f52ab1b"
+        },
+        {
+          "id": "pr4302-source-view-ownership-settlement-20261214",
+          "status": "IN_PROGRESS",
+          "scope": "D02-A/D15-A: small and streamed original viewing; preserve primary failure and only remove owned staging/copy file, successful retry",
+          "base_sha": "4ccdc565828ac36aa274257464fdfda80e0f1edb",
+          "candidate_sha": "2a51d9f10a2ed8d867d881b5007fd67b596d3cbf",
+          "tree_sha": "1a1d4138297dddcdf709b2bea8e574234d260443",
+          "pr": 4302,
+          "pending_run": 49245606184,
+          "local_controlled_fragment_replay": {
+            "baseline_pass": 6,
+            "baseline_fail": 8,
+            "fixed_pass": 14,
+            "fixed_fail": 0,
+            "original_fragment_fnv1a": "716621a7",
+            "fixed_fragment_fnv1a": "b8152126",
+            "actual_unicode_filesystem": true,
+            "whole_application": false
+          },
+          "added_repository_cases": 12,
+          "full_fixture": "NOT_RUN",
+          "windows_native": "NOT_RUN",
+          "installed": "NOT_RUN",
+          "manual": "NOT_RUN",
+          "whole_criterion_promoted": false,
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4302",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49245606184",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2a51d9f10a2ed8d867d881b5007fd67b596d3cbf"
+          ],
+          "next_action": "Consume existing exact Windows source run 49245606184; verify test_res02_source_view_cancel.py including 12 new cases, original failures and full book-integrity result, compare fresh source/tests/workflow/shared jobs.py before normal expected-head reception. No duplicate CI or whole CEU promotion."
         }
       ],
       "apstep18_reading_state_cleanup": {
