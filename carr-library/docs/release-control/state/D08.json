@@ -8422,4 +8422,38 @@
     "verified_scope": "Windows playback inventory is moved from the wx/audio executor to a dedicated daemon single worker. Generation checks discard stale results; close invalidates callbacks and does not wait for an in-flight WinMM call. Isolated exact-helper replay passed four scenarios. Full product Source+Installed, RES-08, native Windows/WinMM and physical/manual playback remain NOT_RUN.",
     "next_action": "Keep #4397 exact head frozen until runs 49371979226 and 49371979244 are terminal; inspect Windows/Linux primary logs, JUnit, checkout SHA and installed-wheel origin. Then re-read current #2204 and parent #4393, recompose only qualified D08 source/test deltas onto the live receiver with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Keep D08-C BLOCKED pending actual supported Windows output device, play/stop/retry, physical listening and manual NVDA/keyboard."
   }
+,
+  "res15_apstep30_res08_daemon_inventory_successor_review_20261214": {
+    "status": "DAEMON_INVENTORY_SUCCESSOR_SELECTED_LOCAL_REPLAY_PASS_ACTIONS_QUEUED",
+    "observed_on": "2026-12-14",
+    "candidate_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "pending_run": [
+      49371979244,
+      49371979226,
+      49369257300,
+      49369257292
+    ],
+    "pending_pr": [
+      4397,
+      4393
+    ],
+    "superseded_pr": 4396,
+    "next_action": "Consume exact #4397 runs 49371979244/49371979226 and parent #4393 runs 49369257300/49369257292. Inspect primary Windows/Linux logs, JUnit, checkout SHA and installed-origin receipts. If parent and child qualify, re-read current receiver and exact two-path preimages, integrate only the accepted #4397 postimages into #4393 using expected-head protection, then require fresh exact-head Windows/Ubuntu Source+Installed and RES-08 qualification. Do not promote D08-C from source CI or isolated replay.",
+    "blocker": "All four exact-head Actions runs remain queued. Real WinMM inventory remains non-interruptible while in flight; daemon isolation prevents it from holding process exit but does not stop the native call. D08-C still requires a supported Windows output device, actual play/stop/retry, physical listening, keyboard and manual NVDA evidence.",
+    "verified_scope": {
+      "selected_pr": 4397,
+      "selected_branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+      "changed_paths": [
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/tests/ui/test_playback_controls.py"
+      ],
+      "parent_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "selected_head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+      "test_comparison": "All 30 test functions and 194 assertions from #4396 are retained; #4397 adds one daemon-worker shutdown regression, for 31 test functions and 198 assertions. No existing test function is missing.",
+      "duplicate_control": "PR #4396 was closed as superseded by #4397; comment 1500000000+ is not used as evidence. Its branch/history remains available. #4395 is a separate broad scratch branch and was not altered.",
+      "local_replay": "PASS for daemon worker, non-blocking shutdown, running-task settlement, queued-task cancellation, idempotent shutdown and rejection of submit after shutdown. This was an isolated Python harness using the executor algorithm; not full repository pytest, wx, WinMM or native Windows execution.",
+      "limitations": "The running native call is not cancellable and may keep the daemon worker occupied until the OS returns. It no longer holds interpreter exit. Exact Actions and installed-wheel origin remain NOT_RUN pending queued jobs."
+    }
+  }
 }
