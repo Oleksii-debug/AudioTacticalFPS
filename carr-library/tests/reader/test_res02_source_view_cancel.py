@@ -204,3 +204,82 @@ def test_original_read_settles_stop_before_classifying_bytes(tmp_path, monkeypat
         assert list(directory.iterdir()) == [target]
         assert target.read_bytes() == data and not target.samefile(path)
     assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('route', ['streamed', 'small'])
+@pytest.mark.parametrize('failure', ['read_error', 'stop'])
+@pytest.mark.parametrize('cleanup', ['ordinary', 'unlink_error', 'replacement'])
+def test_source_view_cleanup_retains_primary_and_only_owned_copy(tmp_path, monkeypatch, route, failure, cleanup):
+    """Retain the real original and allow explicit retry after failed view preparation."""
+    from carr_library.application import LibraryApp
+    import errno
+
+    data = 'Український оригінал. English.'.encode('utf-8')
+    digest = sha256(data).hexdigest()
+    if route == 'small':
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source view settlement')
+        app.add_text(workspace, 'Original', data.decode('utf-8'))
+        hit = app.search(workspace, 'English')[0]
+        original_path = app.assets_dir / (digest + '.txt')
+        def consume():
+            return m.prepare_source_file(app, workspace, hit.ref, hit.revision,
+                                         cancelled=lambda: stopped[0]).path
+    else:
+        original_path = tmp_path / 'оригінал.txt'
+        original_path.write_bytes(data)
+        directory = tmp_path / 'перегляд'
+        directory.mkdir()
+        destination = directory / 'copy.txt'
+        original = m._FileOriginal(original_path, digest, 'text/plain', len(data), None,
+                                   m.file_identity(original_path.stat()))
+        def consume():
+            m._prepare_streamed_view(directory, destination, original, lambda: stopped[0])
+            return destination
+
+    primary = ValueError('Injected verification error')
+    stopped, observed = [False], []
+    unrelated = b'Unrelated user-owned viewing file.'
+    real_unlink = Path.unlink
+
+    def verify(directory, path, original, **kwargs):
+        observed.append(path)
+        if cleanup == 'replacement':
+            path.rename(tmp_path / 'previous-owned-copy.txt')
+            path.write_bytes(unrelated)
+        if failure == 'stop':
+            stopped[0] = True
+            return True
+        raise primary
+
+    def unlink(path, *args, **kwargs):
+        if cleanup == 'unlink_error' and observed and path == observed[0]:
+            raise PermissionError(errno.EACCES, 'Injected view cleanup error')
+        return real_unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(m, '_view_matches', verify)
+        patch.setattr(Path, 'unlink', unlink)
+        with pytest.raises(InterruptedError if failure == 'stop' else ValueError) as caught:
+            consume()
+    if failure == 'read_error':
+        assert caught.value is primary
+    assert len(observed) == 1
+    abandoned = observed[0]
+    if cleanup == 'ordinary':
+        assert not abandoned.exists()
+    elif cleanup == 'unlink_error':
+        assert any('Staging cleanup also failed' in note
+                   for note in getattr(caught.value, '__notes__', ()))
+        assert abandoned.read_bytes() == data
+    else:
+        assert abandoned.read_bytes() == unrelated
+    assert original_path.read_bytes() == data
+
+    stopped[0] = False
+    retried = consume()
+    assert retried.read_bytes() == data and not retried.samefile(original_path)
+    assert original_path.read_bytes() == data
+    if cleanup == 'replacement':
+        assert abandoned.read_bytes() == unrelated
+        assert retried != abandoned
