@@ -12180,5 +12180,38 @@
       "do_not_replace": true
     },
     "next_action": "Consume all five exact-head runs for 2c757807560996063cc76dac582fe86d5e3826e7. Require the two RES-12 workflows to pass on Windows and Ubuntu; inspect original logs and JUnit for the close-only phase, late Stop, primary-error preservation, actual SQLite preview/merge/reopen and retry. Confirm the two missing RES-12 selector suites are present in this live-receiver tree. Keep the three RES-01 collateral runs separate. Do not merge to or update #2204 while its product run 49371285069 remains pending. After exact runs terminate, re-read #2204 head and all four file preimages, then receive only these four compatible paths and require fresh exact-head Source+Installed product qualification. No D15 CEU or Plan7 promotion."
+  },
+  "res12_4233_incremental_modal_receipt_retarget_20261214": {
+    "status": "IN_PROGRESS_EXISTING_PR_RETARGETED_EXACT_CI_QUEUED",
+    "candidate_sha": "7e72162d024cce73e78f415daa247271497c1417",
+    "tree_sha": "902e2fe9ae0b709ed06806eba26cae37103f5687",
+    "receiver_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+    "donor_sha": "29a2ac5b3e19b9f8b3e5967bf9ad3145ee2a2dcc",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4233",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5...7e72162d024cce73e78f415daa247271497c1417",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383376684",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383376659",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4199"
+    ],
+    "verified_scope": "Confirmed #4199 merged at 4a9ca6a37016bd34002f3cfed6810b8d90babd09. Compared exact stacked base and donor: four intended paths, two existing preimages identical on receiver, two new tests absent. Direct dependency blobs backup_capacity.py, desktop_app.py, progress_labels.py, backup_dialog_labels.py and incremental_backup.py identical donor/receiver; later receiver delta only five unrelated saved-query paths. Composed two-parent commit on actual receiver, retained four donor postimages, exact compare and four blob readbacks, retargeted existing draft #4233, nonforce expected-head update and PR/ref readback. Natural two runs queued, no duplicate dispatch. Historical local receipts are not successor PASS. Product branch and CEU statuses untouched.",
+    "pending_pr": [
+      4233,
+      4224,
+      4278
+    ],
+    "pending_run": [
+      49383376684,
+      49383376659,
+      49345794760,
+      49345794848,
+      49359557576,
+      49359557561,
+      49359557578
+    ],
+    "blocker": "New exact CI queued; #4224 and #4278 also still queued. Previous #2204 run 49371285069 cancelled, not PASS; no physical NVDA, independent quality or final package. No new tests executed this cycle.",
+    "next_action": "Consume 49383376659 source/native and 49383376684 dual-OS source on exact successor, verify primary logs/test selectors; ensure permanent dual-OS coverage of both new UI modules (coordinate with #4224, no duplicate selector). Check current receiver and independent review before ordinary reception of #4233. Preserve #4224/#4278 exact heads pending terminal CI.",
+    "updated_utc": "2026-12-14T20:16:22Z",
+    "new_done_ceu_ids": []
   }
 }
