@@ -686,3 +686,53 @@ def test_native_backend_stop_during_identity_verification_closes_open_handle(tmp
     assert api.opened_device_id == 3
     assert api.interface_calls == []
     assert api.calls[-2:] == ["reset", "close"]
+
+
+
+def test_native_backend_stop_after_open_before_identity_check_closes_handle(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(0, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    resolved = replace(selected, index=3)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: resolved)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+
+    state = {"opened": False}
+    real_open = api.waveOutOpen
+
+    def open_then_arm(handle, device, fmt, callback, instance, flags):
+        result = real_open(handle, device, fmt, callback, instance, flags)
+        state["opened"] = True
+        return result
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_arm)
+    init_code = playback._WinMMBackend.__init__.__code__
+
+    def interrupt_after_open(frame, event, arg):
+        if frame.f_code is init_code and event == "line" and state["opened"]:
+            state["opened"] = False
+            raise KeyboardInterrupt("Stop after waveOutOpen before identity verification")
+        return interrupt_after_open
+
+    previous_trace = sys.gettrace()
+    try:
+        sys.settrace(interrupt_after_open)
+        with pytest.raises(KeyboardInterrupt, match="Stop after waveOutOpen"):
+            playback._WinMMBackend(
+                playback.wav_info(source(tmp_path / "stopped-immediately-after-open.wav")),
+                selected,
+            )
+    finally:
+        sys.settrace(previous_trace)
+
+    assert api.opened_device_id == 3
+    assert api.interface_calls == []
+    assert api.calls == ["open", "reset", "close"]
+    assert retained == []
