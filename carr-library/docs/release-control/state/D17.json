@@ -1465,8 +1465,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642"
       ],
-      "blocker": "D17-B IN_PROGRESS: automatic exact successor 27d66a22 qualification pending; prior P8 parity FAIL, independent untouched V3-08 quality FAIL, separately authorized resource preparation, D18 linguistic/rights evidence, common candidate reconciliation, physical/manual gates and final permission remain. D17-C BLOCKED.\n2026-12-14 APSTEP tree/qualification audit: recursive Git trees for canonical c03bda07538abcb40fefd5f7d52c33bffacfab98, RELEASE candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9, current #2204 HEAD c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6, prior qualified SHA 6859a53acdb356b0954e452f8768c2cb241636e6 and #4167 selector SHA 52bc69b492537908bd52ff2bed1886e478acabbc were all untruncated. Canonical tree: 6140/6140 paths retained, 0 missing. RELEASE candidate→current: 1065 added, 534 changed, 0 removed. Prior full Source/Installed PASS run 49225697599 belongs to 6859a53; current is 206 commits ahead / 0 behind with 180 changed paths (65 production source/packaging, 75 tests, 16 workflows, 24 other), so that PASS cannot be transferred. #4167's 55-selector SHA 52bc69 differs from current in 18 paths (8 production source, 7 tests, 3 workflows, plus 2 additions); run 49267445772 is queued on its own SHA and is not current-product acceptance. Current #2204 run 49275269391 is CANCELLED before job creation (0 jobs), not PASS or test FAIL.\n2026-12-14 receiver supersession: live #2204 head advanced from c7dfa54 to e4cffd2f8bb154500a403408b40ff514bd015328 by one workflow-only commit; only .github/workflows/resonance-product-completion.yml changed. The reviewed 55-selector union and strict Ubuntu official-source APT correction are now on the live receiver (workflow blob 64e5a601d6f33ee0f50df813a5b40ce83bd4e90f; 55 selectors / 53 unique files). Old #4167 run 49267445772 remains queued on its separate SHA and is not current acceptance; do not wait for it to qualify the live receiver. New exact current-head product run 49281318560 is PENDING with 0 jobs; parent-admission 49281337497 is QUEUED source-only, final build/install NOT_RUN.\n2026-12-14 selector audit extension: live 55-selector product workflow blob 64e5a601d6f33ee0f50df813a5b40ce83bd4e90f does not include tests/reader/test_res02_epub_contents_admission.py. Existing RES-02 source-reading workflow selects it, but this is not full product-gate coverage. #4328 adds 11 cases to this module; its exact run 49281395160 is queued on head 4df8b54ec3ea77348b8010f3087e299bb336beef. This is a ninth missing selector module beyond the eight previously listed. After #4328 terminal source qualification and reception, extend 55→64 selectors / 53→62 unique test files, provided all nine modules remain distinct. Do not edit the live workflow while current product run 49281318560 is pending.\n2026-12-14 selector audit correction: the previous 8/9-module debt list was incomplete. Live 55-selector workflow on e4cffd2 also omits #4303 tests/e2e/test_catalog_tools.py, #4309 tests/test_transcription_quality.py, and both #4284 modules tests/audio/test_res08_adts_asf_restore.py and tests/audio/test_res08_adts_asf_stop_restore_composition.py. The full debt is now 13 distinct modules: #4323 test_catalog; #4324 test_res14_bundle_publication; #4330 test_res03_landmark_cancel; #4331 test_res08_mp3_extent; #4318 test_backup_merge; #4212 test_recording_dialog; #4299 test_kx47_voice_profile; #4308 test_backup_merge_content_stop; #4328 test_res02_epub_contents_admission; #4303 test_catalog_tools; #4309 test_transcription_quality; #4284 test_res08_adts_asf_restore; #4284 test_res08_adts_asf_stop_restore_composition. #4322 test_res05_asset_favorites is already selected and is not debt.\n2026-12-14 live exact receiver audit:\nCanonical carr-library HEAD 34f3299ec880fcd076fa4d595ccf82587cf466c2 (tree 1f40cc3fa8f0d5655da12950afea0653005c8d87); #2204 receiver HEAD ffb36bacaaf106f31879945262a114e3b6523487 (tree db598c2b2fe4d16acfd0e34756d8886ea4c8859f). Full recursive trees were untruncated: canonical 6,141 file paths, receiver 8,044; 0 canonical paths missing, 730 changed blobs and 1,903 receiver-only paths. Within production subtrees: src 258 changed / 50 receiver-only; packaging 12 changed / 20 receiver-only; workflows 30 changed / 170 receiver-only. This is path/blob inventory, not semantic acceptance of all evolved code.\nAll five #3045 postimage blobs independently read back identical in canonical and receiver: maintenance.py, managed_update.py, test_managed_maintenance_host.py, test_res14_standalone_cli_privacy.py, test_standard_installer.py. No second transplant or stale donor merge.\nExact current full product run 49284159071 is PENDING with 0 jobs on receiver SHA ffb36bacaaf106f31879945262a114e3b6523487. Prior full Source/Installed PASS 49225697599 belongs only to SHA 6859a53acdb356b0954e452f8768c2cb241636e6 and is not transferable. Previous 49281318560 was cancelled on superseded e4cffd2.\nD17-B coupled publication/P8 reception remains blocked: #4324 exact SHA da4069177a307a67f5e945e047b25af37e491a89 / run 49263650054 QUEUED; #3933 exact SHA fa058399e31c8c0ea2821fd915679b9437c9ee6e / run 49271493547 QUEUED. Do not reseal source-lock.json and prepare_p8_windows.py independently; apply only atomically after both exact gates are terminal PASS and current preimages are rechecked.\n#4284 exact SHA ae76b3d4ff5fcbf7c487f613187909ab63b81739 / dual-OS run 49284064569 QUEUED; keep separate from current product acceptance. The 13-module product-selector debt remains; add selectors only after all source/test PRs are received and paths exist.\nNo CEU promoted. D17-B IN_PROGRESS; D17-C BLOCKED.\nP8 cleanup blocker 6330758033 has a corrected exact successor, but its new dual-OS run 49289548082 is QUEUED. Prior run 49271493547 on fa058399 is superseded. #4324 exact run 49263650054 also remains QUEUED. No P8 reception or D17-B promotion until both exact source gates are terminal PASS and the coupled receiver reseal is verified. \n\nLive receiver reconciliation 2026-12-14T14:11:00Z: #2204 receiver is now 1043895efd83b8c880a00e5285942c4e4692e077 (tree 5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9); canonical carr-library remains 34f3299ec880fcd076fa4d595ccf82587cf466c2 (tree 1f40cc3fa8f0d5655da12950afea0653005c8d87). RELEASE.latest_live_receiver_observation records receiver +2,099 / canonical +4 with a 300-file compare cap; the five canonical-only postimages remain identical. Historical candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 is still an ancestor (compare candidate→receiver: 1,371 ahead / 0 behind) but this does not establish new acceptance. PR #4346 merged as workflow-only commit 1043895 (one changed path, existing RES-04 selector); no product runtime change. Product run49296993642 remains PENDING with zero direct jobs on superseded SHA379e38d; it is not a current-head qualification. Exact P8 source gates remain queued: #3933/run49289548082 on head4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 and #4324/run49263650054 on headda4069177a307a67f5e945e047b25af37e491a89. No P8 reception, no CEU promotion.",
-      "next_action": "Use RELEASE.latest_live_receiver_observation as the current receiver authority: #2204 head 1043895efd83b8c880a00e5285942c4e4692e077/tree 5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9; canonical carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2/tree 1f40cc3fa8f0d5655da12950afea0653005c8d87. Candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains an ancestor (1,371 commits to receiver) but is not newly accepted. PR #4346 merged workflow-only at 1043895; no runtime delta. Product run49296993642 is still PENDING with zero direct jobs on superseded head379e38d and cannot qualify current receiver. D17-B next action: consume exact #3933 source run49289548082 (head4134a16f28a0dd3713a2f4907d8abdd61a4a86b2) and #4324 source run49263650054 (headda4069177a307a67f5e945e047b25af37e491a89); require both terminal PASS and inspect primary logs. Then re-read all 12 pins, 14 staged paths and live preimages; compose only the P8-specific delta with file_publication.py, and atomically reseal source-lock.json plus prepare_p8_windows.py. Run the composed source/native gate on the authorized native executor. Do not download/acquire model resources. Preserve P8 parity FAIL, independent V3-08 quality FAIL, D18 linguistic/rights evidence, physical/manual gates and final authorization. Keep D17-B IN_PROGRESS and D17-C BLOCKED.\nCurrent receiver after test-only #4258 merge: 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2. Preserve scoped PASS; do not rerun until publication primitive/contract changes. Add exact standalone regression to permanent product selector when source/test union is ready; #4324/P8 still require coupled reseal and terminal primary evidence.",
+      "blocker": "D17-B IN_PROGRESS: original P8 parity FAIL and independent V3-08 quality FAIL remain. Exact #3933 run49289548082 and #4324 run49263650054 are still QUEUED; coupled reseal has not been performed. Current #2204 receiver is 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; product completion run49307245062 is PENDING with zero direct jobs, parent source-admission run49307257225 is QUEUED but final build/install NOT_RUN. D18 linguistic/rights evidence, already-sealed model bundles, authorized native Linux executor, physical/manual gates and final permission remain. D17-C BLOCKED.",
+      "next_action": "Use current receiver #2204 SHA 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2/tree 16292b340bd6c080ac85c962676d064ac4141a1c; canonical remains 34f3299ec880fcd076fa4d595ccf82587cf466c2. Consume exact P8 source gates #3933 run49289548082 (4134a16f...) and #4324 run49263650054 (da406917...) and inspect both OS primary logs. Then re-read all 12 pins, 14 staged paths and live receiver preimages; compose only P8-specific delta with file_publication.py, atomically reseal source-lock.json and prepare_p8_windows.py, and run the composed source/native gate on authorized executor. Parent admission 49307257225 is only source admission; final build/install NOT_RUN. Product run49307245062 is pending zero jobs. Do not acquire/download model resources; preserve original P8 parity FAIL and V3-08 quality FAIL. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
       "updated_utc": "2026-12-14T14:15:46Z",
       "component_completions": [
         {
@@ -4847,7 +4847,7 @@
       "verified_scope": "Historical #2227 owner installation does not certify the final candidate. The #3866 signed-copy verification component is DONE at c74f6407; native trust was exercised only on an exact pinned upstream fixture. Production signing and actual final-product acceptance remain NOT_RUN.",
       "pending_pr": null,
       "pending_run": null,
-      "blocker": "D17-B incomplete; an exact final signed artifact with actual installation, NVDA, update and rollback evidence is not yet available. Development/build/native installation is authorized by the current user instruction; signing, physical/listening and original final acceptance remain unfulfilled.",
+      "blocker": "D17-B incomplete; no exact final signed artifact with actual installation, NVDA, update and rollback evidence. D17-B remains IN_PROGRESS; full product run49307245062 is pending zero jobs and parent admission49307257225 is source-only with final build/install NOT_RUN. Signing, physical/listening and original final acceptance remain unfulfilled.",
       "next_action": "After D17-B, qualify the exact signed Windows package and preserve user-data hashes through clean install, offline startup, NVDA and rollback. Proceed with already authorized development and native installation while recording the actual scope of each result.",
       "updated_utc": "2026-12-10T08:46:55Z",
       "component_completions": [
@@ -4912,7 +4912,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:18:00Z",
+  "updated_utc": "2026-12-14T14:24:10Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5879,5 +5879,101 @@
       "terminal_fail": 0
     },
     "no_product_acceptance": true
+  },
+  "apstep20_live_receiver_product_gate_20261214": {
+    "recorded_utc": "2026-12-14T14:24:10Z",
+    "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING_ZERO_JOBS",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "tree": "16292b340bd6c080ac85c962676d064ac4141a1c",
+      "commit": "RES-14: receive qualified concurrent publication regression (#4258)"
+    },
+    "canonical": {
+      "branch": "carr-library",
+      "sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_ahead": 2105,
+      "canonical_ahead": 4
+    },
+    "product_run": {
+      "id": 49307245062,
+      "status": "pending",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "direct_jobs": 0
+    },
+    "parent_source_admission": {
+      "id": 49307257225,
+      "status": "queued",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "job_id": 151714952098,
+      "scope": "source admission only; final build/install NOT_RUN"
+    },
+    "exact_source_lanes": [
+      {
+        "direction": "D03",
+        "pr": 4344,
+        "head": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+        "run": 49307005104,
+        "status": "queued",
+        "jobs": [
+          151714045092,
+          151714045705,
+          151714045718,
+          151714045781,
+          151714045927
+        ]
+      },
+      {
+        "direction": "D08",
+        "pr": 4333,
+        "head": "7d76b19c50cb6283332e89c88b30f98afc6424df",
+        "run": 49306194898,
+        "status": "queued",
+        "jobs": [
+          151711179406,
+          151711180063
+        ]
+      },
+      {
+        "direction": "D16",
+        "pr": 4343,
+        "head": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+        "run": 49306921232,
+        "status": "queued",
+        "jobs": [
+          151713741391,
+          151713742014
+        ]
+      }
+    ],
+    "p8_dependencies": {
+      "pr3933": {
+        "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "run": 49289548082,
+        "status": "queued",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      "pr4324": {
+        "head": "da4069177a307a67f5e945e047b25af37e491a89",
+        "run": 49263650054,
+        "status": "queued",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      }
+    },
+    "superseded_product_run": {
+      "id": 49296993642,
+      "head": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "status": "cancelled",
+      "jobs": []
+    },
+    "acceptance": "No new CEU. D17-B remains IN_PROGRESS and D17-C BLOCKED. Original P8 parity FAIL, V3-08 independent quality FAIL, D18 linguistic/rights evidence, presealed model resources, authorized native Linux executor, physical/manual Windows/NVDA and final authorization remain outstanding.",
+    "next_action": "Consume the two exact P8 gates #3933 run49289548082 and #4324 run49263650054; do not reseal until both terminal PASS and live receiver preimages are re-read. Parent source admission run49307257225 is queued but is not full product or installed evidence. Product completion run49307245062 is pending with zero direct jobs. The D03/D08/D16 source runs are separate and must be consumed on their exact heads. Do not download/acquire model resources; retain the exact APSTEP16 external-trace contract and wait for already-sealed local bundles plus authorized OS-isolated Linux execution."
   }
 }
