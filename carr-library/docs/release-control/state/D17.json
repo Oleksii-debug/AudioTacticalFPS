@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:20:12Z",
+  "updated_utc": "2026-12-14T16:22:57.671Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8084,5 +8084,35 @@
     "blocker": "Exact dual-OS source/development-installed qualification queued; no whole D17-B acceptance.",
     "next_action": "Consume natural run 49333182704 terminal logs/JUnit (all six existing directory cases per applicable source and installed modes; no unexpected skip), compare latest receiver test preimage and additive selector union with #4167 and other domain changes; normal expected-head reception only. No new duplicate workflow/dispatch, final package or CEU promotion.",
     "updated_utc": "2026-12-14T16:16:00Z"
+  },
+  "res15_apstep34_res14_pathlike_nul_guard_validation_gap_20261214": {
+    "status": "PATHLIKE_NUL_VALIDATION_GAP_FOUND_NO_BRANCH_CHANGE_EXACT_RUN_QUEUED",
+    "updated_utc": "2026-12-14T16:22:57.671Z",
+    "pr": 4324,
+    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "source_file": "carr-library/src/carr_library/file_publication.py",
+    "source_blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+    "exact_run_id": 49330755094,
+    "exact_run_status": "queued",
+    "finding": "_as_path(value) checks isinstance(value, str) for embedded NUL before os.fspath(value), while its declared public input also accepts os.PathLike[str]. A pathlib.Path('bad\\x00name') bypasses the explicit guard; os.fspath(path) still returns a NUL-containing string and Path.resolve() later raises ValueError: embedded null byte.",
+    "stdlib_reproduction": {
+      "input": "Path('bad\\x00name')",
+      "normalized": "'bad\\x00name'",
+      "result": "Path.resolve() raises ValueError: embedded null byte"
+    },
+    "risk_boundary": "Validation-contract gap only. No successful write, truncation, or data corruption was demonstrated; Python rejects the OS operation later. The intended pre-I/O NUL guard is not uniformly applied to PathLike values.",
+    "required_fix": [
+      "Normalize with raw = os.fspath(value) before validation.",
+      "Reject '\\x00' in the normalized string before constructing/using Path or making filesystem calls.",
+      "Add PathLike regressions for both source and destination, asserting no parent directory, temporary file or destination is created."
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705459978",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/src/carr_library/file_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/tests/packaging/test_res14_bundle_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
+    ],
+    "verified_scope": "Source inspection plus Python stdlib reproduction only. Current tests cover NUL strings but not PathLike NUL. No code change made because exact-head run 49330755094 is queued. This does not invalidate or qualify the production guard; it identifies an additional untested validation path.",
+    "next_action": "Wait for run 49330755094 to be terminal; do not move its branch while queued. Then patch _as_path on a successor to validate os.fspath-normalized values, add both source/destination PathLike negative tests, run the exact source and installed-wheel gates, and inspect Windows/Ubuntu logs/JUnit. Do not merge or promote D17-B until all exact gates and live receiver integration are accepted."
   }
 }
