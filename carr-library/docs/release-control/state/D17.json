@@ -9454,13 +9454,92 @@
         "changed_paths": 18,
         "exact_receiver_preimages": 10,
         "evolved_receiver_preimages": 8,
-        "action": "No wholesale merge; its source-only qualification candidate is not a current product receiver."
+        "action": "No wholesale merge; its source-only qualification candidate is not a current product receiver.",
+        "exact_paths": [
+          "carr-library/scripts/windows_playback_controls_smoke.py",
+          "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+          "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+          "carr-library/tests/audio/test_res08_aiff_sound_extent.py",
+          "carr-library/tests/audio/test_res08_duration_disclosure.py",
+          "carr-library/tests/audio/test_res08_long_conversion.py",
+          "carr-library/tests/audio/test_res08_rf64_unknown_outer.py",
+          "carr-library/tests/audio/test_res08_rf64_virtual_extent.py",
+          "carr-library/tests/audio/test_res08_riff_unknown_outer.py",
+          "carr-library/tests/ui/test_res08_overlay_intent.py"
+        ],
+        "evolved_paths": [
+          {
+            "path": ".github/workflows/res08-source-qualification.yml",
+            "donor_blob": "27c4ed7829c51b19f53921481186952038adbf4a",
+            "current_blob": "23cd0c0045ffd6ac989d55050493dcda29348d21"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/media_worker.py",
+            "donor_blob": "0bb3578ed5a9f10fec987ba06460c97f581948a9",
+            "current_blob": "6d9bfdc43ef5fef182f8add915990c5580cd4179"
+          },
+          {
+            "path": "carr-library/src/carr_library/ui/audio_studio.py",
+            "donor_blob": "aac1fa9de3535ff44cdd122c2aafb7d4adf9f431",
+            "current_blob": "ab4721814ed35f308d94e3c7b19d646f4f058553"
+          },
+          {
+            "path": "carr-library/src/carr_library/ui/studio_labels.py",
+            "donor_blob": "9fca3606735fce5548dfbbe79dca94b30c438e98",
+            "current_blob": "1923588ca85285433c2f3da583956827d782e81d"
+          },
+          {
+            "path": "carr-library/tests/audio/test_media_conversion.py",
+            "donor_blob": "61f45754d46a52836dbe3ef1a66d945b0f9aba4d",
+            "current_blob": "09724486b63a0e9504fef22129ce489136cba24b"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res08_asf_extent.py",
+            "donor_blob": "3cf19ff82ac125fae063d58e296e72be8f448ef9",
+            "current_blob": "9ad40fe6789c36fedfad8e1d5329cb87f18c15bd"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res08_declared_extent.py",
+            "donor_blob": "5e90d3bafc204c37bb0bd45d565b5dff1476b74c",
+            "current_blob": "e715dd913e366300c06df552b37a1a3dd3d14bf7"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res08_mp3_extent.py",
+            "donor_blob": "46a9db3d617dff178c44255e56e65799afaf553c",
+            "current_blob": "e2d77c8e697672bf91b51482a5f7dae7b46219a4"
+          }
+        ],
+        "missing_paths": []
       },
       "pr3045": {
         "state": "closed",
         "merged": true,
         "relevant_postimages_read_back": 5,
-        "action": "Retain the five already verified current receiver postimages; no duplicate receive."
+        "action": "Retain the five already verified current receiver postimages; no duplicate receive.",
+        "exact_current_postimages": 5,
+        "exact_paths": [
+          {
+            "path": "carr-library/packaging/windows_installer/maintenance.py",
+            "blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8"
+          },
+          {
+            "path": "carr-library/packaging/windows_installer/managed_update.py",
+            "blob": "d28816c3078c88388d6861456b075ec4c7ad53ac"
+          },
+          {
+            "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+            "blob": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6"
+          },
+          {
+            "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+            "blob": "9e20428fd5d3bda3c3622837dd1267f3a389277a"
+          },
+          {
+            "path": "carr-library/tests/packaging/test_standard_installer.py",
+            "blob": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
+          }
+        ],
+        "conclusion": "PR #3045 merge commit is the exact current #2204 base (34f3299); all five changed-path postimages are byte-identical on current #2204 head d51f87e."
       }
     },
     "exact_actions": {
