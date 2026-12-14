@@ -579,3 +579,161 @@ def test_res13_speech_missing_frame_preflight_is_localized(language, tmp_path, m
         ui.reading_frame(SimpleNamespace(ui_language=language), tmp_path)
     assert str(error.value) == ('Відкрийте підготовку до озвучення з поточного вікна читання бібліотеки.'
         if language == 'uk' else 'Open speech preparation from the current library reading window.')
+
+
+@pytest.mark.parametrize('phase', ['reviewed', 'applied', 'worker'])
+@pytest.mark.parametrize('fault', ['query', 'dismiss'])
+def test_speech_close_native_failure_retries_without_reading_mutation(tmp_path, monkeypatch, phase, fault):
+    """Use the real session, executor, saved project and controlled native close fault."""
+    callbacks, owner = Queue(), get_ident()
+    started, release = Event(), Event()
+    source = '😀 retained\r\nCount 12 kg; 5.'
+    controller = NarrationController(NarrationStore(tmp_path), new_project(source))
+    controller.save()
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path), cancel_event=Event(), working=False, _closing=False)
+    futures, captured, attempts, dismissals, nested_veto = [], {}, [], [], []
+    primary = RuntimeError('Native speech close failed')
+
+    def dispatch(action, *args):
+        callbacks.put((action, args))
+
+    def capture():
+        return ui.capture_speech(controller, (0, 0))
+
+    def apply(proposal):
+        ui.apply_speech(controller, proposal, capture())
+        controller.save()
+        return capture(), ''
+
+    def undo(applied):
+        ui.undo_speech(controller, applied, capture())
+        controller.save()
+        return ''
+
+    def close_event(veto):
+        return SimpleNamespace(CanVeto=lambda: True, Veto=lambda: veto.append(True))
+
+    class Modal(Widget):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.modal = False
+
+        def ShowModal(self):
+            self.native()
+            self.modal = True
+            while self.modal:
+                action, args = callbacks.get(timeout=10)
+                action(*args)
+            return 1
+
+        def IsModal(self):
+            self.native()
+            attempts.append(True)
+            if fault == 'query' and len(attempts) == 1:
+                raise primary
+            return self.modal
+
+        def EndModal(self, result):
+            self.native()
+            dismissals.append(result)
+            if fault == 'dismiss' and len(dismissals) == 1:
+                self.on_close(close_event(nested_veto))
+                raise primary
+            self.modal = False
+
+    def pump_until(predicate):
+        while not predicate():
+            action, args = callbacks.get(timeout=10)
+            action(*args)
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        def run_job(title, operation, done, failed, **kwargs):
+            assert get_ident() == owner and not frame.working
+            frame.working = True
+            future = executor.submit(operation)
+            futures.append(future)
+            def arrived(future):
+                def settle():
+                    frame.working = False
+                    try:
+                        done(future.result())
+                    except Exception as exc:
+                        failed(exc)
+                dispatch(settle)
+            future.add_done_callback(arrived)
+            return True
+        frame.run_job = run_job
+        if phase == 'worker':
+            actual = ui.prepare_selection
+            def held(*args, **kwargs):
+                started.set()
+                assert release.wait(5)
+                return actual(*args, **kwargs)
+            monkeypatch.setattr(ui, 'prepare_selection', held)
+
+        def ready(dialog, session):
+            captured.update(dialog=dialog, session=session)
+            configure(dialog)
+            dialog.on_preview()
+            if phase == 'worker':
+                assert started.wait(3)
+            else:
+                pump_until(lambda: not dialog.busy)
+                assert dialog.proposal is not None and dialog.proposal.result.changed
+                if phase == 'applied':
+                    dialog.on_apply()
+                    assert dialog.applied is not None and 'twelve kilograms' in controller.pending_text
+            before = encode_project(controller.project)
+            pin = controller.saved_digest
+            veto = []
+            dialog.on_close(close_event(veto))
+            assert veto == [True]
+            if phase == 'worker':
+                assert session.busy and not session.closed
+                release.set()
+                pump_until(lambda: session.closed)
+            assert session.closed and dialog.alive and dialog.modal and dialog.close_requested
+            assert attempts == [True], 'The first failed dismissal must not be retried implicitly.'
+            assert dialog.status.value == str(primary)
+            assert dialog.buttons['close'].enabled
+            assert all(not button.enabled for key, button in dialog.buttons.items() if key != 'close')
+            assert session.cancel.is_set()
+            if fault == 'dismiss':
+                assert nested_veto == [True]
+            dialog.on_apply()
+            dialog.on_undo()
+            dialog.on_preview()
+            dialog.on_stress()
+            assert len(futures) == 1
+            assert encode_project(controller.project) == before and controller.saved_digest == pin
+            saved, digest = controller.store.load(controller.project.id)
+            assert encode_project(saved) == before and digest == pin
+            assert saved.original_text == source
+            retry_veto = []
+            dialog.on_close(close_event(retry_veto))
+            assert retry_veto == [] and not dialog.modal and not dialog.alive
+            assert len(attempts) == 2
+            assert len(dismissals) == (2 if fault == 'dismiss' else 1)
+            captured.update(before=before, pin=pin)
+
+        try:
+            ui.show_speech_preparation(None, frame=frame, library_root=tmp_path,
+                capture=capture, apply=apply, undo=undo, guard=lambda: None,
+                wx_module=native(Modal, dispatch), on_ready=ready)
+            assert captured['session'].closed and captured['dialog'].destroyed
+            saved, pin = controller.store.load(controller.project.id)
+            reopened = NarrationController(controller.store, saved, expected_digest=pin)
+            assert encode_project(reopened.project) == captured['before']
+            assert reopened.saved_digest == captured['pin'] and not reopened.dirty
+            assert reopened.project.original_text == source
+        finally:
+            release.set()
+            for future in futures:
+                future.result(timeout=5)
+            while True:
+                try:
+                    action, args = callbacks.get_nowait()
+                except Empty:
+                    break
+                action(*args)
+    assert all(future.done() for future in futures) and not frame.working
