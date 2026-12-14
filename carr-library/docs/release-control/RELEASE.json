@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:48:16.071Z",
+  "updated_utc": "2026-12-14T15:51:35.000Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10639,5 +10639,128 @@
       "src/carr_library/installation_lease.py"
     ],
     "constraint": "No files copied. This is a pre-run baseline, not a final integration map. Re-read all 14 paths after exact donor runs 49289548082 and 49263650054 reach terminal PASS."
+  },
+  "latest_apstep28_execution": {
+    "observed_at": "2026-12-14T16:51:35+01:00",
+    "status": "CURRENT_RECEIVER_RECONCILED_CANDIDATE_NOT_ACCEPTED",
+    "control_branch_head_before_write": "d5d0e3adc63310e6ed628b2b4859a266934335e7",
+    "canonical": {
+      "branch": "carr-library",
+      "head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "tree_sha": "1f40cc3fa8f0d5655da12950afea0653005c8d87"
+    },
+    "live_receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "relation_to_canonical": {
+        "status": "ahead",
+        "ahead_by": 2112,
+        "behind_by": 0
+      }
+    },
+    "cloud_handoff": {
+      "branch": "resonance/cloud-handoff",
+      "head_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "relation_to_canonical": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 445
+      },
+      "relation_to_live_receiver": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 2557
+      },
+      "decision": "No wholesale merge or bulk file copy; only exact path/function three-way receiving after current preimages and owner evidence."
+    },
+    "counts_from_54_state_units": {
+      "DONE": 33,
+      "IN_PROGRESS": 9,
+      "BLOCKED": 11,
+      "OPEN": 1,
+      "total": 54,
+      "change_to_CEU_status": false
+    },
+    "candidate": {
+      "sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "status": "not accepted as live receiver; RELEASE elected candidate unchanged",
+      "release_status": "IN_PROGRESS"
+    },
+    "d17": {
+      "pr": 2204,
+      "live_head": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "source_admission": {
+        "run": 49321095437,
+        "status": "queued",
+        "scope": "exact current-head source-only admission"
+      },
+      "product_run": {
+        "run": 49321064000,
+        "head": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "status": "pending",
+        "scope": "stale receiver head; not live acceptance"
+      },
+      "native_prerequisites": [
+        {
+          "run": 49289548082,
+          "status": "queued"
+        },
+        {
+          "run": 49263650054,
+          "status": "queued"
+        }
+      ],
+      "final_package": "D17-C BLOCKED; no signed Windows installer, update/rollback or physical NVDA acceptance claimed."
+    },
+    "d11": {
+      "pr": 4350,
+      "current_head": "c9fa6fc54016a7401f6392658a54796b8459da34",
+      "status": "source_and_product_qualification_queued",
+      "source_pr_run": 49326914312,
+      "source_push_duplicate": 49326887977,
+      "product_candidate_run": 49326887981,
+      "res12_run": 49326914152,
+      "prior_f3eaeb_runs_cancelled": [
+        49323424226,
+        49323442414,
+        49323424263
+      ],
+      "note": "The cancelled f3eaeb runs are not test failures; consume the new exact c9fa6fc runs, then rebase/compose to live receiver and requalify."
+    },
+    "d16": {
+      "pr": 4349,
+      "exact_head": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "exact_dual_os_run": 49315603495,
+      "status": "queued",
+      "prepared_successor_commit": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+      "published": false,
+      "note": "Post-synthesis voice/runtime fingerprint guard plus A→B fail-closed and A retry regression prepared as a detached commit; publish only after exact current dual-OS run terminal."
+    },
+    "res08": {
+      "pr3006": "closed_without_merge_as_superseded",
+      "paths": 18,
+      "byte_identical": 10,
+      "evolved": 8,
+      "absent": 0,
+      "pr3045_paths_identical": 5,
+      "merged_ancestors": [
+        3307,
+        4059,
+        4068
+      ],
+      "note": "No donor code/workflow transplant required."
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321095437",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49326914312",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49326887981",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7704753420",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
+    ],
+    "next_action": "Consume the existing exact-head source/product runs for #2204, #4349 and #4350 without duplicate dispatch. For #4350, consume only c9fa6fc current-head runs and then re-read receiver preimages before a single combined successor. For #4349, publish prepared commit only after 49315603495 terminal, using expected-head protection. For D17, complete current source admission, P8/native prerequisites and then exact live receiver Source+Installed qualification; keep all CEU, plan, routes and release election unchanged."
   }
 }
