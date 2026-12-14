@@ -304,3 +304,103 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
     else:
         validate(path)
     assert path.read_bytes() == data
+
+
+def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing_first_result(
+    tmp_path
+):
+    """Replay the preserved APSTEP19-20 old-batch input through the real consumer."""
+    from threading import Event
+    from carr_library.audio.media_conversion import MediaConversionService
+    from carr_library.audio.media_types import (
+        ConversionAllowance, ConversionPreset, MediaChoice,
+    )
+
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg:
+        pytest.skip('the qualified FFmpeg runtime is unavailable')
+
+    source = tmp_path / 'sources'
+    library = tmp_path / 'Бібліотека'
+    source.mkdir()
+    library.mkdir()
+    first = source / 'Перший.wav'
+    second = source / 'Другий.mp3'
+    subprocess.run([
+        ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=444:sample_rate=44100:duration=1.5',
+        '-ac', '2', '-c:a', 'pcm_s16le', '-y', str(first),
+    ], check=True, capture_output=True)
+    subprocess.run([
+        ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=440:sample_rate=44100:duration=2',
+        '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '64k',
+        '-write_xing', '1', '-y', str(second),
+    ], check=True, capture_output=True)
+
+    # Reproduce the saved old-data fixture: remove Xing's frame-count flags,
+    # truncate the final byte, and retain an independent decoder-accepted input.
+    damaged = bytearray(second.read_bytes())
+    assert damaged[:3] == b'ID3'
+    tag_size = 0
+    for value in damaged[6:10]:
+        assert value < 128
+        tag_size = (tag_size << 7) | value
+    marker = 10 + tag_size + (10 if damaged[3] == 4 and damaged[5] & 16 else 0) + 36
+    assert damaged[marker:marker + 4] in (b'Info', b'Xing')
+    damaged[marker + 4:marker + 8] = bytes(4)
+    second.write_bytes(damaged[:-1])
+    subprocess.run([
+        ffmpeg, '-v', 'error', '-xerror', '-i', str(second), '-f', 'null', '-',
+    ], check=True, capture_output=True)
+
+    def snapshot(root):
+        return {
+            str(path.relative_to(root)): path.read_bytes()
+            for path in root.rglob('*') if path.is_file()
+        }
+
+    service = MediaConversionService(library, ffmpeg=ffmpeg)
+    rows = service.inspect([first, second])
+    choices = [
+        MediaChoice(row, row.streams[0].index, ConversionPreset(channels=2))
+        for row in rows
+    ]
+    job_id = service.prepare(
+        choices,
+        allowance=ConversionAllowance(
+            disk_bytes=32 * 1024**2, timeout_seconds=30, threads=1,
+        ),
+    )
+    stop = Event()
+
+    def progress(done, total, message):
+        if done == 1:
+            stop.set()
+
+    with pytest.raises(InterruptedError):
+        service.run(job_id, cancelled=stop.is_set, progress=progress)
+
+    check = service.verify(job_id)
+    assert check['completed'] == 1 and check['status'] == 'cancelled'
+    job = service.root / job_id
+    inputs_before = snapshot(job / 'inputs')
+    sources_before = snapshot(source)
+    first_result_before = snapshot(job / 'results' / '000001')
+    definition_before = (job / 'definition.json').read_bytes()
+    assert first_result_before
+
+    # Two explicit resumes must both refuse the same damaged MP3. The
+    # completed WAV and every retained input/definition remain byte-identical.
+    for _ in range(2):
+        service = MediaConversionService(library, ffmpeg=ffmpeg)
+        with pytest.raises(AudioError, match='declared MP3 frame extent is truncated'):
+            service.run(job_id)
+        state = service.verify(job_id)
+        assert state['status'] == 'failed' and state['completed'] == 1
+        assert snapshot(job / 'inputs') == inputs_before
+        assert snapshot(source) == sources_before
+        assert snapshot(job / 'results' / '000001') == first_result_before
+        assert (job / 'definition.json').read_bytes() == definition_before
+        assert not (job / 'results' / '000002').exists()
+        assert not list(job.glob('.work-*'))
