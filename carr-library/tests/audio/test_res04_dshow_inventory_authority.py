@@ -65,6 +65,21 @@ def test_malformed_owned_alternative_fails_closed():
     with pytest.raises(ValueError, match='invalid alternative identity'):
         parse_devices(listing('[dshow @ a] "Mic" (audio)', '[dshow @ a] Alternative name invalid'))
 
+    # A diagnostic from the same owner is not a device or alternative row.
+    # Preserve the fixed CI case cardinality while checking all six boundaries.
+    for prefix in ('diagnostic: ', 'unrecognized row: ', 'warning: '):
+        with pytest.raises(ValueError, match='invalid alternative identity'):
+            parse_devices(listing('[dshow @ a] "Mic" (audio)',
+                                  '[dshow @ a] ' + prefix + 'Alternative name "@device_wrong"'))
+        device, = parse_devices(listing('[dshow @ a] "Previous" (audio)',
+            '[dshow @ a] ' + prefix + '"Not a microphone" (audio)',
+            '[dshow @ a] Alternative name "@device_wrong"',
+            '[dshow @ a] "Поточний" (audio)',
+            '[dshow @ a] Alternative name "@device_correct"'))
+        assert device.name == 'Поточний'
+        assert device.alternative == '@device_correct'
+        assert device.id == sha256(b'@device_correct').hexdigest()
+
 
 # FFmpeg 9.1, signed VB-CABLE on Windows x64. Original stderr from native
 # run 48504370135; neither enumeration nor this reproduction records audio.
