@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:54:32.566Z",
+  "updated_utc": "2026-12-14T16:54:14Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8672,13 +8672,18 @@
     "receiver_mutated": false,
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "next_action": "Keep active PR #4364 head frozen until exact run 49335737022 is terminal. The live receiver advanced from 852a53a to 22651034 via three disjoint D08 commits. Inspect the old-head run and donor gates; then re-read current receiver preimages and recompose the CPU-only receipt fix and D17-B selector onto 22651034, preserving all intervening D08 changes. Require a fresh exact Windows+Ubuntu Source+Installed run on the recomposed head. Do not advance the PR to the old-base scratch commit 7757d10 directly. Consume #4355/#4356/#3933/#4324 gates; keep D17-B IN_PROGRESS and D17-C BLOCKED.",
-    "live_receiver_head_at_recheck": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+    "next_action": "Keep active PR #4364 head frozen until exact run 49335737022 is terminal. The live receiver advanced to 7d68011 after three D08 commits and subsequent receiver composition. Inspect old-head run and donor gates; then re-read current receiver preimages and recompose the CPU-only receipt fix and D17-B selector onto 7d68011, preserving all intervening D08 changes. Require a fresh exact Windows+Ubuntu Source+Installed run on the recomposed head. Do not advance the PR to old-base scratch commit 7757d10 directly. Consume #4355/#4356/#3933/#4324 gates; keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "live_receiver_head_at_recheck": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
     "live_product_run": {
-      "id": 49339015948,
+      "id": 49340321269,
       "status": "PENDING",
-      "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
       "jobs": 0
+    },
+    "superseded_product_run": {
+      "id": 49339015948,
+      "status": "QUEUED",
+      "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715"
     }
   },
   "res15_apstep39_independent_cpu_only_receipt_replay_20261214": {
