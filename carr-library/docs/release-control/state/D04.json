@@ -5381,5 +5381,91 @@
     "next_action": "Consume exact #4179 49321374539; re-read receiver and donor refs, reconcile mergeability without force, preserve original retained-authority branch gate; then receive only qualified scope. Consume frozen #4169/#4362 and #4370 plus RES-15 shared selector union, no independent stale selector merge or duplicate run. Preserve D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED.",
     "updated_utc": "2026-12-14T17:20:42Z",
     "whole_criterion_promoted": false
+  },
+  "res04_4169_terminal_predecessor_and_selector_gap_20261214": {
+    "status": "EXACT_4169_PREDECESSOR_SOURCE_AND_STORAGE_NATIVE_PASS_SUCCESSOR_PENDING",
+    "candidate_sha": "4218f0b7758d7a8c0cde8aaaf805740d6c1cb759",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49274313726",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49274313697",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4218f0b7758d7a8c0cde8aaaf805740d6c1cb759...a3a618f0ff6db25f8c93ea827fb8269e0f694e04"
+    ],
+    "verified_scope": "Four terminal primary job logs independently read; exact checkout 4218f0b on both OS. Dedicated recording: 43 inventory + 6 retained original + 98 lifecycle + 50 operation progress + 312 dialog + 25 backup = 534 PASS per OS, 10 subtests per OS. Broad storage source log summaries: Ubuntu 78 suites / 1966 PASS / 111 subtests; Windows 83 suites / 1951 PASS / 111 subtests; Windows actual programmatic Save All/Close receipts EN and UK each 98 checks PASS. Counts overlap, not unique cases. Four upload digests match artifact metadata; raw ZIP bytes not rehashed. Backup source/test blobs identical between predecessor and active successor, not present as those exact blobs on receiver. Monitor source/tests and workflow differ from predecessor; no transfer of predecessor PASS to current combined candidate. Current receiver #2204 d51f87e, #4380 52b7afaf 83 unique selectors retains consolidation once but does not include backup, monitor_cancel, or legacy_studio_import_stop. These need explicit durable coverage review when exact donors are received; do not mutate frozen union or add missing source paths prematurely.",
+    "jobs": [
+      {
+        "run": 49274313726,
+        "os": "Ubuntu",
+        "job": 151600361778,
+        "artifact": 16787759659,
+        "digest": "42b20b90f5a49090115aa92292c9d135cf00ffa18b9d7ff769c3a5bfbe215e25"
+      },
+      {
+        "run": 49274313726,
+        "os": "Windows",
+        "job": 151600362476,
+        "artifact": 16791935158,
+        "digest": "a6e540ee9e88482c37c98082dc6c57d10e18daec5251a185bc072e1a58fe5874"
+      },
+      {
+        "run": 49274313697,
+        "os": "Ubuntu",
+        "job": 151600362701,
+        "artifact": 16791116000,
+        "digest": "07d12c252e58732ec7de2c7966ba090aa3fecca72b4c628679652ac99208a9f2"
+      },
+      {
+        "run": 49274313697,
+        "os": "Windows",
+        "job": 151600363324,
+        "artifact": 16789516999,
+        "digest": "2e0057763336bac425914901a47ae2e40919576fcde55068d3ff9f2ace9576b4"
+      }
+    ],
+    "backup_blobs": {
+      "source": "e72917f425f711df921512221ca402a106d79654",
+      "test": "3a9aab66db79a29b5f27c1410e81c4c72f5ed744",
+      "receiver_source": "1120fe2361f85620dce806b80152d633d80b2a2e",
+      "receiver_test": "25cf9745eeee2448f435fc3efa30567861882d8e"
+    },
+    "active_successor": {
+      "pr": 4169,
+      "sha": "a3a618f0ff6db25f8c93ea827fb8269e0f694e04",
+      "monitor_source": "00316eeb9a3e4123012a6426806d1c377a4ed2ed",
+      "monitor_test": "2034b7106df91389e62657af7c6ef3db23c81a25",
+      "workflow": "638abedeec6c6c29eeb8084fa6f4930a921c2942"
+    },
+    "receiver_selector": {
+      "pr": 4380,
+      "sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "workflow_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+      "unique": 83,
+      "absent": [
+        "tests/storage/test_recording_backup.py",
+        "tests/audio/test_res04_monitor_cancel.py",
+        "tests/ui/test_legacy_studio_import_stop.py"
+      ]
+    },
+    "pending_pr": [
+      4169,
+      4179,
+      4362,
+      4370,
+      4380
+    ],
+    "pending_run": [
+      49289638718,
+      49289638887,
+      49321374539,
+      49333514236,
+      49342567763,
+      49345141653
+    ],
+    "blocker": "Active successor dual-OS jobs and exact product Source+Installed queued; current product run no jobs. D04-B supported actual microphone input, D04-C physical/manual NVDA/independent listening still unavailable. Adjacent D03-B, D05-C, D06-C, D07-A/B/C, D08-C, D09-B/C, D10-B, D12-B, D16-B, D17-B/C, D18-B/C have remaining quality/physical/runtime/current CI or signed-package dependencies; no CEU promotion.",
+    "next_action": "Consume active #4169 runs 49289638718/49289638887 and #4179/#4362 exact gates; reconcile onto fresh receiver with expected-head, preserve all original source gate selectors and include missing D04 regression modules exactly once in successor shared product qualification after verifying donor postimages and current #4380. Do not separately remerge predecessor or restart queued CI. Preserve D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED.",
+    "updated_utc": "2026-12-14T18:17:43Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": []
   }
 }
