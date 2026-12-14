@@ -1774,7 +1774,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T17:20:42Z",
+  "updated_utc": "2026-12-14T19:18:26Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2757,5 +2757,51 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4274#issuecomment-7707758586"
     ],
     "limitations": "No new installed/native/physical or common-candidate acceptance"
+  },
+  "res13_keymap_terminal_reception_20261214": {
+    "status": "PICKER_FIX_INTEGRATED_REENTRY_TESTS_QUALIFIED_SEPARATELY",
+    "candidate_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "pending_pr": 4335,
+    "pending_run": null,
+    "source_donors": [
+      {
+        "pr": 4337,
+        "sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+        "run": 49293246294,
+        "job": 151665862455,
+        "source_pass": 490,
+        "native_wx_pass": 2,
+        "failed": 0,
+        "skipped": 0,
+        "artifact": 16797095586,
+        "upload_sha256": "2766bc95415c30f5414e65343b2e88a63cbf776520248a2d1aa4dcd275653d04",
+        "merge": "26df3ea86ea86811ff74daa61021c1972ec66347"
+      },
+      {
+        "pr": 4335,
+        "sha": "63fb0f49ddd4cac3413417082878be1212bdc141",
+        "run": 49289660771,
+        "job": 151653466628,
+        "source_pass": 545,
+        "native_wx_pass": 2,
+        "failed": 0,
+        "skipped": 0,
+        "artifact": 16795869087,
+        "upload_sha256": "d00c4ad5cf260fa0ea8d66e87bf60d1d09595465ca18ed44da766f52c9e9385a",
+        "merge": null
+      }
+    ],
+    "verified_scope": "Full primary logs, exact checkout SHA, all ten required suites per job, nine new picker error cases and 97 dialog-cleanup cases on their respective donor heads. #4337 normal expected-head merge into #2204 receiver, exact source and test postimages read back cff97f72d12d2294ef06cb21ccdbf46115ea977a and 0bfc6ee2f3841726d5eeface9b196150ee06eb78. #4335 remains separate: current receiver test preimage a3f0198e1d7cd128e80d0c7198b33bcdd2f13a82, qualified test postimage 8c880e99413b13f46882e353adc64314be5134b1. Workflow 9873f2519fc0c86864c09fb1403c088d1dda58f9 unchanged. Uploaded artifact hashes not independently rehashed. Native programmatic wx checks do not prove physical keyboard, audible NVDA or installed acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337#issuecomment-7711027010",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/26df3ea86ea86811ff74daa61021c1972ec66347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294/job/151665862455",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289660771/job/151653466628",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4335"
+    ],
+    "blocker": "D16-B physical keyboard/audio/manual NVDA; #4335 current mergeability false; combined source dependency changed after #4337. D18 independent language quality remains unmet.",
+    "next_action": "Compose #4335 test-only exact postimage on current receiver using existing PR and non-force expected-head update; require fresh combined keyboard source/native receipt, preserve #4337 accepted narrow scope. Coordinate current product selector union with #4393; no final build or CEU promotion.",
+    "updated_utc": "2026-12-14T19:18:26Z",
+    "new_done": []
   }
 }
