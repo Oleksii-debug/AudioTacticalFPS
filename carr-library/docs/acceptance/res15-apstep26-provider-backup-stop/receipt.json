@@ -1,0 +1,71 @@
+{
+  "schema": "resonance-scoped-source-replay/1",
+  "scope": "D14-A / D15-A / D17-B prerequisite; not whole CEU acceptance",
+  "swarm_lane_key": "RES15_D14_D15_PROVIDER_VALIDATION_SETTLEMENT_APSTEP26",
+  "base_commit": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimage": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+  "source_postimage": "b947aff51c7326db96f132b08d4359ec4f99f3f0",
+  "test_blob": "2e364e8b4f8ce1a4adac3b9fb9ec91c74a10dbff",
+  "test_sha256": "e22d586dc32e09ee44711aed132e947120d2880966a3dc30ea5bd7d2c9a84aa1",
+  "workflow_preimage": "87c6cf124e646951aeb64176d9babfde8fdfd24d",
+  "workflow_postimage": "be6f5596efc932468fb81d17e3f4933f5b353524",
+  "workflow_scope": "Permanent path admission and one additive strict suite in existing dual-OS provider receiver. Existing pull_request trigger; no new workflow or push trigger.",
+  "historical_wheel": {
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "method": "Historical wheel extraction with exact current loaded-source overlay; reverted pending APSTEP23–25 edits before baseline. Not a current installed package."
+  },
+  "environment": {
+    "platform": "Linux",
+    "python": "3.13.5",
+    "method": "Actual LibraryApp, SQLite ledger, real filesystem, ProviderJobs with synthetic transport only, deterministic Stop after real successful reads or result reader closure; actual create_backup, verify_backup, restore_backup, passive history reopen. Socket connect and getaddrinfo blocked in the tests."
+  },
+  "identity_check": {
+    "loaded_module_count": 152,
+    "manifest_bytes": 11679,
+    "baseline_manifest_sha256": "73a52200c6a2d6d730750d5c686d7bd2f248ec75dbc1deea4aa29f31f923140f",
+    "fixed_manifest_sha256": "9d2f058fca3d6f94786529471a6a6bf16523e427dddcc0b56a898a33d26fd2fb",
+    "method": "All 152 locally loaded paths independently reconciled against full nontruncated Git tree; exact ordered path=blob newline representation hashes independently matched baseline and fixed. Same loaded paths in both; only provider_job_backup.py changed."
+  },
+  "baseline": {
+    "pass": 0,
+    "fail": 4,
+    "skip": 0,
+    "log_sha256": "d346d4bed2ccc2f8f4135e8164c2d10504169dabd770b817e19053f2b18bd61e",
+    "summary": "4 failed, 2768 warnings in 1.59s",
+    "observed": [
+      "plan: validation invoked after Stop",
+      "state: state validation and history read/validation and retained raw reader continued after Stop",
+      "history: validation and retained raw reader invoked after Stop",
+      "result: component validation returned success after final reader settled Stop; outer create_backup later cancelled"
+    ]
+  },
+  "fixed": {
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "9a0fdd382bd952fa71cdd59a83a44dd5bdbdbe2f5c4d107d2bfb33e3d130f0c4",
+    "summary": "4 passed, 6908 warnings in 2.51s",
+    "assertions": [
+      "Stop raised within actual provider validator at all four boundaries before further validators/readers or successful return.",
+      "Original backup and exact saved provider sidecar hashes unchanged; failed destination absent; external output removed before backup.",
+      "Retry verifies and restores identical sidecars, passive completed history/artifact reopens, restored profiles/ledger not copied; explicit attempted replay refused, synthetic transport call count remains exactly one."
+    ],
+    "warnings": "Existing Python 3.13 PurePath.is_reserved deprecations in export_file.py and library_backup.py; not suppressed."
+  },
+  "reproduction": "cd carr-library; PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -rs tests/e2e/test_provider_backup_stop.py",
+  "qualification": {
+    "scoped_local": "PASS",
+    "complete_suite": "NOT_RUN",
+    "windows": "NOT_RUN",
+    "current_installed": "NOT_RUN",
+    "physical_nvda": "NOT_RUN",
+    "real_provider_or_model": "NOT_RUN",
+    "release": "NOT_READY"
+  },
+  "next_action": "Consume natural PR dual-OS provider source gate, check current receiver preimages before qualified reception. No unchanged CI redispatch, no model activation, no whole CEU promotion."
+}
