@@ -1,0 +1,131 @@
+{
+  "status": "INTEGRATED_SCOPED_SOURCE_QUALIFICATION",
+  "pr": 4155,
+  "tested_sha": "8933c6f524587798fbfe9030bce58697b42b118c",
+  "tested_tree": "887250ed370b0ba27af349f0a58d09c997988898",
+  "tested_src_tree": "2ef5e7aaef54d50eefae070af01d9fcc403dcf99",
+  "receiving_base": "6c928406e43d2e6f52546503905fa9d3de6835af",
+  "receiving_parent": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "retired_trigger_head": "4c375a213eaa8f1c072758745f06e48d55b99cf7",
+  "merge_sha": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "merge_tree": "b22b5f8e2814ad5e1771db749db3e8d4f28a7780",
+  "run": 49204722459,
+  "jobs": [
+    {
+      "os": "ubuntu-24.04",
+      "job": 151370206013,
+      "artifact": 16720905772,
+      "zip_bytes": 7058,
+      "sha256": "d9a9f184395eb633ab1acb91079433186e4f989ccec8d1d2b978641038a01afc",
+      "log_sha256": "aa8f88693daf38866023aadd096dadfd838d84f0e21ddcd18afcb4e9d38902d9",
+      "crc": "PASS",
+      "pass": 295,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "os": "windows-2022",
+      "job": 151370206344,
+      "artifact": 16719824949,
+      "zip_bytes": 7115,
+      "sha256": "9abefb5ee99b4d2bc8eb628734d7fed7944c7ed19ce926186d01a23c32d3884d",
+      "log_sha256": "7ff303235ba52abe60db5c31c0f5af7fdf7249fef5203a87be4d27983f492558",
+      "crc": "PASS",
+      "pass": 295,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "module_counts": {
+    "test_res11_span_preflight.py": 30,
+    "test_res11_source_evidence_admission.py": 18,
+    "test_res11_export_roundtrip.py": 64,
+    "test_academic_edition_backup.py": 1,
+    "test_pdf_review_attestation.py": 13,
+    "test_res11_export_preflight.py": 78,
+    "test_regeneration.py": 23,
+    "test_citation_styles_jobs.py": 68
+  },
+  "new_cases": {
+    "final_staged_source_read": 2,
+    "superseded_regeneration_requires_new_consent": 6,
+    "old_regeneration_picker_failure_preserves_new_preview": 1
+  },
+  "scope": "Actual two-OS strict source suite and source/consent controls. ZIPs independently downloaded, hashed, CRC checked, tested commit and source tree reconciled; both suite receipts and individual nine new nodes observed. No current installed/native Word/NVDA/model/final acceptance.",
+  "receiving_compatibility": {
+    "ahead": 78,
+    "behind": 0,
+    "changed_paths": 65,
+    "note": "No overlap of seven donor paths or direct listed source/CSL/lock/selector dependencies. Broader transitive runtime not certified. Branch-only trigger retired as exactly one added/deleted workflow line; all production/test postimages unchanged. Actual merge exactly seven paths, all seven equal retired head, parents exact.",
+    "postimages": {
+      ".github/workflows/res15-receiver-citation-preflight.yml": "3b247c5bb3aa1cb4b6765624dfda6213f7f578b7",
+      "carr-library/src/carr_library/citations/regeneration.py": "9a05d00adba0541e4c831488f70d9447aced25d1",
+      "carr-library/src/carr_library/ui/citation_styles_dialog.py": "2bce638853400e20cddba88f6554e01da193bd60",
+      "carr-library/tests/citations/test_regeneration.py": "406bd566cf6dfd7e2472b78d64401cb614ba3c0c",
+      "carr-library/tests/ui/test_citation_styles_jobs.py": "13a731ebc7a9681ac01de4826273a2b0bce7b9d3",
+      "carr-library/docs/acceptance/res15-citation-regeneration-final-stop-20261214/local-replay.json": "8df1c28080b052caa56bfd9a788df40a944f996a",
+      "carr-library/docs/acceptance/res15-citation-regeneration-final-stop-20261214/modal-owner-replay.json": "de1c75d374644e06b47b403d436933c1ef32d45e"
+    }
+  },
+  "prior_four_change_scope": {
+    "manifest": "ca1298da77e2a33d0a1b243d3f3f89279e7d1b1e",
+    "actual_loaded_files": 167,
+    "changed_runtime_intersection": [],
+    "note": "Previously tested 236-case local overlay; merge does not modify any actually loaded files in that scope. No new rerun; no full composition PASS beyond bounded scope."
+  },
+  "fresh_source_admission": {
+    "run": 49204549896,
+    "job": 151369665989,
+    "tested_sha": "8fa68c8899b836778e8aeb09bf395c7adbb949fe",
+    "artifact": 16720312255,
+    "sha256": "4efe87e9ead56a8df88e529e24f45095c0b4d4c3f0a1749acd58e388999357b8",
+    "zip_bytes": 552,
+    "crc": "PASS",
+    "pass": 98,
+    "fail": 0,
+    "skip": 0,
+    "scope": "Source-only parent PR admission, application build/installed acceptance NOT_RUN; receipt confirms nine intentionally deferred jobs. Tested parent to previous receiver +64/-0, 56 changed paths, none in 8 workflow inputs/test/ci_check/pyproject/conftest. #4155 changes no admission inputs; scoped static compatibility, not a new exact current execution."
+  },
+  "historical_installed_windows": {
+    "run": 49199833949,
+    "job": 151356110205,
+    "artifact": 16715865211,
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "source_root": "55012f3065306be0b99fb57219e7b426909f646a",
+    "zip_bytes": 3289732,
+    "zip_sha256": "dd89318420d2c2c4a1b2fed371c4ed2fb23d4e1211fe87953ad99a26495a2231",
+    "zip_entries": 18,
+    "crc": "PASS",
+    "wheel_sha256": "a1d3cf6a4e0f41600d1d4344a1be2cb375958c8c1365961332c0c78362573686",
+    "wheel_entries": 628,
+    "record_verified": 627,
+    "record_inventory_exact": true,
+    "source_pass": 418,
+    "installed_pass": 418,
+    "native_checks": {
+      "en": 31,
+      "uk": 31
+    },
+    "nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "native_folder_picker": "NOT_RUN",
+    "scope": "Original installed wheel and actual modal lifecycle on Windows Server 2022 runner, site-packages origin, synthetic values/native modal responses. Prior source to previous receiver +112/-0 101 changed paths, 33 runtime files; seven additional product selectors. This merge adds two runtime files; new head has no current installed/native acceptance. Do not blanket carry historical result."
+  },
+  "new_product_gate": {
+    "run": 49220800058,
+    "status": "pending",
+    "head": "8e890aa4956aaaa86c348f1a956d586738b674b2"
+  },
+  "other_open_prs": {
+    "pending": [
+      4201,
+      4207,
+      4214,
+      4220
+    ],
+    "mergeability": "GitHub reported false after receiver advance; inspect again when terminal gates arrive; no forced reception",
+    "fb3_4114": "source run49204166060 SUCCESS but GitHub mergeable=false; independent owner, do not override."
+  },
+  "whole_criterion_promoted": false,
+  "next": "Consume natural exact product gate49220800058 and prior four scoped terminal gates; recheck current preimages and actual mergeability. Coordinate both new full citation modules with existing #4167 permanent selector owner; no competing workflow. D17-B IN_PROGRESS, D17-C BLOCKED; historical D13-C DONE unchanged; D12-B P8 actual quality and rights/manual/native remain separate."
+}
