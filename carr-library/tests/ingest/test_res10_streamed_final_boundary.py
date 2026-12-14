@@ -265,5 +265,6 @@ def test_streamed_attestation_stop_is_not_negative_source_evidence(
             assert retry(Identity('scope', 'edition', digest, job), locator, digest)
         finally:
             db.rollback()
-        assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        with closing(db.execute('PRAGMA integrity_check')) as cursor:
+            assert [tuple(row) for row in cursor] == [('ok',)]
     assert path.read_bytes() == raw
