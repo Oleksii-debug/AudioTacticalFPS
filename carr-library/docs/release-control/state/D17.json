@@ -4996,7 +4996,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T18:06:11.545Z",
+  "updated_utc": "2026-12-14T18:14:03.874Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9862,5 +9862,190 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
     ]
+  },
+  "res15_apstep54_a01_live_receiver_recheck_20261214": {
+    "status": "A01_CURRENT_RECEIVER_AND_DONOR_OVERLAP_RECONCILED_PRODUCT_QUALIFICATION_QUEUED_NOT_ACCEPTED",
+    "recorded_utc": "2026-12-14T18:14:03.874Z",
+    "receiver": {
+      "pr": 2204,
+      "state": "open",
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head": "resonance/product-completion-current-20261204",
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766"
+    },
+    "elected_candidate": {
+      "sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "tree_sha": "a25335f037f41bc049684a774cd6c6e3c4af5edb"
+    },
+    "canonical": {
+      "sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "tree_sha": "72bb83a7a6d10404a10768bfda4fddb980b63fe0"
+    },
+    "ancestry": {
+      "canonical_to_receiver": {
+        "status": "ahead",
+        "ahead_by": 2123,
+        "behind_by": 0,
+        "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+      },
+      "elected_candidate_to_receiver": {
+        "status": "ahead",
+        "ahead_by": 1395,
+        "behind_by": 0,
+        "merge_base": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
+      },
+      "pr3307_merge_to_receiver": {
+        "merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "status": "ahead",
+        "ahead_by": 899,
+        "behind_by": 0
+      },
+      "cloud_handoff_vs_canonical": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 441,
+        "merge_base": "41c03bfdc9db488078abfc6799e6b269683f3885"
+      }
+    },
+    "donor_reconciliation": {
+      "pr3045": {
+        "state": "closed",
+        "merged": true,
+        "merge_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "changed_paths": 5,
+        "exact_postimages_on_current_receiver": 5,
+        "transplant_required": false
+      },
+      "pr3307": {
+        "state": "closed",
+        "merged": true,
+        "merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "merge_is_receiver_ancestor": true
+      },
+      "pr3006": {
+        "state": "closed",
+        "merged": false,
+        "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+        "changed_paths": 18,
+        "exact_blob_matches": 10,
+        "evolved_paths": 8,
+        "evolved_path_names": [
+          ".github/workflows/res08-source-qualification.yml",
+          "carr-library/src/carr_library/audio/media_worker.py",
+          "carr-library/src/carr_library/ui/audio_studio.py",
+          "carr-library/src/carr_library/ui/studio_labels.py",
+          "carr-library/tests/audio/test_media_conversion.py",
+          "carr-library/tests/audio/test_res08_asf_extent.py",
+          "carr-library/tests/audio/test_res08_declared_extent.py",
+          "carr-library/tests/audio/test_res08_mp3_extent.py"
+        ],
+        "transplant_required": false
+      }
+    },
+    "exact_runs": {
+      "receiver_product": {
+        "id": 49345141653,
+        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "pending",
+        "jobs_materialized": 0
+      },
+      "superseded_queue": {
+        "id": 49339015948,
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "status": "queued",
+        "jobs_queued": 2
+      },
+      "selector_candidate": {
+        "pr": 4380,
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "state": "open",
+        "draft": true,
+        "unique_selectors": 83,
+        "includes_d03_reporting_context_test": true,
+        "product_run": {
+          "id": 49350451540,
+          "status": "queued",
+          "windows_job": 151869985549,
+          "ubuntu_job": 151869985974
+        },
+        "res08_run": {
+          "id": 49350451297,
+          "status": "queued",
+          "ubuntu_job": 151869983811,
+          "windows_job": 151869984450
+        },
+        "duplicate_run": {
+          "id": 49350468376,
+          "status": "pending",
+          "jobs_materialized": 0,
+          "independent_evidence": false
+        },
+        "missing_selectors": [
+          "test_catalog.py",
+          "test_res01_named_openvoice_output_authority.py",
+          "test_res01_voice_final_admission.py"
+        ],
+        "prepared_temporal_successor": {
+          "branch": "resonance/res03-temporal-followup-83-successor-20261214",
+          "head": "0fc311d1a4b747b4d521a53c1bd04708f63c1968",
+          "parent": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+          "files": 2
+        }
+      },
+      "donor_runs": [
+        {
+          "pr": 4373,
+          "run": 49345937561,
+          "head_sha": "d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
+          "status": "queued"
+        },
+        {
+          "pr": 4377,
+          "run": 49347325603,
+          "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+          "status": "queued"
+        },
+        {
+          "pr": 4372,
+          "run": 49345888948,
+          "head_sha": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09",
+          "status": "queued"
+        },
+        {
+          "pr": 4381,
+          "run": 49352632356,
+          "head_sha": "5f667e8506e81377717d2ebe77fc3f51d168de2e",
+          "status": "pending",
+          "superseded": true
+        },
+        {
+          "pr": 4382,
+          "run": 49356311104,
+          "head_sha": "7f8b533217cba23f26389d7b802ac10c76f57569",
+          "status": "queued",
+          "superseded": true
+        }
+      ]
+    },
+    "verification": {
+      "receiver_source_installed": "NOT_RUN",
+      "observed_failures": 0,
+      "queued_is_not_pass": true,
+      "new_done_ceu_ids": []
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709142584"
+    ],
+    "next_action": "Do not bulk-merge resonance/cloud-handoff: it diverges 2094 ahead and 441 behind canonical. Keep #4380 Draft and do not count queued runs. Consume the exact #2204, #4380 product/RES-08 and donor source runs; inspect primary logs, JUnit, checkout SHA and installed-wheel origin. The 83-selector set already includes D03 reporting-context; only three other selector files remain missing. After all required runs are terminal PASS and donor postimages are received, fast-forward #4380 to prepared D03 temporal successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b, then require fresh exact-head product Source+Installed and RES-08 runs. The current GitHub connector exposes no Actions cancel operation; an Actions-authorized maintainer must cancel only superseded queued run 49339015948 if desired. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
   }
 }
