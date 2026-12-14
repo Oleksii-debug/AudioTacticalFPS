@@ -108,16 +108,21 @@ def show_page_context(parent, selection, current_selection, load_context, *,
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
 
+        def present(*steps):
+            # Native presentation can reenter the modal loop. If one control
+            # hides or destroys the dialog, no later control owns that update.
+            for step in steps:
+                if not active():
+                    return False
+                step()
+            return active()
+
         def unavailable(message='Context unavailable or changed. Return to search and try again.'):
-            if not active():
-                return
-            reader.ChangeValue('')
-            status.ChangeValue(tr(message))
-            previous.Enable(False)
-            following.Enable(False)
-            status.SetInsertionPoint(0)
-            if active():
-                status.SetFocus()
+            present(lambda: reader.ChangeValue(''),
+                    lambda: status.ChangeValue(tr(message)),
+                    lambda: previous.Enable(False),
+                    lambda: following.Enable(False),
+                    lambda: status.SetInsertionPoint(0), status.SetFocus)
 
         def display(position, context=_UNLOADED):
             if not active():
@@ -128,19 +133,15 @@ def show_page_context(parent, selection, current_selection, load_context, *,
             except Exception:
                 unavailable()
                 return
-            if not active():
-                return
-            status.ChangeValue(tr('Context page {number} of {count}',
-                                  number=position + 1, count=count) + '\n' + page.citation)
-            reader.ChangeValue(page.raw_text)
-            reader.SetInsertionPoint(0)
-            previous.Enable(position > 0)
-            following.Enable(position + 1 < count)
             # Move to the page information so keyboard users can read the new citation,
             # then Tab to original text. No native announcement is assumed.
-            status.SetInsertionPoint(0)
-            if active():
-                status.SetFocus()
+            present(lambda: status.ChangeValue(tr('Context page {number} of {count}',
+                    number=position + 1, count=count) + '\n' + page.citation),
+                    lambda: reader.ChangeValue(page.raw_text),
+                    lambda: reader.SetInsertionPoint(0),
+                    lambda: previous.Enable(position > 0),
+                    lambda: following.Enable(position + 1 < count),
+                    lambda: status.SetInsertionPoint(0), status.SetFocus)
 
         def render(position):
             nonlocal pending
@@ -160,15 +161,11 @@ def show_page_context(parent, selection, current_selection, load_context, *,
                 return
             ticket = object()
             pending = ticket
-            previous.Enable(False)
-            following.Enable(False)
-            reader.ChangeValue('')
-            status.ChangeValue(tr('Verifying original page…'))
-            status.SetInsertionPoint(0)
-            if not active():
-                return
-            status.SetFocus()
-            if not active():
+            if not present(lambda: previous.Enable(False),
+                           lambda: following.Enable(False),
+                           lambda: reader.ChangeValue(''),
+                           lambda: status.ChangeValue(tr('Verifying original page…')),
+                           lambda: status.SetInsertionPoint(0), status.SetFocus):
                 return
 
             def settle():
