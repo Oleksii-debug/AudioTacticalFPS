@@ -532,7 +532,16 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon',
+    'afterward', 'afterwards', 'subsequently', 'eventually', 'shortly', 'lately', 'before', 'after', 'next', 'presently', 'nowadays', 'thereafter', 'beforehand', 'henceforth', 'overnight', 'concurrently', 'simultaneously', 'secondly', 'thirdly', 'lastly',
+    'on monday', 'on tuesday', 'on wednesday', 'on thursday', 'on friday', 'on saturday', 'on sunday',
+    'last night', 'next morning', 'last week', 'next week', 'last month', 'next month', 'last year', 'next year',
+    'last evening', 'next evening', 'this morning', 'this evening', 'this afternoon',
+    'the following day', 'the previous day', 'the next day', 'that night', 'that morning', 'that evening',
+    'in the morning', 'in the evening', 'in the afternoon', 'at dawn', 'at sunrise', 'at noon', 'at midnight',
+    'by night', 'by morning', 'earlier today', 'later today', 'later that day', 'earlier that day',
+    'early morning', 'late night', 'early evening', 'late afternoon',
+    'someone', 'somebody',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -541,6 +550,12 @@ _REVIEW_NON_NAMES = frozenset((
     'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
     'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'нині', 'незабаром', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'вранці', 'увечері', 'пізніше', 'зараз', 'тут', 'там', 'щось', 'ніщо',
+    'позавчора', 'післязавтра', 'водночас', 'відтак', 'опісля', 'раптом', 'вже', 'зранку', 'ввечері', 'уночі', 'вночі', 'опівночі', 'опівдні', 'надвечір', 'відтоді', 'дотепер', 'щодня', 'спершу', 'насамкінець', 'торік', 'цьогоріч', 'завчасно', 'попередньо', 'передусім',
+    'наступного дня', 'минулого дня', 'того вечора', 'того ранку', 'цієї ночі', 'на світанку', 'у ту мить',
+    'наступного ранку', 'попереднього дня', 'минулого тижня', 'наступного тижня', 'цього ранку',
+    'вчора ввечері', 'сьогодні вранці', 'завтра вранці', 'вчора вранці', 'завтра ввечері',
+    'того дня', 'наступного вечора', 'того тижня', 'минулого вечора', 'пізніше того дня',
+    'пізніше ввечері', 'після обіду', 'до вечора',
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
