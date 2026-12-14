@@ -126,3 +126,90 @@ def test_native_question_destroys_its_dialog_after_display_failure(paths, monkey
         approve_export_destination(None, target, private_root=private)
     question.Destroy.assert_called_once()
     assert target.read_bytes() == b'Previous output'
+
+
+@pytest.mark.parametrize('language,step', [('en', 'ShowModal'), ('uk', 'ShowModal'),
+                                          ('uk', 'SetYesNoLabels')])
+@pytest.mark.parametrize('cleanup', ['raises', 'false'])
+def test_dual_native_question_failure_keeps_primary_and_fresh_retry(paths, monkeypatch, language, step, cleanup):
+    private, target = paths
+    original = 'Previous — Україна\r\n'.encode('utf-8')
+    target.write_bytes(original)
+    primary = RuntimeError('Primary modal failure')
+    cause = ValueError('Original nested cause')
+    primary.__cause__ = cause
+    question = Mock()
+    getattr(question, step).side_effect = primary
+    if cleanup == 'raises':
+        question.Destroy.side_effect = OSError('Secondary close failure')
+    else:
+        question.Destroy.return_value = False
+    retry = Mock()
+    retry.ShowModal.return_value = 10
+    retry.Destroy.return_value = True
+    wx = SimpleNamespace(YES_NO=1, NO_DEFAULT=2, ICON_QUESTION=4, ID_YES=10,
+                         MessageDialog=Mock(side_effect=[question, retry]))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    parent = SimpleNamespace(ui_language=language)
+    with pytest.raises(RuntimeError, match='Primary modal failure') as caught:
+        approve_export_destination(parent, target, private_root=private)
+    assert caught.value is primary and primary.__cause__ is cause
+    notes = getattr(primary, '__notes__', [])
+    prefix = ('Export confirmation dialog cleanup also failed:' if language == 'en'
+              else 'Також не вдалося закрити діалог підтвердження експорту:')
+    detail = ('Secondary close failure' if cleanup == 'raises' else
+              'The export confirmation dialog did not confirm closure.' if language == 'en' else
+              'Закриття діалогу підтвердження експорту не підтверджено.')
+    assert notes == [prefix + ' ' + detail]
+    question.Destroy.assert_called_once()
+    if step == 'SetYesNoLabels':
+        question.ShowModal.assert_not_called()
+    assert target.read_bytes() == original
+    assert not tuple(target.parent.glob('.research-export-*'))
+
+    approval = approve_export_destination(parent, target, private_root=private)
+    assert approval is not None and not approval.require_absent
+    retry.Destroy.assert_called_once()
+    receipt = write_export(target, 'Fresh approval — Україна\r\n', private_root=private, approval=approval)
+    assert receipt.path == target and receipt.cleanup_warning is None
+    assert target.read_bytes() == 'Fresh approval — Україна\r\n'.encode('utf-8')
+    assert not tuple(target.parent.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('answer', [10, 11, 12], ids=['yes', 'no', 'cancel'])
+@pytest.mark.parametrize('cleanup', ['raises', 'false'])
+def test_unacknowledged_question_cleanup_never_returns_consent(paths, monkeypatch, language, answer, cleanup):
+    private, target = paths
+    target.write_bytes(b'Previous output')
+    question = Mock()
+    question.ShowModal.return_value = answer
+    if cleanup == 'raises':
+        question.Destroy.side_effect = OSError('Secondary close failure')
+        expected = OSError
+        message = 'Secondary close failure'
+    else:
+        question.Destroy.return_value = False
+        expected = RuntimeError
+        message = ('The export confirmation dialog did not confirm closure.' if language == 'en'
+                   else 'Закриття діалогу підтвердження експорту не підтверджено.')
+    retry = Mock()
+    retry.ShowModal.return_value = 10
+    retry.Destroy.return_value = True
+    wx = SimpleNamespace(YES_NO=1, NO_DEFAULT=2, ICON_QUESTION=4, ID_YES=10,
+                         MessageDialog=Mock(side_effect=[question, retry]))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    parent = SimpleNamespace(ui_language=language)
+    with pytest.raises(expected, match=message):
+        approve_export_destination(parent, target, private_root=private)
+    question.Destroy.assert_called_once()
+    assert target.read_bytes() == b'Previous output'
+    assert not tuple(target.parent.glob('.research-export-*'))
+
+    approval = approve_export_destination(parent, target, private_root=private)
+    assert approval is not None
+    retry.Destroy.assert_called_once()
+    receipt = write_binary_export(target, b'New binary output', private_root=private, approval=approval)
+    assert receipt.path == target and receipt.cleanup_warning is None
+    assert target.read_bytes() == b'New binary output'
+    assert not tuple(target.parent.glob('.research-export-*'))

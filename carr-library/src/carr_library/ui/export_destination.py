@@ -13,6 +13,10 @@ _UK = {
     'Replace export file': 'Заміна файла експорту',
     'Replace': 'Замінити',
     'Keep existing file': 'Залишити наявний файл',
+    'The export confirmation dialog did not confirm closure.':
+        'Закриття діалогу підтвердження експорту не підтверджено.',
+    'Export confirmation dialog cleanup also failed: {error}':
+        'Також не вдалося закрити діалог підтвердження експорту: {error}',
 }
 
 
@@ -25,12 +29,25 @@ def _confirm_replace(parent, destination):
         parent, tr('Replace the existing export file?\n{destination}', destination=destination),
         title,
         style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+    def destroy():
+        # wx.Window.Destroy reports whether deletion succeeded or was scheduled.
+        if question.Destroy() is False:
+            raise RuntimeError(tr('The export confirmation dialog did not confirm closure.'))
+
     try:
         if title != 'Replace export file':
             question.SetYesNoLabels(tr('Replace'), tr('Keep existing file'))
-        return question.ShowModal() == wx.ID_YES
-    finally:
-        question.Destroy()
+        accepted = question.ShowModal() == wx.ID_YES
+    except BaseException as error:
+        try:
+            destroy()
+        except BaseException as cleanup:
+            error.add_note(tr('Export confirmation dialog cleanup also failed: {error}', error=cleanup))
+        raise
+    else:
+        # Even Yes grants no approval if native cleanup was not acknowledged.
+        destroy()
+        return accepted
 
 
 def approve_export_destination(parent, destination, *, private_root, confirm=None):
