@@ -9273,5 +9273,46 @@
     },
     "promoted": [],
     "next_action": "Consume current receiver product Source+Installed run 49345141653 and source admission 49345161879 when jobs materialize; consume exact donor runs without duplicate dispatch. After #4324 and #3933 terminal PASS, re-read all 12 P8 pins, 14 staged paths and current d51f87 receiver preimages before a narrow P8-specific reseal and fresh composed qualification. Native P8 model execution remains blocked until an authorized Windows staging environment and both pre-sealed external model inputs are present; do not download the 1.219GB ONNX model or tokenizer. D12-B remains separately blocked on its authorized isolated Linux trace. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res15_apstep42_independent_cpu_only_receipt_query_failure_replay_20261214": {
+    "recorded_utc": "2026-12-14T17:31:41.993Z",
+    "status": "INDEPENDENT_HELPER_REPLAY_PASS_8_OF_8_CI_AND_NATIVE_NOT_RUN",
+    "direction": "D17-B",
+    "candidate_commit": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "parent_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "source_blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+    "test_blob": "5398601cc0f1b3c95f68a0cda61b1a6267a18f56",
+    "replay": {
+      "environment": "CPython 3.13.5 Linux x86_64",
+      "status": "PASS",
+      "assertions": 8,
+      "cases": [
+        "default/no optional limit",
+        "combined memory and CPU",
+        "memory-only",
+        "CPU-only receipt reports CPU_AFFINITY and no memory claim",
+        "insufficient effective CPU affinity rejected",
+        "invalid type/range inputs rejected before native process creation",
+        "mismatched queried flags, memory and affinity rejected",
+        "failed QueryInformationJobObject rejected"
+      ],
+      "scope": "Helper-level replay of the exact _validate_limits, _job_limits and _verify_job_limits logic transcribed from the exact source blob, using controlled Win32 API doubles. Not full repository pytest, native Windows Job Object/child execution, installed-wheel qualification or product acceptance."
+    },
+    "active_pr": 4364,
+    "active_pr_head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_exact_run": {
+      "id": 49335737022,
+      "status_at_recheck": "PENDING",
+      "ubuntu_job": 151816939914,
+      "windows_job": 151816940498
+    },
+    "live_receiver_head_at_recheck": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707946288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ],
+    "next_action": "Keep #4364 frozen until run 49335737022 is terminal. Inspect both OS jobs and installed-wheel receipts. Then re-read current #2204 receiver preimages, recompose this two-file correction plus the qualified D17-B selector changes on the current receiver, and run exact Windows+Ubuntu Source+Installed qualification. Keep D17-B IN_PROGRESS and D17-C BLOCKED until the independent P8/native/authorization gates pass."
   }
 }
