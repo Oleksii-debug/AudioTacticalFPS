@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:10:00Z",
+  "updated_utc": "2026-12-14T14:18:56.962Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2185,8 +2185,8 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701723685"
     ],
-    "blocker": "Exact Ubuntu/Windows source and consumer run49305402902 is queued, not PASS. Need inspect JUnit for 16 original, four immediate Resume and four delayed Resume cases, five settlement cases and complete module with zero failures/errors/skips. No native audio/physical keyboard/NVDA or CEU acceptance.",
-    "next_action": "Consume run49305402902 on exact head0e2710975f34cadc65d013b5abbae1c2a448c774; require Ubuntu151708391419 and Windows151708390578 PASS. Inspect primary logs and JUnit for all 24 suppression cases, five NotificationSettlementTests, and test_operation_progress consumer. If both pass, re-read #2204 receiver head and two exact preimages, then merge PR4343 by expected head. After merge, run current product Source+Installed qualification. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA.",
+    "blocker": "Exact-head dual-OS source CI run49305402902 is queued. D16-B remains BLOCKED until the documented RES13_NATIVE_ROUTE.md physical Windows/NVDA route is run on the agreed common candidate with isolated profile/library, physical keyboard, actual audio output, NVDA and recorded synthetic inputs.",
+    "next_action": "Consume only run49305402902 on exact head0e2710975f34cadc65d013b5abbae1c2a448c774; require Ubuntu151708391419 and Windows151708390578 PASS. Inspect full primary logs/JUnit for all 24 suppression cases, five NotificationSettlementTests and full module. Separately execute the physical Windows route using the exact prerequisites, inputs and commands in external_gate_prerequisites. Then re-read #2204 receiver head and both source/test preimages before integration. Keep D16-B BLOCKED until physical keyboard/audio/NVDA evidence.",
     "exact_jobs": {
       "windows": 151708390578,
       "ubuntu": 151708391419
@@ -2202,7 +2202,21 @@
     "change_applied": "NotificationSchedule.choose now sets repeating only for running unknown-total events whose transition is not pause/resume. Four delayed Resume regressions use clock values 100.0, 100.0, 100.3 and assert no stale Resume after the 250ms throttle.",
     "verified_scope": "Original 16-case matrix bounded local real-thread replay: 0/16 baseline, 16/16 candidate. Four immediate Resume cases and four delayed Resume cases are in the exact product test module. A bounded exact-scheduler replay reported old-resume selected at t=1.0 before the delayed fix and current-running selected after the fix; this is not full module CI. Exact dual-OS run49305402902 is queued on head0e271; no result yet. Complete shared progress module includes five prior settlement cases and the normal consumer test_operation_progress runs in the same RES-04 workflow.",
     "superseded_by_head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
-    "superseded_run_id": 49305402902
+    "superseded_run_id": 49305402902,
+    "external_gate_prerequisites": {
+      "approved_candidate": "Exact agreed/common candidate SHA and dependency inventory at execution time; do not transfer an earlier installed-build result. Use an existing approved Windows test environment; do not build/install the final product solely to execute this route.",
+      "isolation": "Separate Windows test user/profile, disposable synthetic library, separate empty --data-dir. Do not edit/copy/restart/stop/reconfigure the owner's NVDA profile, synthesizer, private voice references, library paths or recordings.",
+      "hardware_and_runtime": "Physical keyboard; actual audio output device; NVDA with version recorded; actual selected synthesizer and local voice/runtime recorded. A compatible test-local voice is required only for Beep/Speech. Record Windows version, runtime/build identity, UI language and starting/ending test preferences.",
+      "inputs": "Synthetic test library; synthetic long import; measured progress events 0/25/50/75/99/100 plus unknown totals; unchanged retained Resume event (pause then resume) and current running event; notification-output failure injection; preferences Off, then test-local Beep/Speech; English and Ukrainian UI. Record fixture hashes and no private user content.",
+      "manual_route": "Follow carr-library/docs/acceptance/RES13_NATIVE_ROUTE.md sections 'Physical keyboard and screen reader (each language)' steps 1–6. In particular: Help / Progress feedback settings; Tab/Shift+Tab; mode/interval/volume/checkboxes/voice; test cancellation/restore; run progress smoke with focus retention; simulate output failure; repeat Off and Beep/Speech, confirm no duplicate announcement and no cue in recordings/rendered PCM.",
+      "commands": [
+        "From carr-library with existing dependencies: python -m pytest -q tests/ui/test_progress_labels.py tests/ui/test_progress_presenter.py tests/ui/test_operation_progress.py tests/ui/test_shared_progress.py",
+        "On Windows only: python scripts/windows_progress_smoke.py --native"
+      ],
+      "launch_command": "The manual route does not pin a universal application launch command; use the existing approved candidate's documented launcher with the separate --data-dir and record the exact invocation. Do not invent a command or build a final product just for this test.",
+      "evidence": "For each route record exact source/build SHA, dependency inventory, Windows/NVDA/synthesizer versions, fixture hashes, language, key/command, expected vs actual text, UIA, MSAA, programmatic event, physical keyboard, NVDA speech, actual audio/listening, PASS/FAIL/NOT_RUN and remaining action."
+    },
+    "external_gate_prerequisites_ref": "res13_notification_resume_boundary_apstep17_20261214.external_gate_prerequisites"
   },
   "res13_notification_native_close_process_control_apstep18_20261214": {
     "status": "PROCESS_CONTROL_NATIVE_CLOSE_RETENTION_FIXED_EXACT_DUAL_OS_CI_QUEUED",
