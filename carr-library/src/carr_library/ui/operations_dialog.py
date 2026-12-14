@@ -524,18 +524,61 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
 
 
+def _settle_operations_dialog(frame, dialog):
+    """Keep the initiating cleanup failure and retain an unacknowledged peer."""
+    failure = None
+    try:
+        dialog.controller.dispose()
+    except BaseException as error:
+        failure = error
+    pending = False
+    try:
+        if dialog and dialog.Destroy() is False and dialog:
+            raise RuntimeError(task_text(getattr(frame, 'ui_language', 'en'),
+                'The task view could not close. Retry to close the same window.'))
+    except BaseException as error:
+        if failure is None:
+            failure = error
+        pending = bool(dialog)
+    return failure, pending
+
+
 def show_operations(frame, *, on_ready=None):
     import wx
-    dialog = create_operations_dialog(frame)
+    if getattr(frame, '_operations_show_busy', False):
+        return None
+    frame._operations_show_busy = True
     try:
-        dialog.CentreOnParent()
-        wx.CallAfter(dialog.controller.refresh)
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog)
-        return dialog.ShowModal()
+        retained = getattr(frame, '_operations_cleanup_pending', None)
+        if retained is not None:
+            failure, pending = _settle_operations_dialog(frame, retained)
+            if not pending:
+                frame._operations_cleanup_pending = None
+            if failure is not None:
+                raise failure
+            return None
+        dialog = create_operations_dialog(frame)
+        primary = None
+        try:
+            dialog.CentreOnParent()
+            wx.CallAfter(dialog.controller.refresh)
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog)
+            return dialog.ShowModal()
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            failure, pending = _settle_operations_dialog(frame, dialog)
+            if pending:
+                frame._operations_cleanup_pending = dialog
+            if failure is not None:
+                if primary is None:
+                    raise failure
+                primary.add_note(task_text(getattr(frame, 'ui_language', 'en'),
+                    'Task-view cleanup also failed.'))
     finally:
-        dialog.controller.dispose()
-        dialog.Destroy()
+        frame._operations_show_busy = False
 
 
 class OperationsActions:

@@ -2,6 +2,8 @@
 import re
 
 _UK = {
+    'The task view could not close. Retry to close the same window.': 'Не вдалося закрити вікно завдань. Повторіть команду, щоб закрити те саме вікно.',
+    'Task-view cleanup also failed.': 'Також не вдалося завершити закриття вікна завдань.',
     'Tasks and resources': 'Завдання й ресурси',
     'Saved &jobs': 'Збережені завдання (&J)',
     'Selected operation details': 'Відомості про вибрану операцію',
