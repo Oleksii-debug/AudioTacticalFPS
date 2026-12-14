@@ -11763,5 +11763,200 @@
       }
     },
     "next_action": "Wait for the exact current receiver run 49371285069 to materialize Ubuntu/Windows Source+Installed jobs and reach terminal state; inspect checkout SHA, primary logs, JUnit and installed-wheel origins. Preserve stale run 49339015948 as historical queue state; do not count it as evidence for 26df3ea. Keep #4393/#4397/#4391 frozen while their own exact-head runs remain queued. After terminal donor/receiver gates, re-read live #2204 and donor preimages, compose only qualified deltas once with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED pending signed final Windows artifact, clean install, actual NVDA, update and rollback."
+  },
+  "res15_apstep34_a01_live_receiver_and_d17b_cpu_only_hardening_20261214": {
+    "recorded_utc": "2026-12-14T20:01:12.942Z",
+    "status": "A01_LIVE_RECEIVER_RECONCILED_D17B_CPU_ONLY_NATIVE_TEST_HARDENED_NO_CEU_PROMOTION",
+    "scope": "RES-15 A01 candidate/receiver reconciliation plus D17-B CPU-only native test negative-assertion correction. Diagnostic/control checkpoint only; no CEU completion claimed.",
+    "a01": {
+      "receiver_pr": 2204,
+      "receiver_ref": "resonance/product-completion-current-20261204",
+      "receiver_head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "canonical_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "canonical_to_receiver": {
+        "status": "ahead",
+        "receiver_only_commits": 2141,
+        "canonical_only_commits": 0
+      },
+      "application_to_receiver": {
+        "application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+        "status": "ahead",
+        "receiver_only_commits": 1147,
+        "application_only_commits": 0
+      },
+      "elected_candidate_to_receiver": {
+        "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+        "status": "ahead",
+        "receiver_only_commits": 1417,
+        "candidate_only_commits": 0
+      },
+      "accepted_c12_to_receiver": {
+        "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+        "status": "ahead",
+        "receiver_only_commits": 2148,
+        "c12_only_commits": 0
+      },
+      "received_donors": [
+        {
+          "pr": 3045,
+          "merge_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+          "relation": "exact canonical receiver base; no reapplication"
+        },
+        {
+          "pr": 3307,
+          "merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819",
+          "status": "ancestor",
+          "receiver_only_commits": 921,
+          "donor_only_commits": 0
+        },
+        {
+          "pr": 4059,
+          "merge_sha": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+          "status": "ancestor",
+          "receiver_only_commits": 510,
+          "donor_only_commits": 0
+        },
+        {
+          "pr": 4068,
+          "merge_sha": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+          "status": "ancestor",
+          "receiver_only_commits": 496,
+          "donor_only_commits": 0
+        }
+      ],
+      "pr3006": {
+        "donor_head": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+        "status": "diverged",
+        "receiver_only_commits": 2145,
+        "donor_only_commits": 6,
+        "changed_paths": 18,
+        "byte_identical_paths": 10,
+        "evolved_paths": 8,
+        "missing_paths": 0,
+        "disposition": "closed unmerged; no wholesale transplant; narrow new fix only after exact-function reproduction"
+      },
+      "cloud_handoff": {
+        "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+        "status": "diverged",
+        "receiver_only_commits": 2586,
+        "handoff_only_commits": 2094,
+        "disposition": "no bulk merge or file transplant"
+      },
+      "product_runs": [
+        {
+          "id": 49339015948,
+          "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+          "status": "queued",
+          "jobs": [
+            151830754501,
+            151830755366
+          ],
+          "note": "stale run on superseded head"
+        },
+        {
+          "id": 49371285069,
+          "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+          "status": "pending",
+          "jobs": [],
+          "note": "current receiver exact product run; no test verdict yet"
+        }
+      ],
+      "other_frozen_gates": [
+        {
+          "pr": 4380,
+          "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+          "runs": [
+            {
+              "id": 49361073977,
+              "status": "pending"
+            },
+            {
+              "id": 49361074496,
+              "status": "queued"
+            }
+          ]
+        },
+        {
+          "pr": 4393,
+          "head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+          "runs": [
+            {
+              "id": 49369257300,
+              "status": "queued"
+            },
+            {
+              "id": 49369257292,
+              "status": "queued"
+            }
+          ]
+        }
+      ],
+      "disposition": "No donor transplant, receiver merge, cancellation, rerun or duplicate dispatch. Exact Actions queue is pending/queued, not PASS or FAIL; no first causal test failure is available."
+    },
+    "live_registry": {
+      "ceu_done": 33,
+      "ceu_total": 54,
+      "ceu_remaining": 21,
+      "directions_3_of_3": [
+        "D11",
+        "D13",
+        "D14",
+        "D15"
+      ],
+      "common_candidate_accepted_directions": [
+        11,
+        14,
+        15
+      ],
+      "common_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "plan7_status": "DONE",
+      "plans_in_progress": [
+        "2",
+        "3",
+        "6"
+      ],
+      "note": "Live DNN files supersede the user's earlier 34/54 snapshot; D03-B is IN_PROGRESS, so current total is 33/54."
+    },
+    "d17b_test_hardening": {
+      "pr": 4392,
+      "branch": "resonance/d17b-cpu-only-native-test-20261214",
+      "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "prior_head": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "head_sha": "8aede1ec5c570fc71b8099e2a79393a32a06bb46",
+      "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+      "prior_blob": "1276cad088122bfc2be2bf1b5812178edd090046",
+      "blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+      "exact_change": "limit_flags & 0x00000200 == 0 -> limit_flags & 0x00000300 == 0",
+      "semantics": "Reject either JOB_OBJECT_LIMIT_PROCESS_MEMORY (0x100) or JOB_OBJECT_LIMIT_JOB_MEMORY (0x200), while retaining job_memory_limit_bytes is None.",
+      "local_logic_truth_table": {
+        "zero_flags": "PASS",
+        "process_memory_only": "REJECTED",
+        "job_memory_only": "REJECTED",
+        "both_memory_flags": "REJECTED"
+      },
+      "readback": "branch head and exact file blob read back after expected-head ref update",
+      "pr_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392#issuecomment-7712086901",
+      "actions_runs": {
+        "push": [],
+        "pull_request": []
+      },
+      "native_windows": "NOT_RUN",
+      "full_pytest": "NOT_RUN",
+      "installed_wheel": "NOT_RUN",
+      "ceu_status": "D17-B IN_PROGRESS; D17-C BLOCKED",
+      "next_action": "After parent composite/product gates terminate, re-read #2204 receiver and all donor preimages; compose this exact one-file test postimage once, retain Windows-only selector, then run exact resulting head on native Windows and inspect CPU-only child receipt, both memory flags, child affinity and owned-process cleanup."
+    },
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...26df3ea86ea86811ff74daa61021c1972ec66347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4cdafe53399e729d97bdea0b997cd19ea09ff6e2...26df3ea86ea86811ff74daa61021c1972ec66347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4cf231eb2c3143fe894aea068e99b10e0601ce08...26df3ea86ea86811ff74daa61021c1972ec66347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...26df3ea86ea86811ff74daa61021c1972ec66347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8aede1ec5c570fc71b8099e2a79393a32a06bb46",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
+    ]
   }
 }
