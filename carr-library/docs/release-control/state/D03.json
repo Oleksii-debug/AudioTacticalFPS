@@ -4807,7 +4807,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T14:22:45Z",
+  "updated_utc": "2026-12-14T14:34:59.086Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -4957,23 +4957,40 @@
     }
   },
   "apstep15_parallel_pr_reconciliation_20261214": {
-    "status": "HOLD_DRAFT_PENDING_BOTH_EXACT_HEAD_RUNS",
-    "observed_at_utc": "2026-12-14T14:17:14.637Z",
-    "canonical_pr": 4330,
-    "canonical_head_sha": "42d777487172e597f7697b95e31bb1fcfa95099f",
-    "canonical_exact_head_run_id": 49273995497,
-    "parallel_candidate_pr": 4344,
-    "parallel_candidate_head_sha": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
-    "parallel_exact_head_run_id": 49301424570,
-    "parallel_candidate_state": "open_draft",
-    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "status": "DISJOINT_OWNER_LANES_EXACT_HEAD_CI_PENDING",
+    "observed_at_utc": "2026-12-14T14:34:59.086Z",
+    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "upstream_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-    "scope_relationship": "Same APSTEP15 scenario-level Stop-on-read-error behavior; distinct files and no direct file conflict. The existing owner record assigns the fragment to PR #4330 and says no competing PR.",
-    "current_receiver_preimages_verified": {
-      "carr-library/src/carr_library/reader/reading_state.py": "unchanged from PR #4344 base",
-      "carr-library/tests/reader/test_res02_state_cancel_timestamp.py": "unchanged from PR #4344 base"
+    "bookmark_discovery_pr": {
+      "number": 4330,
+      "head_sha": "42d777487172e597f7697b95e31bb1fcfa95099f",
+      "run_id": 49273995497,
+      "run_status": "QUEUED",
+      "paths": [
+        "carr-library/src/carr_library/audio/book_landmarks.py",
+        "carr-library/tests/audio/test_res03_landmark_cancel.py"
+      ],
+      "receiver_preimages": {
+        "book_landmarks": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+        "test": "a65b0112450a5c22a5302670d01ca24e563107b1"
+      }
     },
-    "next_action": "Wait for both exact-head source runs #49273995497 and #49301424570 to become terminal. Then choose one canonical PR, fold the single verified ReadingState._read fragment into it, close or supersede the other PR, and run the combined source gate. Do not merge both independently."
+    "reading_state_pr": {
+      "number": 4344,
+      "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+      "run_id": 49307005104,
+      "run_status": "QUEUED",
+      "paths": [
+        "carr-library/src/carr_library/reader/reading_state.py",
+        "carr-library/tests/reader/test_res02_state_cancel_timestamp.py"
+      ],
+      "receiver_preimages": {
+        "reading_state": "7f41f4989887c5b30c6e30295c22214a327091d5",
+        "test": "4540016507f2ca6184d43d689232d877facd6f9d"
+      }
+    },
+    "scope_relationship": "Complementary normal-consumer boundaries, not duplicate file ownership. #4330 owns available_bookmarks discovery and its audio test; #4344 owns ReadingState._read/_snapshot and the reader test. No changed-path overlap. The retained v1 sidecar Stop-on-snapshot-error defect and snapshot process-control cleanup are addressed only by the #4344 candidate; #4330 covers Stop between discovery read stages.",
+    "next_action": "Consume exact #4330 run 49273995497 and exact #4344 run 49307005104 independently; inspect complete primary logs and JUnit. If both pass, re-read current receiver preimages and receive each disjoint scope with expected-head updates; preserve the existing product selector union. Do not fold one PR into the other or close either as a duplicate. Then qualify the exact combined receiver SHA. Keep D03-B IN_PROGRESS; physical/manual NVDA and listening remain separate."
   },
   "apstep16_snapshot_process_control_cleanup_20261214": {
     "status": "CONTROL_FLOW_REPLAY_PASS_EXACT_SOURCE_CI_QUEUED",
