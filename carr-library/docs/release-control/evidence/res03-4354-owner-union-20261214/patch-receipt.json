@@ -1,0 +1,187 @@
+{
+  "status": "PREPARED_EXACT_TWO_FILE_TRANSPLANT_NOT_APPLIED",
+  "recorded_utc": "2026-12-14T19:18:32Z",
+  "gate": "D03-B",
+  "donor_pr": 4354,
+  "donor_head": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+  "donor_base": "bc6d6eb79408c69622e3bf85d5e285243be77b99",
+  "donor_run": 49320721252,
+  "donor_reproduction": [
+    {
+      "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "base_blob": "eeea5b1425405b691eb1c006e915c2d5b349e341",
+      "donor_blob": "e3ddac0cc5ed6fc210900faf403286caeeed7690",
+      "exact_content": true,
+      "hunks": [
+        {
+          "header": "@@ -4,12 +4,13 @@",
+          "matched_original_line": 4,
+          "old": 12,
+          "new": 13
+        },
+        {
+          "header": "@@ -664,12 +665,14 @@ def _period_roles(lines, named):",
+          "matched_original_line": 664,
+          "old": 12,
+          "new": 14
+        },
+        {
+          "header": "@@ -708,6 +711,49 @@ def _wrapped_quote_turns(lines, occupied, named, structural):",
+          "matched_original_line": 708,
+          "old": 6,
+          "new": 49
+        },
+        {
+          "header": "@@ -842,16 +888,18 @@ def approved_script(source, proposal, roles, *, title='Audio project',",
+          "matched_original_line": 842,
+          "old": 16,
+          "new": 18
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_narrative_context.py",
+      "base_blob": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+      "donor_blob": "5147d9d4dc3274c1476b967d002563eb436db6d8",
+      "exact_content": true,
+      "hunks": [
+        {
+          "header": "@@ -380,3 +380,100 @@ def test_segmented_mixed_review_keeps_rejected_raw_and_exact_original():",
+          "matched_original_line": 380,
+          "old": 3,
+          "new": 100
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "pr": 4393,
+      "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+          "preimage": "b02f23d596f4f67f9bfd25a86231d3308df536f3",
+          "proposed_postimage": "1997dc5b901eb1b3cf819c75bea0639bf7988536",
+          "readback_exact": true,
+          "inverse_exact": true,
+          "hunks": [
+            {
+              "header": "@@ -4,12 +4,13 @@",
+              "matched_original_line": 4,
+              "old": 12,
+              "new": 13
+            },
+            {
+              "header": "@@ -664,12 +665,14 @@ def _period_roles(lines, named):",
+              "matched_original_line": 724,
+              "old": 12,
+              "new": 14
+            },
+            {
+              "header": "@@ -708,6 +711,49 @@ def _wrapped_quote_turns(lines, occupied, named, structural):",
+              "matched_original_line": 768,
+              "old": 6,
+              "new": 49
+            },
+            {
+              "header": "@@ -842,16 +888,18 @@ def approved_script(source, proposal, roles, *, title='Audio project',",
+              "matched_original_line": 902,
+              "old": 16,
+              "new": 18
+            }
+          ]
+        },
+        {
+          "path": "carr-library/tests/audio/test_res03_dialogue_narrative_context.py",
+          "preimage": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+          "proposed_postimage": "5147d9d4dc3274c1476b967d002563eb436db6d8",
+          "readback_exact": true,
+          "inverse_exact": true,
+          "donor_test_unchanged": true,
+          "hunks": [
+            {
+              "header": "@@ -380,3 +380,100 @@ def test_segmented_mixed_review_keeps_rejected_raw_and_exact_original():",
+              "matched_original_line": 380,
+              "old": 3,
+              "new": 100
+            }
+          ]
+        }
+      ],
+      "patch": "diff --git a/carr-library/src/carr_library/audio/dialogue_suggestions.py b/carr-library/src/carr_library/audio/dialogue_suggestions.py\n--- a/carr-library/src/carr_library/audio/dialogue_suggestions.py\n+++ b/carr-library/src/carr_library/audio/dialogue_suggestions.py\n@@ -4,12 +4,13 @@\n explicit speaker labels (including corroborated period-labelled play blocks),\n paragraph-initial literary dialogue dashes, and a single explicitly attributed\n quotation per line are recognized, plus a complete quotation directly bounded\n-by two explicit reporting clauses with matching quotation typography, including\\ncorroborated consecutive quotation paragraphs and explicit single quotations\n-crossing a physical soft line wrap within one paragraph. Multiple turns on one source\n+by two explicit reporting clauses with matching quotation typography, including\\ncorroborated consecutive quotation paragraphs and explicitly attributed quotations\n+crossing physical soft line wraps within one paragraph. Multiple turns on one source\n line require complete, explicit reporting clauses for every segment. Ambiguous\n multi-dash rows remain narration until manually split by the user. The original\n source is never edited or executed as a directive.\n \"\"\"\n+from bisect import bisect_right\n from dataclasses import dataclass\n import re\n \n@@ -724,12 +725,14 @@\n \n \n def _wrapped_quote_turns(lines, occupied, named, structural):\n-    \"\"\"Recognize a single explicitly reported quote crossing a soft line wrap.\n+    \"\"\"Recognize fully reported quote turns crossing a soft line wrap.\n \n     The raw span is the complete contiguous paragraph, with its original\n     physical line endings. Only the approved reading copy joins soft wraps.\n     Never cross a blank paragraph boundary, consume an existing suggestion,\n-    or infer how an end-of-line hyphen should be repaired.\n+    or infer how an end-of-line hyphen should be repaired. Multiple turns\n+    share the paragraph's first review row, just as same-line segments do;\n+    their individual raw spans partition the original paragraph exactly.\n     \"\"\"\n     start = offset = 0\n     while start < len(lines):\n@@ -768,6 +771,49 @@\n                     raw = ''.join(block).rstrip('\\r\\n')\n                     yield Turn(start + 1, offset, offset + len(raw), raw,\n                                spoken, 'Dialogue', before, after)\n+            else:\n+                # The single-quote grammar deliberately abstains on multiple\n+                # delimiters. Reuse the complete multi-turn reporting grammar\n+                # on a soft-wrapped paragraph rather than treating each\n+                # physical line as an independent dialogue boundary.\n+                segments = (_explicit_paragraph_segments(paragraph, dash=False)\n+                            or _segmented_quote_turns(paragraph))\n+                if len(segments) > 1:\n+                    normalized_starts, raw_starts, wraps = [], [], []\n+                    normalized_pos = raw_pos = 0\n+                    for physical, part in zip(block, parts, strict=True):\n+                        normalized_starts.append(normalized_pos)\n+                        raw_starts.append(raw_pos + len(physical) - len(physical.lstrip()))\n+                        normalized_pos += len(part)\n+                        wraps.append(normalized_pos)\n+                        normalized_pos += 1\n+                        raw_pos += len(physical)\n+                    wraps.pop()\n+                    # Require an actual quote crossing, not merely unrelated\n+                    # already-complete lines next to one another.\n+                    crosses = False\n+                    for a, b, _, _, _ in segments:\n+                        token = _quote_match(paragraph[a:b])\n+                        if token is not None:\n+                            k = bisect_right(wraps, a + token.start())\n+                            if k < len(wraps) and wraps[k] < a + token.end() - 1:\n+                                crosses = True\n+                                break\n+                    if crosses:\n+                        raw = ''.join(block).rstrip('\\r\\n')\n+\n+                        def raw_boundary(position):\n+                            if position == 0:\n+                                return 0\n+                            if position == len(paragraph):\n+                                return len(raw)\n+                            row = bisect_right(normalized_starts, position) - 1\n+                            return raw_starts[row] + position - normalized_starts[row]\n+\n+                        for a, b, spoken, before, after in segments:\n+                            first, last = raw_boundary(a), raw_boundary(b)\n+                            yield Turn(start + 1, offset + first, offset + last,\n+                                       raw[first:last], spoken, 'Dialogue', before, after)\n         offset += sum(map(len, block))\n         start = end\n \n@@ -902,16 +948,18 @@\n             # When approved, emit the joined reading copy and consume only\n             # those exact physical source rows. Rejected wraps fall through\n             # to ordinary per-line narration, including their original breaks.\n-            if len(reviewed) == 1:\n-                role, turn = reviewed[0]\n-                if role and ('\\r' in turn.raw or '\\n' in turn.raw):\n-                    consumed_through = index + len(turn.raw.splitlines()) - 1\n-                    final_raw = source_lines[consumed_through - 1]\n-                    ending = final_raw[len(final_raw.rstrip('\\r\\n')):]\n+            group_raw = ''.join(turn.raw for _, turn in reviewed)\n+            if '\\r' in group_raw or '\\n' in group_raw:\n+                consumed_through = index + len(group_raw.splitlines()) - 1\n+                final_raw = source_lines[consumed_through - 1]\n+                ending = final_raw[len(final_raw.rstrip('\\r\\n')):]\n             parts = []\n             for role, turn in reviewed:\n                 if not role:\n-                    parts.append(('Narrator', turn.raw.strip()))\n+                    # In a mixed review a rejected wrapped segment remains\n+                    # literal narration, never a multiline script directive.\n+                    parts.extend(('Narrator', row.strip())\n+                                 for row in turn.raw.splitlines() if row.strip())\n                     continue\n                 parts.extend((r, t) for r, t in (\n                     ('Narrator', turn.narration_before), (role, turn.spoken),\ndiff --git a/carr-library/tests/audio/test_res03_dialogue_narrative_context.py b/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n--- a/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n+++ b/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n@@ -380,3 +380,100 @@\n         + '\\nNarrator: The room fell silent. Nora asked,\\nNora: How far?')\n     assert approved_script(source, proposal, ('Mara', '')) == (\n         'Mara: I can walk,\\nNarrator: said Mara.\\nNarrator: ' + second.raw.strip())\n+\n+\n+# Authored independently of the external literary observation labels. The\n+# paragraph review unit may contain several spans; its raw partition retains\n+# the exact source even when the approved reading copy joins soft wraps.\n+@pytest.mark.parametrize('source,expected', (\n+    ('Mara asked, “Will you\\ncome?” Nora replied, “Yes, I will.”',\n+     [('Will you come?', 'Mara asked,', ''),\n+      ('Yes, I will.', 'Nora replied,', '')]),\n+    ('“Keep the lantern\\nlit,” said Mara. “Why?” asked Nora.',\n+     [('Keep the lantern lit,', '', 'said Mara.'),\n+      ('Why?', '', 'asked Nora.')]),\n+    ('Олена запитала: «Ти вже\\r\\nвдома?» Марко відповів: «Так».',\n+     [('Ти вже вдома?', 'Олена запитала:', ''),\n+      ('Так.', 'Марко відповів:', '')]),\n+    ('  Mara asked, “Will you \\r\\n  come?”\\r\\n Nora replied, “Yes,\\r\\n I will.”  ',\n+     [('Will you come?', 'Mara asked,', ''),\n+      ('Yes, I will.', 'Nora replied,', '')]),\n+    ('“Bring the lantern\\nhere,” said Mara. The room was dark. Nora asked, “Why?”',\n+     [('Bring the lantern here,', '', 'said Mara.'),\n+      ('Why?', 'The room was dark. Nora asked,', '')]),\n+))\n+def test_multiple_explicit_wrapped_turns_partition_exact_source(source, expected):\n+    prefix = 'Narrative introduction.\\r\\n\\r\\n'\n+    suffix = '\\r\\n\\r\\n— Ready?'\n+    text = prefix + source + suffix\n+    proposal = suggest(text)\n+    assert proposal == suggest(text)\n+    assert proposal.source_sha256 == hashlib.sha256(text.encode()).hexdigest()\n+    first, second, final = proposal.turns\n+    assert (first.line, second.line) == (3, 3)\n+    assert (first.start, second.end) == (len(prefix), len(prefix) + len(source))\n+    assert first.end == second.start\n+    assert first.raw + second.raw == source\n+    assert all(text[t.start:t.end] == t.raw for t in proposal.turns)\n+    assert [(t.spoken, t.narration_before, t.narration_after)\n+            for t in (first, second)] == expected\n+    assert all(t.suggested_role == 'Dialogue' for t in (first, second))\n+    assert final.raw == '— Ready?'\n+    first_physical = source.splitlines(keepends=True)[0]\n+    sep = first_physical[len(first_physical.rstrip('\\r\\n')):]\n+    for roles in (('A', 'B'), ('', 'B'), ('A', '')):\n+        parts = []\n+        for role, turn in zip(roles, (first, second), strict=True):\n+            if not role:\n+                parts.extend(('Narrator', row.strip())\n+                             for row in turn.raw.splitlines() if row.strip())\n+            else:\n+                parts.extend((r, v) for r, v in (\n+                    ('Narrator', turn.narration_before), (role, turn.spoken),\n+                    ('Narrator', turn.narration_after)) if v)\n+        expected_copy = sep.join(r + ': ' + v for r, v in parts)\n+        assert approved_script(text, proposal, roles + ('Other',)) == (\n+            'Narrator: Narrative introduction.\\r\\n\\r\\n' + expected_copy\n+            + '\\r\\n\\r\\nOther: Ready?')\n+    rejected = ''.join('Narrator: ' + row.rstrip('\\r\\n').strip()\n+                       + row[len(row.rstrip('\\r\\n')):]\n+                       for row in source.splitlines(keepends=True))\n+    assert approved_script(text, proposal, ('', '', 'Other')) == (\n+        'Narrator: Narrative introduction.\\r\\n\\r\\n' + rejected\n+        + '\\r\\n\\r\\nOther: Ready?')\n+\n+\n+@pytest.mark.parametrize('source', (\n+    'Mara asked, “Will you\\ncome?” Then “Unknown\\nanswer.”',\n+    'Mara asked, “Will you\\ncome?” Nora never said, “Yes,\\nI will.”',\n+    'Mara asked, “Will you\\ncome?” Nora replied, «Так,\\nприйду».',\n+    'Mara asked, “Will you\\n\\ncome?” Nora replied, “Yes,\\nI will.”',\n+    'Mara asked, “Will you ar-\\nrive?” Nora replied, “Yes,\\nI will.”',\n+))\n+def test_multiple_wrapped_turns_abstain_without_full_evidence(source):\n+    assert not suggest(source).turns\n+\n+\n+def test_multiple_wrapped_turns_mixed_review_save_reopen(tmp_path):\n+    source = 'Mara asked, “Will you\\r\\ncome?” Nora replied, “Yes, I will.”'\n+    private = tmp_path / 'private'\n+    private.mkdir()\n+    controller = StudioController(private_root=private)\n+    controller.new(source)\n+    proposal = controller.dialogue_suggestions()\n+    assert len(proposal.turns) == 2\n+    controller.approve_dialogue_suggestions(proposal, ('', 'Nora'))\n+    script = controller.script\n+    assert script == ('Narrator: Mara asked, “Will you\\r\\nNarrator: come?”\\r\\n'\n+                      'Narrator: Nora replied,\\r\\nNora: Yes, I will.')\n+    plan = controller.plan()\n+    path = tmp_path / 'wrapped.json'\n+    controller.save(path)\n+    restored = StudioController(private_root=private)\n+    restored.open(path)\n+    assert restored.draft.source_text == source\n+    assert restored.plan() == plan\n+    assert restored.undo_preparation()\n+    assert restored.script == source\n+    assert restored.redo_preparation()\n+    assert restored.plan() == plan\n",
+      "selector": {
+        "blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+        "narrative_count": 1,
+        "reporting_count": 1
+      }
+    },
+    {
+      "pr": 4391,
+      "base_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+          "preimage": "bf7206413a1c954ac174b63efb61573d889e0534",
+          "proposed_postimage": "126d24c33f850140f00f69126df6b6700a3a4d76",
+          "readback_exact": true,
+          "inverse_exact": true,
+          "hunks": [
+            {
+              "header": "@@ -4,12 +4,13 @@",
+              "matched_original_line": 4,
+              "old": 12,
+              "new": 13
+            },
+            {
+              "header": "@@ -664,12 +665,14 @@ def _period_roles(lines, named):",
+              "matched_original_line": 743,
+              "old": 12,
+              "new": 14
+            },
+            {
+              "header": "@@ -708,6 +711,49 @@ def _wrapped_quote_turns(lines, occupied, named, structural):",
+              "matched_original_line": 787,
+              "old": 6,
+              "new": 49
+            },
+            {
+              "header": "@@ -842,16 +888,18 @@ def approved_script(source, proposal, roles, *, title='Audio project',",
+              "matched_original_line": 921,
+              "old": 16,
+              "new": 18
+            }
+          ]
+        },
+        {
+          "path": "carr-library/tests/audio/test_res03_dialogue_narrative_context.py",
+          "preimage": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+          "proposed_postimage": "5147d9d4dc3274c1476b967d002563eb436db6d8",
+          "readback_exact": true,
+          "inverse_exact": true,
+          "donor_test_unchanged": true,
+          "hunks": [
+            {
+              "header": "@@ -380,3 +380,100 @@ def test_segmented_mixed_review_keeps_rejected_raw_and_exact_original():",
+              "matched_original_line": 380,
+              "old": 3,
+              "new": 100
+            }
+          ]
+        }
+      ],
+      "patch": "diff --git a/carr-library/src/carr_library/audio/dialogue_suggestions.py b/carr-library/src/carr_library/audio/dialogue_suggestions.py\n--- a/carr-library/src/carr_library/audio/dialogue_suggestions.py\n+++ b/carr-library/src/carr_library/audio/dialogue_suggestions.py\n@@ -4,12 +4,13 @@\n explicit speaker labels (including corroborated period-labelled play blocks),\n paragraph-initial literary dialogue dashes, and a single explicitly attributed\n quotation per line are recognized, plus a complete quotation directly bounded\n-by two explicit reporting clauses with matching quotation typography, including\\ncorroborated consecutive quotation paragraphs and explicit single quotations\n-crossing a physical soft line wrap within one paragraph. Multiple turns on one source\n+by two explicit reporting clauses with matching quotation typography, including\\ncorroborated consecutive quotation paragraphs and explicitly attributed quotations\n+crossing physical soft line wraps within one paragraph. Multiple turns on one source\n line require complete, explicit reporting clauses for every segment. Ambiguous\n multi-dash rows remain narration until manually split by the user. The original\n source is never edited or executed as a directive.\n \"\"\"\n+from bisect import bisect_right\n from dataclasses import dataclass\n import re\n \n@@ -743,12 +744,14 @@\n \n \n def _wrapped_quote_turns(lines, occupied, named, structural):\n-    \"\"\"Recognize a single explicitly reported quote crossing a soft line wrap.\n+    \"\"\"Recognize fully reported quote turns crossing a soft line wrap.\n \n     The raw span is the complete contiguous paragraph, with its original\n     physical line endings. Only the approved reading copy joins soft wraps.\n     Never cross a blank paragraph boundary, consume an existing suggestion,\n-    or infer how an end-of-line hyphen should be repaired.\n+    or infer how an end-of-line hyphen should be repaired. Multiple turns\n+    share the paragraph's first review row, just as same-line segments do;\n+    their individual raw spans partition the original paragraph exactly.\n     \"\"\"\n     start = offset = 0\n     while start < len(lines):\n@@ -787,6 +790,49 @@\n                     raw = ''.join(block).rstrip('\\r\\n')\n                     yield Turn(start + 1, offset, offset + len(raw), raw,\n                                spoken, 'Dialogue', before, after)\n+            else:\n+                # The single-quote grammar deliberately abstains on multiple\n+                # delimiters. Reuse the complete multi-turn reporting grammar\n+                # on a soft-wrapped paragraph rather than treating each\n+                # physical line as an independent dialogue boundary.\n+                segments = (_explicit_paragraph_segments(paragraph, dash=False)\n+                            or _segmented_quote_turns(paragraph))\n+                if len(segments) > 1:\n+                    normalized_starts, raw_starts, wraps = [], [], []\n+                    normalized_pos = raw_pos = 0\n+                    for physical, part in zip(block, parts, strict=True):\n+                        normalized_starts.append(normalized_pos)\n+                        raw_starts.append(raw_pos + len(physical) - len(physical.lstrip()))\n+                        normalized_pos += len(part)\n+                        wraps.append(normalized_pos)\n+                        normalized_pos += 1\n+                        raw_pos += len(physical)\n+                    wraps.pop()\n+                    # Require an actual quote crossing, not merely unrelated\n+                    # already-complete lines next to one another.\n+                    crosses = False\n+                    for a, b, _, _, _ in segments:\n+                        token = _quote_match(paragraph[a:b])\n+                        if token is not None:\n+                            k = bisect_right(wraps, a + token.start())\n+                            if k < len(wraps) and wraps[k] < a + token.end() - 1:\n+                                crosses = True\n+                                break\n+                    if crosses:\n+                        raw = ''.join(block).rstrip('\\r\\n')\n+\n+                        def raw_boundary(position):\n+                            if position == 0:\n+                                return 0\n+                            if position == len(paragraph):\n+                                return len(raw)\n+                            row = bisect_right(normalized_starts, position) - 1\n+                            return raw_starts[row] + position - normalized_starts[row]\n+\n+                        for a, b, spoken, before, after in segments:\n+                            first, last = raw_boundary(a), raw_boundary(b)\n+                            yield Turn(start + 1, offset + first, offset + last,\n+                                       raw[first:last], spoken, 'Dialogue', before, after)\n         offset += sum(map(len, block))\n         start = end\n \n@@ -921,16 +967,18 @@\n             # When approved, emit the joined reading copy and consume only\n             # those exact physical source rows. Rejected wraps fall through\n             # to ordinary per-line narration, including their original breaks.\n-            if len(reviewed) == 1:\n-                role, turn = reviewed[0]\n-                if role and ('\\r' in turn.raw or '\\n' in turn.raw):\n-                    consumed_through = index + len(turn.raw.splitlines()) - 1\n-                    final_raw = source_lines[consumed_through - 1]\n-                    ending = final_raw[len(final_raw.rstrip('\\r\\n')):]\n+            group_raw = ''.join(turn.raw for _, turn in reviewed)\n+            if '\\r' in group_raw or '\\n' in group_raw:\n+                consumed_through = index + len(group_raw.splitlines()) - 1\n+                final_raw = source_lines[consumed_through - 1]\n+                ending = final_raw[len(final_raw.rstrip('\\r\\n')):]\n             parts = []\n             for role, turn in reviewed:\n                 if not role:\n-                    parts.append(('Narrator', turn.raw.strip()))\n+                    # In a mixed review a rejected wrapped segment remains\n+                    # literal narration, never a multiline script directive.\n+                    parts.extend(('Narrator', row.strip())\n+                                 for row in turn.raw.splitlines() if row.strip())\n                     continue\n                 parts.extend((r, t) for r, t in (\n                     ('Narrator', turn.narration_before), (role, turn.spoken),\ndiff --git a/carr-library/tests/audio/test_res03_dialogue_narrative_context.py b/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n--- a/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n+++ b/carr-library/tests/audio/test_res03_dialogue_narrative_context.py\n@@ -380,3 +380,100 @@\n         + '\\nNarrator: The room fell silent. Nora asked,\\nNora: How far?')\n     assert approved_script(source, proposal, ('Mara', '')) == (\n         'Mara: I can walk,\\nNarrator: said Mara.\\nNarrator: ' + second.raw.strip())\n+\n+\n+# Authored independently of the external literary observation labels. The\n+# paragraph review unit may contain several spans; its raw partition retains\n+# the exact source even when the approved reading copy joins soft wraps.\n+@pytest.mark.parametrize('source,expected', (\n+    ('Mara asked, “Will you\\ncome?” Nora replied, “Yes, I will.”',\n+     [('Will you come?', 'Mara asked,', ''),\n+      ('Yes, I will.', 'Nora replied,', '')]),\n+    ('“Keep the lantern\\nlit,” said Mara. “Why?” asked Nora.',\n+     [('Keep the lantern lit,', '', 'said Mara.'),\n+      ('Why?', '', 'asked Nora.')]),\n+    ('Олена запитала: «Ти вже\\r\\nвдома?» Марко відповів: «Так».',\n+     [('Ти вже вдома?', 'Олена запитала:', ''),\n+      ('Так.', 'Марко відповів:', '')]),\n+    ('  Mara asked, “Will you \\r\\n  come?”\\r\\n Nora replied, “Yes,\\r\\n I will.”  ',\n+     [('Will you come?', 'Mara asked,', ''),\n+      ('Yes, I will.', 'Nora replied,', '')]),\n+    ('“Bring the lantern\\nhere,” said Mara. The room was dark. Nora asked, “Why?”',\n+     [('Bring the lantern here,', '', 'said Mara.'),\n+      ('Why?', 'The room was dark. Nora asked,', '')]),\n+))\n+def test_multiple_explicit_wrapped_turns_partition_exact_source(source, expected):\n+    prefix = 'Narrative introduction.\\r\\n\\r\\n'\n+    suffix = '\\r\\n\\r\\n— Ready?'\n+    text = prefix + source + suffix\n+    proposal = suggest(text)\n+    assert proposal == suggest(text)\n+    assert proposal.source_sha256 == hashlib.sha256(text.encode()).hexdigest()\n+    first, second, final = proposal.turns\n+    assert (first.line, second.line) == (3, 3)\n+    assert (first.start, second.end) == (len(prefix), len(prefix) + len(source))\n+    assert first.end == second.start\n+    assert first.raw + second.raw == source\n+    assert all(text[t.start:t.end] == t.raw for t in proposal.turns)\n+    assert [(t.spoken, t.narration_before, t.narration_after)\n+            for t in (first, second)] == expected\n+    assert all(t.suggested_role == 'Dialogue' for t in (first, second))\n+    assert final.raw == '— Ready?'\n+    first_physical = source.splitlines(keepends=True)[0]\n+    sep = first_physical[len(first_physical.rstrip('\\r\\n')):]\n+    for roles in (('A', 'B'), ('', 'B'), ('A', '')):\n+        parts = []\n+        for role, turn in zip(roles, (first, second), strict=True):\n+            if not role:\n+                parts.extend(('Narrator', row.strip())\n+                             for row in turn.raw.splitlines() if row.strip())\n+            else:\n+                parts.extend((r, v) for r, v in (\n+                    ('Narrator', turn.narration_before), (role, turn.spoken),\n+                    ('Narrator', turn.narration_after)) if v)\n+        expected_copy = sep.join(r + ': ' + v for r, v in parts)\n+        assert approved_script(text, proposal, roles + ('Other',)) == (\n+            'Narrator: Narrative introduction.\\r\\n\\r\\n' + expected_copy\n+            + '\\r\\n\\r\\nOther: Ready?')\n+    rejected = ''.join('Narrator: ' + row.rstrip('\\r\\n').strip()\n+                       + row[len(row.rstrip('\\r\\n')):]\n+                       for row in source.splitlines(keepends=True))\n+    assert approved_script(text, proposal, ('', '', 'Other')) == (\n+        'Narrator: Narrative introduction.\\r\\n\\r\\n' + rejected\n+        + '\\r\\n\\r\\nOther: Ready?')\n+\n+\n+@pytest.mark.parametrize('source', (\n+    'Mara asked, “Will you\\ncome?” Then “Unknown\\nanswer.”',\n+    'Mara asked, “Will you\\ncome?” Nora never said, “Yes,\\nI will.”',\n+    'Mara asked, “Will you\\ncome?” Nora replied, «Так,\\nприйду».',\n+    'Mara asked, “Will you\\n\\ncome?” Nora replied, “Yes,\\nI will.”',\n+    'Mara asked, “Will you ar-\\nrive?” Nora replied, “Yes,\\nI will.”',\n+))\n+def test_multiple_wrapped_turns_abstain_without_full_evidence(source):\n+    assert not suggest(source).turns\n+\n+\n+def test_multiple_wrapped_turns_mixed_review_save_reopen(tmp_path):\n+    source = 'Mara asked, “Will you\\r\\ncome?” Nora replied, “Yes, I will.”'\n+    private = tmp_path / 'private'\n+    private.mkdir()\n+    controller = StudioController(private_root=private)\n+    controller.new(source)\n+    proposal = controller.dialogue_suggestions()\n+    assert len(proposal.turns) == 2\n+    controller.approve_dialogue_suggestions(proposal, ('', 'Nora'))\n+    script = controller.script\n+    assert script == ('Narrator: Mara asked, “Will you\\r\\nNarrator: come?”\\r\\n'\n+                      'Narrator: Nora replied,\\r\\nNora: Yes, I will.')\n+    plan = controller.plan()\n+    path = tmp_path / 'wrapped.json'\n+    controller.save(path)\n+    restored = StudioController(private_root=private)\n+    restored.open(path)\n+    assert restored.draft.source_text == source\n+    assert restored.plan() == plan\n+    assert restored.undo_preparation()\n+    assert restored.script == source\n+    assert restored.redo_preparation()\n+    assert restored.plan() == plan\n",
+      "selector": {
+        "blob": "1bd077a144d1d96c7f5cfd73c3ba46868e106139",
+        "narrative_count": 1,
+        "reporting_count": 1
+      }
+    }
+  ],
+  "limits": [
+    "Static exact-content transplantation only; no Python execution, pytest, Source+Installed, native, listening or CEU acceptance.",
+    "The #4391 variant preserves its known explicit-label regression; it is not a proposed direct merge. Correct that separate scope first.",
+    "Both variants are evidence only, not active branches; do not mutate frozen PR heads or rerun queued jobs. Re-read all preimages on the eventual selected successor."
+  ],
+  "next_action": "After exact donor and composite runs settle, use one patch variant (git apply --check on exact base, then apply) as input to existing owner-union successor, correct #4391 explicit-label regression independently in existing lane, re-read current #2204 ancestry and exact preimages, retain both selector modules exactly once, require new exact-head qualification; no new CI until needed."
+}
