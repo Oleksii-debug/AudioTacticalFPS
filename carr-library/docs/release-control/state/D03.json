@@ -328,7 +328,7 @@
     },
     {
       "id": "D03-B",
-      "status": "DONE",
+      "status": "IN_PROGRESS",
       "candidate_sha": "9fbab2996f239c5fe9ba39405c207bbad13c915a",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182/job/147065397415",
@@ -339,7 +339,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182/artifacts/16115994132",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/replay.py",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/receipt.json",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700791158"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700791158",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47944244182",
@@ -348,8 +350,8 @@
       "verified_scope": "Actual integrated source 9fbab29 authored 8 chapters/48 lines with two real pinned Ukrainian Piper speakers, six delivery profiles, third speaker's real synthesized reaction and two alternate takes, procedural music, WAV/MP3/stems, exact chapter PCM, line geometry/SRT, delivery SHA and independent restored project. Windows 5,805,508 frames/241.8961667 s, Linux 5,715,613/238.1505417 s at 24k stereo; both complete jobs SUCCESS. Cancel after 12 calls, resume +36, edit +1, replace/replay/restore +0, 47 unchanged lines. Reviewed pinned model card CC0 and manifest license_accepted=true; public authored text only; no private data/paid/cloud speech. Model SHA256 7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f. Server artifacts 16117306730/16115994132 exist and are not expired; original ZIP bytes not re-downloaded. Ordinary source execution and actual generated outputs, not voice cloning, distribution clearance, professional listening, NVDA or acceptance of later materially changed candidate. D03-C common candidate distinct.\n2026-12-11 RES-03 original archive-byte independent acceptance (not new execution): downloaded both original run47944244182 ZIPs before expiry, 35 members/CRC clean each. Windows16117306730 size41081228 SHA256 1fe4496ba6094943fefc9d599d47b8896ded4bcee6021d575145238b1069f665; Linux16115994132 size40802983 SHA256 86190cde24631cff62e824ab7ebdea7fab10572438d109221b28ad0277b8d407; both match GitHub metadata. Independently rehashed all 23 delivery payloads per OS against primary result and 19 declared files/sizes against complete.json. Actual final master after edits/takes/restore is Windows 5801945 frames/241.747708s, Linux 5722163/238.423458s, stereo PCM16 24kHz; prior 5805508/5715613 counts refer to resumed pre-edit phase, not final archive. All eight chapter WAVs per OS exact PCM slices of master, all four stems nonempty and same geometry, 48 SRT cues per OS exactly match role/text and line timeline to <=0.5ms; no full-scale PCM samples in master, all four stems or selected dialogue excerpt. Independent local FFmpeg decoding/measurement reproduced receipt: WAV Windows -16.53 LUFS/-0.25 dBTP, Linux -16.70/-0.48; MP3 Windows -16.98/-0.75, Linux -17.14/-0.90; both MP3 have eight chapter tags, durations 241.800/238.488s including codec padding. Dry music stem peak only -54.32 dBFS; audible balance remains a listening question, not inferred pass or defect. Both primary stage records: cancel12, resume36, one text edit1, take A/B/replay/restore0; exactly one line record differs at each edit and each take selection, remaining47 identical; replay/restore all48 identical. 49 observed render calls +3 preparation, counterfactual296 render calls, 247 avoided under stated same-stop/no-cache assumptions, not a second measured run. Final original delivery bytes objectively reviewed, historical source9fbab29 only. No human listening, physical input, NVDA, current full-episode execution, signed distribution or new CEU. No output WAV uploaded elsewhere.",
       "pending_pr": null,
       "pending_run": null,
-      "blocker": null,
-      "next_action": "Reuse exact episode and existing full-episode harness on common receiver; D01 cloning/quality and D03-C shared candidate remain separate. Do not duplicate model route.\nOriginal archived final WAV/MP3/stems/SRT and cache receipts independently byte-verified; preserve before expiry, no unchanged rerun. Independent listening still required.\nAPSTEP15 confirmed fragment replay 2026-12-14: Stop arriving during ordinary v1 sidecar snapshot OSError is missed by the exact ReadingState._read method used by available_bookmarks; baseline propagates OSError, while in-memory Exception-only check raises InterruptedError from it. Stop-false OSError identity and KeyboardInterrupt/SystemExit preserved; retained v1 sidecar unchanged; retry returns three bookmarks with current flags [false,true,true]. Proof: https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700791158. Do not mutate #4330 while exact-head run 49273995497 remains queued; extend same owner lane after terminal run.",
+      "blocker": "Post-acceptance regression confirmed: Stop arriving while the retained v1 sidecar snapshot raises OSError is not translated to cancellation in ReadingState._read. Exact fix candidate #4344 is open; source workflow run 49301424570 is QUEUED. Do not promote D03-B until exact source PASS, receiver integration and product-consumer qualification. Independent listening remains separate.",
+      "next_action": "Reuse exact episode and existing full-episode harness on common receiver; D01 cloning/quality and D03-C shared candidate remain separate. Do not duplicate model route.\nOriginal archived final WAV/MP3/stems/SRT and cache receipts independently byte-verified; preserve before expiry, no unchanged rerun. Independent listening still required.\nAPSTEP15 confirmed fragment replay 2026-12-14: Stop arriving during ordinary v1 sidecar snapshot OSError is missed by the exact ReadingState._read method used by available_bookmarks; baseline propagates OSError, while in-memory Exception-only check raises InterruptedError from it. Stop-false OSError identity and KeyboardInterrupt/SystemExit preserved; retained v1 sidecar unchanged; retry returns three bookmarks with current flags [false,true,true]. Proof: https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4330#issuecomment-7700791158. Do not mutate #4330 while exact-head run 49273995497 remains queued; extend same owner lane after terminal run.\n\nAPSTEP15 fix candidate 2026-12-14T13:49:48Z: confirmed retained-sidecar snapshot OSError/Stop regression is now isolated in #4344. Exact receiver base 379e38d635d90131831ce38ee3af8473e88e83de; candidate 35fa17491caf7de6bfceabfc59f4ba631f489deb; source/test preimages 7f41f4989887c5b30c6e30295c22214a327091d5 / 4540016507f2ca6184d43d689232d877facd6f9d; exact source/test postimages 18de0f983e5c020d07a32871e854a5c6f66c7013 / 7cdf410155958385a126f8781269e17c4251a8dd. PR #4344 is draft; existing RES-02 source workflow run 49301424570 is QUEUED. Scope review confirms only ReadingState._read and additive cases in the already-selected test_res02_state_cancel_timestamp.py; no #4330 mutation, no _snapshot/_publish overlap and no workflow selector edit. Require exact run PASS and inspect primary Windows reader-cohort logs; then reconcile current receiver preimages, integrate only these two paths, and qualify the exact receiver successor. Do not promote D03-B before exact source and consumer qualification.",
       "updated_utc": "2026-12-11T11:26:00Z"
     },
     {
@@ -4797,7 +4799,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T13:38:54.531Z",
+  "updated_utc": "2026-12-14T13:49:48Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -4825,5 +4827,21 @@
       "Not a full app import or repository pytest run.",
       "No UI/NVDA/physical acceptance or CEU promotion."
     ]
+  },
+  "apstep15_d03b_read_state_stop_fix_20261214": {
+    "status": "SOURCE_CANDIDATE_OPEN_CI_QUEUED",
+    "recorded_utc": "2026-12-14T13:49:48Z",
+    "pr": 4344,
+    "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "head_sha": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+    "source_preimage": "7f41f4989887c5b30c6e30295c22214a327091d5",
+    "test_preimage": "4540016507f2ca6184d43d689232d877facd6f9d",
+    "source_postimage": "18de0f983e5c020d07a32871e854a5c6f66c7013",
+    "test_postimage": "7cdf410155958385a126f8781269e17c4251a8dd",
+    "run_id": 49301424570,
+    "run_status": "queued",
+    "workflow": "res02-source-reading.yml",
+    "verified_scope": "Two-path candidate: ReadingState._read exception/cancellation boundary and additive real-v1 sidecar/available_bookmarks regression cases. Exact normal consumer replay expects [false,true,true] current_revision flags after unchanged-byte retry. Process-control exceptions remain unmodified. No CI PASS yet.",
+    "next_action": "Consume exact run 49301424570 on 35fa17491caf7de6bfceabfc59f4ba631f489deb; require the Windows reader cohort and full run to PASS, inspect primary logs and test counts. Then re-read current #2204 preimages and receive only the two qualified paths; run the exact receiver successor's required product qualification. Keep D03-B IN_PROGRESS until accepted; do not claim physical listening."
   }
 }
