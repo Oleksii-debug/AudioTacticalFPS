@@ -24,6 +24,45 @@ from carr_library.audio.player import WavePlayer
 from carr_library.ui import playback_controls as module
 
 
+class _ImmediateInventoryExecutor:
+    def submit(self, operation):
+        future = Future()
+        try:
+            future.set_result(operation())
+        except Exception as exc:
+            future.set_exception(exc)
+        return future
+
+    def shutdown(self, wait=False, cancel_futures=True):
+        return None
+
+
+def _prepare_immediate_inventory(dialog):
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+
+
+def test_playback_inventory_worker_is_daemon_and_shutdown_does_not_wait():
+    from carr_library.ui.audio_studio import _DaemonSingleWorkerExecutor
+
+    started = threading.Event()
+    release = threading.Event()
+    executor = _DaemonSingleWorkerExecutor(thread_name_prefix='test-playback-inventory')
+    future = executor.submit(lambda: (started.set(), release.wait(), 'finished')[-1])
+    try:
+        assert started.wait(timeout=2)
+        assert executor._thread.daemon
+        executor.shutdown(wait=False, cancel_futures=True)
+        assert not future.done()
+        release.set()
+        assert future.result(timeout=2) == 'finished'
+        executor._thread.join(timeout=2)
+        assert not executor._thread.is_alive()
+    finally:
+        release.set()
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
 def recording(path):
     with wave.open(str(path), 'wb') as stream:
         stream.setparams((1, 2, 8000, 8000, 'NONE', 'PCM'))
@@ -836,6 +875,12 @@ def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
@@ -877,6 +922,7 @@ def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(mon
 
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _prepare_immediate_inventory(dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append(message)
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -909,6 +955,7 @@ def test_audio_studio_reports_no_windows_outputs_from_one_identity_inventory(mon
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _prepare_immediate_inventory(dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -962,6 +1009,138 @@ def test_audio_studio_keeps_non_windows_capability_path(monkeypatch):
     assert messages[-1] == ("WinMM is not available here", True)
 
 
+def test_audio_studio_runs_windows_inventory_off_gui_and_discards_stale_generation(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class DeferredExecutor:
+        def __init__(self):
+            self.submissions = []
+
+        def submit(self, operation):
+            future = Future()
+            self.submissions.append((operation, future))
+            return future
+
+        def shutdown(self, wait=False, cancel_futures=True):
+            return None
+
+    newer = PlaybackDevice(3, "New output", "new-interface", 1, 2, 3, 2)
+    older = PlaybackDevice(4, "Old output", "old-interface", 1, 2, 3, 2)
+    calls, callbacks, messages = [], [], []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog.playback_device_bindings = [None]
+    dialog.playback_device_ids = [None]
+    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    dialog._playback_inventory_executor = DeferredExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+
+    def inventory():
+        calls.append(len(calls) + 1)
+        return (newer,) if len(calls) == 1 else (older,)
+
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    first_operation, first = dialog._playback_inventory_executor.submissions[0]
+    assert first.set_running_or_notify_cancel()
+    dialog.reload_playback_devices(event=object())
+    second_operation, second = dialog._playback_inventory_executor.submissions[1]
+    assert calls == []  # neither WinMM inventory ran on the GUI caller
+    assert dialog.playback_device.items == ["Windows default output"]
+
+    assert second.set_running_or_notify_cancel()
+    second.set_result(second_operation())
+    assert len(callbacks) == 1
+    callbacks.pop(0)()
+    assert dialog.playback_device_bindings == [None, newer]
+    assert dialog.playback_device_ids == [None, 3]
+
+    # The older request completes later; its generation must not overwrite
+    # the newer inventory or its accessible status message.
+    first.set_result(first_operation())
+    assert len(callbacks) == 1
+    callbacks.pop(0)()
+    assert dialog.playback_device_bindings == [None, newer]
+    assert dialog.playback_device_ids == [None, 3]
+    assert calls == [1, 2]
+    assert messages[-1][1] is True
+
+
+def test_audio_studio_ignores_inventory_completion_after_close(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    class DeferredExecutor:
+        def __init__(self):
+            self.operation = None
+            self.future = Future()
+            self.shutdown_calls = 0
+
+        def submit(self, operation):
+            self.operation = operation
+            return self.future
+
+        def shutdown(self, wait=False, cancel_futures=True):
+            self.shutdown_calls += 1
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    callbacks = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog.playback_device_bindings = [None]
+    dialog.playback_device_ids = [None]
+    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    dialog._message = lambda *args, **kwargs: pytest.fail("closed dialog must not receive inventory messages")
+    dialog._playback_inventory_executor = DeferredExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows inventory must not enumerate capabilities separately"))
+    monkeypatch.setattr(devices_module, "output_devices", lambda: (selected,))
+
+    dialog.reload_playback_devices(event=object())
+    future = dialog._playback_inventory_executor.future
+    assert future.set_running_or_notify_cancel()
+    dialog.closed = True
+    dialog._shutdown_playback_inventory()
+    future.set_result(dialog._playback_inventory_executor.operation())
+    assert len(callbacks) == 1
+    callbacks.pop(0)()
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog._playback_inventory_executor.shutdown_calls == 1
+
+
 def test_stable_output_identity_survives_borrowed_configuration_and_legacy_numeric_restore(tmp_path):
     first = recording(tmp_path / 'first.wav')
     second = recording(tmp_path / 'second.wav')
@@ -1012,6 +1191,7 @@ def test_audio_studio_keeps_default_output_when_windows_identity_inventory_times
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _prepare_immediate_inventory(dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1054,6 +1234,7 @@ def test_audio_studio_reports_windows_inventory_oserror_without_second_enumerati
     calls = []
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _prepare_immediate_inventory(dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
@@ -1091,6 +1272,7 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
 
     messages = []
     dialog = object.__new__(AudioStudioDialog)
+    _prepare_immediate_inventory(dialog)
     dialog.playback_device = Choice()
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
