@@ -5,7 +5,7 @@
   "created_utc": "2026-12-14T13:07:00Z",
   "candidate": {
     "pr": 4337,
-    "head_sha": "a7e56639eb38593a25edaf619a23888a5de6d7ea",
+    "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
     "receiver_pr": 2204,
     "receiver_base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
     "changed_paths": [
@@ -13,11 +13,11 @@
       "carr-library/tests/ui/test_keyboard_manager.py"
     ],
     "source_blob_sha": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
-    "test_blob_sha": "c4a93d29a0a0f86053ce4f0a0f90abfec7d44b86"
+    "test_blob_sha": "0bfc6ee2f3841726d5eeface9b196150ee06eb78"
   },
   "local_replay": {
     "runtime": "CPython 3.13.5",
-    "kind": "isolated control-flow replay using the PR cleanup helper and picker-method control flow with a fake native chooser; not a full package import",
+    "kind": "isolated control-flow replay using the PR cleanup helper and picker-method control flow with a fake native chooser; not a full package import. Original adapter replay remains supplemental; the exact PR now adds nine parameterized repository regressions across Import/Export and ShowModal/GetPath.",
     "adapter_excerpt_sha256": "31809ea1fb0a96dd5fe9391db583d52a17a9767882a1e9ff85f350dd20557ed3",
     "adapter_excerpt_bytes": 1292,
     "cases": [
@@ -42,17 +42,27 @@
         "observed": "PASS"
       }
     ],
-    "result": "4/4 PASS, zero skips"
+    "result": "4/4 PASS, zero skips",
+    "permanent_pr_tests": {
+      "count": 9,
+      "coverage": [
+        "Import and Export: ShowModal and GetPath primary RuntimeError with Destroy OSError (4 cases)",
+        "Import and Export: primary KeyboardInterrupt with Destroy OSError note (2 cases)",
+        "Import and Export: cleanup-only OSError, nested lock release and successful retry (2 cases)",
+        "Destroy KeyboardInterrupt is not suppressed (1 case)"
+      ],
+      "test_blob_sha": "0bfc6ee2f3841726d5eeface9b196150ee06eb78"
+    }
   },
   "ci": {
-    "workflow_run_id": 49292057747,
-    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49292057747",
-    "head_sha": "a7e56639eb38593a25edaf619a23888a5de6d7ea",
-    "job_id": 151661766419,
+    "workflow_run_id": 49293246294,
+    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294",
+    "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+    "job_id": 151665862455,
     "job_name": "source-native",
     "status_at_receipt": "queued",
     "conclusion": null,
-    "note": "Do not treat the local replay as a substitute for the exact Windows source/native workflow."
+    "note": "Supersedes run 49292057747 on head a7e56639...; exact nine-case PR test expansion is still queued and must pass before reception."
   },
   "limitations": [
     "No full carr_library package import in the local replay.",
