@@ -2336,5 +2336,46 @@
       "note": "The archived acquisition receipt records zero model calls; this artifact does not establish the authorized native P8 stage trace or independent model-quality acceptance."
     },
     "next_action": "Only an authorized operator with both already-sealed model bundles and isolated native Linux execution may run the exact command in latest_p8_actual_trace_execution_contract_20261214. Preserve the original FAIL and all frozen thresholds/fixtures. Do not acquire models over network, transform weights, retry, tune thresholds, activate production, or promote D12-B from this report. D12-B remains IN_PROGRESS."
+  },
+  "res15_apstep28_res12_current_owner_union_20261214": {
+    "id": "res15_apstep28_res12_current_owner_union_20261214",
+    "status": "D12_SCAN_CLOSE_FIXTURE_COMPOSED_OLD_POSTIMAGE_NEWER_IDEMPOTENT_DONOR_PENDING",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "candidate_branch": "resonance/product-completion-owner-union-89-20261214",
+    "stacked_pr": 4393,
+    "selector_count": 89,
+    "selector_unique_count": 89,
+    "selector_duplicates": 0,
+    "selector_missing_paths": 0,
+    "selector_total_including_windows_only": 90,
+    "windows_only_selectors": [
+      "tests/audio/test_windows_job_limits_native.py"
+    ],
+    "integrated_exact_runs": [
+      49369257300,
+      49369257292
+    ],
+    "integrated_exact_status": "QUEUED_NOT_ACCEPTED",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e132fcb063536272b631565e39a6ce0c99b0630d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292"
+    ],
+    "pending_run": [
+      49364486665,
+      49369257300,
+      49369257292
+    ],
+    "next_action": "Consume #4393 runs49369257300/49369257292 and #4390 run49364486665. Current #4393 head e132 contains #4361's direct-close fixture postimage; #4390 carries the improved idempotent Scan.close() postimage b4de76616df2987795063fd6980caea82195f29b and its exact run is pending. After terminal results, re-read test preimage and integrate the improved postimage once; retain scanner path exactly once.",
+    "donor_pr": [
+      4361,
+      4390
+    ],
+    "current_fixture_blob": "2987d654ae9d312613508148b260cdb40cf9f4c7",
+    "preferred_successor_fixture_blob": "b4de76616df2987795063fd6980caea82195f29b",
+    "preferred_successor_pr": 4390,
+    "preferred_successor_head": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+    "verified_scope": "Current #4393 head e132 contains the #4361 Scan.close() fixture postimage 2987d654 and selects the path once. Newer #4390 is receiver-anchored on #4385 and adds idempotent Scan.close() (closed flag) with exact postimage b4de7661; its run49364486665 is pending. Do not claim the newer idempotent behavior is in #4393 until the postimage is composed and exact integrated gate passes."
   }
 }
