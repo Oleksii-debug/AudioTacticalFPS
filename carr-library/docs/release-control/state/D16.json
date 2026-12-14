@@ -2077,7 +2077,7 @@
     "next_action": "Consume the two jobs in run 49303490795; inspect exact source/test selector, logs, JUnit and identity artifact. If both PASS, retain it as bounded evidence for the unchanged source/test blobs but still obtain an exact-current-head qualification on 61feb0. Diagnose why the current-head PR event does not schedule RES-13 source job; do not add another branch-only workflow. Keep D16-B BLOCKED until physical keyboard/audio/NVDA manual evidence."
   },
   "res13_notification_resume_boundary_apstep17_20261214": {
-    "status": "EXACT_HEAD_SOURCE_CI_PENDING",
+    "status": "SUPERSEDED_BY_LONG_QUIET_RESUME_REPLAY_FINDING",
     "pr": 4343,
     "branch": "res13/notification-suppression-apstep16-20261214",
     "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
@@ -2125,8 +2125,8 @@
         }
       ]
     },
-    "blocker": "Exact-head Windows/Ubuntu source CI pending. D16-B physical keyboard, real audio device, NVDA/manual principal journeys and installed common-candidate acceptance remain BLOCKED/NOT_RUN.",
-    "next_action": "Consume only exact run49304740128 on head4af9913d333d51d3376d95a09e77b77c6e9db954. Require both OS jobs terminal PASS; inspect complete primary logs and JUnit/artifacts for all 16 original suppression races, all four new Resume cases, five NotificationSettlementTests and the complete shared-progress module with zero failures/errors/skips. Then re-read live #2204 head and both product preimages; integrate #4343 only with fresh expected-head comparison and normal permissions. Keep D16-B blocked until actual physical keyboard/audio/NVDA evidence."
+    "blocker": "The current immediate-wake Resume tests do not cover a quiet interval longer than 0.25 seconds. Exact run49304740128 is on the pre-fix head and cannot establish acceptance of the delayed Resume boundary.",
+    "next_action": "Do not merge on run49304740128 alone. Fix NotificationSchedule.choose repeating exception for pause/resume and add a mutable-clock regression with a 1.0s quiet interval. Then consume a new exact-head Windows/Ubuntu run and inspect all 16 original, four immediate Resume, and delayed Resume cases."
   },
   "res13_notification_resume_long_quiet_gap_apstep17_20261214": {
     "status": "OPEN_REVIEW_FINDING_LONG_QUIET_RESUME_REPLAY",
