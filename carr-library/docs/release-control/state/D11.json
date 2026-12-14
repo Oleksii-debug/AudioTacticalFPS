@@ -1553,5 +1553,73 @@
     ],
     "latest_change": "Commit c9fa6fc adds the connection-open failure regression to tests/catalog/test_catalog_reports.py; the source and product workflows select this module.",
     "next_action": "Consume exact c9fa6fc RES-11 source PR run and candidate product run. Treat push source run as a duplicate same-SHA receipt. Inspect both OS primary logs/JUnit and installed artifacts. After terminal PASS, re-read all nine candidate paths and the current receiver, rebase/compose onto the then-current live receiver, and obtain new exact source plus installed qualification. Keep PR draft and historical D11-A/B/C statuses unchanged; no CEU promotion."
+  },
+  "res15_d11_catalog_stop_receiver_composed_head_20261214_1702z": {
+    "observed_at": "2026-12-14T17:02:00+01:00",
+    "status": "LIVE_RECEIVER_COMPOSED_EXACT_SOURCE_AND_PRODUCT_RUNS_QUEUED",
+    "pr": 4350,
+    "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+    "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+    "live_receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "compare_to_live_receiver": {
+      "status": "ahead",
+      "ahead_by": 21,
+      "behind_by": 0,
+      "changed_paths": 9
+    },
+    "receiver_composition": "Head 3cf1072 is a merge commit whose first parent is live receiver 45d5af1 and second parent is previous candidate c9fa6fc; all nine product paths are now on top of the live receiver. The PR can be considered composition-ready, not accepted.",
+    "previous_candidate_c9fa6fc": {
+      "status": "superseded",
+      "cancelled_runs": [
+        49326914312,
+        49326887977,
+        49326887981
+      ],
+      "meaning": "Head moved to 3cf1072; cancelled runs are not test failures and cannot qualify the new head."
+    },
+    "previous_candidate_f3eaeb": {
+      "status": "superseded",
+      "cancelled_runs": [
+        49323424226,
+        49323442414,
+        49323424263
+      ],
+      "meaning": "Head moved; do not count."
+    },
+    "current_runs": [
+      {
+        "id": 49328041174,
+        "event": "pull_request",
+        "workflow": "RES-11 exact source convergence",
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "status": "queued",
+        "scope": "primary exact source gate; Ubuntu+Windows"
+      },
+      {
+        "id": 49328025315,
+        "event": "push",
+        "workflow": "RES-11 exact source convergence",
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "status": "queued",
+        "scope": "duplicate same-SHA source trigger; count only one unique source execution"
+      },
+      {
+        "id": 49328025253,
+        "event": "push",
+        "workflow": "Resonance product completion qualification",
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "status": "pending",
+        "scope": "candidate source+installed wheel on exact composed tree"
+      },
+      {
+        "id": 49328041275,
+        "event": "pull_request",
+        "workflow": "RES-12 durable import and Save All source acceptance",
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "status": "queued",
+        "scope": "separate RES-12 suite, do not double-count as D11"
+      }
+    ],
+    "next_action": "Consume the exact 3cf1072 source and product runs. Inspect both OS logs/JUnit and installed-wheel receipts. If all required gates pass, verify the receiver branch is still 45d5af1 (or re-run composition against its new head), then merge #4350 with expected head SHA 3cf1072. After merge, inspect the new receiver head/tree and consume the push-triggered full product qualification on that exact merge SHA. No CEU status change until that post-merge exact receiver acceptance is complete."
   }
 }
