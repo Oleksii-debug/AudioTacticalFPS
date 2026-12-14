@@ -1,0 +1,67 @@
+{
+  "schema": "resonance-local-replay-receipt-v1",
+  "step": "APSTEP15",
+  "scope": "RES-13 keymap file-picker cleanup exception precedence",
+  "created_utc": "2026-12-14T13:07:00Z",
+  "candidate": {
+    "pr": 4337,
+    "head_sha": "a7e56639eb38593a25edaf619a23888a5de6d7ea",
+    "receiver_pr": 2204,
+    "receiver_base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "changed_paths": [
+      "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "carr-library/tests/ui/test_keyboard_manager.py"
+    ],
+    "source_blob_sha": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
+    "test_blob_sha": "c4a93d29a0a0f86053ce4f0a0f90abfec7d44b86"
+  },
+  "local_replay": {
+    "runtime": "CPython 3.13.5",
+    "kind": "isolated control-flow replay using the PR cleanup helper and picker-method control flow with a fake native chooser; not a full package import",
+    "adapter_excerpt_sha256": "31809ea1fb0a96dd5fe9391db583d52a17a9767882a1e9ff85f350dd20557ed3",
+    "adapter_excerpt_bytes": 1292,
+    "cases": [
+      {
+        "case": "ShowModal raises RuntimeError; Destroy raises OSError",
+        "expected": "original RuntimeError identity is re-raised; cleanup OSError is attached as a note; Destroy called once",
+        "observed": "PASS"
+      },
+      {
+        "case": "GetPath raises ValueError; Destroy raises OSError; export picker path",
+        "expected": "original ValueError identity is re-raised; cleanup OSError is attached as a note; Destroy called once",
+        "observed": "PASS"
+      },
+      {
+        "case": "no primary exception; Destroy raises OSError",
+        "expected": "cleanup OSError remains visible",
+        "observed": "PASS"
+      },
+      {
+        "case": "ShowModal raises RuntimeError; Destroy raises KeyboardInterrupt",
+        "expected": "KeyboardInterrupt propagates and original RuntimeError remains its __context__",
+        "observed": "PASS"
+      }
+    ],
+    "result": "4/4 PASS, zero skips"
+  },
+  "ci": {
+    "workflow_run_id": 49292057747,
+    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49292057747",
+    "head_sha": "a7e56639eb38593a25edaf619a23888a5de6d7ea",
+    "job_id": 151661766419,
+    "job_name": "source-native",
+    "status_at_receipt": "queued",
+    "conclusion": null,
+    "note": "Do not treat the local replay as a substitute for the exact Windows source/native workflow."
+  },
+  "limitations": [
+    "No full carr_library package import in the local replay.",
+    "No real wx dialog or Windows native control execution.",
+    "No physical keyboard, NVDA, audio or installed-package acceptance.",
+    "Permanent PR tests currently exercise the ShowModal/import path; GetPath/export was covered only by the isolated adapter replay.",
+    "No CEU or release promotion."
+  ],
+  "related_issue": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/4336",
+  "related_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337",
+  "review_comment_id": 7699804912
+}
