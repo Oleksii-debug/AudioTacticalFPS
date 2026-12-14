@@ -5596,5 +5596,206 @@
       },
       "decision": "Queue is active but no job in this recent first-page snapshot has started; do not duplicate dispatch or cancel shared runs. Parent run is source admission only and explicitly NOT_RUN for final build/install. It does not replace product completion qualification."
     }
+  },
+  "apstep19_candidate_ancestry_reconciliation_20261214": {
+    "observed_utc": "2026-12-14T14:20:30.343Z",
+    "status": "CANDIDATE_RECONCILED_NOT_ACCEPTED",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "pr": 2204,
+      "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+      "tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
+      "pr_base_reported_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+    },
+    "canonical": {
+      "branch": "carr-library",
+      "head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "tree_sha": "1f40cc3fa8f0d5655da12950afea0653005c8d87"
+    },
+    "ancestry": {
+      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_ahead": 2099,
+      "canonical_ahead": 4,
+      "canonical_only_commits": [
+        "75305665c366f9429c6c856e90ec1f6fe1dcce79",
+        "b9d4df73b1b04e04ce9c4df8c73d6db5079bbb99",
+        "230885ddbbe146282eaa0d341b7a9694c1be333c",
+        "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+      ],
+      "canonical_changed_paths": 5,
+      "all_five_postimages_identical_in_receiver": true,
+      "tree_mutation_required_for_these_files": false
+    },
+    "canonical_postimages": [
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "sha": "b46b02a092c56e89385977b6e312bbcb9d5460b8"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/managed_update.py",
+        "sha": "d28816c3078c88388d6861456b075ec4c7ad53ac"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "sha": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+        "sha": "9e20428fd5d3bda3c3622837dd1267f3a389277a"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_installer.py",
+        "sha": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
+      }
+    ],
+    "application": {
+      "commit_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+      "receiver_ahead": 1101,
+      "receiver_behind": 0,
+      "changed_paths": 300,
+      "source_paths": 0,
+      "test_paths": 0,
+      "packaging_paths": 0,
+      "workflow_paths": 49,
+      "documentation_paths": 251,
+      "runtime_and_packaging_bytes_unchanged_since_application": true
+    },
+    "accepted_c12": {
+      "pr": 2227,
+      "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+      "receiver_ahead": 2102,
+      "receiver_behind": 0,
+      "original_archive_sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f"
+    },
+    "donor_3006": {
+      "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "tree_sha": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
+      "receiver_tree_sha": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
+      "paths": 18,
+      "exact": 10,
+      "evolved": 8,
+      "absent": 0,
+      "media_worker_evolved_functions": [
+        "stream_hash",
+        "_check_riff_wave_data_extent",
+        "check_declared_extent",
+        "_mp3_frame_size",
+        "_mp3_id3v1_boundary",
+        "_mp3_check_frame_count",
+        "check_mp3_extent",
+        "check_adts_extent",
+        "check_asf_extent",
+        "_check_rf64_wave_data_extent",
+        "_check_aiff_sound_extent"
+      ],
+      "audio_studio_evolved_function_bodies": 47,
+      "donor_test_functions_missing": 0,
+      "decision": "KEEP_RECEIVER; no wholesale transplant or donor cherry-pick justified"
+    },
+    "current_product_gate": {
+      "workflow_id": 441406031,
+      "workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "selector_entries": 55,
+      "unique_selector_entries": 55,
+      "selector_already_contains": [
+        "tests/ui/test_shared_progress.py",
+        "tests/audio/test_recording_monitor.py"
+      ],
+      "missing_selector_paths": [
+        "tests/reader/test_res02_state_cancel_timestamp.py",
+        "tests/test_transcription_exports.py"
+      ],
+      "stale_product_run": {
+        "id": 49296993642,
+        "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "status": "pending",
+        "jobs": 0
+      },
+      "current_head_product_completion_run": "NOT_FOUND",
+      "current_head_pr_workflow_runs": {
+        "total": 23,
+        "pending": 3,
+        "queued": 12,
+        "skipped": 8,
+        "terminal_fail": 0
+      }
+    },
+    "exact_runs": {
+      "receiver_parent": {
+        "id": 49303383352,
+        "status": "queued",
+        "job_id": 151701348707
+      },
+      "pr4341": {
+        "head": "af6d8fdcf8f30fd3167b5ad67af6ce47d918d656",
+        "base": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "product_run": 49297390830,
+        "source_run": 49297399692,
+        "all": "queued_or_pending"
+      },
+      "pr4343": {
+        "head": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+        "base": "1043895efd83b8c880a00e5285942c4e4692e077",
+        "source_run": 49305402902,
+        "status": "queued"
+      },
+      "pr4342": {
+        "head": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+        "base": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "source_run": 49305729033,
+        "status": "queued"
+      },
+      "pr4344": {
+        "head": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+        "base": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "source_run": 49301424570,
+        "status": "queued"
+      }
+    },
+    "release_ledger": {
+      "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "accepted_directions": [
+        3,
+        11,
+        14,
+        15
+      ],
+      "both_end_to_end_routes": "DONE",
+      "plan7": "accepted"
+    },
+    "current_ceus": {
+      "done": 33,
+      "in_progress": 9,
+      "blocked": 11,
+      "open": 1,
+      "total": 54,
+      "three_of_three_directions": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "d17": [
+        "DONE",
+        "IN_PROGRESS",
+        "BLOCKED"
+      ]
+    },
+    "verified_scope": "Live canonical/receiver ancestry, five #3045 blobs, 18 #3006 donor paths and function-level overlap, #4cdafe application ancestry/runtime delta, accepted #2227 C12 ancestry, current selector and exact run status. No source/native/install/quality/release acceptance newly claimed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297390830",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399692",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
+    ],
+    "next_action": "Do not mutate the live receiver/product workflow while parent source-admission run 49303383352 is queued and #4342/#4344 remain unreceived. Consume exact #4341/#4342/#4343/#4344 runs; after terminal PASS, recheck each live preimage and recompose stale-base PRs onto the then-current receiver. Receive qualified scopes with expected-head updates, then make only the required additive selector changes (current 55; no duplicate shared-progress/recording-monitor entries) and trigger a full current-head product Source+Installed qualification. Reconcile ancestry to canonical only after the queued parent gate is terminal; do not copy #3045/#3006 trees. No CEU promotion from this audit.",
+    "recorded_utc": "2026-12-14T14:21:01.998Z"
   }
 }
