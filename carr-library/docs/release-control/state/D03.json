@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:58:53.804Z",
+  "updated_utc": "2026-12-14T19:18:32Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6506,6 +6506,71 @@
     "blocker": "Both qualified donors remain draft, receiver dependencies materially changed; no exact combined candidate qualification; artifact ZIPs not independently rehashed. No new CEU.",
     "next_action": "Retain exact donor source/test postimages; retire only temporary branch triggers; preserve FFmpeg admission correction and selector union. Compose once into current receiver successor after frozen composite gates settle, require exact-head dual-OS source+installed qualification, then receive with expected-head protection. No duplicate CI.",
     "updated_utc": "2026-12-14T19:12:25Z",
+    "new_done_ceu_ids": []
+  },
+  "res03_20261214_owner_union_4354_exact_transplant": {
+    "status": "PREPARED_EXACT_TWO_FILE_PATCH_NOT_APPLIED",
+    "gate": "D03-B",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "observed_product_sha": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+    "donor_sha": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+    "verified_scope": "Exact donor patch reproduction matches both original donor file contents. Five unique context hunks applied and inversely reverted byte-for-byte on #4393 and #4391; both proposed source/test blobs read back; both existing narrative/reporting test selectors occur exactly once. No production ref changed. #4391 still requires separate explicit-label regression fix.",
+    "patch_receipt_blob": "f7b74f26a4c32fd8fcb8d377139174000b3d7c31",
+    "variants": [
+      {
+        "pr": 4393,
+        "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "paths": [
+          {
+            "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+            "preimage": "b02f23d596f4f67f9bfd25a86231d3308df536f3",
+            "proposed_postimage": "1997dc5b901eb1b3cf819c75bea0639bf7988536"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res03_dialogue_narrative_context.py",
+            "preimage": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+            "proposed_postimage": "5147d9d4dc3274c1476b967d002563eb436db6d8"
+          }
+        ]
+      },
+      {
+        "pr": 4391,
+        "base_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "paths": [
+          {
+            "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+            "preimage": "bf7206413a1c954ac174b63efb61573d889e0534",
+            "proposed_postimage": "126d24c33f850140f00f69126df6b6700a3a4d76"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res03_dialogue_narrative_context.py",
+            "preimage": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+            "proposed_postimage": "5147d9d4dc3274c1476b967d002563eb436db6d8"
+          }
+        ]
+      }
+    ],
+    "pending_pr": [
+      4354,
+      4393,
+      4391
+    ],
+    "pending_run": [
+      49320721252,
+      49369257300,
+      49369257292,
+      49366527154,
+      49366527358
+    ],
+    "blocker": "Queued exact donor/composite qualification; no local GitHub DNS, no full product pytest or human/physical listening. Known #4391 explicit-label regression not repaired by this patch.",
+    "next_action": "After exact donor and composite runs settle, use one patch variant (git apply --check on exact base, then apply) as input to existing owner-union successor, correct #4391 explicit-label regression independently in existing lane, re-read current #2204 ancestry and exact preimages, retain both selector modules exactly once, require new exact-head qualification; no new CI until needed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res03-4354-owner-union-20261214/patch-receipt.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391"
+    ],
+    "updated_utc": "2026-12-14T19:18:32Z",
     "new_done_ceu_ids": []
   }
 }
