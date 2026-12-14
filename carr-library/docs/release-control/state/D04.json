@@ -4575,7 +4575,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T16:25:02.310Z",
+  "updated_utc": "2026-12-14T16:46:04.622Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4971,5 +4971,62 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Consume natural exact-head run 49333514236; require Ubuntu job 151808881312 and Windows job 151808882106 PASS, verify all 43 inventory cases including the six added assertions, then re-read receiver preimages before expected-head integration. Keep D04-B/C separate for physical/native capture, playback, installed app, keyboard/NVDA and independent listening."
+  },
+  "res04_legacy_dshow_complete_rows_apstep25_20261214": {
+    "status": "EXPANDED_INDEPENDENT_SOURCE_FRAGMENT_REPLAY_PASS_EXACT_CI_QUEUED",
+    "recorded_utc": "2026-12-14T16:46:04.622Z",
+    "direction": "D04-B",
+    "pr": 4362,
+    "candidate_sha": "85220591b829133f070ac687426ff7387cc647f8",
+    "receiver_base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "source_blob": "af9e26f133879b4e4ef2ce188d4227576ad06c65",
+    "test_blob": "d01ee166c867e416afe1d7b5f43de72abec0ffe5",
+    "replay": {
+      "environment": "Isolated CPython 3.13.5 on Linux x86_64; exact parse_devices source fragment and RecordingDevice validation copied from candidate blob; no repository checkout.",
+      "baseline_negative_cases": {
+        "failed_as_expected": 6,
+        "total": 6,
+        "observed": "Legacy re.search admitted diagnostic suffixes as alternative identities or typed device rows."
+      },
+      "candidate_cases": {
+        "passed": 18,
+        "failed": 0,
+        "groups": {
+          "malformed_same_owner_suffixes": 6,
+          "complete_legacy_and_modern_rows": 5,
+          "unknown_owned_row_clears_previous_selection": 5,
+          "pinned_ffmpeg91_and_malformed_identity_controls": 2
+        }
+      },
+      "scope": "Focused parser-fragment reproduction only. It does not replace the exact 43-case module pytest gate or prove Windows DirectShow, physical capture, installed package, NVDA, playback or independent listening."
+    },
+    "exact_ci": {
+      "run_id": 49333514236,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151808881312,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151808882106,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_scope": "Independent expanded replay reproduces the old parser defect on all six malformed controls and confirms all 18 focused candidate controls pass. Eight cases extend the earlier APSTEP24 fragment replay; overlapping cases are not recounted as new unique tests. Exact candidate source/test blobs and receiver base are unchanged. Full module CI remains queued; no receiver mutation and no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/85220591b829133f070ac687426ff7387cc647f8",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "d04_b_status_unchanged": "IN_PROGRESS",
+    "d04_c_status_unchanged": "BLOCKED",
+    "next_action": "Consume exact dual-OS run49333514236 and inspect both primary logs/JUnit for all 43 inventory cases. Then re-read current receiver preimages and merge only on exact expected head. Physical/native input, monitoring, playback, manual keyboard/NVDA and independent listening remain separate."
   }
 }
