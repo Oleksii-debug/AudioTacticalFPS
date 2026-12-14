@@ -9002,7 +9002,7 @@
       },
       "changed_path": "carr-library/tests/ui/test_playback_controls.py"
     },
-    "verified_scope": "Prepared source parent d185 places the process-wide nonblocking lock at playback_devices.output_devices() and retains the weakref/GC and direct contention tests. The designated successor 6db4d003 corrects the two-dialog regression to call the real output_devices path, instrumenting _INVENTORY_LOCK/_winmm/_inventory rather than monkeypatching output_devices. It blocks the first inventory, closes first dialog, confirms second is rejected before a second _inventory call while default output remains, releases the first, and confirms a third request succeeds; two-pass calls total 4 and peak concurrency 1. Test uses controlled monotonic time to keep the production deadline deterministic. No physical WinMM, device, audible playback or NVDA acceptance.",
+    "verified_scope": "Prepared source parent d185 places the process-wide nonblocking lock at playback_devices.output_devices() and retains the weakref/GC and direct contention tests. The designated successor 6db4d003 corrects the two-dialog regression to call the real output_devices path, instrumenting _INVENTORY_LOCK/_winmm/_inventory rather than monkeypatching output_devices. It blocks the first inventory, closes first dialog, confirms second is rejected before a second _inventory call while default output remains, releases the first, and confirms a third request succeeds; two-pass calls total 4 and peak concurrency 1. Test uses controlled monotonic time to keep the production deadline deterministic. No physical WinMM, device, audible playback or NVDA acceptance. Isolated shared-enumerator replay: 2 focused unittest checks PASS/0 FAIL, confirming concurrent rejection, later retry, two-pass inventory and finally-release after OSError. Not native WinMM or full repository pytest.",
     "superseded_attempt": {
       "pr": 4398,
       "state": "closed",
@@ -9022,7 +9022,18 @@
       "reason": "superseded by designated prepared branch; do not count its queued/pending runs"
     },
     "blocker": "Parent #4397 exact Source+Installed and RES-08 runs remain queued. Parent #4397/#4393 candidate is based on stale owner-union, not live #2204. The prepared two-dialog branch has no product-completion CI run yet.",
-    "next_action": "Keep #4397/#4393 heads frozen until their exact runs terminate. Inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Then carry d185 plus 6db4 once into a product-completion successor based on the qualified #4397 path and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Reconcile only qualified D08 deltas onto the live #2204 receiver after re-reading exact preimages. D08-C remains BLOCKED pending supported Windows device, actual playback/Stop/retry, physical listening, keyboard and manual NVDA."
+    "next_action": "Keep #4397/#4393 heads frozen until their exact runs terminate. Inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Then carry d185 plus 6db4 once into a product-completion successor based on the qualified #4397 path and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Reconcile only qualified D08 deltas onto the live #2204 receiver after re-reading exact preimages. D08-C remains BLOCKED pending supported Windows device, actual playback/Stop/retry, physical listening, keyboard and manual NVDA.",
+    "isolated_enumerator_replay": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "duration_seconds": 0.004,
+      "scenarios": [
+        "Concurrent second output_devices request rejected before _inventory; later retry succeeds; two passes per successful request; peak concurrency one.",
+        "Injected OSError releases the process-wide lock in finally and a subsequent request succeeds."
+      ],
+      "scope": "Isolated replay of exact output_devices lock-boundary logic with controlled _inventory/WinMM doubles; not full repository pytest, real WinMM, wx, physical playback or NVDA."
+    }
   },
   "res15_apstep68_d08_cross_dialog_successor_run_reconciliation_20261214": {
     "status": "D08_C_STILL_BLOCKED_SOURCE_SUCCESSOR_CHAIN_EXACT_RUNS_QUEUED_AND_TEST_TIMING_FOLLOWUP_IDENTIFIED",
