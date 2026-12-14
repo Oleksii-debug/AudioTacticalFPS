@@ -1523,7 +1523,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T16:24:00Z",
+  "updated_utc": "2026-12-14T16:54:14Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2390,5 +2390,64 @@
     "new_done_ceu_ids": [],
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:24:00Z"
+  },
+  "res10_ocr_language_installed_selector_apstep40_20261214": {
+    "recorded_utc": "2026-12-14T16:54:14Z",
+    "status": "PR_OPEN_EXACT_DUAL_OS_SOURCE_INSTALLED_QUEUED",
+    "direction": "D10 OCR language discovery installed coverage",
+    "receiver_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_product_run": {
+      "id": 49340321269,
+      "status": "PENDING",
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "jobs": 0,
+      "selector_coverage": "test_ocr_languages.py absent"
+    },
+    "pr": 4369,
+    "branch": "resonance/product-completion-ocr-language-selector-20261214",
+    "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+    "changed_path": ".github/workflows/resonance-product-completion.yml",
+    "workflow_blobs": {
+      "base": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "candidate": "ba4d8d7ec43e1b82db05b3212852378b188192d5"
+    },
+    "selected_test": {
+      "path": "tests/extract/test_ocr_languages.py",
+      "blob": "59c8748da35361033afddad18333052fd0dfec92",
+      "lines": 596
+    },
+    "selector_audit": {
+      "before": 55,
+      "after": 56,
+      "unique_after": 56,
+      "new_path_occurrences": 1,
+      "other_duplicate_selectors": 0
+    },
+    "exact_run": {
+      "id": 49340790383,
+      "status": "QUEUED",
+      "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+      "jobs": {
+        "windows": {
+          "id": 151835176360,
+          "status": "QUEUED"
+        },
+        "ubuntu": {
+          "id": 151835176803,
+          "status": "QUEUED"
+        }
+      }
+    },
+    "purpose": "The current receiver contains OCR language discovery Stop/cleanup regressions but the product Source+Installed selector omitted their module. This PR adds the existing module exactly once without changing runtime or tests.",
+    "limitations": [
+      "No source or installed test result yet; both exact jobs are queued.",
+      "No Windows native OCR detector/engine or physical NVDA acceptance is inferred.",
+      "No CEU or whole criterion promotion."
+    ],
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact run 49340790383. Require Windows job 151835176360 and Ubuntu job 151835176803 PASS; inspect primary logs/JUnit and installed-origin receipts to confirm tests/extract/test_ocr_languages.py executed against the installed wheel. Then re-read current #2204 receiver head and PR #4369 preimages before expected-head integration. Keep D10 acceptance and native Windows OCR/keyboard/NVDA requirements separate."
   }
 }
