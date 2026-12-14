@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-14T19:45:56.026Z",
+  "status": "PREPARED_SUCCESSOR_EXACT_READBACK_TESTS_NOT_RUN",
+  "gate_id": "D03-B",
+  "current_donor_pr": {
+    "pr": 4391,
+    "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "base": "f227a841ddcdc852e57181098d9ce1322c39097c",
+    "exact_runs": [
+      {
+        "id": 49371512488,
+        "purpose": "Product Source+Installed",
+        "status": "QUEUED"
+      },
+      {
+        "id": 49371512714,
+        "purpose": "RES-08 source",
+        "status": "QUEUED"
+      }
+    ],
+    "disposition": "Keep exact head frozen until both runs are terminal; do not treat queued runs as acceptance."
+  },
+  "prepared_successor": {
+    "branch": "resonance/d03-article-name-guard-successor-20261214",
+    "head": "ea97ce34eea7cc2a104a4146deeba75fc9228d0a",
+    "parent": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0
+    },
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "blobs": {
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py": "a1d08968b7b18029b34e222e6ed09a8f30d575ed",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": "aa47404c81baec76af13174c207bd94f32a46ca8"
+    },
+    "change": "Preserve whole-label rejection while excluding the articles a/an/the only from per-word non-name filtering in both _named and _review_name.",
+    "regressions": [
+      "Repeated/corroborated explicit 'The King:' labels through suggest().",
+      "Inverted attribution 'said The King' through _REVIEW_AFTER_INVERTED and _review_name."
+    ],
+    "exact_github_readback": "PASS; both branch file contents equal the prepared content."
+  },
+  "verification": {
+    "source_diff": "PASS; 2 files, 17 additions, 2 deletions.",
+    "local_pytest": "NOT_RUN",
+    "github_actions": "NOT_RUN; no workflow runs materialized for the prepared branch push.",
+    "native_windows": "NOT_RUN",
+    "manual_accessibility": "NOT_RUN",
+    "ceu_promotion": false
+  },
+  "next_action": "After exact #4391 runs 49371512488 and 49371512714 terminate, inspect their primary logs/JUnit and installed origins. Re-read the live receiver and donor preimages; compose this narrow article-filter fix onto the accepted D03 successor, run the focused dialogue-reporting test module, then obtain fresh exact-head Windows/Ubuntu Source+Installed and RES-08 qualification. Preserve explicit boundaries: Lena said rejected; Edward Said and SAID retained; temporal/discourse prefills rejected. Keep D03-B IN_PROGRESS until all required gates pass."
+}
