@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:14:30Z",
+  "updated_utc": "2026-12-14T13:26:53.160Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1766,5 +1766,31 @@
       "job_name": "source-native"
     },
     "next_action": "Consume exact Windows source/native run 49289660771 on head 63fb0f49ddd4cac3413417082878be1212bdc141. Inspect full logs on terminal PASS, re-read live receiver preimage, then integrate only if unchanged. D16-B remains BLOCKED for physical keyboard, audio and manual NVDA. Keep separate #4337 production cleanup run 49293246294 independently qualified."
+  },
+  "apstep16_keymap_picker_cleanup_consumer_review": {
+    "status": "STATIC_REVIEW_COMPLETE_EXACT_WINDOWS_CI_PENDING",
+    "recorded_utc": "2026-12-14T13:26:53.160Z",
+    "receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr": 4337,
+    "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+    "paths": {
+      "carr-library/src/carr_library/ui/keyboard_settings.py": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
+      "carr-library/tests/ui/test_keyboard_manager.py": "0bfc6ee2f3841726d5eeface9b196150ee06eb78",
+      ".github/workflows/res13-keyboard-modal-lifetime.yml": "9873f2519fc0c86864c09fb1403c088d1dda58f9"
+    },
+    "verified_scope": "Static review confirms _choose_keymap_path captures ShowModal/GetPath primary BaseException and passes it to _destroy_keyboard_dialog. The helper catches ordinary Exception cleanup only; when primary exists it attaches a note, preserving original identity; without primary it surfaces cleanup-only failure. KeyboardInterrupt/SystemExit/GeneratorExit from Destroy are not suppressed. Import/Export retain _nested release in finally and normal retry. Existing workflow path filter already includes both changed paths; no workflow edit.",
+    "regressions": "Parameterized tests cover Import and Export, ShowModal and GetPath primary RuntimeError plus Destroy OSError, KeyboardInterrupt primary plus cleanup note, cleanup-only failure followed by successful retry, and process-control from Destroy with original exception as context.",
+    "exact_run": {
+      "id": 49293246294,
+      "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+      "job_id": 151665862455,
+      "status": "QUEUED"
+    },
+    "next_action": "Consume exact Windows source/native job151665862455. If PASS, re-read live receiver preimages and retain this bounded source scope. Physical keyboard, NVDA, audio/focus, installed package and manual D16-B acceptance remain separate; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337#issuecomment-7700442133",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294"
+    ]
   }
 }
