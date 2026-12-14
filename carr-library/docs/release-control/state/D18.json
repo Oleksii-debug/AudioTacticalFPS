@@ -966,8 +966,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/scratch/res15-language-voice-tag-surrogate-20261214"
     ],
     "next_action": "Keep #4323 head 5be581 frozen while run 49278371023 is queued. After terminal, re-read the live receiver and compose the test-only regression on fresh preimages; include this module in the next product Source+Installed selector composition only after its exact source gate passes. Keep D18-B IN_PROGRESS; this test does not establish model/runtime support or acoustic quality."
-  }
-,
+  },
   "res15_apstep55_d18_exact_source_run_492783_artifact_reconciliation_20261214": {
     "recorded_date": "2026-12-14",
     "status": "LINUX_FAIL_WINDOWS_IN_PROGRESS_D18_SCOPE_NOT_RUN",
@@ -1027,5 +1026,92 @@
       "current_candidate_head": "8256b5df42cdf1f79633458f6d77fb1eca170760"
     },
     "next_action": "Keep PR #4323 unmerged. After the rebased #4380 candidate and donor gates terminate, recompose the two D18 paths on the then-live receiver, include test_catalog.py exactly once in the product selector, and run a fresh exact-head Windows/Ubuntu source gate. Diagnose Windows job 151614428578 steps 6 and 26 when its logs/artifact become available."
+  },
+  "res15_apstep56_d18_terminal_windows_log_diagnosis_20261214": {
+    "status": "TERMINAL_FAIL_CAUSES_ISOLATED_FIXTURE_COMPATIBILITY_NOT_D18_PRODUCT_FAILURE",
+    "gate_id": "D18-B",
+    "run_id": 49278371023,
+    "tested_head": "5be5810531e6fed856418e2e9c2eea1f854dcd92",
+    "jobs": [
+      {
+        "id": 151614429095,
+        "platform": "ubuntu",
+        "status": "failure"
+      },
+      {
+        "id": 151614428578,
+        "platform": "windows",
+        "status": "failure"
+      }
+    ],
+    "first_causal_failures": [
+      {
+        "platform": "ubuntu",
+        "suite": "tests/assistant/test_res09_local_header_budget.py",
+        "result": "21 passed / 3 failed",
+        "error": "AttributeError: types.SimpleNamespace has no attribute capabilities",
+        "cascade_suite": "tests/e2e/test_res06_local_llm_wait.py",
+        "cascade_result": "5 passed / 23 failed",
+        "diagnosis": "One stale test-fixture contract causes both suite failures; do not count 26 independent product defects.",
+        "current_candidate_preimages": "The current #4380 candidate includes the updated fixture blobs; exact-head requalification is still required."
+      },
+      {
+        "platform": "windows",
+        "step": 6,
+        "suite": "tests/search/test_res11_model_free_evaluation.py",
+        "result": "20 passed / 11 failed",
+        "error": "TypeError: app_adapter.LibraryApp.add_text() got an unexpected keyword argument 'edition'",
+        "successor_pr": 4386,
+        "successor_head": "65322e26242c77cb198cf5853595f4c0860a8e1e",
+        "exact_runs": [
+          49362202027,
+          49362201840,
+          49362202122
+        ],
+        "exact_runs_status": "QUEUED/PENDING"
+      },
+      {
+        "platform": "windows",
+        "step": 26,
+        "suite": "tests/audio/test_res12_windows_directory_identity.py",
+        "result": "1 passed / 5 failed",
+        "error": "AttributeError: Scan object has no attribute close",
+        "successor_pr": 4361,
+        "successor_head": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "exact_run": 49333182704,
+        "exact_run_status": "QUEUED",
+        "note": "Fixture must expose close() and route __exit__ through it; production _close_stage_resource intentionally calls the direct-close protocol."
+      },
+      {
+        "platform": "windows",
+        "step": 55,
+        "suite": "tests/assistant/test_res09_local_header_budget.py and tests/e2e/test_res06_local_llm_wait.py",
+        "result": "same SimpleNamespace.capabilities fixture failures as Ubuntu",
+        "diagnosis": "Same stale fixture cascade, not separate Windows-specific product regressions."
+      }
+    ],
+    "candidate_reconciliation": {
+      "current_receiver_head": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "current_candidate_pr": 4380,
+      "current_candidate_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "current_candidate_selector_count": 83,
+      "scan_fixture_selector_present": false,
+      "scan_fixture_successor_pr": 4361,
+      "edition_fixture_successor_pr": 4386,
+      "duplicate_superseded_pr": {
+        "number": 4387,
+        "state": "closed",
+        "merged": false
+      },
+      "note": "Do not merge old #4387; #4386 is the active edition-adapter successor based on the current #4380 candidate."
+    },
+    "verified_scope": "Read both complete job logs and exact job step summaries. The historical failures are fixture/API compatibility mismatches on a stale tested SHA, not evidence of a D18 Unicode/catalog regression. The current candidate still requires its exact fresh Source+Installed run and donor receipt.",
+    "next_action": "Keep PR #4323 unmerged and preserve historical FAIL. Consume exact PR #4361 run 49333182704 and #4386 runs 49362202027/49362201840/49362202122. Keep #4380 head 8256b frozen while its exact product/RES-08/D03/owner runs are pending. Once all are terminal, re-read current #2204 receiver, #4380 and donor preimages; compose the two fixture-only changes plus the one missing scanner selector into the existing D17 composite successor using expected-head protection. Run fresh exact-head Windows and Ubuntu Source+Installed; inspect JUnit for each selected suite. D18-B remains IN_PROGRESS; D18-C native/manual remains separate; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380"
+    ]
   }
 }
