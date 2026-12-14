@@ -6,6 +6,7 @@ text, evidence payloads or private research notes. Existing Catalog and topic
 visibility contracts remain authoritative; no additional persistence is used.
 """
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from .membership import Catalog
@@ -244,6 +245,15 @@ def _evidence_links(db, workspace, selected, topic_labels, check, text_budget):
     return counts, source_topics, source_tags, invalid
 
 
+@contextmanager
+def _settled_catalog_read(library, workspace, timeout, cancelled):
+    """Do not deliver a report after Stop or deadline during read cleanup."""
+    with library._search_read(workspace, timeout, cancelled) as (db, budget):
+        yield db, budget
+    # Keep the original admitted deadline; the read transaction is already closed.
+    budget.check()
+
+
 def analyze_catalog(library, workspace, *, collection=None, authorized_topic=None,
                     cancelled=lambda: False, timeout=30):
     """Inventory one active library/collection without modifying any data.
@@ -255,7 +265,7 @@ def analyze_catalog(library, workspace, *, collection=None, authorized_topic=Non
     record even when that record spans multiple pages. A damaged stored evidence
     link is reported as a warning rather than guessed from untrusted payloads.
     """
-    with library._search_read(workspace, timeout, cancelled) as (db, budget):
+    with _settled_catalog_read(library, workspace, timeout, cancelled) as (db, budget):
         check = budget.check
         check()
         if authorized_topic is not None:
