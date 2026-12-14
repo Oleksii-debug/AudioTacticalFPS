@@ -1,0 +1,67 @@
+{
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-s8ff2ap%3Achat%3Ageneration-2:25",
+  "direction": "D15-A",
+  "status": "IN_PROGRESS_SCOPED_SUCCESSOR",
+  "whole_criterion_promoted": false,
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "head_sha": "2b81adf28664a252c9380339b1cb114e9b0272af",
+  "tree_sha": "4185118df1f292df21236291466654f4f8bc4f22",
+  "pr": 4272,
+  "mergeable_at_readback": true,
+  "proof": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2b81adf28664a252c9380339b1cb114e9b0272af/carr-library/docs/acceptance/res12-recording-inventory-apstep25/receipt.json",
+  "baseline": {
+    "pass": 2,
+    "fail": 4,
+    "skip": 0
+  },
+  "corrected": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0
+  },
+  "scope": "Actual Linux LibraryApp backup/verify/restore, 150 exact loaded runtime blobs, recording inventory root and pending scanner Stop/read/close, preserved old verified archive and retained bytes; no physical/device/Windows/NVDA or full release acceptance.",
+  "source_blob": "1120fe2361f85620dce806b80152d633d80b2a2e",
+  "test_blob": "65c82dee5bd2fa4701850beac7a6592ac319eaf6",
+  "run_receipts": [
+    {
+      "id": 49231533160,
+      "jobs": [
+        151456382702,
+        151456382901
+      ],
+      "status": "queued",
+      "scope": "RES-04 recording preview existing gate with six exact new cases"
+    },
+    {
+      "id": 49231533134,
+      "jobs": [
+        151456383082,
+        151456383367
+      ],
+      "status": "queued",
+      "scope": "RES-12 durable import and Save All existing gate"
+    }
+  ],
+  "adjacent": {
+    "pr": 4169,
+    "head": "1448a244362794a23166912a3c018fd1d29c6c22",
+    "linux_job": 151383125665,
+    "run": 49208725505,
+    "conclusion": "failure",
+    "cause": "Three missing or out-of-tree mandatory ingest modules on old donor head; preserve failing receipt. All three are present in current receiver, with exact blobs below. This is not a recording regression and not a PASS.",
+    "current_present": {
+      "tests/ingest/test_res10_profile_duplicate_identity.py": "042398cc8b601b75d47ff8d61a142c0543e534d0",
+      "tests/ingest/test_res10_streamed_final_boundary.py": "949ad10a086042c034715ba5de3d628cda926ac9",
+      "tests/ingest/test_res10_streamed_posix_mutation.py": "5421dc476a61e3a719729115188e6be057259564"
+    },
+    "recording_gate": {
+      "run": 49208725469,
+      "windows_job": 151383125803,
+      "windows": "success",
+      "linux_job": 151383125865,
+      "linux": "queued"
+    }
+  },
+  "next_action": "Consume exact terminal existing runs 49231533160 and 49231533134. Require six new cases plus all original suites and no failures/skips. Coordinate #4169 owner: preserve old failure and completed Windows evidence; once current old gate settles, reconcile compatible current parent with both disjoint recording functions and additive selectors; no duplicate dispatch or premature merge. Check current base and use expected-head reception only after qualified terminal evidence. D15-A historical DONE remains, D17-B IN_PROGRESS and D17-C BLOCKED; new CEU=0."
+}
