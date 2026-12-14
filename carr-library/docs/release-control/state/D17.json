@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:36:58.080Z",
+  "updated_utc": "2026-12-14T19:38:06.748Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11096,7 +11096,7 @@
   },
   "res15_apstep29_live_receiver_ancestry_and_89_selector_gap_20261214": {
     "status": "LIVE_RECEIVER_DIVERGENCE_AND_FOUR_MERGED_READER_SELECTOR_GAPS_VERIFIED_EXACT_CI_PENDING",
-    "observed_at_utc": "2026-12-14T19:35:02.688Z",
+    "observed_at_utc": "2026-12-14T19:38:06.748Z",
     "a01": {
       "receiver_pr": 2204,
       "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
@@ -11177,7 +11177,91 @@
           "status": "QUEUED"
         }
       ],
-      "next": "After exact runs terminal, recompose onto current #2204 receiver; include four merged suites once; exclude two unqualified open donor suites."
+      "next": "After exact runs terminal, recompose onto current #2204 receiver; include four merged suites once; exclude two unqualified open donor suites.",
+      "divergent_file_postimages": [
+        {
+          "path": ".github/workflows/res13-full-backup-source-native.yml",
+          "candidate_blob": "56f5803f72d79261d0f2f510165c7952515300f3",
+          "receiver_blob": "961a1586f6d5bb6a6b98fa450e14c9d7824ab246"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "candidate_blob": "89cde2d6ba99aca3f4765a385b3eb05a97f795ac",
+          "receiver_blob": "7838835458e7b51a418076218ac1915aa9b3b4ac"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "candidate_blob": "dae2f42b1cc26ac751550f34243f5b0a09a044ac",
+          "receiver_blob": "2cd04670c1404987ea3732b8ce7b5e596537a792"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+          "candidate_blob": "4f0ca1930173497052d6b70eef60c95cf42b6087",
+          "receiver_blob": "619d5ee52ec5bc5c0cbcc41d1c80ae6234a914d0"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_dialog_labels.py",
+          "candidate_blob": "e3d6a0d1aac838997da51feb39fe0450e0726bf8",
+          "receiver_blob": "4ef29a60fe525a887223a0d0a68cf928eb69eedf"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/desktop_app.py",
+          "candidate_blob": "e0ed33a74807be080b200446d2abfdcb27cf2562",
+          "receiver_blob": "ce3793760a04c954453860a27d71863f5c594d38"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+          "candidate_blob": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+          "receiver_blob": "cff97f72d12d2294ef06cb21ccdbf46115ea977a"
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+          "candidate_blob": "f6fb7c30871071d39bdc79076db5c071f774f6e3",
+          "receiver_blob": "56d9132af5591d3506257b72764580f8d5798e82"
+        },
+        {
+          "path": "carr-library/tests/ui/test_backup_capacity.py",
+          "candidate_blob": "a845c4e51fe3f010fb79b4b7e1b74056bdbdbc9b",
+          "receiver_blob": "faacc776950ab52d3855fc21faee0084a7d25762"
+        },
+        {
+          "path": "carr-library/tests/ui/test_keyboard_manager.py",
+          "candidate_blob": "95ae25f9cd7a30a6c0320c49f596bfb9fe51175a",
+          "receiver_blob": "0bfc6ee2f3841726d5eeface9b196150ee06eb78"
+        },
+        {
+          "path": "carr-library/tests/ui/test_res13_full_backup_locale.py",
+          "candidate_blob": "c34023e538f1b6428c2d7a3605d9048896bf43da",
+          "receiver_blob": "f9f8bf966e5dac0307cb4da22bbfa483b4611db8"
+        }
+      ],
+      "candidate_unique_commit_shas": [
+        "692c3997187c2e4fb896488b4e40fca26f31c5d5",
+        "30e31b464180dff43f3be5abe9d66d3528b08ba3",
+        "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "f2f1a959597107e6860f42edfec7d180deafa8ad",
+        "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+        "e86c75ca4dfb6858b5bde6e8751d32db881362b9",
+        "1e6f4499eb65ea14d4e350c9ad36d6ba96a34937",
+        "e132fcb063536272b631565e39a6ce0c99b0630d"
+      ],
+      "receiver_unique_commit_shas": [
+        "42f2b3ebb23c085d6725013b2002f4219694e3d6",
+        "851651c4fbc02ba02974ba1a2139f457193b8b81",
+        "44ebeeba807c31aa32af4db82775dae58b29165b",
+        "d0c8521c4fb8118f435ebb9a05917ed0c9900935",
+        "c66a0e51b838ba7cc8a7da95489d7c064a2ac309",
+        "0de990e9318582e224c6bc6ac6bd773da8d3c700",
+        "cbaf105d684302b4bf2ba1bc9558cecc4f13dfc1",
+        "a7e56639eb38593a25edaf619a23888a5de6d7ea",
+        "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+        "20b5389227cf6f589fb4c7d7996b2ec3ecbd486a",
+        "e1edebef12b9c931dba8916720c5153da7be58b8",
+        "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+        "26df3ea86ea86811ff74daa61021c1972ec66347"
+      ],
+      "rebase_instruction": "Use merge base 07ea1ff60795825f0aac30e6f75e126644024926. Preserve all 9 candidate-only commits and all 13 receiver-only commits. Resolve the 11 file postimages explicitly using divergent_file_postimages; do not replace candidate files wholesale with receiver blobs or vice versa. Current receiver-only translation, backup dialog, and keyboard picker fixes must survive; candidate-only RES-15 union, selector and native platform split must survive. No retarget/rebase while exact #4393 runs are queued."
     },
     "d03b": {
       "pr": 4391,
