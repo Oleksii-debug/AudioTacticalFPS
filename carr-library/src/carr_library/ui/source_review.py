@@ -279,6 +279,7 @@ class ReviewDialog:
         self.wx, self.session, self.guard = wx, session, guard
         tr = self.tr = dialog_translator(parent, _REVIEW_UK)
         self.decision = None
+        self._accepting = False
         self.dialog = wx.Dialog(parent, title=tr('Independent PDF text review'), size=(820, 720))
         layout = wx.BoxSizer(wx.VERTICAL)
         self.dialog.SetSizer(layout)
@@ -359,6 +360,9 @@ class ReviewDialog:
             self._error(exc)
 
     def _accept(self, event=None):
+        if self._accepting or self.decision is not None:
+            return
+        self._accepting = True
         try:
             self.guard()
             self.session.validate()
@@ -373,10 +377,12 @@ class ReviewDialog:
                 self.confirmed.SetValue(False)
                 self._update()
                 raise ValueError('The source preview changed. Open its review again.')
-            self.decision = reviewer
             self.dialog.EndModal(self.wx.ID_OK)
+            self.decision = reviewer
         except Exception as exc:
             self._error(exc)
+        finally:
+            self._accepting = False
 
     def show(self):
         try:

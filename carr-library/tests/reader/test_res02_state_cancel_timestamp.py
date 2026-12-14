@@ -62,3 +62,139 @@ def test_mutation_cancels_existing_read(tmp_path, monkeypatch, action, trigger):
     assert len(decoded) == (0 if trigger == 'snapshot' else 1)
     assert state.path.read_bytes() == original
     assert not list(tmp_path.glob('.reading-state-*.tmp'))
+
+
+@pytest.mark.parametrize('operation', ['resume', 'bookmarks', 'snapshot', 'rename'])
+@pytest.mark.parametrize('failure', ['none', 'read', 'read-close', 'close', 'fdopen', 'fdopen-close'])
+def test_reading_state_cleanup_keeps_primary_and_reopens(tmp_path, monkeypatch, operation, failure):
+    from hashlib import sha256
+    from carr_library.application import LibraryApp
+    from carr_library.audio.book_landmarks import available_bookmarks
+    from carr_library.reader.reading_desk import ReadingDesk
+
+    root = tmp_path / 'library'
+    app = LibraryApp(root)
+    workspace = app.create_workspace('Україна')
+    other = app.create_workspace('Інша бібліотека')
+    original = tmp_path / 'Джерело čítanie.txt'
+    original.write_text('Український транспорт — synthetic text.', encoding='utf-8')
+    record = app.import_file(workspace, original, title='Книга', language='uk')
+    edition = record['edition']
+    page = ReadingDesk(app, workspace, edition).page(1)
+    assert page.verified
+    foreign = replace(page.location, workspace=other)
+    state = rs.ReadingState(root)
+    state.remember(page.location)
+    item = state.add_bookmark(page.location, 'Моя закладка')
+    foreign_item = state.add_bookmark(foreign, 'Окрема закладка')
+    before = state.path.read_bytes()
+    choices = available_bookmarks(app, workspace, edition)
+    assert choices == ({'bookmark': item, 'current_revision': True},)
+
+    def database(instance):
+        with instance.read() as db:
+            assert tuple(db.execute('PRAGMA integrity_check').fetchone()) == ('ok',)
+            assert not db.execute('PRAGMA foreign_key_check').fetchall()
+            return tuple(db.iterdump())
+
+    def originals():
+        files = [original, *(p for p in (root / 'originals').rglob('*') if p.is_file())]
+        return {str(p): sha256(p.read_bytes()).hexdigest() for p in files}
+
+    before_database, before_originals = database(app), originals()
+    file_info = state.path.stat()
+    target = (file_info.st_dev, file_info.st_ino)
+    real_fdopen, real_close = rs.os.fdopen, rs.os.close
+    primary = (ValueError('injected fdopen failure') if failure.startswith('fdopen')
+               else OSError('injected read failure') if failure.startswith('read') else None)
+    secondary = OSError('injected cleanup failure')
+    closed, opened = [], []
+
+    class Stream:
+        def __init__(self, stream, descriptor):
+            self.stream, self.descriptor = stream, descriptor
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            data = self.stream.read(size)
+            if failure.startswith('read'):
+                raise primary
+            return data
+
+        def close(self):
+            closed.append(self.descriptor)
+            self.stream.close()
+            if failure in ('read-close', 'close'):
+                raise secondary
+
+    def fdopen(descriptor, *args, **kwargs):
+        info = rs.os.fstat(descriptor)
+        if (info.st_dev, info.st_ino) != target or opened:
+            return real_fdopen(descriptor, *args, **kwargs)
+        opened.append(descriptor)
+        if failure.startswith('fdopen'):
+            raise primary
+        return Stream(real_fdopen(descriptor, *args, **kwargs), descriptor)
+
+    def close(descriptor):
+        is_target = failure.startswith('fdopen') and opened == [descriptor] and not closed
+        real_close(descriptor)
+        if is_target:
+            closed.append(descriptor)
+            if failure == 'fdopen-close':
+                raise secondary
+
+    def run():
+        if operation == 'resume':
+            return state.resume(workspace, edition)
+        if operation == 'bookmarks':
+            return available_bookmarks(app, workspace, edition)
+        if operation == 'snapshot':
+            return state.snapshot_bytes()
+        return state.rename_bookmark(workspace, edition, item.id, 'Оновлена закладка')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rs.os, 'fdopen', fdopen)
+        patch.setattr(rs.os, 'close', close)
+        if failure == 'none':
+            result = run()
+            if operation == 'resume':
+                assert result == page.location
+            elif operation == 'bookmarks':
+                assert result == choices
+            elif operation == 'snapshot':
+                assert result == before
+            else:
+                assert result.label == 'Оновлена закладка' and result.location == page.location
+        else:
+            expected = primary if primary is not None else secondary
+            with pytest.raises(type(expected)) as exc:
+                run()
+            assert exc.value is expected
+            if failure in ('read-close', 'fdopen-close'):
+                assert any('cleanup failure: OSError' in note for note in exc.value.__notes__)
+        assert len(opened) == 1 and closed == opened
+        with pytest.raises(OSError):
+            rs.os.fstat(opened[0])
+
+    reopened = LibraryApp(root)
+    recovered = rs.ReadingState(root)
+    assert recovered.resume(workspace, edition) == page.location
+    if operation == 'rename' and failure == 'none':
+        assert recovered.bookmarks(workspace, edition) == (result,)
+    else:
+        assert recovered.snapshot_bytes() == before
+        assert available_bookmarks(reopened, workspace, edition) == choices
+        assert recovered.bookmarks(workspace, edition) == (item,)
+    assert recovered.bookmarks(other, edition) == (foreign_item,)
+    assert database(reopened) == before_database
+    assert originals() == before_originals
+    assert not list(root.glob('.reading-state-*.tmp'))

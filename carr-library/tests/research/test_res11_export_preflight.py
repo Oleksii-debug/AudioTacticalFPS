@@ -437,3 +437,56 @@ def test_terminal_dot_cannot_reuse_valid_destination_approval(tmp_path, binary, 
     assert receipt.path == destination and receipt.cleanup_warning is None
     assert destination.read_bytes() == (payload if binary else payload.encode('utf-8'))
     assert not list(tmp_path.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('format', ['docx', 'html'])
+@pytest.mark.parametrize('title', [None, '', ' \t\n', 'x' * 513])
+@pytest.mark.parametrize('entry', ['saved', 'direct'])
+def test_invalid_document_title_precedes_iteration_and_historical_read(format, title, entry):
+    good, _, calls, load, _ = fixture()
+    consumed = []
+
+    def rows():
+        consumed.append(True)
+        yield good
+
+    with pytest.raises(ValueError, match='document title must contain 1 to 512 characters'):
+        if entry == 'saved':
+            export_saved('library', 'topic', rows(), load, format=format, title=title)
+        else:
+            export_topic('library', 'topic', rows(), format=format, title=title)
+    assert consumed == calls == []
+
+
+@pytest.mark.parametrize('format', ['docx', 'html'])
+@pytest.mark.parametrize('title', ['Дослідження čítanie', 'x' * 512])
+def test_valid_document_title_still_renders_and_reads_exact_source(format, title):
+    from zipfile import ZipFile
+    from xml.etree import ElementTree
+
+    def visible(result):
+        if format == 'html':
+            return result
+        with ZipFile(io.BytesIO(result)) as archive:
+            root = ElementTree.fromstring(archive.read('word/document.xml'))
+        return ''.join(node.text or '' for node in root.iter(
+            '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t'))
+
+    good, _, calls, load, pages = fixture()
+    original = pages.copy()
+    rendered = visible(export_saved('library', 'topic', (good,), load,
+                                    format=format, title=title))
+    assert title in rendered and 'Ґрунт' in rendered
+    assert calls == [(a.identity, a.locator) for a in good.anchors]
+    assert pages == original
+    assert title in visible(export_topic('library', 'topic', (), format=format, title=title))
+
+
+def test_non_document_export_keeps_ignoring_descriptive_title():
+    good, _, calls, load, _ = fixture()
+    expected = export_saved('library', 'topic', (good,), load, format='text')
+    calls.clear()
+    assert export_saved('library', 'topic', (good,), load, format='text', title=None) == expected
+    assert calls == [(a.identity, a.locator) for a in good.anchors]
+    assert export_topic('library', 'topic', (), format='text', title=None) == export_topic(
+        'library', 'topic', (), format='text')

@@ -360,6 +360,19 @@ def _validate_export_format(format):
         raise ValueError('unsupported export format')
 
 
+def _validate_document_title(title):
+    if not isinstance(title, str) or not title.strip() or len(title) > 512:
+        raise ValueError('document title must contain 1 to 512 characters')
+
+
+def _validate_export_request(format, title):
+    _validate_export_format(format)
+    # Reject invalid document options before touching any saved source rows.
+    # Other export formats have always ignored the descriptive title.
+    if format in ('docx', 'html'):
+        _validate_document_title(title)
+
+
 def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research dossier"):
     """Render local research; caller selects destination, never from source metadata.
 
@@ -370,7 +383,7 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
     DOCX returns immutable document bytes; HTML returns a self-contained string.
     Their title is descriptive text and never a filename or executable markup.
     """
-    _validate_export_format(format)
+    _validate_export_request(format, title)
     items = list(_records(workspace_id, topic_id, rows))
     if format in ('docx', 'html'):
         from .academic_documents import export_document

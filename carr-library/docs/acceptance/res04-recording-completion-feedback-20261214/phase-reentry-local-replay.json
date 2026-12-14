@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-scoped-local-replay/1",
+  "scope": "D04-B paused phase feedback after nested native state transition; existing #4212",
+  "predecessor": "b1166510d4e68656234d7c609c3482961d5bafa0",
+  "source_preimage": "eac732c31dac2f36a94e0fbcb3b7a53c0bd6b40a",
+  "test_preimage": "81e3f508160a26db72f7e3e440ef1b8bb263ea9c",
+  "method": "Linux CPython 3.13.5 executed exact capture_notice/pause_recording/resume_recording closure; controlled synchronous status/label callbacks and simulated Stop/Cancel/Close/detach, actual threading.Event; no full dialog or device claim",
+  "fragment_before": {
+    "characters": 2328,
+    "fnv1a32": "1e300875",
+    "sha256": "67ff6542ceba90a06ae7c5beb9c5a85a09c961b0b795788f8f11fff2e4cefae9"
+  },
+  "fragment_after": {
+    "characters": 2807,
+    "fnv1a32": "7a83aa04",
+    "sha256": "5967fd3cb140b6786c3c79e38d00ce2809963d312218041a905a7c294b18c1a2"
+  },
+  "cases": {
+    "boundaries": [
+      "status",
+      "label"
+    ],
+    "actions": [
+      "resume",
+      "stop",
+      "cancel",
+      "close",
+      "detach",
+      "ordinary"
+    ],
+    "before": {
+      "pass": 2,
+      "fail": 10
+    },
+    "after": {
+      "pass": 12,
+      "fail": 0
+    },
+    "hold_invariant": "all executions retained original hold until worker settlement in fixture model"
+  },
+  "full_fixture": "12 new parametrized existing fixture cases prepared; not executed in this local replay; require existing dual-OS source gate",
+  "native_physical": "NOT_RUN",
+  "new_ceu": false
+}
