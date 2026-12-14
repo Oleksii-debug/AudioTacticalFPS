@@ -1697,15 +1697,32 @@
       "workflow_requires_cli_cases": 9,
       "workflow_requires_tokenization_cases": 6
     },
-    "next_action": "Wait for exact run 49290720238; inspect all five jobs and primary logs/artifacts on terminal PASS. Then re-read the five live #2204 receiver preimages and use ordinary expected-head reception only if all remain exact. Do not duplicate dispatch. D07-A remains IN_PROGRESS; D07-B/C ASR model, actual audio, linguistic/acoustic and manual acceptance remain separate.",
+    "next_action": "Wait for exact run 49290720238; inspect all five jobs and primary logs/artifacts on terminal PASS. Immediately before composition, re-read the five preimages on latest receiver f07a5617bf5bcbb6729d32b1a4e659658cb472f2. Do not duplicate dispatch. D07-A remains IN_PROGRESS; D07-B/C ASR model, actual audio, linguistic/acoustic and manual acceptance remain separate.",
     "consumer_wiring": {
       "tokenization_api": "review_recognized_words is the public comparison consumer; its normal path calls _words and _characters. The six strict tokenization cases invoke this public function, including both reference/recognized stop, long token, budget boundary, and attached combining marks.",
       "cli_normal_path": "transcription_cli.main save-edit branch calls _edit_text before NarrationStore.save; subtitle-update calls _edit_text before subtitles.save_project. The new Stop checks therefore guard the actual file-reading helper used by both normal CLI write paths.",
       "old_saved_result_test": "The same exact tests/test_transcription_cli.py blob retains test_separate_reading_edit_and_export_preserve_accepted_transcript. It runs the real prepared environment and protocol child, checks the saved reading project, exports it, and asserts the accepted transcription outputs remain byte/logically unchanged. The strict workflow runs the entire module.",
       "stop_edge_test": "test_reading_edit_stop_before_size_diagnostic is a 9-case parametrized helper-level regression covering pre-stop, metadata stop, stale-size/growth stop, post-reader stop, reader-settlement failure, oversize, growth, invalid UTF-8, and normal BOM input; it asserts the edit input SHA-256 is unchanged. This is not represented as a full end-to-end Stop-in-main replay."
+    },
+    "receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+    "receiver_preflight_20261214_1329": {
+      "previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        ".github/workflows/res07-source-qualification.yml": "4e30f3d323dde5ac1cb456d02f7a5dd0b7e8c516",
+        "carr-library/src/carr_library/transcription_cli.py": "719f870d932cf3d08d4dbfc15e133da7bfec6d7c",
+        "carr-library/src/carr_library/transcription_quality.py": "a8b3119bb2834d065aec51e083668a1b30d649db",
+        "carr-library/tests/test_transcription_cli.py": "4ae18613d3a5d9bc01fb1c9709c8b217a05dfc63",
+        "carr-library/tests/test_transcription_quality.py": "18ac49049431d11f42d23f792a70f02b9e88c7f2"
+      },
+      "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T13:20:00Z",
+  "updated_utc": "2026-12-14T13:29:00Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
