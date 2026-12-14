@@ -257,6 +257,9 @@ class LibraryApp:
             if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
                 raise RuntimeError('The library is busy. Retry the search after the writer finishes.') from exc
             raise
+        # Read cleanup can itself consume the deadline or receive Stop. Only
+        # acknowledge a successful operation after the snapshot is fully closed.
+        budget.check()
 
     def workspaces(self, *, include_archived=False):
         with self.read() as db:
