@@ -407,3 +407,21 @@ def test_outline_resource_settlement_retains_primary_and_retry(
     assert not actual_db.execute('PRAGMA foreign_key_check').fetchall()
     assert list(actual_db.iterdump()) == before
     library.db = actual_db
+
+
+def test_outline_resource_does_not_suppress_keyboard_interrupt_during_cleanup():
+    primary = OSError('injected outline export failure')
+    interrupt = KeyboardInterrupt('user interrupted resource cleanup')
+    closes = []
+
+    class Resource:
+        def close(self):
+            closes.append('close')
+            raise interrupt
+
+    with pytest.raises(KeyboardInterrupt) as got:
+        with outline._outline_resource(Resource()):
+            raise primary
+
+    assert got.value is interrupt
+    assert closes == ['close']
