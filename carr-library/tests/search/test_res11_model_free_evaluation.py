@@ -37,15 +37,17 @@ def app_adapter(monkeypatch, tmp_path):
             assert semantic_ranker is None
             self.docs = {}
             self.titles = {}
+            self.editions = {}
         def create_workspace(self, title):
             return 'selected'
-        def add_text(self, workspace, title, text, *, work_id, edition_id):
+        def add_text(self, workspace, title, text, *, work_id, edition_id, edition=None):
             assert workspace == 'selected'
             assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id not in self.docs
             self.docs[edition_id] = text
             self.titles[edition_id] = title
+            self.editions[edition_id] = edition
             return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
@@ -261,3 +263,16 @@ def test_returned_revision_must_be_original_import(app_adapter, monkeypatch):
     monkeypatch.setattr(module.LibraryApp, 'context', forbidden)
     with pytest.raises(RuntimeError, match='wrong imported revision'):
         evaluation.evaluate(gold(), None, 5, thematic_only=True)
+
+
+def test_model_free_adapter_accepts_and_retains_optional_edition_metadata(app_adapter, tmp_path):
+    module, _ = app_adapter
+    app = module.LibraryApp(tmp_path, semantic_ranker=None)
+    title = "Clean water"
+    work_id = sha256(("res11-gold-work\\0" + title).encode("utf-8")).hexdigest()[:32]
+    edition_id = sha256(("res11-gold-edition\\0" + title).encode("utf-8")).hexdigest()[:32]
+
+    app.add_text("selected", title, "clean water", work_id=work_id,
+                 edition_id=edition_id, edition="second edition")
+
+    assert app.editions == {edition_id: "second edition"}
