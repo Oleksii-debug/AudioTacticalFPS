@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T19:23:12.657Z",
+  "updated_utc": "2026-12-14T19:24:14.763Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -13896,6 +13896,40 @@
       "D17-C",
       "D18-B",
       "D18-C"
-    ]
+    ],
+    "d04_pr4179_integration_safety": {
+      "recorded_utc": "2026-12-14T19:24:14.763Z",
+      "pr": 4179,
+      "head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+      "exact_run": {
+        "id": 49361069685,
+        "status": "queued"
+      },
+      "donor_files": {
+        "workflow": {
+          "path": ".github/workflows/resonance-product-completion.yml",
+          "blob": "a2d6d93bffdbccb4f23cf1e0e2f9e705113b40f8",
+          "bytes": 20325
+        },
+        "source": {
+          "path": "carr-library/src/carr_library/ui/legacy_studio_import.py",
+          "blob": "89df00cc56410429b09451f81702ea59ad0d8eb9"
+        },
+        "test": {
+          "path": "carr-library/tests/ui/test_legacy_studio_import_stop.py",
+          "blob": "c3930b111d241b12c1d133370c01d18b1384b947"
+        }
+      },
+      "target_preimages": {
+        "receiver_product_workflow": "206bd3361933b6c443f8c99660df4039c2d19c86",
+        "successor_86_product_workflow": "1bd077a144d1d96c7f5cfd73c3ba46868e106139",
+        "receiver_source": "30d36c4931fffc3c06e5411073a20569abb1999e",
+        "successor_86_source": "30d36c4931fffc3c06e5411073a20569abb1999e",
+        "test_absent_from_receiver_and_successor": true
+      },
+      "decision": "Do not merge PR #4179 wholesale: its product workflow is a stale preimage and would replace the 86-selector union. After exact run PASS, compose only the qualified source/test/local replay/dedicated workflow, preserve the current product workflow, and add the test selector exactly once.",
+      "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4179#issuecomment-7711130386",
+      "promotion": "none"
+    }
   }
 }
