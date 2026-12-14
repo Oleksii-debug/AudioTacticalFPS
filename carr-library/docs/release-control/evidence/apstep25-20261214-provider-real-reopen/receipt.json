@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:25",
+  "pr": 4279,
+  "scope": "Independent real LibraryApp, SQLite and filesystem backup/verify/restore on Linux with controlled LOCAL_ONLY provider response; no real network, installation, Windows, model, NVDA, physical or release claim",
+  "baseline_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "corrected_sha": "d96e4d3298d741ef1a6aa55bc4448d8f198ee120",
+  "live_product_observed": "3e5529d0c1fd8724fd2035ea8ba5a6d20ea23620",
+  "original_artifact": {
+    "run": 49206443771,
+    "job": 151375821577,
+    "id": 16722858363,
+    "sha": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "zip_sha256": "61691921f80d42b6195f82765b4c1856eab2dc5308083e2ff1dc977dca92e87c",
+    "wheel_sha256": "f0d24b512842bd0450c3edb39de1de1ed7e53dfee1c9fcfce14a2fedcf67593b",
+    "record_rows": 628,
+    "verified_package_files": 594,
+    "package_git_tree": "95c3d5e1bee41a17b149ab79ecfda1dfe6e5fb56",
+    "zip_crc": "PASS",
+    "wheel_crc": "PASS",
+    "all_record_hash_sizes": "PASS"
+  },
+  "execution": {
+    "python": "3.13.5",
+    "source": "historical unpacked wheel plus three exact common loaded-module overlays and one exact corrected module; 154 loaded application Python files all match Git baseline/candidate",
+    "common_overlays": {
+      "audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+      "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+      "audio/playback_processing.py": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed"
+    },
+    "loaded_baseline_manifest_sha256": "2a26b5b6af10984793d3ba779784d0b23e1ecbc918f76938665135af3183fa21",
+    "loaded_corrected_manifest_sha256": "53704c6f6b34ad387368fe8e5f33b3f5d0b0af15ef6436c6e091a9dddafdf3c7",
+    "only_loaded_difference": "provider_job_backup.py",
+    "before": {
+      "pass": 5,
+      "fail": 6,
+      "log_sha256": "521dd16fbc3e8984591b10f9addab260f6d70aa7b80f0bf3c9f1fe82be0cf8ee"
+    },
+    "after": {
+      "pass": 11,
+      "fail": 0,
+      "log_sha256": "b4ae98188806b68314c9e99b94074944bfbb860cf25bcc2230d2a5db81383aa3"
+    },
+    "runner_sha256": "363dfb9a1bad55c5c7ff04af7a38a89885324ddc22ee4257107df59baa540bcd",
+    "fixture_created_by_historical_wheel": true,
+    "fixture_manifest_sha256": "9358c72457b5eede622636f8ff9eb2663eaa63a6d9e4907e4b8796db25589075",
+    "fixture_result_sha256": "2ef50be3b97328934624b5d2a11eb5cdfa38716b38b150c6be8e025a92aca7ff",
+    "fixture_provider_sidecars": 5,
+    "archive_files": 10,
+    "archive_bytes_unchanged": true,
+    "retry_same_destination": true,
+    "reopened_search_and_result": true,
+    "restored_no_original_ledger_or_profile": true,
+    "controlled_dispatches_fixture_preparation": 1,
+    "additional_dispatches": 0,
+    "actual_provider_requests": 0
+  },
+  "interpretation": "Six failures on typed inventory/digest/restored graph fixed. Ordinary verify/restore already stopped later on baseline with incorrect adjacent voice-reference cancellation attribution; corrected immediately raises provider-specific cancellation. No published cancelled destination; explicit same-target retry restores all five provider sidecars byte-for-byte, actual historical archive remains byte-identical; rebackup/reopen returns retained provider result with historical non-rebound ledger. No new CEU. Separate exact PR source gates remain required.",
+  "commands": [
+    "Prepare verified 77fe68 wheel under /tmp/resonance-ap25/wheel77; build baseline/corrected overlays by exact source identities in manifests; use fresh work directory at /tmp/resonance-ap25.",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/resonance-ap25/wheel77 python replay.py prepare",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/resonance-ap25/baseline python replay.py baseline",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/resonance-ap25/corrected python replay.py corrected"
+  ],
+  "pending_runs": [
+    49233259055,
+    49233259046
+  ],
+  "scope_limit": "Only exact loaded Python files, controlled transport, synthetic source fixture. Twenty other historical runtime paths not loaded and not overlaid. Complete test module and new exact successor CI not run here. Do not equate historical 77fe68 installed proof to current installation."
+}
