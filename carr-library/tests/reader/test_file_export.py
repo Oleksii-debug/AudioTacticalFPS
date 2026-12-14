@@ -263,3 +263,78 @@ def test_ordinary_names_remain_exportable(tmp_path, private, name):
     destination = tmp_path / name
     write_export(destination, 'exact export', private_root=private)
     assert destination.read_bytes() == b'exact export'
+
+
+@pytest.mark.parametrize('boundary', ['absent-lstat', 'existing-close', 'existing-final-lstat'])
+def test_capture_stop_after_last_destination_observation(tmp_path, private, monkeypatch, boundary):
+    destination = tmp_path / 'Дослідження.md'
+    existing = boundary != 'absent-lstat'
+    previous = b'previous export' if existing else None
+    if existing:
+        destination.write_bytes(previous)
+    cancelled = False
+    observations = 0
+    closed = []
+    original_lstat = Path.lstat
+    original_close = export_file.os.close
+    fingerprint = export_file._content_fingerprint
+    in_fingerprint = False
+
+    def observe_lstat(path, *args, **kwargs):
+        nonlocal cancelled, observations
+        if path == destination:
+            observations += 1
+            if boundary == 'absent-lstat' or (boundary == 'existing-final-lstat' and observations == 2):
+                cancelled = True
+        return original_lstat(path, *args, **kwargs)
+
+    def observe_close(descriptor):
+        nonlocal cancelled
+        original_close(descriptor)
+        if in_fingerprint:
+            closed.append(descriptor)
+            if boundary == 'existing-close':
+                cancelled = True
+
+    def observe_fingerprint(*args, **kwargs):
+        nonlocal in_fingerprint
+        in_fingerprint = True
+        try:
+            return fingerprint(*args, **kwargs)
+        finally:
+            in_fingerprint = False
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'lstat', observe_lstat)
+        patch.setattr(export_file.os, 'close', observe_close)
+        patch.setattr(export_file, '_content_fingerprint', observe_fingerprint)
+        with pytest.raises(TimeoutError, match='destination was not changed'):
+            export_file.capture_export_destination(destination, private_root=private,
+                                                   cancelled=lambda: cancelled)
+
+    assert cancelled
+    assert len(closed) == int(existing)
+    assert (destination.read_bytes() if destination.exists() else None) == previous
+    assert not tuple(tmp_path.glob('.research-export-*'))
+    # Explicit retry obtains a fresh approval, then uses the actual public writer.
+    approval = export_file.capture_export_destination(destination, private_root=private)
+    assert approval.require_absent is (not existing)
+    receipt = write_export(destination, 'Нова цитата\r\n', private_root=private, approval=approval)
+    assert receipt.path == destination
+    with receipt.path.open('rb') as reopened:
+        assert reopened.read() == 'Нова цитата\r\n'.encode('utf-8')
+    assert (private / 'library.sqlite').read_bytes() == b'private database'
+    assert (private / 'originals' / 'source.txt').read_bytes() == b'exact original'
+    assert not tuple(tmp_path.glob('.research-export-*'))
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_capture_uncancelled_publication_reopens(tmp_path, private, existing):
+    destination = tmp_path / 'ordinary.md'
+    if existing:
+        destination.write_bytes(b'old')
+    approval = export_file.capture_export_destination(destination, private_root=private,
+                                                      cancelled=lambda: False)
+    assert approval.require_absent is not existing
+    receipt = write_export(destination, 'Exact citation', private_root=private, approval=approval)
+    assert receipt.path.read_bytes() == b'Exact citation'

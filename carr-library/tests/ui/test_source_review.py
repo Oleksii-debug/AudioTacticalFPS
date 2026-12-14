@@ -536,3 +536,71 @@ def test_native_revocation_action_can_withdraw_after_original_disappears(pdf_cas
     assert reviews(pdf_case) == (('Synthetic reviewer', 0),)
     panel.model.clear.assert_called_once()
     assert 'revoked' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('scenario', ['partial', 'retry', 'reentry', 'cancel', 'normal'])
+def test_pdf_review_modal_settlement_preserves_explicit_reviewer(pdf_case, language, scenario):
+    """The actual review command must not queue an unacknowledged decision."""
+    frame, _panel = frame_for(pdf_case)
+    frame.ui_language = language
+    wx = fake_wx()
+    retained = pdf_case.app.assets.resolve(pdf_case.imported['asset'])
+    original = retained.read_bytes()
+    first = 'First reviewer' if language == 'en' else 'Перший рецензент'
+    retry = 'Explicit retry reviewer' if language == 'en' else 'Рецензент повторної спроби'
+    alternate = 'Unaccepted nested reviewer' if language == 'en' else 'Непідтверджений рецензент'
+    end_calls = []
+    opened = []
+
+    def factory(toolkit, parent, current, guard):
+        modal = ReviewDialog(toolkit, parent, current, guard)
+        opened.append(modal)
+        modal.reviewer.SetValue(first)
+        modal.confirmed.SetValue(True)
+        modal._update()
+        assert modal.record.enabled
+
+        def end_modal(code):
+            end_calls.append(code)
+            # A native failure can occur after setting the return code.
+            modal.dialog.modal_result = code
+            if scenario in ('partial', 'retry', 'cancel') and len(end_calls) == 1:
+                raise RuntimeError('Native dismissal failed')
+            if scenario == 'reentry' and len(end_calls) == 1:
+                modal.reviewer.SetValue(alternate)
+                modal._accept()
+
+        def show_modal():
+            modal._accept()
+            if scenario == 'retry':
+                assert modal.status.focused
+                modal.reviewer.SetValue(retry)
+                modal._accept()
+            if scenario == 'cancel':
+                return wx.ID_CANCEL
+            return modal.dialog.modal_result
+
+        modal.dialog.EndModal = end_modal
+        modal.dialog.ShowModal = show_modal
+        return modal
+
+    SourceReviewActions(frame, wx, dialog_factory=factory).review()
+    modal, = opened
+    assert modal.dialog.destroyed
+    assert retained.read_bytes() == original == pdf_case.source.read_bytes()
+    assert reviews(pdf_case) == ()
+    if scenario in ('partial', 'cancel'):
+        frame.run_job.assert_not_called()
+        assert modal.decision is None
+        assert modal.status.focused
+        assert end_calls == [wx.ID_OK]
+    else:
+        expected = retry if scenario == 'retry' else first
+        frame.run_job.assert_called_once()
+        assert end_calls == [wx.ID_OK] * (2 if scenario == 'retry' else 1)
+        assert modal.decision == expected
+        _, operation, finished = frame.run_job.call_args.args
+        finished(operation())
+        assert reviews(pdf_case) == ((expected, 1),)
+        assert retained.read_bytes() == original == pdf_case.source.read_bytes()

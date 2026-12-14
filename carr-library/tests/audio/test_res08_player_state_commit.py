@@ -134,3 +134,64 @@ def test_ab_success_retains_pause_and_correct_bounds(recording, state, action):
     assert p.pauses == 0  # Initial pause is atomic, not a second device command.
     assert p.probe_state == state
     assert p.starts == ([] if state == 'stopped' else [(recording, .3, .8 if action == 'set' else None, state == 'paused')])
+
+
+@pytest.mark.parametrize('action', ['capture', 'restore'])
+@pytest.mark.parametrize('has_file', [False, True])
+def test_cancel_during_device_stop_never_reads_or_publishes(monkeypatch, recording, action, has_file):
+    p = loaded(recording) if action == 'restore' or has_file else Probe()
+    other = recording.with_name('saved.wav')
+    other.write_bytes(recording.read_bytes())
+    target = saved(p, other if has_file else None)
+    before = (p._queue, p.path, p.playlist_index, p._ab, p.segments, p._device_id)
+    reads = []
+    def read(path, *, cancelled):
+        reads.append(path)
+        return snapshot(path, cancelled)
+    monkeypatch.setattr(player, '_snapshot_item', read, raising=False)
+
+    # The device stop itself completes, but the caller has revoked the
+    # operation while waiting for it. Never restart audio to undo that stop.
+    with pytest.raises(Cancelled):
+        if action == 'capture':
+            p.capture_configuration(cancelled=lambda: p.stops > 0)
+        else:
+            p.restore_configuration(target, cancelled=lambda: p.stops > 0)
+    assert p.stops == 1 and p.probe_state == 'stopped' and not p.starts
+    assert p._sleep_deadline is None
+    assert (p._queue, p.path, p.playlist_index, p._ab, p.segments, p._device_id) == before
+    assert reads == ([other, other] if action == 'restore' and has_file else [])
+
+    # A new explicitly authorized attempt is not poisoned by the old Stop.
+    reads.clear()
+    if action == 'capture':
+        result = p.capture_configuration()
+        assert result.index == before[2]
+        assert result.current == (snapshot(recording, lambda: False) if has_file else None)
+        assert reads == ([recording, recording] if has_file else [])
+    else:
+        p.restore_configuration(target)
+        assert p.path == (other if has_file else None)
+        assert p.playlist_index == (0 if has_file else None)
+        assert p._sleep_deadline == 30
+        assert reads == ([other, other] if has_file else [])
+    assert p.stops == 2 and not p.starts
+
+
+@pytest.mark.parametrize('action', ['capture', 'restore'])
+def test_device_stop_failure_remains_primary(monkeypatch, recording, action):
+    p = loaded(recording)
+    target = saved(p)
+    failure = RuntimeError('Exact device stop failed.')
+    def fail_stop():
+        p.stops += 1
+        raise failure
+    monkeypatch.setattr(p, 'stop', fail_stop)
+    monkeypatch.setattr(player, '_snapshot_item', lambda *a, **k: pytest.fail('Unexpected file work.'))
+    with pytest.raises(RuntimeError) as error:
+        if action == 'capture':
+            p.capture_configuration(cancelled=lambda: p.stops > 0)
+        else:
+            p.restore_configuration(target, cancelled=lambda: p.stops > 0)
+    assert error.value is failure
+    assert p.path == recording and p.stops == 1 and not p.starts

@@ -128,5 +128,8 @@ MATRIX_UK = {
     "{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.": "Показано вибраних записів: {shown} із {total}. Канонічний порядок збережено. Ctrl+Tab перемикає розділи.",
     "Local inventory updated: {count} voices. Use Ctrl+Tab for details. No exact bindings or acoustic tests were added.": "Локальний реєстр оновлено: голосів — {count}. Ctrl+Tab відкриває подробиці. Точних прив’язок або акустичних перевірок не додано.",
     "Loaded {count} recorded executions.": "Завантажено записів виконання: {count}.",
+    "The native dialog could not close.": "Не вдалося закрити системний діалог.",
+    " Dialog cleanup also failed: ": " Також не вдалося завершити діалог: ",
+    "Language evidence view did not close cleanly. ": "Не вдалося коректно закрити перегляд мовних доказів. ",
     "Language evidence view could not open. ": "Не вдалося відкрити перегляд мовних доказів. "
 }

@@ -13,7 +13,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from ..citations.anchors import has_visible_label_base
 from .evidence_export import (Evidence, _encoded, _locator, _records,
-                              _reference_fields, _source_groups, _source_label)
+                              _reference_fields, _source_groups, _source_label,
+                              _validate_document_title)
 
 
 _TEXT_FIELDS = ('workspace_id', 'topic_id', 'evidence_id', 'edition_id',
@@ -306,8 +307,7 @@ def export_document(workspace_id, topic_id, rows, *, format='docx', title='Resea
     """
     if format not in ('docx', 'html'):
         raise ValueError('unsupported academic document format')
-    if not isinstance(title, str) or not title.strip() or len(title) > 512:
-        raise ValueError('document title must contain 1 to 512 characters')
+    _validate_document_title(title)
     groups, bibliography, references = _prepare(workspace_id, topic_id, rows)
     blocks = tuple(_blocks(workspace_id, topic_id, title, groups, bibliography, references))
     return _docx(blocks) if format == 'docx' else _html(blocks)
