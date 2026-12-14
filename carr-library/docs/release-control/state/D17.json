@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:39:12.775Z",
+  "updated_utc": "2026-12-14T19:41:16.730Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11096,7 +11096,7 @@
   },
   "res15_apstep29_live_receiver_ancestry_and_89_selector_gap_20261214": {
     "status": "LIVE_RECEIVER_DIVERGENCE_AND_FOUR_MERGED_READER_SELECTOR_GAPS_VERIFIED_EXACT_CI_PENDING",
-    "observed_at_utc": "2026-12-14T19:39:12.775Z",
+    "observed_at_utc": "2026-12-14T19:41:16.730Z",
     "a01": {
       "receiver_pr": 2204,
       "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
@@ -11281,7 +11281,41 @@
         "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
         "26df3ea86ea86811ff74daa61021c1972ec66347"
       ],
-      "rebase_instruction": "Use merge base 07ea1ff60795825f0aac30e6f75e126644024926. Preserve all 9 candidate-only commits and all 13 receiver-only commits. Resolve the 11 file postimages explicitly using divergent_file_postimages; do not replace candidate files wholesale with receiver blobs or vice versa. Current receiver-only translation, backup dialog, and keyboard picker fixes must survive; candidate-only RES-15 union, selector and native platform split must survive. No retarget/rebase while exact #4393 runs are queued."
+      "rebase_instruction": "Use merge base 07ea1ff60795825f0aac30e6f75e126644024926. Preserve all 9 candidate-only commits and all 13 receiver-only commits. Resolve the 11 file postimages explicitly using divergent_file_postimages; do not replace candidate files wholesale with receiver blobs or vice versa. Current receiver-only translation, backup dialog, and keyboard picker fixes must survive; candidate-only RES-15 union, selector and native platform split must survive. No retarget/rebase while exact #4393 runs are queued.",
+      "merged_reader_donor_postimages": [
+        {
+          "pr": 4173,
+          "merge_commit": "7e6812a3d11f403ca9356a8d8a4a664ef205c676",
+          "path": "carr-library/tests/reader/test_appearance.py",
+          "donor_blob": "68873edda2c24fa12a8036bcef25b6015562aaec",
+          "candidate_blob": "68873edda2c24fa12a8036bcef25b6015562aaec",
+          "status": "IDENTICAL"
+        },
+        {
+          "pr": 4178,
+          "merge_commit": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+          "path": "carr-library/tests/reader/test_res02_epub_admission.py",
+          "donor_blob": "e34fd7b8eec6b5ac51cd52fc6966363f1c5aea5f",
+          "candidate_blob": "e34fd7b8eec6b5ac51cd52fc6966363f1c5aea5f",
+          "status": "IDENTICAL"
+        },
+        {
+          "pr": 4203,
+          "merge_commit": "d47b21e0b764dd0c2b1ff97bca1a0e8f64db42aa",
+          "path": "carr-library/tests/reader/test_res02_spelling_protocol.py",
+          "donor_blob": "11a66f1cbac81cf4b06a2b285505a6a1445a7bcd",
+          "candidate_blob": "11a66f1cbac81cf4b06a2b285505a6a1445a7bcd",
+          "status": "IDENTICAL"
+        },
+        {
+          "pr": 4211,
+          "merge_commit": "a376a291a601470bdda2814f798c26ba34acedae",
+          "path": "carr-library/tests/reader/test_res02_legacy_anchor_stop.py",
+          "donor_blob": "8d2bfff5ad26d691908ece8bb23514d362f7ad5e",
+          "candidate_blob": "8d2bfff5ad26d691908ece8bb23514d362f7ad5e",
+          "status": "IDENTICAL"
+        }
+      ]
     },
     "d03b": {
       "pr": 4391,
