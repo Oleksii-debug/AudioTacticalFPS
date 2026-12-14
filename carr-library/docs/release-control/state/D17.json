@@ -4934,7 +4934,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:30:11.443Z",
+  "updated_utc": "2026-12-14T14:39:06.862Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5076,7 +5076,17 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#pullrequestreview-6331318968"
     ],
     "verified_scope": " Independent scoped source review 6331318968 confirmed bounded_close records process-control interruption and parent publication gate rejects any recorded process_control even after a successful cleanup retry; review is limited to the P8 cleanup/publication files, not the 326-file receiver PR.",
-    "review_status": "SCOPED_SOURCE_REVIEW_NO_BLOCKER_ON_CURRENT_FIX"
+    "review_status": "SCOPED_SOURCE_REVIEW_NO_BLOCKER_ON_CURRENT_FIX",
+    "local_replay_verified": {
+      "recorded_utc": "2026-12-14T14:39:06.862Z",
+      "python": "3.13.5",
+      "source_blob": "a204a3c8079b7ca4c5eac71c8f1269a3841ff45a",
+      "result": "PASS",
+      "cases": "5/5",
+      "scope": "KeyboardInterrupt/SystemExit/GeneratorExit followed by successful bounded retry all retain ERROR and prohibit publication; ordinary transient failure recovers; persistent close failure remains unconfirmed and blocks publication.",
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7702627915",
+      "limitation": "Local function/caller-guard replay only; complete P8 source/native qualification remains pending."
+    }
   },
   "res15_p8_reseal_preflight_after_cancel_20261214": {
     "status": "READ_ONLY_PREFLIGHT_COMPLETE_CI_PENDING",
@@ -5145,7 +5155,18 @@
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7699601127"
     ],
-    "next_action": "Consume exact dual-OS source run 49263650054; inspect both primary jobs and retain D17-B IN_PROGRESS until exact receiver composition and coupled P8 reseal are qualified."
+    "next_action": "Consume exact dual-OS source run 49263650054; inspect both primary jobs and retain D17-B IN_PROGRESS until exact receiver composition and coupled P8 reseal are qualified.",
+    "local_replay_verified": {
+      "recorded_utc": "2026-12-14T14:39:06.862Z",
+      "python": "3.13.5",
+      "source_blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+      "source_sha256": "0df37115712c245a0ad854bd02b93f74ce90466a3756f921bc3479d17b0b14a5",
+      "result": "PASS",
+      "cases": "10/10",
+      "scope": "8 embedded-NUL refusals (file/directory × stage/destination × Path/bytes), 2 no-replace conflicts; valid retries for file and directory; staged/foreign bytes preserved.",
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7702584285",
+      "limitation": "Local exact-source function replay only; repository CI and Windows qualification remain pending."
+    }
   },
   "res15_product_qualification_queue_diagnosis_20261214": {
     "status": "PENDING_NO_JOBS_NO_CAUSAL_FAIL",
@@ -6237,5 +6258,96 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854"
     ],
     "next_action": "Keep the D17-B full gate IN_PROGRESS. Consume the current exact-head product run 49307245062; qualify all remaining required source/native/installed and both end-to-end routes on the same candidate. Verify package readiness and current explicit authorization before D17-C/final bundle. Do not count this source-only two-process regression as a completed CEU."
+  },
+  "apstep21_live_receiver_candidate_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T14:39:06.862Z",
+    "status": "CHECKPOINT_ONLY_NO_CEU_PROMOTION",
+    "receiver": {
+      "pr": 2204,
+      "head": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "tree": "16292b340bd6c080ac85c962676d064ac4141a1c"
+    },
+    "canonical": {
+      "head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_ahead_by": 2105,
+      "canonical_ahead_by": 4
+    },
+    "canonical_only_paths_exact_in_receiver": [
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/managed_update.py",
+        "blob": "d28816c3078c88388d6861456b075ec4c7ad53ac"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "blob": "c3cca87b0d10f8a1ad00069e530985585fd1bcd6"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+        "blob": "9e20428fd5d3bda3c3622837dd1267f3a389277a"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_installer.py",
+        "blob": "bd761b83d0e9eb4edec9b6e59cef35664484330d"
+      }
+    ],
+    "ancestry": {
+      "elected_candidate": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "application": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+      "accepted_C12": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+      "all_ancestors_of_receiver": true
+    },
+    "donor_reconciliation": {
+      "pr3045": {
+        "files": 5,
+        "exact_blob_matches": 5,
+        "missing": 0
+      },
+      "pr3006": {
+        "files": 18,
+        "exact_blob_matches": 10,
+        "evolved_receiver_postimages": 8,
+        "missing": 0,
+        "changed_path_overlap_with_3045": 0
+      }
+    },
+    "current_runs": {
+      "product": {
+        "id": 49307245062,
+        "status": "PENDING",
+        "jobs": 0
+      },
+      "parent_admission": {
+        "id": 49307257225,
+        "status": "QUEUED"
+      },
+      "p8_source": {
+        "id": 49289548082,
+        "status": "QUEUED"
+      },
+      "publication_nul": {
+        "id": 49263650054,
+        "status": "QUEUED"
+      }
+    },
+    "ceu": {
+      "D17_B": "IN_PROGRESS",
+      "D17_C": "BLOCKED",
+      "new_done": []
+    },
+    "next_action": "Consume exact P8 runs 49289548082 and 49263650054 only when terminal; inspect Windows/Ubuntu primary logs; then re-read 12 pins, 14 staged paths and live #2204 preimages before the narrow two-file reseal. Do not move receiver or promote D17-B/D17-C from local replay.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702466350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7702584285",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7702627915",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
+    ]
   }
 }
