@@ -1,7 +1,7 @@
 name: RES-05 receiver standalone music source qualification
 on:
   push:
-    branches: ['resonance/res05-receiver-music-e086103', 'res05/wav-last-content-fence-20261213', 'res05/pure-stop-music-publication-20261213', 'res05/checkpoint-content-fence-20261213', 'res05/neural-peak-content-fence-20261213', 'res05/assembly-pcm-authority-20261213', 'res05/fade-pcm-authority-20261214']
+    branches: ['resonance/res05-receiver-music-e086103', 'res05/wav-last-content-fence-20261213', 'res05/pure-stop-music-publication-20261213', 'res05/checkpoint-content-fence-20261213', 'res05/neural-peak-content-fence-20261213', 'res05/assembly-pcm-authority-20261213', 'res05/fade-pcm-authority-20261214', 'res05/favorite-catalog-stop-20261214']
   pull_request:
     branches: ['res14/receive-product-privacy-https-20261208']
     paths:
@@ -16,6 +16,7 @@ on:
       - 'carr-library/src/carr_library/ui/clip_labels.py'
       - 'carr-library/src/carr_library/ui/studio_labels.py'
       - 'carr-library/tests/audio/test_res05_asset_favorites.py'
+      - 'carr-library/tests/audio/test_res05_favorite_catalog_stop.py'
       - 'carr-library/tests/audio/test_res03_clip_scope.py'
       - 'carr-library/tests/ui/test_res05_favorite_picker.py'
       - 'carr-library/tests/ui/test_res13_marker_publication.py'
@@ -28,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-source:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_name != 'res05/favorite-catalog-stop-20261214'
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 55
@@ -106,7 +107,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_name != 'res05/favorite-catalog-stop-20261214'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
@@ -186,7 +187,7 @@ jobs:
           retention-days: 7
 
   favorite-source:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'res05/favorite-catalog-stop-20261214')
     name: Saved music and effects / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -199,7 +200,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -211,7 +212,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -299,6 +300,7 @@ jobs:
           python -B -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
           python -B scripts/ci_check.py --jobs 2 \
             tests/audio/test_res05_asset_favorites.py \
+            tests/audio/test_res05_favorite_catalog_stop.py \
             tests/ui/test_res05_favorite_picker.py \
             tests/ui/test_res13_marker_publication.py \
             tests/audio/test_res03_clip_scope.py \
@@ -315,7 +317,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res05-favorites-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: res05-favorites-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res05-favorite-results/
           if-no-files-found: error
           retention-days: 7
