@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:19:40Z",
+  "updated_utc": "2026-12-14T14:23:06.903Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2259,8 +2259,8 @@
       }
     ],
     "verified_scope": "GitHub source/test readback and exact PR event/run identity only. No CI PASS, native device test, audible output, physical keyboard, installed package, or NVDA evidence is claimed.",
-    "blocker": "Exact dual-OS source run 49306921232 is queued, not PASS. Earlier run 49305402902 on head 0e271 is superseded. D16-B remains BLOCKED for physical keyboard, actual audio output and manual NVDA acceptance.",
-    "next_action": "Consume exact run 49306921232 on head 7b08e7ec948c23f6c19325852b3707f4a48177c8; require Ubuntu 151713741391 and Windows 151713742014 PASS. Inspect complete logs/JUnit for 24 suppression cases, five settlement cases, three native-close process-control cases, and normal operation-progress consumer; zero failures/errors/skips. Current receiver #2204 has advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; both source/test preimages remain byte-identical to PR base 1043895. After exact CI PASS, re-read live head/preimages and merge only two productive paths by expected-head semantics; run exact full product Source+Installed qualification. Physical keyboard/audio/NVDA remains BLOCKED.",
+    "blocker": "Exact-head dual-OS source CI run49306921232 is queued. D16-B remains BLOCKED until the documented RES13_NATIVE_ROUTE.md physical Windows/NVDA route is executed on the agreed common candidate with isolated profile/library, physical keyboard, actual audio output, NVDA and recorded synthetic inputs.",
+    "next_action": "Consume only exact run49306921232 on head7b08e7ec948c23f6c19325852b3707f4a48177c8; require Ubuntu151713741391 and Windows151713742014 PASS. Inspect complete logs/JUnit for 24 suppression cases, five settlement cases, three native-close process-control cases, and normal operation-progress consumer; zero failures/errors/skips. Separately execute physical Windows route using external_gate_prerequisites. Then re-read live #2204 head and both source/test preimages before integration. Keep D16-B BLOCKED until physical keyboard/audio/NVDA evidence.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232"
@@ -2271,7 +2271,21 @@
       "test": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
       "match_original_base": true,
       "receiver_advance": "6 commits / 0 behind; only RES-14 workflow + test paths changed, disjoint from notification source/test"
-    }
+    },
+    "external_gate_prerequisites": {
+      "approved_candidate": "Exact agreed/common candidate SHA and dependency inventory at execution time; do not transfer an earlier installed-build result. Use an existing approved Windows test environment; do not build/install the final product solely to execute this route.",
+      "isolation": "Separate Windows test user/profile, disposable synthetic library, separate empty --data-dir. Do not edit/copy/restart/stop/reconfigure the owner's NVDA profile, synthesizer, private voice references, library paths or recordings.",
+      "hardware_and_runtime": "Physical keyboard; actual audio output device; NVDA with version recorded; actual selected synthesizer and local voice/runtime recorded. A compatible test-local voice is required only for Beep/Speech. Record Windows version, runtime/build identity, UI language and starting/ending test preferences.",
+      "inputs": "Synthetic test library; synthetic long import; measured progress events 0/25/50/75/99/100 plus unknown totals; unchanged retained Resume event (pause then resume) and current running event; notification-output failure injection; preferences Off, then test-local Beep/Speech; English and Ukrainian UI. Record fixture hashes and no private user content.",
+      "manual_route": "Follow carr-library/docs/acceptance/RES13_NATIVE_ROUTE.md sections 'Physical keyboard and screen reader (each language)' steps 1–6. In particular: Help / Progress feedback settings; Tab/Shift+Tab; mode/interval/volume/checkboxes/voice; test cancellation/restore; run progress smoke with focus retention; simulate output failure; repeat Off and Beep/Speech, confirm no duplicate announcement and no cue in recordings/rendered PCM.",
+      "commands": [
+        "From carr-library with existing dependencies: python -m pytest -q tests/ui/test_progress_labels.py tests/ui/test_progress_presenter.py tests/ui/test_operation_progress.py tests/ui/test_shared_progress.py",
+        "On Windows only: python scripts/windows_progress_smoke.py --native"
+      ],
+      "launch_command": "The manual route does not pin a universal application launch command; use the existing approved candidate's documented launcher with the separate --data-dir and record the exact invocation. Do not invent a command or build a final product just for this test.",
+      "evidence": "For each route record exact source/build SHA, dependency inventory, Windows/NVDA/synthesizer versions, fixture hashes, language, key/command, expected vs actual text, UIA, MSAA, programmatic event, physical keyboard, NVDA speech, actual audio/listening, PASS/FAIL/NOT_RUN and remaining action."
+    },
+    "external_gate_prerequisites_ref": "res13_notification_resume_long_quiet_gap_apstep17_20261214.external_gate_prerequisites"
   },
   "res13_job_control_current_receiver_prepared_20261214": {
     "status": "PREPARED_EXACT_RECEIVER_COMMIT_NOT_INTEGRATED",
