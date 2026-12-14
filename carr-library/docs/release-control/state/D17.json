@@ -1534,7 +1534,7 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
       ],
       "blocker": "D17-B remains IN_PROGRESS. Live #2204 receiver is 26df3ea86ea86811ff74daa61021c1972ec66347; its exact product Source+Installed run 49371285069 is PENDING with zero jobs. Draft #4393 head e132fcb063536272b631565e39a6ce0c99b0630d has 89 unique shared selectors (no duplicates; every selected file exists) but omits four already-merged D02 reader regression modules; two additional reader modules from open #4328/#4129 remain unqualified and must stay excluded. #4393 is now DIVERGED from live #2204 (13 candidate-only / 9 receiver-only commits, merge base 07ea1ff60795825f0aac30e6f75e126644024926; 11 paths differ). Exact #4393 product/RES-08 runs 49369257300/49369257292 remain QUEUED. #4391 D03 repair exact-head runs 49371512488/49371512714 QUEUED. Native Windows CPU-only test in #4392 has no exact native run; #4390 scanner fixture run 49364486665 is on a stale base.",
-      "next_action": "Keep D17-B IN_PROGRESS and D17-C BLOCKED. PR #4400 head 07eb216d1417814f88c3b1351a9d65162ca857f8 is the exact one-file native CPU-only Job Object test successor to #4393 head e132fcb063536272b631565e39a6ce0c99b0630d. Exact product run 49379165434 and RES-08 run 49379165385 are QUEUED. The workflow at e132fcb includes tests/audio/test_windows_job_limits_native.py in PRODUCT_WINDOWS_REQUIRED_SUITES. Wait for both exact runs; inspect Windows native child receipt, Ubuntu/Windows Source+Installed, logs/JUnit and installed origins. Recompose onto current #2204 receiver only after terminal evidence. No native or final-package acceptance is inferred.",
+      "next_action": "Current receiver #2204 has moved to head a6ae166fe3b4902670cf187862e0c242b3488c58 on base 34f3299ec880fcd076fa4d595ccf82587cf466c2. Exact current run 49384226147 is PENDING with no jobs yet; previous head 26df3ea run 49371285069 is CANCELLED; stale queued run 49339015948 remains on old head 22651034dddd7c7c7e96d77881b2609b47fe8715. Do not reuse old-head results. Keep D17-B IN_PROGRESS; inspect 49384226147 jobs/logs once created and terminal, then recompose only after exact receiver verification. PR #4400 native CPU-only test successor head 07eb216d has product run 49379165434 and RES-08 run 49379165385 both QUEUED.",
       "updated_utc": "2026-12-14T19:35:02.688Z",
       "component_completions": [
         {
@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T20:20:36.404Z",
+  "updated_utc": "2026-12-14T20:23:46Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -12404,5 +12404,121 @@
     ],
     "action_taken": "No cancellation, no receiver update. The cancellation of 49371285069 was observed from GitHub; no action by this executor caused it.",
     "next_action": "Wait for 49383207228 to acquire jobs and finish; inspect its full Source+Installed evidence and same-head critical workflows. Keep all receiver-based PRs frozen while this product run is pending. Do not replace the pending run with a new push."
+  },
+  "res15_apstep36_a01_receiver_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T20:23:46Z",
+    "status": "LIVE_RECEIVER_RECONCILED_NO_DONOR_TRANSPLANT_REQUIRED",
+    "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "accepted_c12_sha": "2dce22c8c1b1b2d1b6f9d28f1b7a6d9a1b5b7f0f",
+    "receiver_pr": {
+      "number": 2204,
+      "state": "open",
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58"
+    },
+    "donor_3006": {
+      "state": "closed_unmerged",
+      "base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "head_sha": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "ahead_by": 6,
+      "behind_by": 4,
+      "changed_paths": 18
+    },
+    "donor_3045": {
+      "state": "merged",
+      "merge_commit_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "changed_paths": 5,
+      "files": [
+        "carr-library/packaging/windows_installer/maintenance.py",
+        "carr-library/packaging/windows_installer/managed_update.py",
+        "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "carr-library/tests/packaging/test_res14_standalone_cli_privacy.py",
+        "carr-library/tests/packaging/test_standard_installer.py"
+      ]
+    },
+    "tree_three_way": {
+      "donor_base_tree": "72bb83a7a6d10404a10768bfda4fddb980b63fe0",
+      "donor_head_tree": "5d634ec6e6528274e1d1c1154fb5972d15063fca",
+      "receiver_base_tree": "1f40cc3fa8f0d5655da12950afea0653005c8d87",
+      "receiver_head_tree": "b610fa48350d9b3f5d168a050ab9e5c8768479a9",
+      "donor_paths": 18,
+      "identical_on_receiver": 10,
+      "evolved_on_receiver": 8,
+      "missing_on_receiver": 0,
+      "receiver_only_changes_in_donor_paths": 0,
+      "identical_paths": [
+        "carr-library/scripts/windows_playback_controls_smoke.py",
+        "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+        "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+        "carr-library/tests/audio/test_res08_aiff_sound_extent.py",
+        "carr-library/tests/audio/test_res08_duration_disclosure.py",
+        "carr-library/tests/audio/test_res08_long_conversion.py",
+        "carr-library/tests/audio/test_res08_rf64_unknown_outer.py",
+        "carr-library/tests/audio/test_res08_rf64_virtual_extent.py",
+        "carr-library/tests/audio/test_res08_riff_unknown_outer.py",
+        "carr-library/tests/ui/test_res08_overlay_intent.py"
+      ],
+      "evolved_paths": [
+        ".github/workflows/res08-source-qualification.yml",
+        "carr-library/src/carr_library/audio/media_worker.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/studio_labels.py",
+        "carr-library/tests/audio/test_media_conversion.py",
+        "carr-library/tests/audio/test_res08_asf_extent.py",
+        "carr-library/tests/audio/test_res08_declared_extent.py",
+        "carr-library/tests/audio/test_res08_mp3_extent.py"
+      ]
+    },
+    "evolved_function_scope": {
+      "media_worker": [
+        "_check_rf64_wave_data_extent",
+        "_check_aiff_sound_extent",
+        "check_declared_extent",
+        "_mp3_id3v1_boundary",
+        "_mp3_check_frame_count",
+        "check_mp3_extent",
+        "check_asf_extent"
+      ],
+      "audio_studio": "_play_after_progress: receiver uses _studio_text(self, 'Marker: {title}', title=title), same donor behavior in a more evolved Studio implementation.",
+      "studio_labels": "Marker: {title} Ukrainian translation exists on receiver.",
+      "tests": [
+        "test_media_conversion.py: RF64/RIFF extent, cancellation, no-lossy-publication, and unindexed MP3 extent cases are present.",
+        "test_res08_asf_extent.py: ASF extent, cancellation, and stop-before-settlement cases are present.",
+        "test_res08_declared_extent.py: ds64 bounds, FLAC cancellation, pre-cancel and AIFF stop cases are present.",
+        "test_res08_mp3_extent.py: real MP3 byte extent and stronger bounded scan/ID3 cases are present."
+      ]
+    },
+    "base_overlap": "Compare c03bda...34f329 shows #3045's four commits changed only the five packaging paths above; none overlap the 18 #3006 donor paths. Receiver base 34f329 is the exact #2204 base.",
+    "narrow_method": "Do not cherry-pick #3006 wholesale. Ten paths are byte-identical on receiver; eight paths are evolved and contain donor-specific functions/tests or stronger receiver replacements; no donor path is missing. Only transplant a uniquely absent assertion after a fresh exact-head comparison.",
+    "current_receiver_runs": [
+      {
+        "id": 49339015948,
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "status": "queued",
+        "note": "stale old head"
+      },
+      {
+        "id": 49371285069,
+        "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+        "status": "completed_cancelled"
+      },
+      {
+        "id": 49384226147,
+        "head_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+        "status": "pending",
+        "jobs": []
+      }
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a6ae166fe3b4902670cf187862e0c242b3488c58"
+    ],
+    "whole_candidate_acceptance": false,
+    "next_action": "Wait for run 49384226147 to produce jobs and finish on exact head a6ae166. Inspect the first causal failure and installed origins. Keep #2204 candidate open; no DONE promotion. Recheck head/base and routes before any merge or transplant."
   }
 }
