@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP17",
+  "status": "FIXED_LOCAL_EXACT_METHOD_REPLAY_FULL_PRODUCT_CI_PENDING",
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "base_tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+  "head_sha": "1785c036eae2121d91ba1b62cc1cf3d8beefaf09",
+  "head_tree": "77283ae16bed39c428beb2b9d8905ce6b2ffdb79",
+  "pr": 4235,
+  "claim_scope": "LibraryApp._search_read successful final cleanup settlement; one new e2e test module, one additive existing convergence source selector",
+  "changed_paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "preimage": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "postimage": "d7fdb166ecdcb1639371ecd00f66e225ef46b389",
+      "additions": 3,
+      "deletions": 0
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res11_search_read_settlement.py",
+      "postimage": "19f86864bd58384c81971118582549ed180d36b8",
+      "additions": 102,
+      "deletions": 0
+    },
+    {
+      "path": ".github/workflows/res11-convergence-source.yml",
+      "preimage": "d02f0fc7f2fc263b3b60842c145105e1be72768a",
+      "postimage": "11e7d885abb3dcf76f5a27fa4e5182283b55ec86",
+      "additions": 1,
+      "deletions": 0
+    }
+  ],
+  "cause": "Original shared read wrapper checked Stop/deadline before rollback/close; late Stop, expired original deadline and callback exception could all be silently acknowledged. Post-close check on successful path, outside exception classification; no new timeout or data write.",
+  "local_execution": {
+    "environment": "Python real SQLite FTS5 temporary on-disk database, DELETE and WAL, exact extracted production methods; synthetic schema and consumer, not full LibraryApp",
+    "exact_excerpts": [
+      {
+        "name": "_SearchBudget",
+        "bytes": 1163,
+        "fnv64": "3cdbc638a10e7f05",
+        "sha256": "8c018ae312f3934c37171af1a368e34dfd90f059553e47691d7913d859bf9580"
+      },
+      {
+        "name": "_authorize",
+        "bytes": 332,
+        "fnv64": "9dabb3361d265507",
+        "sha256": "29f2bf31b4b489ce9750456c83070c7e6bb452e6b0b56f8d80b40a13b06e6351"
+      },
+      {
+        "name": "read",
+        "bytes": 1513,
+        "fnv64": "3f8249e48f3144d7",
+        "sha256": "36617ba6865d99c74b46c2d6f9bb07e8c6306a5d3317c69fdd2cfc3ba4a8bddc"
+      },
+      {
+        "name": "_search_read original",
+        "bytes": 1129,
+        "fnv64": "e17c4b6d12f480b9",
+        "sha256": "879f062dc84fc0f243601e963488f48d2c5f3dbc3e9f38dfbd889fb2d69c6268"
+      },
+      {
+        "name": "_search_read corrected",
+        "bytes": 1310,
+        "fnv64": "d91552fba5561720",
+        "sha256": "41c002f6d1834fc0c9607ece060ade08e107ed4fa9ebe632656804331041aabd"
+      }
+    ],
+    "baseline": {
+      "pass": 4,
+      "fail": 6,
+      "failures": [
+        "DELETE late Stop",
+        "DELETE deadline",
+        "DELETE callback failure",
+        "WAL late Stop",
+        "WAL deadline",
+        "WAL callback failure"
+      ]
+    },
+    "fixed": {
+      "pass": 10,
+      "fail": 0,
+      "per_journal": [
+        "normal",
+        "late Stop",
+        "deadline",
+        "callback failure identity",
+        "primary exception identity"
+      ]
+    },
+    "checks": "Confirmed actual SQLite read-only connection closed before injection, actual FTS row, unchanged database file bytes on accepted checks, explicit successful retry, reopening, integrity_check=ok. Historical baseline failures retained; no inferred installed or native evidence."
+  },
+  "ordinary_route_tests": {
+    "count": 17,
+    "scope": "search/search_page/run_query/export_catalog × normal/late Stop/deadline/callback failure + primary exception; retain previous selection; explicit actual library reopen",
+    "local": "NOT_RUN: git ls-remote failed DNS",
+    "ci_run": 49220206266,
+    "jobs": [
+      {
+        "id": 151419846935,
+        "name": "source (ubuntu-24.04)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151419847426,
+        "name": "source (windows-2022)",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res11_search_read_settlement.py"
+  },
+  "coordination": {
+    "pr4195": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4195#issuecomment-7688738311",
+    "selector_note": "Keep all independent additive selectors #4192/#4195/#4204/#4215 and other branches. Alternative host-specific guard #4195 remains distinct.",
+    "previous_apstep": "e4b088522d409db0908077a6f567bbed1c194376",
+    "prior_owner_run": 49206443771,
+    "prior_product_run": 49212102072
+  },
+  "remaining": {
+    "D12B": "IN_PROGRESS: original P8/V3-08 FAIL; separately authorized isolated resources and independent quality",
+    "D17B": "IN_PROGRESS",
+    "D17C": "BLOCKED",
+    "new_ceu_done": 0,
+    "next_action": "Consume exact #4235 CI primary logs for both OS, require all 17 and retained suites PASS, then compare fresh base preimages and union shared workflow selectors before expected-head normal reception. Continue other independent work while CI queued. No final package, native/manual or signed claim."
+  },
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4235",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1785c036eae2121d91ba1b62cc1cf3d8beefaf09",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49220206266",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4195#issuecomment-7688738311",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/106930d7c12f8124fadab915d226b5aa086403dd...1785c036eae2121d91ba1b62cc1cf3d8beefaf09"
+  ]
+}
