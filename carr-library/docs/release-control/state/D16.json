@@ -2127,5 +2127,35 @@
     },
     "blocker": "Exact-head Windows/Ubuntu source CI pending. D16-B physical keyboard, real audio device, NVDA/manual principal journeys and installed common-candidate acceptance remain BLOCKED/NOT_RUN.",
     "next_action": "Consume only exact run49304740128 on head4af9913d333d51d3376d95a09e77b77c6e9db954. Require both OS jobs terminal PASS; inspect complete primary logs and JUnit/artifacts for all 16 original suppression races, all four new Resume cases, five NotificationSettlementTests and the complete shared-progress module with zero failures/errors/skips. Then re-read live #2204 head and both product preimages; integrate #4343 only with fresh expected-head comparison and normal permissions. Keep D16-B blocked until actual physical keyboard/audio/NVDA evidence."
+  },
+  "res13_notification_resume_long_quiet_gap_apstep17_20261214": {
+    "status": "OPEN_REVIEW_FINDING_LONG_QUIET_RESUME_REPLAY",
+    "recorded_utc": "2026-12-14T14:10:05.881Z",
+    "pr": 4343,
+    "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+    "exact_run": 49304740128,
+    "source_blob": "4ea4a157fd0bb3bc955a3f6dfb58e30fda4f529c",
+    "test_blob": "4289f356414e105f4615cb4b9081727dcdf57ca0",
+    "edge_case": {
+      "input": "Retained ProgressEvent after pause() then resume(); state=running, transition=resume, percent=None (unknown total).",
+      "mechanism": "Current NotificationSchedule.suppress records the resume signature. But NotificationSchedule.choose sets repeating=True for every running unknown-total event; the duplicate-signature check is bypassed while repeating. A retained Resume cue can therefore be emitted again once the quiet interval exceeds the .25-second boundary throttle.",
+      "test_gap": "The new retained-Resume test uses clock=lambda:100, so suppression and restoration occur at the same logical time. It does not exercise a quiet interval longer than .25 seconds."
+    },
+    "reproduction": {
+      "clock_gap_seconds": 1,
+      "baseline_selected": "old-resume",
+      "current_candidate_selected": "old-resume",
+      "proposed_fix_selected": "new-running",
+      "method": "Bounded replay of exact scheduler logic with reduced ProgressEvent/Preferences; no full application or audio."
+    },
+    "proposed_fix": "In NotificationSchedule.choose, exclude pause/resume transitions from the unknown-total repeating exception, e.g. repeating = event.state == 'running' and event.percent is None and event.transition not in ('pause', 'resume'). Add a mutable-clock regression: suppress Resume at t=0, restore active preferences at t=1.0, assert no retained Resume output and current running operation still notifies.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701693308",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304740128",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4af9913d333d51d3376d95a09e77b77c6e9db954"
+    ],
+    "blocker": "Current head's four retained-Resume tests cover only immediate wake. Exact dual-OS run49304740128 is queued and will not prove the >0.25s replay gap unless the mutable-clock case and scheduler fix are added. Do not merge current head.",
+    "next_action": "Fix the repeating exception for pause/resume, add a deterministic >0.25s quiet interval test with mutable clock, update PR4343 in place, then require a new exact-head Windows/Ubuntu RES-04 run and inspect JUnit for all 16 original + four immediate Resume + new delayed Resume cases. Keep D16-B physical keyboard/audio/NVDA blockers separate."
   }
 }
