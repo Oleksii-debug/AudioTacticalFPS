@@ -238,7 +238,7 @@ def test_explicit_report_review_role(source, expected):
 
 
 @pytest.mark.parametrize('source,expected', (
-    ('The King: Open the gate.\\nLena: Wait.\\nThe King: Move.',
+    ('The King: Open the gate.\nLena: Wait.\nThe King: Move.',
      ('The King', 'Lena', 'The King')),
 ))
 def test_explicit_speaker_labels_with_articles_remain_named(source, expected):
