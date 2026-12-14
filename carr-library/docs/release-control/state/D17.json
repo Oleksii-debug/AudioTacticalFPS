@@ -148,7 +148,7 @@
       "pending_run": null,
       "blocker": null,
       "next_action": "Reuse the verified 18f265c / 98307a7d owner handoff for this exact runtime. Continue the separate D17-B original mandatory and canonical convergence work and D17-C signed/manual/updater/rollback acceptance. Do not relabel later HTML, Studio or recording-parser changes as present in this package. Do not repeat unchanged owner setup.",
-      "updated_utc": "2026-12-14T16:06:19.519Z",
+      "updated_utc": "2026-12-14T16:09:06.374Z",
       "component_completions": [
         {
           "id": "pr3757-online-owner-installation-20261210",
@@ -7594,5 +7594,74 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:06:19.519Z"
+  }
+,
+  "res15_apstep31_complete_research_fixture_reconciliation_20261214": {
+    "status": "COMPLETE_FIX_IDENTIFIED_SEPARATE_CI_BRANCH_QUEUED_PRODUCT_SELECTOR_PR_HELD_DRAFT",
+    "recorded_utc": "2026-12-14T16:09:06.374Z",
+    "complete_fix": {
+      "pr": 4324,
+      "branch": "res14/publication-nul-authority-20261214",
+      "head_sha": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "fixture_blob": "3f5621433e454e0d77003dc51a19c67bbba9451e",
+      "builder_blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165",
+      "verified_root_launchers": {
+        "required": 15,
+        "fixture_created": 27,
+        "missing": []
+      },
+      "manifest_entries": 45,
+      "research_model_manifest": [
+        "packaging/SetupLocalResearchModel.cmd -> SetupLocalResearchModel.cmd",
+        "packaging/StartLocalResearchModel.cmd -> StartLocalResearchModel.cmd",
+        "packaging/setup_local_research_model.py -> tools/research-model-setup/setup_local_research_model.py",
+        "packaging/research-model-setup/source-lock.json -> tools/research-model-setup/source-lock.json",
+        "packaging/research-model-setup/LLAMA_LICENSE.txt -> tools/research-model-setup/LLAMA_LICENSE.txt",
+        "packaging/research-model-setup/LLVM_LICENSE.txt -> tools/research-model-setup/LLVM_LICENSE.txt",
+        "packaging/research-model-setup/QWEN3_LICENSE.txt -> tools/research-model-setup/QWEN3_LICENSE.txt",
+        "packaging/research-model-setup/QWEN3_MODEL_CARD.md -> tools/research-model-setup/QWEN3_MODEL_CARD.md",
+        "packaging/research-model-setup/QUANT_MODEL_CARD.md -> tools/research-model-setup/QUANT_MODEL_CARD.md"
+      ],
+      "verification": "Read back exact commit/test/builder blobs. Static source comparison: all 15 builder-required root launchers are created; all nine research-model source/destination pairs are present."
+    },
+    "dedicated_ci_branch": {
+      "branch": "res14/publication-nul-ci-20261214",
+      "current_head": "e3471e83f7f6e586edd34ba262c700c8d89e4aa2",
+      "exact_run": 49330126505,
+      "status": "queued",
+      "next": "Do not move while queued/running. After terminal, advance from expected head e3471e83 to complete PR head bdf89f81 and consume the new exact dual-OS source run."
+    },
+    "selector_successor": {
+      "pr": 4357,
+      "state": "draft",
+      "branch": "resonance/product-completion-staged-wheel-fixture-20261214",
+      "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+      "current_fixture_change": "INCOMPLETE_TWO_COMMAND_PLACEHOLDERS_ONLY",
+      "useful_delta": "Add test_res14_staged_wheel_runtime.py to PRODUCT_REQUIRED_SUITES",
+      "exact_run": 49328842140,
+      "run_status": "queued",
+      "next": "Preserve this queued run. After terminal and after the complete #4324 fixture fix is received, rebase/recompose the selector branch onto the new receiver and replace its partial fixture file with the complete receiver postimage so this PR contributes only the selector; run a fresh exact Source+Installed gate."
+    },
+    "p8_prerequisite": {
+      "pr": 3933,
+      "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+      "run_id": 49289548082,
+      "status": "queued"
+    },
+    "next_action": "Consume queued runs 49330126505, 49328842140 and 49289548082 without moving their heads. Once #4324's dedicated CI run is terminal, advance only its CI branch to complete head bdf89f81 with expected-head protection and run the exact dual-OS source gate. After #4324 and #3933 gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current #2204 preimages; compose only the bounded P8 delta and #4324 publication fix, then atomically reseal source-lock.json and prepare_p8_windows.py. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "blocker": "No exact complete-fix dual-OS PASS yet. The current #4324 CI run is queued on the incomplete e3471 commit; the complete PR head bdf89f81 is not yet run. The #4357 product run is queued on a partial fixture postimage and must not be merged. P8 parity/V3-08 quality, installed/native/manual and release gates remain open.",
+    "verified_scope": "The complete fixture correction already exists on #4324 PR head and is materially broader than the two-file placeholder patch: it seeds the research-model setup directory, helper, source lock, three license files and two model cards; all nine source/destination manifest entries match build_windows_bundle.py. #4357 was converted to draft and commented with the reconciliation; its head was not moved so queued run identity remains stable. No run was dispatched or rerun; no branch was moved; no receiver or CEU status changed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330126505",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T16:09:06.374Z"
   }
 }
