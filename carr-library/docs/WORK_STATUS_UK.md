@@ -592,3 +592,11 @@ DONE стосується точного комплекту; пізніші sour
 - **Control status:** D17-B remains IN_PROGRESS; D17-C remains BLOCKED. No source/installed/native/model PASS or release promotion is inferred from queued runs or tree comparisons. Detailed evidence is in `release-control/state/D13.json`, `state/D17.json`, and `RELEASE.json`.
 
 _Observed at 2026-12-14T16:21:05.305Z; append-only reconciliation, preserving earlier historical entries._
+
+
+### RES-14 follow-up — PathLike NUL validation
+
+- On PR #4324 head `18b79bae`, `_as_path` checks `isinstance(value, str)` before `os.fspath(value)`, while accepting `os.PathLike[str]`. A `Path('bad\\x00name')` bypasses the explicit guard and Python raises later during `Path.resolve()`; no successful write or truncation was demonstrated.
+- Follow-up comment: [PR #4324](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705459978). Required next correction after run `49330755094` is terminal: normalize first, reject NUL in the normalized string, and add PathLike source/destination no-side-effect regressions. Do not move the branch while its exact run is queued.
+
+_Observed at 2026-12-14T16:25:18.035Z._
