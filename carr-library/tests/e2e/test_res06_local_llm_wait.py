@@ -26,7 +26,9 @@ def simulate(monkeypatch):
         address = '127.0.0.1' if local else '93.184.216.34'
         endpoint = ('http://127.0.0.1:18089/v1' if local
                     else 'https://example.com/v1')
-        profile = SimpleNamespace(local=local, provider=adapter, endpoint=endpoint)
+        capability = ('translation',) if adapter == api.LOCAL_TRANSLATION_PROVIDER else ('llm',)
+        profile = SimpleNamespace(local=local, provider=adapter, endpoint=endpoint,
+                                  capabilities=(capability,))
         route = ('/languages' if method == 'GET' else '/translate') if (
             adapter == api.LOCAL_TRANSLATION_PROVIDER) else '/chat/completions'
         monkeypatch.setattr(api, 'monotonic', lambda: state.now)

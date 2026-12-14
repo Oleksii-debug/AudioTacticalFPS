@@ -69,7 +69,7 @@ LOCAL = SimpleNamespace(provider='libretranslate-local', local=True,
 REMOTE = SimpleNamespace(provider='google-translation-v2', local=False,
                          endpoint='http://8.8.8.8')  # simulated only
 LLM = SimpleNamespace(provider='openai-compatible', local=True,
-                      endpoint='http://127.0.0.1:5000')
+                      endpoint='http://127.0.0.1:5000', capabilities=('llm',))
 
 
 @pytest.mark.parametrize('ready', [0, 1, 29, 31, 45, 121, 299, 599])
