@@ -1,0 +1,93 @@
+{
+  "scope": "APSTEP23: actual local media Export owner and focus correction with old complete snapshots",
+  "prior_ui_head": "b833db7688c58f6e1d20a61af6c1309d1173f35c",
+  "original_base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "tested_donor": "93258785fa7822d5678935f25ed390ddd601acd0",
+  "donor_tree": "77a78614ea745e821ebdca20115dafb28e322f3e",
+  "receiver": "7772647d628401252caf4bdcd1033254aa2ad739",
+  "receiver_tree": "095361be00c20c42382435c00bc1cf38ff04e2d5",
+  "composed": "575d1e641ac59307995dd28bae553a79dffd5db4",
+  "composed_tree": "b66b604393fdc1cf52f23cd391ce414db0b0065e",
+  "source_tree": "eb13cf7f5f4cf4c8c4bd6b5d473197244756dc7f",
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "source_blob": "559adb264aa128bb7d022d16487bb4555ee0bdc0",
+  "source_sha256": "5b6c467673bc27b0159c3b98ed2e93e6720ed0c67aad6edc851b5b5cb4a4a868",
+  "test_blob": "92a75c120beafbf767d782393aebe42bf61c4498",
+  "append_blob": "d1db63b068f4dc934fc9cd6aad3e3fe2d2600246",
+  "append_sha256": "6962ff41ad6f525380a4e544e68fe325b68ba6c4f8148498e8bc346feeee98d2",
+  "portable_probe_blob": "d71b5aeba971491cc322c903b102171cf5207567",
+  "portable_probe_sha256": "02d61e4e6cb9d08557814c427f71e187225562311d4ffd8b1b8a529a5fe79180",
+  "historical_input_generator": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/e2891da79b4ec0f97e5d377f301e478ec1a09579/carr-library/docs/release-control/evidence/apstep20-20261214-combined-media-ui",
+  "baseline": {
+    "new_pass": 2,
+    "new_fail": 12,
+    "old_pass": 0,
+    "old_fail": 4,
+    "log_sha256": "3adec4c8e555d1f6f25f6424f970d6b8948e017c02c545339836d22d73c87a58",
+    "junit_sha256": "29ad27368970b7387ba5739885816c3627feb1da8d2e59d5af4ef722054721c0"
+  },
+  "fixed": {
+    "new_pass": 14,
+    "old_pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "955cc03ba9e22ef502a6572f22993ed53205c50de25d2a8d7410e01df1cd40c3",
+    "junit_sha256": "cff0519b27fa29ae765ad64922dd6d054fed29556ff82cdd12ee1dda168ab07c"
+  },
+  "retained_worker": {
+    "pass": 16,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "560c07087ffbcd16889d9638304d87a67afafb09bf6ad5434290c6c405bfe30a",
+    "junit_sha256": "c63874fc13d455dc57448c4c312b98c507d6c71a4c41eaa059dc0214032f03d2"
+  },
+  "retained_review": {
+    "pass": 24,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "be921a1abf6e348ca8772b7b5bc576430061ee2ba26cffc01ecabd662ca8f31d",
+    "junit_sha256": "c193170a641250d5946968d1d35f68e05a21948602b89fee590acd8906f751c9"
+  },
+  "receiver_replay": {
+    "pass": 18,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "1cb43ae5a878ede238a4465f80dcd3120312176107dfebd7dc5674593aeb4316",
+    "junit_sha256": "e99a8c1dbc980810083796160c1ee858a56faa37a1938b1bdfaefc1582c913d7",
+    "material_dependency": "carr_library/audio/media_worker.py",
+    "previous_blob": "94169e828d4f7b1cd222bd462fee111861009703",
+    "current_blob": "1df8f97a49c785133a68bdac2c219592949c7688",
+    "exact_four_stop_checks": "Source readback reconstructed byte-identical before retry."
+  },
+  "receiver_import_replay": {
+    "pass": 4,
+    "not_additive": true,
+    "count": 159,
+    "matching": 159,
+    "manifest_blob": "d3fc8dd10dc7f13e2ebda03f48b5590bedd3b5ab",
+    "manifest_sha256": "4eaed8726ed9169ca2304891df6d3691a8bdb050abd5d4d4d7e9eed228002b0d",
+    "log_sha256": "d1fe69fcd7ecdd7c3a1c33d47049d519c1685367e821e2a7a89c0f00d2714e6f",
+    "junit_sha256": "fdbbc6af09e823aa21b85c3bfb0b3d3c1963e3213537bd22c3f7e5b08a703752"
+  },
+  "portable_replay": {
+    "pass": 4,
+    "not_additive": true,
+    "log_sha256": "3834b447ba96661d0fb86481a51670043c9472547a153ef5213c7ba6f0bcf09a",
+    "junit_sha256": "43c57b82c2316dc5301c4e65f73f2f34d8d2d5f28fc3b7fb28e25975cfeb87a8"
+  },
+  "execution": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16715140965,
+    "original_source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "method": "Local historical package copy with exact loaded overlays; real LibraryApp, FFmpeg and media service; controlled native widget/dispatcher callbacks. Backend #4197 is not integrated or required for this fix."
+  },
+  "limitations": [
+    "58 distinct tests passed on prior tested dependency closure (18 new and 40 retained); only the 18 affected export tests rerun on composed receiver after material media_worker change. Do not claim all 58 freshly executed on composed SHA.",
+    "No current official source/installed/native Windows or actual physical NVDA. Old synthetic snapshots restored into separate roots and kept unchanged.",
+    "No duplicate unchanged CI or CEU promotion."
+  ],
+  "natural_run": 49224073526,
+  "windows_job": 151432163178,
+  "linux_job": 151432163494
+}
