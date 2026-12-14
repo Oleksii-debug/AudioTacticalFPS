@@ -6017,7 +6017,7 @@
     "next_action": "Consume exact dual-OS run 49283785949 when terminal. If both required OS jobs pass, inspect primary logs and re-read current #2204 preimages before expected-head reception. Keep D08-A historical DONE and D08-C physical/manual acceptance separate; do not count old-head run 49281478123."
   },
   "res08_declared_extent_restore_control_20261214": {
-    "status": "SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
+    "status": "SOURCE_CI_PENDING_THREE_WAY_SHARED_FILE_COMPOSITION",
     "candidate_sha": "5282e3bfbfd0627704c4ceacfae496755137f800",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333",
@@ -6028,7 +6028,7 @@
     "pending_pr": 4333,
     "pending_run": 49285613687,
     "blocker": "Exact natural Windows/Linux source qualification QUEUED; independent review and live receiver compatibility required before integration. D08-C physical hearing/manual NVDA remains separately BLOCKED.",
-    "next_action": "Consume exact run 49285613687 on head 5282e3bfbfd0627704c4ceacfae496755137f800; independently review and preserve all eight cases. Note shared media_worker.py path with #4331: the declared-extent and MP3 function hunks are disjoint but whole-file postimages cannot be merged independently. After both #4333 run 49285613687 and #4331 run 49283785949 are terminal PASS, compose both function-level changes onto latest receiver and qualify the exact combined SHA. D08-C physical hearing/manual NVDA remains separate.",
+    "next_action": "Consume exact run 49285613687 on head 5282e3bfbfd0627704c4ceacfae496755137f800. This scope shares media_worker.py with #4306 and #4331: #4306 and #4331 both edit check_mp3_extent and test_res08_mp3_extent.py; #4333 edits disjoint check_declared_extent and has its own test. Require all three exact dual-OS runs (49284968235, 49283785949, 49285613687) terminal PASS, then compose all function-level changes and both test modules on latest receiver. D08-C physical hearing/manual NVDA remains separate.",
     "updated_utc": "2026-12-14T12:24:48Z",
     "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
     "tree_sha": "200a691388afc890792e5513d43434383b671256",
@@ -6038,17 +6038,33 @@
     "new_done_ceu_ids": []
   },
   "res08_mp3_and_declared_extent_joint_composition_20261214": {
-    "status": "SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
+    "status": "THREE_WAY_SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
     "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
     "shared_source_path": "carr-library/src/carr_library/audio/media_worker.py",
-    "shared_base_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+    "shared_source_base_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+    "shared_mp3_test_path": "carr-library/tests/audio/test_res08_mp3_extent.py",
+    "shared_mp3_test_base_blob": "e2d77c8e697672bf91b51482a5f7dae7b46219a4",
     "owners": [
+      {
+        "pr": 4306,
+        "head": "73cc175ac963d03a60e3b89a5fb7d21c55dba635",
+        "scope": [
+          "check_mp3_extent fixed-header Stop checkpoints",
+          "first-indexed-frame physical extent guard"
+        ],
+        "source_blob": "6ff9cad928aefd6b8807c4c9d68d169620c820a3",
+        "test_blob": "07c98b9c4b9c5db0846837824f7bb501fee811ac",
+        "run": 49284968235,
+        "run_status": "QUEUED"
+      },
       {
         "pr": 4331,
         "head": "6e3457783788958c7de2deb071f59b377ab7bf94",
-        "function": "check_mp3_extent",
+        "scope": [
+          "check_mp3_extent cursor restoration Exception boundary",
+          "preserve primary failure/Stop and retry"
+        ],
         "source_blob": "9a779497bf7c0a3881de31f205352f75280c1411",
-        "test_path": "carr-library/tests/audio/test_res08_mp3_extent.py",
         "test_blob": "f87d6ed41fd3169d4ae0b12b35f6fb46e5d56eef",
         "run": 49283785949,
         "run_status": "QUEUED"
@@ -6056,7 +6072,9 @@
       {
         "pr": 4333,
         "head": "5282e3bfbfd0627704c4ceacfae496755137f800",
-        "function": "check_declared_extent",
+        "scope": [
+          "check_declared_extent Stop and restore settlement"
+        ],
         "source_blob": "9f501fe341ada1a519544b3827f73e019b09e081",
         "test_path": "carr-library/tests/audio/test_res08_declared_extent.py",
         "test_blob": "a5d244313135d4347f87243c03b1a2c42a149a94",
@@ -6064,8 +6082,13 @@
         "run_status": "QUEUED"
       }
     ],
-    "compatibility": "Both source branches share the exact same receiver preimage. The modified function hunks are disjoint; their test modules are separate. The whole-file postimages are not interchangeable.",
-    "next_action": "Wait for both exact dual-OS source runs to reach terminal PASS. Then compose both function-level hunks into the latest receiver media_worker.py without overwriting either change, preserve both regression modules and existing test selectors, re-read all exact postimages, and qualify the composed receiver SHA. Do not merge/transplant either stale whole-file blob independently. Keep D08-C physical hearing/manual NVDA acceptance separate; no CEU promotion."
+    "composition": {
+      "mp3_function": "Two independent changes overlap the same check_mp3_extent function and same MP3 test module. Preserve both #4306 and #4331 hunks; neither whole-file postimage can replace the other.",
+      "declared_extent_function": "Disjoint check_declared_extent hunk in the same media_worker.py file; preserve alongside both MP3 changes.",
+      "test_modules": "Combine #4306 and #4331 test additions in test_res08_mp3_extent.py; retain the separate #4333 test_res08_declared_extent.py.",
+      "rule": "After all three exact dual-OS gates pass, compose function/test hunks onto latest receiver, preserve unrelated hunks, then qualify the exact composed receiver SHA."
+    },
+    "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T12:50:20.742Z"
+  "updated_utc": "2026-12-14T12:56:57.366Z"
 }
