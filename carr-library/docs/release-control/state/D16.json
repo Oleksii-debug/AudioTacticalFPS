@@ -2759,7 +2759,7 @@
     "limitations": "No new installed/native/physical or common-candidate acceptance"
   },
   "res13_keymap_terminal_reception_20261214": {
-    "status": "PICKER_FIX_INTEGRATED_REENTRY_TESTS_QUALIFIED_SEPARATELY",
+    "status": "PICKER_FIX_INTEGRATED_REENTRY_COMPOSITION_PUBLISHED",
     "candidate_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
     "pending_pr": 4335,
     "pending_run": null,
@@ -2797,11 +2797,25 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/26df3ea86ea86811ff74daa61021c1972ec66347",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294/job/151665862455",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289660771/job/151653466628",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4335"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4335",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4335#issuecomment-7711071791",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7711072719",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/06975bf86c68921922c4798347d7427ba7e2fd56"
     ],
-    "blocker": "D16-B physical keyboard/audio/manual NVDA; #4335 current mergeability false; combined source dependency changed after #4337. D18 independent language quality remains unmet.",
-    "next_action": "Compose #4335 test-only exact postimage on current receiver using existing PR and non-force expected-head update; require fresh combined keyboard source/native receipt, preserve #4337 accepted narrow scope. Coordinate current product selector union with #4393; no final build or CEU promotion.",
+    "blocker": "D16-B physical keyboard/audio/manual NVDA; #4335 combined exact source/native gate not yet observed; D18 independent language quality.",
+    "next_action": "Consume exact #4335 run on 06975bf86c68921922c4798347d7427ba7e2fd56 when registered; verify nine source suites plus wx EN/UK native gate, zero failures/skips; reread receiver preimages before ordinary expected-head merge. No duplicate dispatch. Preserve #4337 on live receiver and #4393 selectors, no CEU promotion.",
     "updated_utc": "2026-12-14T19:18:26Z",
-    "new_done": []
+    "new_done": [],
+    "reentry_composition": {
+      "sha": "06975bf86c68921922c4798347d7427ba7e2fd56",
+      "parent_receiver": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "tree_sha": "ca3ec07e125bebb53f3a8cfa487f0a601acd0743",
+      "pr": 4335,
+      "mergeable": true,
+      "changed_paths": [
+        "carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py"
+      ],
+      "pending_run": null
+    }
   }
 }
