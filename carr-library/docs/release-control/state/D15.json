@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T12:35:32.515Z",
+  "updated_utc": "2026-12-14T13:01:31.909Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11124,5 +11124,45 @@
     "next_action": "Consume the five exact-head natural PR runs above; require the specific source and durable-import Windows/Linux jobs to pass. Then compare all three source postimages against the latest receiver and receive only compatible paths. Do not merge this branch directly while its base is stale; no CEU promotion.",
     "test_preimage_on_live_receiver": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
     "test_postimage": "9b9e63e6823e2ce3f8471642bca7469da9aa1a3a"
+  },
+  "res15_merge_history_and_sqlite_preview_receiver_preflight_20261214": {
+    "status": "CURRENT_RECEIVER_PREIMAGES_MATCH_EXACT_CI_PENDING",
+    "receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr4308": {
+      "head_sha": "5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf",
+      "preimages_match": true,
+      "receiver_preimages": {
+        "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+        "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
+      },
+      "exact_head_runs": [
+        49287003062,
+        49287003160,
+        49287003055,
+        49287003051,
+        49287003236
+      ],
+      "next_action": "Consume all five exact-head PR runs and inspect source plus durable-import jobs on both platforms. After PASS, re-read all four receiver preimages and compose only the four qualified postimages onto the latest receiver."
+    },
+    "pr4318": {
+      "head_sha": "bb57271da0ebe4329e5f82c7fdca091e09ffce16",
+      "preimages_match": true,
+      "receiver_preimages": {
+        "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+        "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
+      },
+      "exact_head_runs": [
+        49286328086,
+        49286328120
+      ],
+      "superseded_runs": [
+        49259123797,
+        49259123909
+      ],
+      "next_action": "Consume exact-head source and reopened-library runs on Windows/Linux. After PASS, re-read both receiver preimages and compose only the two qualified paths onto the latest receiver."
+    },
+    "coordination": "Both PRs have exact current receiver preimages and distinct source/test scopes. Do not merge stale donor snapshots. Do not change D15-A/B/C historical DONE or promote new CEU."
   }
 }
