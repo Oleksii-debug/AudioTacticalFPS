@@ -4578,7 +4578,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T20:15:11Z",
+  "updated_utc": "2026-12-14T23:19:25Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5857,6 +5857,51 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236/job/151808881312",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236/job/151808882106",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169"
+    ]
+  },
+  "res04_apstep34_native_cleanup_preparation_guard_20261214": {
+    "status": "CI_ONLY_NATIVE_DIAGNOSTIC_SOURCE_AND_CLEANUP_GUARD_PREPARED_NOT_EXECUTED",
+    "candidate_sha": "1c01e27e9e36c46fa47735cf631171d31e378357",
+    "parent_sha": "1747b4aacbabd41dcee86beb78934ec92fdf14ca",
+    "tree_sha": "bb28a7cb12b662499945cb6a742b2429759d0f68",
+    "observed_product_sha": "e31aabaf2d03f564c90ea7f3d84315827f4a87fb",
+    "verified_scope": "Original native job151680078210 primary logs: source contracts 15 cases, 3 errors; prep never ran. Independent cleanup failure specifically ItemNotFoundException for res04-native-results/nvda-audio.json, not proof of device removal failure. Inspection of preparation and removal code confirms owned audio receipt is created before fixture mutation and cleanup is required on failed/cancelled preparation. Prepared a detached one-path child of existing diagnostic repair: skip cleanup only when prepare outcome is explicitly skipped; keep cleanup on failure/cancellation, preserve exact ownership checks and the mandatory aggregate success assertion including prepare/native/cleanup. Readback exact; compare ahead1 behind0, 3 additions/1 deletion, no runtime/test thresholds changed. All seven existing pending run groups still queued (14 jobs); no dispatch, product merge, or execution of the repaired diagnostic candidate. Live #2204 e31aabaf and #4393 still have identical old two shared-progress leaves a6a686b/14de4c4; current #4349 successor uses 04b53c4/d270e35, not yet qualified. Stop import two-leaf fix and its selector present in #4393, absent from #2204; no duplicate reception. #3307 already merged. Checked D03,D05,D06,D08,D12,D16,D17; remaining owner runs, external quality/rights, physical and final prerequisites still prevent whole acceptance.",
+    "postimages": {
+      ".github/workflows/res04-native-input-qualification.yml": "67afae5f576a1ca01d1312ccd33578af0a343cf7",
+      "carr-library/src/carr_library/audio/capture_process.py": "a591181edb5c285822162ed078796060a4994061"
+    },
+    "preimages": {
+      ".github/workflows/res04-native-input-qualification.yml": "9caa6d92b24d76b3fd524ba50e212f2c58605ccd"
+    },
+    "pending_pr": [
+      4169,
+      4349,
+      4179,
+      4393,
+      3853
+    ],
+    "pending_run": [
+      49394392349,
+      49371376934,
+      49371376997,
+      49361069685,
+      49369257300,
+      49369257292,
+      49395768165
+    ],
+    "blocker": "Seven exact CI groups queued. Diagnostic source and cleanup guard not executed, actual supported Windows input/monitor endpoint, manual NVDA and independent acoustic evidence not available; no full source/installed/native acceptance.",
+    "next_action": "Require all 15 exact diagnostic source contracts before authorized CI-only native probe on existing lane; preserve strict aggregate and cleanup fail-closed. Consume #4349/#4169/#4393 terminal runs and current product admission; carry only qualified current compatible postimages with shared progress and Stop import, never overwrite selector union or duplicate CI. D04-A DONE/B IN_PROGRESS/C BLOCKED unchanged.",
+    "updated_utc": "2026-12-14T23:19:25Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1c01e27e9e36c46fa47735cf631171d31e378357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1747b4aacbabd41dcee86beb78934ec92fdf14ca",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297321339/job/151680078210",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169"
     ]
   }
