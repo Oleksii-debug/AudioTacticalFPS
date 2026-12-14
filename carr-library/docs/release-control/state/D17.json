@@ -1480,8 +1480,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959"
       ],
-      "blocker": "Original P8 parity FAIL and independent V3-08 quality FAIL remain. #4324 run 49263650054: Ubuntu job 151563709846 is terminal FAILURE (73 failed / 54 passed / 0 skipped) from a shared test-fixture omission of SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd; Windows job 151563710633 remains IN_PROGRESS. #3933 run 49289548082 remains QUEUED. Product run 49321064000 is PENDING with zero jobs on first parent 277857a, not live receiver 45d5af1. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. Live receiver remains 45d5af1 / tree 85e029a. No D17-B or D17-C promotion.",
-      "next_action": "Wait for Windows job 151563710633 to become terminal and inspect its primary log/JUnit. Then fix only the shared synthetic fixture in tests/packaging/test_res14_staged_wheel_runtime.py by adding both mandatory research-model launchers to its layout placeholder list and _SETUP_FILES; preserve original failed run 49263650054 and rerun exact dual-OS source gate on successor. Separately consume #3933 run 49289548082; require terminal PASS and inspect both OS logs. Only after both gates pass, re-read all 12 P8 pins, 14 staged paths and current receiver preimages, then compose the P8-specific delta and run authorized source/native qualification. Do not reseal or mutate receiver while product run 49321064000 remains pending on first parent 277857a; current-head parent admission 49321095437 is source-only and final build/install NOT_RUN. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+      "blocker": "Exact Source+Installed Windows/Ubuntu run 49328842140 remains QUEUED; no PASS. Original #4324 run 49263650054 is still in_progress: Ubuntu job 151563709846 is terminal FAILURE (73 failed/54 passed) from the old fixture, Windows job 151563710633 remains IN_PROGRESS. The separate #3933 native policy run 49289548082 remains QUEUED. P8 parity FAIL and V3-08 quality FAIL remain; no D17-B/D17-C promotion.",
+      "next_action": "Consume exact #4357 run 49328842140; require Windows job 151792116601 and Ubuntu job 151792117249 terminal SUCCESS and inspect source plus installed-wheel logs/JUnit to confirm the suite executes in both modes. Keep the original #4324 Ubuntu failure and inspect its Windows job when terminal. Separately consume #3933 run 49289548082 and require both OS jobs PASS. Only after these exact gates pass, re-read all 12 P8 pins, 14 staged paths and current #2204 preimages before the narrow P8-specific reseal; run composed source/native qualification on authorized executor. Do not infer P8 parity, V3-08 quality, installed/manual acceptance or D17-C from this fixture-only PR.",
       "updated_utc": "2026-12-14T15:26:18Z",
       "component_completions": [
         {
@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:59:19.638Z",
+  "updated_utc": "2026-12-14T16:00:54.973Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7465,5 +7465,54 @@
       "sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e"
     },
     "next_action": "Let Windows job 151563710633 reach terminal state. Then update existing branch res14/publication-nul-ci-20261214 from expected head da4069177a307a67f5e945e047b25af37e491a89 to prepared commit bdf89f81bfa92ee6ed689147bf3612aada68bccf. Consume the new exact source run on both OS; verify the nine added inputs are exercised by the positive byte/hash test and the negative no-publication matrix. Do not merge or promote D17-B until source, native and live receiver gates pass."
+  },
+  "res15_apstep29_res14_fixture_successor_20261214": {
+    "status": "FIXTURE_SUCCESSOR_OPEN_EXACT_SOURCE_INSTALLED_DUAL_OS_CI_QUEUED",
+    "pr": 4357,
+    "base_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml",
+      "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py"
+    ],
+    "preimages": {
+      "workflow": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
+      "test": "c156eafde75b588866e9fb4e01c9a3970ef81d30"
+    },
+    "postimages": {
+      "workflow": "5e4983b976a9acb4273ec1b009e94bb93f1a1cd6",
+      "test": "74e7c433de347e70f3594c29342022fa7e8546bd"
+    },
+    "verified_scope": "Exact Ubuntu job 151563709846 in run 49263650054 exposed a shared fixture omission: the real builder copies SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd, while layout created neither. The original run artifact 16776205850 was independently downloaded and hashed (40,901 bytes; SHA-256 677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e); JUnit 127 tests, 73 failures, 54 passes, 0 skips, all failures sharing the first missing launcher. PR #4357 adds both placeholders to the synthetic layout and both exact source/destination pairs to _SETUP_FILES, so positive manifest identity and negative missing-source tests cover both. The product selector adds test_res14_staged_wheel_runtime.py exactly once, so it runs in source and installed-wheel qualification. No production/runtime/release bytes changed.",
+    "review_id": 6334267362,
+    "exact_run": {
+      "id": 49328842140,
+      "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151792116601,
+          "name": "windows-2022 / source and installed wheel",
+          "status": "queued"
+        },
+        {
+          "id": 151792117249,
+          "name": "ubuntu-24.04 / source and installed wheel",
+          "status": "queued"
+        }
+      ]
+    },
+    "blocker": "Exact Source+Installed Windows/Ubuntu run 49328842140 remains QUEUED; no PASS. Original #4324 run 49263650054 is still in_progress: Ubuntu job 151563709846 is terminal FAILURE (73 failed/54 passed) from the old fixture, Windows job 151563710633 remains IN_PROGRESS. The separate #3933 native policy run 49289548082 remains QUEUED. P8 parity FAIL and V3-08 quality FAIL remain; no D17-B/D17-C promotion.",
+    "next_action": "Consume exact #4357 run 49328842140; require Windows job 151792116601 and Ubuntu job 151792117249 terminal SUCCESS and inspect source plus installed-wheel logs/JUnit to confirm the suite executes in both modes. Keep the original #4324 Ubuntu failure and inspect its Windows job when terminal. Separately consume #3933 run 49289548082 and require both OS jobs PASS. Only after these exact gates pass, re-read all 12 P8 pins, 14 staged paths and current #2204 preimages before the narrow P8-specific reseal; run composed source/native qualification on authorized executor. Do not infer P8 parity, V3-08 quality, installed/manual acceptance or D17-C from this fixture-only PR.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357#pullrequestreview-6334267362",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T16:00:54.973Z"
   }
 }
