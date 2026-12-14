@@ -22,6 +22,7 @@ on:
       - 'carr-library/tests/ui/test_recording_dialog.py'
       - 'carr-library/tests/ui/test_recording_preview_lifecycle.py'
       - 'carr-library/tests/ui/test_operation_progress.py'
+      - 'carr-library/tests/ui/test_shared_progress.py'
       - 'carr-library/tests/audio/test_playback.py'
       - 'carr-library/tests/audio/test_res04_dshow_inventory_authority.py'
       - 'carr-library/tests/storage/test_res12_recording_inventory_settlement.py'
@@ -144,6 +145,24 @@ jobs:
           PY
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           git diff --exit-code -- src tests scripts
+      - name: Require shared progress notification suppression and settlement regressions
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q tests/ui/test_shared_progress.py --junitxml=recording-preview-results/shared-progress.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('recording-preview-results/shared-progress.xml').iter('testcase'))
+          required = [case for case in cases if case.get('classname', '').endswith('NotificationSettlementTests')]
+          races = [case for case in cases if case.get('name', '').startswith(
+              'test_notification_configure_suppresses_retained_boundary_before_worker_wakes[')]
+          failed = [case.get('name') for case in cases
+                    if any(case.find(kind) is not None for kind in ('failure', 'error', 'skipped'))]
+          assert len(required) == 5, len(required)
+          assert len(races) == 16 and len({case.get('name') for case in races}) == 16, len(races)
+          assert not failed, failed
+          print(f'PASS: complete shared-progress module ({len(cases)} cases), including 16 suppression races and five settlement cases.')
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

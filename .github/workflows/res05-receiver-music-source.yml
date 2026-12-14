@@ -1,7 +1,7 @@
 name: RES-05 receiver standalone music source qualification
 on:
   push:
-    branches: ['resonance/res05-receiver-music-e086103', 'res05/wav-last-content-fence-20261213', 'res05/pure-stop-music-publication-20261213', 'res05/checkpoint-content-fence-20261213', 'res05/neural-peak-content-fence-20261213', 'res05/assembly-pcm-authority-20261213', 'res05/fade-pcm-authority-20261214', 'res05/favorite-catalog-stop-20261214']
+    branches: ['resonance/res05-receiver-music-e086103', 'res05/wav-last-content-fence-20261213', 'res05/pure-stop-music-publication-20261213', 'res05/checkpoint-content-fence-20261213', 'res05/neural-peak-content-fence-20261213', 'res05/assembly-pcm-authority-20261213', 'res05/fade-pcm-authority-20261214']
   pull_request:
     branches: ['res14/receive-product-privacy-https-20261208', 'resonance/product-completion-current-20261204']
     paths:
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-source:
-    if: github.event_name == 'push' && github.ref_name != 'res05/favorite-catalog-stop-20261214'
+    if: github.event_name == 'push'
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 55
@@ -95,7 +95,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify received standalone music and effects scope
         run: |
-          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/receiver.xml tests/audio/test_music.py tests/audio/test_res05_receipt_guard.py tests/audio/test_production.py tests/audio/test_res05_generation_intent.py tests/ui/test_studio_generation_language.py tests/audio/test_music_adapters.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_musicgen_float_parent.py tests/audio/test_musicgen_float_worker.py tests/audio/test_musicgen_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_outpaint.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_music_manifest_engine_binding.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_assembly_peak.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_sfx_max_duration.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_stage_owned.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_wire_period.py 2>&1 | Tee-Object res05-windows-results/receiver.txt
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/receiver.xml tests/audio/test_music.py tests/audio/test_res05_music_binary_guard.py tests/audio/test_res05_receipt_guard.py tests/audio/test_production.py tests/audio/test_res05_generation_intent.py tests/ui/test_studio_generation_language.py tests/audio/test_music_adapters.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_musicgen_float_parent.py tests/audio/test_musicgen_float_worker.py tests/audio/test_musicgen_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_outpaint.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_music_manifest_engine_binding.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_assembly_peak.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_sfx_max_duration.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_stage_owned.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_wire_period.py 2>&1 | Tee-Object res05-windows-results/receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact-source evidence
         if: always()
@@ -107,7 +107,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name == 'push' && github.ref_name != 'res05/favorite-catalog-stop-20261214'
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
@@ -164,7 +164,7 @@ jobs:
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['RES05_TESTED_SHA']
           assert not list(importlib.metadata.distributions(name='universal-research-library'))
           result={}
-          for module in ('carr_library.audio.music','carr_library.audio.jobs','carr_library.audio.ffmpeg'):
+          for module in ('carr_library.audio.music','carr_library.audio.jobs','carr_library.audio.ffmpeg','carr_library.audio.music_binary'):
               path=Path(importlib.import_module(module).__file__).resolve()
               rel=path.relative_to(Path.cwd().resolve()).as_posix()
               assert rel.startswith('src/')
@@ -176,7 +176,7 @@ jobs:
       - name: Verify received standalone music and effects scope
         run: |
           set -o pipefail
-          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/receiver.xml tests/audio/test_music.py tests/audio/test_res05_receipt_guard.py tests/audio/test_production.py tests/audio/test_res05_generation_intent.py tests/ui/test_studio_generation_language.py tests/audio/test_music_adapters.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_musicgen_float_parent.py tests/audio/test_musicgen_float_worker.py tests/audio/test_musicgen_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_outpaint.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_music_manifest_engine_binding.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_assembly_peak.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_sfx_max_duration.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_stage_owned.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_wire_period.py 2>&1 | tee res05-linux-results/receiver.txt
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/receiver.xml tests/audio/test_music.py tests/audio/test_res05_music_binary_guard.py tests/audio/test_res05_receipt_guard.py tests/audio/test_production.py tests/audio/test_res05_generation_intent.py tests/ui/test_studio_generation_language.py tests/audio/test_music_adapters.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_musicgen_float_parent.py tests/audio/test_musicgen_float_worker.py tests/audio/test_musicgen_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_outpaint.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_music_manifest_engine_binding.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_assembly_peak.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_sfx_max_duration.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_stage_owned.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_wire_period.py 2>&1 | tee res05-linux-results/receiver.txt
       - name: Preserve exact-source evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -187,7 +187,7 @@ jobs:
           retention-days: 7
 
   favorite-source:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'res05/favorite-catalog-stop-20261214')
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     name: Saved music and effects / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
