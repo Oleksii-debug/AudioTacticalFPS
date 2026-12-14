@@ -59,10 +59,10 @@ def register_batch(catalog: Catalog, records: tuple[Registration, ...]):
                 raise ValueError('edition identity conflict')
             for collection in r.collections:
                 catalog.assign(collection, eid)
+        db.execute('RELEASE catalog_register_batch')
     except BaseException:
         # SQLite RAISE(ROLLBACK) may already have ended the outer transaction.
         if db.in_transaction:
             db.execute('ROLLBACK TO catalog_register_batch')
             db.execute('RELEASE catalog_register_batch')
         raise
-    db.execute('RELEASE catalog_register_batch')
