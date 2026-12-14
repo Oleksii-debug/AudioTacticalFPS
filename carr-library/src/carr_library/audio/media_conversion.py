@@ -357,6 +357,7 @@ class MediaConversionService:
                     stage_info = regular(stage, directory=True)
                     stage_owner = (stage_info.st_dev, stage_info.st_ino)
                     directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
+                    primary = None
                     try:
                         for folder in (stage / 'inputs', stage / 'results'):
                             folder.mkdir()
@@ -409,21 +410,29 @@ class MediaConversionService:
                         _recheck_results(observed, directories, content_cancelled=content_check)
                         publish_noreplace(stage, self.root / job_id, cancelled=content_check,
                                           expected_parent_identity=root_owner)
+                    except BaseException as error:
+                        primary = error
+                        raise
                     finally:
                         # A progress/Stop observer may replace a nested input or
                         # result directory while the outer stage remains ours.
                         # Do not recursively delete that replacement on failure.
-                        if optional_present(stage):
-                            try:
-                                owned = all(
-                                    (info.st_dev, info.st_ino) == owner
-                                    for folder, (owner, _) in directories.items()
-                                    for info in (regular(folder, directory=True),)
-                                )
-                            except (OSError, ValueError):
-                                owned = False
-                            if owned:
-                                shutil.rmtree(stage)
+                        try:
+                            if optional_present(stage):
+                                try:
+                                    owned = all(
+                                        (info.st_dev, info.st_ino) == owner
+                                        for folder, (owner, _) in directories.items()
+                                        for info in (regular(folder, directory=True),)
+                                    )
+                                except (OSError, ValueError):
+                                    owned = False
+                                if owned:
+                                    shutil.rmtree(stage)
+                        except OSError as cleanup:
+                            if primary is None:
+                                raise
+                            primary.add_note(f'Media preparation cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return job_id
 
     def _save(self, job, definition, status, count, run_id, message):

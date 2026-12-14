@@ -1221,3 +1221,60 @@ def test_res08_prepare_preserves_replaced_nested_stage(environment, folder, canc
     assert broker.snapshot()['leases'] == []
     job = prepared(environment)
     assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
+
+
+@pytest.mark.parametrize('primary', ['stop', 'changed_input'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_prepare_keeps_primary_when_cleanup_fails(environment, monkeypatch, primary, cleanup_phase):
+    """Retain Stop or failed input verification, even if cleanup also fails."""
+    _, service, source, broker = environment
+    original = source.read_bytes()
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    stop = threading.Event()
+    cleanup_error = PermissionError(errno.EACCES, 'synthetic stage cleanup failure')
+    stages = []
+    real_rmtree = store.shutil.rmtree
+    real_optional = store.optional_present
+
+    def fail_stage_lookup(path):
+        if Path(path) in stages and cleanup_phase == 'lookup':
+            raise cleanup_error
+        return real_optional(path)
+
+    def fail_stage_cleanup(path, *args, **kwargs):
+        if Path(path) in stages and cleanup_phase == 'remove':
+            raise cleanup_error
+        return real_rmtree(path, *args, **kwargs)
+
+    def progress(*_):
+        stage = next(service.root.glob('.prepare-*'))
+        stages.append(stage)
+        if primary == 'stop':
+            stop.set()
+        else:
+            with (stage / 'inputs/000001.media').open('r+b') as out:
+                out.seek(-2, 2)
+                out.write(b'\x11\x22')
+
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_stage_cleanup)
+    monkeypatch.setattr(store, 'optional_present', fail_stage_lookup)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    with pytest.raises(expected) as raised:
+        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                        cancelled=stop.is_set, progress=progress)
+    # Admission translates ResourceCancelled to InterruptedError with its cause.
+    notes = tuple(getattr(raised.value, '__notes__', ())) + tuple(getattr(raised.value.__cause__, '__notes__', ()))
+    cleanup_fails = cleanup_phase != 'none'
+    assert any('Media preparation cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in notes) is cleanup_fails
+    assert len(stages) == 1 and stages[0].exists() is cleanup_fails
+    assert service.jobs() == () and source.read_bytes() == original
+    assert broker.snapshot()['leases'] == []
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    # Retry while a failed private stage still exists; do not silently delete it.
+    job = prepared(environment)
+    assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
+    assert service.jobs()[0]['status'] == 'prepared' and source.read_bytes() == original
+    assert stages[0].exists() is cleanup_fails and broker.snapshot()['leases'] == []
