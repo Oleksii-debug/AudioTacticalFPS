@@ -20,12 +20,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: res13-progress-notification-${{ github.event.pull_request.head.sha }}
+  group: res13-progress-notification-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
   source:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
