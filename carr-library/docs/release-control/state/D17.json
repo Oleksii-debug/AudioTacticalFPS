@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:40:17Z",
+  "updated_utc": "2026-12-14T16:40:34Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8606,5 +8606,64 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_apstep38_cpu_only_receipt_successor_prepared_20261214": {
+    "recorded_utc": "2026-12-14T16:40:34Z",
+    "status": "NARROW_SUCCESSOR_PREPARED_ISOLATED_HELPER_REPLAY_PASS_CI_NOT_RUN",
+    "direction": "D17-B",
+    "pr": 4364,
+    "active_pr_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_exact_run": {
+      "id": 49335737022,
+      "status": "PENDING",
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "jobs": [
+        151816939914,
+        151816940498
+      ]
+    },
+    "scratch_branch": "scratch/res15-cpu-only-receipt-20261214",
+    "scratch_commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+    "parent_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/windows_job.py",
+      "carr-library/tests/audio/test_windows_job_limits.py"
+    ],
+    "postimage_blobs": {
+      "source": "2bc080bead3820ac56bff29a1b6f012090192cb5",
+      "tests": "6c98775ce787ecf03256636b0d343beed323fa4c"
+    },
+    "correction": {
+      "prior_defect": "CPU-only is accepted by _validate_limits and _job_limits applies JOB_OBJECT_LIMIT_AFFINITY, but _verify_job_limits reported JOB_COMMITTED_MEMORY and job_memory_limit_bytes=0.",
+      "new_receipt": "JOB_COMMITTED_MEMORY is reported only when memory is present; CPU-only reports CPU_AFFINITY. applied_limits enumerates actual limits; absent memory/affinity values are None.",
+      "compatibility": "Combined P8 memory+CPU still reports JOB_COMMITTED_MEMORY, memory bytes, affinity mask and CPU count."
+    },
+    "regressions": {
+      "added": "CPU-only receipt case",
+      "strengthened": [
+        "combined memory+CPU receipt",
+        "memory-only receipt"
+      ],
+      "focused_replay": {
+        "status": "PASS",
+        "environment": "CPython 3.13.5 Linux helper-level replay with controlled native API doubles",
+        "cases": [
+          "combined memory+CPU receipt",
+          "memory-only receipt",
+          "CPU-only receipt",
+          "nine invalid type/range values rejected"
+        ],
+        "result": "All assertions passed; CPU-only returned applied_limits=[CPU_AFFINITY], job_memory_limit_bytes=None, affinity_mask=5, cpu_count=2, flags=0x2010."
+      }
+    },
+    "limitations": [
+      "Not the repository pytest module.",
+      "No native Windows Job Object or child process execution.",
+      "No GitHub Actions run on the scratch commit."
+    ],
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Keep active PR #4364 head frozen until exact run 49335737022 is terminal. Inspect Ubuntu and Windows primary logs/JUnit and installed-wheel receipts. Then re-read active PR head; if still 54a73024166f59b1471406f9efe6ffb80e26dd5e, advance that same PR branch to 7757d10b36f97ee2fc9181ace6cc57a70f839347 with expected-head protection and require a fresh exact Windows+Ubuntu Source+Installed run. Consume donor #4355/#4356/#3933 and #4324 gates; keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
