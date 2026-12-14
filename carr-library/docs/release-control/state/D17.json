@@ -4667,5 +4667,41 @@
         }
       ]
     }
-  ]
+  ],
+  "res15_owner_controller_reconciliation_20261214": {
+    "status": "IN_PROGRESS_CURRENT_HEAD_QUALIFICATION_REQUIRED",
+    "product_head": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+    "product_tree": "83c72606dc9d4afc240072c0c7a2f89056e7275f",
+    "canonical_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+    "owner_controller_sha": "c1208b826de7639ef22d0102aaa0e7ba627e3b95",
+    "owner_controller_blob": "176b9142962f426d6240d26331a8f0a23dc3a721",
+    "current_owner_workflow_blob": "40ac486d84f2f4232b71678dc7817c110d545ca6",
+    "owner_run": 48505173815,
+    "source_prerequisite_run": 48504721558,
+    "native_prerequisite_run": 48504721609,
+    "owner_run_status": "SUCCESS_ON_HISTORICAL_OWNER_SHA",
+    "current_owner_controller_disposition": "FAIL_CLOSED_PLACEHOLDERS_PRESERVED",
+    "verified_scope": "Historical owner controller is one commit after application 4cdafe and not an ancestor of current #2204. Its workflow pins application_sha=4cdafe and qualification_run=48504721609; current receiver intentionally retains fail-closed defaults REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA and 0 plus a newer branch selector. Historical source/native/owner runs all SUCCESS on their exact historical SHAs. Current #2204 tree is 1,900 blobs added and 735 changed relative to accepted historical C12, zero removed; historical ZIP/installed acceptance remains bounded to original package identity. Current product run 49275269391 is PENDING with zero jobs; parent admission 49275280254 has one QUEUED source-only job with final build/install NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c1208b826de7639ef22d0102aaa0e7ba627e3b95",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505173815",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721558",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504721609",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7697703462",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49275269391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49275280254",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7697893011"
+    ],
+    "pending_run": [
+      49275269391,
+      49275280254
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "blocker": "Current product source/native/install qualification has not run on exact c7dfa54. Historical owner and C12 package evidence is not transferable. Do not transplant historical owner defaults; D17-B remains IN_PROGRESS and D17-C remains BLOCKED.",
+    "next_action": "Consume current exact-head product and parent-admission runs. Resolve D17-B P8/source-lock and native policy gates on the exact live receiver. Only after exact current source/native PASS and explicit owner authorization, bind a fresh owner controller to the resulting current SHA and its own successful prerequisites, then execute actual Windows owner installation and collect its receipt. Keep historical C12/owner artifacts and identities unchanged."
+  }
 }
