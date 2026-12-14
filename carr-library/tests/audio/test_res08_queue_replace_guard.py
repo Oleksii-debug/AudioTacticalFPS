@@ -210,6 +210,7 @@ def test_replacement_guard_rejects_changed_stage_bytes(queue, monkeypatch, phase
 
 @pytest.mark.parametrize('raw', [b'null', b'\n null \t\r\n'], ids=['null', 'whitespace-null'])
 def test_present_null_queue_refused_on_reopen_and_snapshot(tmp_path, raw):
+    from pathlib import Path
     from carr_library.application import LibraryApp
     from carr_library.audio.backup import backup_project, restore_project
     from carr_library.ui.audio_studio import StudioController
@@ -259,4 +260,4 @@ def test_present_null_queue_refused_on_reopen_and_snapshot(tmp_path, raw):
     result = restore_project(snapshot, tmp_path / 'restored-project')
     state = p.inspect_queue(result['project_dir'], store.project_id)
     assert state == saved.state
-    assert (result['project_dir'] / 'assets' / state.items[0].asset).read_bytes() == original
+    assert (Path(result['project_dir']) / 'assets' / state.items[0].asset).read_bytes() == original
