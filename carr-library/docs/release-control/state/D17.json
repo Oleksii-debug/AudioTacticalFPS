@@ -7211,5 +7211,109 @@
     },
     "next_action": "Consume exact natural runs, inspect all Windows/Ubuntu logs/JUnit/artifacts, then compose three test paths plus product workflow selector on a fresh receiver. Add both #4356 test modules to PRODUCT_REQUIRED_SUITES. Run full exact receiver Source+Installed gate. No CEU promotion.",
     "new_done_ceu_ids": []
+  },
+  "res15_receiver_reconciliation_20261214_1634z": {
+    "observed_at": "2026-12-14T16:34:00+01:00",
+    "status": "LIVE_RECEIVER_RECONCILED_SOURCE_ADMISSION_QUEUED",
+    "canonical": {
+      "ref": "carr-library",
+      "head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "tree_sha": "1f40cc3fa8f0d5655da12950afea0653005c8d87"
+    },
+    "receiver": {
+      "ref": "resonance/product-completion-current-20261204",
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "relation_to_canonical": {
+        "status": "ahead",
+        "ahead_by": 2112,
+        "behind_by": 0
+      }
+    },
+    "cloud_handoff": {
+      "ref": "resonance/cloud-handoff",
+      "head_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "tree_sha": "4c46e87c639c4086a7f2130609b4e468e1db0407",
+      "relation_to_canonical": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 445
+      },
+      "relation_to_receiver": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 2557
+      },
+      "decision": "Do not merge or copy the branch wholesale; any transfer requires exact path/function three-way reconciliation against live receiver."
+    },
+    "runs": [
+      {
+        "id": 49321064000,
+        "workflow": "Resonance product completion qualification",
+        "head_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "status": "pending",
+        "scope": "stale receiver head; not acceptance of 45d5af1"
+      },
+      {
+        "id": 49321095437,
+        "workflow": "Resonance source-only parent PR admission",
+        "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "status": "queued",
+        "scope": "exact live receiver source admission only; build/install remain NOT_RUN"
+      },
+      {
+        "id": 49289548082,
+        "workflow": "Resonance canonical native delivery probe policy",
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued",
+        "scope": "D17-B prerequisite; exact donor head"
+      },
+      {
+        "id": 49263650054,
+        "workflow": "RES-14 signed update path and publication source qualification",
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "queued",
+        "scope": "D17-B prerequisite; exact donor head"
+      }
+    ],
+    "receiving_reconciliation": {
+      "pr3006": {
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+        "status": "closed_without_merge_superseded",
+        "comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400",
+        "paths": 18,
+        "byte_identical": 10,
+        "evolved": 8,
+        "absent": 0,
+        "decision": "No donor transplant."
+      },
+      "pr3045": {
+        "paths": 5,
+        "byte_identical_in_live_receiver": 5
+      },
+      "merged_ancestors": [
+        {
+          "pr": 3307,
+          "merge_sha": "2abdcd14a42d121d225e89a04004b5db51e67819"
+        },
+        {
+          "pr": 4059,
+          "merge_sha": "2cfce32866367845a81fe46a7336090c1e37aeb3"
+        },
+        {
+          "pr": 4068,
+          "merge_sha": "95a5f94ec3a366a8c30f24029195cb0fe504bc91"
+        }
+      ]
+    },
+    "next_action": "Consume exact source admission run 49321095437 and inspect its receipt. Do not elect 45d5af1 or mark D17-B DONE from source-only admission. Wait for exact P8/native prerequisites, then reseal only the P8-specific source-lock pin and re-run the composed source/native gate. Full product source+installed qualification must be on a current compatible receiver SHA; final Windows package, installation, update/rollback, physical keyboard/NVDA and D17-C remain NOT_RUN/BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321095437",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321064000",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
+    ]
   }
 }
