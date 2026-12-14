@@ -812,3 +812,58 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
         for item in created:
             if Path(item.name).exists():
                 shutil.rmtree(item.name)
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_worker_restarts_after_process_control_terminates_notification_output(
+        monkeypatch, signal):
+    from carr_library.progress_audio import NotificationWorker
+
+    hub = ProgressHub()
+    first = hub.start('First notification')
+    failed, reported, recovered = threading.Event(), threading.Event(), threading.Event()
+    calls, thread_errors = [], []
+    interrupted = signal('Synthetic process-control from notification output')
+
+    def thread_exception(args):
+        thread_errors.append(args.exc_value)
+        reported.set()
+
+    monkeypatch.setattr(threading, 'excepthook', thread_exception)
+
+    class Output:
+        quiescent = True
+
+        def beep(self, raw, *, cancelled):
+            calls.append(threading.get_ident())
+            if len(calls) == 1:
+                failed.set()
+                raise interrupted
+            recovered.set()
+
+        def speak(self, *args, **kwargs):
+            raise AssertionError('Speech was not selected.')
+
+    worker = NotificationWorker(ProgressPreferences(mode='beep'), output=Output())
+    try:
+        worker.offer(hub.snapshot())
+        assert failed.wait(3)
+        assert reported.wait(3)
+        with worker._condition:
+            assert worker._condition.wait_for(lambda: worker._thread is None, timeout=3)
+            assert not worker._active_output
+            assert not worker._closed
+
+        # A fresh terminal event is not throttled by the retained running event.
+        second = hub.start('Second notification')
+        second.complete(verified=True)
+        worker.offer(hub.snapshot())
+        assert recovered.wait(3)
+        assert len(calls) == 2
+        assert thread_errors == [interrupted]
+        assert worker.error == ''
+    finally:
+        thread = worker._thread
+        worker.close()
+        if thread is not None:
+            thread.join(3)
+            assert not thread.is_alive()
