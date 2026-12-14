@@ -1814,3 +1814,109 @@ def test_recording_terminal_error_feedback_preserves_owner_and_saved_take(view, 
     assert view.values['saved'].items == previous + ['Retried recording (2026-11-27T01:00:00)']
     assert view.values['saved'].GetSelection() == 1
     assert view.progress.events[-1] == 'completed'
+
+
+@pytest.mark.parametrize('boundary', ['refresh', 'close', 'ordinary'])
+def test_quiescent_cleanup_feedback_cannot_retire_new_operation(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    previous = list(view.values['saved'].items)
+    owner = PendingOwner()
+    owner.confirm()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    original = view.progress.fail
+
+    def terminal(*args, **kwargs):
+        original(*args, **kwargs)
+        if boundary != 'ordinary':
+            getattr(view.handlers, boundary)()
+            view.values['status'].SetValue('New owner feedback')
+
+    view.progress.fail = terminal
+    view.handlers.start()
+    view.executor.finish()
+    assert view.progress.events[-1] == 'failed'
+    assert view.values['saved'].items == previous
+    assert all(hold.closed for hold in view.progress.holds + view.parent.holds)
+    assert len(view.executor.pending) == (1 if boundary == 'refresh' else 0)
+    assert not view.deferred
+    if boundary == 'ordinary':
+        assert 'cleanup confirmed' in view.values['status'].value
+    else:
+        assert view.values['status'].value == 'New owner feedback'
+    if boundary == 'refresh':
+        assert not view.values['buttons']['refresh'].enabled
+        view.executor.finish()
+        view.values['microphone'].SetSelection(0)
+    if boundary == 'close':
+        return
+    view.service.capture = Mock(return_value=dict(view.result, id='retry', title='Retried recording'))
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.values['saved'].items == previous + ['Retried recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('late_callback', ['timer', 'owner-notification'])
+def test_retired_cleanup_callback_cannot_release_new_capture_holds(view, late_callback):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    owner = PendingOwner()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    view.handlers.start()
+    view.executor.finish()
+    assert len(view.deferred) == 1 and len(owner.callbacks) == 1
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    assert not view.values['buttons']['start'].enabled
+    poll = view.deferred.pop(0)
+    notify = owner.callbacks.pop(0)
+    # The real CleanupOwner publishes the quiescent event before its notifications.
+    owner.quiescent_event.set()
+    if late_callback == 'timer':
+        notify()
+    poll()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert view.values['buttons']['start'].enabled
+    view.service.capture = Mock(return_value=view.result)
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    assert not view.progress.holds[1].closed and not view.parent.holds[1].closed
+    view.values['status'].SetValue('New capture owns feedback')
+    (poll if late_callback == 'timer' else notify)()
+    assert not view.progress.holds[1].closed and not view.parent.holds[1].closed
+    assert not view.values['buttons']['start'].enabled
+    assert view.values['status'].value == 'New capture owns feedback'
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.progress.holds[1].closed and view.parent.holds[1].closed
+    assert view.values['saved'].GetSelection() == 0
+
+
+@pytest.mark.parametrize('boundary', ['ordinary', 'close'])
+def test_nonquiescent_cleanup_retains_holds_until_confirmation(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    owner = PendingOwner()
+    view.service.capture = Mock(side_effect=AudioCleanupPending('Cleanup pending', cleanup_owner=owner))
+    view.handlers.start()
+    view.executor.finish()
+    assert 'not confirmed silence' in view.values['status'].value
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    assert not view.values['buttons']['start'].enabled
+    poll = view.deferred.pop(0)
+    poll()
+    assert len(view.deferred) == 1
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+    if boundary == 'close':
+        view.handlers.close()
+        view.handlers.detach()
+        view.values['dialog'].EndModal.assert_called_once_with(2)
+    owner.confirm()
+    view.deferred.pop(0)()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert not view.executor.pending
+    if boundary == 'ordinary':
+        assert view.values['buttons']['start'].enabled
+        assert 'cleanup confirmed' in view.values['status'].value

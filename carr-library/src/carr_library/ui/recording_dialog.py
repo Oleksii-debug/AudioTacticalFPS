@@ -154,9 +154,11 @@ def show_recording(frame, *, on_selected=None):
             buttons[key].Enable(not busy and 0 <= saved.GetSelection() < len(records))
         buttons['stop_preview'].Enable(not busy or verifying_playback)
 
-    def release_holds():
+    def release_holds(expected=None):
         nonlocal holds
         with hold_guard:
+            if expected is not None and holds is not expected:
+                return
             current, holds = holds, []
         for hold in current:
             try:
@@ -170,13 +172,14 @@ def show_recording(frame, *, on_selected=None):
             if cleanup_future is future:
                 return
             cleanup_future = future
+            owned_holds = holds
         try:
             future.result()
         except AudioCleanupPending as exc:
             cleanup_owner = exc.cleanup_owner
             # This plain callback keeps the existing local/parent holds alive
             # after modal destruction. Only the runner establishes silence.
-            cleanup_owner.add_quiescent_callback(release_holds)
+            cleanup_owner.add_quiescent_callback(lambda: release_holds(owned_holds))
             return
         except BaseException:
             pass
@@ -191,19 +194,28 @@ def show_recording(frame, *, on_selected=None):
         else:
             release_holds()
 
-    def poll_cleanup():
+    def poll_cleanup(owner, future):
         nonlocal busy
-        if not alive or cleanup_owner is None:
+
+        def owned():
+            return (alive and cleanup_owner is owner and cleanup_future is future
+                    and active_future is future)
+
+        if not owned() or not busy:
             return
-        if cleanup_owner.quiescent:
+        if owner.quiescent:
             release_holds()
+            if not owned():
+                return
             busy = False
-            status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
-            controls()
-            if closing:
-                dialog.EndModal(wx.ID_CANCEL)
+            if current() and not closing:
+                status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
+            if owned() and not busy:
+                controls()
+                if owned() and closing and not busy:
+                    dialog.EndModal(wx.ID_CANCEL)
         else:
-            later(100, poll_cleanup)
+            later(100, lambda: poll_cleanup(owner, future))
 
     def display_record(event=None):
         nonlocal generation
@@ -342,13 +354,29 @@ def show_recording(frame, *, on_selected=None):
                         if completion_current():
                             progress_label.SetLabel(tr("{phase}: complete", phase=phase))
                 except AudioCleanupPending as exc:
-                    busy = not exc.cleanup_owner.quiescent
+                    owner = exc.cleanup_owner
+                    settlement_generation = generation
+                    pending = not owner.quiescent
+                    busy = True
+                    if not pending:
+                        release_holds()
+                        busy = False
+
+                    def cleanup_current():
+                        return (alive and cleanup_owner is owner and cleanup_future is future
+                                and active_future is future)
+
                     if token is not None:
                         observe('fail', tr('Microphone cleanup needs confirmation'), token=token)
-                    status.SetValue(tr('Microphone cleanup has not confirmed silence. Media remains muted. '
-                                    'Stop retries cleanup; Close retains the cleanup owner in the background.'))
-                    if busy:
-                        later(100, poll_cleanup)
+                    if (cleanup_current() and current() and not closing
+                            and generation == settlement_generation):
+                        if pending:
+                            status.SetValue(tr('Microphone cleanup has not confirmed silence. Media remains muted. '
+                                            'Stop retries cleanup; Close retains the cleanup owner in the background.'))
+                        else:
+                            status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
+                    if pending and cleanup_current() and busy:
+                        later(100, lambda: poll_cleanup(owner, future))
                 except (AudioCancelled, InterruptedError):
                     settlement_generation = generation
                     if token is not None:
