@@ -8167,4 +8167,38 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49337162277"
     ]
   }
+,
+  "res15_apstep55_res08_exact_head_requalification_20261214": {
+    "recorded_date": "2026-12-14",
+    "status": "SOURCE_REQUALIFICATION_PENDING_NO_CEU_PROMOTION",
+    "receiver_head": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "candidate_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "candidate_tree": "5a0215e7f9b0acc92cb917347a2f818b0aee4c49",
+    "source_run": {
+      "run_id": 49361074496,
+      "status": "QUEUED",
+      "windows_job": {
+        "id": 151908016269,
+        "status": "QUEUED"
+      },
+      "linux_job": {
+        "id": 151908016729,
+        "status": "QUEUED"
+      }
+    },
+    "old_candidate_run": {
+      "run_id": 49350451297,
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "disposition": "historical only; not current-head evidence"
+    },
+    "changed_scope": [
+      "carr-library/src/carr_library/audio/playback.py",
+      "carr-library/src/carr_library/audio/playback_devices.py",
+      "carr-library/src/carr_library/audio/player.py",
+      "carr-library/tests/audio/test_playback.py",
+      "carr-library/tests/ui/test_playback_controls.py"
+    ],
+    "current_disposition": "Do not promote D08-C from source CI alone. Windows native player and Linux isolated kernel/ENOSPC routes remain separately required; human listening/quality assessment remains NOT_RUN.",
+    "next_action": "Wait for exact-head Windows and Linux RES-08 jobs. Inspect the first causal failure on either platform, then run the actual player/converter consumer path and preserve the separate native/manual evidence."
+  }
 }
