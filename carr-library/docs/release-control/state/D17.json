@@ -10321,5 +10321,33 @@
     "next_action": "Retain existing D17-B pending runs and selector union; reconcile exact current receiver workflow and receive outstanding qualified donors without duplicate CI.",
     "updated_utc": "2026-12-14T18:24:14.754Z",
     "new_done_ceu_ids": []
+  },
+  "res15_d17b_linux_skip_platform_split_apstep_20261214": {
+    "id": "res15-d17b-linux-skip-platform-split",
+    "status": "DETERMINISTIC_LINUX_SKIP_FAILURE_SOURCE_CONFIRMED_SUCCESSOR_PREPARED_NOT_CI_QUALIFIED",
+    "candidate_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "successor_sha": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+    "receiver_sha_observed": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "pending_pr": [
+      4380,
+      4367
+    ],
+    "pending_run": [
+      49350451540,
+      49350451297,
+      49336519776
+    ],
+    "blocker": "The frozen #4380 head selects tests/audio/test_windows_job_limits.py in the cross-platform product suite. That module contains seven portable tests plus one @skipUnless(os.name == 'nt') native test. ci_check marks any pytest skipped report as a failed required suite and rejects skipped JUnit cases; therefore Linux would deterministically fail if it reaches this selector. This is source-derived, not an observed Actions conclusion: #4380 product run 49350451540 and RES-08 run 49350451297 are still queued, as is #4367 donor run 49336519776. The #2204 receiver has advanced to 07ea1ff; the prepared fix is a child of frozen #4380 head, not yet recomposed on the live receiver.",
+    "next_action": "Keep #4380 and #4367 frozen while their exact runs settle. Then re-read the live #2204 head and all changed-path preimages; compose the three-path platform split from 868af11 with only qualified donor scopes and the missing selector union into the existing receiver successor. Preserve seven portable tests on both OS, select the one native-only test only on Windows, retain strict skip rejection, and require fresh exact-head Windows/Linux Source+Installed qualification with primary logs/JUnit. Do not merge, promote a CEU, or claim Windows-native acceptance from a Linux N/A receipt.",
+    "verified_scope": "Compared 52b7afafdb1a8c4284b08e39559d72b43dbb179b to 868af11d1d4bb11ab1795e10e91661e7dfcc042f: ahead 1 / behind 0, exactly three files. Read back portable test module (7 test methods, no skip markers), native module (1 Windows-only test with skipUnless), and workflow selector placement (portable module in shared product suite; native module in PRODUCT_WINDOWS_REQUIRED_SUITES only). Read ci_check.py: pytest_runtest_logreport marks skipped reports as seen; JUnit acceptance requires skipped == 0. No full pytest or Actions run on 868af11; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709493198",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/52b7afafdb1a8c4284b08e39559d72b43dbb179b...868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367"
+    ]
   }
 }
