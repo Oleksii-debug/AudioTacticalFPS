@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:30:35.127Z",
+  "updated_utc": "2026-12-14T15:39:10.486Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10326,5 +10326,120 @@
     },
     "next_action": "Poll all exact-head runs and inspect every Windows/Ubuntu job log, JUnit and artifact. For D11, after terminal CI, preserve all earlier cleanup failures when promoting a later process-control exception and add the budget-enabled three-stage regression; then requalify exact successor. Do not merge #4350/#4352 workflow postimages independently; consume #4342/#4344 exact runs and receive their disjoint scopes before composing D11 selectors. For D15, after all five natural workflows terminate, correct the close-only owner expectation and requalify. For D16, after run 49315603495 terminates, add a post-synthesis voice_fingerprint guard and no-play regression on a successor, then rerun dual-OS source qualification. The full product run on live receiver 9161 is cancelled; the queued product run is only for PR head dee3 and cannot substitute. Keep physical Windows/NVDA and authorized P8 model execution as separate NOT_RUN gates.",
     "new_done_ceu_ids": []
+  },
+  "latest_apstep23_execution": {
+    "at": "2026-12-14T15:39:10.486Z",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "pr": 2204,
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "canonical_branch": "carr-library",
+      "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+    },
+    "results": {
+      "RES05_stop_guard": {
+        "pr": 4320,
+        "merge_commit_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "donor_run": 49259411307,
+        "donor_result": "SUCCESS",
+        "linux": {
+          "passed": 2007,
+          "skipped": 11,
+          "failed": 0
+        },
+        "windows": {
+          "passed": 1997,
+          "skipped": 21,
+          "failed": 0
+        },
+        "receiver_source_blob": "972e796d96ea7203a4213cb9c4924cee2c1f608a",
+        "receiver_test_blob": "68a949f01e16fe11d383933fe859102d3a5e3f04",
+        "receiver_workflow_blob": "e0ce6b64d95fa63438ca8773808a2a2c36d7324c",
+        "receiver_selector_contains_test": true,
+        "acceptance_boundary": "supplemental source fix integrated and donor dual-OS source gate passed; not a new CEU and not receiver native/package acceptance"
+      },
+      "D17B_package_origin": {
+        "pr": 4355,
+        "base_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "head_sha": "e7715df95573bee7525f01229034e732d83c7314",
+        "run": 49321549959,
+        "jobs": [
+          151765940802,
+          151765941246
+        ],
+        "status": "QUEUED",
+        "review_id": 6333724530,
+        "scope": "installed-wheel package-origin selection and permanent source/installed selector; no acceptance until exact dual-OS run terminal"
+      },
+      "D03B_wrapped_dialogue": {
+        "pr": 4354,
+        "base_sha": "bc6d6eb79408c69622e3bf85d5e285243be77b99",
+        "head_sha": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+        "run": 49320721252,
+        "status": "QUEUED",
+        "review_id": 6333775822,
+        "scope": "separate D03-B dialogue candidate; explicitly not D17/P8"
+      },
+      "D11A_follow_on": {
+        "pr": 4350,
+        "current_head_sha": "f3eaeb917059081b69f31978b7254479797a5abe",
+        "source_runs": [
+          49323424226,
+          49323442414
+        ],
+        "product_runs": [
+          49323424263,
+          49323442328
+        ],
+        "status": "PENDING_OR_QUEUED",
+        "prior_head_review_id": 6333794244,
+        "acceptance_boundary": "review was on superseded 27cb9da head; latest f3ea head has new pending/queued runs, no acceptance"
+      },
+      "D16B_voice_identity": {
+        "pr": 4349,
+        "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+        "run": 49315603495,
+        "status": "QUEUED",
+        "review_id": 6333810359,
+        "finding": "voice_fingerprint is checked before synthesis but not again after synthesis and before playback; successor fix waits for this frozen run to terminate"
+      }
+    },
+    "D17B_prerequisites": {
+      "run_3933": {
+        "id": 49289548082,
+        "status": "QUEUED",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      "run_4324": {
+        "id": 49263650054,
+        "status": "QUEUED",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      },
+      "receiver_parent_run": {
+        "id": 49321064000,
+        "status": "PENDING",
+        "head_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "jobs": 0
+      },
+      "current_receiver_admission": {
+        "id": 49321095437,
+        "status": "QUEUED",
+        "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "scope": "source-only; final build/install NOT_RUN"
+      }
+    },
+    "counts": {
+      "ceu_done": 33,
+      "ceu_total": 54,
+      "new_done": 0
+    },
+    "actions": "Consume only existing exact P8 runs 49289548082 and 49263650054; inspect both Windows/Ubuntu logs and JUnit after terminal completion. Then re-read 12 pinned inputs, 14 staged paths and live receiver preimages; compose only the P8 delta with file_publication.py and run the authorized source/native gate. Keep original P8 parity FAIL and V3-08 quality FAIL. Do not merge or promote D17-B/D17-C while prerequisites are queued. Meanwhile consume #4355's exact source+installed run and keep #4354 in D03-B only."
   }
 }
