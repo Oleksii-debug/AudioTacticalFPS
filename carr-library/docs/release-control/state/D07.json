@@ -1722,7 +1722,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T13:29:00Z",
+  "updated_utc": "2026-12-14T13:57:08.814Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -1832,5 +1832,47 @@
       "primary_log_counts": "Wire 36 strict receipts, 3075 executions each OS (not unique); framing Windows 47 receipts/1559 executions, Linux 49/1575; zero FAIL/SKIP in strict receipts. All four jobs success, exact donor checkout, all five postimages equal merge. Owner concurrently completed normal reception; no duplicate merge. Raw ZIPs not independently rehashed. No new CEU."
     },
     "updated_utc": "2026-12-14T13:20:00Z"
+  },
+  "res07_post_publish_process_control_apstep17_20261214": {
+    "status": "SOURCE_FIX_COMMITTED_EXACT_DUAL_OS_GATE_QUEUED",
+    "recorded_utc": "2026-12-14T13:57:08.814Z",
+    "gate_id": "D07-A",
+    "pr": 4342,
+    "previous_head_sha": "f27c4e7a8ccdf1176568f01876afe12409cbee3b",
+    "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "head_sha": "28bebbdb1b0cef1e63fc519f88a42865e726a237",
+    "tree_sha": "768c2058a93bc2f939188bff7585afaf87c500eb",
+    "paths": {
+      "carr-library/src/carr_library/transcription_exports.py": "edeb2328c926faf686492dd58d9e9be6bdc79276",
+      "carr-library/tests/test_transcription_exports.py": "ef3695db2e0dc1ec0c657598ae700d675cfa48b1",
+      ".github/workflows/res07-export-final-contents.yml": "adb171a5bc2b4c3e99b8c5975f09cb56fb2d9c90"
+    },
+    "defect": "After successful jobs.publish_noreplace return, published is set before result is built. A process-control exception during result construction leaves result=None; the old outer handler only added the already-published note when result was not None.",
+    "implementation": "Added a committed-destination predicate using published/result or verified stage-missing + destination-present + exact stage identity. Centralized deduplicated publication note. Both outer Exception and BaseException handlers now preserve the committed destination state; the inner post-move handler reuses the same note helper.",
+    "regression": "Parametrized KeyboardInterrupt, SystemExit and GeneratorExit injected at final result-dict construction after the atomic publication. Asserts the note, retained receipt completion SHA, byte-identical outputs, no temporary stage, and explicit retry refusal with FileExistsError.",
+    "exact_run": {
+      "id": 49302746344,
+      "head_sha": "28bebbdb1b0cef1e63fc519f88a42865e726a237",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151699062324,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151699062753,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_scope": "Source/test fix committed to the existing PR #4342 branch; no new branch or PR. No CI result is claimed yet. D07-A remains IN_PROGRESS; installed Windows, real ASR/audio, linguistic/acoustic quality and manual acceptance remain separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49302746344"
+    ],
+    "blocker": "Exact dual-OS source run is queued; no PASS yet. D07-A acceptance beyond this bounded source fix remains open.",
+    "next_action": "Consume run 49302746344 on exact head 28bebbdb1b0cef1e63fc519f88a42865e726a237; inspect Ubuntu and Windows jobs and complete logs/artifacts. Require the new three process-control regression cases and the existing export suite to PASS. Then re-read all receiver preimages and integrate only after exact-head source qualification; do not promote D07-A or D07-C."
   }
 }
