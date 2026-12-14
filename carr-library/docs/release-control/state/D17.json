@@ -1413,7 +1413,11 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7708933942",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
@@ -1496,8 +1500,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
-      "blocker": "Current direct receiver candidate #4380 has the CPU-only receipt correction, but exact dual-OS Source+Installed and RES-08 source jobs are queued, not PASS. Native Windows Job Object/child execution and authorized P8 trace with sealed inputs remain NOT_RUN. D17-C signed-product route remains blocked.",
-      "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and the five exact source workflows listed above. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity. Do not count duplicate run 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS, then re-read #2204 and all changed-path preimages and use expected-head protection. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route.",
+      "blocker": "#4380 static selector audit PASS (83/83 unique, zero duplicate, 14/14 D08 additions present), but selector coverage is incomplete until #4323/#4373 donate three absent tests. D03 reporting-context path is already selected but its file blob is stale relative to #4381 current head. Exact product Source+Installed and RES-08 source jobs are queued, not PASS. Native Windows Job Object/child execution and authorized P8 trace with sealed inputs remain NOT_RUN. D17-C signed-product route remains blocked.",
+      "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and all exact owner source workflows. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity; do not count duplicate run49350468376. The 83 selector union is unique and path-valid but not full donor coverage: #4323 and #4373 still contribute three absent test files, and the reporting-context test path is present with stale blobs relative to current #4381 head 5f667e8. Keep #4380 frozen until all current exact-head jobs are terminal; then re-read #2204 and donor preimages, receive only qualified source postimages, refresh the D03 test content without adding its path twice, add the three absent donor selectors once, and run a fresh exact-head Source+Installed gate on both OS. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route.",
       "updated_utc": "2026-12-14T17:21:21Z",
       "component_completions": [
         {
@@ -4992,7 +4996,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:53:51.871Z",
+  "updated_utc": "2026-12-14T18:06:11.545Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9832,5 +9836,31 @@
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false,
     "next_action": "Consume exact #4380 product Source+Installed run 49350451540, RES-08 source run 49350451297, and the five exact source workflows listed above. Inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and artifact identity. Do not count duplicate run 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS, then re-read #2204 and all changed-path preimages and use expected-head protection. D17-B remains IN_PROGRESS until exact source/installed and native owner evidence are accepted; P8 model trace still requires explicit authorization and sealed inputs. D17-C remains BLOCKED pending signed-product owner route."
+  },
+  "res15_apstep54_live_selector_and_d03_postimage_coverage_20261214": {
+    "status": "83_SELECTOR_UNIQUE_BUT_DONOR_COVERAGE_INCOMPLETE_AND_D03_BLOB_STALE",
+    "candidate_branch": "resonance/product-completion-live-ceu-union-83-20261214",
+    "candidate_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_count": 83,
+    "unique_count": 83,
+    "duplicate_count": 0,
+    "missing_file_paths_in_branch_tree": 0,
+    "d03_test_path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+    "d03_candidate_blob": "dbe20cd89ef552ac40e40899976ec317346cc58b",
+    "d03_latest_blob": "757d84d98ad54f24aea8cc61a17eef28058815a3",
+    "missing_donor_tests": [
+      "carr-library/tests/language_qualification/test_catalog.py",
+      "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "carr-library/tests/audio/test_res01_voice_final_admission.py"
+    ],
+    "disposition": "Keep #4380 frozen. After exact donor source PASS and scoped reception, refresh the D03 test content (do not duplicate its selector path), add the three missing donor tests exactly once, and rerun exact receiver Source+Installed on Windows and Ubuntu.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7708933942",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
+    ]
   }
 }
