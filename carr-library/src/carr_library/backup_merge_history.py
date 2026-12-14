@@ -4,6 +4,7 @@ These records never become live notes, settings, credentials or job authority.
 The canonical complete backup owns this producer like the existing historical
 backup producer; every retained byte remains checked on backup and restore.
 """
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -44,6 +45,20 @@ def _settle_read_stop(cancelled, primary, label):
         raise
 
 
+@contextmanager
+def _stop_after_close(manager, cancelled, label):
+    """Settle cancellation after an owned reader or inventory closes."""
+    primary = None
+    try:
+        with manager as resource:
+            yield resource
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _settle_read_stop(cancelled, primary, label)
+
+
 def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True,
                        separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
@@ -64,28 +79,23 @@ def copy_checked(source, target, entry, *, cancelled=lambda: False):
     target = local_path(target)
     target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     digest, count = sha256(), 0
-    primary = None
-    try:
-        with verified_reader(source, expected_identity=file_identity(before)) as incoming, target.open('xb') as outgoing:
-            while True:
-                check_stop(cancelled)
-                block = incoming.read(min(1024**2, before.st_size - count + 1))
-                if not block:
-                    break
-                count += len(block)
-                if count > before.st_size:
-                    raise ValueError('Merge input grew during copying.')
-                outgoing.write(block)
-                digest.update(block)
-            if count != before.st_size or digest.hexdigest() != entry['sha256']:
-                raise ValueError('Merge input content changed.')
-            outgoing.flush()
-            os.fsync(outgoing.fileno())
-    except BaseException as error:
-        primary = error
-        raise
-    finally:
-        _settle_read_stop(cancelled, primary, 'Merge history source copy')
+    with _stop_after_close(
+            verified_reader(source, expected_identity=file_identity(before)),
+            cancelled, 'Merge history source copy') as incoming, target.open('xb') as outgoing:
+        while True:
+            check_stop(cancelled)
+            block = incoming.read(min(1024**2, before.st_size - count + 1))
+            if not block:
+                break
+            count += len(block)
+            if count > before.st_size:
+                raise ValueError('Merge input grew during copying.')
+            outgoing.write(block)
+            digest.update(block)
+        if count != before.st_size or digest.hexdigest() != entry['sha256']:
+            raise ValueError('Merge input content changed.')
+        outgoing.flush()
+        os.fsync(outgoing.fileno())
 
 
 def _validate_manifest(value, *, cancelled=lambda: False):
@@ -132,7 +142,7 @@ def _archives(root, cancelled):
     local_path(base, exists=True)
     regular(base, directory=True)
     result = []
-    with os.scandir(base) as rows:
+    with _stop_after_close(os.scandir(base), cancelled, 'Merge history archive inventory') as rows:
         for row in rows:
             check_stop(cancelled)
             if len(result) >= MAX_ARCHIVES or not _HASH.fullmatch(row.name):
@@ -148,7 +158,7 @@ def state_paths(root, *, cancelled=lambda: False):
     for archive in _archives(root, cancelled):
         check_stop(cancelled)
         names = set()
-        with os.scandir(archive) as children:
+        with _stop_after_close(os.scandir(archive), cancelled, 'Merge history archive child inventory') as children:
             for child in children:
                 check_stop(cancelled)
                 if child.name not in {'manifest.json', 'files'} or child.name in names:
@@ -161,15 +171,10 @@ def state_paths(root, *, cancelled=lambda: False):
         before = regular(manifest_path)
         if before.st_nlink != 1 or not 0 < before.st_size <= MAX_MANIFEST:
             raise ValueError('Merge history manifest exceeds its bound.')
-        primary = None
-        try:
-            with verified_reader(manifest_path, expected_identity=file_identity(before)) as stream:
-                raw = stream.read(before.st_size + 1)
-        except BaseException as error:
-            primary = error
-            raise
-        finally:
-            _settle_read_stop(cancelled, primary, 'Merge history manifest read')
+        with _stop_after_close(
+                verified_reader(manifest_path, expected_identity=file_identity(before)),
+                cancelled, 'Merge history manifest read') as stream:
+            raw = stream.read(before.st_size + 1)
         if len(raw) != before.st_size or sha256(raw).hexdigest() != archive.name:
             raise ValueError('Merge history manifest identity differs.')
         value = _validate_manifest(json.loads(raw, object_pairs_hook=_unique_object,
@@ -185,7 +190,7 @@ def state_paths(root, *, cancelled=lambda: False):
                 raise ValueError('Merge history content identity has contradictory sizes.')
         check_stop(cancelled)
         observed = set()
-        with os.scandir(files) as members:
+        with _stop_after_close(os.scandir(files), cancelled, 'Merge history payload inventory') as members:
             for member in members:
                 check_stop(cancelled)
                 if member.name not in expected or member.name in observed:
