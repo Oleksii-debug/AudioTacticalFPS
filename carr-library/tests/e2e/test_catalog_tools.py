@@ -109,3 +109,58 @@ def test_cancelled_export_without_previous_file_creates_nothing(tmp_path):
         export_file.write_export(destination, 'Pending content',
                                  private_root=tmp_path / 'private', cancelled=lambda: True)
     assert not destination.exists() and list(tmp_path.glob('.research-export-*')) == []
+
+@pytest.mark.parametrize('phase', ['normal', 'none', 'stop', 'callback',
+                                   'primary', 'cleanup'])
+def test_catalog_report_settles_read_before_return(tmp_path, monkeypatch, phase):
+    from contextlib import contextmanager
+
+    app, workspace, collection = seed(tmp_path)
+    expected = app.catalog_report(workspace, collection=collection)
+    original_read = app.read
+    with original_read(workspace) as db:
+        original_rows = tuple(db.iterdump())
+    state = {'armed': True, 'late': False}
+    callback_error = RuntimeError('late cancellation callback failed')
+    cleanup_error = OSError('read cleanup failed')
+
+    @contextmanager
+    def read(scope):
+        try:
+            with original_read(scope) as db:
+                yield db
+        finally:
+            if state['armed']:
+                state['late'] = True
+                if phase == 'cleanup':
+                    raise cleanup_error
+
+    def cancelled():
+        if state['late'] and phase in ('callback', 'primary'):
+            raise callback_error
+        return state['late'] and phase in ('stop', 'cleanup')
+
+    monkeypatch.setattr(app, 'read', read)
+    if phase == 'stop':
+        with pytest.raises(TimeoutError, match='Catalog report cancelled'):
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+    elif phase == 'callback':
+        with pytest.raises(RuntimeError) as caught:
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+        assert caught.value is callback_error
+    elif phase == 'primary':
+        with pytest.raises(ValueError):
+            app.catalog_report(workspace, collection='foreign-collection', cancelled=cancelled)
+    elif phase == 'cleanup':
+        with pytest.raises(OSError) as caught:
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+        assert caught.value is cleanup_error
+    else:
+        callback = None if phase == 'none' else cancelled
+        assert app.catalog_report(workspace, collection=collection, cancelled=callback) == expected
+    assert state['late']
+    state.update(armed=False, late=False)
+    assert app.catalog_report(workspace, collection=collection, cancelled=cancelled) == expected
+    with original_read(workspace) as db:
+        assert tuple(db.iterdump()) == original_rows
+
