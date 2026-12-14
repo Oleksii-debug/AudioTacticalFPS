@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "scope": "Actual local Linux ordinary LibraryToolsDialog/LibraryApp/SQLite/disk publisher, all 40 exact prior catalog settlement cases on materially changed prepared combined scope; controlled wx and host, not real native Windows.",
+  "candidate_sha": "2ce845aa54f43382a7c67f4fcb125de3541df7e3",
+  "candidate_tree": "98b08d4f03b9d90c4d698123c8601a829584d0cb",
+  "receiver_sha": "615e279a75beff9849664130ccd8a6c4c6493952",
+  "original_preparation": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4268#issuecomment-7692264018",
+  "artifact": {
+    "id": 16715140965,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "zip_bytes": 3278921,
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "zip_crc": "PASS",
+    "zip_entries": 12,
+    "wheel_bytes": 3309738,
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "wheel_crc": "PASS",
+    "record_rows": 628,
+    "verified_hashed_rows": 627,
+    "record_self_row": "unhashed",
+    "bad_rows": 0
+  },
+  "exact_overlays": [
+    {
+      "path": "carr_library/research/export_file.py",
+      "preimage": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "postimage": "fa2caee8a1a71620d70676db95a73c1ff2da0f71",
+      "pre_post_git_hash_checked": true
+    },
+    {
+      "path": "carr_library/research/review_matrix.py",
+      "preimage": "a0a1c634838ef23785efef64754b1b479dd92384",
+      "postimage": "95d12c23502f122668280240a552c343372bc15b",
+      "pre_post_git_hash_checked": true
+    },
+    {
+      "path": "carr_library/research/topic_search.py",
+      "preimage": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "postimage": "b49c8d326ba15585eda14eb263586841b4a2a28f",
+      "pre_post_git_hash_checked": true
+    },
+    {
+      "path": "carr_library/ui/catalog_tools_dialog.py",
+      "preimage": "4cd50179973ab3d8ada698ec3108086cf11a3139",
+      "postimage": "47b32cca695f554e04c7c7ea7b2d599a6b54b7e3",
+      "pre_post_git_hash_checked": true
+    },
+    {
+      "path": "carr_library/ui/export_destination.py",
+      "preimage": "2cc82eff08eb95c4b7045456e6310092e1f97e2b",
+      "postimage": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+      "pre_post_git_hash_checked": true
+    }
+  ],
+  "test": {
+    "path": "carr-library/tests/ui/test_res11_catalog_picker_settlement.py",
+    "blob": "2f0996208c7cb95ae9ae8efa962ab95b096baa90",
+    "sha256": "3ed42755a2a563e7242d9fa6f38685ea7b6b7a040e297261b9d6367549c529c1",
+    "bytes": 16839
+  },
+  "environment": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "sqlite": "3.46.1",
+    "offline_env": true,
+    "full_checkout": "BLOCKED_GITHUB_DNS",
+    "wx": "controlled peers"
+  },
+  "reproduction": "Download and verify original artifact/embedded wheel; extract wheel; replace the five named source files with exact candidate Git blobs after checking preimages and postimages. Use the exact test module from candidate. PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 PYTHONPATH=<extracted-wheel> python -m pytest -q -p no:cacheprovider <exact-test> --junitxml=<receipt> --basetemp=<disposable>. Actual runner used pytest.main with these args and audited Python source file opens plus sys.modules. No package install or new build.",
+  "result": {
+    "pass": 40,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "exit": 0,
+    "pytest_reported_seconds": 4.12,
+    "deprecation_warnings": 1456,
+    "cases": [
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[false-close-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[false-close-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[raise-close-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[raise-close-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[path-and-close-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[path-and-close-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[show-and-close-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[show-and-close-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[cancel-close-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[cancel-close-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[scope-change-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_matrix_picker_settlement_blocks_work_and_retry_reopens[scope-change-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-picker-show-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-picker-show-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-picker-destroy-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-picker-destroy-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-confirmation-show-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-confirmation-show-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-confirmation-destroy-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[accepted-confirmation-destroy-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-picker-show-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-picker-show-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-picker-destroy-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-picker-destroy-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-confirmation-show-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-confirmation-show-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-confirmation-destroy-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_export_reentrant_modal_keeps_single_admission[failed-confirmation-destroy-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-idle-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-idle-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-queued-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-queued-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-committed-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-committed-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-idle-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-idle-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-queued-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-queued-uk]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-committed-en]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-committed-uk]",
+        "status": "PASS"
+      }
+    ],
+    "log_sha256": "421d997db4da101fa5081766d6e6bc1358f2bbda8d792d9166eb1fbb108f504e",
+    "junit_sha256": "eaf53bdca056ce754b104187ec0b77b099b519de7995865f930c130c8b220e4f",
+    "junit_git_blob": "d5a0e05af569b9007418c8194768e8e52ab7e22e",
+    "raw_junit_published": false
+  },
+  "identity": {
+    "actual_loaded_count": 61,
+    "actual_manifest_sha256": "a6fbee89c7a438c61fe552b4897f71fd23031759284730d21b25f4da4ecd5592",
+    "canonical_bytes": 5000,
+    "actual_fnv64": "cdb83e70eb7a780b",
+    "expected_fnv64": "cdb83e70eb7a780b",
+    "git_manifest": {
+      "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "carr_library/audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "carr_library/backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "carr_library/catalog/_filetype/archive.py": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "carr_library/catalog/_filetype/base.py": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "carr_library/catalog/intake.py": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "carr_library/catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "carr_library/catalog/office_archive.py": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "carr_library/catalog/registration.py": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "carr_library/citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "carr_library/citations/file_pdf_attestation.py": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+      "carr_library/citations/historical.py": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "carr_library/citations/pdf_review_attestation.py": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "carr_library/citations/printed_label_attestation.py": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "carr_library/citations/streamed_text_attestation.py": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+      "carr_library/citations/text_attestation.py": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "carr_library/extract/document_formats.py": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "carr_library/extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+      "carr_library/extract/ocr_languages.py": "32f10563a4f9c98e641b67546f5565f65f02153f",
+      "carr_library/extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+      "carr_library/extract/ocr_process.py": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "carr_library/extract/ocr_runtime.py": "27b61f816447d0cdd100512cbd51d6a8fba7a4bc",
+      "carr_library/extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda",
+      "carr_library/extract/pinned_tessdata.py": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "carr_library/ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "carr_library/ingest/retained_assets.py": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "carr_library/ingest/source_profiles.py": "d5331a2949bd16c8317a71af9b4e7d5dcc31f7fc",
+      "carr_library/ingest/streamed_text.py": "9da3900d993b042793af46c47315299fb32588fb",
+      "carr_library/ingest/worker.py": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "carr_library/reader/context.py": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "carr_library/research/academic_library.py": "6027cc7e434b95084b1fda5a1fe2799fc27f67f3",
+      "carr_library/research/anchored_export.py": "3e2850dd4cd3a40ec7c5a56a28ca3c5237601aa3",
+      "carr_library/research/evidence_export.py": "025bde66e4a25cd49c4f30f773bfaedc65a1827b",
+      "carr_library/research/export_file.py": "fa2caee8a1a71620d70676db95a73c1ff2da0f71",
+      "carr_library/research/review_matrix.py": "95d12c23502f122668280240a552c343372bc15b",
+      "carr_library/research/saved_evidence.py": "9c3e0e950c429c7e8714687c7e4137103e6aa806",
+      "carr_library/research/saved_topic_query.py": "313646b3e1174938c5c8918932084d4b0d487021",
+      "carr_library/research/span_snapshot.py": "7ecf067d8e3380cd58f92c334b4ca57a187ae587",
+      "carr_library/research/topic_search.py": "b49c8d326ba15585eda14eb263586841b4a2a28f",
+      "carr_library/research/topic_tree.py": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+      "carr_library/search/literal.py": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "carr_library/search/ranking.py": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+      "carr_library/search/thematic.py": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "carr_library/storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "carr_library/storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "carr_library/storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "carr_library/ui/catalog_tools_dialog.py": "47b32cca695f554e04c7c7ea7b2d599a6b54b7e3",
+      "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+      "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+    },
+    "identity_check": "All 61 exact Git blob IDs reconstructed from nontruncated candidate tree; actual canonical manifest digest/length/count match. Local actual retained_assets blob independently reprinted after correcting a transcription error."
+  },
+  "log_summary": "40 passed, 1456 warnings in 4.12s; loaded first-party files 61; pytest exit 0. Warnings are Python 3.13 PureWindowsPath.is_reserved deprecation, not test skips or failures.",
+  "limits": "No new tests authored or acceptance thresholds changed. Existing 40 cases re-executed because 3 actual loaded dependencies materially changed (export_file, review_matrix, topic_search). No actual native Windows/NVDA, full current installed candidate, P8/V3-08 inference, branch/ref movement, release acceptance or new CEU. Separate notebook and matrix consumer scopes and exact pending dual-OS gates remain required."
+}
