@@ -484,7 +484,7 @@
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341",
     "updated_utc": "2026-12-14T13:30:07.010Z"
   },
-  "updated_utc": "2026-12-14T20:10:51.222Z",
+  "updated_utc": "2026-12-14T20:20:36.404Z",
   "res11_catalog_report_live_receiver_reconciliation_20261214": {
     "status": "SUPERSEDED_BY_RECEIVER_PR_4341",
     "gate": "D11-A",
@@ -1690,5 +1690,27 @@
     ],
     "live_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
     "next_action": "Do not count #4192 run 49381100069. Keep #4350 as the sole D11 owner and preserve its queued exact-head source/product runs. After terminal outcomes, inspect both OS logs/JUnit and installed-wheel evidence; re-read #4350 and live #2204 head 26df3ea. The previous #4350 composition was based on 45d5af1 and is now stale relative to the live receiver; recompose only after its current runs terminate, then require fresh exact-head source+installed qualification. D11-A/B/C remain DONE; this hardening does not promote or reopen a CEU."
+  },
+  "res15_apstep32_d11_designated_owner_rebase_wait_20261214": {
+    "recorded_utc": "2026-12-14T20:20:36.404Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "designated_pr": 4350,
+    "designated_head": "3cf10729357d108c0d71ea54de8135512ff1d559",
+    "recorded_base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "live_receiver_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+    "previous_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "product_run": {
+      "id": 49383207228,
+      "status": "pending",
+      "head_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+      "jobs": []
+    },
+    "exact_head_run_snapshot": null,
+    "duplicate_pr4192": {
+      "state": "closed",
+      "superseded_by": 4350,
+      "run_not_counted": 49381100069
+    },
+    "next_action": "Keep #4350 head frozen until its exact-head source and product runs reach terminal. The recorded base 9161bd3 and prior receiver 45d5af1 are stale. After terminal runs, re-read all nine #4350 changed-file preimages at live receiver bb3a133 and recompose only non-overlapping accepted postimages using expected-head protection. Require fresh exact-head Source+Installed product qualification. D11-A/B/C remain DONE."
   }
 }
