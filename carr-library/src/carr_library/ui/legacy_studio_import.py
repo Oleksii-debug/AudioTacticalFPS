@@ -29,21 +29,15 @@ _LABELS = {
 
 
 def import_canonical_project(dialog, event=None):
-    if dialog.busy or dialog.closed or not dialog._unsaved():
+    if dialog.busy or dialog.closed or dialog.close_pending:
         return
-    if not dialog._stop_for_project_change():
+    # Only a new explicit import may clear the preceding operation's Stop.
+    dialog.cancelled.clear()
+    if (not dialog._unsaved() or dialog.cancelled.is_set() or dialog.busy
+            or dialog.closed or dialog.close_pending):
         return
-    wx = dialog.wx
-    tr = dialog_translator(getattr(dialog, 'parent', None), _LABELS)
-    picker = wx.FileDialog(dialog.dialog, tr('Choose a canonical Studio project or retained project JSON'),
-        wildcard=tr('Project JSON (*.json)|*.json|All files|*'),
-        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-    try:
-        if picker.ShowModal() != wx.ID_OK:
-            return
-        selected = Path(picker.GetPath()).absolute()
-    finally:
-        picker.Destroy()
+    if not dialog._stop_for_project_change() or dialog.cancelled.is_set():
+        return
     original = dialog.controller
     original_id, original_root = original.project_id, original.private_root
 
@@ -53,8 +47,27 @@ def import_canonical_project(dialog, event=None):
                 and original.project_id == original_id
                 and original.private_root == original_root)
 
+    def admitted():
+        return current() and not dialog.busy and not dialog.cancelled.is_set()
+
+    if not admitted():
+        return
+    wx = dialog.wx
+    tr = dialog_translator(getattr(dialog, 'parent', None), _LABELS)
+    picker = wx.FileDialog(dialog.dialog, tr('Choose a canonical Studio project or retained project JSON'),
+        wildcard=tr('Project JSON (*.json)|*.json|All files|*'),
+        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    try:
+        if not admitted() or picker.ShowModal() != wx.ID_OK or not admitted():
+            return
+        selected = Path(picker.GetPath()).absolute()
+    finally:
+        picker.Destroy()
+    if not admitted():
+        return
+
     def inspected(result):
-        if not current() or dialog.cancelled.is_set():
+        if not admitted():
             return
         path, digest, source = result
         # A retained path is only a label. Every sound file is selected anew;
@@ -62,29 +75,37 @@ def import_canonical_project(dialog, event=None):
         input_sources, roots = {}, set()
         for scene in source['scenes']:
             for cue in scene['cues']:
-                if not current():
+                if not admitted():
                     return
                 picker = wx.FileDialog(dialog.dialog,
                     tr('Choose current PCM sound for {scene} / {cue}', scene=scene['title'], cue=cue['id']),
                     wildcard=tr('PCM WAV/RF64 (*.wav)|*.wav|All files|*'),
                     style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 try:
-                    if picker.ShowModal() != wx.ID_OK:
+                    if not admitted() or picker.ShowModal() != wx.ID_OK or not admitted():
                         return
                     file = Path(picker.GetPath()).absolute()
                 finally:
                     picker.Destroy()
+                if not admitted():
+                    return
                 input_sources[scene['id'] + ':' + cue['id']] = file
                 roots.add(file.parent)
-        if not current():
+        if not admitted():
             return
         selection = dialog.voice.GetSelection()
+        if not admitted():
+            return
         available = tuple(row for row in dialog.voice_rows if row.get('available', True))
         voice = (dialog.voice_rows[selection]['id'] if 0 <= selection < len(dialog.voice_rows)
                  else original.voice)
         language = dialog.language.GetValue()
+        if not admitted():
+            return
         voices, known = {}, {row['id'] for row in available}
         for role in source['roles']:
+            if not admitted():
+                return
             if not role['voice_id'] or role['voice_id'] in known or not available:
                 continue
             choices = [tr('Keep the saved voice identifier; configure it before rendering')]
@@ -94,16 +115,18 @@ def import_canonical_project(dialog, event=None):
                    'Keep its exact identifier or explicitly choose a local replacement.', role=role['name']),
                 tr('Imported role voice'), choices)
             try:
-                if chooser.ShowModal() != wx.ID_OK:
+                if not admitted() or chooser.ShowModal() != wx.ID_OK or not admitted():
                     return
                 chosen = chooser.GetSelection()
+                if not admitted():
+                    return
                 if not 0 <= chosen < len(choices):
                     raise ValueError(tr('Choose a valid local voice mapping.'))
                 if chosen:
                     voices[role['id']] = available[chosen - 1]['id']
             finally:
                 chooser.Destroy()
-        if not current():
+        if not admitted():
             return
         dialog._run(tr('Reviewing the selected canonical project and sound inputs'),
             lambda: review_project(path, private_root=original_root, default_voice=voice,
@@ -112,10 +135,10 @@ def import_canonical_project(dialog, event=None):
                 expected_sha256=digest, cancelled=dialog.cancelled.is_set), reviewed)
 
     def reviewed(proposal):
-        if not current() or dialog.cancelled.is_set():
+        if not admitted():
             return
         dialog._show_text(tr('Review imported production script'), proposal.script)
-        if not current():
+        if not admitted():
             return
         question = wx.MessageDialog(dialog.dialog,
             tr('Create a new library audio project from this reviewed script?\n\n'
@@ -129,10 +152,10 @@ def import_canonical_project(dialog, event=None):
                language=proposal.default_language, count=len(proposal.assets)),
             tr('Import canonical Studio project'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
-            accepted = question.ShowModal() == wx.ID_YES
+            accepted = admitted() and question.ShowModal() == wx.ID_YES
         finally:
             question.Destroy()
-        if not accepted or not current():
+        if not accepted or not admitted():
             return
 
         def publish():
