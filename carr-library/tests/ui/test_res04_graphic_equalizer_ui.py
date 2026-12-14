@@ -405,3 +405,88 @@ def test_failed_preview_settlement_allows_corrected_retry(wx_peer, language):
     result = audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
                                                   on_ready=ready)
     assert graphic_equalizer_settings(result.effects) == ((4, 0, 0, 0, 0, 0, 0, 0, 0, 0), False)
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_reset_never_previews_partially_reset_fields(wx_peer, language):
+    wx, _ = wx_peer
+    preset = graphic_equalizer_preset((2, 3, 4, 0, 0, 0, 0, 0, 0, 0), name='Retained')
+    original = preset.to_text()
+    def ready(dialog, entries, bypass, buttons, status):
+        setter = entries[0].ChangeValue
+        def nested(value):
+            setter(value)
+            buttons['preview'].handlers[wx.EVT_BUTTON](None)
+        entries[0].ChangeValue = nested
+        buttons['reset'].handlers[wx.EVT_BUTTON](None)
+        assert dialog.IsModal()
+        assert all(entry.GetValue() == '0' for entry in entries)
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+    result = audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                                                 on_ready=ready)
+    assert graphic_equalizer_settings(result.effects) == ((0,) * 10, False)
+    assert preset.to_text() == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_gain_step_never_previews_before_step_settles(wx_peer, language):
+    wx, _ = wx_peer
+    preset = graphic_equalizer_preset((2, 3, 0, 0, 0, 0, 0, 0, 0, 0), name='Retained')
+    original = preset.to_text()
+    def ready(dialog, entries, bypass, buttons, status):
+        getter = entries[0].GetValue
+        called = False
+        def nested():
+            nonlocal called
+            if not called:
+                called = True
+                buttons['preview'].handlers[wx.EVT_BUTTON](None)
+            return getter()
+        entries[0].GetValue = nested
+        key(entries[0], wx, wx.WXK_UP)
+        assert dialog.IsModal() and entries[0].GetValue() == '2.5'
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+    result = audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                                                 on_ready=ready)
+    assert graphic_equalizer_settings(result.effects) == ((2.5, 3, 0, 0, 0, 0, 0, 0, 0, 0), False)
+    assert preset.to_text() == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('operation', ['step-read', 'step-write', 'reset-write', 'reset-bypass'])
+def test_dismissed_edit_stops_native_updates(wx_peer, language, operation):
+    wx, _ = wx_peer
+    preset = graphic_equalizer_preset((2, 3, 0, 0, 0, 0, 0, 0, 0, 0), name='Retained')
+    original = preset.to_text()
+    def ready(dialog, entries, bypass, buttons, status):
+        late = []
+        def guard(control, name):
+            method = getattr(control, name)
+            def checked(*args):
+                if not dialog.IsModal():
+                    late.append(name)
+                return method(*args)
+            setattr(control, name, checked)
+        for control in (*entries, bypass, status):
+            for name in ('ChangeValue', 'SetValue', 'SetFocus'):
+                guard(control, name)
+        target = bypass if operation == 'reset-bypass' else entries[0]
+        name = 'GetValue' if operation == 'step-read' else 'SetValue' if target is bypass else 'ChangeValue'
+        method = getattr(target, name)
+        def retire(*args):
+            value = method(*args)
+            dialog.EndModal(wx.ID_CANCEL)
+            return value
+        setattr(target, name, retire)
+        if operation.startswith('step'):
+            key(entries[0], wx, wx.WXK_UP)
+        else:
+            buttons['reset'].handlers[wx.EVT_BUTTON](None)
+        assert late == []
+    assert audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                                                on_ready=ready) is None
+    assert preset.to_text() == original
+    def reopen(dialog, entries, bypass, buttons, status):
+        assert entries[0].GetValue() == '2' and entries[1].GetValue() == '3'
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+    assert audio_effects.edit_graphic_equalizer(None, existing=preset, language=language,
+                                                on_ready=reopen) is preset

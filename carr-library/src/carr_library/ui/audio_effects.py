@@ -159,7 +159,7 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     settings = None if existing is None else graphic_equalizer_settings(existing.effects)
     gains, bypassed = settings if settings is not None else ((0,) * len(GRAPHIC_EQ_FREQUENCIES), False)
     accepted = None
-    accepting = False
+    settling = False
     dialog = wx.Dialog(parent, title=tr('Graphic equalizer preset'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName(tr('Graphic equalizer preset'))
@@ -194,41 +194,66 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 10)
 
     def adjust(event, control):
-        if accepting or not dialog.IsModal():
+        nonlocal settling
+        if settling or not dialog.IsModal():
             return
-        key = event.GetKeyCode()
-        if event.GetModifiers() or key not in (wx.WXK_UP, wx.WXK_DOWN):
-            event.Skip()
-            return
+        settling = True
         try:
+            key = event.GetKeyCode()
+            modifiers = event.GetModifiers()
+            if not dialog.IsModal():
+                return
+            if modifiers or key not in (wx.WXK_UP, wx.WXK_DOWN):
+                event.Skip()
+                return
             from ..audio.models import number
-            gain = number(float(control.GetValue()), GRAPHIC_EQ_MIN_GAIN,
+            value = control.GetValue()
+            if not dialog.IsModal():
+                return
+            gain = number(float(value), GRAPHIC_EQ_MIN_GAIN,
                           GRAPHIC_EQ_MAX_GAIN, 'Graphic equalizer gain')
             gain = min(GRAPHIC_EQ_MAX_GAIN, max(GRAPHIC_EQ_MIN_GAIN,
                        gain + (GRAPHIC_EQ_STEP if key == wx.WXK_UP else -GRAPHIC_EQ_STEP)))
             control.ChangeValue(_gain_text(gain))
-            status.ChangeValue(tr('Gain is now {gain} dB.', gain=_gain_text(gain)))
+            if dialog.IsModal():
+                status.ChangeValue(tr('Gain is now {gain} dB.', gain=_gain_text(gain)))
         except (ValueError, TypeError):
-            status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
-            status.SetFocus()
+            if dialog.IsModal():
+                status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
+                if dialog.IsModal():
+                    status.SetFocus()
+        finally:
+            settling = False
 
     for control in entries:
         control.Bind(wx.EVT_KEY_DOWN, lambda event, field=control: adjust(event, field))
 
     def reset(event):
-        if accepting or not dialog.IsModal():
+        nonlocal settling
+        if settling or not dialog.IsModal():
             return
-        for control in entries:
-            control.ChangeValue('0')
-        bypass.SetValue(False)
-        status.ChangeValue(tr('All bands are at zero and bypassed.'))
-        entries[0].SetFocus()
+        # Native setters can dispatch nested Preview or Cancel. Do not review
+        # partially reset gains, or address controls in a dismissed dialog.
+        settling = True
+        try:
+            for control in entries:
+                control.ChangeValue('0')
+                if not dialog.IsModal():
+                    return
+            bypass.SetValue(False)
+            if not dialog.IsModal():
+                return
+            status.ChangeValue(tr('All bands are at zero and bypassed.'))
+            if dialog.IsModal():
+                entries[0].SetFocus()
+        finally:
+            settling = False
 
     def accept(event):
-        nonlocal accepted, accepting
-        if accepting or not dialog.IsModal():
+        nonlocal accepted, settling
+        if settling or not dialog.IsModal():
             return
-        accepting = True
+        settling = True
         try:
             # Native field access may dispatch a nested event. A dismissed
             # dialog cannot authorize a preview, and a nested Preview/Reset
@@ -253,7 +278,7 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
                 if dialog.IsModal():
                     status.SetFocus()
         finally:
-            accepting = False
+            settling = False
 
     row, buttons = wx.BoxSizer(wx.HORIZONTAL), {}
     for key, identifier, label, handler in (
