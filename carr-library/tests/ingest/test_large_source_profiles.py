@@ -16,6 +16,10 @@ from carr_library.catalog.intake import MAX_BYTES
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest.file_pdf import _BoundedReader, MAX_READ_BYTES, inspect_pdf, open_pdf
 from carr_library.ingest.file_pdf_ingest import FilePdfIngest
+from carr_library.ingest import file_pdf_ingest as mod
+from carr_library.storage.revisions import Storage
+from pypdf import PdfWriter
+from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
 from carr_library.ingest.source_profiles import (
     LargeTextProfile, PdfProfile, profile_from_value, profile_from_config, is_large)
 from carr_library.ingest.streamed_text import TextProfile, inspect_text, FRAGMENT_CHARS
@@ -570,3 +574,96 @@ def test_attempt_releases_callback_on_all_exit_paths(pdf_attempt_harness, mode):
             expected = 'complete'
         assert obj.run('library',key,'root','file.pdf',cancelled=callback)['state'] == expected
     assert obj._cancelled is idle
+
+
+# Actual parser, journal, and revision-storage regression; inject Stop only.
+
+def make_pdf(path):
+    writer = PdfWriter()
+    font = DictionaryObject({NameObject('/Type'): NameObject('/Font'),NameObject('/Subtype'): NameObject('/Type1'),NameObject('/BaseFont'): NameObject('/Helvetica')})
+    fontref = writer._add_object(font)
+    for value in ('First retained page.', 'Second resumed page.'):
+        page = writer.add_blank_page(width=600,height=800)
+        page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):DictionaryObject({NameObject('/F1'):fontref})})
+        stream=DecodedStreamObject();stream.set_data(b'BT /F1 16 Tf 40 700 Td ('+value.encode('ascii')+b') Tj ET')
+        page[NameObject('/Contents')]=writer._add_object(stream)
+    with path.open('wb') as out: writer.write(out)
+    writer.close()
+    return path
+
+@pytest.mark.parametrize('point',['parser-close','transaction-entry','after-insert'])
+def test_cancelled_start_never_admits_real_pdf(tmp_path,monkeypatch,point):
+    src=make_pdf(tmp_path/'source.pdf'); original=sha256(src.read_bytes()).hexdigest()
+    storage=Storage(tmp_path/'catalog.sqlite'); importer=mod.FilePdfIngest(tmp_path/'journal.sqlite',storage,profile=PdfProfile(1024**2))
+    stop=False
+    def cancelled(): return stop
+    if point=='parser-close':
+        opened=importer._open
+        @contextmanager
+        def at_close(*args,**kw):
+            nonlocal stop
+            with opened(*args,**kw) as source: yield source
+            stop=True
+        monkeypatch.setattr(importer,'_open',at_close)
+    elif point=='transaction-entry':
+        transaction=importer.transaction
+        @contextmanager
+        def at_entry():
+            nonlocal stop
+            with transaction():
+                stop=True
+                yield
+        monkeypatch.setattr(importer,'transaction',at_entry)
+    else:
+        get_job=importer._job
+        def after_insert(*args):
+            nonlocal stop
+            result=get_job(*args);stop=True;return result
+        monkeypatch.setattr(importer,'_job',after_insert)
+    try:
+        with pytest.raises(InterruptedError): importer.start('library','edition',tmp_path,src.name,cancelled=cancelled)
+        assert importer.db.execute('SELECT count(*) FROM job').fetchone()[0]==0
+        assert not importer.db.in_transaction
+    finally:
+        importer.close();storage.close()
+    with closing(sqlite3.connect(tmp_path/'journal.sqlite')) as reopened:
+        assert reopened.execute('SELECT count(*) FROM job').fetchone()==(0,)
+    assert sha256(src.read_bytes()).hexdigest()==original
+
+
+def test_real_checkpoint_retry_and_resume(tmp_path,monkeypatch):
+    src=make_pdf(tmp_path/'source.pdf'); original=sha256(src.read_bytes()).hexdigest()
+    storage=Storage(tmp_path/'catalog.sqlite'); importer=mod.FilePdfIngest(tmp_path/'journal.sqlite',storage,profile=PdfProfile(1024**2))
+    calls=[]; extract=mod._extract_page_document
+    def observed(reader,doc,ordinal,*args,**kw):
+        calls.append(ordinal);return extract(reader,doc,ordinal,*args,**kw)
+    monkeypatch.setattr(mod,'_extract_page_document',observed)
+    try:
+        key=importer.start('library','edition',tmp_path,src.name)
+        assert importer.start('library','edition',tmp_path,src.name)==key
+        first=importer.run('library',key,tmp_path,src.name,max_steps=1)
+        assert first['state']=='pending' and first['completed']==1,first
+        checkpoint=tuple(importer.db.execute('SELECT ordinal,payload,digest FROM checkpoint').fetchone())
+        assert checkpoint[2]==sha256(checkpoint[1].encode()).hexdigest()
+        assert json.loads(checkpoint[1])['raw_text']=='First retained page.'
+        stopped=importer.run('library',key,tmp_path,src.name,cancelled=lambda:True)
+        assert stopped['state']=='cancelled' and stopped['completed']==1,stopped
+        importer.retry('library',key)
+        with closing(sqlite3.connect(tmp_path/'journal.sqlite')) as reopened:
+            assert reopened.execute('SELECT state FROM job WHERE id=?',(key,)).fetchone()==('pending',)
+            assert reopened.execute('SELECT ordinal,payload,digest FROM checkpoint').fetchall()==[checkpoint]
+        final=importer.run('library',key,tmp_path,src.name)
+        assert final['state']=='complete' and final['completed']==2,final
+        assert tuple(importer.db.execute('SELECT ordinal,payload,digest FROM checkpoint WHERE ordinal=1').fetchone())==checkpoint
+        assert calls==[1,2],calls
+        storage.check()
+        assert tuple(storage.db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',('library','edition')).fetchone())==(key,)
+    finally:
+        importer.close(); storage.close()
+    with closing(sqlite3.connect(tmp_path/'catalog.sqlite')) as reopened:
+        assert reopened.execute('SELECT raw FROM page ORDER BY ordinal').fetchall()==[('First retained page.',),('Second resumed page.',)]
+        assert reopened.execute('SELECT revision FROM sealed').fetchall()==[(key,)]
+    with closing(sqlite3.connect(tmp_path/'journal.sqlite')) as reopened:
+        assert reopened.execute('SELECT state FROM job WHERE id=?',(key,)).fetchone()==('complete',)
+        assert reopened.execute('SELECT ordinal,payload,digest FROM checkpoint ORDER BY ordinal').fetchall()[0]==checkpoint
+    assert sha256(src.read_bytes()).hexdigest()==original
