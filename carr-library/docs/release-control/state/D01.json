@@ -988,7 +988,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T22:18:37Z",
+  "updated_utc": "2026-12-14T23:17:36Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1420,21 +1420,27 @@
     ]
   },
   "res01_named_transfer_receipt_20261214": {
-    "status": "SOURCE_FIX_COMMITTED_AWAITING_CI",
+    "status": "EXACT_DONOR_DUAL_OS_SOURCE_PASS_COMPOSED_RECEIVER_QUALIFICATION_PENDING",
     "gate": "D01-A",
     "candidate_sha": "d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
     "receiver_base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
     "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
     "pending_run": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561"
+      49363896893,
+      49369257300,
+      49369257292
     ],
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/d51f87eebcf2406aea7341f38c6686ce32a051da...d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/d51f87eebcf2406aea7341f38c6686ce32a051da...d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561/job/151853632696",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561/job/151853632166",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/07eb216d1417814f88c3b1351a9d65162ca857f8"
     ],
-    "verified_scope": "NamedOpenVoiceEngine.synthesize discarded the SHA-256 returned by the direct transfer; same-geometry replaced PCM between transfer receipt and first raw reader was published at volume 1 and .5. Isolated Linux CPython 3.13.5 exact method-body replay with deterministic runtime, reader/publisher fixtures and real synthetic PCM: baseline 2 unchanged controls PASS, 2 substitutions wrongly published; proposed guard 2 controls PASS, 2 substitutions rejected without output. Committed guard also rejects missing/malformed receipt. Full repository, native Windows, model and human checks NOT_RUN. Two permanent parameterized tests added; existing synthetic transfer doubles return the real digest. Exactly 3 file postimages read back; no overlap with #4299 effective eight paths. No CEU promoted.",
+    "verified_scope": "NamedOpenVoiceEngine.synthesize discarded the SHA-256 returned by the direct transfer; same-geometry replaced PCM between transfer receipt and first raw reader was published at volume 1 and .5. Isolated Linux CPython 3.13.5 exact method-body replay with deterministic runtime, reader/publisher fixtures and real synthetic PCM: baseline 2 unchanged controls PASS, 2 substitutions wrongly published; proposed guard 2 controls PASS, 2 substitutions rejected without output. Committed guard also rejects missing/malformed receipt. Full repository, native Windows, model and human checks NOT_RUN. Two permanent parameterized tests added; existing synthetic transfer doubles return the real digest. Exactly 3 file postimages read back; no overlap with #4299 effective eight paths. No CEU promoted.\n2026-12-14T23:17:36Z: exact donor source CI PASS on Linux and Windows, 1951 each; both required modules explicitly selected. Three postimages read back in frozen successor #4400; live #2204 retains preimages. Source-only receipt, not actual inference/quality.",
     "preimages": {
       "carr-library/src/carr_library/audio/kx47_named_voice.py": "99fb5f924e350b3738898aa6a7efc584eb2a266e",
       "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": "dc7dcff500be41577eec44f1ec3b66c34f1be105",
@@ -1452,9 +1458,34 @@
       "harness_sha256": "f57b1efb8646382287637960b4c0b4cb48be8bb1cea15df97c9f7443fd910a73",
       "log_sha256": "b16ed9d952d58b510f26818ebe897327d446a39cc2a96225ca0377a2de6550de"
     },
-    "blocker": "Natural dual-OS source qualification 49345937561 queued. #4299 and #4356 still queued. D01-A authorized actual runtime/model/reference/output rights and actual OpenVoice inference absent; D01-C independent quality/human assessment absent. No full repo test or final build.",
-    "next_action": "Consume exact #4373 run 49345937561, inspect primary logs/JUnit and fix any real fixture incompatibilities without relaxing tests. Reconcile three blobs with latest #2204, receive only qualified scope. Independently consume prior #4299 and #4356 gates; do not duplicate CI. Keep D01-A/C blocked until actual authorized evidence.",
-    "updated_utc": "2026-12-14T17:18:06Z"
+    "blocker": "Exact integrated Source+Installed still pending; #4299 dialogue 49311217848 queued on both OS. Actual authorized OpenVoice runtime/model/reference/output rights and independent held-out acoustic quality absent.",
+    "next_action": "Consume existing #4389/#4393/#4400 exact integrated source/installed qualification and #4299 dialogue; preserve D08 composition and newer receiver changes. No duplicate CI/parallel integration. Accept D01-A/C only on required rights/runtime and independent quality evidence.",
+    "updated_utc": "2026-12-14T23:17:36Z",
+    "source_receipt": {
+      "run": 49345937561,
+      "head_sha": "d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
+      "windows": {
+        "job": 151853632696,
+        "passed": 1951,
+        "artifact": 16818445892,
+        "api_sha256": "23968c9f6b1a7e5d7eee2c83df9dc831459dd4c002b1b4c80b0932335e663510"
+      },
+      "linux": {
+        "job": 151853632166,
+        "passed": 1951,
+        "artifact": 16818326426,
+        "api_sha256": "4660091e7ffc944779f7351850345c6fe81298c74a07b31516791bf6f6548eec"
+      },
+      "scope": "Primary logs read on both OS: exact checkout, explicit pytest invocation selects both named output authority and final admission modules (23 modules total); 1951 passed on each, no reported skip/failure. JUnit ZIP contents not independently downloaded/rehashed."
+    },
+    "receiver_recheck": {
+      "live_sha": "e31aabaf2d03f564c90ea7f3d84315827f4a87fb",
+      "successor_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+      "live_preimages_exact": 3,
+      "successor_postimages_exact": 3,
+      "dependent_voice_profile_blob": "56aa0d1a57e5881d62f8e7aea9572a1bc02b03a1",
+      "note": "All three paths in live #2204 still match original donor preimages; #4400 already carries all three exact donor postimages and unchanged direct runtime profile blob. No duplicate integration or mutation of frozen candidate."
+    }
   },
   "res01_second_series_source_review_20261214": {
     "recorded_utc": "2026-12-14T17:46:06.469Z",
