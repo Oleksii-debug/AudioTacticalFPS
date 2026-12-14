@@ -4971,8 +4971,7 @@
       "status": "QUEUED"
     },
     "next_action": "Consume exact-head run 49289548082; require both Windows and Ubuntu source jobs to pass and inspect their primary logs. Separately consume #4324 run 49263650054. Only after both gates PASS, re-read current #2204 preimages, compose the qualified P8 delta and #4324 file_publication change, then atomically reseal source-lock.json and prepare_p8_windows.py. Do not receive stale donor directly, download resources, or promote D17-B/D17-C from source-only evidence."
-  }
-,
+  },
   "res15_p8_reseal_preflight_after_cancel_20261214": {
     "status": "READ_ONLY_PREFLIGHT_COMPLETE_CI_PENDING",
     "recorded_utc": "2026-12-14T12:55:49.131Z",
@@ -5018,5 +5017,28 @@
     },
     "verified_scope": "Read-only hash/preimage reconciliation only. No source-lock or controller mutation, no P8 resource download, no product reception, no D17-B/D17-C promotion.",
     "next_action": "After both exact-head dual-OS runs are terminal PASS, re-read current #2204 receiver preimages and all 14 staged P8 paths, compose the qualified #3933 P8 delta with #4324 file_publication.py, apply the two-file source-lock/controller reseal atomically, then run the composed source/native gate and inspect primary logs."
+  },
+  "res15_p8_publication_nul_replay_20261214": {
+    "status": "SOURCE_FUNCTION_REPLAY_PASS",
+    "gate": "D17-B",
+    "pull_request": 4324,
+    "pr_head": "da4069177a307a67f5e945e047b25af37e491a89",
+    "file": "carr-library/src/carr_library/file_publication.py",
+    "base_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "candidate_blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+    "base_source_sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+    "candidate_source_sha256": "0df37115712c245a0ad854bd02b93f74ce90466a3756f921bc3479d17b0b14a5",
+    "environment": "Linux 6.18.64-x86_64 / glibc 2.41 / CPython 3.13.5",
+    "observed": {
+      "baseline": "8/8 malformed str/bytes stage/destination file/directory paths silently truncated at embedded NUL and renamed",
+      "candidate": "8/8 malformed paths rejected with ValueError; source preserved; destination absent",
+      "recovery": "8/8 normal positive publication after rejection preserved exact payload bytes",
+      "no_replace": "2/2 occupied destination controls preserved foreign bytes"
+    },
+    "scope": "Exact source-function reproduction on Linux; not full pytest module, Windows, installed/native acceptance, or CEU closure.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7699601127"
+    ],
+    "next_action": "Consume exact dual-OS source run 49263650054; inspect both primary jobs and retain D17-B IN_PROGRESS until exact receiver composition and coupled P8 reseal are qualified."
   }
 }
