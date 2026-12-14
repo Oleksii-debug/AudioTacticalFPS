@@ -1749,7 +1749,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T20:22:00Z",
+  "updated_utc": "2026-12-14T21:14:03Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2133,11 +2133,15 @@
       },
       "windows_production_source": {
         "job_id": 151593211887,
-        "passed": 1639,
+        "passed": 1622,
         "failures": 0,
         "errors": 0,
         "skipped": 17,
-        "conclusion": "success"
+        "conclusion": "success",
+        "tests": 1639,
+        "count_correction": "Primary job log six pytest summaries: 450+409+133+195+370+65 = 1622 passed; 5+10+2=17 skipped. 1639 is total collected, not PASS. Original JUnit totals preserved. Artifact API digest and upload log agree; ZIP not independently rehashed in this review.",
+        "log_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49272242967/job/151593211887",
+        "artifact_digest": "sha256:b3e459543d90f98e2fec8720e24f627c725d8354958f49ba765fc15eaeb3e803"
       },
       "windows_process_boundary": {
         "job_id": 151593212050,
@@ -2227,7 +2231,8 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Consume current receiver run 49350160224 on exact head 7df3917c1c0f0228068f7a46f84afa44f0610b96. Require all five jobs terminal SUCCESS, inspect full primary logs/JUnit and current-head native installed artifacts. Only then merge with expected-head protection and consume the push-triggered product completion run on the resulting receiver SHA. Keep D07-A/B IN_PROGRESS and D07-C BLOCKED; do not promote the historical donor run.",
-    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4183#issuecomment-7708592566"
+    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4183#issuecomment-7708592566",
+    "count_correction_utc": "2026-12-14T21:14:03Z"
   },
   "res07_subtitle_suite_absent_from_83_union_4380_20261214": {
     "recorded_utc": "2026-12-14T17:53:11.593Z",
