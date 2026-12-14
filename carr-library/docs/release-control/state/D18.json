@@ -769,5 +769,26 @@
       "next_action": "After D18-B and election in RELEASE.json, reconcile UA/EN localization, language-specific pronunciation/mixed corpus, rights and native accessibility with exact candidate. Independent human/physical evidence not available; do not claim acoustic qualification.",
       "updated_utc": "2026-12-09T00:14:22Z"
     }
-  ]
+  ],
+  "res15_unicode_scalar_source_20261214": {
+    "status": "IN_PROGRESS_EXACT_SOURCE_GUARD_QUEUED",
+    "candidate_sha": "5be5810531e6fed856418e2e9c2eea1f854dcd92",
+    "product_base_sha": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Exact #4323 source/test blobs read back: catalog.py 7c23611766c4736cf06e38da116600419f0b3375; test_catalog.py b251d996be392cdc51f0be49273110e848675404. Guards RunEvidence free-text, DeclaredLanguageBinding.evidence and published Voice metadata with shared scalar-Unicode validation. Diff adds 20 invalid high/low-surrogate cases (8 RunEvidence, 2 binding evidence, 10 Voice fields) and 7 valid-Unicode round-trip cases. Current #2204 two-path preimages match the exact PR base. #4332 was confirmed fully superseded by #4323 and closed; no unique code/test was lost. Static/diff/fragment replay only; full source CI, installed/native, human linguistic quality, rights and physical acceptance are not claimed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323#issuecomment-7697643302",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323#issuecomment-7697685032",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4332#issuecomment-7697710548"
+    ],
+    "pending_run": [
+      49278371023
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "blocker": "D18-B remains IN_PROGRESS: actual supported configurations, independent language/acoustic quality, lawful assets/rights and agreed candidate remain unmet. D18-C physical/manual/native accessibility remains OPEN.",
+    "next_action": "Consume exact run 49278371023 on the current #4323 head once terminal; inspect Windows/Linux primary logs and require all exact selected cases PASS. Recheck current #2204 parent and both live file preimages before ordinary expected-head reception. Do not recreate or rerun #4332. Keep D18-B/C and all human/rights/physical gates open."
+  }
 }
