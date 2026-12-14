@@ -77,17 +77,26 @@ def _digest(path, row, *, cancelled, collect=False):
     checksum, size = sha256(), 0
     blocks = [] if collect else None
     with verified_reader(path, expected_identity=file_identity(before)) as stream:
-        while block := stream.read(min(1024 * 1024, row['size_bytes'] + 1 - size)):
+        while True:
             _stop(cancelled)
+            block = stream.read(min(1024 * 1024, row['size_bytes'] + 1 - size))
+            _stop(cancelled)
+            if not block:
+                break
             size += len(block)
             if size > row['size_bytes']:
                 raise ValueError('Historical transcription file grew during verification.')
             checksum.update(block)
             if blocks is not None:
                 blocks.append(block)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        observed = _stamp(os.fstat(stream.fileno()))
+        _stop(cancelled)
+        if observed != _stamp(before):
             raise ValueError('Historical transcription changed during verification.')
-    if (_stamp(regular(path)) != _stamp(before) or size != row['size_bytes']
+    _stop(cancelled)
+    observed = _stamp(regular(path))
+    _stop(cancelled)
+    if (observed != _stamp(before) or size != row['size_bytes']
             or checksum.hexdigest() != row['sha256']):
         raise ValueError('Historical transcription checksum or identity mismatch.')
     return b''.join(blocks) if blocks is not None else None

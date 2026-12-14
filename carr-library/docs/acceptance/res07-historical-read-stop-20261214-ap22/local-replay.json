@@ -1,0 +1,82 @@
+{
+  "scope": "Historical retained original/edited transcript read final observation; source component only",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-2:22",
+  "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "package_tree": "e0a5c6188aae93ff7c6c0e623738aa4712a17512",
+  "historical_wheel": {
+    "source_sha": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "run": 49197373574,
+    "job": 151346476665,
+    "artifact": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "zip_crc": "PASS",
+    "scope": "Downloaded wheel unpacked locally; all 20 loaded package files verified against base Git tree before overlay, no claim of full current installed package"
+  },
+  "preimages": {
+    "src/carr_library/legacy_transcription.py": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+    "tests/test_res07_legacy_schema_types.py": "e151c1150a17564054bbd9ef8b078392243057ed",
+    "tests/storage/legacy_transcription_fixture.py": "dc4dd718ee3338322f92d11ed7711a7758a98bea"
+  },
+  "tested_postimages": {
+    "src/carr_library/legacy_transcription.py": "b35832350a81934b4688e36f14d4ef631916b968",
+    "tests/test_res07_legacy_schema_types.py": "ca254546fb630422e7e86c8dc1467492aabcac21"
+  },
+  "loaded_base_blobs": {
+    "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+    "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+    "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "audio/legacy_playlist_state.py": "22672fb1005e0389d86b094e4122f56b0174b161",
+    "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+    "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+    "backup_historical.py": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+    "backup_legacy_state.py": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+    "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+    "ingest/bundle.py": "8c1189647da75d78e88209686e326c85d460c818",
+    "ingest/restore.py": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+    "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+    "legacy_transcription.py": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+    "legacy_transcription_schema.py": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+    "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+    "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+    "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+    "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+    "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+    "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+  },
+  "local": {
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/test_res07_legacy_schema_types.py --junitxml=full-fixed.xml",
+    "baseline": {
+      "passed": 37,
+      "failed": 6,
+      "skipped": 0,
+      "exit": 1,
+      "junit_sha256": "8d4ec23706c32229c290bd5902c2d00a64450b774ac72ea466e2c5f28e356cfc"
+    },
+    "fixed": {
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "fdbc0802752261ca95879a0be8e3141d0b1b00f679113850eaa901bd47f8ad9c"
+    },
+    "loaded_manifest_sha256": "445e514458c808e954c6e911d4cd0608d7ba4f74f6d1d32a400719baf2b36940",
+    "cases": [
+      "False-eof",
+      "False-close",
+      "False-final_stat",
+      "True-eof",
+      "True-close",
+      "True-final_stat"
+    ],
+    "baseline_observation": "All six returned the historical text despite Stop (DID NOT RAISE InterruptedError).",
+    "fixed_observation": "All six raise InterruptedError; retained and original namespace file digests unchanged; explicit retry returns the exact prior result. All 37 retained schema cases pass."
+  },
+  "limitations": {
+    "windows_source": "NOT_RUN locally; dedicated exact child gate pending",
+    "installed_current_full": "NOT_RUN",
+    "actual_asr_inference": "NOT_RUN",
+    "physical_nvda": "NOT_RUN",
+    "ceu_promotion": "NONE"
+  }
+}
