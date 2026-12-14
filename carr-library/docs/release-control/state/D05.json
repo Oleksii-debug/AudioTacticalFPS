@@ -3328,4 +3328,68 @@
     "whole_criterion_promoted": false,
     "updated_utc": "2026-12-14T17:39:20Z"
   }
+,
+  "res15_d05_latest_selector_4374_refresh_20261214": {
+    "recorded_utc": "2026-12-14T17:51:04.954Z",
+    "status": "LIVE_MUSIC_GUARD_PRESENT_BUT_NEWER_71_SUITE_SELECTOR_OMITS_IT",
+    "direction": "D05-C",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "runtime_path": "carr-library/src/carr_library/audio/music_binary.py",
+    "runtime_blob": "972e796d96ea7203a4213cb9c4924cee2c1f608a",
+    "regression_path": "carr-library/tests/audio/test_res05_music_binary_guard.py",
+    "regression_blob": "68a949f01e16fe11d383933fe859102d3a5e3f04",
+    "selector_candidate": {
+      "pr": 4374,
+      "head": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+      "count": 71,
+      "unique": 71,
+      "workflow_blob": "1aeb0e160ff30dda2c4ecbea4e8e440c77ac0a43",
+      "includes_music_guard": false
+    },
+    "older_selector_candidate": {
+      "pr": 4376,
+      "head": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "count": 64,
+      "unique": 64,
+      "includes_music_guard": true,
+      "includes_book_source": false,
+      "status": "closed; exact run 49347099770 queued"
+    },
+    "exact_candidate_runs": [
+      {
+        "id": 49348936474,
+        "scope": "product Source+Installed",
+        "status": "pending",
+        "jobs": [
+          151864508615,
+          151864509705
+        ]
+      },
+      {
+        "id": 49348936449,
+        "scope": "RES-08 source/native push",
+        "status": "queued",
+        "jobs": [
+          151864495557,
+          151864496200
+        ]
+      },
+      {
+        "id": 49348956548,
+        "scope": "RES-08 source/native pull_request",
+        "status": "pending",
+        "jobs": []
+      }
+    ],
+    "supersedes": "Earlier note that #4376 64-suite candidate was the preferred current selector; #4374 is newer and its 71-suite list does not contain the music guard.",
+    "next_action": "Do not mutate #4374 while its exact runs are pending. After terminal, add tests/audio/test_res05_music_binary_guard.py exactly once to the then-live combined selector, preserve all other donor suites and verify unique count. Require fresh exact-head Windows/Ubuntu Source+Installed qualification. D05-C remains BLOCKED until actual playback, Stop/retry and independent physical listening are accepted.",
+    "verified_scope": "Runtime and regression test blobs already match on live receiver and #4350/#4376 donors. The newer #4374 product selector omits the guard, so current installed-wheel qualification remains missing. No D05-C promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  }
 }
