@@ -966,13 +966,28 @@
     "prerequisites": {
       "pr4342": {
         "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+        "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "changed_paths": [
+          ".github/workflows/res07-export-final-contents.yml",
+          "carr-library/src/carr_library/transcription_exports.py",
+          "carr-library/tests/test_transcription_exports.py"
+        ],
         "run": 49305729033,
-        "status": "queued"
+        "status": "queued",
+        "source_test": "tests/e2e/test_transcription_exports.py",
+        "product_selector": "absent"
       },
       "pr4344": {
         "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+        "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+        "changed_paths": [
+          "carr-library/src/carr_library/reader/reading_state.py",
+          "carr-library/tests/reader/test_res02_state_cancel_timestamp.py"
+        ],
         "run": 49307005104,
-        "status": "queued"
+        "status": "queued",
+        "source_test": "tests/reader/test_reading_state.py",
+        "product_selector": "absent"
       },
       "pr4352": {
         "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
@@ -981,7 +996,7 @@
       }
     },
     "verified_scope": "PR #4350 advanced to exact receiver candidate head dee3aa449; 9 changed paths, base receiver 9161bd33. Three real LibraryApp/SQLite consumer regressions are now present. Exact source, RES-12 and product runs are queued/pending. PR #4351 is closed; PR #4352 is the canonical-based topic-tree candidate. Both open candidates share .github/workflows/res11-convergence-source.yml. No merge or CEU promotion.",
-    "next_action": "Consume #4342 and #4344 exact source runs and receive their disjoint scopes first. Then re-read the live receiver and compose #4350 catalog selectors with #4352 topic-tree selector, preserving all existing selectors and broad trigger filters. Run exact combined Windows/Ubuntu source and product installed gates; inspect primary logs/JUnit. Do not merge either workflow postimage independently.",
+    "next_action": "Consume #4342 and #4344 exact source runs and receive their disjoint scopes first. Then re-read the live receiver and compose #4350 catalog selectors with #4352 topic-tree selector, preserving all existing selectors and broad trigger filters. Run exact combined Windows/Ubuntu source and product installed gates; inspect primary logs/JUnit. Do not merge either workflow postimage independently. Also resolve the product-selector audit: the new source tests from #4342 (test_transcription_exports.py) and #4344 (test_reading_state.py) are not in PRODUCT_REQUIRED_SUITES; check their CEU acceptance requirements and add them to the installed-wheel suite if required.",
     "new_done_ceu_ids": [],
     "closed_superseded_prs": [
       4351
@@ -1004,6 +1019,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4352",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344"
+    ],
+    "product_selector_audit": [
+      {
+        "pr": 4342,
+        "test": "tests/e2e/test_transcription_exports.py",
+        "source_selected": true,
+        "product_required_suites_selected": false,
+        "acceptance_note": "Confirm D07 acceptance requires installed-wheel execution; if yes, add to PRODUCT_REQUIRED_SUITES after source gate and receiver reception."
+      },
+      {
+        "pr": 4344,
+        "test": "tests/reader/test_reading_state.py",
+        "source_selected": true,
+        "product_required_suites_selected": false,
+        "acceptance_note": "Confirm D03-B acceptance requires installed-wheel execution; if yes, add to PRODUCT_REQUIRED_SUITES after source gate and receiver reception."
+      }
     ]
   },
   "res15_d11_three-stage-cleanup-note-loss_apstep22_20261214": {
@@ -1120,6 +1151,44 @@
     "donor_evidence": "Comment 7690234090 reports donor-branch SQLite replay baseline 4 FAIL/2 PASS and corrected 6 PASS; exact donor run 49230142643 remains queued. Full LibraryApp/installed/native NOT_RUN. Evidence qualifies donor head only.",
     "review_comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4266#issuecomment-7704077468",
     "next_action": "Do not transplant the wrapper or count the donor as receiver acceptance. Replay the late Stop/deadline cases against receiver 9161bd33; retain only if a distinct failure remains. If retained, add test_insights_budget.py to PRODUCT_REQUIRED_SUITES as well as the source selector.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
+  },
+  "res15_d11_pr4342_pr4344_scope_preflight_20261214": {
+    "recorded_utc": "2026-12-14T15:23:47Z",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "pr4342": {
+      "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+      "compare_status": "ahead_3_behind_0",
+      "changed_paths": [
+        ".github/workflows/res07-export-final-contents.yml",
+        "carr-library/src/carr_library/transcription_exports.py",
+        "carr-library/tests/test_transcription_exports.py"
+      ],
+      "source_run": 49305729033,
+      "source_run_status": "queued",
+      "source_test": "tests/e2e/test_transcription_exports.py",
+      "product_required_suites_contains_test": false,
+      "overlap_with_pr4350": "none at production/test paths; workflow files are RES-07/RES-12, separate from RES-11 and product selector"
+    },
+    "pr4344": {
+      "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+      "compare_status": "ahead_1_behind_0",
+      "changed_paths": [
+        "carr-library/src/carr_library/reader/reading_state.py",
+        "carr-library/tests/reader/test_res02_state_cancel_timestamp.py"
+      ],
+      "source_run": 49307005104,
+      "source_run_status": "queued",
+      "source_test": "tests/reader/test_reading_state.py",
+      "product_required_suites_contains_test": false,
+      "overlap_with_pr4350": "source workflow and reader module are disjoint; no application.py path remains in current changed-file list"
+    },
+    "finding": "Both donor branches are based on the live receiver and have no base drift. Their source tests are selected, but neither new test module is in PRODUCT_REQUIRED_SUITES. Do not treat their source workflows as installed-wheel qualification. Confirm CEU acceptance requirements and compose the product selector only after the exact source gates pass and the scopes are received.",
+    "next_action": "Consume exact source runs 49305729033 and 49307005104; inspect full logs/JUnit. Receive the two disjoint scopes. Then re-read the receiver and compose any required installed-suite additions with the #4350 product selector. Do not transfer donor PASS to a different receiver SHA.",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
