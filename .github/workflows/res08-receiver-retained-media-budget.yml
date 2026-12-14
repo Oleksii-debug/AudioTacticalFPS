@@ -1,7 +1,7 @@
 name: RES-08 receiver retained media budget and reopen
 on:
   push:
-    branches: ['resonance/res08-receiver-retained-media-budget-20261209', 'finish/res08-checkpoint-settlement-20261210']
+    branches: ['resonance/res08-receiver-retained-media-budget-20261209', 'finish/res08-checkpoint-settlement-20261210', 'resonance/res08-receiver-media-scan-settlement-20261214-apstep25']
     paths: ['carr-library/**', '.github/workflows/res08-receiver-retained-media-budget.yml']
 permissions:
   contents: read
@@ -113,6 +113,7 @@ jobs:
           python scripts/ci_check.py --jobs 2 \
             tests/audio/test_media_selection_snapshot.py \
             tests/storage/test_media_conversion_backup.py \
+            tests/audio/test_res12_media_scan_settlement.py \
             tests/audio/test_media_conversion.py \
             tests/audio/test_media_verification_coherence.py \
             2>&1 | tee res08-retained-media-budget-results/strict-source.txt

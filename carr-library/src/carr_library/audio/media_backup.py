@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 from ..backup_files import local_path, optional_present, regular
-from .jobs import project_lock, read_json
+from .jobs import project_lock, read_json, _close_stage_resource
 from .media_conversion import read_definition, verified_results
 from .media_types import (DIRECTORY, MAX_FILES, MAX_JOBS, MAX_METADATA_BYTES, MAX_RECEIPT_BYTES,
                          MAX_SNAPSHOT_BYTES, identity, validate_control, validate_job, validate_presets)
@@ -83,7 +83,7 @@ def state_paths(root, *, cancelled=lambda: False):
         _check(cancelled)
         if depth > 5:
             raise ValueError('The media namespace contains an unexpected directory depth.')
-        with os.scandir(parent) as entries:
+        with _close_stage_resource(os.scandir(parent), label='Media inventory scanner') as entries:
             for entry in entries:
                 _check(cancelled)
                 count += 1
@@ -136,7 +136,7 @@ def _job_ids(directory, *, cancelled):
     _check(cancelled)
     selected = []
     regular(directory, directory=True)
-    with os.scandir(directory) as entries:
+    with _close_stage_resource(os.scandir(directory), label='Media job scanner') as entries:
         for count, entry in enumerate(entries, 1):
             _check(cancelled)
             if count > MAX_FILES:
