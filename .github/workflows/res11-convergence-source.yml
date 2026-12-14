@@ -198,6 +198,7 @@ jobs:
             tests/ui/test_federated_labels.py \
             tests/citations/test_res11_span_preflight.py \
             tests/research/test_res11_csl_metadata_roundtrip.py \
+            tests/reader/test_res11_topic_tree_read_admission.py \
             tests/research/test_res11_ris_date_interchange.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()

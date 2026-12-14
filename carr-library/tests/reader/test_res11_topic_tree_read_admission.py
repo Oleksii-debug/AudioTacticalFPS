@@ -94,7 +94,8 @@ def test_archive_parent_identity_and_exact_unicode_isolation(db):
     assert db.execute('SELECT name FROM research_topic WHERE workspace=? AND id=?', ('a', '根')).fetchone()[0] == original
 
 
-@pytest.mark.parametrize('bad_parent', ['', ' ', 'x\x00y', 'x'*257, b'blob', 'Ж'*200_000])
+@pytest.mark.parametrize('bad_parent', ['', ' ', 'x\x00y', 'x'*257, b'blob', 'Ж'*200_000],
+                         ids=[None, None, None, None, None, 'oversize-unicode-parent'])
 def test_parent_malformed_even_in_archive_inventory(db, bad_parent):
     tree = TopicTree(db, 'a')
     tree.create('child', 'child')
