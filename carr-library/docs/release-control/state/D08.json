@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:40:49.625Z",
+  "updated_utc": "2026-12-14T17:48:44.115Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7772,8 +7772,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
-  }
-,
+  },
   "res15_d08_res08_workflow_schema_failure_20261214": {
     "status": "WORKFLOW_SCHEMA_FAIL_PRESERVED_SUCCESSOR_TRIGGER_CORRECTED_CI_PENDING",
     "gate": "D08-B / RES-08 source-workflow admission; no CEU promotion",
@@ -7828,5 +7827,87 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/41e47562cedfcdfdc6913e912b82aa5d4698c1e4/.github/workflows/res08-source-qualification.yml",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474"
     ]
+  },
+  "res15_apstep30_d08_cooperative_stop_receiver_successor_20261214": {
+    "recorded_utc": "2026-12-14T17:48:44.115Z",
+    "status": "EXACT_DONOR_POSTIMAGES_COMPOSED_ON_83_SELECTOR_SCRATCH_SUCCESSOR_DONOR_CI_QUEUED",
+    "direction": "D08-B",
+    "receiver_pr": 2204,
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "composite_pr": 4380,
+    "composite_base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "composite_head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "composite_product_run": {
+      "id": 49350451540,
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "status": "queued"
+    },
+    "composite_res08_run": {
+      "id": 49350451297,
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "status": "queued"
+    },
+    "donor_pr": 4372,
+    "donor_parent_pr": 4368,
+    "donor_base_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+    "donor_head_sha": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09",
+    "donor_exact_run": {
+      "id": 49345888948,
+      "head_sha": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09",
+      "status": "queued",
+      "jobs": {
+        "linux": 151853501651,
+        "windows": 151853502765
+      }
+    },
+    "exact_preimages": {
+      "carr-library/src/carr_library/audio/playback.py": "fa4ffa7995d888f0be979b31d64b4d7d114e8bca",
+      "carr-library/tests/audio/test_playback.py": "55ec85354f90a1a6dc9eb73919b404b8a4900d7d"
+    },
+    "exact_postimages": {
+      "carr-library/src/carr_library/audio/playback.py": "d1ece1fe3c1f0ba4405b92be5e204f6e5e7a0c39",
+      "carr-library/tests/audio/test_playback.py": "d01a4838258952dfacee13056a8fa907f9173ef6",
+      "carr-library/docs/release-control/evidence/res08-stop-cleanup-precedence-20261214/receipt.json": "12fb70550bfe3b58dde3ebfe23d17689357b992b"
+    },
+    "scratch_successor": {
+      "branch": "scratch/res08-stop-precedence-on-83-suite-20261214",
+      "base_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "base_tree": "46b5fddde5ccbe0c57e971eed08d84175f5544eb",
+      "tree_sha": "0f95b766edb554a4a705c6e81f3a4c8d5c7c2b8a",
+      "commit_sha": "ba32eaef749b8e396fb5dd51ee6d7c1f01b0e81f",
+      "compare": {
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "changed_paths": [
+          "carr-library/docs/release-control/evidence/res08-stop-cleanup-precedence-20261214/receipt.json",
+          "carr-library/src/carr_library/audio/playback.py",
+          "carr-library/tests/audio/test_playback.py"
+        ]
+      }
+    },
+    "selector_integrity": {
+      "product_workflow_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+      "product_selector_count": 83,
+      "product_test_playback_occurrences": 1,
+      "res08_workflow_blob": "405567929b61e9c75de71849b05d2978be1c2487",
+      "res08_test_playback_occurrences": 1,
+      "no_selector_change_required": true
+    },
+    "verified_scope": "The exact #4380 composite contains the byte-identical #4368 parent preimages for playback.py and tests/audio/test_playback.py. The #4372 donor postimages were applied as an isolated one-commit scratch successor; compare from #4380 is exactly 1 ahead/0 behind with only the two source/test postimages and the bounded replay receipt. The existing 83-suite product selector contains tests/audio/test_playback.py exactly once, and the RES-08 source workflow also selects it exactly once. Donor focused CPython/Linux replay is 5/5 PASS but the linked receipt omits exact Python version and command. This is not repository pytest, Windows WinMM, installed-wheel, physical listening or manual NVDA acceptance.",
+    "test_command": "NOT_RUN on scratch successor. Donor exact run 49345888948 is queued on 995d1f178b78d2b73acf32b0b8a5011fc5a88b09 with Linux and Windows jobs queued.",
+    "blocker": "Exact donor run 49345888948 and current #4380 product/RES-08 runs 49350451540/49350451297 remain queued. The scratch successor has no CI result. D08-C physical listening, supported Windows device, manual NVDA and physical keyboard remain unaccepted.",
+    "next_action": "Keep #4380 and #4372 heads frozen while their exact runs are queued. Consume #4372 run 49345888948 on exact donor SHA and inspect both primary logs/JUnit. Also consume #4380 runs 49350451540 and 49350451297. If donor and composite runs pass, re-read the #4380 branch head and preimages, fast-forward that existing branch to the prepared scratch successor using expected-head protection, then require fresh exact-head 83-suite product Source+Installed and RES-08 Windows/Linux source runs. Do not promote D08-C from automated source evidence.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345888948",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ba32eaef749b8e396fb5dd51ee6d7c1f01b0e81f"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
