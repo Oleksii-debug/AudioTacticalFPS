@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP21",
+  "status": "BOUNDED_LOCAL_INSTALLED_PASS_CURRENT_COMPOSITION_PREPARED",
+  "directions": [
+    "D12-A",
+    "D17-B"
+  ],
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "receiver_sha": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+  "receiver_tree": "e868c0568165623e1b75cd778e9b2bde7454b2c6",
+  "receiver_carr_tree": "fd570052b77cacdff1138050acfc8fc3cc620afc",
+  "prepared_sha": "98cf885ee1935bf604078c7f64bbb98b6c520668",
+  "prepared_tree": "7bde20e6fab3e8e5705896a8fe210cb69d05f47e",
+  "parents": [
+    "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+    "194a961292e9fd6e0c924de206b3bb3389a9920c"
+  ],
+  "prepared_paths": 9,
+  "branch_updated": false,
+  "prs": [
+    4235,
+    4204,
+    4195
+  ],
+  "primary_windows": {
+    "run": 49199833949,
+    "job": 151356110205,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "source_tree": "55012f3065306be0b99fb57219e7b426909f646a",
+    "artifact": 16715865211,
+    "zip_bytes": 3289732,
+    "zip_sha256": "dd89318420d2c2c4a1b2fed371c4ed2fb23d4e1211fe87953ad99a26495a2231",
+    "zip_entries": 18,
+    "crc": "PASS",
+    "wheel_bytes": 3309917,
+    "wheel_sha256": "a1d3cf6a4e0f41600d1d4344a1be2cb375958c8c1365961332c0c78362573686",
+    "record_rows": 628,
+    "record_verified": true,
+    "source_required_suites": 13,
+    "installed_required_suites": 13,
+    "source_log_sha256": "6a3bcfbbf51df70c35804bc783dcddcc986bfd42aafdd0c8cbb96db4b3d06fb6",
+    "installed_log_sha256": "60e93c28af0592840741c83b234e5fe71216932156e8fe3bf403de5b804285d5",
+    "native": {
+      "en": {
+        "status": "PASS",
+        "checks": 31,
+        "distinct": 25,
+        "log_sha256": "e4473810fc7cf3a8a5fc6d2a09f2fff56a8c5a28ba4dd4ee35c9290f721bb9c5"
+      },
+      "uk": {
+        "status": "PASS",
+        "checks": 31,
+        "distinct": 25,
+        "log_sha256": "57f6d1a04f5b34c2f8a4258b2485831f0c7662b0a0b6ccbada9cfba33b0dd6d3"
+      },
+      "errors": [],
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "native_folder_picker": "NOT_RUN",
+      "scope": "Actual shipped-wheel site-packages origin, real native modal responses, exact library metadata/create/archive/restore, retained quotation and research note, cancelled unsaved note and asynchronous existing-folder open. NOT current receiver: 135 commits ahead / 0 behind, 120 changed paths; preserve historical exact scope."
+    }
+  },
+  "local_installed": {
+    "basis": {
+      "original_artifact": 16712115607,
+      "original_run": 49194582904,
+      "original_sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+      "original_zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+      "original_wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e"
+    },
+    "overlays": {
+      "carr_library/application.py": "d7fdb166ecdcb1639371ecd00f66e225ef46b389",
+      "carr_library/research/query_manager.py": "4c0cfff1ace5bed7d1ab5947cfabee72b46314a9",
+      "carr_library/ui/query_manager.py": "e1038f7751ed2830ad600637bb5c66143fbc334c"
+    },
+    "derivative_sha256": "8da3053a74c691b8671f44407e4d65a320b7603f838333d69b1214ab077d62db",
+    "record_rows": 628,
+    "actual_installed_payloads_matching_derivative": 611,
+    "python_files_matching_derivative": 539,
+    "environment": "Local Linux CPython 3.13.5; fresh venv; actual pip install --no-index --no-deps; locally available shared pytest/dependency paths appended, not full official dependency lock. Isolated interpreter -B -I and Python socket connection guard. Native widget calls controlled, SQLite/FTS/ordinary persistence and application logic real.",
+    "initial_environment_failure": "pytest absent in new venv; explicit local dependency path added, no product failure. First 54 tests passed; not counted in addition to complete run. Removed only derived package pycache before full exact-file audit.",
+    "complete": {
+      "pass": 87,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "time": 8.084,
+      "modules": [
+        {
+          "path": "tests/e2e/test_res11_search_read_settlement.py",
+          "blob": "19f86864bd58384c81971118582549ed180d36b8",
+          "pass": 17
+        },
+        {
+          "path": "tests/e2e/test_res11_combined_saved_query.py",
+          "blob": "8abd12fe0208da12eaff2cedb15fd2a74894699b",
+          "pass": 14
+        },
+        {
+          "path": "tests/research/test_res11_saved_query_binding.py",
+          "blob": "2d2f3b649445c30e4f1f559fb2b69132e4bb8550",
+          "pass": 23
+        },
+        {
+          "path": "tests/ui/test_query_manager_actions.py",
+          "blob": "1078890c9c649e630253733c6de1b348a37b1611",
+          "pass": 33
+        }
+      ],
+      "loaded": 71,
+      "opened_or_imported": 72,
+      "all72_current_plus_three_donor_blobs": true,
+      "canonical_manifest_bytes": 5613,
+      "fnv64": "5422154187d8be2f",
+      "git_manifest_sha256": "747fd6f56fe68dc0cc212309e13447d65675729168b0f1aa22b19cc32c2a1091",
+      "opened_json_sha256": "21cfa20c18e640d1f434e4c64abd1ebec7f67da07c1a38940920bbc4dce1ba9b",
+      "junit_sha256": "b56cc8b2b353c75c0d1c83226fdcd127763be0db5afcb09055b37f0b11bfb00d",
+      "log_sha256": "25de1a92b1b547273f2a9384e4b3c50722a6dc408e10919fcbc1643678ad225f",
+      "runner_sha256": "2190eee9e5accf0e4274f2ce2d854920908e61b843fd617a7203d51a77253838"
+    },
+    "scope": "New installed proof of saved-query creation/edit/archive/restore/duplicate/paging, worker Stop/deadline/exception, final review and presentation ownership, explicit retry, durable evidence, reopen and SQLite integrity. All 72 used first-party files exact to nontruncated current Git subtree plus three overlays; 539 compared to derivative wheel, NOT entire current candidate. No fresh official current wheel build, Windows native, manual accessibility, model or final package claim.",
+    "reproduce": "Verify historical ZIP/wheel and RECORD hashes; replace only three named Python paths with exact donor Git bytes, regenerate RECORD, install derivative in fresh private venv using pip --no-index --no-deps, explicitly append local test dependency directories (no project source directory), clear private first-party pycache, run four exact modules with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 and python -B -I, block Python connection entrypoints during test, collect JUnit and Git blob manifest for imported/opened files. Official source gate: cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res11_search_read_settlement.py tests/e2e/test_res11_combined_saved_query.py tests/research/test_res11_saved_query_binding.py tests/ui/test_query_manager_actions.py."
+  },
+  "pending": {
+    "pr4235_run": 49220206266,
+    "pr4204_run": 49217419319,
+    "pr4167_run": 49206443771,
+    "previous_receiver_run49223608299": "cancelled",
+    "current_receiver_run49224221187": "pending",
+    "official_full_source": "NOT_RUN",
+    "official_current_installed": "NOT_RUN",
+    "D12B": "IN_PROGRESS: original P8 ordinary run48499847329 FAIL (23/384 prediction mismatches), V3-08 independent quality remains open; #3942 sealed-resource isolated trace not executed here; no threshold or qualification changes.",
+    "D17B": "IN_PROGRESS",
+    "D17C": "BLOCKED",
+    "new_ceu_done": 0
+  },
+  "decision": "Rebase prepared composition using exact old nine postimages on current receiver, both ancestry parents retained, no branch advance or duplicate CI. Consume original dual-OS jobs and independent PR acceptance; refresh current base and permanent selector union with #4167 before reception. Do not equate 87 local installed derivative cases or historical native lifecycle receipt with whole release.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/98cf885ee1935bf604078c7f64bbb98b6c520668",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/063ed4f873c3e37c17b6e1783b093a900b4b71a9...98cf885ee1935bf604078c7f64bbb98b6c520668",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49199833949/artifacts/16715865211",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49220206266",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49217419319",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49224221187"
+  ]
+}
