@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T19:23:04Z",
+  "updated_utc": "2026-12-14T19:29:00Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -8389,5 +8389,37 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4396#issuecomment-7711159020"
     ]
+  },
+  "res15_d08_async_inventory_daemon_successor_apstep26_20261214": {
+    "status": "DAEMON_WORKER_SUCCESSOR_PREPARED_HELPER_REPLAY_PASS_EXACT_CI_QUEUED_RECEIVER_DIVERGED",
+    "updated_utc": "2026-12-14T19:29:00Z",
+    "pr": 4397,
+    "branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+    "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "source_blob": "d54445cd7701a6144140e5ce42ffdd6738c39fc4",
+    "test_blob": "5be1202d83193f6a84604c55bb0d4a8a9be0ffba",
+    "helper_replay": {
+      "scope": "Isolated replay of the exact 61-line _DaemonSingleWorkerExecutor implementation; not repository pytest or Windows WinMM.",
+      "blocked_operation_shutdown": "PASS",
+      "queued_future_cancelled": "PASS",
+      "exception_propagation_and_worker_reuse": "PASS",
+      "child_interpreter_exits_while_worker_blocked": "PASS"
+    },
+    "runs": {
+      "product_source_installed": 49371979226,
+      "res08_integrated": 49371979244,
+      "status": "QUEUED",
+      "tested_head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+    },
+    "receiver": {
+      "pr2204_head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "parent_candidate_pr4393_head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "compare_status": "diverged",
+      "ahead_by": 10,
+      "behind_by": 13
+    },
+    "verified_scope": "Windows playback inventory is moved from the wx/audio executor to a dedicated daemon single worker. Generation checks discard stale results; close invalidates callbacks and does not wait for an in-flight WinMM call. Isolated exact-helper replay passed four scenarios. Full product Source+Installed, RES-08, native Windows/WinMM and physical/manual playback remain NOT_RUN.",
+    "next_action": "Keep #4397 exact head frozen until runs 49371979226 and 49371979244 are terminal; inspect Windows/Linux primary logs, JUnit, checkout SHA and installed-wheel origin. Then re-read current #2204 and parent #4393, recompose only qualified D08 source/test deltas onto the live receiver with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Keep D08-C BLOCKED pending actual supported Windows output device, play/stop/retry, physical listening and manual NVDA/keyboard."
   }
 }
