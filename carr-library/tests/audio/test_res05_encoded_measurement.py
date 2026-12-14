@@ -312,3 +312,63 @@ def test_tiny_flac_lossless_block_geometry(tmp_path, binary, rate, channels, fra
     assert int.from_bytes(header[18:26], 'big') & ((1 << 36) - 1) == frames
     assert header[26:42] == hashlib.md5(pcm).digest()
     assert not list(tmp_path.glob('.encode-*'))
+
+
+def test_encoded_measurement_stop_after_empty_observation(tmp_path, monkeypatch):
+    from carr_library.audio import export_measurement as em
+    target = tmp_path / 'майстер.flac'
+    target.touch()
+    stopped = False
+    original = em.regular_file
+
+    def observe(path):
+        nonlocal stopped
+        info = original(path)
+        stopped = True
+        return info
+
+    with monkeypatch.context() as patch:
+        patch.setattr(em, 'regular_file', observe)
+        with pytest.raises(RenderCancelled):
+            em.measure_encoded_output(target, format='flac', ffmpeg=None,
+                                      cancelled=lambda: stopped)
+    with pytest.raises(ValueError, match='empty'):
+        em.measure_encoded_output(target, format='flac', ffmpeg=None)
+    assert target.read_bytes() == b''
+
+
+@pytest.mark.parametrize('cleanup_error', [False, True])
+def test_encoded_measurement_settles_final_reader_exit(tmp_path, binary, monkeypatch, cleanup_error):
+    from contextlib import contextmanager
+    from carr_library.audio import export_measurement as em
+    source = pcm(tmp_path / 'майстер.wav')
+    target = tmp_path / 'майстер.flac'
+    audio.transcode(source, target, ffmpeg=binary, format='flac')
+    original, encoded = source.read_bytes(), target.read_bytes()
+    stopped = False
+    closed = []
+    failure = OSError('final reader cleanup')
+    reader = em.verified_reader
+
+    @contextmanager
+    def observed(*args, **kwargs):
+        nonlocal stopped
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        closed.append(True)
+        stopped = True
+        if cleanup_error:
+            raise failure
+
+    with monkeypatch.context() as patch:
+        patch.setattr(em, 'verified_reader', observed)
+        with pytest.raises(OSError if cleanup_error else RenderCancelled) as caught:
+            em.measure_encoded_output(target, format='flac', ffmpeg=binary,
+                                      cancelled=lambda: stopped)
+        if cleanup_error:
+            assert caught.value is failure
+    assert closed == [True]
+    retry = em.measure_encoded_output(target, format='flac', ffmpeg=binary)
+    assert retry['status'] == 'measured'
+    assert retry['sha256'] == hashlib.sha256(encoded).hexdigest()
+    assert source.read_bytes() == original and target.read_bytes() == encoded
