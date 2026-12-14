@@ -5910,5 +5910,25 @@
         "updated_utc": "2026-12-14T01:20:04Z"
       }
     }
-  ]
+  ],
+  "res15_mp3_restore_exception_boundary_review_20261214": {
+    "status": "REVIEW_BLOCKED",
+    "candidate_sha": "2ec82a12a10cdfe9207fe890174a8ff2fec47d60",
+    "product_base_sha": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+    "file": "carr-library/src/carr_library/audio/media_worker.py",
+    "line": 892,
+    "verified_scope": "Reviewed exact #4331 diff and source at its exact head. New MP3 cursor finalizer catches BaseException from stream.seek(position) and suppresses it when a primary error is already active. A Python 3.13.5 control-flow replay confirms primary OSError plus cleanup KeyboardInterrupt exits as OSError with a note: Ctrl-C is swallowed. The same broad pattern exists in the pre-existing sibling media-container restoration handler near line 582; that is a separate follow-up outside #4331's narrow claim. The remaining MP3 primary-error identity, cleanup-only failure, retry and Stop-after-restore behavior appears sound.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331#issuecomment-7697858112",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278914465"
+    ],
+    "pending_run": [
+      49278914465
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "blocker": "Do not receive current #4331 head: cleanup BaseException handler can swallow KeyboardInterrupt/SystemExit/GeneratorExit while a primary scan failure exists. Exact dual-OS run 49278914465 is queued on this uncorrected head. D08-C physical/manual NVDA and audio acceptance remain separate.",
+    "next_action": "Owner should replace the cleanup catch with Exception or narrowly expected ordinary seek failures (e.g. OSError/ValueError), add a regression where a primary scan error is active and restoration raises KeyboardInterrupt, then allow the corrected exact head to run the existing dual-OS source gate. Do not treat run 49278914465 as qualification for a changed head; consume the new natural run, inspect both primary job logs, then recheck current #2204 preimages before reception. Track the sibling media-container BaseException handler near line 582 separately; do not silently widen #4331 scope."
+  }
 }
