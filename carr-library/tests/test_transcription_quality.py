@@ -169,3 +169,49 @@ def test_independent_minimum_distance_oracle():
 def test_automatic_dispatch_unchanged():
     assert q.review_recognized_text('Привіт world','Привіт word') == q.review_recognized_words('Привіт world','Привіт word')
     assert q.review_recognized_text('今日は晴れです。','今日は晴れす') == q.review_recognized_characters('今日は晴れです。','今日は晴れす')
+
+
+@pytest.mark.parametrize('expected', ['Привіт world', '日本語の文章'])
+@pytest.mark.parametrize('phase', ['reference', 'recognized'])
+def test_automatic_metric_stops_between_normalization_and_script_selection(
+        monkeypatch, expected, phase):
+    from carr_library import transcription_quality as quality
+
+    normalized = quality._normalized
+    pattern = quality._UNSEGMENTED_SCRIPT
+    calls, classifications = [], []
+    stopped = False
+    recognized = '\ud800' if phase == 'reference' else expected
+
+    def normalize(value):
+        nonlocal stopped
+        calls.append(value)
+        result = normalized(value)
+        if len(calls) == (1 if phase == 'reference' else 2):
+            stopped = True
+        return result
+
+    class ScriptBoundary:
+        def fullmatch(self, value):
+            classifications.append(value)
+            return pattern.fullmatch(value)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(quality, '_normalized', normalize)
+        scoped.setattr(quality, '_UNSEGMENTED_SCRIPT', ScriptBoundary())
+        with pytest.raises(InterruptedError):
+            review_recognized_text(expected, recognized, cancelled=lambda: stopped)
+        assert calls == ([expected] if phase == 'reference' else [expected, recognized])
+        assert classifications == []
+
+    assert review_recognized_text(expected, expected)['matches']
+    with pytest.raises(ValueError):
+        review_recognized_text(expected, '\ud800')
+
+
+@pytest.mark.parametrize('expected,recognized,key,count', [
+    ('Привіт world', 'Привіт', 'word_errors', 1),
+    ('日本語の文章', '日本の文章', 'character_errors', 1),
+])
+def test_automatic_metric_preserves_word_and_character_counts(expected, recognized, key, count):
+    assert review_recognized_text(expected, recognized)[key] == count
