@@ -95,7 +95,7 @@ def test_native_action_forwards_its_owned_pure_query_to_both_operations(forks, w
 
 
 @pytest.mark.parametrize('phase', [
-    'pre-stop', 'first-setup', 'second-open', 'second-setup', 'read', 'close-only', 'late-stop', 'late-stop-close-error', 'success',
+    'pre-stop', 'first-setup', 'second-open', 'second-setup', 'read', 'close-only', 'late-stop', 'late-stop-close-error', 'read-late-stop', 'read-late-stop-close-error', 'success',
 ])
 def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
     import sqlite3
@@ -138,7 +138,7 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
             if (sql == 'PRAGMA trusted_schema=OFF' and
                     phase == ('first-setup' if self.index == 0 else 'second-setup')):
                 raise primary
-            if phase == 'read' and self.index == 0 and sql.startswith('SELECT'):
+            if phase in ('read', 'read-late-stop', 'read-late-stop-close-error') and self.index == 0 and sql.startswith('SELECT'):
                 raise primary
             return self.connection.execute(sql, *args)
 
@@ -146,9 +146,9 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
             nonlocal stopped
             closed.append(self.index)
             self.connection.close()
-            if phase == 'late-stop' and self.index == 0:
+            if phase in ('late-stop', 'read-late-stop') and self.index == 0:
                 stopped = True
-            if phase == 'late-stop-close-error' and self.index == 0:
+            if phase in ('late-stop-close-error', 'read-late-stop-close-error') and self.index == 0:
                 stopped = True
                 raise cleanup[self.index]
             if phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
@@ -166,11 +166,14 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
     try:
         with monkeypatch.context() as patcher:
             patcher.setattr(sqlite3, 'connect', connect)
-            if phase in ('pre-stop', 'late-stop', 'late-stop-close-error'):
+            if phase in ('pre-stop', 'late-stop', 'late-stop-close-error', 'read-late-stop', 'read-late-stop-close-error'):
                 with pytest.raises(InterruptedError) as caught:
                     pending.preview(*paths, cancelled=lambda: stopped)
-                if phase == 'late-stop-close-error':
+                if phase in ('late-stop-close-error', 'read-late-stop-close-error'):
                     assert any('Merge SQLite connection close also failed' in note
+                               for note in caught.value.__notes__)
+                if phase in ('read-late-stop', 'read-late-stop-close-error'):
+                    assert any('Merge SQLite connection operation also failed (OperationalError)' in note
                                for note in caught.value.__notes__)
             elif phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
                 with pytest.raises(sqlite3.OperationalError) as caught:
