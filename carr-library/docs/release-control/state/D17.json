@@ -4912,7 +4912,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:24:10Z",
+  "updated_utc": "2026-12-14T14:25:59.237Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5387,7 +5387,7 @@
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
     "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
     "canonical_merge_base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
     "previous_receiver_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
     "receiver_tail_compare": {
       "status": "ahead",
@@ -5408,54 +5408,96 @@
     "old_product_run": {
       "id": 49296993642,
       "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-      "status": "PENDING",
-      "jobs": 0
+      "status": "CANCELLED",
+      "jobs": 0,
+      "conclusion": "cancelled",
+      "note": "superseded head; cancelled before jobs materialized; not a product FAIL"
     },
     "current_head_pr_workflows": {
       "total": 23,
-      "pending": [
-        49303383113,
-        49303383119,
-        49303383373
-      ],
       "queued": [
-        49303383127,
-        49303383233,
-        49303383186,
-        49303383178,
-        49303383238,
-        49303383130,
-        49303383352,
-        49303383441,
-        49303383131,
-        49303383144,
-        49303383425,
-        49303383201
+        49307257225,
+        49307257118,
+        49307257171,
+        49307257224,
+        49307257120,
+        49307257248,
+        49307257140,
+        49307257403,
+        49307257207,
+        49307257304,
+        49307257267
+      ],
+      "pending": [
+        49307257277,
+        49307257100,
+        49307257266
       ],
       "skipped": [
-        49303383200,
-        49303383205,
-        49303383325,
-        49303383303,
-        49303383266,
-        49303383117,
-        49303383193,
-        49303383302
+        49307257279,
+        49307257256,
+        49307257192,
+        49307257206,
+        49307257354,
+        49307257112,
+        49307257113,
+        49307258234
       ],
-      "terminal_failures": 0
+      "terminal_fail": 0
     },
     "product_workflow_path_filter": "push on resonance/product-completion-*; paths include the product workflow itself, carr-library/src, tests, scripts, packaging and pyproject. The current four-commit tail changed only a separate RES-04 workflow, so no current-head product-completion run was created.",
-    "verified_scope": "A01 current live refs, ancestry and donor reconciliation were rechecked. Current receiver is four commits ahead of the previous receiver checkpoint with one workflow-only path; canonical compare remains four commits behind. Existing donor #3045's five exact postimages and #3006's 10 exact / 8 evolved / 0 absent path reconciliation remain applicable because the receiver tail touched none of those product paths. #3307/#4059/#4068 are already ancestors. Old product run 49296993642 remains pending with zero jobs on superseded SHA 379e; current head has 23 child PR workflows (3 pending, 12 queued, 8 skipped, no failures), but no exact-head product completion run. Therefore A01 is not accepted and RELEASE candidate remains unchanged.",
+    "verified_scope": "Current receiver #2204 head 9161bd33... was re-read. Compared with 1043895, it is 6 commits ahead and changes only the RES-14 publication workflow and its packaging regression test; all eight D03/D08/D16 source/test preimages were fetched at 9161 and remain byte-identical. Canonical remains 4 commits ahead of receiver with merge base c03bda; #3045's five postimages remain identical, #3006 remains 10 exact / 8 evolved / 0 absent, and #3307/#4059/#4068 remain ancestors. Exact current product push run 49307245062 is PENDING with zero jobs; 23 head workflows are 11 QUEUED, 3 PENDING, 8 SKIPPED, 0 FAIL. The old 49296993642 run is CANCELLED on 379e, not a product FAIL. Candidate ab1f6ea and accepted directions remain unchanged; no new CEU or release acceptance.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1043895efd83b8c880a00e5285942c4e4692e077",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/34f3299ec880fcd076fa4d595ccf82587cf466c2",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383113",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383119",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383373"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225"
     ],
-    "next_action": "Do not move the receiver or change RELEASE while the existing product run is pending. Consume run 49296993642 only if it reaches terminal; its SHA is not current head. Obtain exact-head product qualification on a material receiver SHA using the existing product workflow, then reconcile canonical ancestry with a non-destructive expected-head merge and verify exact source/native/runtime evidence. Do not use an empty commit or claim A01 DONE."
+    "next_action": "Do not mutate receiver/product workflow while exact-head parent product run 49307245062 is PENDING with zero jobs and source child runs remain queued/pending. Consume exact current-head source runs for D03 (#4344 head 2e38793 / 49307005104), D08 (#4333 head 7d76b19 / 49306194898 plus #4306/#4331 siblings), D16 (#4343 head 7b08e7 / 49306921232), D04 (#4340) and D07 (#4342). After each terminal PASS, inspect primary logs/JUnit, re-read preimages at then-current receiver and receive only scoped deltas with expected-head protection. Add only the two missing product selectors after D03/D07 reception, then require full Source+Installed qualification on the exact receiver successor. Reconcile canonical ancestry only after the parent product gate is terminal; do not copy donor trees. No CEU promotion from queued/pending jobs.",
+    "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+    "receiver_commit_message": "RES-14: receive qualified concurrent publication regression (#4258)",
+    "receiver_advance_from_1043895": {
+      "commits": 6,
+      "changed_paths": [
+        ".github/workflows/res14-update-path-publication-source.yml",
+        "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+      ],
+      "additions": 187,
+      "deletions": 0,
+      "relevant_preimages_unchanged": {
+        "carr-library/src/carr_library/reader/reading_state.py": "7f41f4989887c5b30c6e30295c22214a327091d5",
+        "carr-library/tests/reader/test_res02_state_cancel_timestamp.py": "4540016507f2ca6184d43d689232d877facd6f9d",
+        "carr-library/src/carr_library/audio/media_worker.py": "c08da684b619d5bee0499eff69302ce7135b3eca",
+        "carr-library/tests/audio/test_res08_mp3_extent.py": "e2d77c8e697672bf91b51482a5f7dae7b46219a4",
+        "carr-library/tests/audio/test_res08_declared_extent.py": "e715dd913e366300c06df552b37a1a3dd3d14bf7",
+        "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+        "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
+        "carr-library/tests/audio/test_recording_monitor.py": "d7748b2482613c2ba0ff8ed39acdc3a1803b6dc1"
+      }
+    },
+    "current_product_run": {
+      "id": 49307245062,
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "event": "push",
+      "status": "PENDING",
+      "jobs": 0,
+      "conclusion": null,
+      "exact_head": true
+    },
+    "current_product_selector_audit": {
+      "workflow_id": 441406031,
+      "selector_entries": 55,
+      "unique_entries": 55,
+      "missing_paths": [
+        "tests/reader/test_res02_state_cancel_timestamp.py",
+        "tests/test_transcription_exports.py"
+      ],
+      "already_present": [
+        "tests/ui/test_shared_progress.py",
+        "tests/audio/test_recording_monitor.py"
+      ]
+    }
   },
   "apstep17_live_receiver_reconciliation_20261214": {
     "status": "LIVE_RECEIVER_RECONCILED_NO_CEU_PROMOTION",
