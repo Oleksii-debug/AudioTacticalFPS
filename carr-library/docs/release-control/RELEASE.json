@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:20:19.993Z",
+  "updated_utc": "2026-12-14T16:23:31.447Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.",
+  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.\n\nRES-14 NUL guard follow-up: PathLike values bypass the current isinstance(str) check before os.fspath; Python rejects them later, so this is a validation gap rather than a demonstrated truncating write. Add PathLike source/destination regressions only after the exact #4324 run 49330755094 is terminal.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -10715,5 +10715,24 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
     ]
+  },
+  "latest_apstep34_execution": {
+    "status": "RES14_PATHLIKE_NUL_VALIDATION_GAP_IDENTIFIED_NO_BRANCH_CHANGE",
+    "updated_utc": "2026-12-14T16:23:31.447Z",
+    "pr": 4324,
+    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "exact_run_id": 49330755094,
+    "exact_run_status": "queued",
+    "file": "carr-library/src/carr_library/file_publication.py",
+    "finding": "The NUL guard checks isinstance(value, str) before os.fspath(value), but accepts os.PathLike[str]. Path('bad\\x00name') bypasses the explicit guard; Path.resolve() later raises ValueError before an OS write. This is a validation-contract gap, not a demonstrated truncating write.",
+    "required_fix": "Normalize with os.fspath first, reject NUL in the normalized string, and add PathLike source/destination no-write regressions.",
+    "verified_scope": "Source inspection and Python stdlib reproduction only; no code change while exact-head run 49330755094 is queued. No data corruption or production exploit demonstrated.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705459978",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/src/carr_library/file_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/18b79bae1c954bfd2b16edf47073f7a1da5553b6/carr-library/tests/packaging/test_res14_bundle_publication.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
+    ],
+    "next_action": "Wait for run 49330755094 to become terminal. Then patch _as_path to validate the os.fspath-normalized value, add source and destination PathLike regressions asserting no filesystem side effects, rerun exact Ubuntu/Windows source and installed-wheel gates, and inspect logs/JUnit. Do not merge or promote D17-B until exact gates and live receiver integration pass."
   }
 }
