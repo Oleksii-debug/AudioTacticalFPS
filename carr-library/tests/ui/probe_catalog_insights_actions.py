@@ -555,6 +555,48 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         picker.GetPath.assert_not_called()
         picker.Destroy.assert_called_once()
 
+    def test_native_destination_preserves_primary_error_through_cleanup(self):
+        for method in ('ShowModal', 'GetPath'):
+            with self.subTest(method=method):
+                picker = Mock()
+                picker.ShowModal.return_value = 1
+                primary = RuntimeError('primary picker failure')
+                getattr(picker, method).side_effect = primary
+                picker.Destroy.side_effect = OSError('secondary close failure')
+                wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FileDialog=Mock(return_value=picker))
+                with patch.dict(sys.modules, {'wx': wx}):
+                    with self.assertRaises(RuntimeError) as caught:
+                        ui.InsightsDialogs().destination(self.frame, 'csv')
+                self.assertIs(caught.exception, primary)
+                self.assertIn('Source comparison destination dialog cleanup also failed.',
+                              primary.__notes__)
+                picker.Destroy.assert_called_once()
+                if method == 'ShowModal':
+                    picker.GetPath.assert_not_called()
+                fresh = Mock()
+                fresh.ShowModal.return_value = 1
+                raw = str(self.destination) + ' Україна {literal}.csv'
+                fresh.GetPath.return_value = raw
+                wx.FileDialog.return_value = fresh
+                with patch.dict(sys.modules, {'wx': wx}):
+                    self.assertEqual(ui.InsightsDialogs().destination(self.frame, 'csv'), raw)
+                fresh.Destroy.assert_called_once()
+
+    def test_native_destination_cleanup_failure_blocks_selection_and_cancel(self):
+        for accepted in (0, 1):
+            with self.subTest(accepted=accepted):
+                picker = Mock()
+                picker.ShowModal.return_value = accepted
+                failure = OSError('cleanup failure')
+                picker.Destroy.side_effect = failure
+                with patch.dict(sys.modules, {'wx': SimpleNamespace(
+                        ID_OK=1, FD_SAVE=2, FileDialog=Mock(return_value=picker))}):
+                    with self.assertRaises(OSError) as caught:
+                        ui.InsightsDialogs().destination(self.frame, 'csv')
+                self.assertIs(caught.exception, failure)
+                self.assertEqual(picker.GetPath.call_count, accepted)
+                picker.Destroy.assert_called_once()
+
     def test_bilingual_reports_keep_literal_catalog_values_and_private_notes(self):
         from carr_library.catalog.insights import analyze_catalog, format_overview, format_checklist
         from carr_library.ui.studio_dialog_language import dialog_translator
