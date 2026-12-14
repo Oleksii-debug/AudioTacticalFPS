@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:26:12Z",
+  "updated_utc": "2026-12-14T17:40:49.625Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7678,5 +7678,99 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372"
     ]
+  },
+  "res15_apstep29_res08_workflow_schema_fix_and_selector_readback_20261214": {
+    "recorded_utc": "2026-12-14T17:40:49.625Z",
+    "status": "WORKFLOW_SCHEMA_FAILURE_REPRODUCED_FIX_COMMITTED_EXACT_HEAD_RUNS_QUEUED_NOT_ACCEPTED",
+    "direction": "D08-B",
+    "pr": 4374,
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "old_pr_head": "84a77d1c43116ab9e7fa63e71161ceac69edaadc",
+    "new_pr_head": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+    "workflow": {
+      "path": ".github/workflows/res08-source-qualification.yml",
+      "failure_blob": "de17d544d707374377e8aab4ed008434159e1e4d",
+      "failure_run": 49348140109,
+      "failure_conclusion": "failure",
+      "failure_jobs_materialized": false,
+      "correction_blob": "405567929b61e9c75de71849b05d2978be1c2487",
+      "correction_commit": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+      "verified_structure": "pull_request is a top-level child of on; concurrency contains only group and cancel-in-progress; intended branch/path filters retained"
+    },
+    "product_selector": {
+      "receiver_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "receiver_count": 55,
+      "previous_candidate_blob": "fd87b9c93a48b33bb69661fb07095d65ef041838",
+      "previous_candidate_count": 70,
+      "current_candidate_blob": "1aeb0e160ff30dda2c4ecbea4e8e440c77ac0a43",
+      "current_candidate_count": 71,
+      "unique_count": 71,
+      "retained": 55,
+      "added": 16,
+      "removed": 0,
+      "duplicates": 0,
+      "additional_since_previous": [
+        "tests/ui/test_keyboard_manager.py"
+      ],
+      "mov_restore_occurrences": 1
+    },
+    "runs": {
+      "failed_old_source": {
+        "id": 49348140109,
+        "head_sha": "84a77d1c43116ab9e7fa63e71161ceac69edaadc",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": []
+      },
+      "old_product": {
+        "id": 49348144153,
+        "head_sha": "84a77d1c43116ab9e7fa63e71161ceac69edaadc",
+        "status": "pending",
+        "jobs": [
+          151861655156,
+          151861655803
+        ]
+      },
+      "new_push_source": {
+        "id": 49348936449,
+        "head_sha": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+        "status": "queued",
+        "jobs": [
+          151864495557,
+          151864496200
+        ]
+      },
+      "new_product": {
+        "id": 49348936474,
+        "head_sha": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+        "status": "pending",
+        "jobs": [
+          151864508615,
+          151864509705
+        ]
+      },
+      "new_pull_request_source": {
+        "id": 49348956548,
+        "head_sha": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+        "status": "pending",
+        "jobs_materialized": false
+      }
+    },
+    "verified_scope": "Static workflow-schema diagnosis and correction only. The old exact head failed before job creation because pull_request was indented under concurrency. The new workflow blob has pull_request under top-level on and retains intended filters. Product selector readback confirms 55 base suites retained and 16 additions for 71 unique suites, no duplicates/removals; one additional keyboard-manager selector was already on the branch and preserved. No source test, native Windows player, installed-wheel, physical playback/listening or NVDA result has been obtained.",
+    "test_command": "NOT_RUN locally. Natural RES-08 source qualification and product Source+Installed workflows are queued/pending on exact head 41e47562cedfcdfdc6913e912b82aa5d4698c1e4.",
+    "blocker": "Exact source and product runs are queued/pending; duplicate push and pull_request event triggers share the same concurrency key and need terminal reconciliation. Physical playback, stop/retry, human listening and manual NVDA remain separate D08-C gates.",
+    "next_action": "Inspect exact-head run 49348936449 and 49348956548, identify which dual-OS source jobs actually materialize, and inspect primary logs/JUnit. Inspect product run 49348936474 Source+Installed receipts and checkout SHA. Do not treat the old failure as a product failure or any pending run as PASS. Preserve all 71 selectors and the extra keyboard-manager path. Keep D08-C blocked pending supported Windows device, actual playback/stop/retry, physical listening and manual NVDA.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348140109",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936449",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348956548",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374#issuecomment-7708226844"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
