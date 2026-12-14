@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.\n\nAPSTEP46 shared selector convergence: the live 55-suite product selector has four D17 additions in #4364, one RES-05 addition in #4366, one OCR addition in #4369 and one D04 consolidation addition in #4370. After all exact donor gates pass, recompose once on the then-current #2204 head and add the six missing modules (three D08, one D03, one D04 DirectShow, one D10 office profile) for 68 unique suites. Do not merge stale selector snapshots independently. Preserve D08 MOV-restore workflow additions and #4368 Linux playback hunk; preserve D03 shared-file disjoint deltas; for D10 receive only the two office-profile paths because four carried RES-05/RES-07 postimages already match receiver. Current product run49340321269 is pending with zero jobs and source admission49340338471 is queued/source-only; no current receiver acceptance yet. Exact run inventory and comments are in latest_apstep46_shared_selector_union_20261214. No CEU promotion.",
+  "next_action": "APSTEP45: consume exact #4370 Source+Installed run 49342567763 on Ubuntu 151841591162 and Windows 151841591964; inspect primary logs/JUnit and installed-wheel receipts. If both PASS, refresh #2204/#4370 heads and workflow preimages, then expected-head merge only if compatible. Separately consume #4362 source run 49333514236; if PASS, reconcile its parser paths onto the then-live receiver and run fresh exact-head Source+Installed. Preserve #4364 baseline run49335737022 pending/frozen; after terminal, transplant the flag-derived CPU-only receipt fix onto the then-live receiver and qualify a new exact-head Source+Installed run. D12-B P8 remains blocked on authorized isolated runner and sealed model bundles. No CEU promotion from donor-only evidence.\n\nAPSTEP46 shared selector convergence: the live 55-suite product selector has four D17 additions in #4364, one RES-05 addition in #4366, one OCR addition in #4369 and one D04 consolidation addition in #4370. After all exact donor gates pass, recompose once on the then-current #2204 head and add the six missing modules (three D08, one D03, one D04 DirectShow, one D10 office profile) for 68 unique suites. Do not merge stale selector snapshots independently. Preserve D08 MOV-restore workflow additions and #4368 Linux playback hunk; preserve D03 shared-file disjoint deltas; for D10 receive only the two office-profile paths because four carried RES-05/RES-07 postimages already match receiver. Current product run49340321269 is pending with zero jobs and source admission49340338471 is queued/source-only; no current receiver acceptance yet. Exact run inventory and comments are in latest_apstep46_shared_selector_union_20261214. No CEU promotion.\n2026-12-14T17:15:14Z RES-15: #4216 received on d51f87e; add missing book_source selector to #4364 composed sub-union 68→69. Current product run49345141653 pending/no jobs; current source admission49345161879 queued. Preserve elected candidate, accepted directions/routes and Plan 7. https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -12012,5 +12012,98 @@
       "No listening/manual NVDA acceptance"
     ],
     "next_action": "Consume exact parent/child RES-08 runs. Then apply the prepared single-inventory UI successor on the existing #4359 lane with expected-head protection and require fresh Windows/Linux source qualification. Recompose all receiver workflow hunks and missing installed selectors only after exact donor PASS."
+  },
+  "res15_reader_capture_selector_reception_20261214": {
+    "recorded_utc": "2026-12-14T17:15:14Z",
+    "status": "SCOPED_DONOR_ACCEPTED_AND_RECEIVED_MISSING_INSTALLED_SELECTOR",
+    "pr": 4216,
+    "donor_sha": "f06b14986ce03f149bbf15e4a69cdc8de26f95b7",
+    "live_receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "previous_receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "canonical": {
+      "ahead": 2119,
+      "behind": 0
+    },
+    "merged_3307": {
+      "ahead": 899,
+      "behind": 0
+    },
+    "cloud_handoff": {
+      "ahead": 2564,
+      "behind": 2094,
+      "bulk_merge_unsafe": true
+    },
+    "scope": {
+      "primary_reader_job": 151409070187,
+      "run": 49216820970,
+      "required_reader_suites": 52,
+      "book_source_pass": 28,
+      "failed": 0,
+      "skipped": 0,
+      "new_cases_pass": 6,
+      "source_blob": "1c0290e4fdb9d0e6a9dbae297ca95537f5095f79",
+      "test_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+      "direct_dependency_blobs_equal": 6,
+      "application_delta_only": "_search_read",
+      "artifact_bytes_redownloaded": false
+    },
+    "selector": {
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "live_unique": 55,
+      "add": "tests/reader/test_book_source.py",
+      "insert_after": "tests/reader/test_publication_state.py",
+      "composition_pr": 4364,
+      "prior_conditional_sub_union": 68,
+      "updated_conditional_sub_union": 69,
+      "applied": false
+    },
+    "pending_runs": [
+      {
+        "id": 49345141653,
+        "status": "pending",
+        "jobs": 0
+      },
+      {
+        "id": 49345161879,
+        "status": "queued",
+        "scope": "source admission only"
+      },
+      {
+        "id": 49345161949,
+        "status": "queued",
+        "scope": "reader/source/native cohorts"
+      },
+      {
+        "id": 49335737022,
+        "status": "queued",
+        "scope": "frozen #4364; CPU-only receipt correction required"
+      }
+    ],
+    "stale_runs": [
+      {
+        "id": 49339015948,
+        "status": "queued",
+        "jobs": [
+          151830754501,
+          151830755366
+        ]
+      },
+      {
+        "id": 49340321269,
+        "status": "pending",
+        "jobs": 0
+      }
+    ],
+    "blocker": "Current product gate has no jobs. Superseded queued run still exists; available connector does not expose cancellation. Cancellation of stale run by authorized maintainer may unblock concurrency; not proof of capacity or PASS.",
+    "next_action": "After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970/job/151409070187",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
+    ]
   }
 }
