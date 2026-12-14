@@ -1,0 +1,280 @@
+{
+  "scope": "APSTEP26 D07-A four previously proven Stop corrections; actual separate pip-installed derivative qualification for additive selector admission. No new feature lane, no production ref moved.",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-2:26",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "7772647d628401252caf4bdcd1033254aa2ad739",
+  "receiver_tree": "095361be00c20c42382435c00bc1cf38ff04e2d5",
+  "receiver_package_tree": "9e85af461de6a5f27c8faaa2c31d8e1701e0ccf5",
+  "latest_observed_receiver": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+  "latest_delta": {
+    "commits": 3,
+    "paths": [
+      "carr-library/docs/acceptance/res15-terminology-modal-settlement-20261214/local-replay.json",
+      "carr-library/src/carr_library/ui/translation_terminology.py",
+      "carr-library/tests/ui/test_translation_advanced.py"
+    ],
+    "material_to_loaded_cohort": false
+  },
+  "canonical_compatibility": {
+    "comparison_base": "ef11ac8f778a91cbd5c47a1bf9b0535278ff8a02",
+    "matched": 25,
+    "changed_or_absent": 22,
+    "absent": [
+      "audio/pcm_peak.py",
+      "operations/thermal.py",
+      "transcription_media.py"
+    ],
+    "different": [
+      "audio/capture_process.py",
+      "audio/ffmpeg.py",
+      "audio/jobs.py",
+      "audio/loudness_measurement.py",
+      "audio/media_conversion.py",
+      "audio/media_worker.py",
+      "audio/model_manifest.py",
+      "audio/models.py",
+      "audio/mp3_gapless.py",
+      "citations/anchors.py",
+      "native_file_metadata.py",
+      "operations/broker.py",
+      "operations/facade.py",
+      "operations/models.py",
+      "reader/legacy_reading.py",
+      "research/export_file.py",
+      "storage/revisions.py",
+      "transcription_service.py",
+      "transcription_state.py"
+    ],
+    "decision": "Receive through #2204 only; no direct canonical transplant or canonical PASS. Later base media_worker change was explicitly reconciled."
+  },
+  "composition": {
+    "commit": "daf38ba790c2a6346e7551acbedf6b56696b9854",
+    "tree": "3b9843602848900faf430df31f29bd81131f1629",
+    "paths": 8,
+    "ref_advanced": false,
+    "loaded_base_blobs": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/legacy_playlist_state.py": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+      "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+      "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+      "audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+      "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "backup_historical.py": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "backup_legacy_state.py": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "ingest/bundle.py": "8c1189647da75d78e88209686e326c85d460c818",
+      "ingest/restore.py": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "legacy_transcription.py": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "legacy_transcription_schema.py": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+      "operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+      "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+      "reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+      "reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "transcription_media.py": "e01df1821a1e0a33365a3ed487a9d884ac07ac76",
+      "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "transcription_service.py": "296be1392fdc55019ed5c07b961aafd770749f5c",
+      "transcription_state.py": "f9a4946c505a85df395f1d74459ab501305068a7"
+    },
+    "tested_loaded_blobs": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/legacy_playlist_state.py": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+      "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+      "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+      "audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+      "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "backup_historical.py": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "backup_legacy_state.py": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "ingest/bundle.py": "8c1189647da75d78e88209686e326c85d460c818",
+      "ingest/restore.py": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "legacy_transcription.py": "b35832350a81934b4688e36f14d4ef631916b968",
+      "legacy_transcription_schema.py": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+      "operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+      "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+      "reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+      "reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "transcription_media.py": "c443b3708200928adeb0dec7c43ed39d3eb261ab",
+      "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+      "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368"
+    },
+    "source_test_postimages": {
+      "tests/test_res07_input_batch.py": "921eda648a2fe10dd584e18072e972f169da18a9",
+      "tests/test_res07_input_control.py": "aeb7494506e18da0c68b14f437d755e7626459c7",
+      "tests/test_res07_input_identity.py": "f2dd52dac2243da51fd4112abbad4eb63b127375",
+      "tests/test_res07_legacy_schema_types.py": "ca254546fb630422e7e86c8dc1467492aabcac21"
+    },
+    "support_test_blobs": {
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "tests/conftest.py": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+      "tests/storage/legacy_transcription_fixture.py": "dc4dd718ee3338322f92d11ed7711a7758a98bea"
+    }
+  },
+  "local_installed": {
+    "origin_run": 49197373574,
+    "origin_artifact": 16713782749,
+    "origin_sha": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "origin_zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "derivative_wheel_sha256": "876d0e6be71eba9cb520fd7cb3e336df9947ce5f08924af259f079305b17e97c",
+    "wheel_record_entries": 628,
+    "install": "pip install --force-reinstall --no-deps --no-index dist/*.whl into separate Python 3.13.5 venv; existing local third-party dependencies via dependency-only path, application imported exclusively from new venv site-packages and all loaded file bytes checked",
+    "pytest": "9.0.2",
+    "mode": "-I -B; PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; pytest -o pythonpath=. --import-mode=importlib -o addopts= -o xfail_strict=true; offline environment flags; four selectors executed independently and together",
+    "harness_sha256": "35077c9b2da74eda9145f35a7f7eca7c9a7781b9d516554c05700cab3c94125b",
+    "prior_local_environment_issues": "wheel module absent, reconstructed wheel RECORD and ZIP directly; pytest initially absent from new venv, exposed existing local dependency directory; initial empty package markers were detected by source-blob check, replaced with exact two Git package markers plus conftest, verified and reran all selectors. Earlier pass not used as final exact support-file evidence.",
+    "upstream_change": "audio/media_worker.py 94169e828d4f7b1cd222bd462fee111861009703 -> 1df8f97a49c785133a68bdac2c219592949c7688 exact four added Stop checks; new wheel installed and all selectors rerun",
+    "results": [
+      {
+        "path": "tests/test_res07_input_batch.py",
+        "passed": 12,
+        "loaded": 35,
+        "junit_sha256": "e825cc62eb3037ca4a1b8d2a91a9b7e8fcf9a7e5b3b00231ca5b20082167e146"
+      },
+      {
+        "path": "tests/test_res07_input_control.py",
+        "passed": 23,
+        "loaded": 17,
+        "junit_sha256": "9d9a8e811aaa912128f4c3bdc43d819192001de8994cfef992572ff7acb2ff7e"
+      },
+      {
+        "path": "tests/test_res07_input_identity.py",
+        "passed": 13,
+        "loaded": 17,
+        "junit_sha256": "49fd163e9bf8ec81fbe99b4e22e7057734454550c648383f7f2e2e3cacdc0905"
+      },
+      {
+        "path": "tests/test_res07_legacy_schema_types.py",
+        "passed": 43,
+        "loaded": 20,
+        "junit_sha256": "6252de440dda63329c3b354470676d7fe3104d5bda6193ecc31e82fb06ae5e29"
+      }
+    ],
+    "combined": {
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "exit": 0,
+      "loaded": 47,
+      "junit_sha256": "d8c7dca80de3f2987c95711e85e4b66935429bfcee4f723c32149b39f9e8feee",
+      "junit_gzip_sha256": "fc338720442f68be7a02e6cf9c1cd0fad0c91f29da911a573395aafb92cc5342",
+      "junit_gzip_blob": "d054a0a4bb98503c272b2560e47888458365433e",
+      "junit_path": "carr-library/docs/release-control/evidence/apstep26-20261214-res07-installed-selector-reception/installed-combined.xml.gz",
+      "loaded_manifest_sha256": "e2bcb51df21f185197db5925c12c937fd2e7154b777844c65ba0ddc8d38691f7"
+    },
+    "limitations": "Derivative wheel built from historical artifact with exact loaded scope overlays. Not full official current wheel build, exact entire package inventory, strict ci_check subprocess/loopback/RECORD admission, Windows, model inference, actual FFmpeg conversion or physical/manual NVDA. Installed source-origin evidence only within 47 loaded modules."
+  },
+  "selectors": {
+    "owner_pr": 4167,
+    "owner_head": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "previous_prepared_union": "2df218c64b7d97a0074a4930ff3ea3bfb8644b9b",
+    "live_count": 20,
+    "owner_count": 26,
+    "previous_union_count": 39,
+    "conditional_union_count": 43,
+    "conditional_commit": "878b9535983a9eaf8c9e7bfbe78116ffb03948b5",
+    "tree": "f10885b6867958b83d55da21a5963fb8cde254fe",
+    "workflow_blob": "40b556cae348a600ec5faed83e02b3e9d3960e3f",
+    "ci_check_blob": "42901add4cb48491436016d05c27d4cc590cc1c1",
+    "additional": [
+      "tests/test_res07_input_batch.py",
+      "tests/test_res07_input_control.py",
+      "tests/test_res07_input_identity.py",
+      "tests/test_res07_legacy_schema_types.py"
+    ],
+    "scope": "One additive workflow diff +23/-0 against composition, union all previously known lists + four selectors; both source and installed strict commands read the block; all 43 paths verified in 8635-entry nontruncated tree. No ref advanced, no competing owner edit. Conditional only after original child qualification and exact receiver integration; preserve any newly added owner selectors."
+  },
+  "pending": [
+    {
+      "pr": 4230,
+      "head": "ab81581b36248713642d30cc6496e6c95dbc3907",
+      "run": 49219261228,
+      "jobs": [
+        151416854591,
+        151416854986
+      ]
+    },
+    {
+      "pr": 4236,
+      "head": "e227508d5bb3207955b1fc9d6e414a370a412a8a",
+      "run": 49220354795,
+      "jobs": [
+        151420324180,
+        151420324611
+      ]
+    },
+    {
+      "pr": 4239,
+      "head": "85c8387ac72663c759496b82808ac72c7af35c06",
+      "run": 49221759506,
+      "jobs": [
+        151424759496,
+        151424759905
+      ]
+    },
+    {
+      "pr": 4243,
+      "head": "106cfca96fc837588063897b939067fedf2de95b",
+      "run": 49223203137,
+      "jobs": [
+        151429366869,
+        151429367109
+      ]
+    }
+  ],
+  "pending_status": "all eight queued at observation; no duplicated dispatch",
+  "next_action": "Consume original dual-OS source receipts, independently check exact live preimages and material loaded dependencies, retire temporary triggers only after success, use normal expected-head reception of existing PRs; existing #4167 owner unions four selectors after they are received, then natural strict whole-current source+installed product gate. Do not equate 91 scoped tests with full CEU or final release."
+}
