@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:35:14.562Z",
+  "updated_utc": "2026-12-14T16:35:39.526Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8478,5 +8478,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
     ]
+  },
+  "res15_apstep36_windows_job_cpu_only_receipt_review_20261214": {
+    "status": "SOURCE_REVIEW_FINDING_COMMENTED_NO_BRANCH_MUTATION",
+    "updated_utc": "2026-12-14T16:35:39.526Z",
+    "pr": 4364,
+    "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "source_blob": "4936fd8cb3d8e1ba033c4ef02970e8aae8186d5a",
+    "workflow_blob": "0a45b6cd62d73e42261f5c40384e8effd667a905",
+    "verified_scope": "Reviewed the receiver-side Windows JobProcess resource-limit overlay and P8 donor caller. _validate_limits permits CPU-only configuration (memory_limit_bytes=None, cpu_count=N), and _job_limits correctly sets affinity without memory. _verify_job_limits nevertheless labels every receipt JOB_COMMITTED_MEMORY and reports job_memory_limit_bytes=0 for CPU-only, misleading process.resource_limits. Posted a scoped review comment requesting either rejection of CPU-only mode or accurate applied-limit metadata plus a CPU-only regression. Exact candidate product workflow has 59 unique PRODUCT_REQUIRED_SUITES entries, no duplicates; all four added suites appear exactly once.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706277590",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54a73024166f59b1471406f9efe6ffb80e26dd5e/carr-library/src/carr_library/audio/windows_job.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54a73024166f59b1471406f9efe6ffb80e26dd5e/.github/workflows/resonance-product-completion.yml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ],
+    "next_action": "Keep #4364 head frozen while exact product Source+Installed run 49335737022 is pending (Ubuntu job 151816939914; Windows job 151816940498). After terminal state, inspect both primary logs/JUnit and installed-wheel receipts. Resolve the CPU-only receipt finding with a narrow code/test correction on a fresh expected-head update, then rerun the exact full Source+Installed gate. Do not promote D17-B/D17-C or CEU from selector/source review alone; P8 native execution and authorization remain separate."
   }
 }
