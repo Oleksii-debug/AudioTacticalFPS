@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP19",
+  "status": "CURRENT_SCOPED_PENDING_IMPORT_AND_ORDINARY_RESTORE_LOCAL_PASS",
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "directions": [
+    "D15-A",
+    "D17-B"
+  ],
+  "receiver_sha": "8e890aa4956aaaa86c348f1a956d586738b674b2",
+  "receiver_tree": "b22b5f8e2814ad5e1771db749db3e8d4f28a7780",
+  "carr_tree": "236d0328bdf0ec41e4d397a9c831af77a0f90790",
+  "observed_later_receiver": {
+    "sha": "ed534b20a38ebf8297856d93a4e14339f9477d50",
+    "comparison": {
+      "ahead": 2,
+      "behind": 0,
+      "changed_paths": [
+        "carr-library/src/carr_library/ui/reader_labels.py",
+        "carr-library/src/carr_library/ui/reading_desk.py",
+        "carr-library/tests/ui/test_res02_bookmark_modal.py"
+      ]
+    },
+    "scope": "No intersection with 160 actual loaded/opened files or three tested modules; scoped proof unchanged; no full-head runtime claim."
+  },
+  "artifact": {
+    "id": 16712115607,
+    "run": 49194582904,
+    "sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "basis": "Previously verified original ZIP, wheel CRC and 628 RECORD rows APSTEP18; reused extracted package; actual current overlays below."
+  },
+  "test_blobs": {
+    "tests/storage/test_res12_pending_final_callback.py": "0fc817da11483e88b1c187dba8af6a6d364f8ddb",
+    "tests/storage/test_res12_pending_inventory_final_stop.py": "ed6a3f1858786a6a53ef63ee36b318b3ccbdadf6",
+    "tests/storage/test_res12_final_pending_recheck.py": "ced29eb979fb5d0ab30a16a9ded35cac2a9e3b44"
+  },
+  "overlays": {
+    "audio/media_worker.py": [
+      "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "94169e828d4f7b1cd222bd462fee111861009703"
+    ],
+    "assistant/local_tools.py": [
+      "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "bcfd2dad4d035a9e2df64a755c99b24a063073a3"
+    ],
+    "audio/book_store.py": [
+      "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "06ffa3f859405d2debe618b43db4047937fb5552"
+    ],
+    "audio/playback_processing.py": [
+      "e062773610060ca7e2e5a12d7c998ae329599d3c",
+      "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed"
+    ],
+    "audio/recording.py": [
+      "8e471c54015e239ca88100da3bb6ae1d1f840db7",
+      "438c5f6f5c42a54a5fcb7a388a32e4004f36817c"
+    ]
+  },
+  "local": {
+    "environment": "Linux Python3.13.5, isolated import of archived wheel extraction plus exact overlays, Python socket connection guard, pytest plugin autoload disabled",
+    "component": {
+      "pass": 31,
+      "fail": 0,
+      "skip": 0,
+      "elapsed_seconds": 0.37,
+      "per_module": [
+        15,
+        16
+      ],
+      "loaded_opened_exact": 59,
+      "canonical_manifest": {
+        "bytes": 4490,
+        "fnv64": "3e588cf1d33f955f"
+      },
+      "manifest_sha256": "d1e5b5befd14ad711cd8d85d3f7bccfcecde1a04442234c390a3a36ab5e563de",
+      "junit_sha256": "1b28d3e0cbe581f6220e5d8d3304bd4fa5a2b5dc80780df62cf06ca7ec439ec2",
+      "log_sha256": "2a71728b1498675695ed6143b6f257be20d875e8f7393d5a719b4d97906be054"
+    },
+    "ordinary": {
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "elapsed_seconds": 5.71,
+      "loaded_opened_exact": 160,
+      "canonical_manifest": {
+        "bytes": 12325,
+        "fnv64": "e3f0127f53a5da09"
+      },
+      "manifest_sha256": "723d4f92e2283c554d137e7da561a1e178ac6f36b91cbbc3f26ed885fa4d9bd2",
+      "junit_sha256": "9e2638ba7026d15758804e23e877594feef5d3bf7a302896597b4bb475b7c7cc",
+      "log_sha256": "995d764cd1312a1ad9ac42fea9869fc68faf746f1678fe363c0bbae8299068de",
+      "scenarios": [
+        "none",
+        "bytes",
+        "missing",
+        "extra",
+        "journal",
+        "stop"
+      ],
+      "verified": "Real LibraryApp plan_import_batch, published original, create_backup, verify_backup, delete initial source, restore_backup, reopen and run retained batch with complete count/search; five failure branches retain incomplete marker, preserve archive manifest and permit retry. Fault injection occurs after actual enclosing final payload readback."
+    },
+    "total_distinct": 37,
+    "runner_sha256": "aed9957e9b9e64c19d40e64d7df6364fef01e01ac9b1987ee4b496dd34a2667f",
+    "retained_limitations": "Historical dependency overlay runs also passed, not counted. Initial manual local_tools overlay failed Git hash assertion due missing two blank lines; corrected and verified exact before final run. Loaded and opened manifest equality checked; nontruncated Git subtree hashed in same sorted path SHA1 newline format. No full fresh wheel, official install, Windows native, manual accessibility, model or release acceptance."
+  },
+  "coordination": {
+    "pr": 4167,
+    "head": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "mergeable": false,
+    "owner_run": 49206443771,
+    "comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7689038459",
+    "requested_selectors": [
+      "tests/storage/test_res12_pending_final_callback.py",
+      "tests/storage/test_res12_pending_inventory_final_stop.py",
+      "tests/storage/test_res12_final_pending_recheck.py"
+    ],
+    "workflow_applied": false,
+    "reason": "Existing owner union and original queued CI; no competing workflow write, duplicate run or merge."
+  },
+  "previous": {
+    "pr": 4235,
+    "head": "1785c036eae2121d91ba1b62cc1cf3d8beefaf09",
+    "run": 49220206266,
+    "jobs": [
+      151419846935,
+      151419847426
+    ],
+    "status": "queued both",
+    "prior_product_run49212102072": "cancelled on material successor",
+    "next_product_run": 49220800058
+  },
+  "next_action": "Reconcile existing #4167 permanent selector union with current product and other additive requests; include the three exact ordinary import-based suites and consume official source and installed results. Consume original #4235 dual-OS gate then qualified reception. D17-B IN_PROGRESS; D17-C BLOCKED; independent D12-B P8/V3-08 quality remains open; 0 new CEU.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7689038459",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8e890aa4956aaaa86c348f1a956d586738b674b2...ed534b20a38ebf8297856d93a4e14339f9477d50",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49220206266"
+  ]
+}
