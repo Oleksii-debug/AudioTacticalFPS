@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "scope": "ordinary review-matrix completeness after retained tag graph damage in an already opened disposable synthetic library; no external data, schema change, model or release claim",
+  "base_product": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "existing_pr": 4249,
+  "existing_pr_head": "a973240e5ff6560bf4284de1c247ce81f525b52e",
+  "existing_source_run": 49225435855,
+  "prepared_successor": "5df6608ae5d3131ee38b386271ecd888562c2f08",
+  "successor_tree": "ebe9632cb07cd508057308111f865d0b3544ad49",
+  "prepared_combined": "93f673129fdc8480ebbb75382b0a8bf4f83e3983",
+  "combined_tree": "4dec735cd653455650e6c75365c6dfcf23eaaf35",
+  "source_blob": "95d12c23502f122668280240a552c343372bc15b",
+  "full_test_blob": "2cce0993941e2d417e2e324057db748c5ea320ba",
+  "appended_test_blob": "caf7d2aa65fce16262e096a5961aaf89be00bcba",
+  "change": "One bounded join in the existing tag reader becomes left join, so absent retained records enter the existing invalid-name refusal instead of silently vanishing; preserve original cursor error handling and limits. Retained cursor fault test updates only its SQL selection marker.",
+  "local_environment": "Linux CPython 3.13.5, pytest, copy of APSTEP31 verified extracted historical artifact16713782749 and exact product overlays; actual SQLite and LibraryApp; no fresh installed build",
+  "tests": {
+    "baseline": {
+      "pass": 22,
+      "fail": 2,
+      "skip": 0,
+      "junit_sha256": "4bbabd035c31f172d40cc844ee7e06b51936bb2376df8cda4cac6d3bae61ccca",
+      "log_sha256": "58529218321bafc2693e20fa763ddabfdcfb27ea570e3d61f8ede6ebbbac6ea1"
+    },
+    "corrected": {
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "d16621ade9c2d255f3d88093981a6bf28e9012e90c0a165a945ed83fa903017a",
+      "log_sha256": "a39c5cc052dc741245d1492bd70b8f5b0dced12374f86d4126ad12bf20409f53"
+    },
+    "combined_replay": {
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "434115417073d4edc4ca1efe75c0bf6c4b0229e22d0b71628bec0709fbd39813",
+      "log_sha256": "e9e455fb7daffabc4ac92b7896324614f9d3075b9eae080ae0864be628cd666b",
+      "test_blob": "2c04ad93cc45b1c0be8d8cfeff67aac736604eb1",
+      "loaded_manifest_blob": "747593957422c20760363a0cb8d8a192b9ee4852",
+      "loaded_manifest_sha256": "a652c2fe0954fcf7aaa2894a2a9f675f7e99ccd46ab97f3cc31ff8fb25fb5cf3",
+      "loaded_files": 160,
+      "identity_mismatches": 0
+    }
+  },
+  "initial_fixture_correction": "First patched run had 22 PASS/2 fixture failures because fresh LibraryApp already rejects damaged foreign keys at initialization. Preserved that existing guard and corrected the test to require fresh open refusal, existing-instance unrelated workspace unchanged, and actual fresh reopen after exact synthetic fixture restoration. No relaxation of production assertions. Initial failed run JUnit SHA256 2cddac6543511a15365056fa2b8a03a8bb872cfdfe123f2781985c5446d51044.",
+  "verified_behavior": "Already-open library refuses one or all missing retained tag records; damaged database and original hashes remain unchanged; existing ordinary opener refuses corrupt graph; unrelated workspace export remains identical; after exact fixture records restored, normal reopen returns byte-identical complete CSV and integrity/foreign-key checks pass. Two combined scenarios repeat actual CSV publication, backup, verify, separate-root restore, exact saved quotation/tags/output and original hashes. The 2 combined cases were previously executed and are not new distinct requirements.",
+  "status": "PREPARED_NOT_RECEIVED",
+  "limitations": [
+    "Existing #4249 CI queued; no branch update or duplicate dispatch",
+    "No actual Windows/NVDA/native, full installed candidate, external model quality, signed release or CEU promotion",
+    "Original P8/V3-08 and D17 final blockers unchanged"
+  ],
+  "next": "After terminal original #4249 gate, recheck current compatible base and same PR head; apply/rebase exact successor and run changed full suite on both OS through existing gate. Preserve independent #4160/#4244 and all additive selectors including #4250. Do not merge old scope as proof of new tests."
+}
