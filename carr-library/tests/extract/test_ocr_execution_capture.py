@@ -28,8 +28,19 @@ def processes(monkeypatch):
     assert all(process.poll() is not None for process in launched)
 
 
+class _Runtime:
+    def __init__(self, root):
+        self.root = root
+
+    def command(self, argv):
+        return list(argv)
+
+
 def run(code, root, remaining=lambda: 5):
-    return ocr_process._execute([sys.executable, '-B', '-c', code], root, remaining)
+    # Exercise the public executor used by page_ocr.extract_page, not _execute directly.
+    return ocr_process.run_ocr(_Runtime(root),
+                               [sys.executable, '-B', '-c', code],
+                               remaining=remaining)
 
 
 @pytest.mark.parametrize('size', [0, 1, LIMIT - 1, LIMIT])
@@ -124,3 +135,70 @@ def test_invalid_time_budget_does_not_start_child(tmp_path, processes, value):
     with pytest.raises(ocr_process.OcrRuntimeError, match='time budget'):
         run('raise AssertionError("must not run")', tmp_path, remaining=lambda: value)
     assert processes == []
+
+
+@pytest.fixture
+def capture_close_notification(monkeypatch):
+    # Use real file-backed captures; observe their completed close boundary.
+    real_temporary_file = ocr_process.tempfile.TemporaryFile
+    closed = []
+
+    class NotifyClose:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self.stream.__enter__()
+
+        def __exit__(self, *args):
+            try:
+                return self.stream.__exit__(*args)
+            finally:
+                cldef test_successful_child_settles_capture_before_return(tmp_path, monkeypatch, processes,
+                                                        capture_close_notification, signal):
+    closed, install = capture_close_notification
+    stop = signal('control signal during capture close')
+
+    def remaining():
+        if closed:
+            raise stop
+        return 5
+
+    root = tmp_path / 'Бібліотека Žilina'
+    root.mkdir()
+    saved_result = root / 'legacy-page-ocr.txt'
+    saved_result.write_bytes(b'legacy saved OCR result\n')
+    with monkeypatch.context() as patch:
+        install(patch)
+        with pytest.raises(signal) as caught:
+            run('import sys; sys.stdout.buffer.write(b"reviewed result\\n")', root, remaining)
+        assert caught.value is stop
+    assert len(closed) == 2
+    assert len(processes) == 1 and processes[0].poll() == 0
+    # A prior successful import remains byte-identical across Stop and retry.
+    assert sorted(path.name for path in root.iterdir()) == [saved_result.name]
+    assert saved_result.read_bytes() == b'legacy saved OCR result\n'
+    retry = run('import sys; sys.stdout.buffer.write(b"reviewed result\\n")', root)
+    assert retry.returncode == 0 and retry.stdout == b'reviewed result\n'
+    assert saved_result.read_bytes() == b'legacy saved OCR result\n'
+    assert len(processes) == 2
+
+
+def test_primary_child_failure_is_not_reclassified_by_late_stop(tmp_path, monkeypatch,
+                                                               processes, capture_close_notification):
+    closed, install = capture_close_notification
+
+    def remaining():
+        if closed:
+            raise InterruptedError('late control signal')
+        return 5
+
+    with monkeypatch.context() as patch:
+        install(patch)
+        with pytest.raises(subprocess.CalledProcessError) as caught:
+            run('import sys; sys.stderr.buffer.write(b"primary failure"); sys.exit(7)',
+                tmp_path, remaining)
+    assert caught.value.returncode == 7
+    assert caught.value.stderr == b'primary failure'
+    assert len(closed) == 2
+    assert len(processes) == 1 and processes[0].poll() == 7
