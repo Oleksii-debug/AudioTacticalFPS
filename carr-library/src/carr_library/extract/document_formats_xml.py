@@ -754,12 +754,21 @@ def _xlsx(archive, budget):
                            'charts_images_comments_not_read', 'formula_cells_not_evaluated'))
 
 
+def _reject_fiction_clipped(element, ns):
+    # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
+    # Character references can leave tabs/newlines after the XML parser.
+    clipped = element.get('clipped', '').strip(' \t\r\n')
+    if element.tag == ns + 'clipped' or clipped in ('1', 'true'):
+        raise ValueError('Incomplete FictionBook fragments require review.')
+
+
 def _fiction_inline(element, ns, budget):
     allowed = {'strong', 'emphasis', 'em', 'strikethrough', 'sub', 'sup', 'code',
                'underline', 'spacing', 'span', 'smallcaps', 'a', 'style'}
     parts = [element.text or '']
     for child in element:
         budget.check()
+        _reject_fiction_clipped(child, ns)
         name = child.tag[len(ns):] if child.tag.startswith(ns) else ''
         if name in allowed:
             parts.append(_fiction_inline(child, ns, budget))
@@ -775,6 +784,7 @@ def _fiction_inline(element, ns, budget):
 
 def _fiction_blocks(element, ns, budget, locator, path=()):
     budget.check()
+    _reject_fiction_clipped(element, ns)
     name = element.tag[len(ns):] if element.tag.startswith(ns) else ''
     if name in ('p', 'v', 'subtitle', 'text-author', 'date', 'li'):
         budget.add(_fiction_inline(element, ns, budget), {**locator, 'path': list(path)})
@@ -786,11 +796,6 @@ def _fiction_blocks(element, ns, budget, locator, path=()):
         if name == 'paper-page-break':
             budget.warnings.add('unverified_print_labels_not_used')
         return
-    # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
-    # Character references can leave tabs/newlines after the XML parser.
-    clipped = element.get('clipped', '').strip(' \t\r\n')
-    if name in ('clipped',) or clipped in ('1', 'true'):
-        raise ValueError('Incomplete FictionBook fragments require review.')
     containers = {'body', 'fb3-body', 'section', 'title', 'epigraph', 'poem',
                   'stanza', 'cite', 'annotation', 'table', 'tr', 'td', 'th',
                   'subscription', 'blockquote', 'pre', 'div', 'ol', 'ul',
@@ -814,6 +819,12 @@ def _fb2(data, budget):
         raise ValueError('FictionBook namespace is unsupported.')
     if root.text and root.text.strip() or any(child.tail and child.tail.strip() for child in root):
         raise ValueError('Unexpected direct FictionBook body text requires review.')
+    _reject_fiction_clipped(root, FB2)
+    for child in root:
+        budget.check()
+        _reject_fiction_clipped(child, FB2)
+        if child.tag not in {FB2 + name for name in ('stylesheet', 'description', 'body', 'binary')}:
+            raise ValueError('Unsupported FictionBook root structure requires review.')
     bodies = root.findall(FB2 + 'body')
     if not bodies:
         raise ValueError('FictionBook body is missing.')
