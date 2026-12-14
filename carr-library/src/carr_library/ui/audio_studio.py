@@ -1186,6 +1186,7 @@ class AudioStudioDialog:
         self.playback_device.SetName(_studio_text(self, 'Playback output device; changes apply on the next Play'))
         self.playback_device.SetSelection(0)
         self.playback_device_ids = [None]
+        self.playback_device_bindings = [None]
         self.controls.append(self.playback_device)
         self.windows_playback_controls.append(self.playback_device)
         device_row.Add(self.playback_device, 1, wx.RIGHT, 8)
@@ -1970,7 +1971,7 @@ class AudioStudioDialog:
                 'Source lines and suggested roles; literary dashes do not identify a speaker.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             review = wx.TextCtrl(dlg, value='\n'.join(
-                f'{index}. {turn.suggested_role}: {turn.raw}'
+                f'{index}. {turn.review_role}: {turn.raw}'
                 for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
             review.SetName(label)
             layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
@@ -1982,7 +1983,7 @@ class AudioStudioDialog:
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.
             field = wx.TextCtrl(dlg, value='\n'.join(
-                f'{index}: {turn.suggested_role}' for index, turn in enumerate(proposal.turns, 1)),
+                f'{index}: {turn.review_role}' for index, turn in enumerate(proposal.turns, 1)),
                 style=wx.TE_MULTILINE)
             field.SetName(label)
             layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
@@ -2372,7 +2373,7 @@ class AudioStudioDialog:
                             current()
                             controller._assert_clip_snapshot(value['fingerprint'])
                             index = self.playback_device.GetSelection()
-                            device = self.playback_device_ids[index] if 0 <= index < len(self.playback_device_ids) else None
+                            device = self._selected_playback_binding(index)
                             self.playback.play(path, device_id=device)
                             self.playback.set_segments([])
                             self._refresh_playback_choices()
@@ -2907,7 +2908,9 @@ class AudioStudioDialog:
     def play(self, event=None):
         try:
             selector, inventory = self.playback_device, self.playback_device_ids
+            binding_inventory = self.playback_device_bindings
             devices = tuple(inventory)
+            bindings = tuple(binding_inventory)
             selected = selector.GetSelection()
             if type(selected) is not int or not 0 <= selected < len(devices):
                 raise ValueError('Choose an available playback output.')
@@ -2918,7 +2921,10 @@ class AudioStudioDialog:
                     if (self.closed or self.playback is not player or player.native is not native
                             or self.playback_device is not selector
                             or self.playback_device_ids is not inventory
-                            or tuple(inventory) != devices or selector.GetSelection() != selected):
+                            or tuple(inventory) != devices
+                            or self.playback_device_bindings is not binding_inventory
+                            or tuple(binding_inventory) != bindings
+                            or selector.GetSelection() != selected):
                         raise ValueError('Playback changed while this command was waiting. Choose the command again.')
                     self._play_after_progress(event)
                 except Exception as exc:
@@ -2937,9 +2943,7 @@ class AudioStudioDialog:
                 raise ValueError('The script has unsaved edits. Preview and render it before playing a current result.')
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
-                raise ValueError('Choose an available playback output.')
-            device = self.playback_device_ids[selected]
+            device = self._selected_playback_binding(selected)
             labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
@@ -3010,9 +3014,7 @@ class AudioStudioDialog:
                     raise ValueError('Choose an explicit local playlist recording first.')
                 source = original_choices[original_selection]
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
-                raise ValueError('Choose an available playback output.')
-            device = self.playback_device_ids[selected]
+            device = self._selected_playback_binding(selected)
             self.cancelled.clear()
             def current():
                 return (not self.closed and self.controller is controller
@@ -3070,17 +3072,43 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def _selected_playback_binding(self, selected):
+        bindings = self.playback_device_bindings
+        if type(selected) is not int or not 0 <= selected < len(bindings):
+            raise ValueError('Choose an available playback output.')
+        return bindings[selected]
+
     def reload_playback_devices(self, event=None):
         from ..audio.playback import playback_capabilities
+        from ..audio.playback_devices import output_devices as identified_output_devices
         capabilities = playback_capabilities()
-        self.playback_device_ids = [None] + [row['id'] for row in capabilities['devices']]
+        identity_error = None
+        if capabilities['available']:
+            try:
+                identified = tuple(row for row in identified_output_devices() if row.selectable)
+            except (OSError, RuntimeError, ValueError) as exc:
+                identified = ()
+                identity_error = str(exc)
+        else:
+            identified = ()
+        self.playback_device_bindings = [None, *identified]
+        self.playback_device_ids = [None, *[row.index for row in identified]]
         self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
-            [_studio_text(self, 'Output {number}: {name}', number=row['id'] + 1, name=row['name'])
-             for row in capabilities['devices']])
+            [_studio_text(self, 'Output {number}: {name}', number=row.index + 1, name=row.name)
+             for row in identified])
         self.playback_device.SetSelection(0)
         if event is not None:
-            message = ('Playback devices refreshed. Select an output before Play.' if capabilities['available']
-                       else capabilities['reason'])
+            if not capabilities['available']:
+                message = capabilities['reason']
+            elif identity_error:
+                message = _studio_text(self,
+                    'Explicit output selection is unavailable. Windows default output remains available. {reason}',
+                    reason=identity_error)
+            elif not identified:
+                message = _studio_text(self,
+                    'No playback output with a stable identity is available. Windows default output remains available.')
+            else:
+                message = _studio_text(self, 'Playback devices refreshed. Select an output before Play.')
             self._message(message, focus=True)
 
     def _stop_for_project_change(self):
@@ -3318,14 +3346,16 @@ class AudioStudioDialog:
                 raise ValueError('Choose a recording in the current playlist.')
             devices = self.playback_device_ids
             inventory = tuple(devices)
+            bindings = self.playback_device_bindings
+            binding_inventory = tuple(bindings)
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(inventory):
-                raise ValueError('Choose an available playback output.')
-            device = inventory[selected]
+            device = self._selected_playback_binding(selected)
 
             def play():
                 require_current()
-                if self.playback_device_ids is not devices or tuple(devices) != inventory:
+                if (self.playback_device_ids is not devices or tuple(devices) != inventory
+                        or self.playback_device_bindings is not bindings
+                        or tuple(bindings) != binding_inventory):
                     raise ValueError('Playback changed while this command was waiting. Choose the command again.')
                 return player.play_index(index, device_id=device)
 

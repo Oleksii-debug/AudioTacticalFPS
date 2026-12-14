@@ -16,6 +16,7 @@ import time
 from .ffmpeg import wav_info
 from .jobs import check_cancelled
 from .model_manifest import local_path
+from .playback_devices import PlaybackDevice
 from .playback import PlaybackStatus
 
 _DEVICE_UNSET = object()
@@ -362,7 +363,9 @@ class WavePlayer:
             segments = self._checked_segments(saved.segments, info)
             if segments != saved.segments:
                 raise ValueError('Invalid saved playback segment frame mapping.')
-        if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
+        if saved.device is not None and not (
+                type(saved.device) is int and 0 <= saved.device <= 4095
+                or type(saved.device) is PlaybackDevice and saved.device.selectable):
             raise ValueError('Invalid saved playback output.')
         check_cancelled(cancelled)
         self.stop()

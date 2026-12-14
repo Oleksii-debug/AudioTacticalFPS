@@ -78,6 +78,40 @@ def _text(raw, label):
         raise RuntimeError(f'Windows returned an invalid {label}. Reload devices.') from exc
 
 
+def output_interface(library, device_id, *, cancelled=lambda: False):
+    """Read an opaque interface identity using an enumerated waveOut device ID."""
+    if type(device_id) is not int or not 0 <= device_id < MAX_DEVICES:
+        raise ValueError('Invalid enumerated playback device index.')
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Playback output verification was cancelled.')
+
+    # waveOutMessage takes a device ID cast to HWAVEOUT, not an open HWAVEOUT handle.
+    message = library.waveOutMessage
+    size = ctypes.c_uint32(0xffffffff)
+    check()
+    status = message(ctypes.c_void_p(device_id), DRV_QUERYDEVICEINTERFACESIZE,
+                     ctypes.addressof(size), 0)
+    check()
+    if status != 0:
+        raise RuntimeError('Windows could not inspect the selected playback output.')
+    if size.value < 2 or size.value > MAX_INTERFACE_BYTES or size.value % 2:
+        raise RuntimeError('Windows returned an invalid opened playback interface size.')
+    buffer = ctypes.create_string_buffer(size.value)
+    ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
+    check()
+    status = message(ctypes.c_void_p(device_id), DRV_QUERYDEVICEINTERFACE,
+                     ctypes.addressof(buffer), size.value)
+    check()
+    if status != 0:
+        raise RuntimeError('Windows could not read the selected playback output identity.')
+    interface = _text(buffer.raw, 'opened playback interface')
+    if not interface:
+        raise RuntimeError('Windows returned an empty playback interface identity.')
+    return interface
+
+
 def _winmm():
     if not IS_WINDOWS:
         raise RuntimeError('Explicit monitoring output selection requires Windows; no default output was selected.')
