@@ -720,7 +720,7 @@ def test_discover_languages_close_failure_preserves_saved_preset_and_allows_retr
     def command(args):
         option = args[-1]
         if option == '--version':
-            output, exit_code = 'tesseract 5.5.0\\n', 0
+            output, exit_code = 'tesseract 5.5.0\n', 0
         else:
             output, exit_code = report('eng', 'ukr'), 7 if armed else 0
         code = f'import sys; sys.stdout.write({output!r}); sys.exit({exit_code})'
@@ -754,7 +754,7 @@ def test_discover_languages_close_failure_preserves_saved_preset_and_allows_retr
 def test_discover_languages_second_capture_allocation_failure_preserves_preset_and_allows_retry(
         monkeypatch, tmp_path):
     # The public consumer runs two captures: version first, inventory second.
-    # If the second TemporaryFile allocation fails, ExitStack must close the
+    # If the second TemporaryFile allocation fails, the context manager must close the
     # already-entered inventory stdout owner and leave the saved choice intact.
     native = SimpleNamespace(
         executable=sys.executable, root=None, portable=False,
