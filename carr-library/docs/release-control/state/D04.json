@@ -4535,7 +4535,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T13:32:07.413Z",
+  "updated_utc": "2026-12-14T13:32:48.899Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4588,5 +4588,39 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297453957"
     ],
     "next_action": "Consume donor run 49297453957 on its exact head and inspect both OS primary logs. Preserve frozen #4169 runs 49289638718 and 49289638887; do not mutate #4169 until they settle. Then receive only the exact OSError/Stop boundary and six regression cases from #4316 into the composed #4169 owner lane, re-read current preimages, and qualify the exact combined head. Do not merge #4316 as a competing copy. D04-B physical input and D04-C manual/NVDA/listening remain separate."
+  },
+  "res04_monitor_process_control_cleanup_apstep16": {
+    "status": "RECEIVER_PREIMAGES_VERIFIED_EXACT_DUAL_OS_SOURCE_CI_PENDING",
+    "recorded_utc": "2026-12-14T13:32:48.899Z",
+    "pr": 4340,
+    "receiver_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "donor_base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "head_sha": "0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
+    "preimages": {
+      "carr-library/src/carr_library/audio/recording_monitor.py": "ddd57a58ad137017b5a4886a531b7c5b107dae5c",
+      "carr-library/tests/audio/test_recording_monitor.py": "d7748b2482613c2ba0ff8ed39acdc3a1803b6dc1",
+      ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
+    },
+    "postimages": {
+      "carr-library/src/carr_library/audio/recording_monitor.py": "7817554c5a068ed939e3d79bc11cc0d28d4d5289",
+      "carr-library/tests/audio/test_recording_monitor.py": "68c0da6fbf242ab8b0bba32ee20eb14bf722c681",
+      ".github/workflows/res04-native-recording-reserve.yml": "b9f83f9661d2f1432f86eccbf064c143b078864f"
+    },
+    "verified_scope": "Both production/test preimages are byte-identical on donor base ffb36b and current receiver379e38; workflow preimage also unchanged. RecordingMonitor.open and RecordingMonitorTap.poll catch ordinary Exception for cleanup only, allowing KeyboardInterrupt/SystemExit/GeneratorExit to propagate. Retained backend/reader references remain owned after failed close, allowing retry. Six regressions cover three process-control signals × both cleanup boundaries, retained native ownership/reader identity, no PCM delivery, unchanged WAV bytes and retry. Static source review only; no physical microphone/playback, installed, NVDA or D04-C acceptance.",
+    "exact_run": {
+      "id": 49295522865,
+      "head_sha": "0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
+      "status": "QUEUED",
+      "jobs": {
+        "windows": 151673768895,
+        "ubuntu": 151673769441
+      }
+    },
+    "next_action": "Consume exact Windows/Linux source jobs151673768895 and151673769441. Inspect complete primary logs and require both PASS. Re-read all three current receiver preimages before normal expected-head reception. Preserve #4169/#4316 PCM-read hunks if the shared poll function is composed. Physical microphone, monitoring/playback, manual keyboard/NVDA and D04-C remain separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340#issuecomment-7700609346",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295522865"
+    ]
   }
 }
