@@ -6104,7 +6104,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T14:22:15Z",
+  "updated_utc": "2026-12-14T15:01:43Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6782,5 +6782,45 @@
     "next_action": "Consume exact 49308770979 on both OS, recheck current preimages and receive only compatible two-path guard. Keep existing D08 statuses and coordinate #4289; no duplicate dispatch.",
     "updated_utc": "2026-12-14T14:26:08Z",
     "new_done_ceu_ids": []
+  },
+  "res15_d08_ogg_matroska_mov_current_receiver_candidate_apstep22_20261214": {
+    "recorded_utc": "2026-12-14T15:01:43Z",
+    "status": "CURRENT_RECEIVER_SOURCE_CANDIDATE_DUAL_OS_CI_QUEUED",
+    "pr": 4348,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+    "changed_paths": 6,
+    "verified_blobs": {
+      ".github/workflows/res08-source-qualification.yml": "23cd0c0045ffd6ac989d55050493dcda29348d21",
+      "carr-library/src/carr_library/audio/media_worker.py": "b401929047244cae3a5ffaa5e218f153d0697a7c",
+      "carr-library/tests/audio/test_res08_matroska_extent.py": "63032ba27af5adb868ec1a0055f962ebfcdddd7e",
+      "carr-library/tests/audio/test_res08_ogg_extent.py": "38a24f9e5cbaa81cc92f3c5e34c3d19d0b39f853",
+      "carr-library/tests/audio/test_res08_mov_restore_settlement.py": "4df612bc6e4f2631586a93b76d92717c49749cd9"
+    },
+    "reported_local_replay": {
+      "result": "8/8 PASS",
+      "source": "PR description/author report",
+      "independently_replayed": false
+    },
+    "exact_run": {
+      "id": 49312700623,
+      "status": "queued",
+      "head_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+      "jobs": [
+        {
+          "id": 151734270594,
+          "name": "Windows / pinned FFmpeg / native player controls",
+          "status": "queued"
+        },
+        {
+          "id": 151734271224,
+          "name": "Linux / isolated kernel ENOSPC / product source runner",
+          "status": "queued"
+        }
+      ]
+    },
+    "static_review": "Spot-checked shared position restoration and Ogg/Matroska/MOV extent paths; no immediate source-level blocker found. This is not full test execution or installed/native acceptance.",
+    "verified_scope": "Exact receiver base/head, selected file blobs, workflow selectors and current run/job state. No CEU promotion.",
+    "next_action": "Consume exact run 49312700623 on head 56b44705447798c1eae2660dd7c06295420c4a67; require both Windows and Linux jobs terminal PASS and inspect complete logs/JUnit. Only then re-read current receiver preimages and consider expected-head integration. D08-C physical listening/manual NVDA remains NOT_RUN/BLOCKED; do not promote D08-C."
   }
 }
