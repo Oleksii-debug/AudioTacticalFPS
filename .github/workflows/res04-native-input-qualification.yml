@@ -123,7 +123,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only this attempt's owned signed audio and registry fixture
         id: cleanup
-        if: ${{ always() && steps.identity.outcome == 'success' }}
+        # No owned fixture can have been prepared when its step was skipped.
+        # Failure/cancellation of preparation still requires the existing cleanup.
+        if: ${{ always() && steps.identity.outcome == 'success' && steps.prepare.outcome != 'skipped' }}
         timeout-minutes: 2
         run: |
           $ErrorActionPreference = 'Stop'
