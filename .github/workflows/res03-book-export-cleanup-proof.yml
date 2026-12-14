@@ -109,12 +109,55 @@ jobs:
       - name: Strict managed book export, partial receipts and batch contracts
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/audio/test_res03_book_error_receipts.py \
-            tests/audio/test_book_batch.py \
-            tests/audio/test_res03_book_export_unicode.py \
-            tests/audio/test_res03_book_admission.py \
-            2>&1 | tee res03-book-export-cleanup-proof-results/strict-source.txt
+          python - <<'PY' 2>&1 | tee res03-book-export-cleanup-proof-results/strict-source.txt
+          import ast
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          receipt_module = 'tests/audio/test_res03_book_error_receipts.py'
+          required = [
+              receipt_module,
+              'tests/audio/test_book_batch.py',
+              'tests/audio/test_res03_book_export_unicode.py',
+              'tests/audio/test_res03_book_admission.py',
+          ]
+          if sys.platform == 'win32':
+              # The complete receipt module exceeded the strict 600-second
+              # process watchdog on Windows. Keep that watchdog and every
+              # case, but admit each complete parameterized function separately.
+              expected = {
+                  'test_native_part_lock_failure_keeps_actual_fresh_or_retained_export': 6,
+                  'test_later_part_lock_failure_keeps_both_parts_without_starting_third': 1,
+                  'test_later_book_failure_keeps_earlier_book_and_current_partial_book': 1,
+                  'test_outer_batch_lock_failure_retains_all_exports_and_original_failure': 2,
+                  'test_failure_before_first_export_has_no_false_receipt': 2,
+                  'test_later_part_preexport_failure_retains_only_earlier_acknowledgement': 1,
+                  'test_reused_error_does_not_carry_previous_invocation_receipts': 4,
+                  'test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt': 2,
+                  'test_export_rechecks_managed_source_after_destination_validation': 2,
+                  'test_export_stage_cleanup_keeps_primary_failure_and_allows_retry': 12,
+                  'test_second_book_cleanup_failure_preserves_first_receipt_and_retries_without_synthesis': 6,
+              }
+              observed = {}
+              for node in ast.parse(Path(receipt_module).read_text(encoding='utf-8')).body:
+                  if not isinstance(node, ast.FunctionDef) or not node.name.startswith('test_'):
+                      continue
+                  count = 1
+                  for decorator in node.decorator_list:
+                      assert isinstance(decorator, ast.Call) and ast.unparse(decorator.func) == 'pytest.mark.parametrize'
+                      assert len(decorator.args) >= 2 and isinstance(decorator.args[1], (ast.List, ast.Tuple))
+                      count *= len(decorator.args[1].elts)
+                  assert node.name not in observed, node.name
+                  observed[node.name] = count
+              assert observed == expected and sum(observed.values()) == 39, observed
+              required = [f'{receipt_module}::{name}' for name in expected] + required[1:]
+              print(json.dumps({'receipt_cases_by_function': observed}, sort_keys=True), flush=True)
+          command = [sys.executable, 'scripts/ci_check.py', '--jobs', '2', *required]
+          print(json.dumps({'required': required}), flush=True)
+          raise SystemExit(subprocess.call(command))
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
