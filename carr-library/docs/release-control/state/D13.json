@@ -1654,10 +1654,10 @@
   },
   "res15_d13_receiver_226510_selector_union_20261214": {
     "status": "CURRENT_RECEIVER_RECONCILED_SELECTOR_UNION_PENDING_DONOR_CI",
-    "updated_utc": "2026-12-14T16:51:31.716Z",
+    "updated_utc": "2026-12-14T16:53:37.955Z",
     "current_receiver_pr": 2204,
     "current_receiver_branch": "resonance/product-completion-current-20261204",
-    "current_receiver_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+    "current_receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
     "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
     "product_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
     "current_product_selector_count": 55,
@@ -1750,9 +1750,11 @@
       "tests/audio/test_res08_mov_restore_settlement.py",
       "tests/catalog/test_quality.py",
       "tests/catalog/test_catalog_reports.py",
-      "tests/e2e/test_catalog_tools.py"
+      "tests/e2e/test_catalog_tools.py",
+      "tests/audio/test_res04_consolidation_settlement.py",
+      "tests/extract/test_ocr_languages.py"
     ],
-    "verified_scope": "Re-read live #2204 at 22651034. Product workflow remains blob 206bd3361933b6c443f8c99660df4039c2d19c86 with 55 selectors. The 17 D13 additions on #4367 are still absent; #4367 exact run 49336519776 remains queued and its branch diverges from current receiver (3 ahead/1 behind). Independently checked the current workflow for selector paths from #4366, #4364, #4350, #4359/#4368 and the newly received D08 #4246/#4260 scope: these remain absent. Several donor PRs share the same workflow file; do not merge stale workflow snapshots or create overlapping selector branches. No source/installed gate or CEU promotion is inferred from selector audit.",
+    "verified_scope": "Re-read live #2204 at 22651034. Product workflow remains blob 206bd3361933b6c443f8c99660df4039c2d19c86 with 55 selectors. The 17 D13 additions on #4367 are still absent; #4367 exact run 49336519776 remains queued and its branch diverges from current receiver (3 ahead/1 behind). Independently checked the current workflow for selector paths from #4366, #4364, #4350, #4359/#4368 and the newly received D08 #4246/#4260 scope: these remain absent. Several donor PRs share the same workflow file; do not merge stale workflow snapshots or create overlapping selector branches. No source/installed gate or CEU promotion is inferred from selector audit. Subsequent receiver advancement: #2204 is now 7d68011d4c11080529fc5c132d359afb2b7db7bf; product workflow remains the same blob and 55 selectors. Two newly received receiver regression modules (audio consolidation settlement and OCR language selection) are also absent from PRODUCT_REQUIRED_SUITES. Exact product run 49340321269 is PENDING with no jobs materialized. The queued donor PR branches are now further diverged (4367/4366 +5/-1, 4364 +5/-2); no stale selector workflow may be merged.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367",
@@ -1760,9 +1762,58 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269"
     ],
-    "next_action": "Consume natural exact donor runs before any selector composition. Once #4367/#4366/#4364/#4350/#4359/#4368 gates are terminal, re-read current #2204 head and workflow preimage, union only accepted donor modules, deduplicate selector paths, preserve all 55 existing selectors and trigger semantics, and create one fresh receiver-anchored Source+Installed qualification branch. Add the D08 modules from #4246/#4359/#4368 and D13/D17/D05/catalog regressions exactly once. Keep D13 historical CEU DONE statuses unchanged but do not promote current receiver D13 until source+installed/native/manual routes are evidenced.",
-    "blocker": "Exact donor source/product runs are queued or pending; current receiver Source+Installed run 49338476311 is pending with zero jobs at latest report. D13 current receiver compatibility and installed-wheel acceptance remain unverified."
+    "next_action": "Consume natural exact donor runs before any selector composition. Once #4367/#4366/#4364/#4350/#4359/#4368 gates are terminal, re-read current #2204 head and workflow preimage, union only accepted donor modules, deduplicate selector paths, preserve all 55 existing selectors and trigger semantics, and create one fresh receiver-anchored Source+Installed qualification branch. Add the D08 modules from #4246/#4359/#4368 and D13/D17/D05/catalog regressions exactly once. Keep D13 historical CEU DONE statuses unchanged but do not promote current receiver D13 until source+installed/native/manual routes are evidenced. Refresh again against live #2204 before any composition; add the two new receiver test modules to the final accepted selector union as well as all previously inventoried modules. Preserve the current receiver's newer consolidation/OCR changes.",
+    "blocker": "Exact donor source/product runs are queued or pending; current receiver Source+Installed run 49338476311 is pending with zero jobs at latest report. D13 current receiver compatibility and installed-wheel acceptance remain unverified.",
+    "current_product_run": {
+      "id": 49340321269,
+      "status": "PENDING",
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "jobs": "none materialized at observation"
+    },
+    "receiver_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "selector_donors": [
+      {
+        "pr": 4367,
+        "head": "9635532c050623ded7c7fc8b153b1b119c65d552",
+        "run": 49336519776,
+        "status": "QUEUED",
+        "relation_to_receiver": "DIVERGED 5 ahead / 1 behind"
+      },
+      {
+        "pr": 4366,
+        "head": "1aa9d2d294f1e6ad125a42af42fb7635213908d9",
+        "run": 49335280548,
+        "status": "QUEUED",
+        "relation_to_receiver": "DIVERGED 5 ahead / 1 behind"
+      },
+      {
+        "pr": 4364,
+        "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "run": 49335737022,
+        "status": "PENDING",
+        "relation_to_receiver": "DIVERGED 5 ahead / 2 behind"
+      },
+      {
+        "pr": 4350,
+        "head": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "run": 49321784622,
+        "status": "QUEUED"
+      },
+      {
+        "pr": 4359,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "run": 49333691539,
+        "status": "QUEUED"
+      },
+      {
+        "pr": 4368,
+        "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "run": 49337162277,
+        "status": "QUEUED"
+      }
+    ]
   }
 }
