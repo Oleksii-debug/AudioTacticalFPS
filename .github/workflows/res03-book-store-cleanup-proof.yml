@@ -1,0 +1,106 @@
+name: RES-03 exact book review save and recovery qualification (temporary)
+
+on:
+  push:
+    branches:
+      - resonance/res03-book-store-cleanup-20261214
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res03-book-store-cleanup-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record source identity and prepare declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p book-store-cleanup-results
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          git rev-parse HEAD > book-store-cleanup-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > book-store-cleanup-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *config['dependencies'],
+              *config['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > book-store-cleanup-results/dependencies.json
+          python - <<'PY'
+          from pathlib import Path
+          import importlib.metadata as metadata
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Expected source-only execution')
+          sys.path.insert(0, str(root / 'src'))
+          from carr_library.audio import book_batch
+          assert Path(book_batch.__file__).resolve().is_relative_to(root / 'src')
+          print('Exact source import:', book_batch.__file__)
+          PY
+      - name: Verify exact book plan save, ownership and retained cancellation
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q tests/audio/test_res03_book_store_cleanup.py tests/audio/test_res03_book_store_cancel.py tests/audio/test_book_plans.py --junitxml=book-store-cleanup-results/tests.xml 2>&1 | tee book-store-cleanup-results/tests.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('book-store-cleanup-results/tests.xml').getroot().iter('testsuite'))
+          cases = [case for suite in suites for case in suite.findall('testcase')]
+          cleanup = [case for case in cases if case.get('classname', '').endswith('test_res03_book_store_cleanup')]
+          cancelled = [case for case in cases if case.get('classname', '').endswith('test_res03_book_store_cancel')]
+          plans = [case for case in cases if case.get('classname', '').endswith('test_book_plans')]
+          assert len(cleanup) == 8 and cancelled and plans, (len(cleanup), len(cancelled), len(plans))
+          assert all(case.find(key) is None for case in cases for key in ('failure', 'error', 'skipped'))
+          print(f'Strict source: {len(cleanup)} cleanup + {len(cancelled)} cancellation + {len(plans)} book plan cases PASS')
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain exact qualification receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-book-store-cleanup-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/book-store-cleanup-results/
+          if-no-files-found: error
+          retention-days: 7
