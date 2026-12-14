@@ -321,6 +321,10 @@ def canonical_language_tag(value: str, *, adapter_underscores: bool = False) -> 
     return '-'.join(result)
 
 
+def _has_non_scalar_unicode(value: str) -> bool:
+    return any(0xD800 <= ord(character) <= 0xDFFF for character in value)
+
+
 @dataclass(frozen=True)
 class DeclaredLanguageBinding:
     """A caller-reviewed tag association, never a pronunciation certificate."""
@@ -333,7 +337,7 @@ class DeclaredLanguageBinding:
         object.__setattr__(self, 'tag', canonical_language_tag(self.tag))
         if (not isinstance(self.language_id, str) or not self.language_id
                 or not isinstance(self.evidence, str) or not self.evidence.strip()
-                or len(self.evidence) > 4000):
+                or len(self.evidence) > 4000 or _has_non_scalar_unicode(self.evidence)):
             raise CatalogError('An explicit language binding needs a catalog ID and its review evidence.')
         if self.coverage not in ('candidate', 'partial'):
             raise CatalogError('A declared tag binding can only be candidate or partial, never verified.')
@@ -494,7 +498,7 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
     for index, voice in enumerate(voices):
         if (index >= 10_000 or not isinstance(voice, Voice)
                 or not isinstance(voice.id, str) or not voice.id or len(voice.id) > 512
-                or voice.id in seen_voices):
+                or _has_non_scalar_unicode(voice.id) or voice.id in seen_voices):
             raise CatalogError('Use distinct bounded voice records from the installed voice registry.')
         seen_voices.add(voice.id)
         # KX47 named voice profiles admit up to 1024 explicit carrier languages.
@@ -502,6 +506,7 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
         if (not isinstance(voice.languages, tuple) or len(voice.languages) > 1024
                 or not isinstance(voice.controls, tuple) or len(voice.controls) > 64
                 or any(not isinstance(value, str) or len(value) > 4000
+                       or _has_non_scalar_unicode(value)
                        for value in (voice.name, voice.engine, voice.license, *voice.controls))
                 or type(voice.available) is not bool):
             raise CatalogError('The installed voice metadata is malformed or exceeds its limits.')

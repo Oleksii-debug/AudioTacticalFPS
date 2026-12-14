@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-14",
+  "base": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+  "base_tree": "e868c0568165623e1b75cd778e9b2bde7454b2c6",
+  "source_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+  "test_blob": "42de23fb0c4d5b852574018b42bf54438817408d",
+  "scope": "isolated replay of selected _run, _play, _temporary and beep bodies with controlled scheduling/event/preferences and device doubles; not full module checkout",
+  "environment": "Linux local Python; Git clone DNS unavailable",
+  "baseline": {
+    "exit": 1,
+    "pass": 2,
+    "fail": 2,
+    "error": 1
+  },
+  "candidate": {
+    "exit": 0,
+    "pass": 5,
+    "fail": 0,
+    "error": 0
+  },
+  "cases": [
+    "newer settings survive old failure",
+    "current failure disables output",
+    "failed close prevents second device",
+    "cancel before play retains failed close",
+    "normal close allows another device"
+  ],
+  "native": "NOT_RUN",
+  "installed": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "ci": "pending branch-only exact-source qualification"
+}

@@ -59,7 +59,12 @@ def _private_stage(parent, prefix):
         except BaseException as error:
             if first is None:
                 raise
-            _retain(first, error, 'Private voice stage cleanup also failed')
+            # The cleanup exception may name a private reference or stage path.
+            # Keep the initiating failure and report only a fixed diagnostic.
+            try:
+                first.add_note('Private voice stage cleanup also failed; local cleanup is still required.')
+            except BaseException:
+                pass
 
 
 def _toolkit(manifest):

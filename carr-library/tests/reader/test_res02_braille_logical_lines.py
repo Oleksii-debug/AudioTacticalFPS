@@ -60,3 +60,54 @@ def test_normalized_separators_count_in_output_budget(runtime, monkeypatch):
         module.translate_text('ї\u2029A', 'uk.utb')
     assert runtime == [('ї', 1), ('A', 2), 'free']
     assert not module._TRANSLATOR.locked()
+
+
+@pytest.mark.parametrize('failure', ['native', 'stop', 'cleanup', 'none'])
+def test_runtime_cleanup_preserves_primary_error_and_explicit_retry(monkeypatch, tmp_path, failure):
+    calls = []
+    primary = ValueError('synthetic native line failure')
+    cleanup = OSError('synthetic cache cleanup failure')
+    current = [failure]
+
+    class Translator:
+        def __init__(self, binary, table):
+            self.library = SimpleNamespace(lou_free=self.free)
+
+        def line(self, text, number):
+            calls.append(('line', text, number))
+            if current[0] == 'native':
+                raise primary
+            return '⠁' * len(text)
+
+        def free(self):
+            calls.append('free')
+            if current[0] != 'none':
+                raise cleanup
+
+    monkeypatch.setattr(module, '_installed_runtime', lambda: (tmp_path / 'dll', tmp_path))
+    monkeypatch.setattr(module, 'regular_file', lambda path: None)
+    monkeypatch.setattr(module, '_Liblouis', Translator)
+    def cancelled():
+        return current[0] == 'stop' and bool(calls)
+    if failure == 'none':
+        assert module.translate_text('ї', 'uk.utb', cancelled=cancelled) == '⠁'
+    else:
+        expected = {'native': ValueError, 'stop': InterruptedError, 'cleanup': OSError}
+        with pytest.raises(expected[failure]) as caught:
+            module.translate_text('ї', 'uk.utb', cancelled=cancelled)
+        if failure == 'native':
+            assert caught.value is primary
+        elif failure == 'cleanup':
+            assert caught.value is cleanup
+        else:
+            assert 'cancelled' in str(caught.value)
+        if failure != 'cleanup':
+            assert any('cleanup also failed' in note
+                       for note in getattr(caught.value, '__notes__', ()))
+    assert calls == [('line', 'ї', 1), 'free']
+    assert not module._TRANSLATOR.locked()
+    current[0] = 'none'
+    calls.clear()
+    assert module.translate_text('ї\nA', 'uk.utb', cancelled=cancelled) == '⠁\n⠁'
+    assert calls == [('line', 'ї', 1), ('line', 'A', 2), 'free']
+    assert not module._TRANSLATOR.locked()

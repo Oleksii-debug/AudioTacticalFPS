@@ -234,3 +234,38 @@ def test_execution_report_preserves_valid_unicode_roundtrip(detail):
     encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
     assert detail.encode('utf-8') in encoded
     assert matrix.summary()['qualified_entries'] == 0
+
+
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_binding_evidence_rejects_unpaired_unicode_before_matrix_publication(code_unit):
+    catalog = load_catalog()
+    with pytest.raises(CatalogError, match='review evidence'):
+        DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed' + code_unit)
+
+
+@pytest.mark.parametrize('field', ['id', 'name', 'engine', 'license', 'controls'])
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_matrix_rejects_unpaired_unicode_in_published_voice_metadata(field, code_unit):
+    from dataclasses import replace
+    catalog = load_catalog()
+    voice = EngineVoice('fixture:unicode', 'English fixture', ('en',), 'Metadata fixture',
+                        controls=('rate',), license='Synthetic fixture')
+    value = 'Fixture' + code_unit
+    if field == 'controls':
+        value = (value,)
+    voice = replace(voice, **{field: value})
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed evidence')
+    with pytest.raises(CatalogError):
+        build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+
+
+@pytest.mark.parametrize('detail', ['Доказ 𝄞 e\u0301', '普通话 👩‍💻', 'Українська 🇺🇦'])
+def test_matrix_preserves_valid_unicode_in_binding_and_voice_metadata(detail):
+    catalog = load_catalog()
+    voice = EngineVoice('fixture:𝄞', 'English 👩‍💻', ('en',), 'Engine e\u0301',
+                        controls=('rate', 'pitch 𝄞'), license='Ліцензія 🇺🇦')
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', detail)
+    matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+    encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+    for value in (detail, voice.id, voice.name, voice.engine, voice.license, *voice.controls):
+        assert value.encode('utf-8') in encoded

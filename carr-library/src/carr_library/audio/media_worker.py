@@ -34,14 +34,18 @@ def check(cancelled):
 
 
 def stream_hash(stream, cancelled):
+    check(cancelled)
     checksum = sha256()
     remaining = os.fstat(stream.fileno()).st_size
     if not 1 <= remaining <= MAX_SNAPSHOT_BYTES:
+        check(cancelled)
         raise ValueError('The selected media exceeds the supported local file budget.')
     while remaining:
         check(cancelled)
         part = stream.read(min(1024**2, remaining))
         if not part:
+            # A successful but empty read may coincide with Stop.
+            check(cancelled)
             raise ValueError('The selected media was truncated while verifying it.')
         checksum.update(part)
         remaining -= len(part)
@@ -1085,6 +1089,7 @@ def check_asf_extent(stream, *, cancelled):
         total = os.fstat(stream.fileno()).st_size
         stream.seek(0)
         header = stream.read(30)
+        check(cancelled)
         if header[:16] != header_id:
             return  # Unrecognized prefixes remain decoder-validated.
         if len(header) != 30:
@@ -1100,6 +1105,7 @@ def check_asf_extent(stream, *, cancelled):
                 fail()
             stream.seek(offset)
             obj = stream.read(24)
+            check(cancelled)
             size = number(obj, 16)
             if len(obj) != 24 or not 24 <= size <= end - offset:
                 fail()
@@ -1107,6 +1113,7 @@ def check_asf_extent(stream, *, cancelled):
                 if size < 104 or properties is not None:
                     fail()
                 properties = stream.read(80)
+                check(cancelled)
                 if len(properties) != 80:
                     fail()
             offset += size
@@ -1115,6 +1122,7 @@ def check_asf_extent(stream, *, cancelled):
         check(cancelled)
         stream.seek(end)
         data = stream.read(50)
+        check(cancelled)
         if len(data) != 50 or data[:16] != data_id or data[24:40] != properties[:16]:
             fail()
         if number(properties, 64, 4) & 1:
