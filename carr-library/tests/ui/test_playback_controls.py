@@ -897,6 +897,12 @@ def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(mon
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append(message)
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
@@ -929,6 +935,12 @@ def test_audio_studio_reports_no_windows_outputs_from_one_identity_inventory(mon
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
@@ -1167,6 +1179,12 @@ def test_audio_studio_keeps_default_output_when_windows_identity_inventory_times
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
@@ -1209,6 +1227,12 @@ def test_audio_studio_reports_windows_inventory_oserror_without_second_enumerati
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
@@ -1246,6 +1270,12 @@ def test_audio_studio_keeps_default_output_when_windows_identity_validation_fail
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
+    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
+    dialog._playback_device_generation = 0
+    dialog._playback_inventory_future = None
+    dialog.closed = False
+    dialog.close_pending = False
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(playback_module, "playback_capabilities",
