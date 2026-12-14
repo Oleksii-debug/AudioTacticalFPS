@@ -937,7 +937,9 @@ def test_native_backend_preserves_cooperative_stop_when_reset_cleanup_fails(tmp_
     assert api.calls[-2:] == ["reset", "close"]
 
 
-def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(tmp_path, monkeypatch):
+@pytest.mark.parametrize("cleanup_signal", (KeyboardInterrupt, SystemExit, GeneratorExit))
+def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(
+        tmp_path, monkeypatch, cleanup_signal):
     from dataclasses import replace
     import carr_library.audio.playback as playback
 
@@ -963,11 +965,11 @@ def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(tmp_
 
     def interrupt_reset(handle):
         api.calls.append("reset")
-        raise KeyboardInterrupt("Stop during native cleanup")
+        raise cleanup_signal("Stop during native cleanup")
 
     monkeypatch.setattr(api, "waveOutOpen", open_then_stop)
     monkeypatch.setattr(api, "waveOutReset", interrupt_reset)
-    with pytest.raises(KeyboardInterrupt, match="Stop during native cleanup") as caught:
+    with pytest.raises(cleanup_signal, match="Stop during native cleanup") as caught:
         playback._WinMMBackend(info, selected, cancelled=lambda: state["stopped"])
 
     assert any(
