@@ -91,15 +91,28 @@ class PlaybackWorkspace:
             self.selection = selection
             self.preferred_controls = controls
             return derivative
-        except BaseException:
+        except BaseException as preparation_error:
+            cleanup_errors = []
+            if derivative is not None:
+                try:
+                    derivative.release()
+                except BaseException as error:
+                    cleanup_errors.append(error)
+                try:
+                    derivative.close()
+                except BaseException as error:
+                    # No playable selection was admitted. Retain the exact
+                    # private copy solely so Reset/Close can retry cleanup.
+                    self.selection = _Selection(derivative, None, None, None)
+                    cleanup_errors.append(error)
             try:
-                if derivative is not None:
-                    try:
-                        derivative.release()
-                    finally:
-                        derivative.close()
-            finally:
                 owner.__exit__(None, None, None)
+            except BaseException as error:
+                cleanup_errors.append(error)
+            if cleanup_errors:
+                cause = (cleanup_errors[0] if len(cleanup_errors) == 1 else
+                         BaseExceptionGroup('Playback preparation cleanup failed.', cleanup_errors))
+                raise preparation_error from cause
             raise
 
     def ready(self):
@@ -107,6 +120,8 @@ class PlaybackWorkspace:
         if self.selection is None:
             raise ValueError('Prepare the reviewed playback controls first.')
         selected = self.selection
+        if selected.source_stream is None:
+            raise ValueError('Prepared playback cleanup still owns its player and private PCM.')
         if (file_identity(regular_file(self.source)) != self.source_identity
                 or file_identity(os.fstat(selected.source_stream.fileno())) != self.source_identity
                 or stream_change_time(selected.source_stream) != selected.source_change):
@@ -362,10 +377,12 @@ class PlaybackControlsDialog:
     def controls(self):
         if self._destroyed:
             return
-        prepared = self.workspace.selection is not None
+        selected = self.workspace.selection
+        owned = selected is not None
+        prepared = owned and selected.source_stream is not None
         idle = not self.busy and not self.closed and not self._close_failed
         for field in self.fields.values():
-            field.Enable(idle and not prepared)
+            field.Enable(idle and not owned)
         self.position.Enable(idle and prepared)
         for name, button in self.buttons.items():
             if name == 'close':
@@ -373,9 +390,9 @@ class PlaybackControlsDialog:
             elif name == 'cancel':
                 button.Enable(self.busy and not self.close_requested)
             elif name == 'prepare':
-                button.Enable(idle and not prepared)
+                button.Enable(idle and not owned)
             elif name == 'reset':
-                button.Enable(idle and prepared)
+                button.Enable(idle and owned)
             elif name in ('pause', 'seek'):
                 button.Enable(idle and prepared and self.workspace.player.native is not None)
             else:
@@ -581,6 +598,8 @@ class PlaybackControlsDialog:
                 except Exception as exc:
                     self.report(str(exc))
             return
+        if selected.source_stream is None:
+            return  # Keep the primary notice; only cleanup may use this copy.
         try:
             self.workspace.ready()
             self.workspace.player.poll()

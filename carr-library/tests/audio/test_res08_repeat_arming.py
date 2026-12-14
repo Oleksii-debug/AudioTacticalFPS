@@ -282,3 +282,81 @@ def test_minimum_ab_extent_is_measured_in_frames(tmp_path, facade, rate):
     with pytest.raises(ValueError):
         player.restore_configuration(replace(saved, loop=((a + .1) / rate, before[1])))
     assert player.ab_loop == before
+
+
+@pytest.mark.parametrize('end', [.7, 1.0])
+@pytest.mark.parametrize('paused', [False, True])
+def test_clear_active_loop_after_bounded_play_advances_queue(tmp_path, facade, end, paused):
+    player, native, _ = facade
+    first = recording(tmp_path / 'Перша глава.wav')
+    second = recording(tmp_path / 'Друга глава.wav')
+    original = (first.read_bytes(), second.read_bytes())
+    player.play(first, end_seconds=end, device_id=7)
+    player.enqueue([second])
+    if paused:
+        assert player.pause()
+    player.set_ab_loop(.2, .6)
+    player.clear_ab_loop()
+    assert player.ab_loop is None and player.path == first
+    assert native.calls[-1] == ('play', .2, None, 7, paused)
+    if paused:
+        assert player.state == 'paused' and player.resume()
+    native.complete(1)
+    assert player.poll() == 'next'
+    assert player.path == second and player.playlist_index == 1
+    assert native.calls[-1] == ('play', 0, None, 7, False)
+    assert (first.read_bytes(), second.read_bytes()) == original
+
+
+@pytest.mark.parametrize('paused', [False, True])
+def test_failed_clear_of_bounded_loop_keeps_range_and_allows_retry(tmp_path, facade, paused):
+    player, native, _ = facade
+    first = recording(tmp_path / 'first.wav')
+    second = recording(tmp_path / 'second.wav')
+    player.play(first, end_seconds=.7, device_id=3)
+    player.enqueue([second])
+    if paused:
+        assert player.pause()
+    player.set_ab_loop(.2, .6)
+    calls = list(native.calls)
+    native.fail_play = True
+    with pytest.raises(RuntimeError, match='disconnected'):
+        player.clear_ab_loop()
+    assert player.ab_loop == (.2, .6) and player.playlist_index == 0
+    assert native.calls == calls and player._repeat_armed and not player._auto_advance
+    native.fail_play = False
+    player.clear_ab_loop()
+    if paused:
+        assert player.resume()
+    native.complete(1)
+    assert player.poll() == 'next' and player.path == second
+
+
+@pytest.mark.parametrize('end', [None, .7, 1.0])
+def test_control_no_loop_clear_keeps_original_completion_policy(tmp_path, facade, end):
+    player, native, _ = facade
+    first = recording(tmp_path / 'first.wav')
+    second = recording(tmp_path / 'second.wav')
+    player.play(first, end_seconds=end)
+    player.enqueue([second])
+    calls = list(native.calls)
+    player.clear_ab_loop()
+    assert native.calls == calls
+    native.complete(1 if end is None else end)
+    assert player.poll() == ('next' if end is None else None)
+    assert player.path == (second if end is None else first)
+
+
+@pytest.mark.parametrize('end', [.7, 1.0])
+def test_control_clear_idle_loop_does_not_start_or_advance(tmp_path, facade, end):
+    player, native, _ = facade
+    first = recording(tmp_path / 'first.wav')
+    player.play(first, end_seconds=end)
+    player.enqueue([recording(tmp_path / 'second.wav')])
+    player.set_ab_loop(.2, .6)
+    player.stop()
+    calls = list(native.calls)
+    player.clear_ab_loop()
+    native.complete(1)
+    assert player.poll() is None and native.calls == calls
+    assert player.path == first

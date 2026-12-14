@@ -3,14 +3,20 @@
 from .menu_localization import _same_native
 
 
+def _control_enabled(control):
+    intrinsic = getattr(control, 'IsThisEnabled', None)
+    return bool(intrinsic() if callable(intrinsic) else control.IsEnabled())
+
+
 class JobControlState:
     def __init__(self, owner):
         self.bar = owner.menu_bar
         self.menus = tuple((self.bar.GetMenu(i), bool(self.bar.IsEnabledTop(i)))
                            for i in range(self.bar.GetMenuCount()))
-        # A modal owner can disable ancestors without changing a control's
-        # own flag. Restore that intrinsic flag when this job finishes.
-        self.controls = tuple((name, control, bool(control.IsThisEnabled()))
+        # A modal child disables the owner effectively, not intrinsically.
+        # Restoring effective False would permanently disable the notebook
+        # and its editor after the modal closes. Snapshot the local flag.
+        self.controls = tuple((name, control, _control_enabled(control))
                               for name in ('choice', 'book', 'cancel_button')
                               if (control := getattr(owner, name, None)) is not None)
         help_menus = [menu for menu, label, _ in getattr(owner, '_canonical_menu_labels', ())

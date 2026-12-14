@@ -209,3 +209,43 @@ def test_modal_parent_does_not_latch_intrinsically_enabled_controls(frame, mask,
     assert tuple(control.IsEnabled() for control in controls) == original
     assert note.IsThisEnabled()
     assert note.IsEnabled() == enabled[2]
+
+
+class LegacyEnabledControl:
+    """Control adapter with an effective enabled flag but no intrinsic accessor."""
+
+    def __init__(self, enabled):
+        self.enabled = enabled
+
+    def IsEnabled(self):
+        return self.enabled
+
+    def Enable(self):
+        self.enabled = True
+
+    def Disable(self):
+        self.enabled = False
+
+
+class IntrinsicEnabledControl(LegacyEnabledControl):
+    def IsEnabled(self):
+        return False
+
+    def IsThisEnabled(self):
+        return self.enabled
+
+
+@pytest.mark.parametrize('kind', [LegacyEnabledControl, IntrinsicEnabledControl])
+@pytest.mark.parametrize('mask', range(4))
+def test_control_state_legacy_and_intrinsic_accessors(kind, mask):
+    from carr_library.ui.job_control_state import JobControlState
+
+    expected = (bool(mask & 1), bool(mask & 2), False)
+    controls = tuple(kind(value) for value in expected)
+    owner = SimpleNamespace(menu_bar=Bar((), ()), choice=controls[0],
+                            book=controls[1], cancel_button=controls[2])
+    state = JobControlState(owner)
+    state.lock(owner, keep_help=False)
+    assert tuple(control.enabled for control in controls) == (False, False, True)
+    state.restore(owner)
+    assert tuple(control.enabled for control in controls) == expected

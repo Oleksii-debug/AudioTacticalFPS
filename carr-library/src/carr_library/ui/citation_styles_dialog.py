@@ -24,6 +24,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.pending = None
             self.alive = True
             self.cancelled = threading.Event()
+            self._options_generation = 0
             self.owns_executor = executor is None
             self.executor = None
             self._disposed = False
@@ -151,6 +152,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def on_options_changed(self, event=None):
             if not self.alive:
                 return
+            self._options_generation += 1
             self.cancelled.set()
             if self.pending is not None:
                 self.pending.cancel()
@@ -304,6 +306,19 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def on_regenerate(self, event=None):
             if not self.alive or self.pending is not None:
                 return
+            generation = self._options_generation
+            style_index, custom = self.style_choice.GetSelection(), self.custom_style
+            selected_style = custom if style_index == len(self.styles) else None
+            library, workspace = controller.library, controller.workspace
+            future = None
+
+            def current():
+                return (self.alive and self.pending is None
+                        and self._options_generation == generation
+                        and self.style_choice.GetSelection() == style_index
+                        and self.custom_style is custom
+                        and controller.library is library and controller.workspace == workspace)
+
             try:
                 question = wx.MessageDialog(self,
                     t('Create a NEW Word document from its saved citation snapshot?\n'
@@ -315,7 +330,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                         return
                 finally:
                     question.Destroy()
-                if not self.alive or self.pending is not None:
+                if not current():
                     return
                 picker = wx.FileDialog(self, t('Open a saved citation document'),
                     wildcard=t('Word document (*.docx)|*.docx'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
@@ -325,7 +340,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     source = picker.GetPath()
                 finally:
                     picker.Destroy()
-                if not self.alive or self.pending is not None:
+                if not current():
                     return
                 chooser = wx.FileDialog(self, t('Save regenerated document to a NEW file'),
                     defaultFile='regenerated-citations.docx',
@@ -336,12 +351,13 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     destination = chooser.GetPath()
                 finally:
                     chooser.Destroy()
-                if not self.alive or self.pending is not None:
+                if not current():
                     return
-                approval = capture_export_destination(destination, private_root=controller.library.root)
+                approval = capture_export_destination(destination, private_root=library.root)
+                if not current():
+                    return
                 if not approval.require_absent:
                     raise FileExistsError('Choose a new filename; regeneration never replaces an existing document.')
-                selected_style = self.custom_style if self.style_choice.GetSelection() == len(self.styles) else None
                 self.cancelled = threading.Event()
                 self.controls(pending=True)
                 self.report('Regenerating the saved citation snapshot locally. The original document stays unchanged.',
@@ -352,6 +368,11 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 future.add_done_callback(
                     lambda completed: wx.CallAfter(self.on_regenerate_ready, completed, destination))
             except Exception as exc:
+                # A nested dialog may have been superseded by a new job.
+                if (not self.alive or self._options_generation != generation
+                        or (self.pending is not None and self.pending is not future)
+                        or controller.library is not library or controller.workspace != workspace):
+                    return
                 self.pending = None
                 self.controls(pending=False)
                 self.report(t('Citation document not regenerated: {error}', error=t(str(exc))))

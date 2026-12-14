@@ -668,3 +668,112 @@ def test_res13_word_dictionary_preserves_format_fields_and_unique_modal_mnemonic
     name = 'Книга {1} — O’Neil.docx'
     template = next(key for key in WORD_UK if key.startswith('Apply the displayed change'))
     assert name in dialog_translator(N(ui_language='uk'), WORD_UK)(template, document=name)
+
+
+@pytest.mark.parametrize('point', ['GetId', 'SetName', 'Bind', 'SetFocus'])
+@pytest.mark.parametrize('destroy_failure', [False, True])
+def test_res13_word_failed_construction_releases_only_owned_window(
+        form, monkeypatch, point, destroy_failure):
+    original_error = RuntimeError('synthetic construction failure')
+    destroyed = []
+    def fail(*args, **kwargs):
+        raise original_error
+    def destroy(window):
+        destroyed.append(window)
+        if destroy_failure:
+            raise OSError('synthetic cleanup failure')
+        window.destroyed = True
+    with monkeypatch.context() as patch:
+        patch.setattr(Control, point, fail)
+        patch.setattr(Control, 'Destroy', destroy)
+        with pytest.raises(RuntimeError) as caught:
+            ui.create_word_citation_dialog(None, form.workbench, form.preview,
+                executor=form.executor, guard=form.guard)
+    assert caught.value is original_error
+    assert len(destroyed) == 1
+    assert destroyed[0] is not form.dialog
+    assert not destroyed[0].alive
+    assert not form.executor.shutdown.called
+    assert form.calls == [] and form.approved == []
+
+
+@pytest.mark.parametrize('first', ['accept', 'close'])
+def test_res13_pinpoint_modal_settles_only_once_and_ignores_late_events(
+        form, monkeypatch, first):
+    review = prepare_stale_pinpoints(form)
+    ends, dialogs = [], []
+    def end(dialog, result):
+        ends.append(result)
+        dialog.modal_result = result
+    monkeypatch.setattr(Control, 'EndModal', end)
+    def show(dialog):
+        dialogs.append(dialog)
+        dialog.pinpoints.checked = list(range(len(review.labels)))
+        accept = dialog.confirm.bindings[form.wx.EVT_BUTTON]
+        close = dialog.bindings.get(form.wx.EVT_CLOSE,
+            lambda event: dialog.EndModal(form.wx.ID_CANCEL))
+        if first == 'accept':
+            accept()
+            close(None)
+        else:
+            close(None)
+            accept()
+        accept()
+        return dialog.modal_result
+    monkeypatch.setattr(Control, 'ShowModal', show, raising=False)
+    assert ui._review_pinpoint_rows(form.wx, form.dialog, review) is (first == 'accept')
+    dialog = dialogs[0]
+    assert dialog.destroyed
+    dialog.confirm.bindings[form.wx.EVT_BUTTON]()
+    assert ends == [form.wx.ID_OK if first == 'accept' else form.wx.ID_CANCEL]
+    assert form.calls == [] and form.approved == []
+
+
+@pytest.mark.parametrize('command', ['on_inspect', 'on_preview', 'on_review_locators'])
+def test_res13_modal_reentry_cannot_start_another_word_command(form, monkeypatch, command):
+    review = prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    def during():
+        form.answer.during = lambda: None
+        getattr(form.dialog, command)()
+    form.answer.during = during
+    form.dialog.on_review_locators()
+    assert len(form.questions) == 1
+    assert form.dialog.pending is None
+    assert form.calls == [] and form.approved == []
+    assert form.dialog.locator_review_token == review.token
+
+
+@pytest.mark.parametrize('revocation', ['stop', 'edit'])
+def test_res13_modal_reentry_review_cannot_restore_revoked_authority(form, monkeypatch, revocation):
+    prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    if revocation == 'stop':
+        form.answer.during = form.dialog.on_stop
+    else:
+        # Even if the visible text ends up identical, the old review was revoked.
+        form.answer.during = lambda: form.dialog.invalidate_locator_review(N(Skip=Mock()))
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token is None
+    assert form.calls == [] and form.approved == [] and form.dialog.pending is None
+
+
+def test_res13_modal_reentry_apply_never_opens_duplicate_confirmation(form):
+    form.held.clear()
+    start_preview(form)
+    form.answer.value = form.wx.ID_YES
+    def during():
+        form.answer.during = lambda: None
+        form.dialog.on_apply()
+    form.answer.during = during
+    form.dialog.on_apply()
+    form.until(lambda: bool(form.approved))
+    form.dialog.on_apply()  # A late queued button event while the worker is still held.
+    assert len(form.questions) == 1
+    assert len(form.approved) == 1
+    assert not form.dialog.apply_button.enabled
+    form.held.set()
+    form.until(lambda: form.dialog.pending is None)
+    assert 'Verified synthetic completion' in form.dialog.status.value

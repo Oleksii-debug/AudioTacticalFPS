@@ -201,3 +201,113 @@ def test_ds64_must_fit_finite_outer_even_with_physical_trailing_bytes(
             worker.check_declared_extent(stream, 'wav')
         assert stream.tell() == 7
     assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind', ['riff', 'rifx', 'rf64', 'bw64', 'aiff', 'aifc'])
+@pytest.mark.parametrize('mode', ['complete', 'truncated', 'unknown'])
+def test_stop_during_last_media_chunk_header(tmp_path, kind, mode):
+    is_aiff = kind.startswith('aif')
+    order = '>' if is_aiff or kind == 'rifx' else '<'
+    if is_aiff:
+        common = struct.pack('>HIH', 1, 2, 16) + bytes.fromhex('400eac44000000000000')
+        if kind == 'aifc':
+            common += b'NONE'
+        fmt = b'COMM' + struct.pack('>I', len(common)) + common
+        payload = b'\0' * 8 + b'\x11\x00' * 2
+        tag = b'SSND'
+    else:
+        fmt = b'fmt ' + struct.pack(order + 'IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+        payload = b'\x11\x00' * 2
+        tag = b'data'
+    size = {'complete': len(payload), 'truncated': len(payload) + 4,
+            'unknown': 0xffffffff}[mode]
+    body = fmt + tag + struct.pack(order + 'I', size) + payload
+    prefix = header(kind, len(header(kind, 0)) + len(body) - 8)
+    original = prefix + body
+    source = tmp_path / 'Україна Ω.media'
+    source.write_bytes(original)
+    trigger = len(prefix) + len(fmt)
+    container = 'aiff' if is_aiff else 'wav'
+
+    class StopOnHeaderRead:
+        stopped = False
+        armed = True
+
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            position = self.stream.tell()
+            result = self.stream.read(size)
+            if self.armed and position == trigger and size == 8:
+                assert result[:4] == tag
+                self.stopped = True
+            return result
+
+    with source.open('rb') as raw:
+        raw.seek(7)
+        stream = StopOnHeaderRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, container, cancelled=lambda: stream.stopped)
+        assert stream.stopped and raw.tell() == 7
+        stream.armed = False
+        stream.stopped = False
+        if mode == 'truncated':
+            with pytest.raises(AudioError, match='truncated'):
+                worker.check_declared_extent(stream, container, cancelled=lambda: stream.stopped)
+        else:
+            assert worker.check_declared_extent(stream, container, cancelled=lambda: stream.stopped) is None
+        assert raw.tell() == 7
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('kind', ['aiff', 'aifc'])
+@pytest.mark.parametrize('invalid_offset', [False, True])
+def test_stop_during_aiff_sound_prefix_before_validation(tmp_path, kind, invalid_offset):
+    common = struct.pack('>HIH', 1, 2, 16) + bytes.fromhex('400eac44000000000000')
+    if kind == 'aifc':
+        common += b'NONE'
+    fmt = b'COMM' + struct.pack('>I', len(common)) + common
+    sound = struct.pack('>II', 5 if invalid_offset else 0, 0) + b'\x11\x00' * 2
+    body = fmt + b'SSND' + struct.pack('>I', len(sound)) + sound
+    prefix = header(kind, len(header(kind, 0)) + len(body) - 8)
+    original = prefix + body
+    source = tmp_path / 'Україна Ω.aiff'
+    source.write_bytes(original)
+    trigger = len(prefix) + len(fmt) + 8
+    stopped = False
+    armed = True
+
+    class StopOnSoundRead:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            nonlocal stopped
+            position = self.stream.tell()
+            result = self.stream.read(size)
+            if armed and position == trigger and size == 8:
+                stopped = True
+            return result
+
+    with source.open('rb') as raw:
+        raw.seek(7)
+        stream = StopOnSoundRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped)
+        assert stopped and raw.tell() == 7
+        armed = False
+        stopped = False
+        if invalid_offset:
+            with pytest.raises(AudioError, match='invalid AIFF sound offset'):
+                worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped)
+        else:
+            assert worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped) is None
+        assert raw.tell() == 7
+    assert source.read_bytes() == original

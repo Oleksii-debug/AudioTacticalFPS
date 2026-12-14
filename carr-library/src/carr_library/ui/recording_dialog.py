@@ -277,14 +277,23 @@ def show_recording(frame, *, on_selected=None):
 
         if retired_before_submit():
             return
+        operation_generation = generation
+
         def measured_progress(seconds):
             if token is not None:
                 observe('update', int(seconds * 1000), None,
                         tr("Recorded {seconds:.1f} seconds; final duration is not known yet", seconds=seconds), token=token)
+            def display_current():
+                return (current() and busy and not closing and not cancelled.is_set()
+                        and generation == operation_generation)
+
             def display():
-                if current() and busy:
+                # A deferred native progress event belongs to this take only.
+                # Gauge updates can also dispatch nested native handlers.
+                if display_current():
                     gauge.Pulse()
-                    progress_label.SetLabel(tr("Recorded {seconds:.1f} seconds; waiting for verified finalization", seconds=seconds))
+                    if display_current():
+                        progress_label.SetLabel(tr("Recorded {seconds:.1f} seconds; waiting for verified finalization", seconds=seconds))
             wx.CallAfter(display)
         status.SetValue(phase)
         if retired_before_submit():
