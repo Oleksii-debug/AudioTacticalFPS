@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:54:14Z",
+  "updated_utc": "2026-12-14T16:55:30Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -11681,6 +11681,14 @@
         "ubuntu": 151835176803
       }
     },
-    "next_action": "Consume exact run 49340790383; require Windows and Ubuntu Source+Installed PASS and inspect installed-origin receipts proving tests/extract/test_ocr_languages.py executed against the installed wheel. Then re-read current receiver and PR #4369 heads before expected-head integration. No D10 CEU promotion or native Windows OCR/NVDA acceptance is inferred."
+    "next_action": "Consume exact run 49340790383; require Windows and Ubuntu Source+Installed PASS and inspect installed-origin receipts proving tests/extract/test_ocr_languages.py executed against the installed wheel. Then re-read current receiver and PR #4369 heads before expected-head integration. No D10 CEU promotion or native Windows OCR/NVDA acceptance is inferred.",
+    "receiver_runtime_replay": {
+      "status": "PASS",
+      "environment": "CPython/Linux isolated local replay",
+      "scope": "Exact file-backed OCR _capture fragment, real subprocess child; Stop observed only after both capture streams closed; fresh retry returns inventory and closes both streams.",
+      "source_blob": "225f009d5b807de336e0852dc10b89352df95d64",
+      "test_blob": "59c8748da35361033afddad18333052fd0dfec92",
+      "limitation": "Not full pytest, Windows OCR engine or installed-wheel CI."
+    }
   }
 }
