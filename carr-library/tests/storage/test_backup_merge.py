@@ -570,3 +570,48 @@ def test_merge_history_repeated_inventory_retains_all_original_bytes(tmp_path):
     assert history.state_paths(tmp_path) == expected
     assert history.state_paths(tmp_path) == expected
     assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_cancelled_backup_retry_and_reopen(forks, tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+    before = [tree_bytes(path) for path in forks['folders']]
+    review = preview(forks)
+    receipt = apply(forks, review)
+    merged = LibraryApp(forks['destination'])
+    archive = merged.root / history.DIRECTORY / receipt['history_sha256']
+    retained = tree_bytes(archive)
+    stop, validated = Event(), []
+    reader, validate = history.verified_reader, history._validate_manifest
+
+    @contextmanager
+    def closing_reader(*args, **kwargs):
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        if Path(args[0]).name == 'manifest.json':
+            stop.set()
+
+    def observed_validate(*args, **kwargs):
+        validated.append(True)
+        return validate(*args, **kwargs)
+
+    cancelled_destination = tmp_path / 'cancelled-history-backup'
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', closing_reader)
+        patch.setattr(history, '_validate_manifest', observed_validate)
+        with pytest.raises(InterruptedError):
+            create_backup(merged, cancelled_destination, cancelled=stop.is_set)
+    assert stop.is_set() and not validated
+    assert not cancelled_destination.exists()
+    assert tree_bytes(archive) == retained
+
+    retry = tmp_path / 'history-retry'
+    retry_sha = create_backup(merged, retry)
+    verify_backup(retry, retry_sha)
+    reopened = LibraryApp(restore_backup(retry, tmp_path / 'history-reopened', retry_sha))
+    assert tree_bytes(reopened.root / history.DIRECTORY / receipt['history_sha256']) == retained
+    assert reopened.get_notebook_hit(forks['workspace'], forks['topic'], forks['evidence']).evidence.note == 'second note Ω'
+    manifest = json.loads((archive / 'manifest.json').read_bytes())
+    lost, = [row for row in manifest['entries'] if row['kind'] == 'catalog']
+    assert json.loads((archive / 'files' / lost['sha256']).read_bytes())['record']['note'] == 'first note Ω'
+    assert [tree_bytes(path) for path in forks['folders']] == before
