@@ -1,6 +1,7 @@
 """Real SQLite history and scoped evidence checks; no Windows/NVDA claim."""
 from dataclasses import replace
 import json
+import sqlite3
 from types import SimpleNamespace
 
 import pytest
@@ -307,3 +308,102 @@ def test_requires_caller_transaction_and_existing_authorized_scope(library):
     library.db.commit()
     with pytest.raises(ValueError, match='consistent transaction'):
         export(library)
+
+
+@pytest.mark.parametrize('phase', ['sizes', 'tags', 'rows'])
+@pytest.mark.parametrize('failure', ['none', 'stop', 'sqlite', 'read'])
+@pytest.mark.parametrize('cleanup_fails', [False, True])
+def test_outline_resource_settlement_retains_primary_and_retry(
+        library, monkeypatch, phase, failure, cleanup_fails):
+    expected_document = export(library)
+    actual_db = library.db
+    before = list(actual_db.iterdump())
+    changes = actual_db.total_changes
+    primary = {'none': None, 'stop': None,
+               'sqlite': sqlite3.OperationalError('injected read failure'),
+               'read': RuntimeError('injected observer failure')}[failure]
+    secondary = OSError('injected close failure') if cleanup_fails else None
+    faults = []
+    retrying = False
+
+    class Fault:
+        def __init__(self, resource):
+            self.resource = resource
+            self.reads = self.closes = 0
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if primary is not None and self.reads == 1:
+                raise primary
+            row = next(self.resource)
+            self.reads += 1
+            return row
+
+        def close(self):
+            self.closes += 1
+            self.resource.close()
+            if secondary is not None:
+                raise secondary
+
+    def wrap(resource):
+        if faults:
+            return resource
+        item = Fault(resource)
+        faults.append(item)
+        return item
+
+    class ReadProxy:
+        def __getattr__(self, name):
+            return getattr(actual_db, name)
+
+        def execute(self, query, *args):
+            cursor = actual_db.execute(query, *args)
+            if ((phase == 'sizes' and query.startswith(
+                    'SELECT length(CAST(payload AS BLOB))'))
+                    or (phase == 'tags' and
+                        'FROM research_evidence_tag e LEFT JOIN research_tag t' in query)):
+                return wrap(cursor)
+            return cursor
+
+    if phase == 'rows':
+        original = outline.SavedEvidenceStore.iter_saved
+
+        def iter_saved(store, *args, **kwargs):
+            return wrap(original(store, *args, **kwargs))
+
+        monkeypatch.setattr(outline.SavedEvidenceStore, 'iter_saved', iter_saved)
+    else:
+        library.db = ReadProxy()
+
+    def cancelled():
+        return (not retrying and failure == 'stop'
+                and bool(faults) and faults[0].reads >= 1)
+
+    if failure == 'stop':
+        with pytest.raises(InterruptedError, match='Research outline export cancelled') as exc:
+            export(library, cancelled=cancelled)
+        if cleanup_fails:
+            assert any('Additional research outline cleanup failure: OSError' in note
+                       for note in exc.value.__notes__)
+    elif primary is not None or secondary is not None:
+        expected = primary if primary is not None else secondary
+        with pytest.raises(type(expected)) as exc:
+            export(library, cancelled=cancelled)
+        assert exc.value is expected
+        if primary is not None and cleanup_fails:
+            assert any('Additional research outline cleanup failure: OSError' in note
+                       for note in exc.value.__notes__)
+    else:
+        assert export(library, cancelled=cancelled) == expected_document
+
+    assert len(faults) == 1 and faults[0].closes == 1
+    assert actual_db.in_transaction and actual_db.total_changes == changes
+    assert list(actual_db.iterdump()) == before
+    retrying = True
+    assert export(library, cancelled=cancelled) == expected_document
+    assert actual_db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+    assert not actual_db.execute('PRAGMA foreign_key_check').fetchall()
+    assert list(actual_db.iterdump()) == before
+    library.db = actual_db
