@@ -645,6 +645,7 @@ def _named(line):
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
+            or re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE)
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):

@@ -206,6 +206,7 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
 # These authored cases are not a blind quality benchmark.
 @pytest.mark.parametrize('source,expected', (
     ('Lena Brooks said, “Open the gate.”', 'Lena Brooks'),
+    ('Lena said: “Open the gate.”', 'Lena'),
     ('“Which road?” asked D’Arcy.', 'D’Arcy'),
     ('Орися запитала: «Де ліхтар?»', 'Орися'),
     ('«Зачекай», — відповіла Марія Коваль.', 'Марія Коваль'),
@@ -288,6 +289,9 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Today said, “Open the gate.”',
     'Yesterday said, “Open the gate.”',
     'Tomorrow said, “Open the gate.”',
+    'Today said: “Open the gate.”',
+    'Yesterday said: “Open the gate.”',
+    'Tomorrow said: “Open the gate.”',
     'Сьогодні сказав: «Відчини ворота.»',
     'Учора сказав: «Відчини ворота.»',
     'Вчора сказала: «Відчини ворота.»',
