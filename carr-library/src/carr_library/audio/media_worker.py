@@ -342,6 +342,7 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
         if end - stream.tell() < 8:
             return  # No complete data header; keep existing decoder admission.
         header = stream.read(8)
+        check(cancelled)
         if len(header) != 8:
             return
         name, size = header[:4], int.from_bytes(header[4:], byteorder)
@@ -370,6 +371,7 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count
         if end - stream.tell() < 8:
             return
         header = stream.read(8)
+        check(cancelled)
         if len(header) != 8:
             return
         name, size = header[:4], int.from_bytes(header[4:], 'little')
@@ -440,6 +442,7 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
         if end - stream.tell() < 8:
             return
         chunk = stream.read(8)
+        check(cancelled)
         if len(chunk) != 8:
             return
         name, size = chunk[:4], int.from_bytes(chunk[4:], 'big')
@@ -469,6 +472,7 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
                     pcm_bytes = channels * frames * ((bits + 7) // 8)
         if name == b'SSND':
             sound_header = stream.read(8) if size >= 8 else b''
+            check(cancelled)
             if len(sound_header) != 8:
                 raise AudioError('Local audio worker failed: incomplete AIFF sound header.')
             offset = int.from_bytes(sound_header[:4], 'big')
