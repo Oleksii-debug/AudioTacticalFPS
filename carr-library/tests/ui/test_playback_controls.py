@@ -883,3 +883,38 @@ def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(mon
     assert dialog.playback_device_ids == [None]
     assert dialog.playback_device.items == ["Windows default output"]
     assert "default output remains available" in messages[-1]
+
+
+def test_stable_output_identity_survives_borrowed_configuration_and_legacy_numeric_restore(tmp_path):
+    first = recording(tmp_path / 'first.wav')
+    second = recording(tmp_path / 'second.wav')
+    player = WavePlayer()
+    player.native = Device()
+    player.set_playlist([first, second])
+
+    selected = PlaybackDevice(3, 'Headphones', 'opaque-headphones', 1, 2, 3, 2)
+    player.play_index(1, device_id=selected)
+    snapshot = player.capture_configuration()
+    assert snapshot.device is selected
+
+    derivative = recording(tmp_path / 'derivative.wav')
+    player.play(derivative)
+    before = len(player.native.plays)
+
+    # An output without a stable interface must fail before mutating the
+    # currently selected playlist or starting another device.
+    unselectable = PlaybackDevice(0, 'Legacy output', '', 1, 2, 3, 2)
+    with pytest.raises(ValueError, match='Invalid saved playback output'):
+        player.restore_configuration(replace(snapshot, device=unselectable))
+    assert player.path == derivative and player._device_id is None
+
+    # Older in-memory configurations that carry the original numeric ID
+    # remain valid, while new configurations retain the stable identity.
+    player.restore_configuration(replace(snapshot, device=7))
+    assert player._device_id == 7 and len(player.native.plays) == before
+    player.restore_configuration(snapshot)
+    assert player._device_id is selected and len(player.native.plays) == before
+
+    # Subsequent playlist navigation must keep the same stable binding.
+    player.play_index(0)
+    assert player.native.plays[-1][2] is selected
