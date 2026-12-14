@@ -323,14 +323,17 @@ def show_recording(frame, *, on_selected=None):
                     cancelled.set()
                     dialog.EndModal(wx.ID_CANCEL)
                     return
+                def feedback_current(expected_generation):
+                    return (current() and not busy and not closing
+                            and active_future is future and generation == expected_generation)
+
                 try:
                     result = future.result()
                     complete(result)
                     completion_generation = generation
 
                     def completion_current():
-                        return (current() and not busy and not closing and not cancelled.is_set()
-                                and active_future is future and generation == completion_generation)
+                        return feedback_current(completion_generation) and not cancelled.is_set()
 
                     if token is not None:
                         observe('succeed', token=token)
@@ -347,9 +350,11 @@ def show_recording(frame, *, on_selected=None):
                     if busy:
                         later(100, poll_cleanup)
                 except (AudioCancelled, InterruptedError):
+                    settlement_generation = generation
                     if token is not None:
                         observe('cancel', tr('Recording operation cancelled; unfinished audio discarded.'), token=token)
-                    status.SetValue(tr('Cancelled. Previous saved recordings are preserved.'))
+                    if feedback_current(settlement_generation):
+                        status.SetValue(tr('Cancelled. Previous saved recordings are preserved.'))
                 except Exception as exc:
                     notice = tr('Recording operation failed')
                     diagnostic = tr(str(exc))
@@ -365,9 +370,11 @@ def show_recording(frame, *, on_selected=None):
                                     'Check that the microphone is connected and that desktop apps can use it.\n'
                                     'Choose Refresh microphones, then select the device again.')
                         diagnostic = notice + '\n' + str(exc)
+                    settlement_generation = generation
                     if token is not None:
                         observe('fail', notice, token=token)
-                    status.SetValue(diagnostic)
+                    if feedback_current(settlement_generation):
+                        status.SetValue(diagnostic)
                 controls()
                 if closing and not busy:
                     dialog.EndModal(wx.ID_CANCEL)

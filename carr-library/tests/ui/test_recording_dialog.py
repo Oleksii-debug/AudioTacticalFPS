@@ -1761,3 +1761,56 @@ def test_current_recording_completion_still_reports_verified_success(view):
     assert view.values['gauge'].value == 100
     assert view.values['progress_label'].value.endswith(': complete')
     assert view.progress.events[-1] == 'completed'
+
+
+@pytest.mark.parametrize('kind', ['failure', 'cancel'])
+@pytest.mark.parametrize('boundary', ['refresh', 'close', 'ordinary'])
+def test_recording_terminal_error_feedback_preserves_owner_and_saved_take(view, kind, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    previous = list(view.values['saved'].items)
+    assert previous == ['My recording (2026-11-27T01:00:00)']
+
+    error = (AudioCancelled('Stop before new recording') if kind == 'cancel'
+             else RuntimeError('Damaged new recording'))
+    view.service.capture = Mock(side_effect=error)
+    method = 'cancel' if kind == 'cancel' else 'fail'
+    original = getattr(view.progress, method)
+
+    if boundary != 'ordinary':
+        def terminal(*args, **kwargs):
+            original(*args, **kwargs)
+            getattr(view.handlers, boundary)()
+            view.values['status'].SetValue('New owner feedback')
+
+        setattr(view.progress, method, terminal)
+
+    view.handlers.start()
+    if kind == 'cancel':
+        view.handlers.cancel_recording()
+    view.executor.finish()
+    assert view.progress.events[-1] == ('cancelled' if kind == 'cancel' else 'failed')
+    assert view.values['saved'].items == previous
+    assert len(view.executor.pending) == (1 if boundary == 'refresh' else 0)
+
+    if boundary == 'ordinary':
+        expected = ('Cancelled. Previous saved recordings are preserved.'
+                    if kind == 'cancel' else 'Damaged new recording')
+        assert view.values['status'].value == expected
+    else:
+        assert view.values['status'].value == 'New owner feedback'
+
+    if boundary == 'close':
+        return
+    if boundary == 'refresh':
+        view.executor.finish()
+        view.values['microphone'].SetSelection(0)
+    view.service.capture = Mock(return_value=dict(view.result, id='retry', title='Retried recording'))
+    view.handlers.start()
+    assert len(view.executor.pending) == 1
+    view.executor.finish()
+    assert view.values['saved'].items == previous + ['Retried recording (2026-11-27T01:00:00)']
+    assert view.values['saved'].GetSelection() == 1
+    assert view.progress.events[-1] == 'completed'
