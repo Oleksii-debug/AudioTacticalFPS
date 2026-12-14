@@ -37,15 +37,17 @@ def app_adapter(monkeypatch, tmp_path):
             assert semantic_ranker is None
             self.docs = {}
             self.titles = {}
+            self.editions = {}
         def create_workspace(self, title):
             return 'selected'
-        def add_text(self, workspace, title, text, *, work_id, edition_id):
+        def add_text(self, workspace, title, text, *, edition=None, work_id, edition_id):
             assert workspace == 'selected'
             assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id not in self.docs
             self.docs[edition_id] = text
             self.titles[edition_id] = title
+            self.editions[edition_id] = edition
             return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
