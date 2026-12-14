@@ -4575,7 +4575,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T17:03:57.237Z",
+  "updated_utc": "2026-12-14T17:04:13.693Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5216,5 +5216,84 @@
     "whole_criterion_promoted": false,
     "new_done_ceu_ids": [],
     "next_action": "Consume exact run 49342567763; inspect both Ubuntu and Windows primary logs/JUnit, including the selected settlement module in source and installed-wheel phases. If both pass, re-read #2204 current head and #4370 head/base, then merge only with expected head. Verify the selector postimage in the receiver and consume the natural post-merge product Source+Installed run. Keep D04-B IN_PROGRESS until its full criterion is accepted; do not claim D04-C physical/manual acceptance."
+  },
+  "res04_apstep27_product_consolidation_selector_20261214": {
+    "recorded_utc": "2026-12-14T17:04:13.693Z",
+    "status": "PRODUCT_SELECTOR_DIFF_VERIFIED_EXACT_WINDOWS_UBUNTU_RUN_QUEUED",
+    "direction": "D04-B selector prerequisite",
+    "pr": 4370,
+    "base": {
+      "branch": "resonance/product-completion-current-20261204",
+      "sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86"
+    },
+    "head": {
+      "branch": "resonance/product-completion-res04-consolidation-selector-apstep44-20261214",
+      "sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "workflow_blob": "718003b72051b2d42c33740a22de599abb9196c7"
+    },
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml"
+    ],
+    "selector_delta": {
+      "base_unique_count": 55,
+      "candidate_unique_count": 56,
+      "added": [
+        "tests/audio/test_res04_consolidation_settlement.py"
+      ],
+      "target_occurrences": 1,
+      "duplicates": [],
+      "removed": []
+    },
+    "donor_source_evidence": {
+      "run_id": 49219093126,
+      "job_id": 151416315066,
+      "job_conclusion": "success",
+      "donor_head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+      "focused_module": "tests/audio/test_res04_consolidation_settlement.py",
+      "passed": 374,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 35.92,
+      "artifact_id": 16734236010,
+      "artifact_sha256": "d0ea09f075918081d55a0ceb350a90d31fc68f25ff688eb706d6869cd63680f5",
+      "source_blob": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+      "test_blob": "74454d2280b1aa851eca12f6e54d8a186861ff35",
+      "receiver_blobs_identical": true
+    },
+    "exact_product_run": {
+      "id": 49342567763,
+      "head_sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151841591162,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151841591964,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_scope": "Independently fetched base and candidate workflow blobs. PRODUCT_REQUIRED_SUITES is 55 unique paths on base and 56 unique paths on candidate; the sole addition is tests/audio/test_res04_consolidation_settlement.py exactly once, with zero duplicates and zero removals. Donor Windows source run 49219093126/job151416315066 passed all 374 focused tests, 0 failures/skips; production and test blobs match current receiver. The exact product Source+Installed run 49342567763 is queued on the one-line selector candidate; no installed-wheel acceptance or CEU promotion yet.",
+    "ceu": {
+      "D04A": "DONE unchanged",
+      "D04B": "IN_PROGRESS",
+      "D04C": "BLOCKED"
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact run 49342567763. Inspect Ubuntu and Windows source and installed-wheel logs, JUnit counts, import origins, and unchanged-source receipts. If both OS jobs pass on this exact head, merge PR #4370 with expected-head protection into the current receiver, then inspect the newly triggered current-receiver product qualification. Keep physical microphone/monitoring, manual NVDA, independent listening, and D04-C acceptance separate; do not promote D04-B/C from selector or donor evidence alone.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4370",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49342567763",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126/job/151416315066"
+    ]
   }
 }
