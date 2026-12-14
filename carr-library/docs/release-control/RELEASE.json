@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:18:07.985Z",
+  "updated_utc": "2026-12-14T14:19:39.807Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -4636,7 +4636,7 @@
     "APSTEP15_ownership": "D03 state records PR #4330 as canonical and PR #4344 as a parallel scenario-level candidate. PR #4344 is Draft. Wait for runs 49273995497 and 49301424570; then fold one verified ReadingState._read change into #4330 and run the combined source gate. Do not merge both independently.",
     "queued_source_gates": "Wait for exact-head runs 49273995497 (D03 canonical), 49301424570 (D03 parallel candidate), 49304740128 (D16), and 49298195472 (D12). Do not mutate their branches while their exact-head runs are pending.",
     "D10_OCR_capture": "PR #4205 remains Draft. The original dual-OS run passed on the older test blob; the strengthened public-consumer/saved-result regression has only a targeted local Linux replay 2/2. Require a full current-head Windows+Ubuntu source run before acceptance.",
-    "D17_model_proof": "Keep P8 actual model proof blocked until an authorized native Linux executor and presealed model bundles are available. Use the exact input/command contract already recorded in the D12 state; do not download, acquire, or publish model resources.",
+    "D17_model_proof": "Keep P8 actual model proof blocked until an authorized native Linux executor and presealed model bundles are available. Use the exact input/command contract already recorded in the D17 state; do not download, acquire, or publish model resources.",
     "ordered_next_steps": [
       "Allow exact-head source runs to become terminal; inspect failures and preserve exact tested SHAs.",
       "Resolve APSTEP15 ownership by folding the single verified _read patch into PR #4330, or formally update the owner record and supersede one PR.",
