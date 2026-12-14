@@ -10151,5 +10151,45 @@
     "compatibility": "D15-A/B/C historical registered DONE preserved; original Plan7 remains accepted on ab1f6ea. 1a1c745 is bounded exact source/native receipt; latest5e1f532a is an observation with material changes, not a new elected candidate. No CEU promotion.",
     "updated_utc": "2026-12-14T02:21:45Z",
     "new_done_ceu_ids": []
+  },
+  "res12_4156_inventory_primary_fault_reception_20261214": {
+    "status": "IN_PROGRESS_EXACT_OMITTED_REGRESSION_RECEPTION",
+    "candidate_sha": "d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+    "observed_product_head": "fe4bca2e27f390447b495207c187fdbc81bac978",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Full nontruncated tree comparison of bb935257 (8619 entries) vs handoff b628da74 (4983 entries); missing whole D15 test modules already have active #4127 and #4142. Compared 16 differing existing RES12 test modules; two were exact prefixes of handoff with five test functions omitted. Restored exact 43 parameter-expanded cases in test_res12_pending_restore_route.py (8) and test_res12_restore_final_stop.py (35: originals 7, audio inventory 3, live pending 18, sidecar enumeration 7); real filesystem and injected dual ENOSPC/Stop/EIO close faults, retained bytes, close exactly once, ordinary control. Reviewed existing labelled _close_stage_resource contracts in library_backup.py, pending_backup.py and audio/jobs.py. Both files already selected and trigger existing strict RES12 workflow. Readback exact blobs 7007a22beba71648693805c3c35115fbc927c029 and 9f7f7650372afa2c68fd2eb07781824eec580626; candidate compare exactly two files, +344/-0. #4156 actual draft opened; no production or workflow changes, no duplicate CI. PR base fe4bca2e advances two unrelated RES06 test/workflow paths from bb935257. Prior 5e1f532a natural recovery49197924560 still queued when checked; adjacent #4127/#4137/#4142 also queued. No execution PASS claimed. Historical D15-A/B/C and common Plan7 preserved.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4156",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/bb935257932cf80cb8abb1b9924c67b038f43a55...d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49204275061",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49197924560",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4127",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4137",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4142"
+    ],
+    "pending_pr": [
+      4156,
+      4127,
+      4137,
+      4142,
+      2204,
+      3585,
+      3933,
+      3942,
+      3956
+    ],
+    "pending_run": [
+      49204275061,
+      49197924560,
+      49199066322,
+      49200555180,
+      49201245755
+    ],
+    "blocker": "Exact dual-OS source CI queued; no source execution, physical NVDA, actual authorized private supplied ASR, independent quality, final signed package or new CEU asserted.",
+    "next_action": "Consume natural 49197924560 and exact #4156 run49204275061 when terminal; verify all 43 individual cases, zero unexpected skips/failures, current parent compatibility; receive exact postimages through #2204 only after evidence. Preserve other active recovery selectors; no duplicate dispatch. Continue independently necessary gates without final build before D17-B.",
+    "compatibility": "Only additive historical tests; D15 3/3 remains on elected ab1f6ea; new receiver qualification pending. No new DONE IDs.",
+    "updated_utc": "2026-12-14T03:15:00Z",
+    "new_done_ceu_ids": []
   }
 }
