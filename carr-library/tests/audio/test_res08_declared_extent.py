@@ -422,3 +422,46 @@ def test_stop_during_aiff_sound_prefix_before_validation(tmp_path, kind, invalid
             assert worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped) is None
         assert raw.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('primary_read_failure', [False, True])
+def test_declared_extent_restore_propagates_process_control(tmp_path, signal, primary_read_failure):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    path = tmp_path / 'Запис Ω.avi'
+    path.write_bytes(payload)
+    control = signal('restore interrupted')
+    primary = OSError('header read failed') if primary_read_failure else None
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(raw, restore_error=control, read_error=primary)
+        with pytest.raises(signal) as exc:
+            worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+        assert exc.value is control
+        assert stream.restores == 1 and raw.tell() == 7
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
+
+
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_declared_extent_restore_failure_settles_new_stop(tmp_path, late_stop):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    path = tmp_path / 'Звук Ω.avi'
+    path.write_bytes(payload)
+    cleanup = OSError('position restoration failed')
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(raw, stop_on_restore=late_stop, restore_error=cleanup)
+        if late_stop:
+            with pytest.raises(InterruptedError, match='Media conversion stopped') as exc:
+                worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+            assert 'Media reader position restoration also failed: OSError' in exc.value.__notes__
+        else:
+            with pytest.raises(OSError) as exc:
+                worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+            assert exc.value is cleanup
+        assert stream.restores == 1 and raw.tell() == 7
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
