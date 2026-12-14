@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:46:02.292Z",
+  "updated_utc": "2026-12-14T15:47:21.491Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10556,5 +10556,43 @@
       "jobs4324": 0
     },
     "scope": "preliminary baseline only; no files copied, no merge, no CEU status change; repeat the complete 12-pin and 14-path readback after both donor gates are terminal PASS"
+  },
+  "latest_apstep26_execution": {
+    "at": "2026-12-14T15:47:21.491Z",
+    "receiver": {
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf"
+    },
+    "donor": {
+      "pr": 3933,
+      "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2"
+    },
+    "api_incompatibility": {
+      "prepare_script": "packaging/prepare_p8_windows.py",
+      "donor_windows_job_blob": "fc5bcf60292fe070a0ea17c93fad35d17697dd5e",
+      "receiver_windows_job_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "required_callsites": [
+        "lines 406-408: _job_limits and _verify_job_limits",
+        "lines 789-791: WindowsJob(memory_limit_bytes, cpu_count), process.resource_limits"
+      ],
+      "missing_receiver_api": [
+        "_job_limits",
+        "_verify_job_limits",
+        "memory_limit_bytes",
+        "cpu_count",
+        "resource_limits"
+      ],
+      "first_predicted_failure": "AttributeError at windows_job._job_limits before P8 process preparation",
+      "integration_rule": "preserve receiver's existing process lifecycle and cleanup; add only optional resource-bound API and verify limits before CreateProcessW; do not replace receiver file with donor wholesale"
+    },
+    "gate_status": {
+      "run_3933": 49289548082,
+      "status_3933": "QUEUED",
+      "jobs_3933": 0,
+      "run_4324": 49263650054,
+      "status_4324": "QUEUED",
+      "jobs_4324": 0
+    },
+    "acceptance": "source inspection only; no runtime FAIL recorded, no code change, no CEU promotion"
   }
 }
