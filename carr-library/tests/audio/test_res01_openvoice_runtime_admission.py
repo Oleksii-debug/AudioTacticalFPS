@@ -84,7 +84,7 @@ def test_changed_runtime_is_refused_before_dispatch(selected_voice, operation, c
     elif operation == 'voices':
         assert fixture.invoke(operation)[0].languages == ('uk', 'en')
     else:
-        assert fixture.invoke(operation)['adapter'] == 'kx47-registered-voice-7'
+        assert fixture.invoke(operation)['adapter'] == 'kx47-registered-voice-8'
 
 
 @pytest.mark.parametrize('operation', ['voices', 'cache', 'synthesize'])
@@ -113,3 +113,61 @@ def test_runtime_review_observes_cancellation(selected_voice, operation, monkeyp
     assert fixture.reviews == [fixture.root]
     assert not fixture.dispatches
     assert not fixture.destination.exists()
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache'])
+@pytest.mark.parametrize('component', ['encoder', 'converter', 'script', 'interpreter'])
+def test_catalogue_rejects_runtime_mutated_after_observer_digest(selected_voice, operation, component, monkeypatch):
+    fixture = selected_voice
+    original_identity = named.openvoice_transfer_identity
+    state = SimpleNamespace(armed=False, mutations=0)
+
+    def identity(toolkit, *, cancelled):
+        result = original_identity(toolkit, cancelled=cancelled)
+        if not state.mutations:
+            state.armed = True
+        return result
+
+    def observer():
+        if state.armed and not state.mutations:
+            path = fixture.root / component
+            raw = path.read_bytes()
+            path.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+            state.mutations += 1
+        return False
+
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    with pytest.raises(named.EngineUnavailable, match='OpenVoice model changed'):
+        if operation == 'voices':
+            fixture.engine.voices(cancelled=observer)
+        else:
+            fixture.engine.cache_identity(fixture.engine.voice_id, cancelled=observer)
+    assert state.mutations == 1 and len(fixture.reviews) == 2
+    assert not fixture.dispatches and not fixture.destination.exists()
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache'])
+@pytest.mark.parametrize('stop', [False, True])
+def test_catalogue_pure_stop_during_single_final_runtime_review(selected_voice, operation, stop, monkeypatch):
+    from threading import Event
+
+    fixture = selected_voice
+    original_identity = named.openvoice_transfer_identity
+    event = Event()
+
+    def identity(toolkit, *, cancelled):
+        result = original_identity(toolkit, cancelled=cancelled)
+        if stop:
+            event.set()
+        return result
+
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    invoke = (lambda: fixture.engine.voices(cancelled=event.is_set) if operation == 'voices'
+              else fixture.engine.cache_identity(fixture.engine.voice_id, cancelled=event.is_set))
+    if stop:
+        with pytest.raises(InterruptedError):
+            invoke()
+    else:
+        assert invoke()
+    assert fixture.reviews == [fixture.root]
+    assert not fixture.dispatches and not fixture.destination.exists()
