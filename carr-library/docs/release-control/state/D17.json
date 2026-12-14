@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:35:39.526Z",
+  "updated_utc": "2026-12-14T16:37:38.266Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8374,8 +8374,9 @@
     "candidate_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
     "candidate_tree": "a15bf66d1527988d8e987c8d756176d35d83ab26",
     "parent_chain": [
+      "852a53a585b8a39c85e67e7a6acc52a26126d65a",
       "90c261486255a7d19a0c33de76de2f38cd8f587a",
-      "852a53a585b8a39c85e67e7a6acc52a26126d65a"
+      "54a73024166f59b1471406f9efe6ffb80e26dd5e"
     ],
     "changed_files": 6,
     "product_required_suites": {
@@ -8477,7 +8478,25 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784622",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094"
-    ]
+    ],
+    "isolated_helper_replay": {
+      "status": "PASS_9_OF_9",
+      "environment": "CPython 3.13.5; Linux x86_64",
+      "cases": [
+        "default job flags without memory/affinity",
+        "CPU affinity intersection selects requested available bits",
+        "memory-only limit preserves existing affinity",
+        "insufficient effective affinity rejected",
+        "nine invalid type/range inputs rejected",
+        "exact QueryInformationJobObject readback accepted",
+        "mismatched flags rejected",
+        "mismatched memory limit rejected",
+        "mismatched affinity rejected"
+      ],
+      "passed": 9,
+      "total": 9,
+      "limitation": "Isolated helper-level replay of the exact added functions; not repository pytest, not execution of the complete module, and not native Windows acceptance."
+    }
   },
   "res15_apstep36_windows_job_cpu_only_receipt_review_20261214": {
     "status": "SOURCE_REVIEW_FINDING_COMMENTED_NO_BRANCH_MUTATION",
