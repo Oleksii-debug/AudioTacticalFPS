@@ -912,12 +912,17 @@
     "base_reconciliation": {
       "pr_base_branch": "resonance/product-completion-current-20261204",
       "pr_api_reported_base_sha": "615e279a75beff9849664130ccd8a6c4c6493952",
-      "live_branch_ref_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
-      "note": "PR base SHA in metadata does not match the live base branch ref; do not merge until current receiver preimages and branch ancestry are freshly reconciled."
+      "live_branch_ref_sha": "9d74d662edea048b4ca6510476959e250a28c57c",
+      "note": "Current receiver advanced from ffb36 to 9d74. Both D01 touched-path preimages are unchanged across that advance. PR metadata base SHA remains a separate observation; re-read it and the live ref before any integration.",
+      "previous_live_branch_ref_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "verified_current_receiver_preimages": {
+        "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "carr-library/tests/audio/test_kx47_voice_profile.py": "bc170593f32a064e3dff4406a85715eb2c784165"
+      }
     },
     "verified_scope": "All live private scratch stages are registered before being exposed; creation and recursive cleanup serialize; a parent refuses cleanup while an active descendant exists; successful cleanup unregisters the stage. Regression preserves active child bytes and then allows explicit parent retry.",
     "not_verified": "Full repository suite, Windows source qualification, native OpenVoice runtime, actual model inference, model/reference/output rights, independent human quality, final package and D01-A/D01-C CEU acceptance.",
-    "next_action": "Consume exact Windows and Ubuntu source runs 49293442675 and 49293442732, inspect primary logs, then re-read current #2204 receiver preimages and resolve the reported-base/live-ref discrepancy before any expected-head integration. Preserve D01-A/C external asset, rights, actual inference and human-quality blockers.",
+    "next_action": "Consume exact Windows and Ubuntu source runs 49293442675 and 49293442732, inspect primary logs, then re-read current #2204 preimages at 9d74d662edea048b4ca6510476959e250a28c57c and reconcile PR base ancestry before any expected-head integration. Preserve D01-A/C external asset, rights, actual inference and human-quality blockers.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/999bca2dee4f18437b6261010b9b32df8f142fb2",
