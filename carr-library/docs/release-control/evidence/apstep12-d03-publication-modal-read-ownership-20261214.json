@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "apstep12-d03-publication-modal-read-ownership-20261214",
+  "date_utc": "2026-12-14",
+  "pr": 4172,
+  "base_sha": "c5ddb0299b7e255e5a1e06880ed6c7683283a8ef",
+  "head_sha": "3899e7602931f568e62a0ed1ae79b7bc0398f0a2",
+  "git_tree": "cc300ef7bc546431823d4e79529acefdce12eadc",
+  "run_id": 49207430952,
+  "scope": "Exact full ui/audio_publication.py synthetic event-loop replay; metadata review ownership and cancellation. Not native wx, installed app, rendered audio, NVDA or whole release acceptance.",
+  "source_path": "carr-library/src/carr_library/ui/audio_publication.py",
+  "preimage_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+  "postimage_blob": "76bda0cde02ea01c637db9281e96e28c4eb37884",
+  "test_path": "carr-library/tests/test_res13_publication_dialog.py",
+  "test_preimage": "17914cd052f88e25ceba26436f296be042979d48",
+  "test_postimage": "7ab78343540668916746be72392ddf30f59d1a9d",
+  "workflow_path": ".github/workflows/res03-final-book-source-commit.yml",
+  "workflow_preimage": "d2974ae9487f5c3b93729bead5b8f302b5bdfcf5",
+  "workflow_postimage": "ce792f794a7f6a5bd56fe1a500973e7bfbfee698",
+  "readback": "All three postimages read back on exact immutable head; one commit, three paths, zero behind base. Original complete test module retained; ten appended cases.",
+  "local": {
+    "environment": "Linux CPython 3.13.5, pytest 9.0.2, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1",
+    "method": "Full source files copied and git hash-object verified before execution. Controlled synthetic wx event loop; copied language/XML validation helper implementations from publishing.py/daisy.py and a stub presentation collaborator. No real native controls or external model.",
+    "harness_sha256": "68cf391a15cdc4287b1dbe42960381d152b078d88c4bcfd7d28ff542909aca3d",
+    "before": {
+      "exit": 1,
+      "failed": 10,
+      "passed": 2,
+      "log_sha256": "9f2de3ce858ad76d7212cb3c17728ea356597cd7d34ccab35117b9c4b69adb72",
+      "junit_sha256": "40b435ab10597dfefb9d0d6d2360d39e009ef52ecda0cbf1d7988f127df56f14",
+      "summary": "10 failed, 2 passed in 0.22s",
+      "primary_observation": "AssertionError: read from inactive publication dialog"
+    },
+    "after": {
+      "exit": 0,
+      "failed": 0,
+      "passed": 12,
+      "skipped": 0,
+      "log_sha256": "b33632f1430ce0b5613db6927aa9428be40f9ba4c14734049ef9438acb7ebe3a",
+      "junit_sha256": "baf0efd6adbf432385aabec84deb40a93d0ad8210a45e1beb63edc25eb265325",
+      "summary": "12 passed in 0.05s"
+    },
+    "cases": [
+      {
+        "id": "cancel-mid-read",
+        "count": 6,
+        "inputs": "EPUB language read, DAISY language or creator read, each EN/UK",
+        "expectation": "No subsequent control read, no accepted metadata, unchanged prior status/focus, one cancellation."
+      },
+      {
+        "id": "nested-confirm",
+        "count": 4,
+        "inputs": "EPUB/DAISY EN/UK with reentrant OK during language field read",
+        "expectation": "Exactly one read per field and one acceptance; exact reviewed Unicode author/publisher preserved."
+      },
+      {
+        "id": "retry",
+        "count": 2,
+        "inputs": "DAISY EN/UK blank publisher then explicit correction",
+        "expectation": "Validation leaves dialog open; second explicit confirmation preserves exact publisher text including ampersand."
+      }
+    ],
+    "limitations": "Local harness and raw log hashes recorded, not independently uploaded/rehashed in GitHub. Full published test module with all original tests not locally executed."
+  },
+  "repository_reproduction": {
+    "command": "From carr-library on the exact candidate with declared test dependencies: python -B scripts/ci_check.py tests/test_res13_publication_dialog.py",
+    "ci": "Existing RES-03 final publication source boundary Windows/Linux run 49207430952, retaining measured audio, publication and Studio tests and adding full dialog module."
+  },
+  "next_action": "Consume exact terminal Windows/Linux results, verify all ten named cases plus retained complete suites and live parent preimages; reconcile only temporary additive selector and current product scope before expected-head integration. Preserve all prior independent quality/manual/physical/rights obligations. Do not duplicate CI. New CEU 0."
+}
