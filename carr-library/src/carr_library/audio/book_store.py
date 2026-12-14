@@ -13,7 +13,7 @@ from ..reader.narration_text import NarrationDraft
 from .book_plan import BookPlan, REFERENCE_KIND, encode, validate_reference, _identity
 from .book_batch import BookBatch, validate_plans
 from .jobs import (checked_directory, regular_file, read_json, project_lock,
-                   publish_noreplace, _sync_directory, _finish_owned_stage)
+                   publish_noreplace, _sync_directory, _finish_owned_stage, _close_stage_resource)
 
 DIRECTORY = 'state/audio/books'
 MAX_FILES = 4096
@@ -58,7 +58,7 @@ def state_paths(root, *, cancelled=lambda: False):
     _ordinary(base, True)
     result, total, entries = [], 0, 0
     children = []
-    with os.scandir(base) as iterator:
+    with _close_stage_resource(os.scandir(base), label='Book review root scanner') as iterator:
         for entry in iterator:
             _check(cancelled)
             if len(children) >= 3 or entry.name not in ('plans', 'batches', '.books.lock'):
@@ -75,7 +75,7 @@ def state_paths(root, *, cancelled=lambda: False):
         if child.name not in ('plans', 'batches'):
             raise ValueError('Unknown entry in the book review namespace.')
         _ordinary(child, True)
-        with os.scandir(child) as iterator:
+        with _close_stage_resource(os.scandir(child), label='Book review child scanner') as iterator:
             for item in iterator:
                 _check(cancelled)
                 entries += 1
