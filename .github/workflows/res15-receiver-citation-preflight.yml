@@ -78,6 +78,7 @@ jobs:
             tests/storage/test_academic_edition_backup.py \
             tests/research/test_res11_export_preflight.py \
             tests/citations/test_regeneration.py \
+            tests/ui/test_citation_styles_jobs.py \
             2>&1 | tee res15-citation-preflight-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
