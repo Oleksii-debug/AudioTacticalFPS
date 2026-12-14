@@ -550,6 +550,11 @@ _REVIEW_NON_NAMES = frozenset((
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
+# Articles may occur inside a corroborated proper name (for example, The King).
+# Keep rejecting an article when it is the entire candidate label.
+_REVIEW_NAME_ARTICLES = frozenset(('a', 'an', 'the'))
+_REVIEW_NON_NAME_WORDS = _REVIEW_NON_NAMES - _REVIEW_NAME_ARTICLES
+
 _REVIEW_TEMPORAL_PREFIXES = frozenset((
     'next', 'last', 'previous', 'following', 'coming', 'past', 'upcoming'))
 _REVIEW_TEMPORAL_UNITS = frozenset((
@@ -560,6 +565,20 @@ _REVIEW_TEMPORAL_UNITS = frozenset((
     'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
     'september', 'october', 'november', 'december'))
 
+# Temporal openers are not character identities when followed only by a
+# bounded date/time phrase. Keep one-word names such as May, Dawn and Spring.
+_REVIEW_TEMPORAL_MODIFIERS = frozenset(('in', 'on', 'during', 'early', 'late'))
+_REVIEW_TEMPORAL_STARTERS = _REVIEW_TEMPORAL_PREFIXES | _REVIEW_TEMPORAL_MODIFIERS
+_REVIEW_TEMPORAL_WORDS = _REVIEW_TEMPORAL_STARTERS | _REVIEW_TEMPORAL_UNITS | _REVIEW_NAME_ARTICLES
+
+
+def _review_temporal_prefill(words):
+    normalized = tuple(word.casefold() for word in words)
+    remainder = normalized[1:]
+    return (len(normalized) >= 2 and normalized[0] in _REVIEW_TEMPORAL_STARTERS
+            and any(word in _REVIEW_TEMPORAL_UNITS for word in remainder)
+            and all(word in _REVIEW_TEMPORAL_WORDS for word in remainder))
+
 
 def _review_name(match):
     if match is None:
@@ -567,9 +586,8 @@ def _review_name(match):
     words = match.group('name').split()
     name = ' '.join(words)
     if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
-            or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
-                and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
-            or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+            or _review_temporal_prefill(words)
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
             for word in words)):
         return None
@@ -664,9 +682,8 @@ def _named(line):
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
             or label.casefold() in _REVIEW_NON_NAMES
-            or any(word.casefold() in _REVIEW_NON_NAMES for word in words)
-            or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
-                and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS for word in words)
+            or _review_temporal_prefill(words)
             # A lowercase final reporting verb is prose ("Lena said:"); title-case
             # surnames ("Edward Said:") and deliberately uppercase role labels
             # ("SAID:") remain valid explicit labels.

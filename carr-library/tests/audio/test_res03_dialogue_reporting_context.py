@@ -439,6 +439,8 @@ def test_review_role_does_not_infer_pronouns_as_speaker_names(before):
      ('Edward Said', 'Edward Said')),
     ('Edward Said: Open the gate.\nLena: Hold position.',
      ('Edward Said', 'Lena')),
+    ('The King: Open the gate.\nThe King: Hold position.',
+     ('The King', 'The King')),
 ))
 def test_suggest_preserves_explicit_uppercase_and_corroborated_role_labels(source, expected):
     proposal = suggest(source)
@@ -447,6 +449,14 @@ def test_suggest_preserves_explicit_uppercase_and_corroborated_role_labels(sourc
     assert tuple(turn.raw for turn in proposal.turns) == tuple(
         source[turn.start:turn.end] for turn in proposal.turns)
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+def test_inverted_review_name_allows_article_inside_proper_name():
+    from carr_library.audio.dialogue_suggestions import _REVIEW_AFTER_INVERTED, _review_name
+
+    match = _REVIEW_AFTER_INVERTED.search('“Open the gate.” said The King.')
+    assert match is not None
+    assert _review_name(match) == 'The King'
 
 
 def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
@@ -473,3 +483,79 @@ def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
     assert restored.plan() == expected_plan
     reopened = restored.dialogue_suggestions()
     assert tuple(turn.review_role for turn in reopened.turns) == expected_roles
+
+@pytest.mark.parametrize('before,after', (
+    ('In June said:', ''), ('On January said:', ''),
+    ('Early Monday said:', ''), ('Late Friday said:', ''),
+    ('During May said:', ''),
+    ('', 'In June said.'), ('', 'On January said.'), ('', 'Early Monday said.'),
+    ('', 'Late Friday said.'), ('', 'During May said.'), ('', 'In early June said.'),
+    ('', 'Early Monday morning said.'), ('', 'Late Friday evening said.'),
+    ('', 'said In June.'), ('', 'said On January.'),
+    ('', 'said Early Monday.'), ('', 'said Late Friday.'),
+    ('', 'said During May.'),
+))
+def test_review_role_rejects_temporal_preposition_and_adverb_prefills(before, after):
+    from carr_library.audio.dialogue_suggestions import Turn
+    turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
+    assert turn.review_role == 'Dialogue'
+
+
+@pytest.mark.parametrize('source', (
+    'In June said: “Open the gate.”',
+    'On January said: “Open the gate.”',
+    'Early Monday said: “Open the gate.”',
+    'Late Friday said: “Open the gate.”',
+    'During May said: “Open the gate.”',
+    '“Open the gate.” In June said.',
+    '“Open the gate.” On January said.',
+    '“Open the gate.” Early Monday said.',
+    '“Open the gate.” Late Friday said.',
+    '“Open the gate.” During May said.',
+    '“Open the gate.” In early June said.',
+    '“Open the gate.” Early Monday morning said.',
+    '“Open the gate.” said In June.',
+    '“Open the gate.” said On January.',
+    '“Open the gate.” said Early Monday.',
+    '“Open the gate.” said Late Friday.',
+    '“Open the gate.” said During May.',
+))
+def test_suggest_keeps_temporal_preposition_and_adverb_prefills_generic(source):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert turn.suggested_role == 'Dialogue'
+    assert turn.review_role == 'Dialogue'
+    assert turn.raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('label', (
+    'In June', 'On January', 'Early Monday', 'Late Friday', 'During May',
+    'In early June', 'Early Monday morning', 'Late Friday evening'))
+def test_explicit_temporal_preposition_and_adverb_labels_are_not_names(label):
+    from carr_library.audio.dialogue_suggestions import _named
+    assert _named(f'{label}: Open the gate.') is None
+
+
+@pytest.mark.parametrize('name', ('May', 'Dawn', 'Spring'))
+def test_single_word_calendar_tokens_remain_valid_character_names(name):
+    source = f'{name} said: “Open the gate.”\n“Open the gate.” said {name}.'
+    proposal = suggest(source)
+    assert tuple(turn.review_role for turn in proposal.turns) == (name, name)
+    assert tuple(turn.raw for turn in proposal.turns) == tuple(
+        source[turn.start:turn.end] for turn in proposal.turns)
+@pytest.mark.parametrize('name', ('May', 'Dawn', 'Spring'))
+def test_post_quote_subject_single_word_calendar_names_remain_valid(name):
+    source = f'“Open the gate.” {name} said.'
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    assert proposal.turns[0].review_role == name
+    assert proposal.turns[0].raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+def test_post_quote_subject_article_bearing_character_name_remains_valid():
+    source = '“Open the gate.” The King said.'
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    assert proposal.turns[0].review_role == 'The King'
+    assert proposal.turns[0].raw == source
