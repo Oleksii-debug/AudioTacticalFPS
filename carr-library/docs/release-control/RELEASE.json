@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:19:43.386Z",
+  "updated_utc": "2026-12-14T17:23:56.359Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12120,199 +12120,64 @@
     ]
   },
   "latest_apstep48_execution": {
-    "recorded_utc": "2026-12-14T17:18:11Z",
-    "status": "CURRENT_RECEIVER_ANCESTRY_VERIFIED_PRODUCT_SOURCE_AND_INSTALLED_QUALIFICATION_PENDING",
-    "receiver": {
-      "pr": 2204,
-      "branch": "resonance/product-completion-current-20261204",
-      "base_branch": "carr-library",
-      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
-      "tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
-      "mergeable": true
-    },
-    "ancestry_checks": [
-      {
-        "name": "elected_candidate",
-        "sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
-        "status": "ancestor",
-        "ahead_by": 1395,
-        "behind_by": 0
-      },
-      {
-        "name": "application",
-        "sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
-        "status": "ancestor",
-        "ahead_by": 1125,
-        "behind_by": 0
-      },
-      {
-        "name": "accepted_C12_merge_PR2227",
-        "sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
-        "status": "ancestor",
-        "ahead_by": 2126,
-        "behind_by": 0
-      },
-      {
-        "name": "canonical_base",
-        "sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-        "status": "ancestor",
-        "ahead_by": 2119,
-        "behind_by": 0
-      }
+    "recorded_utc": "2026-12-14T17:23:56.359Z",
+    "status": "RES08_MOV_RESTORE_HISTORICAL_INSTALLED_REPLAY_VERIFIED_PRODUCT_AND_RES08_DUAL_OS_RUNS_QUEUED",
+    "direction": "D08-B",
+    "pr": 4374,
+    "base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "candidate_head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+    "test_module": "tests/audio/test_res08_mov_restore_settlement.py",
+    "test_blob": "4df612bc6e4f2631586a93b76d92717c49749cd9",
+    "historical_wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "scenarios": [
+      "normal",
+      "late-stop",
+      "restore-error",
+      "read-error",
+      "read-stop"
     ],
-    "reconciliation": {
-      "pr3006": {
-        "state": "closed_unmerged",
-        "paths": 18,
-        "exact_blobs": 10,
-        "evolved_blobs": 8,
-        "missing_paths": 0,
-        "action": "keep current receiver; no wholesale transplant"
+    "preserved_data": [
+      "first published WAV",
+      "first receipt",
+      "original WAV/M4A source bytes",
+      "definition.json"
+    ],
+    "resume": "Fresh LibraryApp reopens the persisted two-item job and resumes item 2 only; export hashes match the final receipt.",
+    "selector": {
+      "total": 70,
+      "unique": 70,
+      "mov_restore_occurrences": 1
+    },
+    "runs": {
+      "product_source_installed": {
+        "id": 49345908137,
+        "status": "queued",
+        "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704"
       },
-      "pr3045": {
-        "state": "merged",
-        "paths": 5,
-        "receiver_postimages": "5/5 exact"
-      },
-      "c12": {
-        "pr": 2227,
-        "merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
-        "state": "ancestor"
+      "res08_dual_os": {
+        "id": 49345908177,
+        "status": "queued",
+        "head": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704"
       }
     },
-    "product_qualification": {
-      "current_run": {
-        "id": 49345141653,
-        "status": "pending",
-        "jobs_materialized": 0,
-        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
-      },
-      "source_admission": {
-        "id": 49345161879,
-        "status": "queued",
-        "job_id": 151850880070,
-        "scope": "source admission only; final build/install NOT_RUN"
-      },
-      "reader_matrix": {
-        "id": 49345161949,
-        "status": "queued",
-        "jobs": [
-          151850882037,
-          151850882849,
-          151850882880,
-          151850882944,
-          151850882986
-        ]
-      },
-      "superseded_run": {
-        "id": 49340321269,
-        "status": "cancelled",
-        "jobs_materialized": 0,
-        "interpretation": "not a test failure and not acceptance"
-      }
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "ceu": {
+      "D08_A": "DONE unchanged",
+      "D08_B": "DONE historical scoped evidence unchanged",
+      "D08_C": "BLOCKED physical playback/listening/manual NVDA"
     },
-    "selector_convergence": {
-      "current_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
-      "current_unique_suites": 55,
-      "pending_donor_runs": [
-        {
-          "pr": 4364,
-          "run": 49335737022,
-          "status": "pending",
-          "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e"
-        },
-        {
-          "pr": 4366,
-          "run": 49335280548,
-          "status": "queued",
-          "head": "1aa9d2d294f1e6ad125a42af42fb7635213908d9"
-        },
-        {
-          "pr": 4369,
-          "run": 49340790383,
-          "status": "queued",
-          "head": "c61777367d8d7f85347674034a07da242639bd0c"
-        },
-        {
-          "pr": 4370,
-          "run": 49342567763,
-          "status": "queued",
-          "head": "2f589deb9788e1aff5a63f3062bc8c2c767fa309"
-        },
-        {
-          "pr": 4362,
-          "run": 49333514236,
-          "status": "queued",
-          "head": "85220591b829133f070ac687426ff7387cc647f8"
-        },
-        {
-          "pr": 4354,
-          "run": 49320721252,
-          "status": "queued",
-          "head": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190"
-        },
-        {
-          "pr": 4365,
-          "run": 49336551538,
-          "status": "pending",
-          "head": "427e2b9ecd2d2c2da136151f6a3af26cb09e3120"
-        },
-        {
-          "pr": 4359,
-          "run": 49333691539,
-          "status": "queued",
-          "head": "e8e059da10129d1adecd5def42b81f63439dcb3e"
-        },
-        {
-          "pr": 4368,
-          "run": 49337162277,
-          "status": "queued",
-          "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c"
-        },
-        {
-          "pr": 4360,
-          "run": 49331539020,
-          "status": "queued",
-          "head": "562687aca3599209541f73dba8bca150b83b1b3d"
-        },
-        {
-          "pr": 4372,
-          "run": 49345888948,
-          "status": "queued",
-          "head": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09"
-        }
-      ],
-      "target_unique_suites": 69,
-      "composition": "Preserve every current selector; union the qualified donor deltas, six APSTEP46 missing paths, and tests/reader/test_book_source.py exactly once. Re-read all preimages on the then-current receiver; do not merge stale selector snapshots independently."
-    },
-    "res08_successor": {
-      "pr": 4372,
-      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372",
-      "branch": "resonance/res08-qualification-interrupted-stop-cleanup-20261214",
-      "head_sha": "995d1f178b78d2b73acf32b0b8a5011fc5a88b09",
-      "parent_pr": 4368,
-      "parent_head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
-      "source_blob": "d1ece1fe3c1f0ba4405b92be5e204f6e5e7a0c39",
-      "test_blob": "d01a4838258952dfacee13056a8fa907f9173ef6",
-      "receipt_path": "carr-library/docs/release-control/evidence/res08-stop-cleanup-precedence-20261214/receipt.json",
-      "receipt_blob": "12fb70550bfe3b58dde3ebfe23d17689357b992b",
-      "run": 49345888948,
-      "run_status": "queued",
-      "focused_replay": "5/5 PASS per existing linked scratch replay; not repository pytest or Windows native",
-      "acceptance": "draft component candidate only; no D08-C or CEU promotion"
-    },
-    "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
+    "limitations": [
+      "Historical-wheel local replay is not current product Source+Installed CI",
+      "No physical playback/listening or manual NVDA acceptance"
+    ],
+    "next_action": "Consume exact #4374 product Source+Installed and RES-08 Windows/Linux runs; inspect both OS primary logs/JUnit and installed-wheel receipts. Keep D08-C separate and do not promote a new CEU from queued runs.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161879",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161949",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4372",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345888948",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908137",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908177",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d51f87eebcf2406aea7341f38c6686ce32a051da/carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/receipt.json"
     ]
   }
 }
