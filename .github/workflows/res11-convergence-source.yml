@@ -21,9 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    # Windows filesystem-heavy suites have exceeded the outer 25-minute job
-    # envelope; keep every strict per-suite watchdog and selector unchanged.
-    timeout-minutes: ${{ matrix.os == 'windows-2022' && 40 || 25 }}
+    # Exact Windows run 49216459637 reached the 40-minute outer job limit
+    # after 119 successful receipts; retain all strict per-suite watchdogs and selectors.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 60 || 25 }}
     defaults:
       run:
         shell: bash
@@ -135,6 +135,8 @@ jobs:
             tests/search/test_res11_search_locator.py \
             tests/search/test_res11_literal_admission.py \
             tests/ui/test_search_paging.py \
+            tests/ui/test_page_context_ui.py \
+            tests/ui/test_res11_context_settlement.py \
             tests/search/test_res11_model_manifest_admission.py \
             tests/test_res11_metadata_aliases.py \
             tests/test_res11_metadata_cleanup.py \
