@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T18:10:00Z",
+  "updated_utc": "2026-12-14T18:43:25.553Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -8166,8 +8166,7 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49337162277"
     ]
-  }
-,
+  },
   "res15_apstep55_res08_exact_head_requalification_20261214": {
     "recorded_date": "2026-12-14",
     "status": "SOURCE_REQUALIFICATION_PENDING_NO_CEU_PROMOTION",
@@ -8200,5 +8199,54 @@
     ],
     "current_disposition": "Do not promote D08-C from source CI alone. Windows native player and Linux isolated kernel/ENOSPC routes remain separately required; human listening/quality assessment remains NOT_RUN.",
     "next_action": "Wait for exact-head Windows and Linux RES-08 jobs. Inspect the first causal failure on either platform, then run the actual player/converter consumer path and preserve the separate native/manual evidence."
+  },
+  "res15_apstep25_res08_single_inventory_exact_head_reanchor_20261214": {
+    "status": "PLAYER_SINGLE_INVENTORY_FIX_REANCHORED_TO_CURRENT_4380_HEAD_EXACT_RES08_SOURCE_QUEUED",
+    "recorded_utc": "2026-12-14T18:43:25.553Z",
+    "parent_pr": 4380,
+    "parent_base_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "parent_head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "pr": 4385,
+    "pr_base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "pr_head_sha": "7a333087261960798ac609b13f12fa86efab888b",
+    "changed_paths": [
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/ui/test_playback_controls.py"
+    ],
+    "behavior": {
+      "windows": "Use one bounded stable-identity inventory; remove duplicate separate playback_capabilities enumeration from AudioStudio startup.",
+      "timeout": "Retain Windows-default output choice and report timeout; do not block on a second inventory path.",
+      "os_error": "Report no available Windows output when WinMM cannot be loaded, matching playback_capabilities availability semantics.",
+      "identity_error": "Retain Windows-default output when stable identity cannot be read.",
+      "non_windows": "Preserve the existing playback_capabilities path and do not load the WinMM identity enumerator."
+    },
+    "exact_run": {
+      "id": 49362182314,
+      "head_sha": "7a333087261960798ac609b13f12fa86efab888b",
+      "status": "queued",
+      "note": "Fresh run after reanchoring PR #4385 to current parent head; supersedes stale run 49360517702."
+    },
+    "superseded_run": {
+      "id": 49360517702,
+      "head_sha": "6c2df6224f3dc2ed272854daebfe30b8fae11874",
+      "status": "queued",
+      "note": "Tested pre-reanchor head; not acceptance evidence for current PR head."
+    },
+    "parent_runs": [
+      {
+        "id": 49361073977,
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "scope": "product Source+Installed",
+        "status": "pending"
+      },
+      {
+        "id": 49361074496,
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "scope": "RES-08 integrated player/converter source",
+        "status": "queued"
+      }
+    ],
+    "blocker": "All exact-head Actions jobs are queued/pending. The child PR is based on the current #4380 head, but neither parent nor child has current CI acceptance. D08-C also still requires a supported Windows output device, actual play/stop/retry, physical listening, keyboard and manual NVDA evidence.",
+    "next_action": "Consume exact PR #4385 run 49362182314 on head 7a333087261960798ac609b13f12fa86efab888b and parent #4380 runs 49361073977/49361074496. Inspect complete Windows/Linux primary logs, JUnit, checkout SHA and installed/native receipts. Keep #4385 Draft and do not merge it independently of #4380. If the parent moves after qualification, re-read and rebase the child onto the accepted parent and require a fresh exact-head RES-08 source run. D08-A and D08-B remain DONE; D08-C remains BLOCKED; no D08-C or release promotion."
   }
 }
