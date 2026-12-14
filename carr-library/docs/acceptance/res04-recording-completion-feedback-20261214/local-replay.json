@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-scoped-local-replay/1",
+  "scope": "D04-B completion feedback ownership, separate from #4120 measured progress",
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "source_preimage": "f684bfbe1ca67acf30e1b27495c2e7020651ca69",
+  "test_preimage": "e720394bafd2433ebb8a7ba0fb17fee613679af5",
+  "extracted_run_baseline": {
+    "characters": 6801,
+    "fnv1a32": "e62d5eda",
+    "sha256": "be54389e7b6d1bd2c2cf0369b05f7f99f107ce6fc8610bd63bcbb0cc24481d26"
+  },
+  "extracted_run_fixed": {
+    "characters": 7209,
+    "fnv1a32": "25fe7b7c",
+    "sha256": "da9ac3c55516ed342a2433038ca44564e94b26c24232dcecce8e4eb3fa340bbb"
+  },
+  "method": "Executed exact extracted Python run closure using concurrent.futures.Future and controlled native/control boundaries; operation returns retained synthetic WAV identity; no physical recording.",
+  "retained_input": {
+    "name": "retained-Запис.wav",
+    "bytes": 48044,
+    "sha256": "58cc5cf6128283eca15abbea04b1aab3f24f215d0a92f6763ae73b1afe2252e7",
+    "unchanged": true
+  },
+  "cases": [
+    {
+      "id": "observer-refresh",
+      "baseline": "FAIL",
+      "fixed": "PASS"
+    },
+    {
+      "id": "gauge-refresh",
+      "baseline": "FAIL",
+      "fixed": "PASS"
+    },
+    {
+      "id": "gauge-close",
+      "baseline": "FAIL",
+      "fixed": "PASS"
+    },
+    {
+      "id": "ordinary",
+      "baseline": "PASS",
+      "fixed": "PASS"
+    }
+  ],
+  "full_source_suite": "NOT_RUN; existing recording-preview dual OS PR gate required",
+  "native_physical": "NOT_RUN",
+  "new_ceu": false,
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-2:22]"
+}

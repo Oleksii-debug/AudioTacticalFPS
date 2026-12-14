@@ -326,10 +326,18 @@ def show_recording(frame, *, on_selected=None):
                 try:
                     result = future.result()
                     complete(result)
+                    completion_generation = generation
+
+                    def completion_current():
+                        return (current() and not busy and not closing and not cancelled.is_set()
+                                and active_future is future and generation == completion_generation)
+
                     if token is not None:
                         observe('succeed', token=token)
-                    gauge.SetValue(100)
-                    progress_label.SetLabel(tr("{phase}: complete", phase=phase))
+                    if completion_current():
+                        gauge.SetValue(100)
+                        if completion_current():
+                            progress_label.SetLabel(tr("{phase}: complete", phase=phase))
                 except AudioCleanupPending as exc:
                     busy = not exc.cleanup_owner.quiescent
                     if token is not None:

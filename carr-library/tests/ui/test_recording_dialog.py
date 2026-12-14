@@ -1711,3 +1711,53 @@ def test_current_recording_progress_still_updates_native_feedback(view):
     queued[0]()
     view.values['gauge'].Pulse.assert_called_once_with()
     assert 'Recorded 1.0 seconds' in view.values['progress_label'].value
+
+
+@pytest.mark.parametrize('boundary', ['observer-refresh', 'gauge-refresh', 'gauge-close'])
+def test_recording_completion_feedback_cannot_replace_new_owner(view, boundary):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+
+    def reenter():
+        if boundary.endswith('refresh'):
+            view.handlers.refresh()
+        else:
+            view.handlers.close()
+        view.values['progress_label'].SetLabel('New owner feedback')
+
+    if boundary.startswith('observer'):
+        original = view.progress.succeed
+
+        def succeed(*args, **kwargs):
+            original(*args, **kwargs)
+            reenter()
+
+        view.progress.succeed = succeed
+    else:
+        original = view.values['gauge'].SetValue
+
+        def set_value(value):
+            original(value)
+            reenter()
+
+        view.values['gauge'].SetValue = set_value
+
+    view.executor.finish()
+    assert view.values['progress_label'].value == 'New owner feedback'
+    assert len(view.executor.pending) == (1 if boundary.endswith('refresh') else 0)
+    assert view.values['saved'].GetSelection() == 0
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+    assert view.progress.events[-1] == 'completed'
+
+
+def test_current_recording_completion_still_reports_verified_success(view):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.executor.finish()
+    assert view.executor.pending == []
+    assert view.values['saved'].GetSelection() == 0
+    assert view.values['gauge'].value == 100
+    assert view.values['progress_label'].value.endswith(': complete')
+    assert view.progress.events[-1] == 'completed'
