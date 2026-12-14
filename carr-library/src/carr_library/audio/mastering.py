@@ -144,4 +144,6 @@ def split_master(source, boundaries, directory, *, cancelled=lambda: False):
                     os.fsync(destination.fileno())
                 check_cancelled(cancelled)
                 publish_noreplace(stage, output, cancelled=cancelled)
+    # The source reader and private chapter stage may settle a late Stop.
+    check_cancelled(cancelled)
     return tuple(outputs)

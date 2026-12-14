@@ -396,3 +396,83 @@ def test_clip_preview_explicitly_excludes_programme_master_processing(tmp_path, 
     assert len(captured) == 1 and captured[0].schema_version == 2
     assert captured[0].master_effects == () and captured[0].master_mix == 1
     assert wav_info(output).frames == 48000 and editor.plan.original_script == source
+
+
+def test_split_master_settles_stop_after_final_source_reader(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from carr_library.audio import mastering
+
+    source = stereo(tmp_path / 'old-master.wav', frames=8000)
+    original = source.read_bytes()
+    private = tmp_path / 'private'
+    private.mkdir()
+    stopped, settled = [], []
+    reader = mastering.verified_reader
+
+    @contextmanager
+    def settle_and_stop(*args, **kwargs):
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        settled.append(True)
+        stopped.append(True)
+
+    monkeypatch.setattr(mastering, 'verified_reader', settle_and_stop)
+    with pytest.raises(RenderCancelled):
+        split_master(source, ((0, 4000), (4000, 8000)), private,
+                     cancelled=lambda: bool(stopped))
+    assert settled == [True] and source.read_bytes() == original
+    # The enclosing render owns private publication cleanup, not split_master.
+    parts = sorted(private.glob('chapter-*.wav'))
+    assert [wav_info(part).frames for part in parts] == [4000, 4000]
+    assert b''.join(pcm(part) for part in parts) == pcm(source)
+    assert not list(private.glob('.master-chapters-*'))
+
+
+def test_render_chapter_settlement_stop_preserves_old_completion_and_resume(tmp_path, ffmpeg, monkeypatch):
+    from contextlib import contextmanager
+    from carr_library.audio import mastering
+
+    engine = SyntheticEngine()
+    plan = parse_script('[master mix=1]\n[master-effect gain gain_db=-6]\n'
+                        '[output sample_rate=8000 stems=false]\n# One\nNarrator: First.\n# Two\nNarrator: Second.')
+    root = tmp_path / 'project'
+    old = render_project(plan, root, engine=engine, ffmpeg=ffmpeg)
+    old_dir = Path(old['output']).parent
+    old_files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in old_dir.iterdir() if p.is_file()}
+    changed = replace(plan, master_mix=.5)
+    stop, returned, settled = [], [], []
+    reader, splitter = mastering.verified_reader, mastering.split_master
+
+    @contextmanager
+    def settle_and_stop(*args, **kwargs):
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        settled.append(True)
+        stop.append(True)
+
+    def observe_split(*args, **kwargs):
+        with monkeypatch.context() as boundary:
+            boundary.setattr(mastering, 'verified_reader', settle_and_stop)
+            result = splitter(*args, **kwargs)
+        returned.append(True)
+        return result
+
+    monkeypatch.setattr(mastering, 'split_master', observe_split)
+    with pytest.raises(RenderCancelled):
+        render_project(changed, root, engine=engine, ffmpeg=ffmpeg, cancelled=lambda: bool(stop))
+    assert settled == [True] and not returned
+    assert engine.calls == ['First.', 'Second.']
+    assert list((root / 'renders').glob('*/complete.json')) == [old_dir / 'complete.json']
+    assert not list(root.glob('.work-*')) and not list(root.rglob('.master-chapters-*'))
+    assert {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in old_dir.iterdir() if p.is_file()} == old_files
+
+    monkeypatch.setattr(mastering, 'split_master', splitter)
+    resumed = render_project(changed, root, engine=engine, ffmpeg=ffmpeg)
+    assert resumed['run_key'] != old['run_key'] and engine.calls == ['First.', 'Second.']
+    chapters = sorted(Path(resumed['output']).parent.glob('chapter-*.wav'))
+    assert [wav_info(part).frames for part in chapters] == [1600, 1600]
+    assert b''.join(pcm(part) for part in chapters) == pcm(resumed['output'])
+    assert {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in old_dir.iterdir() if p.is_file()} == old_files
