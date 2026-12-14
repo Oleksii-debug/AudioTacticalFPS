@@ -197,3 +197,25 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
     else:
         validate(path)
     assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('flags', [1, 3])
+@pytest.mark.parametrize('cut', [29, _FRAME_BYTES - 1])
+def test_indexed_first_frame_cannot_be_physically_partial(tmp_path, flags, cut):
+    # The first MPEG-2 frame itself has a known 192-byte extent, even
+    # when the Info count describes only following audio frames.
+    info = bytearray(_FRAME)
+    info[13:29] = (b'Info' + flags.to_bytes(4, 'big')
+                   + (1).to_bytes(4, 'big') + bytes(4))
+    path = tmp_path / 'неповний початковий кадр.mp3'
+    full = bytes(info) + _FRAME
+    path.write_bytes(full)
+    validate(path)
+    damaged = bytes(info[:cut])
+    path.write_bytes(damaged)
+    with pytest.raises(AudioError, match='declared MP3 byte extent is truncated'):
+        validate(path)
+    assert path.read_bytes() == damaged
+    path.write_bytes(full)
+    validate(path)
+    assert path.read_bytes() == full

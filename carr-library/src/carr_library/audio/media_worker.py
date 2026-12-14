@@ -819,6 +819,9 @@ def check_mp3_extent(stream, *, cancelled):
         frame_size = _mp3_frame_size(value)
         if frame_size is None:
             return
+        if frame_size > total - start:
+            check(cancelled)
+            raise AudioError(error)
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
         offset = 4 + side
