@@ -27,6 +27,7 @@ def layout(tmp_path, monkeypatch):
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
+'SetupLocalResearchModel.cmd', 'StartLocalResearchModel.cmd',
                  'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
                  'setup_local_model.py', 'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
                  'setup_local_translation.py', 'SetupCpuVoice.cmd', 'setup_omnivoice_cpu.py',
