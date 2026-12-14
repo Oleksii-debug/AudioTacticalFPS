@@ -4423,5 +4423,56 @@
         "whole_criterion_promoted": false
       }
     }
-  ]
+  ],
+  "d04_monitor_process_control_cleanup_20261214": {
+    "status": "SOURCE_CANDIDATE_CI_QUEUED",
+    "recorded_utc": "2026-12-14T13:18:59Z",
+    "pr": 4340,
+    "branch": "res04/monitor-process-control-cleanup-20261214",
+    "base_branch": "resonance/product-completion-current-20261204",
+    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "head_sha": "0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
+    "tree_sha": "c931731517914fb872e6a4640546edd433932ad1",
+    "blobs": {
+      "recording_monitor_py": "7817554c5a068ed939e3d79bc11cc0d28d4d5289",
+      "test_recording_monitor_py": "68c0da6fbf242ab8b0bba32ee20eb14bf722c681",
+      "native_reserve_workflow": "b9f83f9661d2f1432f86eccbf064c143b078864f"
+    },
+    "regression": "test_monitor_open_propagates_process_control_from_cleanup and test_monitor_tap_propagates_process_control_from_reader_cleanup",
+    "cases": "KeyboardInterrupt, SystemExit, GeneratorExit at both native output startup cleanup and reader-validation cleanup (six cases).",
+    "local_replay": {
+      "ordinary_cleanup_error_keeps_primary_and_chains_cause": "PASS",
+      "keyboard_interrupt_propagates": "PASS",
+      "system_exit_propagates": "PASS",
+      "generator_exit_propagates": "PASS",
+      "scope": "Focused Python exception-boundary replay; not full project pytest."
+    },
+    "exact_runs": [
+      {
+        "id": 49295507018,
+        "event": "push",
+        "workflow": "RES-04 native microphone disk reserve",
+        "status": "queued",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295507018"
+      },
+      {
+        "id": 49295522865,
+        "event": "pull_request",
+        "workflow": "RES-04 recording preview selection",
+        "status": "queued",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295522865"
+      }
+    ],
+    "verified_scope": "Both cleanup handlers now catch ordinary Exception only. Ordinary cleanup failures remain chained under the original startup/validation failure; process-control exceptions raised by cleanup propagate. Existing native reserve workflow selects test_recording_monitor.py and now triggers on this branch.",
+    "not_verified": "Full repository pytest, exact Windows/Linux source job receipts, physical microphone, native output/listening, installed application, NVDA and D04-B/D04-C acceptance.",
+    "overlap": "Disjoint from #4169/#4316 PCM-read settlement changes and from merged #4138's ordinary cleanup-retry behavior. Reconcile by exact function preimages when composing; do not merge competing copies.",
+    "next_action": "Inspect Windows and Ubuntu jobs for runs 49295507018 and 49295522865, preserve any failures, then re-read current #2204 preimages and compose this exception-boundary fix with #4169/#4316 only after exact gates pass. Keep D04-B/D04-C open.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0c50f54fc07565db6f6771ca89a909ed9fe88b6a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295507018",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295522865"
+    ]
+  },
+  "updated_utc": "2026-12-14T13:18:59Z"
 }
