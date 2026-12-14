@@ -4799,7 +4799,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T13:49:48Z",
+  "updated_utc": "2026-12-14T14:12:53.560Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -4843,5 +4843,61 @@
     "workflow": "res02-source-reading.yml",
     "verified_scope": "Two-path candidate: ReadingState._read exception/cancellation boundary and additive real-v1 sidecar/available_bookmarks regression cases. Exact normal consumer replay expects [false,true,true] current_revision flags after unchanged-byte retry. Process-control exceptions remain unmodified. No CI PASS yet.",
     "next_action": "Consume exact run 49301424570 on 35fa17491caf7de6bfceabfc59f4ba631f489deb; require the Windows reader cohort and full run to PASS, inspect primary logs and test counts. Then re-read current #2204 preimages and receive only the two qualified paths; run the exact receiver successor's required product qualification. Keep D03-B IN_PROGRESS until accepted; do not claim physical listening."
+  },
+  "res15_d03b_receiver_preflight_apstep17_20261214": {
+    "status": "SOURCE_CANDIDATE_RECEIVER_PREIMAGES_MATCH_CI_QUEUED",
+    "gate": "D03-B",
+    "pr": 4344,
+    "donor_head_sha": "35fa17491caf7de6bfceabfc59f4ba631f489deb",
+    "pr_merge_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "changed_paths": {
+      "carr-library/src/carr_library/reader/reading_state.py": {
+        "receiver_blob": "7f41f4989887c5b30c6e30295c22214a327091d5",
+        "donor_blob": "18de0f983e5c020d07a32871e854a5c6f66c7013"
+      },
+      "carr-library/tests/reader/test_res02_state_cancel_timestamp.py": {
+        "receiver_blob": "4540016507f2ca6184d43d689232d877facd6f9d",
+        "donor_blob": "7cdf410155958385a126f8781269e17c4251a8dd"
+      }
+    },
+    "run": {
+      "id": 49301424570,
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151694462674,
+          "name": "book-integrity",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151694462919,
+          "name": "reader",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151694463062,
+          "name": "paced",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151694463077,
+          "name": "native",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151694463168,
+          "name": "media-integrity",
+          "status": "QUEUED"
+        }
+      ]
+    },
+    "verified_scope": "Two-path patch catches only ordinary snapshot errors at ReadingState._read, converts to InterruptedError only when Stop is observed, preserves the original OSError as cause, and allows explicit retry. Added regressions preserve exact v1 sidecar bytes, three-bookmark ordering/current-revision flags, no temporary sidecar residue, OSError identity and KeyboardInterrupt/SystemExit/GeneratorExit propagation. Both current receiver preimages match the PR base exactly. No source CI PASS yet; physical/manual NVDA and listening are separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/35fa17491caf7de6bfceabfc59f4ba631f489deb",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
+    ],
+    "next_action": "Consume exact run 49301424570 only after all five jobs are terminal PASS and inspect primary logs/test counts. Immediately before reception, re-read both current receiver preimages; receive only these two paths, then qualify the exact receiver successor. Keep D03-B IN_PROGRESS until accepted; physical/manual NVDA and listening remain NOT_RUN."
   }
 }
