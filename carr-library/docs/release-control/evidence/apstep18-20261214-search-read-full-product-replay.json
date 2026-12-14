@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP18",
+  "status": "FULL_ORDINARY_PRODUCT_ROUTE_LOCAL_PASS",
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "head_sha": "1785c036eae2121d91ba1b62cc1cf3d8beefaf09",
+  "head_tree": "77283ae16bed39c428beb2b9d8905ce6b2ffdb79",
+  "carr_tree": "0b371d28996a29d521ce45214614abf08704fb74",
+  "pr": 4235,
+  "test_blob": "19f86864bd58384c81971118582549ed180d36b8",
+  "test_sha256": "994091274018b76eb789d06ab25271674dcb4af416823ec112d4b3f2222cbf99",
+  "source_blobs": {
+    "baseline": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+    "fixed": "d7fdb166ecdcb1639371ecd00f66e225ef46b389"
+  },
+  "artifacts": [
+    {
+      "id": 16704924446,
+      "run": 49184318344,
+      "source": "79e70963f1e12f287707791ee52891fddee29cf5",
+      "zip_bytes": 3274561,
+      "zip_sha256": "fbe068ee54960c1f5337fda3ae3b3e88d17253ab7610731c60253daf105d37ac",
+      "wheel_sha256": "b9b9288b9866394f990c1b0cbf42f3b52f163ace0b350350f35f9fc6138ddf98",
+      "record_rows": 628,
+      "crc": "PASS",
+      "scope": "Repeat 5 PASS/12 FAIL ->17 PASS; seven loaded dependency blobs differ from live base, not used as exact current proof."
+    },
+    {
+      "id": 16712115607,
+      "run": 49194582904,
+      "source": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+      "source_tree": "5baa5d3120d6a93272c045ff2bcc6ab23072f15f",
+      "zip_bytes": 3277322,
+      "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+      "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+      "record_rows": 628,
+      "crc": "PASS",
+      "scope": "All63 actual loaded/opened files match current base; fixed overlay changes only application.py to exact #4235 postimage."
+    }
+  ],
+  "local": {
+    "python": "3.13.5 Linux; local dependency versions not qualified Windows lock",
+    "baseline": {
+      "tests": 17,
+      "pass": 5,
+      "fail": 12,
+      "skip": 0,
+      "error": 0,
+      "exit": 1,
+      "elapsed": 1.811,
+      "log_sha256": "c304bdc4057e0dc5dabdc5c63262c7440d0df0a6cdd67f2733e4702565f9c5ea",
+      "junit_sha256": "c9ab5b8c8d52d03ffacd760228dc49c0b51f8dcb6da95668ad38b1874403bee1",
+      "manifest_sha256": "8a04bc7ff78650593a259edd81988012378c5d89d1e9d85f59259f561779d0a7"
+    },
+    "fixed": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skip": 0,
+      "error": 0,
+      "exit": 0,
+      "elapsed": 2.43,
+      "log_sha256": "0982a8fee253b50fc3d1bdd229a94ed44cfc9d778b19f60fbbe276eb24ec263d",
+      "junit_sha256": "34830c55b19b4d1da795e624922b72596b068e3b8c9a166b27ce33cc08900d93",
+      "manifest_sha256": "35fa406c42b360d5aee6ae7a2cf4f1e53704f7c15d90d5f996586482d08082a6"
+    },
+    "failure_cases": [
+      "stop-search",
+      "stop-page",
+      "stop-saved",
+      "stop-catalog",
+      "deadline-search",
+      "deadline-page",
+      "deadline-saved",
+      "deadline-catalog",
+      "callback-search",
+      "callback-page",
+      "callback-saved",
+      "callback-catalog"
+    ],
+    "all_baseline_failures": "DID NOT RAISE expected TimeoutError/RuntimeError",
+    "tested_contract": "Actual LibraryApp, SQLite and FTS5, actual ordinary search/page/saved query/catalog, selected result refs, retained original source attestation, actual persisted library reopen, explicit retry, original failure identity. Test itself synthetic Stop/clock injection only after real connection closed. No synthetic LibraryApp or SQLite.",
+    "identity": "Both runs audited all existing package paths observed by Python open hook; loaded and opened manifests exactly equal; all63 entries compared against complete nontruncated Git tree. One deliberate production overlay (application.py). No additional first-party resource files opened by Python audit hook; native file reads not separately traced.",
+    "runner_sha256": "70777171fafa00d0265d79d5f1934388d9297fb2b7c18a948989866ce2ad8836",
+    "reproduce": "Verify original artifact ZIP and wheel digests plus all wheel RECORD hashes. Extract into two private temporary dirs, replace only carr_library/application.py in second dir with exact #4235 Git blob. Obtain exact regression module from #4235. Launch isolated Python with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1, -B -I, explicitly insert chosen extracted wheel directory in sys.path; block Python socket connection functions during pytest.main; collect JUnit and first-party loaded/opened file SHA1 Git blob manifests. Compare to exact current base/head tree. Official source CI command: cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res11_search_read_settlement.py."
+  },
+  "ci": {
+    "run": 49220206266,
+    "jobs": [
+      {
+        "id": 151419846935,
+        "os": "ubuntu",
+        "status": "queued"
+      },
+      {
+        "id": 151419847426,
+        "os": "windows",
+        "status": "queued"
+      }
+    ],
+    "whole_source_ci": "NOT_RUN",
+    "new_installed_wheel": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "model": "NOT_RUN"
+  },
+  "decision": "No further edit or duplicate CI: existing exact PR source passes complete bounded local product route and retains its separate required dual-OS source gate. Prior #4195/#4204 combined proof already recorded; do not repeat or independently merge overlapping backend donor. D12-B independent P8/V3-08 actual quality remains FAIL/open; D17-B IN_PROGRESS and D17-C BLOCKED; new CEU=0.",
+  "next": "Consume terminal dual-OS #4235 receipts, all 17 and retained selected suites; verify fresh receiver and reconcile additive workflow selectors with #4204/#4215/#4192 etc before expected-head normal reception. Keep source/installed/native/model/manual/signing scopes separate.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4235#issuecomment-7688852897",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49184318344/artifacts/16704924446",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49220206266",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1785c036eae2121d91ba1b62cc1cf3d8beefaf09"
+  ]
+}
