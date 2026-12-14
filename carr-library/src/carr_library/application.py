@@ -243,7 +243,7 @@ class LibraryApp:
                     db.close()
                 except BaseException as failure:
                     cleanup_failures.append(('close', failure))
-    
+
                 process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
                 cleanup = None
                 cleanup_name = None
@@ -265,7 +265,7 @@ class LibraryApp:
                         cleanup.add_note(
                             'Database read ' + name + ' cleanup also failed: ' + type(failure).__name__
                         )
-    
+
                 if cleanup is not None:
                     if primary is None:
                         raise cleanup
