@@ -1412,7 +1412,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
@@ -1496,8 +1497,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
       ],
       "blocker": "The selector composition has moved to candidate PR #4364 (base live receiver 852a53a, head 54a73024166f59b1471406f9efe6ffb80e26dd5e). Its exact Source+Installed run 49335737022 is pending with Ubuntu 151816939914 and Windows 151816940498 queued. Independent review found a truthful-receipt defect: CPU-only limits are accepted and applied, but _verify_job_limits still reports JOB_COMMITTED_MEMORY with job_memory_limit_bytes=0. Do not mark ready or merge even if this current run passes; fix the receipt and add a CPU-only regression after the queued run terminates, then run the new exact head. Donor runs remain queued: #4355 49321549959; #4356 49321784903, 49321784489, 49321784622; #3933 49289548082; #4324 49330755094. Historical #4324 run 49263650054 remains terminal Ubuntu FAILURE/Windows PASS. #4357 run 49328842140 remains a draft with an incomplete fixture. P8 parity and V3-08 independent quality remain FAIL; D17-C signed/manual/update/rollback acceptance remains separate.",
-      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.\n2026-12-14T17:15:14Z: After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged. See https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.",
-      "updated_utc": "2026-12-14T17:15:14Z",
+      "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED.\n2026-12-14T17:15:14Z: After exact #4364 and other active gates terminate, compose original APSTEP46 selector union plus one book_source selector on fresh receiver; preserve current paths, qualify actual installed origin on both OS. Consume live parent run if materialized. Do not repeat received #4216 or promote whole CEU. Keep historical candidate and Plan 7 unchanged. See https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7707583188.\nRES-14: conditional two-row P8 lock/controller reseal for 4dde2cc plus #4324 calculated and recorded at https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460; re-read all pins and stage paths before applying; old one-row recipe must not be used for that successor.",
+      "updated_utc": "2026-12-14T17:21:21Z",
       "component_completions": [
         {
           "id": "pr3850-source-archive-native-inputs-20261210",
@@ -4991,7 +4992,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:20:24.139Z",
+  "updated_utc": "2026-12-14T17:21:21Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9143,5 +9144,46 @@
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res14_p8_dual_pin_reseal_cpu_receipt_20261214": {
+    "status": "PREPARED_CONDITIONAL_RESEAL_NOT_APPLIED",
+    "recorded_utc": "2026-12-14T17:21:21Z",
+    "live_receiver": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "donor_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+    "cpu_successor": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "publication_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "windows_job": {
+      "blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "bytes": 25977,
+      "sha256": "224ba57f1fe8fc3f56c1fa89cd5b72d4ebf67217e0a8152ee9ff4d86af469f13"
+    },
+    "file_publication": {
+      "blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+      "bytes": 2819,
+      "sha256": "0df37115712c245a0ad854bd02b93f74ce90466a3756f921bc3479d17b0b14a5"
+    },
+    "lock": {
+      "preimage": "2428085413f5b4191e7d9848d0ec58bb435d904e",
+      "bytes": 14762,
+      "sha256": "8d6a4c8788c3e0f5bf71f715bc31fb0990dc0f37bee6ed7dff9d6a3d5e208378"
+    },
+    "controller": {
+      "preimage": "a204a3c8079b7ca4c5eac71c8f1269a3841ff45a",
+      "bytes": 50422,
+      "sha256": "f3a5412e6d91458eed9eddaee4823b4a3b9ab18df20a6ab962cb64e2437595ab"
+    },
+    "verified_scope": "Exact UTF-8 SHA256 computation, abc self-test and original lock/controller digest reproduction. Parsed lock differs only in the two specified rows; controller literal replacement reversible. Conditional recipe, not applied; full current 12-pin/14-staged-path refresh not completed (file fetch 404).",
+    "pending_runs": [
+      49345141653,
+      49335737022,
+      49289548082,
+      49330755094
+    ],
+    "blocker": "Active donor jobs queued; live product run zero jobs. No native/final acceptance.",
+    "next_action": "After exact donor gates, compose on fresh receiver, re-read all 12 pins and 14 stage paths, recompute if actual postimages differ, then apply lock/controller together and qualify exact composite; do not mutate frozen head.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3933#issuecomment-7707725460"
+    ],
+    "new_done_ceu_ids": []
   }
 }
