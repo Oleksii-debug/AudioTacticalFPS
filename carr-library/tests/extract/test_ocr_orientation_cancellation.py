@@ -70,3 +70,68 @@ def test_optional_observation_error_retains_candidate():
     assert result['raw_text'] == 'text'
     assert result['transformed_size'] == (50, 40)
     assert result['traineddata_sha256_observed'] == {}
+
+
+@pytest.mark.parametrize('kind', ['stop', 'keyboard', 'system', 'timeout', 'standalone'])
+def test_primary_orientation_failure_survives_derived_close(monkeypatch, kind):
+    from hashlib import sha256
+    from carr_library.extract import page_ocr
+    source = Image.new('RGB', (12, 8), 'white')
+    source.putpixel((0, 0), (1, 2, 3))
+    before = sha256(source.tobytes()).hexdigest()
+    retained, closes = [], []
+    armed = True
+    primary = {'stop': InterruptedError('Stop'), 'keyboard': KeyboardInterrupt('keyboard'),
+               'system': SystemExit('system'), 'timeout': subprocess.TimeoutExpired('fixture', 1),
+               'standalone': None}[kind]
+    original_candidate = bridge.candidate_image
+
+    def candidate(image, evidence):
+        derived = original_candidate(image, evidence)
+        retained.append(derived)
+        original_close = derived.close
+        if armed:
+            def bad_close():
+                closes.append(1)
+                original_close()
+                raise OSError('injected close failure')
+            derived.close = bad_close
+        return derived
+
+    def recognize(image, name):
+        if armed and primary is not None:
+            raise primary
+        return 'text', 'tsv'
+
+    def run(argv):
+        return SimpleNamespace(stdout=b'Rotate: 90\nOrientation confidence: 25\n')
+
+    monkeypatch.setattr(bridge, 'candidate_image', candidate)
+    monkeypatch.setattr(bridge, '_model_observations', lambda *args: {'eng': 'fixture'})
+    monkeypatch.setattr(page_ocr, '_matching_ocr_blocks', lambda *args: [{'text': 'text'}])
+    cfg = SimpleNamespace(dpi=240, max_pixels=1000, model_policy='default', languages='eng')
+    try:
+        if kind in ('stop', 'keyboard', 'system'):
+            with pytest.raises(type(primary)) as caught:
+                bridge.orientation_candidate(source, cfg, 'synthetic', lambda: 10,
+                                             run, recognize, native_cli=True)
+            assert caught.value is primary
+            assert any('cleanup failure' in note for note in primary.__notes__)
+        else:
+            result = bridge.orientation_candidate(source, cfg, 'synthetic', lambda: 10,
+                                                  run, recognize, native_cli=True)
+            assert result['status'] == 'orientation_failed_or_timed_out'
+            assert result['failure_type'] == ('TimeoutExpired' if kind == 'timeout' else 'OSError')
+        assert len(closes) == 1
+        with pytest.raises(ValueError, match='closed image'):
+            retained[0].tobytes()
+        armed = False
+        result = bridge.orientation_candidate(source, cfg, 'synthetic', lambda: 10,
+                                              run, recognize, native_cli=True)
+        assert result['status'] == 'ocr_candidate' and result['raw_text'] == 'text'
+        with pytest.raises(ValueError, match='closed image'):
+            retained[1].tobytes()
+        assert sha256(source.tobytes()).hexdigest() == before
+    finally:
+        source.close()
+

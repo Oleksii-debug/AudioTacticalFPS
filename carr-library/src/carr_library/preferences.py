@@ -13,6 +13,8 @@ def preference_file():
 
 
 def selected_directory(settings=None):
+    from .audio.jobs import read_json
+
     path = Path(settings) if settings is not None else preference_file()
     # A missing settings file means first run; a dangling link or a failed
     # lookup is not permission to substitute a different library.
@@ -20,10 +22,9 @@ def selected_directory(settings=None):
         path.lstat()
     except FileNotFoundError:
         return None
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 64_000:
-        raise ValueError('The desktop settings file is invalid.')
-    value = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(value, dict) or set(value) != {'version', 'active_data_dir'} or value['version'] != 1:
+    value = read_json(path, limit=64_000)
+    if (type(value) is not dict or set(value) != {'version', 'active_data_dir'}
+            or type(value['version']) is not int or value['version'] != 1):
         raise ValueError('The desktop settings format is unsupported.')
     directory = value['active_data_dir']
     if not isinstance(directory, str) or not directory or len(directory) > 32767 or '\x00' in directory:

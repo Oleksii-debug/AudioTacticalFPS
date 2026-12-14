@@ -2,7 +2,7 @@
 import json
 import re
 
-from ..audio.jobs import atomic_json, checked_directory, read_json
+from ..audio.jobs import _json_target_identity, atomic_json, checked_directory, read_json
 from ..audio.models import number
 from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
@@ -77,11 +77,21 @@ class PublicationPositions:
         decode_positions(json.dumps({'schema': 'carr-publication-reading/1', 'positions': [row]}).encode())
         with exclusive_writer(self.root):
             guard()
+            previous = _json_target_identity(self.path)
             rows = self._read()
-            guard()
+
+            def unchanged():
+                # The caller guard can yield to other work. Bind the admitted
+                # read to every pre-publication boundary, including the first
+                # atomic_json guard before it captures its own target identity.
+                guard()
+                if _json_target_identity(self.path) != previous:
+                    raise ValueError('Publication reading positions changed before saving. Try again.')
+
+            unchanged()
             rows[document.publication_sha256] = row
             value = {'schema': 'carr-publication-reading/1', 'positions': list(rows.values())}
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
-            guard()
-            atomic_json(self.path, value, guard=guard)
+            unchanged()
+            atomic_json(self.path, value, guard=unchanged)
         return row

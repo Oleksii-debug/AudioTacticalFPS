@@ -1026,3 +1026,65 @@ def test_managed_voice_polls_direct_stop_inside_final_digest(tmp_path, monkeypat
     assert managed.synthesize('Reviewed.', output, voice=voice, language='en',
                               cancelled=stop.is_set) == output
     assert output.read_bytes() == before
+
+
+@pytest.mark.parametrize('fault', ['stop', 'io', 'validation', 'keyboard', 'none'])
+def test_managed_voice_private_scratch_preserves_primary_failure(tmp_path, monkeypatch, fault):
+    import tempfile
+    from carr_library.audio import engines
+
+    store, original, saved = prepared(tmp_path)
+    _, _, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    output = tmp_path / 'managed-private-cleanup.wav'
+    before = original.read_bytes()
+    actual_temp = tempfile.TemporaryDirectory
+    stages = []
+    calls = []
+
+    class FailingStage:
+        def __init__(self, *args, **kwargs):
+            self.owned = actual_temp(*args, **kwargs)
+            self.name = self.owned.name
+            stages.append(self)
+
+        def cleanup(self):
+            calls.append(self.name)
+            raise OSError('Synthetic secondary cleanup failure.')
+
+    def temporary(*args, **kwargs):
+        if kwargs.get('prefix') == '.managed-voice-':
+            return FailingStage(*args, **kwargs)
+        return actual_temp(*args, **kwargs)
+
+    monkeypatch.setattr(tempfile, 'TemporaryDirectory', temporary)
+    primary = {'stop': InterruptedError('Synthetic Stop.'),
+               'io': OSError('Synthetic primary IO failure.'),
+               'validation': ValueError('Synthetic validation refusal.'),
+               'keyboard': KeyboardInterrupt('Synthetic interruption.'),
+               'none': None}[fault]
+    if primary is not None:
+        def fail(_registry, _text, path, **settings):
+            wav(path)
+            raise primary
+        monkeypatch.setattr(engines, 'synthesize_with_resources', fail)
+
+    try:
+        if primary is None:
+            # Existing no-primary cleanup failure remains visible.
+            with pytest.raises(OSError, match='Synthetic secondary cleanup failure'):
+                managed.synthesize('Reviewed.', output, voice=voice, language='en')
+            assert output.is_file()
+        else:
+            with pytest.raises(type(primary)) as caught:
+                managed.synthesize('Reviewed.', output, voice=voice, language='en')
+            assert caught.value is primary
+            assert primary.__notes__ == [
+                'Managed voice private scratch cleanup failed; local cleanup is still required.']
+            assert not output.exists()
+            assert (Path(stages[0].name) / 'speech.wav').is_file()
+        assert len(stages) == 1 and calls == [stages[0].name]
+        assert original.read_bytes() == before
+    finally:
+        for stage in stages:
+            stage.owned.cleanup()

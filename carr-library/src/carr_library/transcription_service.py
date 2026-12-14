@@ -377,6 +377,7 @@ class TranscriptionService:
     def definition(self, identity, *, verify_inputs=True, cancelled=lambda: False):
         check_cancelled(cancelled)
         job = self._job(identity)
+        check_cancelled(cancelled)
         if verify_inputs:
             return read_definition(job, cancelled=cancelled)
         # The metadata-only route omits media hashing, not definition integrity.
@@ -385,13 +386,19 @@ class TranscriptionService:
         check_cancelled(cancelled)
         value, checksum = _read_json_snapshot(path, max_bytes=MAX_JSON_BYTES)
         check_cancelled(cancelled)
-        if file_identity(regular(path)) != before:
+        current = file_identity(regular(path))
+        check_cancelled(cancelled)
+        if current != before:
             raise ValueError('The transcription definition changed during verification.')
         result = validate_definition(value, identity=identity, cancelled=cancelled)
         check_cancelled(cancelled)
-        if digest_file(path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
+        actual = digest_file(path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES)
+        check_cancelled(cancelled)
+        if actual != checksum:
             raise ValueError('The transcription definition changed during verification.')
-        if file_identity(regular(path)) != before:
+        current = file_identity(regular(path))
+        check_cancelled(cancelled)
+        if current != before:
             raise ValueError('The transcription definition changed during verification.')
         check_cancelled(cancelled)
         return result
@@ -513,15 +520,20 @@ class TranscriptionService:
 
     def jobs(self, *, cancelled=lambda: False):
         check_cancelled(cancelled)
-        if not self.root.exists():
+        exists = self.root.exists()
+        check_cancelled(cancelled)
+        if not exists:
             return ()
         result = []
-        for count, path in enumerate(checked_directory(self.root).iterdir(), 1):
+        directory = checked_directory(self.root)
+        check_cancelled(cancelled)
+        for count, path in enumerate(directory.iterdir(), 1):
             check_cancelled(cancelled)
             if count > MAX_INPUTS + 2:
                 raise ValueError('The transcription job count exceeds its budget.')
             if JOB_ID.fullmatch(path.name):
                 value = self.definition(path.name, verify_inputs=False, cancelled=cancelled)
+                check_cancelled(cancelled)
                 result.append(dict(id=value['id'], title=value['title'], inputs=len(value['inputs'])))
         check_cancelled(cancelled)
         return tuple(sorted(result, key=lambda value: value['id']))

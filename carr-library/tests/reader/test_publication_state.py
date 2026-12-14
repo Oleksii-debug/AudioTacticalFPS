@@ -138,3 +138,53 @@ def test_complete_backup_refuses_invalid_cursor_before_completion_marker(tmp_pat
     with pytest.raises(ValueError):
         create_backup(app, tmp_path / 'rejected')
     assert not (tmp_path / 'rejected' / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('action', ['create', 'replace', 'delete'])
+@pytest.mark.parametrize('at', [3, 5], ids=['after-read', 'publisher-entry'])
+def test_overlay_save_rejects_stale_cursor_snapshot_and_retries(tmp_path, action, at):
+    from carr_library.reader.media_overlay import OverlaySession
+
+    selected = document(tmp_path)
+    other = replace(selected, publication_sha256='1' * 64, kind='daisy')
+    root, donor = tmp_path / 'reading', tmp_path / 'donor'
+    root.mkdir()
+    donor.mkdir()
+    store, competing = PublicationPositions(root), PublicationPositions(donor)
+    if action != 'create':
+        store.remember(selected, 1.5)
+        store.remember(other, 2.0)
+    competing.remember(other, 8.0)
+    competing_bytes = competing.path.read_bytes()
+    session = OverlaySession(selected, None)
+    session.cursor = 6.0
+    calls, changes = [], []
+
+    def guard():
+        calls.append(True)
+        if len(calls) == at:
+            changes.append(action)
+            if action == 'delete':
+                store.path.unlink()
+            else:
+                stage = root / 'competing.json'
+                stage.write_bytes(competing_bytes)
+                stage.replace(store.path)
+
+    with pytest.raises(ValueError, match='changed before saving'):
+        session.remember(store, guard=guard)
+    assert changes == [action]
+    reopened = PublicationPositions(root)
+    assert reopened.load(selected) is None
+    if action == 'delete':
+        assert not reopened.path.exists()
+        assert reopened.load(other) is None
+    else:
+        assert reopened.path.read_bytes() == competing_bytes
+        assert reopened.load(other) == 8.0
+    assert not list(root.glob('.checkpoint-*'))
+    assert session.cursor == 6.0
+    session.remember(reopened)
+    assert PublicationPositions(root).load(selected) == 6.0
+    assert PublicationPositions(root).load(other) == (None if action == 'delete' else 8.0)
+    assert not list(root.glob('.checkpoint-*'))

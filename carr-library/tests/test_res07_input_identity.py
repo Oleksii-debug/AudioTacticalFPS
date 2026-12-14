@@ -99,3 +99,82 @@ def test_hardlink_added_after_retained_input_digest_is_rejected(job, monkeypatch
 def test_unchanged_files_remain_readable(job):
     root, value = job
     assert state.read_definition(root) == value
+
+
+@pytest.mark.parametrize('boundary', ['input-digest', 'input-stamp', 'final-input-stamp',
+                                     'definition-digest', 'definition-stamp'])
+def test_reopened_job_settles_stop_before_classification_or_next_read(job, tmp_path, monkeypatch, boundary):
+    from carr_library.transcription_service import TranscriptionService
+    original_root, value = job
+    library = tmp_path / 'relocated'
+    root = library / state.DIRECTORY / value['id']
+    root.parent.mkdir(parents=True)
+    original_root.rename(root)
+    service = TranscriptionService(library)
+    assert service.definition(value['id']) == value
+    definition = root / 'job.json'
+    first = root / value['inputs'][0]['path']
+    last = root / value['inputs'][-1]['path']
+    original = {p: p.read_bytes() for p in (definition, first, last)}
+    stopped = False
+    calls_after_stop = []
+    counts = {}
+    regular, digest = state.regular, state.digest_file
+
+    def observed_regular(path):
+        nonlocal stopped
+        path = Path(path)
+        if stopped:
+            calls_after_stop.append(('stat', path.name))
+        counts[path] = counts.get(path, 0) + 1
+        hit = (boundary == 'input-stamp' and path == first and counts[path] == 2
+               or boundary == 'final-input-stamp' and path == last and counts[path] == 3
+               or boundary == 'definition-stamp' and path == definition and counts[path] == 3)
+        if hit and boundary != 'final-input-stamp':
+            _replace(path)
+        result = regular(path)
+        if hit:
+            stopped = True
+        return result
+
+    def observed_digest(path, **kwargs):
+        nonlocal stopped
+        path = Path(path)
+        if stopped:
+            calls_after_stop.append(('digest', path.name))
+        hit = (boundary == 'input-digest' and path == first
+               or boundary == 'definition-digest' and path == definition)
+        if hit:
+            raw = original[path]
+            changed = (b'X' + raw[1:] if path == first
+                       else raw.replace(b'Synthetic', b'Synthetix'))
+            assert changed != raw and len(changed) == len(raw)
+            path.write_bytes(changed)
+        result = digest(path, **kwargs)
+        if hit:
+            stopped = True
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(state, 'regular', observed_regular)
+        patch.setattr(state, 'digest_file', observed_digest)
+        with pytest.raises(InterruptedError, match='stopped'):
+            service.definition(value['id'], cancelled=lambda: stopped)
+    assert stopped
+    assert calls_after_stop == []
+    for path, raw in original.items():
+        if boundary == 'input-digest' and path == first:
+            assert path.read_bytes() == b'X' + raw[1:]
+        elif boundary == 'definition-digest' and path == definition:
+            assert path.read_bytes() == raw.replace(b'Synthetic', b'Synthetix')
+        else:
+            assert path.read_bytes() == raw
+    if boundary == 'input-digest':
+        with pytest.raises(ValueError, match='content check'):
+            service.definition(value['id'])
+    for path, raw in original.items():
+        if path.read_bytes() != raw:
+            path.write_bytes(raw)
+    assert service.definition(value['id']) == value
+    assert all(path.read_bytes() == raw for path, raw in original.items())
+    assert not Path(value['source_provenance'][0]['path']).exists()

@@ -148,6 +148,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     profiles_loaded = False
     policy_admission_failed = False
     alive, busy, current_job = True, False, None
+    closing = False
     export_request = None
     history_request = None
     structured_source = None
@@ -416,7 +417,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     def begin(label, operation, complete, on_error=None):
         nonlocal busy
-        if busy or not alive:
+        if busy or not alive or closing:
             return False
         if not scope_current():
             report('The selected library changed. Reopen translation before reviewing a request.')
@@ -1027,12 +1028,21 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 release()
 
     def close(event=None):
-        nonlocal alive
-        if not alive:
+        nonlocal alive, closing
+        if not alive or closing:
+            return
+        # Keep the workspace and its pending operation usable if native
+        # dismissal fails. Reentrant Close or new work cannot borrow this
+        # dismissal; an existing Stop remains in force independently.
+        closing = True
+        try:
+            dialog.EndModal(wx.ID_CLOSE)
+        except Exception as exc:
+            closing = False
+            report(str(exc))
             return
         cancel.set()
         alive = False
-        dialog.EndModal(wx.ID_CLOSE)
 
     handlers = {'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
