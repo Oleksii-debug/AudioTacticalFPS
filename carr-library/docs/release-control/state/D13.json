@@ -1370,7 +1370,7 @@
   },
   "res15_d13_live_receiver_852a_product_qualification_20261214": {
     "status": "D13_LIVE_RECEIVER_PATH_MAP_COMPLETE_PRODUCT_SOURCE_INSTALLED_GATE_QUEUED_NO_PROMOTION",
-    "updated_utc": "2026-12-14T16:35:31.758Z",
+    "updated_utc": "2026-12-14T16:37:46.426Z",
     "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
     "live_receiver_pr": 2204,
     "live_receiver_branch": "resonance/product-completion-current-20261204",
@@ -1553,14 +1553,103 @@
         "tests/search/test_res11_model_free_evaluation.py (source file is on open PR #4363, not present on receiver 852a)"
       ]
     },
-    "verified_scope": "Reconciled all 26 evolved paths to 18 merged PRs. Their merge commits are ancestors of live receiver 852a53a; no selected path is missing. Rechecked the product workflow's PRODUCT_REQUIRED_SUITES: it included only a subset of D13's direct regressions (notably catalog RIS stop boundaries and citation regeneration), while 17 existing current-receiver D13-related suites were absent. Created additive successor branch and draft PR #4367 from exact receiver SHA 852a53a; only the product workflow selector changes. All 17 test paths were fetched and confirmed present on the exact receiver. No source/installed tests have run yet on the successor; no D13 promotion or native/manual claim.",
+    "verified_scope": "Reconciled all 26 evolved paths to 18 merged PRs. Their merge commits are ancestors of live receiver 852a53a; no selected path is missing. Rechecked the product workflow's PRODUCT_REQUIRED_SUITES: it included only a subset of D13's direct regressions (notably catalog RIS stop boundaries and citation regeneration), while 17 existing current-receiver D13-related suites were absent. Created additive successor branch and draft PR #4367 from exact receiver SHA 852a53a; only the product workflow selector changes. All 17 test paths were fetched and confirmed present on the exact receiver. No source/installed tests have run yet on the successor; no D13 promotion or native/manual claim. Additional active overlapping donors remain outside receiver 852a53a: #4170, #4293, #4303, #4307, #4210, and the model-free fixture #4363. Their current PR states/heads are recorded separately; no unmerged donor postimage was assumed present and no D13 promotion is made.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ab1f6ea1874a17607c65e241ffc0e7f7f510cce9...852a53a585b8a39c85e67e7a6acc52a26126d65a"
     ],
-    "next_action": "Consume run 49336519776 on exact head 9635532c050623ded7c7fc8b153b1b119c65d552. Require Windows and Linux source plus installed-wheel suites. Preserve run 49330896983 on original PR #2204 unchanged. After terminal results, reconcile any failures; then inspect native/manual Word/Zotero/NVDA routes and dependent D13 contracts before any candidate promotion.",
-    "blocker": "Source/installed current-receiver qualification is queued. Native Word/Zotero and NVDA/manual acceptance are not established by this audit; actual D12-B P8 and V3-08 quality are independent."
+    "next_action": "Consume run 49336519776 on exact head 9635532c050623ded7c7fc8b153b1b119c65d552. Require Windows and Linux source plus installed-wheel suites. Preserve run 49330896983 on original PR #2204 unchanged. After terminal results, reconcile any failures; then inspect native/manual Word/Zotero/NVDA routes and dependent D13 contracts before any candidate promotion. Reconcile active overlapping donors #4170/#4293/#4303/#4307/#4210 after their exact gates and fresh expected-head checks; receive only material compatible postimages, then rerun the smallest necessary D13 source+installed selection. Add #4363 model-free test to product selector only after that test file is normally received.",
+    "blocker": "Source/installed current-receiver qualification is queued. Native Word/Zotero and NVDA/manual acceptance are not established by this audit; actual D12-B P8 and V3-08 quality are independent.",
+    "active_overlaps": [
+      {
+        "pr": 4170,
+        "title": "RES-15 D13: require visible saved research review before copying or opening",
+        "head": "020c6fe1eab1ad0368c4bd25d4b532aa2f19b8f7",
+        "state": "open draft",
+        "mergeable": false,
+        "overlap": [
+          "ui/notebook_search.py",
+          "citations/regeneration.py",
+          "research-related UI and evidence paths"
+        ],
+        "decision": "not included in receiver; resolve/reconcile before D13 promotion"
+      },
+      {
+        "pr": 4293,
+        "title": "RES-15 D13/D15: preserve primary evidence draft read failure and explicit recovery retry",
+        "head": "d0482c52d57fb9a760a014efa432ebf4030fc2fa",
+        "state": "open draft",
+        "mergeable": false,
+        "overlap": [
+          "citations/documents.py",
+          "research/academic_documents.py",
+          "research/anchored_export.py",
+          "research/bibliography_file.py",
+          "research/evidence_export.py",
+          "research/export_file.py",
+          "research/outline_export.py",
+          "research/saved_evidence.py",
+          "research/topic_literature_matrix.py",
+          "research/topic_search.py"
+        ],
+        "decision": "not included in receiver; broad overlapping donor, no stale merge"
+      },
+      {
+        "pr": 4303,
+        "title": "RES-11: settle catalog report after caller snapshot closes",
+        "head": "223b3730c6bac116b9c4913203a48a1fa08beac7",
+        "state": "open",
+        "mergeable": true,
+        "overlap": [
+          "citations/documents.py",
+          "research/academic_documents.py",
+          "research/anchored_export.py",
+          "research/evidence_export.py",
+          "research/export_file.py",
+          "research/outline_export.py",
+          "research/saved_evidence.py",
+          "research/topic_literature_matrix.py",
+          "search/presentation.py"
+        ],
+        "decision": "not included in receiver; review scope and donor evidence before composition"
+      },
+      {
+        "pr": 4307,
+        "title": "RES-11: preserve primary failures and process-control signals during research cleanup",
+        "head": "9bb48c21236f20bd724290f7b376c5a1a7c5c904",
+        "state": "open draft",
+        "mergeable": true,
+        "overlap": [
+          "research/bibliography_file.py",
+          "research/outline_export.py"
+        ],
+        "decision": "not included in receiver; reconcile after exact source gate"
+      },
+      {
+        "pr": 4210,
+        "title": "RES-11 D13-A: preserve RIS Stop through atomic metadata update",
+        "head": "1cb9f679680f894e3c64ec922c14e88eb70e9b62",
+        "state": "open draft",
+        "mergeable": false,
+        "overlap": [
+          "catalog/ris_apply.py"
+        ],
+        "decision": "not included in receiver; source transaction boundary remains a separate open donor"
+      },
+      {
+        "pr": 4363,
+        "title": "RES-13/11: restore model-free retrieval adapter edition and ranking contracts",
+        "head": "3b7dd42b33e5fec19ab6706b91d2fa02af3b45be",
+        "state": "open draft",
+        "mergeable": true,
+        "overlap": [
+          "tests/search/test_res11_model_free_evaluation.py",
+          ".github/workflows/res11-convergence-source.yml"
+        ],
+        "decision": "test file not present on receiver; do not add its selector to product gate until normal reception"
+      }
+    ]
   }
 }
