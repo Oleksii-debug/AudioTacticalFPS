@@ -497,3 +497,45 @@ def test_mp3_extent_stop_during_cursor_restore_failure_preserves_stop_and_retrie
         assert stream.tell() == 2
 
     assert path.read_bytes() == data
+
+@pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
+def test_mp3_extent_late_stop_during_restore_wins_over_ordinary_primary_failure(
+        tmp_path, monkeypatch, restore_fails):
+    path = tmp_path / 'mp3-late-stop-primary.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+    primary = OSError('injected primary MP3 scan failure')
+    cleanup = OSError('injected MP3 cursor restoration failure') if restore_fails else None
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(
+            stream, 2, stop_on_restore=True, restore_error=cleanup
+        )
+
+        def fail_scan(*args, **kwargs):
+            raise primary
+
+        with monkeypatch.context() as patch:
+            patch.setattr(media_worker, '_mp3_check_frame_count', fail_scan)
+            with pytest.raises(InterruptedError) as caught:
+                check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
+
+        notes = getattr(caught.value, '__notes__', ())
+        assert any('MP3 reader operation also failed: OSError' in note for note in notes)
+        if restore_fails:
+            assert any(
+                'MP3 reader position restoration also failed: OSError' in note
+                for note in notes
+            )
+        else:
+            assert not any('position restoration also failed' in note for note in notes)
+        assert wrapped.restore_attempts == 1
+
+        # Retry the same retained bytes after the caller handles Stop.
+        stream.seek(2)
+        check_mp3_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data
+
