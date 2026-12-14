@@ -795,3 +795,104 @@ def test_native_backend_cooperative_stop_prevents_next_native_query(
     assert api.calls == expected
     assert api.interface_calls == []
     assert retained == []
+
+
+@pytest.mark.parametrize("signal", [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_native_backend_preserves_process_control_when_cleanup_fails(
+        tmp_path, monkeypatch, signal):
+    """A failed reset must not mask the user's process-control signal."""
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(0, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: replace(selected, index=3))
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    api.reset_error = 6
+
+    state = {"opened": False}
+    original_open = api.waveOutOpen
+
+    def open_then_arm(*args):
+        result = original_open(*args)
+        state["opened"] = True
+        return result
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_arm)
+    init_code = playback._WinMMBackend.__init__.__code__
+
+    def interrupt_after_open(frame, event, arg):
+        if frame.f_code is init_code and event == "line" and state["opened"]:
+            state["opened"] = False
+            raise signal("Stop immediately after waveOutOpen")
+        return interrupt_after_open
+
+    previous_trace = sys.gettrace()
+    try:
+        sys.settrace(interrupt_after_open)
+        with pytest.raises(signal, match="Stop immediately after waveOutOpen") as caught:
+            playback._WinMMBackend(
+                playback.wav_info(source(tmp_path / "stop-with-reset-failure.wav")),
+                selected,
+            )
+    finally:
+        sys.settrace(previous_trace)
+
+    assert any("Playback cleanup also failed" in note
+               and "Stop queued audio" in note
+               for note in getattr(caught.value, "__notes__", ()))
+    assert api.calls == ["open", "reset"]
+    assert len(retained) == 1
+    retained_backend = retained[0]
+    with pytest.raises(PlaybackUnavailable, match="did not release"):
+        playback._WinMMBackend(
+            playback.wav_info(source(tmp_path / "blocked-while-handle-retained.wav")))
+    assert api.calls == ["open", "reset"]
+
+    # Once the driver reset succeeds, the exact retained owner can close.
+    api.reset_error = 0
+    retained_backend.close()
+    assert retained == []
+    assert not retained_backend.handle.value
+    assert api.calls[-2:] == ["reset", "close"]
+
+
+def test_native_backend_propagates_cleanup_process_control_over_ordinary_open_failure(
+        tmp_path, monkeypatch):
+    """A process-control signal raised by cleanup must remain visible too."""
+    import carr_library.audio.playback as playback
+
+    api, retained = SyntheticWinMM(), []
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    info = playback.wav_info(source(tmp_path / "ordinary-open-failure.wav"))
+    original_reset = api.waveOutReset
+
+    def fail_identity(*args):
+        return 6
+
+    def interrupt_reset(handle):
+        api.calls.append("reset")
+        raise KeyboardInterrupt("Stop during native cleanup")
+
+    monkeypatch.setattr(api, "waveOutGetID", fail_identity)
+    monkeypatch.setattr(api, "waveOutReset", interrupt_reset)
+
+    with pytest.raises(KeyboardInterrupt, match="Stop during native cleanup") as caught:
+        playback._WinMMBackend(info)
+
+    assert any("Playback initialization also failed" in note
+               and "Identify audio output" in note
+               for note in getattr(caught.value, "__notes__", ()))
+    assert len(retained) == 1
+    retained_backend = retained[0]
+
+    monkeypatch.setattr(api, "waveOutReset", original_reset)
+    retained_backend.close()
+    assert retained == []
+    assert not retained_backend.handle.value
+    assert api.calls[-2:] == ["reset", "close"]
