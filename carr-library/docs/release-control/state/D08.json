@@ -6090,7 +6090,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T13:12:00Z",
+  "updated_utc": "2026-12-14T13:12:30Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6226,7 +6226,33 @@
       }
     ],
     "compatibility": "All four correction PRs and #4306 are based on the exact live receiver ffb36bacaaf106f31879945262a114e3b6523487. media_worker.py is a shared path; never receive whole-file postimages independently. Compose at function/hunk level only after all exact Windows/Linux runs pass and current receiver preimages are re-read.",
-    "quality_boundary": "Regression hardening only. D08-A and D08-B historical DONE remain unchanged. No new CEU; D08-C physical hearing, actual native player route and manual NVDA remain BLOCKED.",
-    "next_action": "Consume exact runs 49293438801 (#4339), 49293614441 (#4333), 49293843354 (#4284), 49293935183 (#4331) and existing 49284968235 (#4306). Require both Windows and Linux jobs terminal SUCCESS for every lane; inspect complete primary logs and tested SHAs. Then re-read live receiver preimages, compose all function-level changes and distinct tests onto the latest receiver, and qualify the exact combined receiver SHA. Do not merge stale whole-file branches or promote D08-C."
+    "quality_boundary": "The strict exact-head workflows are still queued. This source-level coverage map does not establish CI PASS, installed Windows, physical playback, listening quality, manual NVDA or D08-C.",
+    "next_action": "Consume exact runs 49293438801 (#4339), 49293614441 (#4333), 49293843354 (#4284), 49293935183 (#4331) and existing 49284968235 (#4306). Require both Windows and Linux jobs terminal SUCCESS for every lane; inspect complete primary logs and tested SHAs. Then re-read live receiver preimages, compose all function-level changes and distinct tests onto the latest receiver, and qualify the exact combined receiver SHA. Do not merge stale whole-file branches or promote D08-C.",
+    "receiver_audit": {
+      "receiver_source_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+      "cursor_restoration_sites_found": 7,
+      "covered_functions": [
+        "check_declared_extent",
+        "check_ogg_extent",
+        "check_mp3_extent",
+        "check_matroska_extent",
+        "check_mov_extent",
+        "check_adts_extent",
+        "check_asf_extent"
+      ],
+      "coverage_mapping": {
+        "check_declared_extent": 4333,
+        "check_ogg_extent": 4339,
+        "check_matroska_extent": 4339,
+        "check_mov_extent": 4339,
+        "check_mp3_extent": [
+          4306,
+          4331
+        ],
+        "check_adts_extent": 4284,
+        "check_asf_extent": 4284
+      },
+      "result": "All seven existing cursor-restoration sites in the current receiver media_worker.py are mapped to a scoped correction lane. #4306/#4331 overlap one MP3 function and must be composed together; no other cursor restoration site in this file was left unassigned."
+    }
   }
 }
