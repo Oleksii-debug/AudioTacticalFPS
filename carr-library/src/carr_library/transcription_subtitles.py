@@ -145,13 +145,16 @@ def _bytes(value, *, cancelled=lambda: False):
 def _read(path, cancelled):
     check_cancelled(cancelled)
     path = local_path(path)
-    if regular(path).st_size > MAX_BYTES:
+    size = regular(path).st_size
+    check_cancelled(cancelled)
+    if size > MAX_BYTES:
         raise ValueError('Choose a subtitle file of at most 16 MiB.')
     raw = bytearray()
     with jobs.verified_reader(path) as stream:
         while len(raw) <= MAX_BYTES:
             check_cancelled(cancelled)
             block = stream.read(min(65536, MAX_BYTES + 1 - len(raw)))
+            check_cancelled(cancelled)
             if not block:
                 break
             raw.extend(block)
@@ -623,6 +626,7 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
     stage = Path(mkdtemp(prefix='.subtitle-export-', dir=parent))
     stage_identity = jobs.file_identity(stage.stat())[:2]
     committed = False
+    primary = None
     try:
         records = []
         payloads = {f'transcript.{name}': render(project, name, cancelled=cancelled) for name in formats}
@@ -673,7 +677,18 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
             from .transcription_exports import PublishedExportError
             raise PublishedExportError(destination) from exc
         return dict(path=str(destination), files=len(payloads), status='complete', edited=True)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        if not committed and stage.exists():
-            if jobs.file_identity(jobs.checked_directory(stage).stat())[:2] == stage_identity:
-                shutil.rmtree(stage)
+        if not committed:
+            try:
+                if os.path.lexists(stage):
+                    if jobs.file_identity(jobs.checked_directory(stage).stat())[:2] != stage_identity:
+                        raise ValueError('The owned subtitle export stage was replaced; preserve it for inspection.')
+                    shutil.rmtree(stage)
+            except Exception as cleanup_error:
+                if primary is None:
+                    raise
+                primary.add_note('The subtitle export stage cleanup also failed; '
+                                 'preserve it for inspection (' + type(cleanup_error).__name__ + ').')
