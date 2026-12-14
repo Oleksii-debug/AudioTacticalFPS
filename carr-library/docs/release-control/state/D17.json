@@ -4939,7 +4939,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:01:43Z",
+  "updated_utc": "2026-12-14T15:06:31Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -6793,5 +6793,56 @@
     },
     "verified_scope": "Read-only GitHub tree/blob SHA comparison, PR ancestry and current Actions state. No source/native/installed/quality acceptance; no candidate promotion.",
     "next_action": "Do not mutate the live receiver or workflow while run 49307245062 is pending with zero jobs and source-admission run 49307257225 is queued. Once exact run 49307245062 is terminal, inspect all exact jobs/logs and first causal failure; only then re-read current base/head and any truly missing selector. #3006/#3045 content does not require reapplication. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res15_apstep23_current_head_actions_queue_diagnosis_20261214": {
+    "recorded_utc": "2026-12-14T15:06:31Z",
+    "status": "ACTIONS_QUEUE_BLOCKED_NO_CAUSAL_FAIL_AVAILABLE",
+    "product_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "pull_request_matrix": {
+      "runs": 22,
+      "queued": 11,
+      "pending": 3,
+      "skipped": 8,
+      "failed": 0
+    },
+    "exact_product_run": {
+      "id": 49307245062,
+      "status": "pending",
+      "jobs": 0,
+      "updated_at": "2026-12-14T14:18:45Z"
+    },
+    "source_admission_run": {
+      "id": 49307257225,
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151714952098,
+          "status": "queued"
+        }
+      ]
+    },
+    "p8_gates": [
+      {
+        "id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued",
+        "jobs": [
+          151653077404,
+          151653077604
+        ]
+      },
+      {
+        "id": 49263650054,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "queued",
+        "jobs": [
+          151563709846,
+          151563710633
+        ]
+      }
+    ],
+    "diagnosis": "No exact job has started for the product gate or the two P8 prerequisite runs. There are no job logs and no first causal FAIL to diagnose. The current-head PR matrix has zero failures; skipped workflows are not failures. Do not infer code failure, runner outage cause, or acceptance from pending/queued states.",
+    "verified_scope": "Current-head GitHub Actions run metadata and job inventories only; no execution, source/native/installed test result.",
+    "next_action": "Do not dispatch duplicate workflows or mutate the live receiver. Wait for exact jobs to materialize; then inspect the first failing step and complete primary logs/JUnit. If the queue remains stalled, the operator must restore/confirm GitHub Actions runner capacity or concurrency before any new CI dispatch."
   }
 }
