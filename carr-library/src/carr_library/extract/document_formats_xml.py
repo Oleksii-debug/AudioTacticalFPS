@@ -431,7 +431,10 @@ def _ods(body, budget):
         for row in _odf_rows(sheet, budget):
             repeated_rows = _positive(row.get(TABLE + 'number-rows-repeated', '1'), 1_048_576)
             cells, column = [], 1
-            hidden = row.get(TABLE + 'visibility', 'visible') != 'visible'
+            visibility = row.get(TABLE + 'visibility', 'visible')
+            if visibility not in ('visible', 'collapse', 'filter'):
+                raise ValueError('OpenDocument row visibility is invalid.')
+            hidden = visibility != 'visible'
             for cell in row:
                 budget.check()
                 if cell.tag not in (TABLE + 'table-cell', TABLE + 'covered-table-cell'):
