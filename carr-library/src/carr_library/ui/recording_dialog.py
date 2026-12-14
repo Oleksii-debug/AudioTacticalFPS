@@ -154,9 +154,11 @@ def show_recording(frame, *, on_selected=None):
             buttons[key].Enable(not busy and 0 <= saved.GetSelection() < len(records))
         buttons['stop_preview'].Enable(not busy or verifying_playback)
 
-    def release_holds():
+    def release_holds(expected=None):
         nonlocal holds
         with hold_guard:
+            if expected is not None and holds is not expected:
+                return
             current, holds = holds, []
         for hold in current:
             try:
@@ -170,13 +172,14 @@ def show_recording(frame, *, on_selected=None):
             if cleanup_future is future:
                 return
             cleanup_future = future
+            owned_holds = holds
         try:
             future.result()
         except AudioCleanupPending as exc:
             cleanup_owner = exc.cleanup_owner
             # This plain callback keeps the existing local/parent holds alive
             # after modal destruction. Only the runner establishes silence.
-            cleanup_owner.add_quiescent_callback(release_holds)
+            cleanup_owner.add_quiescent_callback(lambda: release_holds(owned_holds))
             return
         except BaseException:
             pass
@@ -191,44 +194,75 @@ def show_recording(frame, *, on_selected=None):
         else:
             release_holds()
 
-    def poll_cleanup():
+    def poll_cleanup(owner, future):
         nonlocal busy
-        if not alive or cleanup_owner is None:
-            return
-        if cleanup_owner.quiescent:
-            release_holds()
-            busy = False
-            status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
-            controls()
-            if closing:
-                dialog.EndModal(wx.ID_CANCEL)
-        else:
-            later(100, poll_cleanup)
 
-    def display_record(event=None):
+        def owned():
+            return (alive and cleanup_owner is owner and cleanup_future is future
+                    and active_future is future)
+
+        if not owned() or not busy:
+            return
+        if owner.quiescent:
+            release_holds()
+            if not owned():
+                return
+            busy = False
+            if current() and not closing:
+                status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
+            if owned() and not busy:
+                controls()
+                if owned() and closing and not busy:
+                    dialog.EndModal(wx.ID_CANCEL)
+        else:
+            later(100, lambda: poll_cleanup(owner, future))
+
+    def display_record(event=None, *, publication_current=lambda: True):
         nonlocal generation
         if event is not None:
             generation += 1
             cancel_content_request()
+        if not publication_current():
+            return
         index = saved.GetSelection()
+        if not publication_current():
+            return
         if 0 <= index < len(records):
             value = records[index]
             audio = value['audio']
             details.SetValue(tr("{title}\n{seconds:.2f} seconds; {rate} Hz; {channels} channel(s).\n{path}\nPlayback and selection verify the retained bytes before use.", title=value['title'], seconds=audio['duration_seconds'], rate=audio['sample_rate'], channels=audio['channels'], path=value['path']))
+            if not publication_current():
+                return
             if value.get('schema') in ('carr-recording/2', 'carr-recording/3'):
                 monitoring = value['monitoring']
                 details.AppendText(tr("\n{timeline}\n{segments} retained segment(s). Monitoring {enabled}; {submitted} frames submitted, {dropped} frames dropped from monitoring only. Submitted frames do not prove audible delivery.", timeline=value['timeline'], segments=len(value['segments']), enabled=tr('enabled' if monitoring['enabled'] else 'disabled'), submitted=monitoring['submitted_frames'], dropped=monitoring['dropped_frames']))
-        controls()
+        if publication_current():
+            controls()
 
     def show_records(values, select_id=None):
         nonlocal records, generation
         generation += 1
+        publication_generation = generation
+        publication_future = active_future
+        publication_busy = busy
+
+        def authorized():
+            return (current() and not closing and generation == publication_generation
+                    and active_future is publication_future and busy == publication_busy)
+
         cancel_content_request()
+        if not authorized():
+            return False
         records = tuple(values)
         saved.SetItems([f"{row['title']} ({row['created'][:19]})" for row in records])
+        if not authorized():
+            return False
         selected = next((index for index, row in enumerate(records) if row['id'] == select_id), wx.NOT_FOUND)
         saved.SetSelection(selected)
-        display_record()
+        if not authorized():
+            return False
+        display_record(publication_current=authorized)
+        return authorized()
 
     def run(operation, complete, phase, *, prepared=False, measured=False, playback=False, admission=None):
         nonlocal busy, active_future, verifying_playback
@@ -323,25 +357,55 @@ def show_recording(frame, *, on_selected=None):
                     cancelled.set()
                     dialog.EndModal(wx.ID_CANCEL)
                     return
+                def feedback_current(expected_generation):
+                    return (current() and not busy and not closing
+                            and active_future is future and generation == expected_generation)
+
                 try:
                     result = future.result()
-                    complete(result)
+                    published = complete(result)
+                    completion_generation = generation
+
+                    def completion_current():
+                        return (published is not False and feedback_current(completion_generation)
+                                and not cancelled.is_set())
+
                     if token is not None:
                         observe('succeed', token=token)
-                    gauge.SetValue(100)
-                    progress_label.SetLabel(tr("{phase}: complete", phase=phase))
+                    if completion_current():
+                        gauge.SetValue(100)
+                        if completion_current():
+                            progress_label.SetLabel(tr("{phase}: complete", phase=phase))
                 except AudioCleanupPending as exc:
-                    busy = not exc.cleanup_owner.quiescent
+                    owner = exc.cleanup_owner
+                    settlement_generation = generation
+                    pending = not owner.quiescent
+                    busy = True
+                    if not pending:
+                        release_holds()
+                        busy = False
+
+                    def cleanup_current():
+                        return (alive and cleanup_owner is owner and cleanup_future is future
+                                and active_future is future)
+
                     if token is not None:
                         observe('fail', tr('Microphone cleanup needs confirmation'), token=token)
-                    status.SetValue(tr('Microphone cleanup has not confirmed silence. Media remains muted. '
-                                    'Stop retries cleanup; Close retains the cleanup owner in the background.'))
-                    if busy:
-                        later(100, poll_cleanup)
+                    if (cleanup_current() and current() and not closing
+                            and generation == settlement_generation):
+                        if pending:
+                            status.SetValue(tr('Microphone cleanup has not confirmed silence. Media remains muted. '
+                                            'Stop retries cleanup; Close retains the cleanup owner in the background.'))
+                        else:
+                            status.SetValue(tr('Microphone cleanup confirmed. No unfinished recording was published.'))
+                    if pending and cleanup_current() and busy:
+                        later(100, lambda: poll_cleanup(owner, future))
                 except (AudioCancelled, InterruptedError):
+                    settlement_generation = generation
                     if token is not None:
                         observe('cancel', tr('Recording operation cancelled; unfinished audio discarded.'), token=token)
-                    status.SetValue(tr('Cancelled. Previous saved recordings are preserved.'))
+                    if feedback_current(settlement_generation):
+                        status.SetValue(tr('Cancelled. Previous saved recordings are preserved.'))
                 except Exception as exc:
                     notice = tr('Recording operation failed')
                     diagnostic = tr(str(exc))
@@ -357,9 +421,11 @@ def show_recording(frame, *, on_selected=None):
                                     'Check that the microphone is connected and that desktop apps can use it.\n'
                                     'Choose Refresh microphones, then select the device again.')
                         diagnostic = notice + '\n' + str(exc)
+                    settlement_generation = generation
                     if token is not None:
                         observe('fail', notice, token=token)
-                    status.SetValue(diagnostic)
+                    if feedback_current(settlement_generation):
+                        status.SetValue(diagnostic)
                 controls()
                 if closing and not busy:
                     dialog.EndModal(wx.ID_CANCEL)
@@ -511,8 +577,12 @@ def show_recording(frame, *, on_selected=None):
             return
         def apply():
             nonlocal recording_state
-            if (not current() or not busy or not holds or expected_generation != generation
-                    or cancelled.is_set() or stopped.is_set()):
+            def notice_current():
+                return (current() and not closing and busy and bool(holds)
+                        and expected_generation == generation
+                        and not cancelled.is_set() and not stopped.is_set())
+
+            if not notice_current():
                 return
             recording_state = value.state
             descriptions = {
@@ -523,8 +593,14 @@ def show_recording(frame, *, on_selected=None):
                 'finalizing': tr('Finalizing unchanged PCM segments and their retained source receipts.'),
             }
             status.SetValue(descriptions.get(value.state, tr('Recording state needs review.')))
+            # Native feedback can dispatch Resume, Stop, Cancel or Close. A
+            # retired phase cannot publish a later label or update controls.
+            if not notice_current() or recording_state != value.state:
+                return
             if value.state == 'paused':
                 progress_label.SetLabel(tr("Paused at {seconds:.2f} retained seconds; {segments} completed segment(s).", seconds=value.frames / value.sample_rate, segments=value.segments))
+                if not notice_current() or recording_state != value.state:
+                    return
             controls()
         try:
             wx.CallAfter(apply)
@@ -648,8 +724,12 @@ def show_recording(frame, *, on_selected=None):
                     if alive:
                         dialog.EndModal(wx.ID_CANCEL)
                     return
+                settlement_generation = generation
+                settlement_future = active_future
                 controls()
-                status.SetValue(message)
+                if (current() and not closing and not busy and generation == settlement_generation
+                        and active_future is settlement_future):
+                    status.SetValue(message)
 
             def prepare():
                 nonlocal waiting, recording_state
@@ -685,8 +765,10 @@ def show_recording(frame, *, on_selected=None):
                             monitor_output=selected_monitor)
 
                     def complete(value):
-                        show_records((*records, value), value['id'])
+                        if not show_records((*records, value), value['id']):
+                            return False
                         status.SetValue(tr('Saved and verified. The recording is retained as a new Studio input.'))
+                        return True
                     recording_state = 'opening'
                     run(operation, complete, tr('Recording microphone; Stop saves, Cancel discards'),
                         prepared=True, measured=True, admission=wait_current)
@@ -889,7 +971,8 @@ def show_recording(frame, *, on_selected=None):
         cancelled.clear()
         def loaded_records(result):
             values, unverified = result
-            show_records(values)
+            if not show_records(values):
+                return False
             if unverified:
                 status.SetValue(tr("{count} retained original(s) lack a verified receipt or a finalized capture. They remain unselected and unplayed in {root}. Complete backups preserve them for explicit recovery.", count=len(unverified), root=service.root))
             else:
