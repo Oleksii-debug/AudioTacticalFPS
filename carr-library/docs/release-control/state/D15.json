@@ -10470,5 +10470,39 @@
     "compatibility": "D15-A/B/C 3/3 and historical Plan7 on elected ab1f6ea preserved; nine direct blob equality only, not election of observed head. No new DONE.",
     "updated_utc": "2026-12-14T05:19:16Z",
     "new_done_ceu_ids": []
+  },
+  "res12_4156_terminal_dual_os_and_successor_20261214": {
+    "status": "DONE_BOUNDED_ORIGINAL_DUAL_OS_SUCCESS_SUCCESSOR_PENDING",
+    "candidate_sha": "d7ac35559a9916c57dd814c57c2d88c3a26aa003",
+    "observed_product_head": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Independently consumed primary job logs of terminal 49204275061, exact checkout d7ac3555: Linux151368758529 71 strict receipts/1790 PASS and Windows151368758815 77/1779 PASS, zero failure/skip/nonzero; all 43 restored parameterized cases individually PASS on each OS (59 total in the two target modules). Uploaded source artifacts 16720361449 and 16720892321; bytes not independently downloaded in this cycle. Other worker already composed successor be08702fbed46b2c8e127518a982082416f8a15b on 56796a22 and documented original native language reports and bounded readback in existing PR #4156; no duplicate composition. Current live compare 063ed4f8...be08702f shows 3 ahead/14 behind, exactly two additive target files +344/-0. Six direct runtime blob identities independently checked on original, successor and live parent: library_backup, pending_backup, audio/jobs, backup_files, native_file_metadata, audio/media_conversion unchanged. Broader source/native carry not claimed: recovery workflow and other audio/UI paths changed. Successor natural run49222741468 both jobs queued. #4127 and #4142 corrected runs still queued, both PRs currently report conflicts with advanced base; existing owner lanes retained. #3933 native/model resource authorization, #3942 isolated actual model, #3956 owner composition/quality remain active separately; no duplicate changes or CI.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49204275061/job/151368758529",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49204275061/job/151368758815",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4156#issuecomment-7689110623",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/063ed4f873c3e37c17b6e1783b093a900b4b71a9...be08702fbed46b2c8e127518a982082416f8a15b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49222741468",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49206256057",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49209801590"
+    ],
+    "pending_pr": [
+      4156,
+      4127,
+      4142,
+      2204
+    ],
+    "pending_run": [
+      49222741468,
+      49206256057,
+      49209801590,
+      49211187364,
+      49212110645
+    ],
+    "blocker": "Successor exact dual-OS source gate pending; adjacent corrected branches require safe composition after evidence. Physical NVDA, actual independent model quality and exact signed package not established.",
+    "next_action": "Accept exact successor49222741468 terminal receipts and all 59 target cases before normal expected-head reception; reconcile latest parent, preserve unrelated changes and selectors, do not duplicate CI. Consume corrected #4127/#4142 in existing owner lanes. No final package before D17-B/permission.",
+    "compatibility": "D15-A/B/C 3/3 and historical Plan7 on elected ab1f6ea remain; original exact execution accepted, successor and current parent not elected; no new DONE CEU.",
+    "updated_utc": "2026-12-14T06:13:30Z",
+    "new_done_ceu_ids": []
   }
 }
