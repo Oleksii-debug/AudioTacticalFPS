@@ -18,7 +18,11 @@ def streamed_text_attestor(db, workspace, resolve_original, *, cancelled=lambda:
 
     def attest(identity, locator, raw_sha256):
         check_cancelled(cancelled)
-        if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
+        if not db.in_transaction:
+            return False
+        read_uncommitted = db.execute('PRAGMA read_uncommitted').fetchone()[0]
+        check_cancelled(cancelled)
+        if (read_uncommitted
                 or not isinstance(identity, Identity) or identity.workspace != workspace
                 or not isinstance(locator, Locator) or locator.kind != 'logical_segment'):
             return False
@@ -26,6 +30,7 @@ def streamed_text_attestor(db, workspace, resolve_original, *, cancelled=lambda:
             'FROM revision r JOIN sealed s ON s.revision=r.id '
             'WHERE r.workspace=? AND r.edition=? AND r.asset=? AND r.id=?',
             (workspace, identity.edition_id, identity.asset_sha256, identity.revision)).fetchone()
+        check_cancelled(cancelled)
         if row is None:
             return False
         try:
@@ -33,6 +38,7 @@ def streamed_text_attestor(db, workspace, resolve_original, *, cancelled=lambda:
             if profile is None or row[0] != canonical(profile.configuration()):
                 return False
             path = resolve_original(identity)
+            check_cancelled(cancelled)
             key = (identity.asset_sha256, canonical(profile.configuration()))
             plan = cache.get(key)
             fresh = False
@@ -56,6 +62,7 @@ def streamed_text_attestor(db, workspace, resolve_original, *, cancelled=lambda:
         except (InterruptedError, TimeoutError):
             raise
         except (OSError, LookupError, ValueError, RuntimeError):
+            check_cancelled(cancelled)
             return False
 
     return attest
