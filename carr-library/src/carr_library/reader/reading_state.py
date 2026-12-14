@@ -257,7 +257,7 @@ class ReadingState:
         except BaseException as primary:
             try:
                 os.close(descriptor)
-            except BaseException as cleanup:
+            except Exception as cleanup:
                 primary.add_note('Reading-state descriptor cleanup failure: ' + type(cleanup).__name__)
             raise
         try:
@@ -274,7 +274,7 @@ class ReadingState:
         except BaseException as primary:
             try:
                 stream.close()
-            except BaseException as cleanup:
+            except Exception as cleanup:
                 primary.add_note('Reading-state stream cleanup failure: ' + type(cleanup).__name__)
             raise
         else:

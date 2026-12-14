@@ -278,3 +278,56 @@ def test_read_does_not_translate_process_control_from_snapshot(tmp_path, monkeyp
         state._read(cancelled=cancelled)
     assert caught.value is process_error
     assert cancellation_checks == [True]
+
+
+@pytest.mark.parametrize('control_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('boundary', ['descriptor', 'stream'])
+def test_snapshot_cleanup_does_not_swallow_process_control(
+        tmp_path, monkeypatch, control_type, boundary):
+    state = rs.ReadingState(tmp_path)
+    state.path.write_bytes(b'{}')
+    primary = OSError('injected snapshot read/open failure')
+    control = control_type('process-control during snapshot cleanup')
+    real_fdopen, real_close = rs.os.fdopen, rs.os.close
+    target, closed = {}, []
+
+    class FailingStream:
+        def __init__(self, stream, descriptor):
+            self.stream, self.descriptor = stream, descriptor
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            self.stream.read(size)
+            raise primary
+
+        def close(self):
+            self.stream.close()
+            closed.append(self.descriptor)
+            raise control
+
+    def fdopen(descriptor, *args, **kwargs):
+        target['descriptor'] = descriptor
+        if boundary == 'descriptor':
+            raise primary
+        return FailingStream(real_fdopen(descriptor, *args, **kwargs), descriptor)
+
+    def close(descriptor):
+        if boundary == 'descriptor' and descriptor == target.get('descriptor'):
+            real_close(descriptor)
+            closed.append(descriptor)
+            raise control
+        return real_close(descriptor)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rs.os, 'fdopen', fdopen)
+        patch.setattr(rs.os, 'close', close)
+        with pytest.raises(control_type) as caught:
+            state._snapshot()
+
+    assert caught.value is control
+    assert closed == [target['descriptor']]
+    with pytest.raises(OSError):
+        rs.os.fstat(target['descriptor'])
+    assert state.path.read_bytes() == b'{}'
