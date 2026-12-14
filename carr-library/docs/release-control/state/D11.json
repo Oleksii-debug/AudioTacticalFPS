@@ -697,5 +697,46 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399692",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399731"
     ]
+  },
+  "res11_topic_tree_admission_windows_nodeid_apstep21_20261214": {
+    "recorded_utc": "2026-12-14T15:08:00Z",
+    "status": "EXACT_DUAL_OS_SOURCE_GATE_QUEUED",
+    "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+    "tree_sha": "57e16198aef3553a3aebc9a4625e26d782de7366",
+    "pr": 4352,
+    "changed_paths": [
+      ".github/workflows/res11-convergence-source.yml",
+      "carr-library/tests/reader/test_res11_topic_tree_read_admission.py"
+    ],
+    "changed_blobs": {
+      ".github/workflows/res11-convergence-source.yml": "c66644a039f2eee20bffe7db5bcd2ab3fb28133a",
+      "carr-library/tests/reader/test_res11_topic_tree_read_admission.py": "91e26f47b501577f6eb37e3c5c06d2a3b7d3cfc6"
+    },
+    "prior_unqualified_fix": "8ef65ac727f00e6d1df8a3d3f9049b8ab84d337e",
+    "defect": "A 200,000-character Unicode bad_parent parameter expanded into an unbounded pytest node ID on Windows; the independent read-admission test module was absent from the strict RES-11 source selector.",
+    "verified_scope": "Exact source diff and selector only. Explicit stable pytest ID preserves original malformed input and assertions; module is now included in strict source qualification. No execution result yet.",
+    "exact_pr_run": {
+      "id": 49317346186,
+      "status": "QUEUED",
+      "jobs": {
+        "ubuntu": 151750864756,
+        "windows": 151750865577
+      }
+    },
+    "duplicate_event_run": {
+      "id": 49317330278,
+      "status": "QUEUED",
+      "note": "Same SHA and workflow from push event; do not count the same unique tests twice."
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49317346186"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_direction_promoted": false,
+    "blocker": "Both exact source jobs remain QUEUED. No installed/native/manual acceptance is established. D11-A/B/C historical DONE is unchanged.",
+    "next_action": "Consume PR run 49317346186 on exact head 01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee. Require Ubuntu 151750864756 and Windows 151750865577 terminal SUCCESS; inspect complete primary logs and JUnit for all 7 test functions and parametrized malformed inputs, including oversize-unicode-parent. Preserve any original FAIL. Do not double-count push run 49317330278 or promote any CEU from this supplemental source fix."
   }
 }
