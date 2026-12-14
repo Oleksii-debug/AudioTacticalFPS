@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:28:00Z",
+  "updated_utc": "2026-12-14T13:29:30Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1765,7 +1765,22 @@
       "job_id": 151653466628,
       "job_name": "source-native"
     },
-    "next_action": "Consume exact Windows source/native run 49289660771 on head 63fb0f49ddd4cac3413417082878be1212bdc141. Inspect full logs on terminal PASS, re-read live receiver preimage, then integrate only if unchanged. D16-B remains BLOCKED for physical keyboard, audio and manual NVDA. Keep separate #4337 production cleanup run 49293246294 independently qualified."
+    "next_action": "Consume exact Windows source/native run 49289660771 on head 63fb0f49ddd4cac3413417082878be1212bdc141. Inspect full logs on terminal PASS, re-read live receiver preimage, then integrate only if unchanged. D16-B remains BLOCKED for physical keyboard, audio and manual NVDA. Keep separate #4337 production cleanup run 49293246294 independently qualified.",
+    "receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+    "receiver_preflight_20261214_1329": {
+      "previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        "carr-library/src/carr_library/ui/keyboard_settings.py": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+        "carr-library/tests/ui/test_keyboard_manager.py": "95ae25f9cd7a30a6c0320c49f596bfb9fe51175a",
+        "carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py": "a3f0198e1d7cd128e80d0c7198b33bcdd2f13a82"
+      },
+      "result": "The 10-commit receiver advance is disjoint from all three RES-13 keymap picker paths; exact source/test preimages remain unchanged."
+    }
   },
   "apstep16_keymap_picker_cleanup_consumer_review": {
     "status": "STATIC_REVIEW_COMPLETE_EXACT_WINDOWS_CI_PENDING",
@@ -1808,6 +1823,21 @@
       "job_id": 151665862455,
       "job_name": "source-native"
     },
-    "next_action": "Consume exact run 49293246294 on head fd63fb72a0b417e207a8e1f71a7aed2e07651185; inspect primary logs on terminal PASS and re-read live receiver preimage. Physical keyboard, audio and manual NVDA acceptance remain required; D16-B stays BLOCKED."
+    "next_action": "Consume exact run 49293246294 on head fd63fb72a0b417e207a8e1f71a7aed2e07651185; inspect primary logs on terminal PASS and re-read live receiver preimage. Physical keyboard, audio and manual NVDA acceptance remain required; D16-B stays BLOCKED.",
+    "receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+    "receiver_preflight_20261214_1329": {
+      "previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        "carr-library/src/carr_library/ui/keyboard_settings.py": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+        "carr-library/tests/ui/test_keyboard_manager.py": "95ae25f9cd7a30a6c0320c49f596bfb9fe51175a",
+        "carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py": "a3f0198e1d7cd128e80d0c7198b33bcdd2f13a82"
+      },
+      "result": "The 10-commit receiver advance is disjoint from all three RES-13 keymap picker paths; exact source/test preimages remain unchanged."
+    }
   }
 }
