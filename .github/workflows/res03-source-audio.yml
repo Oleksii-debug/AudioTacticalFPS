@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'resonance/cloud-handoff'
+      - 'resonance/res03-reconcile-apt-source-isolation-20261214-apstep15' # temporary exact qualification; retire before reception
     paths:
       - 'carr-library/src/carr_library/audio/**'
       - 'carr-library/src/carr_library/ui/audio_studio*.py'
@@ -159,8 +160,13 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res03-source-results/dependencies.json
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
+            # FFmpeg is an Ubuntu archive package; unrelated vendor feeds are not required.
+            # Keep the runner's signed Ubuntu mirror configuration and fail closed on errors.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            test -s "$ubuntu_sources"
+            apt_sources=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${apt_sources[@]}" -o APT::Update::Error-Mode=any update
+            sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends ffmpeg
           fi
           ffmpeg_path="$(readlink -f "$(command -v ffmpeg)")"
           ffprobe_path="$(readlink -f "$(command -v ffprobe)")"
