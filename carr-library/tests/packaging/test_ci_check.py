@@ -925,7 +925,7 @@ def test_local_only():
                             primary is not None and not isinstance(primary, Exception)) else [1, 2])
                     finally:
                         for process in children:
-                            if not process._carr_family_quiescent:
+                            if not getattr(process, '_carr_family_quiescent', False):
                                 actual.stop_owned_process(process)
 
 
