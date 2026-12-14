@@ -63,7 +63,8 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     engine.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     carriers = {language: ('carrier:' + language, 'a' * 64) for language in languages}
     seen = []
-    cancel = lambda: False
+    from threading import Event
+    cancel = Event().is_set
     monkeypatch.setattr(engine, '_selected', lambda voice, cancelled: (manifest, 'toolkit', carriers, 'profile'), raising=False)
     monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
     def review_runtime(toolkit, *, cancelled):
@@ -75,7 +76,9 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
     assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-8'}
     expected = [(row, language, cancel) for language, row in carriers.items()]
-    # The expensive runtime review must occur once, bracketed by carrier checks.
+    # A proven-pure Stop query needs exactly one expensive runtime review.
+    # Arbitrary legacy callbacks receive separate final admission (covered by
+    # the runtime admission mutation regressions).
     assert seen == expected + [('runtime',)] + expected
 
 
