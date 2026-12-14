@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "scope": "actual ordinary combined research route; controlled failure boundaries, synthetic local library and separate-root restoration; not full installed/native qualification",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "prepared_candidate_sha": "9228ef78eb13dd9ec0ac60f9bbcf3413a6f22297",
+  "candidate_tree": "931a48e61c64688dfd55cd32b7ee7843ed2b0b91",
+  "donors": [
+    {
+      "pr": 4160,
+      "head": "3254eb3a6eb482e6e25f8f731f56f7b11a09f583",
+      "run": 49224088310
+    },
+    {
+      "pr": 4244,
+      "head": "a0dc171dd7025c087cf6230d0698186393b85bd7",
+      "run": 49223801243
+    },
+    {
+      "pr": 4249,
+      "head": "a973240e5ff6560bf4284de1c247ce81f525b52e",
+      "run": 49225435855
+    }
+  ],
+  "production_overlay": {
+    "research/export_file.py": "fa2caee8a1a71620d70676db95a73c1ff2da0f71",
+    "research/notebook_search.py": "8494b69c6b613c417d0ee0fc6be4fecacfdd8185",
+    "research/review_matrix.py": "51e0917307588268dfb469eb90e0a6f366d0cdcb"
+  },
+  "retained_test_blobs": {
+    "tests/reader/test_file_export.py": "7b324f9cf40be7bb527ac63547b66944030e6da2",
+    "tests/research/test_res11_notebook_read_admission.py": "8573c070bebabfc15bf5a57bde73e35981338198",
+    "tests/research/test_review_matrix.py": "0123b77d15446f20d2606113565a4a893fc40df5"
+  },
+  "workflow_union_blob": "ef5ee71acc6272ce61019bdf05470411f2ed7410",
+  "workflow_union": "Both independent additions retained: four-line notebook step and one review matrix selector; removing those additions restores all base bytes, including prior prominence CLI selector. Seven paths only. No competing workflow or ref movement.",
+  "artifact": {
+    "id": 16713782749,
+    "sha": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "wheel_sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "zip_crc": "PASS",
+    "wheel_crc": "PASS",
+    "record_rows": 628
+  },
+  "exact_current_dependency_overlays_both_arms": {
+    "audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+    "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+    "audio/playback_processing.py": "8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+    "audio/recording.py": "438c5f6f5c42a54a5fcb7a388a32e4004f36817c"
+  },
+  "environment": "Linux CPython 3.13.5, pytest; verified extracted historical wheel with exact current dependency and production overlays. No network or full candidate wheel build.",
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<arm-package> python run.py <arm-package> test_combined_research.py <result-prefix>",
+  "test_blob": "2a3ba1514f7c49b4233261ddf007d0600c4b8ef9",
+  "runner_blob": "b577efa8cb14dda542c3b427be5df883a57d92e8",
+  "baseline": {
+    "pass": 0,
+    "fail": 2,
+    "skip": 0,
+    "observations": [
+      false,
+      false,
+      false
+    ],
+    "junit_sha256": "3d1a19f129a3f6d0c2a845f72eb4c8acd14e0e85b05fce4569958787cead9e20",
+    "log_sha256": "43fbde2cc099c77d10e95c8f13a2f6c17b12751d4f6d733d005bbb4926f72a26",
+    "loaded_manifest_blob": "cf8c0de0af704326334512facb699c033d8c1d95",
+    "loaded_manifest_sha256": "4d35a9b9be84ef4417a96b1edba45c66a961fea5081ddef107117da0c829efaa"
+  },
+  "corrected": {
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "observations": [
+      true,
+      true,
+      true
+    ],
+    "junit_sha256": "7152debeb06017c654037d8a3c16dcf9e4c2732f3e19b0e1c3d6d50c8df0941c",
+    "log_sha256": "3c44a9e29325366599e81d60170ed40a65979d9b7d03168a77a30fc12a5ffc3f",
+    "loaded_manifest_blob": "6868e3b7d238902f3934c81f22dab0c81d013fd4",
+    "loaded_manifest_sha256": "5dac411dd47b779d523e41e42b7f4635555e0bb3038a49c5126989d6bd49a289"
+  },
+  "loaded_identity": "160 first-party package/bootstrap files per arm. Full canonical JSON manifests independently regenerated from the complete immutable base and prepared candidate Git trees; Git blob IDs equal local runtime manifests byte for byte. Only three imported production blobs differ between arms.",
+  "route": "Create separate workspaces, synthetic TXT originals with same edition IDs, actual literal search, saved evidence and tags. For both RuntimeError and SQLite OperationalError, inject primary read failure + secondary actual cursor close failure in notebook and matrix, verify single close and no mutation; inject late Stop after fingerprint descriptor close. Explicit retry, actual CSV overwrite, full backup/verify, delete temporary source library, restore to a separate root, reopen exact quotation, tags and CSV; check original asset hashes, foreign exclusion, DB integrity and export digest. Baseline also reaches restore successfully: failure is the three expected control observations, not data loss.",
+  "historical_preliminary_replay": "First historical-wheel-only composition gave 0/2 baseline and 2/2 fixed. Four changed dependency blobs were then reconstructed exactly on both arms and both scenarios rerun. Do not count repeat as additional cases.",
+  "limitations": [
+    "Only two synthetic cross-route scenarios, not a full suite or candidate wheel",
+    "No fresh Windows, native wx/NVDA, actual model quality or final signed package",
+    "66 repeated Python 3.13 PureWindowsPath.is_reserved deprecation warnings on each arm; no behavior change",
+    "Existing three CI campaigns must finish; this prepared Git object is not integrated or elected"
+  ],
+  "next_action": "Consume exact three existing gates; after terminal success and independent review, refresh product parent/dependencies and additive selectors (including active #4250), then receive through existing PRs or reviewed compatible combined candidate. No duplicate CI, no new CEU."
+}
