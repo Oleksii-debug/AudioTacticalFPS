@@ -6331,5 +6331,50 @@
     "blocker": "All five current exact-head natural runs are QUEUED; superseded runs on older heads do not qualify current code. No combined receiver SHA has been tested. D08-C physical hearing, native playback and manual NVDA remain BLOCKED/NOT_RUN.",
     "next_action": "Consume only the five current exact runs 49293843354 (#4284), 49284968235 (#4306), 49293935183 (#4331), 49293614441 (#4333), and 49293438801 (#4339); inspect both OS job logs and selected test receipts. Once all are terminal PASS, fetch fresh #2204 preimages and compose by function/test hunks (do not transplant whole media_worker.py postimages), then run one combined qualification on the exact composed SHA. Keep D08-A/B historical DONE and D08-C physical/manual acceptance separate.",
     "whole_criterion_promoted": false
+  },
+  "res08_mp3_joint_checkpoint_counter_conflict_20261214": {
+    "status": "COMPOSITION_TEST_CONFLICT_REPRODUCED_PREPARED_NOT_INTEGRATED",
+    "candidate_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4306",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49284968235",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293935183"
+    ],
+    "verified_scope": "Exact receiver and five current donor source blobs read. Function comparison confirms #4339, #4333, #4284 have disjoint parser functions; #4306 and #4331 share check_mp3_extent. On the common preimage, #4306 five insertion hunks and #4331 restoration hunks are disjoint, but both append test additions at EOF of test_res08_mp3_extent.py (seven vs two new test names, no duplicate names). #4306 modifies existing bounded-scan callback assertion, #4331 adds one required post-restoration callback. Extracted exact composed function plus three unchanged MP3 helpers (8743 ASCII characters, FNV1a a4f6d34f matched Git-derived text). Isolated Linux Python replay of eight existing long-scan fixture cases, actual temporary files (4096 frames, original bytes and cursor verified), minimal AudioError stand-in and exact check(cancelled). Naive joint composition 7 PASS/1 FAIL: indexed exact has 167 callback offsets, exceeds existing 166 bound; last offset=2 after restoration. With same original scan bound 159..166 applied to pre-restoration callbacks and mandatory final callback at restored cursor 2, all eight PASS; cancelled cases retain exact existing stop counts 39/40 and no extra callback. This is diagnostic replay of assertions, not a full pytest run or production integration.",
+    "source_preimage_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+    "test_preimage_blob": "e2d77c8e697672bf91b51482a5f7dae7b46219a4",
+    "donors": [
+      {
+        "pr": 4306,
+        "sha": "73cc175ac963d03a60e3b89a5fb7d21c55dba635",
+        "source_blob": "6ff9cad928aefd6b8807c4c9d68d169620c820a3",
+        "test_blob": "07c98b9c4b9c5db0846837824f7bb501fee811ac"
+      },
+      {
+        "pr": 4331,
+        "sha": "a8e895134a0879b657e208dbb394ff3d7c805650",
+        "source_blob": "28198ba2000175b73e355550d5edcdfd8621002d",
+        "test_blob": "3b950221e21fea1122211b14bfb767864645ba40"
+      }
+    ],
+    "pending_pr": [
+      4339,
+      4333,
+      4284,
+      4331,
+      4306
+    ],
+    "pending_run": [
+      49293438801,
+      49293614441,
+      49293843354,
+      49293935183,
+      49284968235
+    ],
+    "blocker": "All ten required current source jobs are queued. Joint test counter conflict now independently reproduced; cannot accept either a naive combined test module or a new candidate before qualifying exact donor heads. D08-C physical hearing/manual NVDA separate.",
+    "next_action": "After all five exact dual-OS gates pass, compose on re-read receiver. Keep all existing tests and both append blocks. In test_long_mp3_scan_bounded_checkpoints for non-cancel modes explicitly assert offsets[-1] == 2, set scan_offsets=offsets[:-1], then apply original 159 <= len(scan_offsets) <= 166 and original maximum forward spacing 32 * _FRAME_BYTES to scan_offsets. For cancel mode use offsets unchanged, assert original exact stop_after and range. Do not merely raise 166 to 167 or remove the bound. Qualify exact integrated SHA; no new DONE.",
+    "updated_utc": "2026-12-14T13:13:05Z",
+    "new_done_ceu_ids": []
   }
 }
