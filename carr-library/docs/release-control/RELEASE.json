@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T18:15:37.051Z",
+  "updated_utc": "2026-12-14T18:35:40.024Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -77,8 +77,10 @@
   "observed_heads": {
     "resonance/cloud-handoff": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
     "carr-library": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "resonance/product-completion-current-20261204": "d51f87eebcf2406aea7341f38c6686ce32a051da",
-    "res14/receive-product-privacy-https-20261208": "b0e69056a3a0a50bb96a1da6ee7f71f915f6d2f4"
+    "resonance/product-completion-current-20261204": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "res14/receive-product-privacy-https-20261208": "47ae5e6d5b76a60c046c7b197a1d81c286fb32c4",
+    "resonance/product-completion-live-ceu-union-83-20261214": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "resonance/release-control-v1": "d7bcdf5cadbf51839eb2ed5775b8cc40ca68b7e6"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
   "receiver_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
@@ -339,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP55 (2026-12-14): #2204 remains at receiver d51f87eebcf2406aea7341f38c6686ce32a051da/tree 39b322dfc4b758a1ab0e2e3167f9a167f2ac1766. Fresh ancestry: canonical c03bda0 -> receiver 2123 ahead/0 behind; elected candidate ab1f6ea -> receiver 1395 ahead/0 behind; #3307 merge is an ancestor; #3045 is merged at the exact #2204 base and all five changed-file postimages match current receiver. #3006 is closed/unmerged: 10/18 paths match, eight evolved; no transplant. resonance/cloud-handoff diverges from canonical by 2094 ahead/441 behind; do not bulk-merge. Exact receiver product run 49345141653 is PENDING with zero jobs; stale superseded 49339015948 remains queued. #4380 is Draft with 83 selectors; its exact product run 49350451540 and RES-08 run 49350451297 remain queued, as do required donor source runs. The 83 selector already includes D03 reporting-context; three other selector files remain missing. A narrow D03 temporal follow-up is prepared on branch resonance/res03-temporal-followup-83-successor-20261214, parent 52b7afafdb1a8c4284b08e39559d72b43dbb179b, head 0fc311d1a4b747b4d521a53c1bd04708f63c1968; it changes only dialogue_suggestions.py and test_res03_dialogue_reporting_context.py. After all required exact-head #4380 and donor runs are terminal PASS and primary logs/JUnit inspected, fast-forward the existing #4380 branch with expected-head 52b7... to that successor and require fresh product Source+Installed and RES-08 runs. #4381 and #4382 are closed superseded; their pending/queued runs are not acceptance. D17-B remains IN_PROGRESS, D17-C BLOCKED; no CEU or release promotion.",
+  "next_action": "APSTEP56 (live refresh): The exact receiver is #2204 head 07ea1ff60795825f0aac30e6f75e126644024926 (product tree 9468e0ad71db73a03137c718fc7f0d549f859071), 2128 commits ahead / 0 behind canonical. The selected candidate ab1f remains an ancestor, not the current accepted product. #4380 is frozen at 52b7afafdb1a8c4284b08e39559d72b43dbb179b, based on d51f; it is now 3 ahead / 9 behind the live receiver. Its exact product and RES-08 runs remain queued, as do required source donor runs. The current receiver has 23 PR workflows (12 queued, 3 pending, 8 skipped) but no push product qualification run and no combined checks. Do not rebase the frozen candidate until exact runs are terminal; then re-read the live receiver, consume only qualified postimages, restore the complete selector union, and run fresh exact-head Windows/Linux Source+Installed. Cloud-handoff remains divergent; no wholesale transfer. No CEU promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8445,27 +8447,124 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "updated_utc": "2026-12-14T17:34:49.105Z",
+    "updated_utc": "2026-12-14T18:35:40.024Z",
     "pr": 2204,
     "branch": "resonance/product-completion-current-20261204",
     "base_branch": "carr-library",
     "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
-    "tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
-    "product_tree_sha": "cee8dfdfd0a8ec5816018f5cc18ce56b591e925d",
-    "mergeable": true,
-    "compared_to_prior_receiver_7d680": {
-      "ahead_by": 1,
-      "behind_by": 0,
-      "changed_paths": 2,
-      "changed_paths_list": [
-        "carr-library/src/carr_library/reader/_capture_original.py",
-        "carr-library/tests/reader/test_book_source.py"
-      ]
-    },
+    "head_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+    "root_tree_sha": "ec8bb3c30c9ccfa3ac7b609d558e8e5c52852897",
+    "product_tree_sha": "9468e0ad71db73a03137c718fc7f0d549f859071",
     "product_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
-    "product_required_suites": 55,
-    "note": "The elected candidate and historical application/C12/canonical checkpoints are ancestors of this receiver, but all five carr-library subtree hashes differ; ancestry does not qualify the new receiver."
+    "product_workflow_trigger": "push on resonance/product-completion-* with product paths; no pull_request trigger",
+    "merge_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "ancestry": {
+      "canonical_to_receiver": {
+        "ahead_by": 2128,
+        "behind_by": 0
+      },
+      "elected_candidate_to_receiver": {
+        "base": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+        "ahead_by": 1404,
+        "behind_by": 0
+      },
+      "application_to_receiver": {
+        "base": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+        "ahead_by": 1134,
+        "behind_by": 0
+      },
+      "accepted_C12_to_receiver": {
+        "base": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+        "ahead_by": 2135,
+        "behind_by": 0
+      }
+    },
+    "product_tree_comparison": {
+      "canonical": "7af5c5eca1cc1eb3b2d9deaee762435359a2777f",
+      "elected_candidate": "faf7b70513fcd42eec3544a9e937006175d35c7f",
+      "application": "fbee650f52b85cf0fcc796d01923cf1948bf3982",
+      "accepted_C12": "9485d25241ac03db11f5078d2956da86d2004b50",
+      "receiver": "9468e0ad71db73a03137c718fc7f0d549f859071",
+      "all_product_tree_hashes_distinct": true
+    },
+    "cloud_handoff": {
+      "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "versus_canonical": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 445,
+        "merge_base": "41c03bfdc9db488078abfc6799e6b269683f3885"
+      },
+      "versus_receiver": {
+        "status": "diverged",
+        "ahead_by": 2573,
+        "behind_by": 2094,
+        "merge_base": "41c03bfdc9db488078abfc6799e6b269683f3885"
+      },
+      "decision": "No wholesale merge or file transfer from cloud-handoff."
+    },
+    "pr3006": {
+      "state": "closed_unmerged",
+      "changed_paths": 18,
+      "exact_blobs": 10,
+      "evolved_blobs": 8,
+      "receiver_absent": 0,
+      "decision": "No transplant; retain receiver postimages."
+    },
+    "pr3045": {
+      "state": "merged",
+      "changed_paths": 5,
+      "exact_postimages": 5,
+      "receiver_absent": 0,
+      "decision": "No transplant; exact postimages already present."
+    },
+    "frozen_selector_candidate": {
+      "pr": 4380,
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "root_tree_sha": "46b5fddde5ccbe0c57e971eed08d84175f5544eb",
+      "product_tree_sha": "902cc20544e23f0a3477377b84dacb7595709e7b",
+      "base_sha_at_candidate": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "versus_current_receiver": {
+        "status": "diverged",
+        "ahead_by": 3,
+        "behind_by": 9,
+        "merge_base": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+      },
+      "selector_count": 83,
+      "product_run": {
+        "id": 49350451540,
+        "status": "queued"
+      },
+      "res08_run": {
+        "id": 49350451297,
+        "status": "queued"
+      },
+      "res03_source_run": {
+        "id": 49350468285,
+        "status": "queued"
+      },
+      "res08_integrated_source_run": {
+        "id": 49350468376,
+        "status": "pending",
+        "jobs": 0
+      },
+      "d03_reporting_context_included": true,
+      "note": "Keep candidate frozen until its exact runs are terminal; then re-read live receiver and compose only qualified postimages."
+    },
+    "current_receiver_workflows": {
+      "event": "pull_request",
+      "head_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "total": 23,
+      "queued": 12,
+      "pending": 3,
+      "skipped": 8,
+      "push_runs": 0,
+      "combined_status_checks": 0,
+      "interpretation": "No full product Source+Installed run has materialized on this exact receiver head. The existing old receiver product run 49345141653 was pending with zero jobs and is not current-head acceptance."
+    },
+    "no_ceu_promotion": true,
+    "release_candidate_unchanged": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -13111,5 +13210,74 @@
     "next_action": "Keep existing candidates frozen; after terminal exact-head qualification, re-read live receiver, verify paths/fixture postimages, compose additive selector union in existing receiver successor without stale workflow replacement, run exact dual-OS source+installed. No duplicate CI.",
     "updated_utc": "2026-12-14T18:16:00Z",
     "new_done_ceu_ids": []
+  },
+  "res15_a01_apstep56_live_receiver_refresh_20261214": {
+    "status": "LIVE_RECEIVER_REFRESHED_AND_CANDIDATE_STALENESS_CONFIRMED",
+    "recorded_utc": "2026-12-14T18:35:40.024Z",
+    "gate_id": "D17-A",
+    "receiver": {
+      "pr": 2204,
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head": "resonance/product-completion-current-20261204",
+      "head_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "root_tree_sha": "ec8bb3c30c9ccfa3ac7b609d558e8e5c52852897",
+      "product_tree_sha": "9468e0ad71db73a03137c718fc7f0d549f859071"
+    },
+    "ancestry": {
+      "canonical": "2128 ahead / 0 behind",
+      "elected_candidate": "1404 ahead / 0 behind",
+      "application": "1134 ahead / 0 behind",
+      "accepted_C12": "2135 ahead / 0 behind"
+    },
+    "tree_identity": "Current receiver, canonical, elected candidate, application and accepted C12 have five distinct carr-library subtree hashes. Ancestry is established; product-tree identity is not.",
+    "cloud_handoff": "Diverged from canonical by 2094 ahead / 445 behind and from receiver by 2573 ahead / 2094 behind. No wholesale transfer.",
+    "donor_overlap": {
+      "pr3045": "merged; 5/5 exact postimages on receiver",
+      "pr3006": "closed unmerged; 18 paths, 10 exact, 8 evolved, 0 absent; no bulk transplant"
+    },
+    "selector_candidate": {
+      "pr": 4380,
+      "head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "prior_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "current_receiver": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "relation": "3 ahead / 9 behind, diverged",
+      "exact_runs": [
+        49350451540,
+        49350451297,
+        49350468285,
+        49350468376
+      ],
+      "current_status": "product and RES-08 queued; RES-03 queued; RES-08 integrated source pending with zero jobs",
+      "selector_count": 83,
+      "new_done_ceu_ids": []
+    },
+    "current_head_actions": {
+      "pr_workflows": 23,
+      "queued": 12,
+      "pending": 3,
+      "skipped": 8,
+      "product_push_run": "NOT_FOUND",
+      "combined_status": "NO_CHECKS"
+    },
+    "release_effect": {
+      "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "release_status": "IN_PROGRESS",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false
+    },
+    "next_action": "Keep #4380 and all donor heads frozen until their exact runs are terminal. Inspect primary Windows/Linux logs, JUnit, checkout SHA and installed-wheel origin. Once terminal PASS, re-read the then-live #2204 receiver, apply only qualified source/test postimages, restore the complete selector union, and trigger a fresh exact-head product Source+Installed run. Do not merge cloud-handoff wholesale or promote CEUs from queued/skipped/source-only jobs.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...07ea1ff60795825f0aac30e6f75e126644024926",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/07ea1ff60795825f0aac30e6f75e126644024926...52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350468285"
+    ]
   }
 }
