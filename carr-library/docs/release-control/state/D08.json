@@ -6118,7 +6118,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T20:10:51.222Z",
+  "updated_utc": "2026-12-14T20:13:17.884Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -8859,7 +8859,7 @@
   },
   "res15_apstep34_d08_cross_dialog_integration_review_20261214": {
     "recorded_utc": "2026-12-14T20:07:10.459Z",
-    "status": "D08_CROSS_DIALOG_INTEGRATION_SOURCE_REVIEWED_SELECTOR_PRESENT_EXACT_GATES_QUEUED_RECEIVER_DIVERGED",
+    "status": "SUPERSEDED_REVIEW_RETRACTED_OLD_BE67_HEAD",
     "direction": "D08",
     "pr": 4399,
     "parent_pr": 4398,
@@ -8954,7 +8954,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49378442710",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49378442656",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/26df3ea86ea86811ff74daa61021c1972ec66347...be67d87fba86f7385daa5626db89f4ede267a200"
-    ]
+    ],
+    "review_correction": {
+      "corrected_comment_id": 7712280174,
+      "stale_reviewed_head": "be67d87fba86f7385daa5626db89f4ede267a200",
+      "stale_test_blob": "45600c9932fe489413b57dbe92d84f7a3ba629f3",
+      "finding": "Old one-file test monkeypatched devices_module.output_devices directly, bypassing the actual process-wide _INVENTORY_LOCK. Its fake inventory did not implement the expected already-running TimeoutError, so the lock-rejection assertion was not established and likely fails as written. Do not use its runs or count its test.",
+      "current_branch_head": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+      "current_test_blob": "81dcf157750fb13d96f7f27f606c4ea39e581bb8",
+      "current_branch_test_does_not_patch_output_devices": true,
+      "current_branch_patches": [
+        "_INVENTORY_LOCK",
+        "_winmm",
+        "_inventory"
+      ],
+      "current_branch_lock_test": "Exercises real output_devices() and process-wide lock; static contract review only, not pytest execution."
+    }
   },
   "res15_apstep28_d08_shared_enumerator_cross_dialog_regression_reconcile_20261214": {
     "status": "DESIGNATED_SHARED_ENUMERATOR_TEST_SUCCESSOR_PREPARED_PARENT_CI_PENDING",
@@ -9220,5 +9235,138 @@
       "carr-library/tests/audio/test_res08_adts_asf_stop_restore_composition.py"
     ],
     "next_action": "Wait for run 49380158766 on incomplete head 83c7 to reach terminal; do not count it and do not create another run yet. Then move the existing PR branch from expected head 83c7 to prepared commit 186ac7ea8d875b6e9a512e301d46216909afb875 with expected-head protection. Verify four-file diff against live receiver, then consume fresh exact-head RES-08 Linux/Windows logs and JUnit. No CEU status change. D08-C remains BLOCKED pending supported Windows hardware, actual device playback/Stop/retry, physical listening, keyboard and manual NVDA."
+  },
+  "res15_apstep69_d08_current_successor_review_and_timing_fix_20261214": {
+    "recorded_utc": "2026-12-14T20:13:17.884Z",
+    "status": "D08_CURRENT_PREPARED_SUCCESSOR_REVIEWED_TIMING_FIX_REQUIRED_EXACT_RUNS_QUEUED_PR_SUPERSEDED",
+    "scope": "Correct the stale #4399 head review and reconcile the current prepared D08 cross-dialog successor.",
+    "pr": 4399,
+    "pr_state": "closed_unmerged",
+    "branch": "resonance/product-completion-d08-inventory-cross-dialog-v2-20261214",
+    "head": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+    "parent": "d18553620d08872d4208fd271c3655f8777ce01a",
+    "relation_to_designated_parent": {
+      "ahead_by": 3,
+      "behind_by": 0
+    },
+    "test_blob": "81dcf157750fb13d96f7f27f606c4ea39e581bb8",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/playback_devices.py",
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/audio/test_playback_devices.py",
+      "carr-library/tests/ui/test_playback_controls.py"
+    ],
+    "test_review": {
+      "inventory_entry_point": "real playback_devices.output_devices() is exercised",
+      "monkeypatches": [
+        "_INVENTORY_LOCK",
+        "_winmm",
+        "_inventory"
+      ],
+      "bypasses_output_devices": false,
+      "expected_native_like_calls": 4,
+      "expected_peak_concurrency": 1,
+      "current_timing_issue": "first inventory release wait is 1.5 seconds while output_devices deadline is 2.0 seconds; scheduling-sensitive",
+      "source_contract": "process-wide nonblocking lock, release in finally, weakref-only dialog callback",
+      "execution": "NOT_RUN"
+    },
+    "designated_timing_fix": {
+      "sibling_commit": "6db4d003c34605672b49d86ff2c0174816499ef4",
+      "relation": "sibling of 9bd71 off d185536; not included in current head",
+      "patch": "patch devices_module.time.monotonic=lambda:0.0 and increase first inventory release wait to 5 seconds; adapt to current test function rather than blindly cherry-pick",
+      "exact_requalification_required": true
+    },
+    "exact_runs": [
+      {
+        "id": 49380521205,
+        "kind": "product Source+Installed",
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151977627564,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151977628248,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49380521244,
+        "kind": "RES-08",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151977616061,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          },
+          {
+            "id": 151977616609,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "superseded_old_runs": [
+      {
+        "id": 49378442710,
+        "status": "cancelled"
+      },
+      {
+        "id": 49378442656,
+        "status": "queued_stale_superseded"
+      }
+    ],
+    "parent_gates": [
+      {
+        "pr": 4397,
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "runs": [
+          49371979226,
+          49371979244
+        ],
+        "status": "queued"
+      },
+      {
+        "pr": 4393,
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "runs": [
+          49369257300,
+          49369257292
+        ],
+        "status": "queued"
+      }
+    ],
+    "live_receiver": {
+      "pr": 2204,
+      "head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "relation": "diverged; re-read changed paths after exact gates"
+    },
+    "acceptance": {
+      "D08_A": "DONE",
+      "D08_B": "DONE",
+      "D08_C": "BLOCKED",
+      "physical_output": "NOT_RUN",
+      "actual_play_stop_retry": "NOT_RUN",
+      "human_listening": "NOT_RUN",
+      "keyboard": "NOT_RUN",
+      "NVDA": "NOT_RUN"
+    },
+    "review_correction_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4399#issuecomment-7712280174",
+    "next_action": "Do not reopen or merge closed #4399. Keep #4397/#4393 exact heads frozen until their four gates terminate; inspect exact checkout SHA, primary logs, JUnit and installed-wheel origin. Then advance the same D08 lane to the designated prepared source successor, adapt the deterministic timing fix to the current cross-dialog test, and run fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D08-C remains blocked pending physical Windows output/playback/Stop/retry/listening/keyboard/NVDA evidence.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4399",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/6db4d003c34605672b49d86ff2c0174816499ef4",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521205",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521244"
+    ]
   }
 }
