@@ -177,21 +177,39 @@ class QueryActions:
                     and not frame.working and not getattr(frame, 'busy', False)
                     and not getattr(frame, '_closing', False))
 
+        def deliverable():
+            if not current():
+                return False
+            if frame.cancel_event.is_set():
+                frame.report(tr('Saved search cancelled. No results were displayed.'))
+                return False
+            return True
+
+        def reviewed_definition():
+            if not deliverable():
+                return False
+            definition = manager.get(expected.id)
+            if not deliverable():
+                return False
+            if definition != expected:
+                frame.report(tr('The saved search changed. Run its current definition again.'))
+                return False
+            return True
+
         def complete(rows):
             nonlocal settled
             if settled:
                 return
             settled = True
-            if not current():
-                return
-            if frame.cancel_event.is_set():
-                frame.report(tr('Saved search cancelled. No results were displayed.'))
-                return
-            if manager.get(expected.id) != expected:
-                frame.report(tr('The saved search changed. Run its current definition again.'))
+            if not reviewed_definition():
                 return
             from .desktop_app import format_topic_results
-            self.dialogs.show(frame, expected.name, format_topic_results(rows, tr=tr))
+            presentation = format_topic_results(rows, tr=tr)
+            # Another editor may commit while the formatter is running. Recheck
+            # the definition and delivery scope at the final presentation boundary.
+            if not reviewed_definition():
+                return
+            self.dialogs.show(frame, expected.name, presentation)
             if current():
                 frame.status.SetFocus()
 

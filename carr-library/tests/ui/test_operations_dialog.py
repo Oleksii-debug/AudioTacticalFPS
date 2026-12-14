@@ -384,3 +384,104 @@ def test_durable_policy_survives_terminal_presentation_failure_and_reopen(tmp_pa
     reopened_frame.finish()
     assert reopened.policy == selected and not reopened.busy
     reopened.dispose()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', [
+    'normal', 'primary', 'dispose', 'primary-dispose', 'destroy',
+    'primary-destroy', 'refusal', 'destroy-after', 'reentry', 'persistent-dispose',
+])
+def test_operations_modal_settlement_retains_exact_peer(mode, language, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from carr_library.ui import operations_dialog as module
+
+    primary = ValueError('primary modal')
+    secondary = OSError('private cleanup detail')
+    frame = SimpleNamespace(ui_language=language)
+    created, calls, queued = [], [], []
+    fault = [mode]
+    show = module.show_operations
+
+    def factory(owner):
+        class Peer:
+            live = True
+
+            def __init__(self):
+                self.controller = SimpleNamespace(refresh=lambda: None, dispose=self.dispose)
+
+            def __bool__(self):
+                return self.live
+
+            def CentreOnParent(self):
+                pass
+
+            def ShowModal(self):
+                calls.append('modal')
+                if fault[0] in ('primary', 'primary-dispose', 'primary-destroy'):
+                    raise primary
+                return 99
+
+            def dispose(self):
+                calls.append('dispose')
+                if fault[0] == 'persistent-dispose' or (
+                    fault[0] in ('dispose', 'primary-dispose') and calls.count('dispose') == 1
+                ):
+                    raise secondary
+
+            def Destroy(self):
+                calls.append('destroy')
+                # Match the real override: detach before native destruction.
+                self.dispose()
+                if fault[0] in ('destroy', 'primary-destroy'):
+                    raise secondary
+                if fault[0] == 'refusal':
+                    return False
+                if fault[0] == 'reentry':
+                    fault[0] = 'destroy'
+                    show(frame)
+                    raise secondary
+                self.live = False
+                if fault[0] == 'destroy-after':
+                    raise secondary
+                return True
+
+        peer = Peer()
+        created.append(peer)
+        return peer
+
+    monkeypatch.setattr(module, 'create_operations_dialog', factory)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(CallAfter=lambda *args: queued.append(args)))
+    if mode == 'normal':
+        assert show(frame) == 99
+    else:
+        expected = ValueError if mode.startswith('primary') else RuntimeError if mode == 'refusal' else OSError
+        with pytest.raises(expected) as caught:
+            show(frame)
+        if mode.startswith('primary'):
+            assert caught.value is primary
+            if mode != 'primary':
+                note = ('Task-view cleanup also failed.' if language == 'en' else
+                        'Також не вдалося завершити закриття вікна завдань.')
+                assert caught.value.__notes__ == [note]
+                assert 'private cleanup detail' not in caught.value.__notes__[0]
+        elif mode == 'refusal':
+            assert str(caught.value) == (
+                'The task view could not close. Retry to close the same window.' if language == 'en' else
+                'Не вдалося закрити вікно завдань. Повторіть команду, щоб закрити те саме вікно.')
+        else:
+            assert caught.value is secondary
+
+    assert len(created) == 1 and calls.count('destroy') == 1
+    peer = created[0]
+    if mode in ('destroy', 'primary-destroy', 'refusal', 'reentry', 'persistent-dispose'):
+        assert peer.live and frame._operations_cleanup_pending is peer
+        fault[0] = 'normal'
+        assert show(frame) is None
+        assert len(created) == 1 and not peer.live
+    else:
+        assert not peer.live
+    assert getattr(frame, '_operations_cleanup_pending', None) is None
+    assert not getattr(frame, '_operations_show_busy', False)
+    fault[0] = 'normal'
+    assert show(frame) == 99 and len(created) == 2 and not created[1].live
