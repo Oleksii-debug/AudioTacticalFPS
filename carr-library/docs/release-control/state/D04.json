@@ -4227,6 +4227,51 @@
         "next_action": "Consume natural integrated product qualification 49252449263 and exact #4212 successor 49243434910; coordinate backend selector with existing #4167, no duplicate CI or merge. Preserve D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED.",
         "updated_utc": "2026-12-14T09:14:44Z",
         "whole_criterion_promoted": false
+      },
+      "res04_4212_pause_phase_terminal_receipt_20261214": {
+        "status": "HISTORICAL_SCOPED_SOURCE_PASS_SUCCESSOR_PENDING",
+        "candidate_sha": "a3ff30210b0df8dc6fb8e6c04bbf9c4fe960c98c",
+        "observed_product_sha": "94d56ced36757ad4b8c65341c0cc962821c4ed8e",
+        "successor_sha": "a44cec238f6e826d125ba118f4bc32a430682770",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4212#issuecomment-7695943525",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49226431497/job/151439842457",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49226431497/job/151439842748",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49226431497/artifacts/16737176733",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49226431497/artifacts/16736998963"
+        ],
+        "verified_scope": "Original exact predecessor source checkout, strict primary logs on Ubuntu and Windows each 393 passed (2 preview, 50 operation progress, 341 recording dialog) plus 10 subtests, 0 failure/skip/nonzero. All 12 pause-phase regressions explicitly pass. Artifact upload digests match API metadata; ZIP bytes not independently rehashed. Product retains two original dialog/test preimages exactly but recording backend, monitor and source gate changed. GitHub mergeable false, no proven file conflict. #4167 composed selector already includes backend reopen and monitor; dialog AST fixture explicitly needs source checkout, not installed selector. No current successor, native/physical/manual or whole CEU acceptance.",
+        "artifacts": [
+          {
+            "id": 16737176733,
+            "sha256": "3777774fb5aee33c2b7a5a008d8cbf97bd17db4672d944f6780d62515c48b2a4",
+            "bytes": 7851
+          },
+          {
+            "id": 16736998963,
+            "sha256": "aaa060fcf4d638ff02934ff6f580001be073fa01a90ed560ee219f37e7f5f615",
+            "bytes": 7994
+          }
+        ],
+        "receiver_preimages": {
+          "carr-library/src/carr_library/ui/recording_dialog.py": "f684bfbe1ca67acf30e1b27495c2e7020651ca69",
+          "carr-library/tests/ui/test_recording_dialog.py": "e720394bafd2433ebb8a7ba0fb17fee613679af5"
+        },
+        "changed_dependencies": {
+          "carr-library/src/carr_library/audio/recording.py": "ff5775c23209ea6fda4082744e0d3504fae8beb9",
+          "carr-library/src/carr_library/audio/recording_monitor.py": "ddd57a58ad137017b5a4886a531b7c5b107dae5c",
+          ".github/workflows/res04-recording-preview-source.yml": "68b3895513a2db63d7c52f920a1ef2fbd1d20f99"
+        },
+        "pending_pr": 4212,
+        "pending_run": [
+          49243434910,
+          49266678699,
+          49267445772
+        ],
+        "blocker": "Exact successor source jobs remain queued, current product qualification pending. D04-B actual supported input endpoint and D04-C physical/monitoring/manual NVDA/independent listening unchanged. Other reviewed unfinished gates require existing owners, quality, physical, rights or final prerequisites.",
+        "next_action": "Consume exact #4212 successor 49243434910 and current product natural source 49266678699; reconcile changed backend/monitor/source workflow and mergeability on fresh parent only after qualification. Retain source-only AST fixture in dedicated gate; consume existing #4167 composed gate 49267445772 without duplicate selector/CI. No final package or whole CEU promotion.",
+        "updated_utc": "2026-12-14T10:42:42Z",
+        "whole_criterion_promoted": false
       }
     },
     {
