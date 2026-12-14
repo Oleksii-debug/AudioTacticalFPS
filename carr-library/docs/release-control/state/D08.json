@@ -7192,5 +7192,67 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res15_d08_playback_cleanup_precedence_successor_20261214": {
+    "status": "PREPARED_SUCCESSOR_PROCESS_CONTROL_PRECEDENCE_FIX_LOCAL_REPLAY_PASS_EXACT_CI_NOT_RUN",
+    "recorded_utc": "2026-12-14T16:48:03.125Z",
+    "original_pr": 4359,
+    "original_branch": "resonance/res08-qualification-output-identity-rebind-apstep19-20261214",
+    "original_base_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "original_head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "original_run": {
+      "id": 49333691539,
+      "status": "QUEUED",
+      "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "windows_job": 151809571611,
+      "linux_job": 151809572021
+    },
+    "prepared_branch": "resonance/res08-playback-cleanup-primary-20261214",
+    "prepared_base_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "prepared_head_sha": "1abbdf149fa875437efc954a38f3ba330045b4ef",
+    "prepared_commits": [
+      {
+        "sha": "2500c4695a61b4d4d4f077b710673b99e711b51f",
+        "path": "carr-library/src/carr_library/audio/playback.py",
+        "preimage": "0971ae848b28fbd59a0ef25572c864b72f5955a0",
+        "postimage": "3f4cc660549b4b1de0cc5dcbed90ab2bd8c1115a"
+      },
+      {
+        "sha": "1abbdf149fa875437efc954a38f3ba330045b4ef",
+        "path": "carr-library/tests/audio/test_playback.py",
+        "preimage": "32452e0b876c9d3cd768be7365e5404cefd08478",
+        "postimage": "49d79889cb00b3c0987f4ac09354a4a1242efc35"
+      }
+    ],
+    "finding": "_WinMMBackend.__init__ catches BaseException, calls self.close(), then wraps an ordinary cleanup exception in _PlaybackCleanupError. When a user process-control signal (KeyboardInterrupt/SystemExit/GeneratorExit) is primary and native waveOutReset cleanup fails ordinarily, the wrapper masks the primary signal. close() correctly retains the exact backend in _UNRELEASED_DEVICES, so the native resource remains protected; the defect is loss of the primary control signal.",
+    "fix": "Preserve a primary non-Exception BaseException, attach cleanup failure with add_note and chain it. If the primary is ordinary but cleanup raises process-control, propagate cleanup process-control and attach the original initialization failure. Preserve existing _PlaybackCleanupError behavior when both are ordinary exceptions.",
+    "regression_cases": [
+      "KeyboardInterrupt/SystemExit/GeneratorExit immediately after successful waveOutOpen plus waveOutReset error: original signal remains raised, cleanup failure is a note, exact backend stays retained, a new open is blocked, and the retained backend can close after reset recovery.",
+      "Ordinary waveOutGetID failure followed by KeyboardInterrupt during reset: cleanup process-control remains raised with original initialization error as a note; exact retained backend can be closed after reset recovery."
+    ],
+    "local_replay": {
+      "status": "PASS",
+      "cases": 4,
+      "fail": 0,
+      "scope": "Isolated Python 3.13.5 exception-ordering replay of the exact new precedence logic: three primary process-control classes plus cleanup process-control over ordinary primary. Not full repository pytest and not native Windows."
+    },
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "changed_files": 2,
+      "source_additions": 9,
+      "source_deletions": 3,
+      "test_additions": 101
+    },
+    "verified_scope": "Created a detached successor branch from exact PR #4359 head e8e059da10129d1adecd5def42b81f63439dcb3e without moving the original PR branch or its queued CI. Updated only playback.py and test_playback.py. Re-read both exact branch blobs and confirmed the fix and two new regression functions are present. Existing #4359 exact run 49333691539 remains QUEUED on the original unchanged head. No full source pytest, Windows native driver, installed-wheel, physical audio, manual NVDA or CEU acceptance is claimed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2500c4695a61b4d4d4f077b710673b99e711b51f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1abbdf149fa875437efc954a38f3ba330045b4ef",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539"
+    ],
+    "next_action": "Do not move PR #4359 while run 49333691539 is queued. Consume its exact Windows and Linux source jobs and inspect primary logs/JUnit. If terminal PASS, advance the same PR branch to the prepared successor using expected-head protection, reconcile the one-commit live receiver advance to f11e5c9c51bac7b92a19d07dbea22ff27e3a2643, preserve all six existing playback paths, and run a fresh exact dual-OS source qualification. After source acceptance, compose tests/audio/test_playback.py into the current receiver PRODUCT_REQUIRED_SUITES; tests/audio/test_playback_devices.py and tests/audio/test_media_conversion.py are also absent from the current product selector and need justified installed-wheel coverage. Keep D08-C physical listening/manual NVDA BLOCKED.",
+    "blocker": "Original exact source CI is queued. Prepared successor has not run full pytest. Receiver product run 49337382119 was cancelled before jobs materialized. Physical playback/listening and manual NVDA remain NOT_RUN."
   }
 }
