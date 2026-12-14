@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T20:15:09.776Z",
+  "updated_utc": "2026-12-14T20:20:36.404Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12213,5 +12213,48 @@
     "next_action": "Consume 49383376659 source/native and 49383376684 dual-OS source on exact successor, verify primary logs/test selectors; ensure permanent dual-OS coverage of both new UI modules (coordinate with #4224, no duplicate selector). Check current receiver and independent review before ordinary reception of #4233. Preserve #4224/#4278 exact heads pending terminal CI.",
     "updated_utc": "2026-12-14T20:16:22Z",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep32_d15_live_receiver_advanced_20261214": {
+    "recorded_utc": "2026-12-14T20:20:36.404Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-d7vz66j%3Achat%3Ageneration-2:31]",
+    "previous_receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "live_receiver_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+    "product_run": {
+      "id": 49383207228,
+      "status": "pending",
+      "head_sha": "bb3a133f9fc2fa7be0856a79bfe5033ba0c0acb5",
+      "jobs": []
+    },
+    "designated_pr": 4308,
+    "pr_head": "2c757807560996063cc76dac582fe86d5e3826e7",
+    "recorded_base_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "exact_head_runs": [
+      {
+        "id": 49382270709,
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7"
+      },
+      {
+        "id": 49382270766,
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7"
+      },
+      {
+        "id": 49382270695,
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7"
+      },
+      {
+        "id": 49382270724,
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7"
+      },
+      {
+        "id": 49382270775,
+        "status": "queued",
+        "head_sha": "2c757807560996063cc76dac582fe86d5e3826e7"
+      }
+    ],
+    "next_action": "Do not receive #4308 onto the receiver yet. Consume all five exact-head runs, then re-read all four source/test preimages at live receiver bb3a133; current PR head 2c757 is based on stale 26df3. Recompose only the four paths and the corrected close-only owner expectation onto bb3a133 with expected-head protection. Require fresh exact-head RES-12 workflows and product Source+Installed qualification after the current product run 49383207228 terminates. Do not mark D15/Plan7 complete."
   }
 }
