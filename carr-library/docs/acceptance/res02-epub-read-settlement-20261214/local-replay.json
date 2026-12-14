@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-14",
+  "scope": "D02-A / D16-A: EPUB metadata cancellation and successful read-context settlement; no new CEU",
+  "base": "94d56ced36757ad4b8c65341c0cc962821c4ed8e",
+  "source_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+  "test_blob": "be70e41d9a6c1dbb8c67de7bd82bff21fda3b482",
+  "local": {
+    "runtime": "CPython 3.13.5, Linux; exact extracted functions and metadata validator; controlled selection/read-context boundary; actual read-only Unicode-path SQLite file with two revisions",
+    "baseline": {
+      "passed": 4,
+      "failed": 7
+    },
+    "fixed": {
+      "passed": 11,
+      "failed": 0
+    },
+    "navigation": {
+      "baseline": "0 PASS/4 FAIL",
+      "fixed": "4 PASS/0 FAIL"
+    },
+    "delivery": {
+      "baseline": "4 PASS/3 FAIL",
+      "fixed": "7 PASS/0 FAIL"
+    },
+    "original_nav_fnv64": "fcb1973678453e9f",
+    "original_delivery_fnv64": "af2a1687c057ccdc",
+    "fixed_nav_fnv64": "5f540fb7f3704dd2",
+    "fixed_delivery_fnv64": "a03b20864201ea54",
+    "script_sha256": "753234c444e48ee05640641ad46316308bee1c9578e04de63871598e2ab8fe43",
+    "log_sha256": "6c0152911abf5a6771d9cfb24b44868747586a40a8a3ca2c19828770bc912a1b",
+    "checks": [
+      "four label collections stop before second label; global warnings never publish after Stop",
+      "open and chapter delivery Stop after context close",
+      "historical row Stop precedes geometry diagnostic",
+      "close-only failure identity retained and normal retry",
+      "original SQLite bytes unchanged, PRAGMA integrity_check ok"
+    ],
+    "limitations": "First replay harness had an unbound class fixture variable; corrected harness rerun on both unchanged and fixed slices. Full repository source suite, Windows, actual NVDA, physical and final release NOT_RUN."
+  },
+  "qualification": "Existing res02-source-reading.yml selects test_res02_epub_contents_admission.py, branch resonance/res02-source-*; no workflow modification or duplicate dispatch."
+}

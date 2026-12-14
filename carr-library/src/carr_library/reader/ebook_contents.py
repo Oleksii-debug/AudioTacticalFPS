@@ -40,10 +40,19 @@ def _label(value, *, empty=False, limit=4096):
     return value
 
 
-def _warnings(value, *, limit=1000):
+def _labels(values, *, limit=4096, cancelled=lambda: False):
+    checked = []
+    for item in values:
+        _check_cancelled(cancelled)
+        checked.append(_label(item, limit=limit))
+    _check_cancelled(cancelled)
+    return checked
+
+
+def _warnings(value, *, limit=1000, cancelled=lambda: False):
     if not isinstance(value, (list, tuple)) or len(value) > limit:
         raise ValueError('Invalid electronic-book extraction warnings.')
-    return [_label(item, limit=1024) for item in value]
+    return _labels(value, limit=1024, cancelled=cancelled)
 
 
 def _descriptions(entries):
@@ -92,8 +101,8 @@ def _navigation(value, *, cancelled=lambda: False):
         chapters.append(dict(ordinal=ordinal, title=_label(record.get('title')),
             member=_label(record.get('member')), linear=record['linear'],
             characters=record['characters'], text_sha256=record['text_sha256'],
-            headings=checked_headings, warnings=_warnings(record.get('warnings', [])),
-            image_descriptions=[_label(item) for item in descriptions]))
+            headings=checked_headings, warnings=_warnings(record.get('warnings', []), cancelled=cancelled),
+            image_descriptions=_labels(descriptions, cancelled=cancelled)))
 
     def links(rows, *, grouping=False):
         nonlocal navigation_count
@@ -138,13 +147,13 @@ def _navigation(value, *, cancelled=lambda: False):
         items = hints.get(key, [])
         if not isinstance(items, (list, tuple)) or len(items) > 100:
             raise ValueError('Invalid electronic-book metadata hint values.')
-        metadata[key] = [_label(item) for item in items]
+        metadata[key] = _labels(items, cancelled=cancelled)
     _check_cancelled(cancelled)
     return dict(version=1, chapters=chapters, toc=toc, page_hints=page_hints,
                 metadata_hints=metadata,
                 # Legacy settings permit 1000 warnings; the honest fallback
                 # adds one local notice without changing that stored contract.
-                warnings=_warnings(value.get('warnings', []), limit=1001))
+                warnings=_warnings(value.get('warnings', []), limit=1001, cancelled=cancelled))
 
 
 def _alternatives(values):
@@ -323,7 +332,8 @@ def open_ebook(app, workspace, edition, *, authorized_topic=None, cancelled=lamb
     with app.read(workspace) as db:
         book, _ = _selected(app, db, workspace, edition, None,
                            authorized_topic=authorized_topic, cancelled=cancelled)
-        return book
+    _check_cancelled(cancelled)
+    return book
 
 
 def read_chapter(app, workspace, edition, revision, ordinal, *, authorized_topic=None,
@@ -349,7 +359,10 @@ def read_chapter(app, workspace, edition, revision, ordinal, *, authorized_topic
         if baseline != revision:
             _check_cancelled(cancelled)
             original = _section_row(db, baseline, ordinal)
+            _check_cancelled(cancelled)
             if original is None or type(original[4]) is not int or tuple(original) != tuple(row):
                 raise ValueError('The extracted chapter differs from its original extraction.')
         _check_cancelled(cancelled)
-        return dict(chapter, raw_text=row[0], revision=revision, verified=False)
+        result = dict(chapter, raw_text=row[0], revision=revision, verified=False)
+    _check_cancelled(cancelled)
+    return result
