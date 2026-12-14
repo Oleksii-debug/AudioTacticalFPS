@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T18:07:50.689Z",
+  "updated_utc": "2026-12-14T18:10:00Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7909,8 +7909,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
-  }
-,
+  },
   "res08_pr3006_pr3045_three_way_extent_reconciliation_20261214": {
     "recorded_utc": "2026-12-14T18:07:50.689Z",
     "status": "PR3006_CORE_CODE_ALREADY_CARRIED_TESTS_DIVERGED_UNDER_NEW_EXTENT_CONTRACT",
@@ -8047,6 +8046,93 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...4cf231eb2c3143fe894aea068e99b10e0601ce08",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540"
+    ]
+  },
+  "res08_apstep31_live_aiff_contract_reconciliation_20261214": {
+    "status": "LIVE_TREE_RECHECK_REJECTS_STALE_AVAILABLE_DURATION_ACTION",
+    "recorded_utc": "2026-12-14T18:10:00Z",
+    "supersedes": "The prior next_action in res08_pr3006_pr3045_three_way_extent_reconciliation_20261214 that called for adding available_duration_seconds.",
+    "three_way": {
+      "common_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "donor_pr": 3006,
+      "donor_head": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "changed_paths": 18,
+      "exact_blobs": 10,
+      "evolved_blobs": 8,
+      "receiver_absent": 0,
+      "exact_paths": [
+        "carr-library/scripts/windows_playback_controls_smoke.py",
+        "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+        "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+        "carr-library/tests/audio/test_res08_aiff_sound_extent.py",
+        "carr-library/tests/audio/test_res08_duration_disclosure.py",
+        "carr-library/tests/audio/test_res08_long_conversion.py",
+        "carr-library/tests/audio/test_res08_rf64_unknown_outer.py",
+        "carr-library/tests/audio/test_res08_rf64_virtual_extent.py",
+        "carr-library/tests/audio/test_res08_riff_unknown_outer.py",
+        "carr-library/tests/ui/test_res08_overlay_intent.py"
+      ],
+      "evolved_paths": [
+        ".github/workflows/res08-source-qualification.yml",
+        "carr-library/src/carr_library/audio/media_worker.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/studio_labels.py",
+        "carr-library/tests/audio/test_media_conversion.py",
+        "carr-library/tests/audio/test_res08_asf_extent.py",
+        "carr-library/tests/audio/test_res08_declared_extent.py",
+        "carr-library/tests/audio/test_res08_mp3_extent.py"
+      ]
+    },
+    "pr3045": {
+      "merged": true,
+      "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "changed_paths": 5,
+      "exact_postimages": 5,
+      "absent": 0
+    },
+    "actual_aiff_contract": {
+      "test_path": "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+      "receiver_blob": "9c1bbddb88570932177e28bb02d25af9c3b80fbc",
+      "donor_blob": "9c1bbddb88570932177e28bb02d25af9c3b80fbc",
+      "test_functions": [
+        "test_aiff_comm_extent (line 63; valid/shortened/offset)",
+        "test_compressed_aifc_not_treated_as_linear_pcm (line 85)"
+      ],
+      "worker_path": "carr-library/src/carr_library/audio/media_worker.py",
+      "worker_blob": "6d9bfdc43ef5fef182f8add915990c5580cd4179",
+      "worker_functions": [
+        "_check_aiff_sound_extent (line 433)",
+        "check_declared_extent (line 493)",
+        "probe_aiff_extent (line 591)"
+      ],
+      "behavior": "COMM supplies the declared fixed-width PCM frame count; SSND offset and payload bounds are checked; a short PCM payload is rejected.",
+      "correction": "The claimed test_aiff_comm_chunk_declared_frames_are_not_clamped_to_data_chunk and audio_extent.py path do not exist at the inspected receiver. available_duration_seconds is not present in the fetched 95-line test file. Do not add that assertion without identifying a real API and fixture."
+    },
+    "product_selector": {
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "workflow_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+      "selector_path": "tests/audio/test_res08_aiff_comm_extent.py",
+      "occurrences": 1
+    },
+    "decision": "Do not transplant #3006 or #3045. Do not add the stale available_duration_seconds assertion. Preserve the exact current AIFF test and production implementation.",
+    "pending": {
+      "product_run": 49350451540,
+      "res08_source_run": 49350451297,
+      "status": "QUEUED",
+      "new_done_ceu_ids": [],
+      "whole_criterion_promoted": false
+    },
+    "next_action": "Consume runs 49350451540 and 49350451297 on exact head 52b7afafdb1a8c4284b08e39559d72b43dbb179b. Inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Change the AIFF contract only if exact receipts or a fresh reproducible fixture demonstrate a real mismatch.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d51f87eebcf2406aea7341f38c6686ce32a051da/carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d51f87eebcf2406aea7341f38c6686ce32a051da/carr-library/src/carr_library/audio/media_worker.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/product-completion-live-ceu-union-83-20261214/.github/workflows/resonance-product-completion.yml",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
     ]
   }
 }
