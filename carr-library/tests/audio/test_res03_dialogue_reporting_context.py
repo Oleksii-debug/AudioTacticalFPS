@@ -199,3 +199,141 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
     assert source[first.start:first.end] == first.raw
     assert 'Narrator: ' + stage in approved_script(
         source, proposal, (role, proposal.turns[1].suggested_role))
+
+
+# The legacy marker classifier remains generic; the ordinary editable review
+# now offers a literal explicit name where both reporting boundaries agree.
+# These authored cases are not a blind quality benchmark.
+@pytest.mark.parametrize('source,expected', (
+    ('Lena Brooks said, “Open the gate.”', 'Lena Brooks'),
+    ('Lena said: “Open the gate.”', 'Lena'),
+    ('“Which road?” asked D’Arcy.', 'D’Arcy'),
+    ('Орися запитала: «Де ліхтар?»', 'Орися'),
+    ('«Зачекай», — відповіла Марія Коваль.', 'Марія Коваль'),
+    ('— Wait! — exclaimed Sam Lee.', 'Sam Lee'),
+    ('Mara asked, “Ready?” said Mara.', 'Mara'),
+    ('Mara asked, “Ready?” said Nora.', 'Dialogue'),
+    ('He said, “Go now.”', 'Dialogue'),
+    ('— Where are we?', 'Dialogue'),
+    ('The King said, “Wait.”', 'Dialogue'),
+    ('That said, “Open the gate.”', 'Dialogue'),
+    ('Well said, “Open the gate.”', 'Dialogue'),
+    ('Той сказав: «Зачекай.»', 'Dialogue'),
+    ('Та сказала: «Зачекай.»', 'Dialogue'),
+    ('After the storm, Mara asked, “Are we safe?”', 'Dialogue'),
+))
+def test_explicit_report_review_role(source, expected):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert turn.suggested_role == 'Dialogue'
+    assert turn.review_role == expected
+    assert turn.raw == source[turn.start:turn.end]
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    # Choosing the prefill is still an explicit reviewed action.
+    copy = approved_script(source, proposal, (turn.review_role,))
+    assert expected + ': ' + turn.spoken in copy
+    # User correction remains authoritative, even for a named prefill.
+    assert 'Corrected: ' + turn.spoken in approved_script(source, proposal, ('Corrected',))
+
+
+def test_review_role_does_not_infer_pronouns_or_non_names():
+    from carr_library.audio.dialogue_suggestions import Turn
+    for before, after in (
+        ('Never said,', ''), ('No One said,', ''), ('', 'said Nobody.'),
+        ('Ніхто сказав:', ''), ('Вона сказала:', ''),
+        ('Mara said,', 'she replied.'), ('Narrator said,', ''),
+        ('A' * 81 + ' said,', ''), ('', 'Mara said, and she left.'),
+        ('', 'Said Asked.'), ('Chapter said,', ''),
+    ):
+        turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
+        assert turn.review_role == 'Dialogue'
+    turn = Turn(1, 0, 0, '', 'Wait.', 'Explicit role', 'Never said,', '')
+    assert turn.review_role == 'Explicit role'
+
+
+def test_named_review_prefill_does_not_change_source_or_approve_automatically(tmp_path):
+    source = 'Lena Brooks said, “Open the gate.”\r\n— Why?'
+    private = tmp_path / 'private'
+    private.mkdir()
+    controller = StudioController(private_root=private)
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert [turn.review_role for turn in proposal.turns] == ['Lena Brooks', 'Dialogue']
+    assert controller.script == source
+    controller.approve_dialogue_suggestions(proposal, ('Lena Brooks', 'Other'))
+    assert controller.draft.source_text == source
+    expected = controller.plan()
+    path = tmp_path / 'named-prefill.json'
+    controller.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == expected
+
+
+@pytest.mark.parametrize('clause', (
+    'As said:', 'Thus said:', 'Indeed said:', 'Later said:', 'Finally said:', 'First said:',
+    'Так сказав:', 'Тож сказав:', 'Отже сказав:', 'Однак сказав:',
+    'Але сказала:', 'Як сказав:', 'Коли сказала:', 'Нарешті сказала:',
+    'Врешті сказав:', 'Після сказав:',
+    'Today said:', 'Yesterday said:', 'Tomorrow said:',
+    'Сьогодні сказав:', 'Учора сказав:', 'Вчора сказала:', 'Завтра сказала:',
+    'Tonight said:', 'Soon said:', 'Незабаром сказав:', 'Вранці сказала:',
+    'Увечері відповів:', 'Нині мовив:', 'Пізніше запитав:', 'Зараз сказав:',
+    'Recently said:', 'Earlier said:', 'Previously said:', 'Once said:', 'At Last said:', 'Meanwhile said:',
+    'Невдовзі сказав:', 'Нещодавно сказав:', 'Щойно сказав:', 'Раніше сказав:',
+))
+def test_review_role_rejects_discourse_and_temporal_prefills(clause):
+    from carr_library.audio.dialogue_suggestions import Turn
+    turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', clause, '')
+    assert turn.review_role == 'Dialogue'
+
+@pytest.mark.parametrize('source', (
+    'Today said, “Open the gate.”',
+    'Yesterday said, “Open the gate.”',
+    'Tomorrow said, “Open the gate.”',
+    'Today said: “Open the gate.”',
+    'Yesterday said: “Open the gate.”',
+    'Tomorrow said: “Open the gate.”',
+    'Tonight said, “Open the gate.”',
+    'Soon said, “Open the gate.”',
+    'Recently said, “Open the gate.”',
+    'Earlier said, “Open the gate.”',
+    'Previously said, “Open the gate.”',
+    'Once said, “Open the gate.”',
+    'At Last said, “Open the gate.”',
+    'Meanwhile said, “Open the gate.”',
+    '“Open the gate.” said Recently.',
+    '“Open the gate.” said Earlier.',
+    '“Open the gate.” said Previously.',
+    '“Open the gate.” said Once.',
+    '“Open the gate.” said At Last.',
+    '“Open the gate.” said Meanwhile.',
+    'Сьогодні сказав: «Відчини ворота.»',
+    'Учора сказав: «Відчини ворота.»',
+    'Вчора сказала: «Відчини ворота.»',
+    'Завтра сказала: «Відчини ворота.»',
+    'Незабаром сказав: «Відчини ворота.»',
+    'Вранці сказала: «Відчини ворота.»',
+    'Увечері відповів: «Відчини ворота.»',
+    'Нині мовив: «Відчини ворота.»',
+    'Пізніше запитав: «Відчини ворота.»',
+    'Зараз сказав: «Відчини ворота.»',
+    'Невдовзі сказав: «Відчини ворота.»',
+    'Нещодавно сказав: «Відчини ворота.»',
+    'Щойно сказав: «Відчини ворота.»',
+    'Раніше сказав: «Відчини ворота.»',
+    '«Відчини ворота.» сказав Невдовзі.',
+    '«Відчини ворота.» сказав Нещодавно.',
+    '«Відчини ворота.» сказав Щойно.',
+    '«Відчини ворота.» сказав Раніше.'
+))
+def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 1
+    turn = proposal.turns[0]
+    assert turn.suggested_role == 'Dialogue'
+    assert turn.review_role == 'Dialogue'
+    assert turn.raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
