@@ -4547,7 +4547,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T13:50:11.217Z",
+  "updated_utc": "2026-12-14T14:17:13.032Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4710,5 +4710,75 @@
       "NVDA and keyboard acceptance"
     ],
     "ceu_promotion": false
+  },
+  "res15_d04_monitor_process_control_receiver_preflight_apstep17_20261214": {
+    "status": "SOURCE_CANDIDATE_EXACT_HEAD_DUAL_OS_CI_QUEUED",
+    "gate": "D04-B",
+    "pr": 4340,
+    "donor_head_sha": "e8c0f7d8c32d75f8c6598f953e4567d4ca9c96b1",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "merge_base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "compare": {
+      "status": "diverged",
+      "candidate_ahead_by": 3,
+      "receiver_ahead_by": 4,
+      "changed_paths": 3
+    },
+    "paths": {
+      ".github/workflows/res04-native-recording-reserve.yml": {
+        "receiver_blob": "9d24562569dbb8372cc673d6d1e3ebe96c077b68",
+        "donor_blob": "b9f83f9661d2f1432f86eccbf064c143b078864f"
+      },
+      "carr-library/src/carr_library/audio/recording_monitor.py": {
+        "receiver_blob": "ddd57a58ad137017b5a4886a531b7c5b107dae5c",
+        "donor_blob": "7817554c5a068ed939e3d79bc11cc0d28d4d5289"
+      },
+      "carr-library/tests/audio/test_recording_monitor.py": {
+        "receiver_blob": "d7748b2482613c2ba0ff8ed39acdc3a1803b6dc1",
+        "donor_blob": "c3f1268046eb820af712b6dbc512fc1a7bc8adfa"
+      }
+    },
+    "exact_head_runs": [
+      {
+        "id": 49303368649,
+        "event": "push",
+        "jobs": [
+          {
+            "id": 151701296807,
+            "os": "Ubuntu",
+            "status": "QUEUED"
+          },
+          {
+            "id": 151701297377,
+            "os": "Windows",
+            "status": "QUEUED"
+          }
+        ]
+      },
+      {
+        "id": 49303381984,
+        "event": "pull_request",
+        "jobs": [
+          {
+            "id": 151701344533,
+            "os": "Windows",
+            "status": "QUEUED"
+          },
+          {
+            "id": 151701345423,
+            "os": "Ubuntu",
+            "status": "QUEUED"
+          }
+        ]
+      }
+    ],
+    "verified_scope": "The exact current receiver delta is only these three paths; the other 11 historical PR paths are already present on the receiver. The three current receiver preimages are identical to the merge-base/base blobs. Production changes narrow cleanup exception handling from BaseException to Exception in RecordingMonitor.open and RecordingMonitorTap.poll, so KeyboardInterrupt/SystemExit/GeneratorExit propagate while the native/reader retained owner remains available for explicit close retry. Six regression cases cover all three process-control classes across both cleanup paths. No exact-head CI PASS yet. Physical microphone, installed/native playback, listening and NVDA remain NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e8c0f7d8c32d75f8c6598f953e4567d4ca9c96b1",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303368649",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303381984"
+    ],
+    "next_action": "Consume all four exact-head jobs from runs 49303368649 and 49303381984, require terminal PASS and inspect primary logs/JUnit. Re-read the three receiver preimages at the current #2204 head and receive only these three paths with expected-head protection. Keep D04-B and D04-C open until actual native microphone capture/playback, installed app and manual NVDA/listening evidence are recorded."
   }
 }
