@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:43:00Z",
+  "updated_utc": "2026-12-14T15:46:02.292Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10500,5 +10500,61 @@
       "installed_origin": "ci_check --installed imports/validates carr_library in the same interpreter before pytest; test resolves installed file_publication.py; source mode uses checkout.",
       "comment": 7704590903
     }
+  },
+  "latest_apstep25_execution": {
+    "at": "2026-12-14T15:46:02.292Z",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf"
+    },
+    "donor": {
+      "pr": 3933,
+      "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+      "source_lock_blob": "24280854bb4b2b624dca2a13c62a31316d7e5c3a",
+      "review_id": 6333997098
+    },
+    "pin_preflight": {
+      "exact_count": 8,
+      "absent": [
+        "src/carr_library/p8_resource_transform.py",
+        "src/carr_library/semantic_p8_registry.py",
+        "scripts/prepare_p8_qwen3_scoring_head.py"
+      ],
+      "evolved": [
+        {
+          "path": "src/carr_library/audio/windows_job.py",
+          "donor_blob": "fc5bcf60292fe070a0ea17c93fad35d17697dd5e",
+          "receiver_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+        }
+      ],
+      "exact": [
+        "src/carr_library/file_publication.py",
+        "packaging/wheel-notices/flatbuffers-LICENSE.txt",
+        "src/carr_library/__init__.py",
+        "src/carr_library/offline_policy.py",
+        "src/carr_library/audio/__init__.py",
+        "src/carr_library/audio/cleanup.py",
+        "src/carr_library/audio/capture_types.py",
+        "src/carr_library/installation_lease.py"
+      ]
+    },
+    "reseal_dependency": {
+      "path": "src/carr_library/file_publication.py",
+      "donor3933_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "receiver_preimage_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "PR4324_head": "da4069177a307a67f5e945e047b25af37e491a89",
+      "PR4324_postimage_blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+      "action": "after #4324 is received, update source-lock source_files SHA256 and prepare_p8_windows.py LOCK_SHA256 against the composed postimage"
+    },
+    "gates": {
+      "run3933": 49289548082,
+      "status3933": "QUEUED",
+      "jobs3933": 0,
+      "run4324": 49263650054,
+      "status4324": "QUEUED",
+      "jobs4324": 0
+    },
+    "scope": "preliminary baseline only; no files copied, no merge, no CEU status change; repeat the complete 12-pin and 14-path readback after both donor gates are terminal PASS"
   }
 }
