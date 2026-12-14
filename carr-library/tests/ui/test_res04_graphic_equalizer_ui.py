@@ -900,3 +900,175 @@ def test_preset_load_requires_settled_picker_without_revoking_prior_review(
     assert RoleEffectEditor(result).effects('Narrator') == new.effects
     assert seen == [old_path, new_path]
     assert [path.read_bytes() for path in (old_path, new_path)] == originals
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refuse', 'parent-cancel'])
+def test_builtin_picker_requires_settled_selection(preset_file_peer, tmp_path, language, boundary):
+    from carr_library.audio.builtin_effect_presets import builtin_effect_presets
+    from carr_library.audio.effect_editing import save_preset
+    from carr_library.research.export_file import capture_export_destination
+
+    wx, _, selection = preset_file_peer
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'prior.json'
+    old = graphic_equalizer_preset((2,) + (0,) * 9, name='Prior review')
+    save_preset(target, old, private_root=root,
+                approval=capture_export_destination(target, private_root=root))
+    before = target.read_bytes()
+    selection.path = target
+    mode = boundary
+    settled, late = [], []
+
+    def picker(parent, *args, **kwargs):
+        def destroy():
+            settled.append(mode)
+            if mode == 'parent-cancel':
+                parent.EndModal(wx.ID_CANCEL)
+            return mode != 'refuse'
+        return SimpleNamespace(ShowModal=lambda: wx.ID_OK, GetSelection=lambda: 0,
+                               SetName=lambda label: None, Destroy=destroy)
+
+    wx.SingleChoiceDialog = picker
+    source = 'Exact words.'
+    editor = RoleEffectEditor(source)
+
+    def ready(dialog, controls, buttons, status):
+        _click_outer(wx, buttons, 'load_preset')
+        assert buttons['apply_preset'].enabled and old.name in controls['preset_preview'].GetValue()
+        for control, name in ((controls['preset_preview'], 'ChangeValue'),
+                              (controls['preset_name'], 'ChangeValue'),
+                              (buttons['apply_preset'], 'Enable'), (status, 'SetFocus')):
+            method = getattr(control, name)
+            def checked(*args, method=method, name=name):
+                if not dialog.IsModal():
+                    late.append(name)
+                return method(*args)
+            setattr(control, name, checked)
+        _click_outer(wx, buttons, 'builtin_preset')
+        if boundary == 'refuse':
+            assert dialog.IsModal() and buttons['apply_preset'].enabled
+            assert old.name in controls['preset_preview'].GetValue()
+            assert status.GetValue() == studio_text(language, 'The effect dialog did not confirm closure.')
+            _click_outer(wx, buttons, 'apply_preset')
+            _click_outer(wx, buttons, 'accept')
+        else:
+            assert late == []
+
+    result = audio_effects.show_effect_editor(None, editor, private_root=root,
+                                              on_ready=ready, language=language)
+    if boundary == 'refuse':
+        assert RoleEffectEditor(result).effects('Narrator') == old.effects
+    else:
+        assert result is None and editor.script() == source
+    assert target.read_bytes() == before and settled == [boundary]
+    mode = 'ok'
+
+    def retry(dialog, controls, buttons, status):
+        _click_outer(wx, buttons, 'builtin_preset')
+        _click_outer(wx, buttons, 'apply_preset')
+        _click_outer(wx, buttons, 'accept')
+
+    script = audio_effects.show_effect_editor(None, RoleEffectEditor(source), private_root=root,
+                                              on_ready=retry, language=language)
+    draft = tmp_path / 'draft.txt'
+    draft.write_text(script, encoding='utf-8')
+    assert RoleEffectEditor(draft.read_text(encoding='utf-8')).effects('Narrator') == builtin_effect_presets()[0].effects
+    assert target.read_bytes() == before and settled == [boundary, 'ok']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refuse', 'parent-cancel'])
+def test_numeric_child_requires_settled_close_before_editing(outer_wx_peer, tmp_path, language, boundary):
+    wx, _ = outer_wx_peer
+    outer_class, text_control = wx.Dialog, wx.TextCtrl
+    mode = boundary
+    children = []
+    parent = {}
+
+    def dialog_factory(owner, *args, **kwargs):
+        dialog = outer_class(owner, *args, **kwargs)
+        if owner is parent.get('dialog') and owner is not None:
+            children.append(mode)
+            dialog.CreateSeparatedButtonSizer = lambda flags: Sizer()
+            dialog.ShowModal = lambda: wx.ID_OK
+            def destroy():
+                if mode == 'parent-cancel':
+                    owner.EndModal(wx.ID_CANCEL)
+                return mode != 'refuse'
+            dialog.Destroy = destroy
+        return dialog
+
+    def text_factory(owner, *args, **kwargs):
+        # The existing gain field belongs only to the actual numeric child.
+        if owner.parent is parent.get('dialog') and parent.get('dialog') is not None:
+            kwargs['value'] = '-6'
+        return text_control(owner, *args, **kwargs)
+
+    wx.Dialog, wx.TextCtrl = dialog_factory, text_factory
+    wx.OK, wx.CANCEL = 1, 2
+    source = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(source)
+    old = editor.effects('Narrator')
+
+    def ready(dialog, controls, buttons, status):
+        parent['dialog'] = dialog
+        _click_outer(wx, buttons, 'edit')
+        assert editor.effects('Narrator') == old
+        if mode == 'refuse':
+            assert status.GetValue() == studio_text(language, 'The effect dialog did not confirm closure.')
+        if dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+
+    assert audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=ready, language=language) is None
+    assert editor.script() == source and children == [boundary]
+    mode = 'ok'
+
+    def retry(dialog, controls, buttons, status):
+        parent['dialog'] = dialog
+        _click_outer(wx, buttons, 'edit')
+        _click_outer(wx, buttons, 'accept')
+
+    script = audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=retry, language=language)
+    draft = tmp_path / 'draft.txt'
+    draft.write_text(script, encoding='utf-8')
+    reopened = RoleEffectEditor(draft.read_text(encoding='utf-8'))
+    assert reopened.effects('Narrator') == (Effect('gain', (('gain_db', -6),)),)
+    assert reopened.plan.scenes == editor.plan.scenes and children == [boundary, 'ok']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refuse', 'parent-cancel'])
+def test_effect_kind_selection_refusal_never_opens_numeric_child(outer_wx_peer, tmp_path, monkeypatch,
+                                                               language, boundary):
+    wx, _ = outer_wx_peer
+    numeric = []
+
+    def picker(parent, *args, **kwargs):
+        def destroy():
+            if boundary == 'parent-cancel':
+                parent.EndModal(wx.ID_CANCEL)
+            return boundary != 'refuse'
+        return SimpleNamespace(ShowModal=lambda: wx.ID_OK, GetStringSelection=lambda: 'gain',
+                               SetName=lambda label: None, Destroy=destroy)
+
+    wx.SingleChoiceDialog = picker
+    def unexpected(*args, **kwargs):
+        numeric.append(True)
+        return Effect('gain', (('gain_db', -4),))
+    monkeypatch.setattr(audio_effects, 'edit_effect_parameters', unexpected)
+    source = 'Exact words.'
+    editor = RoleEffectEditor(source)
+
+    def ready(dialog, controls, buttons, status):
+        _click_outer(wx, buttons, 'add')
+        assert numeric == [] and editor.script() == source
+        if dialog.IsModal():
+            assert status.GetValue() == studio_text(language, 'The effect dialog did not confirm closure.')
+            dialog.EndModal(wx.ID_CANCEL)
+
+    assert audio_effects.show_effect_editor(None, editor, private_root=tmp_path,
+                                              on_ready=ready, language=language) is None

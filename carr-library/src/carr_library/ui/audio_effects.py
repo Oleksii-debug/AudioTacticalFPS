@@ -53,9 +53,11 @@ def effect_fields(kind, fields, *, existing=None):
     return Effect(kind, parameters, enabled=True if existing is None else existing.enabled)
 
 
-def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
+def edit_effect_parameters(parent, role, effect, *, new=False, language='en', current=lambda: True):
     import wx
 
+    if not current():
+        return None
     definitions = effect_controls()[effect.kind]
     if not definitions:
         return effect
@@ -88,18 +90,23 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     dialog.SetMinSize(dialog.GetSize())
     dialog.SetEscapeId(wx.ID_CANCEL)
     next(iter(entries.values())).SetFocus()
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
+    with _owned_effect_dialog(dialog, language):
+        if dialog.ShowModal() != wx.ID_OK or not current():
             return None
-        return effect_fields(effect.kind, {name: control.GetValue() for name, control in entries.items()},
-                             existing=None if new else effect)
-    finally:
-        dialog.Destroy()
+        fields = {}
+        for name, control in entries.items():
+            fields[name] = control.GetValue()
+            if not current():
+                return None
+        candidate = effect_fields(effect.kind, fields, existing=None if new else effect)
+    return candidate if current() else None
 
 
-def choose_role_effect(parent, roles, *, language='en'):
+def choose_role_effect(parent, roles, *, language='en', current=lambda: True):
     import wx
 
+    if not current():
+        return None
     names = tuple(roles)
     if not names:
         raise ValueError('The current production plan has no roles.')
@@ -108,24 +115,25 @@ def choose_role_effect(parent, roles, *, language='en'):
         selected = wx.SingleChoiceDialog(parent, studio_text(language, 'Choose the role to process.'),
                                          studio_text(language, 'Audio effect role'), list(names))
         selected.SetName(studio_text(language, 'Role for the new audio effect'))
-        try:
-            if selected.ShowModal() != wx.ID_OK:
+        with _owned_effect_dialog(selected, language):
+            if selected.ShowModal() != wx.ID_OK or not current():
                 return None
             role = selected.GetStringSelection()
-        finally:
-            selected.Destroy()
+        if not current():
+            return None
     controls = effect_controls()
     choice = wx.SingleChoiceDialog(parent, studio_text(language, 'Choose an effect. Original audio is kept.'),
                                     studio_text(language, 'Add audio effect'), list(controls))
     choice.SetName(studio_text(language, 'Audio effect type'))
-    try:
-        if choice.ShowModal() != wx.ID_OK:
+    with _owned_effect_dialog(choice, language):
+        if choice.ShowModal() != wx.ID_OK or not current():
             return None
         kind = choice.GetStringSelection()
-    finally:
-        choice.Destroy()
-    effect = edit_effect_parameters(parent, role, Effect(kind), new=True, language=language)
-    return None if effect is None else (role, effect)
+    if not current():
+        return None
+    effect = edit_effect_parameters(parent, role, Effect(kind), new=True, language=language,
+                                    current=current)
+    return None if effect is None or not current() else (role, effect)
 
 
 def effect_summary(effect, language='en'):
@@ -430,15 +438,17 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
             role = current_role()
             index = chain.GetSelection()
             if action == 'add':
-                result = choose_role_effect(dialog, (target_name(role),), language=language)
-                if result is None:
+                result = choose_role_effect(dialog, (target_name(role),), language=language,
+                                            current=dialog.IsModal)
+                if result is None or not dialog.IsModal():
                     return
                 editor.add(role, result[1])
                 index = len(editor.effects(role)) - 1
             elif action == 'edit':
                 index = current_index()
-                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index], language=language)
-                if result is None:
+                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index],
+                                                language=language, current=dialog.IsModal)
+                if result is None or not dialog.IsModal():
                     return
                 editor.edit(role, index, result)
             elif action in ('up', 'down'):
@@ -509,15 +519,14 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                     tr('Built-in voice presets'),
                     [candidate.name for candidate in candidates])
                 picker.SetName(tr('Built-in voice presets'))
-                try:
-                    if picker.ShowModal() != wx.ID_OK:
+                with _owned_effect_dialog(picker, language):
+                    if picker.ShowModal() != wx.ID_OK or not dialog.IsModal():
                         return
                     index = picker.GetSelection()
                     if not 0 <= index < len(candidates):
                         raise ValueError(tr('Choose a built-in voice preset.'))
-                finally:
-                    picker.Destroy()
-                preview_preset(candidates[index])
+                if dialog.IsModal():
+                    preview_preset(candidates[index])
                 return
             if action == 'graphic_preset':
                 initial = (loaded if loaded is not None
