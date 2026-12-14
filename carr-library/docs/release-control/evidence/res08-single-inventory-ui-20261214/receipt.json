@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-14T18:29:00Z",
+  "work_item": "D08 / bounded Windows playback inventory during Audio Studio startup",
+  "status": "EXTRACTED_UI_METHOD_REPLAY_PASS_FULL_TEST_AND_WINDOWS_GUI_PENDING",
+  "base_candidate_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+  "source_blob": "e18e8f54a3ffeb9dfd30bb3df71cb3e23a974675",
+  "test_blob": "0c730f22545ef2aafeb359e36b6e7ba524c49a49",
+  "changed_paths": [
+    "carr-library/src/carr_library/ui/audio_studio.py",
+    "carr-library/tests/ui/test_playback_controls.py"
+  ],
+  "verified_behavior": {
+    "windows": "Uses one output_devices() stable-identity inventory; skips the separate playback_capabilities() enumeration on Windows.",
+    "non_windows": "Retains the existing playback_capabilities() path and does not call the WinMM identity enumerator.",
+    "failure": "Empty inventory, identity-query failure and timeout preserve the Windows default output and report the appropriate state.",
+    "selection": "Only stable selectable identities are exposed as explicit output choices; default output remains selection zero."
+  },
+  "replay": {
+    "environment": "CPython 3.13.5 Linux x86_64",
+    "method": "Extracted reload_playback_devices control flow with fake Choice and injected inventory/capability functions; no wx GUI or native WinMM calls.",
+    "cases": 5,
+    "passed": 5,
+    "details": [
+      "Windows selectable and unselectable rows: one identity call, zero capability calls, correct selectable choices.",
+      "Windows no devices: one identity call, default output only and explicit no-device message.",
+      "Windows identity failure: default output retained and diagnostic shown.",
+      "Windows identity timeout: default output retained and timeout diagnostic shown.",
+      "Non-Windows: legacy capability path called once; identity inventory not called."
+    ]
+  },
+  "ci": {
+    "repository_pytest": "NOT_RUN",
+    "exact_composite_source_installed_actions": "NOT_TRIGGERED",
+    "windows_wx_nvda": "NOT_RUN",
+    "physical_device_enumeration": "NOT_RUN"
+  },
+  "acceptance_limits": [
+    "Isolated UI-method replay only; not actual wx startup, keyboard focus or NVDA acceptance.",
+    "D08 remains subject to exact-head Source+Installed and Windows device verification."
+  ]
+}

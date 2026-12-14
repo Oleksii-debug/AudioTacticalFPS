@@ -891,3 +891,95 @@ def test_native_backend_cleanup_process_control_preserves_signal_and_retains_han
     retained[0].close()
     assert retained == []
     assert api.calls[-2:] == ["reset", "close"]
+
+
+
+def test_native_backend_preserves_cooperative_stop_when_reset_cleanup_fails(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(0, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    resolved = replace(selected, index=3)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: resolved)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    info = playback.wav_info(source(tmp_path / "cooperative-stop-reset-failure.wav"))
+    state = {"stopped": False}
+    real_open = api.waveOutOpen
+
+    def open_then_stop(handle, device, fmt, callback, instance, flags):
+        result = real_open(handle, device, fmt, callback, instance, flags)
+        api.reset_error = 6
+        state["stopped"] = True
+        return result
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_stop)
+    with pytest.raises(InterruptedError, match="cancelled") as caught:
+        playback._WinMMBackend(info, selected, cancelled=lambda: state["stopped"])
+
+    assert any(
+        "Audio output cleanup also failed: PlaybackError" in note
+        for note in getattr(caught.value, "__notes__", ())
+    )
+    assert len(retained) == 1 and retained[0].handle.value == 123
+    assert api.calls == ["open", "reset"]
+    with pytest.raises(PlaybackUnavailable, match="did not release"):
+        playback._WinMMBackend(info)
+
+    api.reset_error = 0
+    retained[0].close()
+    assert retained == []
+    assert api.calls[-2:] == ["reset", "close"]
+
+
+@pytest.mark.parametrize("cleanup_signal", (KeyboardInterrupt, SystemExit, GeneratorExit))
+def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(
+        tmp_path, monkeypatch, cleanup_signal):
+    from dataclasses import replace
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(0, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    resolved = replace(selected, index=3)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: resolved)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    info = playback.wav_info(source(tmp_path / "cooperative-stop-control-cleanup.wav"))
+    state = {"stopped": False}
+    real_open = api.waveOutOpen
+    real_reset = api.waveOutReset
+
+    def open_then_stop(handle, device, fmt, callback, instance, flags):
+        result = real_open(handle, device, fmt, callback, instance, flags)
+        state["stopped"] = True
+        return result
+
+    def interrupt_reset(handle):
+        api.calls.append("reset")
+        raise cleanup_signal("Stop during native cleanup")
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_stop)
+    monkeypatch.setattr(api, "waveOutReset", interrupt_reset)
+    with pytest.raises(cleanup_signal, match="Stop during native cleanup") as caught:
+        playback._WinMMBackend(info, selected, cancelled=lambda: state["stopped"])
+
+    assert any(
+        "Audio output initialization also failed: InterruptedError" in note
+        for note in getattr(caught.value, "__notes__", ())
+    )
+    assert len(retained) == 1 and retained[0].handle.value == 123
+    assert api.calls == ["open", "reset"]
+
+    api.waveOutReset = real_reset
+    retained[0].close()
+    assert retained == []
+    assert api.calls[-2:] == ["reset", "close"]
