@@ -334,3 +334,109 @@ def test_last_publication_boundary_has_no_external_callback_after_any_staged_pin
     assert not state['changed'], 'No observer may run after the last bounded native verification begins.'
     published = result.project_path.parent.parent / state['first'].relative_to(state['root'])
     assert published.read_bytes() == state['original']
+
+
+def test_cancelled_source_listing_does_not_admit_library_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(migration, 'checked_directory',
+        lambda *args: pytest.fail('A stopped listing must not admit a directory.'))
+    with pytest.raises(InterruptedError, match='Historical queue listing cancelled'):
+        migration.sources(tmp_path, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('phase', ['missing-archives', 'queue-decode'])
+def test_source_listing_stop_on_current_root_and_retry(tmp_path, monkeypatch, phase):
+    from carr_library import backup_historical as historical
+    root = migration.checked_directory(tmp_path)
+    stopped = [False]
+    path = root / NAME
+    if phase == 'queue-decode':
+        path.parent.mkdir(parents=True)
+        path.write_bytes(_encode(dict(schema='carr-playback-queue/1', items=[],
+            index=None, frame=0, volume=100, muted=False, balance=0,
+            skips=[5, 15], output=None)))
+        original = path.read_bytes()
+    present, decode = migration.optional_present, migration.decode_queue
+
+    def observe_presence(candidate):
+        value = present(candidate)
+        if phase == 'missing-archives' and candidate == root / historical.DIRECTORY:
+            stopped[0] = True
+        return value
+
+    def observe_decode(raw):
+        value = decode(raw)
+        stopped[0] = True
+        return value
+
+    with monkeypatch.context() as patch:
+        patch.setattr(migration, 'optional_present', observe_presence)
+        patch.setattr(migration, 'decode_queue', observe_decode)
+        with pytest.raises(InterruptedError, match='Historical queue listing cancelled'):
+            migration.sources(root, cancelled=lambda: stopped[0])
+    stopped[0] = False
+    rows = migration.sources(root, cancelled=lambda: stopped[0])
+    assert [(row.kind, row.identity) for row in rows] == (
+        [('current-root', '')] if phase == 'queue-decode' else [])
+    if phase == 'queue-decode':
+        assert path.read_bytes() == original
+
+
+def test_source_listing_stop_while_scanning_archive_directory(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from carr_library import backup_historical as historical
+    base = tmp_path / historical.DIRECTORY
+    for identity in ('a', 'b', 'c'):
+        (base / (identity * 64)).mkdir(parents=True)
+    stopped, seen = [False], []
+    scan = os.scandir
+
+    @contextmanager
+    def observed_scan(path):
+        with scan(path) as entries:
+            def rows():
+                for entry in entries:
+                    seen.append(entry.name)
+                    stopped[0] = True
+                    yield entry
+            yield rows()
+
+    monkeypatch.setattr(migration, 'os', SimpleNamespace(scandir=observed_scan))
+    with pytest.raises(InterruptedError, match='Historical queue listing cancelled'):
+        migration.sources(tmp_path, cancelled=lambda: stopped[0])
+    assert len(seen) == 1
+    assert len(tuple(base.iterdir())) == 3
+
+
+@pytest.mark.parametrize('phase', ['manifest-read', 'manifest-entries'])
+def test_source_listing_late_stop_preserves_archive_and_retry(tmp_path, monkeypatch, phase):
+    from carr_library import backup_historical as historical
+    root = migration.checked_directory(tmp_path)
+    identity = 'a' * 64
+    path = root / historical.DIRECTORY / identity / 'manifest.json'
+    path.parent.mkdir(parents=True)
+    raw = b'controlled manifest reader fixture'
+    path.write_bytes(raw)
+    stopped, armed = [False], [True]
+
+    def manifest(candidate, digest):
+        assert candidate == path and digest == identity
+        retained = candidate.read_bytes()
+        if armed[0] and phase == 'manifest-read':
+            stopped[0] = True
+        return retained, {'fixture': True}
+
+    def entries(value):
+        assert value == {'fixture': True}
+        if armed[0] and phase == 'manifest-entries':
+            stopped[0] = True
+        return [{'filename': NAME}]
+
+    monkeypatch.setattr(historical, '_manifest', manifest)
+    monkeypatch.setattr(historical, 'root_entries', entries)
+    with pytest.raises(InterruptedError, match='Historical queue listing cancelled'):
+        migration.sources(root, cancelled=lambda: stopped[0])
+    assert path.read_bytes() == raw
+    armed[0] = stopped[0] = False
+    rows = migration.sources(root, cancelled=lambda: stopped[0])
+    assert [(row.kind, row.identity) for row in rows] == [('archive', identity)]
+    assert path.read_bytes() == raw

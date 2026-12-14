@@ -64,8 +64,11 @@ class DryMonitor:
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled while opening an output.')
             self.device = device
-        except BaseException:
-            self.close()
+        except BaseException as opening_error:
+            try:
+                self.close()
+            except BaseException as cleanup_error:
+                raise opening_error from cleanup_error
             raise
 
     def poll(self):
