@@ -776,3 +776,54 @@ def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path
     html.write_text(raw.replace(old, new, 1), encoding='utf-8')
     with pytest.raises(RuntimeError, match='Current structured HTML'):
         probe.verify_export_details(folder, job, parts, split_section)
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target,value', [
+    ('uk', 'en', 'Олена: 42 грн. «Цитата».'),
+    ('en', 'uk', 'Olena: UAH 42. “Quote”.'),
+])
+@pytest.mark.parametrize('stop_at_inventory', [False, True])
+def test_local_submit_honors_stop_at_first_checkpoint_publication(
+        local, monkeypatch, source, target, value, stop_at_inventory):
+    from carr_library.assistant import translation_state
+    service, selected, state = local.service, local.profile, local.state
+    prior = submit(local)
+    inventory = translation_state.state_paths
+    before = {path: path.read_bytes() for path in inventory(service.root)}
+    permit = translation_approval(selected, value, source, target, 0)
+    stop = Event()
+    observations = []
+
+    def finish_inventory(root, **kwargs):
+        paths = inventory(root, **kwargs)
+        observations.append(paths)
+        if stop_at_inventory:
+            stop.set()
+        return paths
+
+    with monkeypatch.context() as patch:
+        patch.setattr(translation_state, 'state_paths', finish_inventory)
+        if stop_at_inventory:
+            with pytest.raises(InterruptedError, match='before a job was committed'):
+                service.submit(selected, value, source, target, approval=permit,
+                               cancelled=stop.is_set)
+        else:
+            assert service.submit(selected, value, source, target, approval=permit,
+                                  cancelled=stop.is_set) == permit.job_id
+    assert len(observations) == 1
+    assert {path: path.read_bytes() for path in before} == before
+    assert service.jobs.load(prior)['status'] == 'queued'
+    assert len(state.calls) == 1 and state.calls[0][0] == 'GET'
+    assert service.gateway.ledger.report(permit.job_id) == []
+    if stop_at_inventory:
+        assert not service.jobs.path(permit.job_id).exists()
+        assert {path: path.read_bytes() for path in inventory(service.root)} == before
+        # Cancellation did not spend the approval or create an orphan.
+        stop.clear()
+        assert service.submit(selected, value, source, target, approval=permit,
+                              cancelled=stop.is_set) == permit.job_id
+    job = service.jobs.load(permit.job_id)
+    assert job['source_text'] == value and job['status'] == 'queued'
+    assert job['approval']['budget_micros'] == 0
+    assert job['receipts'] == [] and job['pending'] is None
+    assert len(state.calls) == 1
