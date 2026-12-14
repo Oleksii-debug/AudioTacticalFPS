@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T18:56:10.720Z",
+  "updated_utc": "2026-12-14T19:07:16.227Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP59: current #4380 head 8256b5df remains frozen while exact product run49361073977 (PENDING) and RES-08 run49361074496 (QUEUED) await execution. The prepared receiver-anchored successor is now d1d4404840ccc78ea5d590d958cbb523fa606cb7 on resonance/res15-d17b-d08-composite-successor-v2-20261214 (3 ahead/0 behind; five paths). It includes D17 platform-specific selector split and the complete five-case D08 single-inventory UI suite from #4385. Focused D17 helper replay is 7 PASS / 12 subtests PASS, but full repository CI, installed wheel and native Windows remain NOT_RUN. Consume the exact pending runs listed in latest_apstep59_execution_20261214; then re-read live receiver/donor preimages and advance the existing #4380 only with expected-head protection. Require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. D17-A DONE, D17-B IN_PROGRESS, D17-C BLOCKED; D08-A/B DONE, D08-C BLOCKED; D12-B IN_PROGRESS. No CEU promotion or release.",
+  "next_action": "APSTEP60 live refresh: #2204 receiver remains 07ea1ff60795825f0aac30e6f75e126644024926. Keep #4380 frozen at 8256b5df42cdf1f79633458f6d77fb1eca170760 while product run 49361073977 is PENDING and RES-08 run 49361074496 is QUEUED. The 86-selector successor chain is #4389 at f227a841ddcdc852e57181098d9ce1322c39097c and D03 child #4391 at 942a544c7f269ced0c90b40cfdd8dc1780a32ea1; exact #4391 product run 49366527154 is PENDING and RES-08 run 49366527358 is QUEUED. The separate D08/D17 composite v2 branch d1d4404840ccc78ea5d590d958cbb523fa606cb7 is 3 commits ahead/0 behind #4380; its focused helper replay is 7 PASS / 12 subtests PASS, but full CI, installed-wheel origin and native Windows remain NOT_RUN. The 86-selector audit identifies three missing paths: #4386 model-free edition regression, #4361 Windows directory identity, and #4179 canonical Studio import Stop/retry. #4385 playback-controls and #4323/#4373/D03 tests are included once. Their exact donor runs remain pending/queued; #4361 is still on stale base 852a53a. #4388 is an overlapping RES-11 route with cancelled run 49363196402; do not merge both. D04 historical source run 49234275512 passed 24/24 Stop/retry and 38 canonical-import cases on each OS, but current #4179 run 49361069685 is still queued. D16 model-binding guard successor `ecf9e09a386bf32601d3f98fd90bd55458664c76` is prepared but unpublished while run 49315603495 remains queued; D10 OCR public-consumer test-only successor `ef20bf1cc295b71fa6d74515ed9f26a65322fe5b` is prepared while run 49347325603 remains queued. Inspect exact primary logs/JUnit, checkout SHA and installed-wheel origin after terminal; re-read live receiver/donor preimages; receive only qualified source/test postimages; add the three missing selectors exactly once; compose the D08/D17 split and run fresh exact-head Windows/Linux Source+Installed plus RES-08 qualification. D17-B, D04-B and other code gates remain IN_PROGRESS; D17-C, D04-C and D08-C remain BLOCKED. No CEU promotion or release.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -13369,5 +13369,131 @@
     ],
     "ceu_disposition": "D17-A DONE, D17-B IN_PROGRESS, D17-C BLOCKED; D08-A/B DONE, D08-C BLOCKED; D12-B IN_PROGRESS. No new CEU accepted and no release promotion.",
     "next_action": "Wait for the exact pending donor and #4380 candidate runs; inspect both OS primary logs, JUnit, checkout SHA, installed-wheel origin and native receipts. After terminal results, re-read #2204/#4380 refs and every changed-path preimage, then advance the existing #4380 branch only with expected-head protection to prepared successor d1d4404840ccc78ea5d590d958cbb523fa606cb7 if donor scopes pass. Require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep native Windows Job Object, physical playback/listening, manual NVDA, D12-B authorized sealed-bundle P8 trace and D17-C signed/update/rollback gates separate. Do not merge or promote from queued/cancelled runs."
+  },
+  "res15_a01_apstep60_live_selector_audit_20261214": {
+    "recorded_utc": "2026-12-14T19:07:16.227Z",
+    "status": "LIVE_SELECTOR_AUDIT_AND_CANDIDATE_CHAIN_RECORDED_CI_QUEUE_BLOCKED_NO_CEU_PROMOTED",
+    "receiver": {
+      "pr": 2204,
+      "head": "07ea1ff60795825f0aac30e6f75e126644024926"
+    },
+    "frozen_candidate": {
+      "pr": 4380,
+      "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "product_run": 49361073977,
+      "res08_run": 49361074496
+    },
+    "selector_successor": {
+      "pr": 4389,
+      "head": "f227a841ddcdc852e57181098d9ce1322c39097c",
+      "selectors": 86,
+      "unique": 86,
+      "product_run": 49363896893
+    },
+    "temporal_child": {
+      "pr": 4391,
+      "head": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+      "workflow_blob": "1bd077a144d1d96c7f5cfd73c3ba46868e106139",
+      "selectors": 86,
+      "unique": 86,
+      "product_run": 49366527154,
+      "res08_run": 49366527358
+    },
+    "d08_d17_composite": {
+      "branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+      "head": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "base": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "ahead_by": 3,
+      "behind_by": 0,
+      "helper_replay": "7 PASS / 12 subtests PASS",
+      "full_ci": "not run"
+    },
+    "selector_gaps": [
+      {
+        "pr": 4386,
+        "path": "tests/search/test_res11_model_free_evaluation.py",
+        "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "runs": [
+          49363431168,
+          49363431400,
+          49363431457
+        ]
+      },
+      {
+        "pr": 4361,
+        "path": "tests/audio/test_res12_windows_directory_identity.py",
+        "head": "1fb6077012897207896679dd3c50d45bf9876a5d",
+        "run": 49333182704,
+        "base": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "base_stale": true
+      },
+      {
+        "pr": 4179,
+        "path": "tests/ui/test_legacy_studio_import_stop.py",
+        "head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+        "run": 49361069685
+      }
+    ],
+    "included_once": [
+      "tests/ui/test_playback_controls.py",
+      "tests/language_qualification/test_catalog.py",
+      "tests/audio/test_res01_named_openvoice_output_authority.py",
+      "tests/audio/test_res01_voice_final_admission.py",
+      "tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "other_pending_successors": {
+      "d16_model_binding": {
+        "pr": 4349,
+        "base_head": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+        "prepared_commit": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+        "run": 49315603495,
+        "status": "queued"
+      },
+      "d10_ocr_retry": {
+        "pr": 4377,
+        "base_head": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+        "prepared_test_commit": "ef20bf1cc295b71fa6d74515ed9f26a65322fe5b",
+        "run": 49347325603,
+        "status": "queued"
+      }
+    },
+    "d04_historical_proof": {
+      "run": 49234275512,
+      "conclusion": "success",
+      "per_os_stop_retry": 24,
+      "per_os_canonical_import": 38,
+      "failures": 0,
+      "skips": 0,
+      "current_head_run": 49361069685,
+      "status": "queued"
+    },
+    "no_ceu_promoted": true,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4389",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4388",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4179",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363896893",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527154",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49366527358",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431168",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49363431457",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333182704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361069685",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49234275512",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7"
+    ]
   }
 }
