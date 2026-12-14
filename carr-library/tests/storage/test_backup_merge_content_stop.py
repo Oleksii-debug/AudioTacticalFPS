@@ -95,7 +95,7 @@ def test_native_action_forwards_its_owned_pure_query_to_both_operations(forks, w
 
 
 @pytest.mark.parametrize('phase', [
-    'pre-stop', 'first-setup', 'second-setup', 'read', 'close-only', 'late-stop', 'late-stop-close-error', 'success',
+    'pre-stop', 'first-setup', 'second-open', 'second-setup', 'read', 'close-only', 'late-stop', 'late-stop-close-error', 'success',
 ])
 def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
     import sqlite3
@@ -151,13 +151,15 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
             if phase == 'late-stop-close-error' and self.index == 0:
                 stopped = True
                 raise cleanup[self.index]
-            if phase in ('first-setup', 'second-setup', 'read', 'close-only'):
+            if phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
                 raise cleanup[self.index]
 
     def connect(database, *args, **kwargs):
+        index = paths.index(next(path for path in paths if path.as_uri() + '?mode=ro' == str(database)))
+        if phase == 'second-open' and index == 1:
+            raise primary
         db = real_connect(database, *args, **kwargs)
         connections.append(db)
-        index = paths.index(next(path for path in paths if path.as_uri() + '?mode=ro' == str(database)))
         opened.append(index)
         return FaultyConnection(db, index)
 
@@ -170,15 +172,15 @@ def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
                 if phase == 'late-stop-close-error':
                     assert any('Merge SQLite connection close also failed' in note
                                for note in caught.value.__notes__)
-            elif phase in ('first-setup', 'second-setup', 'read', 'close-only'):
+            elif phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
                 with pytest.raises(sqlite3.OperationalError) as caught:
                     pending.preview(*paths, cancelled=lambda: stopped)
                 assert caught.value is (cleanup[1] if phase == 'close-only' else primary)
-                count = 1 if phase in ('first-setup', 'close-only') else 2
+                count = 1 if phase in ('first-setup', 'second-open', 'close-only') else 2
                 assert sum('close also failed' in note for note in caught.value.__notes__) == count
             else:
                 assert pending.preview(*paths, cancelled=lambda: stopped) == expected
-            owners = [] if phase == 'pre-stop' else [0] if phase == 'first-setup' else [0, 1]
+            owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open', 'close-only') else [0, 1])
             assert opened == owners and closed == list(reversed(owners))
             for db in connections:
                 with pytest.raises(sqlite3.ProgrammingError):
