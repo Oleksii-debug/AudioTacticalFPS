@@ -362,7 +362,7 @@ def test_conversion_service_keeps_legacy_source_after_profile_process_control_cl
         Path(message['output']).write_bytes(raw)
         details = {
             'engine': 'selected-libreoffice-doc',
-            'separator': '\\n\\n',
+            'separator': '\n\n',
             'segments': [{
                 'output_characters': [0, len(text)],
                 'text_sha256': sha256(raw).hexdigest(),
