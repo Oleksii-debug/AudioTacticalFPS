@@ -408,6 +408,156 @@ class SpanSpeechTests(unittest.TestCase):
                 record = self.empty.assign(self.draft, self.start, self.end, 'fixture:voice', **result)
                 self.assertEqual(record.to_dict()['version'], 1 if reset_requested else 3)
 
+
+    def _assert_speech_modal_settlement(self, scenario):
+        """Real saved Studio project, deterministic native event/failure seam."""
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            private = root / 'private'
+            private.mkdir()
+            controller = StudioController(private_root=private)
+            controller.new(self.source, source_id=self.draft.source_id)
+            controller.configure(voice='fixture:voice')
+            controller.assign_span_voice(self.start, self.end, 'fixture:voice', language='uk', rate=1)
+            path = controller.save(root / 'studio.json')
+            before, saved = controller.to_dict(), path.read_bytes()
+            studio = studio_harness(controller, self.start, self.end, [asdict(SpeechFixture().voices()[0])])
+            studio.parent.ui_language = 'en'
+            named, closes, dispatch_errors, destroyed = {}, [], [], []
+            primary = RuntimeError('modal dispatch fault')
+            secondary = OSError('destroy fault')
+
+            class Control:
+                def __init__(self, parent=None, identity=None, label='', *, value=None, initial=0, **kwargs):
+                    self.value = initial if value is None else value
+                    self.handlers = {}
+
+                def SetName(self, name):
+                    named[name] = self
+
+                def GetValue(self):
+                    return self.value
+
+                def SetValue(self, value):
+                    self.value = value
+
+                def Enable(self, value):
+                    pass
+
+                def Bind(self, event, callback):
+                    self.handlers[event] = callback
+
+                def SetFocus(self):
+                    pass
+
+                def SetDefault(self):
+                    pass
+
+            def apply():
+                named['Apply speech settings'].handlers[1](None)
+
+            def set_rate(value):
+                named['Speech rate from -10 to 10'].SetValue(value)
+
+            class Dialog(Control):
+                def SetSizer(self, layout):
+                    pass
+
+                def SetAffirmativeId(self, value):
+                    pass
+
+                def SetEscapeId(self, value):
+                    pass
+
+                def EndModal(self, value):
+                    closes.append(value)
+                    if scenario in ('failed_then_ok', 'failed_then_retry') and len(closes) == 1:
+                        raise primary
+                    if scenario == 'nested' and len(closes) == 1:
+                        set_rate(8)
+                        apply()
+                    self.code = value
+
+                def ShowModal(self):
+                    if scenario == 'primary_cleanup':
+                        raise primary
+                    set_rate(3)
+                    if scenario in ('failed_then_ok', 'failed_then_retry'):
+                        try:
+                            apply()
+                        except RuntimeError as exc:
+                            dispatch_errors.append(exc)
+                        if scenario == 'failed_then_retry':
+                            set_rate(-2)
+                            apply()
+                        # A native affirmative return is not proof of our failed callback.
+                        return 2
+                    apply()
+                    return 3 if scenario == 'cancel' else self.code
+
+                def Destroy(self):
+                    destroyed.append(True)
+                    if scenario in ('primary_cleanup', 'cleanup_only'):
+                        raise secondary
+
+            fake_wx = SimpleNamespace(Dialog=Dialog, TextCtrl=Control, StaticText=Control,
+                SpinCtrl=Control, Button=Control, BoxSizer=lambda *args: SimpleNamespace(Add=lambda *a: None),
+                DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=1, VERTICAL=1, HORIZONTAL=1,
+                TE_READONLY=1, TE_MULTILINE=1, EXPAND=1, ALL=1, LEFT=1, RIGHT=1, TOP=1,
+                BOTTOM=1, ALIGN_RIGHT=1, EVT_BUTTON=1, ID_OK=2, ID_CANCEL=3)
+            with patch.dict('sys.modules', {'wx': fake_wx}):
+                show_span_speech(studio)
+            self.assertEqual(destroyed, [True])
+            self.assertEqual(path.read_bytes(), saved)
+            if scenario in ('failed_then_ok', 'failed_then_retry'):
+                self.assertEqual(dispatch_errors, [primary])
+            if scenario == 'nested':
+                self.assertEqual(closes, [2])
+            if scenario in ('failed_then_retry', 'nested', 'normal'):
+                expected = -2 if scenario == 'failed_then_retry' else 3
+                self.assertFalse(studio.errors)
+                self.assertEqual(studio.changes, [True])
+                self.assertEqual(controller.span_voices.selections[0].rate, expected)
+                self.assertEqual(controller.span_voices.selections[0].language, 'uk')
+                self.assertEqual(controller.draft.source_text, self.source)
+                controller.save()
+                reopened = StudioController(private_root=private)
+                reopened.open(path)
+                self.assertEqual(reopened.span_voices, controller.span_voices)
+                self.assertEqual(reopened.draft.source_text, self.source)
+            else:
+                self.assertFalse(studio.changes)
+                self.assertEqual(controller.to_dict(), before)
+                self.assertFalse(controller.dirty)
+                expected_error = primary if scenario == 'primary_cleanup' else (
+                    secondary if scenario == 'cleanup_only' else None)
+                if expected_error is None:
+                    self.assertFalse(studio.errors)
+                else:
+                    self.assertEqual(len(studio.errors), 1)
+                    self.assertIs(studio.errors[0], expected_error)
+
+    def test_speech_modal_failed_dismissal_cannot_publish(self):
+        self._assert_speech_modal_settlement('failed_then_ok')
+
+    def test_speech_modal_explicit_retry_applies_fresh_settings(self):
+        self._assert_speech_modal_settlement('failed_then_retry')
+
+    def test_speech_modal_nested_apply_cannot_replace_review(self):
+        self._assert_speech_modal_settlement('nested')
+
+    def test_speech_modal_primary_error_survives_cleanup(self):
+        self._assert_speech_modal_settlement('primary_cleanup')
+
+    def test_speech_modal_cleanup_only_failure_prevents_apply(self):
+        self._assert_speech_modal_settlement('cleanup_only')
+
+    def test_speech_modal_cancel_never_changes_saved_project(self):
+        self._assert_speech_modal_settlement('cancel')
+
+    def test_speech_modal_normal_apply_reopens_exact_settings(self):
+        self._assert_speech_modal_settlement('normal')
+
     def test_ordinary_studio_to_registry_to_renderer_reuses_unchanged_audio(self):
         ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
         self.assertTrue(ffmpeg.is_file(), 'Actual FFmpeg is required for this gate.')

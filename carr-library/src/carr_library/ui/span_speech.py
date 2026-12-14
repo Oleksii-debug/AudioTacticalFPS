@@ -61,9 +61,11 @@ def choose_speech_settings(studio, selection, metadata, selected_text):
     title = tr('Speech settings for selected text')
     dialog = wx.Dialog(studio.dialog, title=title, size=(680, 560),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    dialog.SetName(title)
     result = None
+    accepting = False
+    primary = None
     try:
+        dialog.SetName(title)
         layout = wx.BoxSizer(wx.VERTICAL)
         supported = tuple(metadata.get('controls') or ())
         labels = {'rate': tr('Speech rate from -10 to 10'),
@@ -101,6 +103,8 @@ def choose_speech_settings(studio, selection, metadata, selected_text):
 
         def reset_settings(event):
             nonlocal original_volume
+            if accepting or result is not None:
+                return
             # Explicit Reset must reach exactly 1.0 even if a near-default
             # saved float happened to display as the same rounded "100".
             original_volume = None
@@ -120,25 +124,31 @@ def choose_speech_settings(studio, selection, metadata, selected_text):
         layout.Add(buttons, 0, wx.ALIGN_RIGHT)
 
         def accept(event):
-            nonlocal result
-            try:
-                raw_volume = controls['volume'].GetValue().strip()
-                try:
-                    volume = (selection.volume if raw_volume == original_volume
-                              else float(raw_volume) / 100)
-                except ValueError as exc:
-                    raise ValueError(tr('Enter speech volume from 0 to 100, using a decimal point.')) from exc
-                if not 0 <= volume <= 1:
-                    raise ValueError(tr('Enter speech volume from 0 to 100, using a decimal point.'))
-                settings = {'rate': controls['rate'].GetValue(),
-                            'pitch': controls['pitch'].GetValue(), 'volume': volume}
-                Role('Span voice', voice=selection.voice, **settings)
-                require_speech_controls(replace(selection, **settings), supported, tr=tr)
-            except ValueError as exc:
-                wx.MessageBox(str(exc), title, wx.OK | wx.ICON_ERROR, parent=dialog)
+            nonlocal result, accepting
+            if accepting or result is not None:
                 return
-            result = settings
-            dialog.EndModal(wx.ID_OK)
+            accepting = True
+            try:
+                try:
+                    raw_volume = controls['volume'].GetValue().strip()
+                    try:
+                        volume = (selection.volume if raw_volume == original_volume
+                                  else float(raw_volume) / 100)
+                    except ValueError as exc:
+                        raise ValueError(tr('Enter speech volume from 0 to 100, using a decimal point.')) from exc
+                    if not 0 <= volume <= 1:
+                        raise ValueError(tr('Enter speech volume from 0 to 100, using a decimal point.'))
+                    settings = {'rate': controls['rate'].GetValue(),
+                                'pitch': controls['pitch'].GetValue(), 'volume': volume}
+                    Role('Span voice', voice=selection.voice, **settings)
+                    require_speech_controls(replace(selection, **settings), supported, tr=tr)
+                except ValueError as exc:
+                    wx.MessageBox(str(exc), title, wx.OK | wx.ICON_ERROR, parent=dialog)
+                    return
+                dialog.EndModal(wx.ID_OK)
+                result = settings
+            finally:
+                accepting = False
 
         apply.Bind(wx.EVT_BUTTON, accept)
         apply.SetDefault()
@@ -147,8 +157,15 @@ def choose_speech_settings(studio, selection, metadata, selected_text):
         dialog.SetSizer(layout)
         next((control for name, control in controls.items() if name in supported), reset).SetFocus()
         return result if dialog.ShowModal() == wx.ID_OK else None
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        dialog.Destroy()
+        try:
+            dialog.Destroy()
+        except BaseException:
+            if primary is None:
+                raise
 
 
 def show_span_speech(studio):
