@@ -6118,7 +6118,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T20:13:23Z",
+  "updated_utc": "2026-12-14T20:16:12.036Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -9437,5 +9437,85 @@
     "human_listening": "NOT_RUN",
     "whole_criterion_promoted": false,
     "next_action": "Wait for attempt 2 Windows job 151983221716 to become terminal. If the run is terminal and Ubuntu job 151983224422 remains cancelled, rerun only that job. Inspect exact logs/JUnit and installed origins; inspect RES-08 run 49378442656. D08-C remains BLOCKED until real Windows/native/manual playback and accessibility acceptance."
+  },
+  "res15_apstep70_d08_exact_run_status_refresh_20261214": {
+    "recorded_utc": "2026-12-14T20:16:12.036Z",
+    "status": "D08_SUCCESSOR_PRODUCT_RUN_CANCELLED_RES08_STILL_QUEUED_PARENT_GATES_STILL_QUEUED",
+    "branch": "resonance/product-completion-d08-inventory-cross-dialog-v2-20261214",
+    "head": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+    "pr": 4399,
+    "pr_state": "closed_unmerged",
+    "exact_runs": [
+      {
+        "id": 49380521205,
+        "kind": "product Source+Installed",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "head_sha": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c"
+      },
+      {
+        "id": 49380521244,
+        "kind": "RES-08",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c"
+      }
+    ],
+    "parent_gates": [
+      {
+        "pr": 4397,
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "runs": [
+          {
+            "id": 49371979226,
+            "status": "queued"
+          },
+          {
+            "id": 49371979244,
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "pr": 4393,
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "runs": [
+          {
+            "id": 49369257300,
+            "status": "queued"
+          },
+          {
+            "id": 49369257292,
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "live_receiver_gate": {
+      "pr": 2204,
+      "head": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "run": {
+        "id": 49371285069,
+        "status": "pending",
+        "jobs": []
+      },
+      "stale_predecessor": {
+        "id": 49339015948,
+        "status": "queued",
+        "head": "22651034dddd7c7c7e96d77881b2609b47fe8715"
+      }
+    },
+    "disposition": "No run is PASS. Cancelled product run and queued RES-08 run on closed #4399 are superseded evidence; do not rerun or merge. Keep #4397/#4393 exact heads frozen. After their gates terminate, advance the designated D08 lane and apply the deterministic timing fix to the current cross-dialog test before fresh exact-head product and RES-08 runs.",
+    "next_action": "Wait for #4397/#4393 exact runs 49371979226/244 and 49369257300/292 to terminate; inspect primary Windows/Ubuntu logs, JUnit, checkout SHA and installed-wheel origin. Then advance the same D08 lane to the prepared source successor, adapt the 6db4 deterministic timing fix (monotonic pinned at 0.0, 5-second release wait) to the current test, and run fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D08-C remains BLOCKED pending physical playback and manual accessibility evidence.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521205",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49380521244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371979226",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371979244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069"
+    ]
   }
 }
