@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:47:30Z",
+  "updated_utc": "2026-12-14T16:48:15Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8227,7 +8227,14 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054"
     ],
-    "next_action": "Do not move the #4324 branch while exact run 49330755094 is queued. Consume its Ubuntu and Windows jobs and inspect primary logs/JUnit. Retain original Ubuntu fixture FAIL from 49263650054; require complete current-head dual-OS PASS before any D17-B source promotion or live receiver composition."
+    "next_action": "Do not move the #4324 branch while exact run 49330755094 is queued. Consume its Ubuntu and Windows jobs and inspect primary logs/JUnit. Retain original Ubuntu fixture FAIL from 49263650054; require complete current-head dual-OS PASS before any D17-B source promotion or live receiver composition.",
+    "abandoned_scratch_candidate": {
+      "branch": "scratch/res14-pathlike-nul-preflight-20261214",
+      "commit": "f999c9439920000db138ae3cbf5d527fc6b1d639",
+      "status": "ABANDONED_DO_NOT_INTEGRATE",
+      "reason": "Created before exact APSTEP35 re-read. Current source uses os.fsencode on both operands before checking embedded NUL; os.fsencode accepts PathLike and preserves NUL, so the existing guard is already correct. No production patch is justified."
+    },
+    "receiver_mutated": false
   },
   "scenario_mxmzo6r0_xjmtmqu_apstep20_d17_queue_and_selector_reconciliation_20261214": {
     "recorded_utc": "2026-12-14T16:28:44Z",
