@@ -6380,5 +6380,84 @@
       "conclusion": "No code-level FAIL or confirmed GitHub incident. API does not expose the reason for job allocation delay; leave as unresolved hosted-runner scheduling/account-capacity dependency. Do not dispatch duplicates or mutate receiver to force scheduling.",
       "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7702825998"
     }
+  },
+  "res15_p8_receiver_api_contract_20261214": {
+    "status": "CONFIRMED_RECEIVER_RUNTIME_API_GAP",
+    "recorded_date": "2026-12-14",
+    "receiver": {
+      "pr": 2204,
+      "head": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+    },
+    "donor": {
+      "pr": 3933,
+      "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+      "source_lock_blob": "2428085413f5b4191e7d9848d0ec58bb435d904e",
+      "source_lock_sha256": "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0"
+    },
+    "receiver_pin_reconciliation": {
+      "source_files": 12,
+      "exact": 8,
+      "evolved": 1,
+      "absent": 3,
+      "evolved_path": "src/carr_library/audio/windows_job.py",
+      "absent_paths": [
+        "src/carr_library/p8_resource_transform.py",
+        "src/carr_library/semantic_p8_registry.py",
+        "scripts/prepare_p8_qwen3_scoring_head.py"
+      ]
+    },
+    "windows_job_contract": {
+      "receiver_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "donor_blob": "fc5bcf60292fe070a0ea17c93fad35d17697dd5e",
+      "receiver_constructor": "JobProcess(args, *, cwd=None, env=None, stdin_pipe=False, stdout=PIPE, stderr=PIPE, stdin_file=None)",
+      "donor_constructor": "JobProcess(..., stdin_file=None, memory_limit_bytes=None, cpu_count=None)",
+      "receiver_missing": [
+        "GetCurrentProcess",
+        "GetProcessAffinityMask",
+        "_validate_limits",
+        "_job_limits",
+        "_verify_job_limits",
+        "resource_limits",
+        "memory_limit_bytes",
+        "cpu_count"
+      ],
+      "donor_adds": [
+        "positive native byte validation",
+        "private JOB_OBJECT_LIMIT_JOB_MEMORY bound",
+        "effective process-affinity CPU selection",
+        "QueryInformationJobObject exact-limit verification",
+        "limits installed before child creation"
+      ]
+    },
+    "controller_requirements": {
+      "path": "carr-library/packaging/prepare_p8_windows.py",
+      "blob": "a204a3c8079b7ca4c5eac71c8f1269a3841ff45a",
+      "calls": [
+        "windows_job._kernel()",
+        "windows_job._job_limits(...)",
+        "windows_job._verify_job_limits(...)",
+        "JobProcess(..., memory_limit_bytes=lock.bounds.job_committed_memory_bytes, cpu_count=lock.bounds.cpu_count)"
+      ],
+      "consequence": "Current receiver will fail the P8 controller at helper lookup or JobProcess keyword binding unless the bounded resource-limit API is included."
+    },
+    "test": {
+      "path": "carr-library/tests/audio/test_windows_job_limits.py",
+      "donor_blob": "b66453a5ef03a5d5b9a761efa5f3b88cb833e355",
+      "receiver": "NOT_FOUND"
+    },
+    "exact_runs": {
+      "pr3933": {
+        "id": 49289548082,
+        "head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "QUEUED"
+      },
+      "pr4324": {
+        "id": 49263650054,
+        "head": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "QUEUED"
+      }
+    },
+    "next_action": "Preserve both exact source runs. After #3933 and #4324 are terminal PASS, re-read current receiver preimages and all 14 staged P8 paths; compose only the P8-specific delta, including the bounded windows_job API and its native test, with the #4324 file_publication postimage; atomically reseal source-lock.json and prepare_p8_windows.py; run the composed source/native gate. Do not transplant the 326-file #3933 PR wholesale or mark D17-B/D17-C DONE from source-only evidence.",
+    "verified_scope": "Static three-point source/API compatibility comparison only. No Windows native process run, no resource download, no installation, no P8 parity or V3-08 quality claim."
   }
 }
