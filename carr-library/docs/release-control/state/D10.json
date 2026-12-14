@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:32:08.602Z",
+  "updated_utc": "2026-12-14T15:34:09.247Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2004,7 +2004,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
-    "updated_utc": "2026-12-14T15:32:08.602Z",
+    "updated_utc": "2026-12-14T15:34:09.247Z",
     "receiver_observation_after_candidate": {
       "observed_utc": "2026-12-14T15:28:43.613Z",
       "receiver_pr": 2204,
@@ -2046,7 +2046,7 @@
       "status": "NOT_RUN_ON_CANDIDATE_BRANCH",
       "precondition": "A Windows 2022 executor with a real installed LibreOffice runtime; CARR_SOFFICE must be set to the absolute path of the installed program/soffice.exe; project Python environment/dependencies installed. The synthetic OfficeSelection inventory used by the new service-boundary test is not a substitute.",
       "input": "The existing test_office_native.py generates synthetic legacy Office .doc/.ppt/.xls/.wpd/.pdb inputs locally. The targeted cancellation case uses a generated .doc containing 'The original must survive cancellation.' and verifies original bytes plus actual conversion-family settlement.",
-      "command": "From carr-library on Windows PowerShell: $env:CARR_SOFFICE = '<absolute path to installed LibreOffice program\\\\soffice.exe>'; python -m pytest -q tests/conversion/test_office_native.py",
+      "command": "From carr-library in Windows PowerShell after installing project dependencies: $env:CARR_SOFFICE = '<absolute path to installed LibreOffice program/soffice.exe>'; python -m pytest -q tests/conversion/test_office_native.py",
       "workflow_gate": "The Windows reading-text publication/actual-worker job in .github/workflows/res10-exact-source.yml runs only when github.ref_name starts with 'resonance/res10-reading-publication-' or on workflow_dispatch. This candidate branch does not match that prefix; job 151762323499 in run 49320556925 is SKIPPED.",
       "expected": "Require all native tests to execute without skips; inspect exact worker logs and source/provenance assertions. This validates actual LibreOffice legacy conversion, but not OCR CER/typography or physical NVDA.",
       "evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/51b3f6b671a7412419278dc1df63b770f5fbd460/carr-library/tests/conversion/test_office_native.py"
