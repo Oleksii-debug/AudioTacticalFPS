@@ -35,20 +35,25 @@ def state_limit(relative):
 
 def _inventory(store, snapshot, cancelled):
     _cancel(cancelled)
-    if not optional_present(store.root):
+    present = optional_present(store.root)
+    _cancel(cancelled)
+    if not present:
         if snapshot.sha256 is not None:
             raise ValueError('The voice profile catalog disappeared during backup admission.')
         return ()
     checked_directory(store.root)
+    _cancel(cancelled)
     deleted = {ref['filename'] for row in snapshot.profiles for ref in row['pending_delete']}
     result, total = [], 0
     with _close_stage_resource(os.scandir(store.root), label='Voice profile directory scanner') as entries:
+        _cancel(cancelled)
         for count, entry in enumerate(entries, 1):
             _cancel(cancelled)
             if count > 2 * MAX_FILES + 2:
                 raise ValueError('Voice profile storage exceeds its entry allowance.')
             path = store.root / entry.name
             info = _regular(path)
+            _cancel(cancelled)
             if entry.name == '.profiles.lock':
                 if info.st_size > 1:
                     raise ValueError('The voice profile lock exceeds its allowance.')
