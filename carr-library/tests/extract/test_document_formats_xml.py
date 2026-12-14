@@ -613,3 +613,65 @@ def test_res10_display_flag_is_not_accepted_outside_master_page_scope(root, wrap
                                 root=root, wrapper=wrapper)
     with pytest.raises(ValueError, match='Hidden'):
         extract_xml_document(odf('.ods', styles=styles), '.ods')
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+@pytest.mark.parametrize('flag', ['true', '1', '&#x9;true&#xA;'])
+@pytest.mark.parametrize('fragment', [
+    '<p clipped="{flag}">truncated</p>',
+    '<p>before<emphasis clipped="{flag}">truncated</emphasis>after</p>',
+    '<p>before<image clipped="{flag}"/>after</p>',
+    '<p>before<paper-page-break clipped="{flag}"/>after</p>',
+    '<image clipped="{flag}"/>',
+    '<empty-line clipped="{flag}"/>',
+    '<paper-page-break clipped="{flag}"/>',
+])
+def test_fictionbook_early_branches_refuse_incomplete_fragments(suffix, flag, fragment):
+    body = '<section><p>intact</p>' + fragment.format(flag=flag) + '</section>'
+    source = fb2(body) if suffix == '.fb2' else fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(source, suffix)
+    assert sha256(source).hexdigest() == original
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+def test_fictionbook_inline_clipped_marker_refused(suffix):
+    body = '<section><p>before<clipped/>after</p></section>'
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(fb2(body) if suffix == '.fb2' else fb3(body), suffix)
+
+
+@pytest.mark.parametrize('extra,attrs,message', [
+    ('<extension><p>lost</p></extension>', '', 'root structure'),
+    ('<x:body xmlns:x="urn:unknown"><x:p>lost</x:p></x:body>', '', 'root structure'),
+    ('<clipped/>', '', 'Incomplete FictionBook fragments'),
+    ('', ' clipped="true"', 'Incomplete FictionBook fragments'),
+])
+def test_fb2_root_incomplete_content_refused(extra, attrs, message):
+    source = f'<FictionBook xmlns="{FB2}"{attrs}><body><section><p>intact</p></section></body>{extra}</FictionBook>'.encode()
+    with pytest.raises(ValueError, match=message):
+        extract_xml_document(source, '.fb2')
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+@pytest.mark.parametrize('flag', ['false', '0', ' false ', '&#x9;0&#xA;'])
+def test_fictionbook_complete_early_branches_keep_exact_text(suffix, flag):
+    body = f'<section><p clipped="{flag}">Ґанок <emphasis>kôň e&#x301;</emphasis><image/> — text.</p><p>Другий</p></section>'
+    source = fb2(body) if suffix == '.fb2' else fb3(body)
+    result = extract_xml_document(source, suffix)
+    assert texts(result) == ['Ґанок kôň e\u0301 — text.', 'Другий']
+    assert [r['logical_locator']['path'] for r in result['records']] == [[1, 1], [1, 2]]
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    for record in result['records']:
+        assert record['text_sha256'] == sha256(record['raw_text'].encode()).hexdigest()
+        assert record['printed_label_verified'] is False
+    assert 'inline_notes_images_not_read' in result['warnings']
+
+
+def test_fb2_complete_root_retains_metadata_and_authored_second_body():
+    source = f'<FictionBook xmlns="{FB2}"><stylesheet>css</stylesheet><description><title-info/></description><body><section><p>One</p></section></body><body name="notes"><section><p>Two</p></section></body><binary id="cover">AA==</binary></FictionBook>'.encode()
+    result = extract_xml_document(source, '.fb2')
+    assert texts(result) == ['One', 'Two']
+    assert [r['logical_locator']['body'] for r in result['records']] == [1, 2]
+
