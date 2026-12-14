@@ -237,7 +237,16 @@ jobs:
           assert not list(m.distributions(name=project['name']))
           PY
           python -m pip check
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          if ! command -v ffmpeg >/dev/null; then
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            if [[ ! -s "$ubuntu_sources" || ! -f "$ubuntu_sources" ]]; then
+              echo "Missing official Ubuntu APT sources: $ubuntu_sources" >&2
+              exit 1
+            fi
+            apt=(sudo apt-get -o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            "${apt[@]}" -o APT::Update::Error-Mode=any update
+            "${apt[@]}" install -y ffmpeg
+          fi
           ffmpeg -version > res08-linux-results/ffmpeg-version.txt
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
       - name: Require all real ENOSPC cases in a private 16 MiB mount namespace
