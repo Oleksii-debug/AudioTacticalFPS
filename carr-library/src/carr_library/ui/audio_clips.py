@@ -187,6 +187,11 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             accepting = True
             try:
                 scene = current_scene()
+                # A queued choice event must not reinterpret a visible clip
+                # index as a clip in another chapter. Refresh and require retry.
+                if scene.id != displayed_scene:
+                    scene_changed()
+                    raise ValueError('The selected chapter changed. Review its clips and try again.')
                 result = {'action': action, 'scene_id': scene.id}
                 if action in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate', 'crossfade', 'favorite'):
                     result['clip_id'] = current_clip().id

@@ -34,14 +34,18 @@ def check(cancelled):
 
 
 def stream_hash(stream, cancelled):
+    check(cancelled)
     checksum = sha256()
     remaining = os.fstat(stream.fileno()).st_size
     if not 1 <= remaining <= MAX_SNAPSHOT_BYTES:
+        check(cancelled)
         raise ValueError('The selected media exceeds the supported local file budget.')
     while remaining:
         check(cancelled)
         part = stream.read(min(1024**2, remaining))
         if not part:
+            # A successful but empty read may coincide with Stop.
+            check(cancelled)
             raise ValueError('The selected media was truncated while verifying it.')
         checksum.update(part)
         remaining -= len(part)
@@ -342,6 +346,7 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
         if end - stream.tell() < 8:
             return  # No complete data header; keep existing decoder admission.
         header = stream.read(8)
+        check(cancelled)
         if len(header) != 8:
             return
         name, size = header[:4], int.from_bytes(header[4:], byteorder)
@@ -370,6 +375,7 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count
         if end - stream.tell() < 8:
             return
         header = stream.read(8)
+        check(cancelled)
         if len(header) != 8:
             return
         name, size = header[:4], int.from_bytes(header[4:], 'little')
@@ -440,6 +446,7 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
         if end - stream.tell() < 8:
             return
         chunk = stream.read(8)
+        check(cancelled)
         if len(chunk) != 8:
             return
         name, size = chunk[:4], int.from_bytes(chunk[4:], 'big')
@@ -469,6 +476,7 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
                     pcm_bytes = channels * frames * ((bits + 7) // 8)
         if name == b'SSND':
             sound_header = stream.read(8) if size >= 8 else b''
+            check(cancelled)
             if len(sound_header) != 8:
                 raise AudioError('Local audio worker failed: incomplete AIFF sound header.')
             offset = int.from_bytes(sound_header[:4], 'big')
@@ -499,6 +507,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     if container not in ('wav', 'aiff', 'flac', 'avi'):
         return
     position = stream.tell()
+    primary = None
     try:
         stream.seek(0)
         head = stream.read(48)
@@ -564,8 +573,19 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 and head[8:12] in (b'AIFF', b'AIFC')):
             _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
                 head[8:12], cancelled=cancelled)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
+        if primary is None:
+            check(cancelled)
 
 
 def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
@@ -1011,6 +1031,7 @@ def check_adts_extent(stream, *, cancelled):
             check(cancelled)
             stream.seek(offset)
             head = stream.read(10)
+            check(cancelled)
             if head[:3] == b'ID3':
                 if len(head) != 10:
                     raise AudioError(error)
@@ -1068,6 +1089,7 @@ def check_asf_extent(stream, *, cancelled):
         total = os.fstat(stream.fileno()).st_size
         stream.seek(0)
         header = stream.read(30)
+        check(cancelled)
         if header[:16] != header_id:
             return  # Unrecognized prefixes remain decoder-validated.
         if len(header) != 30:
@@ -1083,6 +1105,7 @@ def check_asf_extent(stream, *, cancelled):
                 fail()
             stream.seek(offset)
             obj = stream.read(24)
+            check(cancelled)
             size = number(obj, 16)
             if len(obj) != 24 or not 24 <= size <= end - offset:
                 fail()
@@ -1090,6 +1113,7 @@ def check_asf_extent(stream, *, cancelled):
                 if size < 104 or properties is not None:
                     fail()
                 properties = stream.read(80)
+                check(cancelled)
                 if len(properties) != 80:
                     fail()
             offset += size
@@ -1098,6 +1122,7 @@ def check_asf_extent(stream, *, cancelled):
         check(cancelled)
         stream.seek(end)
         data = stream.read(50)
+        check(cancelled)
         if len(data) != 50 or data[:16] != data_id or data[24:40] != properties[:16]:
             fail()
         if number(properties, 64, 4) & 1:

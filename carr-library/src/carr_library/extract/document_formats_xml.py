@@ -431,7 +431,10 @@ def _ods(body, budget):
         for row in _odf_rows(sheet, budget):
             repeated_rows = _positive(row.get(TABLE + 'number-rows-repeated', '1'), 1_048_576)
             cells, column = [], 1
-            hidden = row.get(TABLE + 'visibility', 'visible') != 'visible'
+            visibility = row.get(TABLE + 'visibility', 'visible')
+            if visibility not in ('visible', 'collapse', 'filter'):
+                raise ValueError('OpenDocument row visibility is invalid.')
+            hidden = visibility != 'visible'
             for cell in row:
                 budget.check()
                 if cell.tag not in (TABLE + 'table-cell', TABLE + 'covered-table-cell'):
@@ -787,7 +790,10 @@ def _xlsx(archive, budget):
 def _reject_fiction_clipped(element, ns):
     # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
     # Character references can leave tabs/newlines after the XML parser.
-    clipped = element.get('clipped', '').strip(' \t\r\n')
+    raw = element.get('clipped')
+    clipped = raw.strip(' \t\r\n') if raw is not None else None
+    if ns == FB3 and raw is not None and clipped not in ('0', 'false', '1', 'true'):
+        raise ValueError('Invalid FictionBook clipped boolean requires review.')
     if element.tag == ns + 'clipped' or clipped in ('1', 'true'):
         raise ValueError('Incomplete FictionBook fragments require review.')
 

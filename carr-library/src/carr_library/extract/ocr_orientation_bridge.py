@@ -1,5 +1,5 @@
 """Optional PR32 OSD integration; baseline evidence remains authoritative as a candidate."""
-from contextlib import closing
+from contextlib import contextmanager
 from dataclasses import asdict, replace
 from hashlib import sha256
 import csv
@@ -42,6 +42,21 @@ def _model_observations(exe, languages, remaining, run):
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
     return observed
+
+
+@contextmanager
+def _owned_raster(image):
+    """Release the derived image without replacing a primary failure."""
+    try:
+        yield image
+    except BaseException as error:
+        try:
+            image.close()
+        except BaseException:
+            error.add_note('Additional orientation raster cleanup failure.')
+        raise
+    else:
+        image.close()
 
 
 def orientation_candidate(image, config, exe, remaining, run, recognize, *, native_cli=False,
@@ -95,7 +110,7 @@ def orientation_candidate(image, config, exe, remaining, run, recognize, *, nati
             return result
         # Own only the derived raster; release its pixel buffer before model
         # observations and on every recognition/layout failure or cancellation.
-        with closing(candidate_image(image, evidence)) as rotated:
+        with _owned_raster(candidate_image(image, evidence)) as rotated:
             result.update(transformed_size=rotated.size,
                           transformed_rgb_sha256=sha256(rotated.tobytes()).hexdigest())
             raw, tsv = recognize(rotated, 'oriented')

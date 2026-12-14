@@ -301,6 +301,7 @@ class WavePlayer:
         loop, segments = self._ab, tuple(self.segments)
         device, sleep_deadline = self._device_id, self._sleep_deadline
         self.stop()
+        check_cancelled(cancelled)
         states = tuple(_snapshot_item(item.path, cancelled=cancelled) for item in queue)
         if any(state[0] != item for state, item in zip(states, queue)):
             raise ValueError('A queued recording changed. Review the playlist before opening playback controls.')
@@ -365,6 +366,7 @@ class WavePlayer:
             raise ValueError('Invalid saved playback output.')
         check_cancelled(cancelled)
         self.stop()
+        check_cancelled(cancelled)
         self._queue, self.playlist_index = tuple(row[0] for row in checked), saved.index
         self._path, self._duration = (None, 0) if current is None else (current[0].path, duration)
         self._ab, self.segments, self._device_id = saved.loop, segments, saved.device

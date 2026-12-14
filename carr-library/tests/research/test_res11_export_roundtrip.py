@@ -210,3 +210,163 @@ def test_interchange_unknown_edition_does_not_bypass_control_validation(format, 
     row = replace(row, anchor=anchors[0], span=anchors)
     with pytest.raises(ValueError, match=error):
         export_saved('a', 'topic', [row], load, format=format)
+
+
+@pytest.mark.parametrize('route', ['matrix', 'outline'])
+@pytest.mark.parametrize('phase', ['topics', 'tags', 'rows', 'handler'])
+@pytest.mark.parametrize('failure', ['read-close', 'sqlite-close', 'stop-close', 'close', 'normal'])
+def test_topic_report_resource_settlement_and_reopen(tmp_path, monkeypatch, route, phase, failure):
+    from contextlib import contextmanager
+    from hashlib import sha256
+    import sqlite3
+    from carr_library.application import LibraryApp
+    from carr_library.research import topic_literature_matrix as matrix, outline_export
+
+    root = tmp_path / 'library'
+    app = LibraryApp(root)
+    workspace = app.create_workspace('Україна')
+    foreign = app.create_workspace('Окрема бібліотека')
+    topic = app.create_topic(workspace, 'Транспорт')
+    child = app.create_topic(workspace, 'Čítanie', parent=topic)
+    other = app.create_topic(foreign, 'Окремі дані')
+    paths = []
+    for i, (scope, selected) in enumerate(((workspace, topic), (workspace, topic),
+                                            (workspace, child), (foreign, other))):
+        path = tmp_path / f'Джерело {i}.txt'
+        path.write_text(f'Український транспорт — synthetic sample {i}.', encoding='utf-8')
+        paths.append(path)
+        app.import_file(scope, path, title=f'Назва {i}', language='uk')
+        hits = app.search(scope, 'транспорт', mode='word', title=f'Назва {i}')
+        assert len(hits) == 1 and hits[0].verified
+        item = app.save_hit(scope, selected, hits[0].ref, hits[0].revision, note=f'Нотатка {i}')
+        app.set_evidence_tags(scope, selected, item, ['Україна', 'transport'])
+
+    def run(instance, cancelled=lambda: False):
+        if route == 'matrix':
+            return matrix.export_matrix(instance, workspace, topic, format='csv', cancelled=cancelled)
+        return outline_export.export_topic_outline(instance, workspace, topic, cancelled=cancelled)
+
+    expected = run(app)
+    assert all(f'Нотатка {i}' in expected for i in range(3))
+    assert 'Нотатка 3' not in expected and foreign not in expected
+
+    def snapshot(instance):
+        with instance.read() as db:
+            assert tuple(db.execute('PRAGMA integrity_check').fetchone()) == ('ok',)
+            assert not db.execute('PRAGMA foreign_key_check').fetchall()
+            return tuple(db.iterdump())
+
+    def digests():
+        return {str(p): sha256(p.read_bytes()).hexdigest()
+                for p in paths + [p for p in (root / 'originals').rglob('*') if p.is_file()]}
+
+    before, original_hashes = snapshot(app), digests()
+    primary = {'read-close': RuntimeError('injected report read failure'),
+               'sqlite-close': sqlite3.OperationalError('injected report SQLite failure')}.get(failure)
+    cleanup = OSError('injected report cleanup failure')
+    faults, resets, handler_active = [], [], []
+    observed = False
+
+    class Fault:
+        def __init__(self, real):
+            self.real = real
+            self.reads = self.closes = 0
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if primary is not None and self.reads == 1 and phase != 'rows':
+                raise primary
+            value = next(self.real)
+            self.reads += 1
+            return value
+
+        def close(self):
+            self.closes += 1
+            self.real.close()
+            if failure != 'normal':
+                raise cleanup
+
+    def wrap(real):
+        if faults:
+            return real
+        item = Fault(real)
+        faults.append(item)
+        return item
+
+    class Proxy:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def execute(self, query, *args):
+            cursor = self.db.execute(query, *args)
+            if ((phase == 'topics' and 'WHERE workspace=? AND id IN (SELECT id FROM visible)' in query)
+                    or (phase == 'tags' and 'WHERE e.workspace=? AND e.topic=? ORDER BY e.evidence,t.name' in query)):
+                return wrap(cursor)
+            return cursor
+
+        def set_progress_handler(self, handler, steps):
+            result = self.db.set_progress_handler(handler, steps)
+            if handler is not None:
+                handler_active.append(True)
+            else:
+                resets.append(True)
+                if phase == 'handler' and failure != 'normal':
+                    raise cleanup
+            return result
+
+    original_read = app.read
+
+    @contextmanager
+    def proxy_read(*args, **kwargs):
+        with original_read(*args, **kwargs) as db:
+            yield Proxy(db)
+
+    def cancelled():
+        return failure == 'stop-close' and (observed or bool(faults and faults[0].reads))
+
+    with monkeypatch.context() as mp:
+        mp.setattr(app, 'read', proxy_read)
+        if phase == 'rows':
+            original = matrix.SavedEvidenceStore.iter_saved
+
+            def iter_saved(store, *args, **kwargs):
+                return wrap(original(store, *args, **kwargs))
+
+            mp.setattr(matrix.SavedEvidenceStore, 'iter_saved', iter_saved)
+        if phase in ('rows', 'handler'):
+            original_sources = matrix._sources
+
+            def sources(*args):
+                nonlocal observed
+                observed = True
+                if primary is not None:
+                    raise primary
+                return original_sources(*args)
+
+            mp.setattr(matrix, '_sources', sources)
+        if failure == 'normal':
+            assert run(app, cancelled=cancelled) == expected
+        elif failure == 'stop-close':
+            with pytest.raises(TimeoutError, match='Research overview cancelled') as exc:
+                run(app, cancelled=cancelled)
+            assert any('Additional research overview cleanup failure:' in note for note in exc.value.__notes__)
+        else:
+            error = primary if primary is not None else cleanup
+            with pytest.raises(type(error)) as exc:
+                run(app, cancelled=cancelled)
+            assert exc.value is error
+            if primary is not None:
+                assert any('Additional research overview cleanup failure:' in note for note in exc.value.__notes__)
+        assert handler_active == [True] and resets == [True]
+        if phase != 'handler':
+            assert len(faults) == 1 and faults[0].closes == 1
+
+    assert snapshot(app) == before
+    reopened = LibraryApp(root)
+    assert run(reopened) == expected
+    assert snapshot(reopened) == before and digests() == original_hashes

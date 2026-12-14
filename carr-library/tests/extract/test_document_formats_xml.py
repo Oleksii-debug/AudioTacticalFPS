@@ -676,6 +676,27 @@ def test_fb2_complete_root_retains_metadata_and_authored_second_body():
     assert [r['logical_locator']['body'] for r in result['records']] == [1, 2]
 
 
+@pytest.mark.parametrize('clipped', ['', ' ', 'TRUE', 'False', 'yes', '2', '0 1', '&#xA;'])
+@pytest.mark.parametrize('fragment', [
+    '<section clipped="{flag}"><p>Incomplete</p></section>',
+    '<p>before<emphasis clipped="{flag}">Incomplete</emphasis>after</p>',
+    '<image clipped="{flag}"/>',
+])
+def test_fb3_invalid_clipped_boolean_requires_review(clipped, fragment):
+    body = '<section><p>Complete prefix</p>' + fragment.format(flag=clipped) + '</section>'
+    source = fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Invalid FictionBook clipped boolean'):
+        extract_xml_document(source, '.fb3')
+    assert sha256(source).hexdigest() == original
+
+
+def test_fb3_absent_clipped_attribute_keeps_literal_unicode():
+    source = fb3('<section><p>Ґанок kôň e&#x301;</p></section>')
+    result = extract_xml_document(source, '.fb3')
+    assert texts(result) == ['Ґанок kôň e\u0301']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
 
 def _odf_visibility_fixture(place, flag):
     row = '<table:table-row><table:table-cell><text:p>Контроль</text:p></table:table-cell></table:table-row>'
@@ -740,3 +761,38 @@ def test_res10_inherited_odp_visible_preserves_text(place):
     result = extract_xml_document(source, '.odp')
     assert texts(result) == ['Видимий текст']
     assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+def _ods_row_visibility_fixture(flag):
+    return odf('.ods', (
+        '<table:table table:name="Видання">'
+        '<table:table-row><table:table-cell><text:p>Перед</text:p></table:table-cell></table:table-row>'
+        f'<table:table-row table:visibility="{flag}" table:number-rows-repeated="2">'
+        '<table:table-cell><text:p>Stred</text:p></table:table-cell></table:table-row>'
+        '<table:table-row><table:table-cell><text:p>Після</text:p></table:table-cell></table:table-row>'
+        '</table:table>'))
+
+
+@pytest.mark.parametrize('flag', ['', 'invalid', 'VISIBLE', 'hidden'])
+def test_ods_invalid_row_visibility(flag):
+    source = _ods_row_visibility_fixture(flag)
+    digest = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='OpenDocument row visibility is invalid'):
+        extract_xml_document(source, '.ods')
+    assert sha256(source).hexdigest() == digest
+    corrected = extract_xml_document(_ods_row_visibility_fixture('visible'), '.ods')
+    assert texts(corrected) == ['Перед', 'Stred', 'Stred', 'Після']
+    assert [r['logical_locator']['row'] for r in corrected['records']] == [1, 2, 3, 4]
+
+
+@pytest.mark.parametrize('flag', ['visible', 'collapse', 'filter'])
+def test_ods_valid_row_visibility_keeps_coordinates(flag):
+    source = _ods_row_visibility_fixture(flag)
+    digest = sha256(source).hexdigest()
+    result = extract_xml_document(source, '.ods')
+    visible = flag == 'visible'
+    assert texts(result) == (['Перед', 'Stred', 'Stred', 'Після'] if visible else ['Перед', 'Після'])
+    assert [r['logical_locator']['row'] for r in result['records']] == ([1, 2, 3, 4] if visible else [1, 4])
+    assert ('hidden_rows_not_read' in result['warnings']) == (not visible)
+    assert result['provenance']['asset_sha256'] == digest
+    assert sha256(source).hexdigest() == digest

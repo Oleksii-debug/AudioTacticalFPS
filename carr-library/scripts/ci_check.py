@@ -160,7 +160,19 @@ def _run_test_process(command, *, env, cwd=None, timeout=None) -> int:
                 # Includes an exited pytest leader with surviving descendants.
                 # The shared helper defers interruption and retains cleanup
                 # until quiescence before either stream can close or be read.
-                owner.stop_owned_process(process)
+                try:
+                    owner.stop_owned_process(process)
+                except BaseException as cleanup_error:
+                    if failure is None:
+                        raise
+                    # A new control signal still interrupts ordinary failures.
+                    # Otherwise preserve the first failure and never relay an
+                    # output spool after unsuccessful family settlement.
+                    if isinstance(failure, Exception) and not isinstance(cleanup_error, Exception):
+                        cleanup_error.add_note('Required test process failed before cleanup: ' + type(failure).__name__)
+                        raise
+                    failure.add_note('Required test family cleanup also failed: ' + type(cleanup_error).__name__)
+                    raise failure from None
         if failure is None:
             try:
                 _check_process_logs(streams)

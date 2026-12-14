@@ -173,3 +173,72 @@ def test_route_cancel_during_final_sync_does_not_report_success(graph, monkeypat
     with pytest.raises(InterruptedError):
         _restore(graph, lambda: bool(stopped))
     assert not graph['new_root'].exists()
+
+
+@pytest.mark.parametrize('embedded', [False, True])
+@pytest.mark.parametrize('failure', ['read', 'foreign', 'stop', 'close-only'])
+def test_pending_component_inventory_preserves_primary_error(tmp_path, monkeypatch, embedded, failure):
+    """Both archive and embedded restore scanners preserve the original error."""
+    import errno
+    from pathlib import Path
+
+    source = tmp_path / 'pending'
+    directory = source / 'import-requests'
+    directory.mkdir(parents=True)
+    name = 'foreign.txt' if failure == 'foreign' else 'a' * 32 + '.json'
+    path = directory / name
+    raw = b'unchanged source'
+    path.write_bytes(raw)
+    entered = False
+    closed = []
+    real_scan = pending.os.scandir
+
+    class FaultyScan:
+        def __init__(self):
+            self.inner = real_scan(directory)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            nonlocal entered
+            if failure == 'read':
+                raise OSError(errno.ENOSPC, 'synthetic iteration failure')
+            entry = next(self.inner)
+            entered = True
+            return entry
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            raise OSError(errno.EIO, 'synthetic close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    def scan(value):
+        return FaultyScan() if Path(value) == directory else real_scan(value)
+
+    expected = {'read': OSError, 'foreign': ValueError,
+                'stop': InterruptedError, 'close-only': OSError}[failure]
+    with monkeypatch.context() as patch:
+        patch.setattr(pending.os, 'scandir', scan)
+        with pytest.raises(expected) as caught:
+            pending._component_inventory(
+                source, cancelled=lambda: failure == 'stop' and entered,
+                restored_paths=['import-requests'] if embedded else None)
+    if failure in ('read', 'close-only'):
+        assert caught.value.errno == (errno.ENOSPC if failure == 'read' else errno.EIO)
+    elif failure == 'foreign':
+        assert 'Unexpected file in pending import backup' in str(caught.value)
+    else:
+        assert 'Pending import backup cancelled' in str(caught.value)
+    if failure != 'close-only':
+        assert any('Pending component inventory close also failed' in note
+                   for note in caught.value.__notes__)
+    assert closed == [True]
+    assert path.read_bytes() == raw
+    assert list(directory.iterdir()) == [path]
