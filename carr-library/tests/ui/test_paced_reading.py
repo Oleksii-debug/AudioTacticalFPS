@@ -585,25 +585,28 @@ def test_close_settles_all_owners_preserves_first_failure_and_allows_retry(
             raise errors['end']
         modal[0] = False
 
-    monkeypatch.setattr(dialog, 'on_stop', stop)
-    monkeypatch.setattr(dialog, 'dispose', dispose)
-    monkeypatch.setattr(dialog, 'IsModal', lambda: modal[0])
-    monkeypatch.setattr(dialog, 'EndModal', end_modal)
-    if faults:
-        with pytest.raises(OSError) as caught:
+    # The shared nonmodal Widget double has no EndModal; install it only here.
+    # Restore fault injection before the paced fixture's independent teardown.
+    with monkeypatch.context() as patch:
+        patch.setattr(dialog, 'on_stop', stop)
+        patch.setattr(dialog, 'dispose', dispose)
+        patch.setattr(dialog, 'IsModal', lambda: modal[0])
+        patch.setattr(dialog, 'EndModal', end_modal, raising=False)
+        if faults:
+            with pytest.raises(OSError) as caught:
+                dialog.on_close()
+            assert caught.value is errors[faults[0]]
+            if len(faults) > 1:
+                assert len(caught.value.__notes__) == len(faults) - 1
+        else:
             dialog.on_close()
-        assert caught.value is errors[faults[0]]
-        if len(faults) > 1:
-            assert len(caught.value.__notes__) == len(faults) - 1
-    else:
+        assert calls == ['stop', 'dispose', 'end']
+        assert not dialog.alive and not dialog.timer.running
+        assert modal[0] == ('end' in faults)
+        assert paced.current == [paced.source]
+        if 'stop' not in faults:
+            assert paced.restored == [True]
+        errors.clear()
         dialog.on_close()
-    assert calls == ['stop', 'dispose', 'end']
-    assert not dialog.alive and not dialog.timer.running
-    assert modal[0] == ('end' in faults)
-    assert paced.current == [paced.source]
-    if 'stop' not in faults:
-        assert paced.restored == [True]
-    errors.clear()
-    dialog.on_close()
-    assert not modal[0]
-    assert calls == ['stop', 'dispose', 'end'] + (['end'] if 'end' in faults else [])
+        assert not modal[0]
+        assert calls == ['stop', 'dispose', 'end'] + (['end'] if 'end' in faults else [])
