@@ -279,3 +279,100 @@ def test_sqlite_progress_cancellation_interrupts_actual_author_join(library, mon
     with pytest.raises(InterruptedError, match='cancelled'):
         quality.catalog_quality(app, workspace, cancelled=cancelled)
     assert interrupted == [sqlite3.SQLITE_INTERRUPT]
+
+
+@pytest.mark.parametrize('phase', ['handler', 'snapshot'])
+def test_stop_during_successful_quality_cleanup_discards_report(library, monkeypatch, phase):
+    app, workspace, _ = library
+    with app.catalog_transaction(workspace) as catalog:
+        add(catalog, 'a', title='Історія', language='uk')
+    original_read = app.read
+    with original_read(workspace) as db:
+        before = tuple(db.iterdump())
+    stopped = Event()
+    armed = True
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None and armed and phase == 'handler':
+                stopped.set()
+
+    @contextmanager
+    def read(scope):
+        with original_read(scope) as db:
+            yield ObserveCleanup(db)
+        if armed and phase == 'snapshot':
+            stopped.set()
+
+    monkeypatch.setattr(app, 'read', read)
+    with pytest.raises(InterruptedError, match='no report'):
+        quality.catalog_quality(app, workspace, cancelled=stopped.is_set)
+    assert stopped.is_set()
+    armed = False
+    stopped.clear()
+    result = quality.catalog_quality(app, workspace, cancelled=stopped.is_set)
+    assert result.summary.sources == 1
+    assert result.editions[0].edition_id == 'a'
+    with original_read(workspace) as db:
+        assert tuple(db.iterdump()) == before
+
+
+@pytest.mark.parametrize('cleanup_type', [OSError, KeyboardInterrupt],
+                         ids=['ordinary-cleanup-error', 'process-control-cleanup'])
+def test_primary_quality_failure_survives_progress_handler_cleanup_failure(
+        library, monkeypatch, cleanup_type):
+    app, workspace, _ = library
+    with app.catalog_transaction(workspace) as catalog:
+        add(catalog, 'a', title='Історія', language='uk')
+    original_read = app.read
+    original_browse = quality.browse_editions
+    primary = ValueError('primary catalog quality failure')
+    cleanup = cleanup_type('progress-handler cleanup failed')
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                raise cleanup
+
+    @contextmanager
+    def read(scope):
+        with original_read(scope) as db:
+            yield ObserveCleanup(db)
+
+    def fail_browse(*args, **kwargs):
+        raise primary
+
+    monkeypatch.setattr(app, 'read', read)
+    monkeypatch.setattr(quality, 'browse_editions', fail_browse)
+    if cleanup_type is KeyboardInterrupt:
+        with pytest.raises(KeyboardInterrupt) as caught:
+            quality.catalog_quality(app, workspace, cancelled=lambda: False)
+        assert caught.value is cleanup
+        assert any('Catalog operation also failed before progress-handler cleanup: ValueError' in note
+                   for note in cleanup.__notes__)
+    else:
+        with pytest.raises(ValueError) as caught:
+            quality.catalog_quality(app, workspace, cancelled=lambda: False)
+        assert caught.value is primary
+        assert any('SQLite progress-handler cleanup also failed: OSError' in note
+                   for note in primary.__notes__)
+
+    # The underlying handler was removed; a fresh read/retry remains usable.
+    monkeypatch.setattr(app, 'read', original_read)
+    monkeypatch.setattr(quality, 'browse_editions', original_browse)
+    result = quality.catalog_quality(app, workspace, cancelled=lambda: False)
+    assert result.summary.sources == 1
