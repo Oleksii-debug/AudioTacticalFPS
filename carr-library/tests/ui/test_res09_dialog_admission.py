@@ -26,6 +26,7 @@ def callbacks(frame, service, *, current_job=None):
     factory = ast.parse('''
 def harness(frame, service, current_job):
     alive, busy = True, False
+    closing = False
     export_request = None
     history_request = None
     source_codes, target_codes, structured_source = [], [], None
@@ -39,7 +40,7 @@ def harness(frame, service, current_job):
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
+    wx = SimpleNamespace(ID_OK=1, ID_CLOSE=2, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
                          DirDialog=Mock(return_value=chooser), YES=1, YES_NO=2,
                          NO_DEFAULT=4, ICON_QUESTION=8, MessageBox=Mock(return_value=1))
     dialog = Mock()
@@ -78,10 +79,8 @@ def harness(frame, service, current_job):
         structured_source = {'documents': [{'new': True}]}
     def stopped():
         return cancel.is_set()
-    def close():
-        nonlocal alive
-        alive = False
-        cancel.set()
+    def lifecycle():
+        return alive, closing, cancel.is_set()
     return SimpleNamespace(begin=begin, jobs=jobs, charges=charges, export=export, state=state, close=close, cancel=cancel,
         report=report, controls=controls, chooser=chooser, selected=selected, rate=rate, change_job=change_job,
         rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
@@ -91,9 +90,9 @@ def harness(frame, service, current_job):
         change_structure=change_structure, capture_text=capture_text,
         review_terms=review_terms, controller=controller, editor=edit_terminology,
         terms_message=wx.MessageBox, active_profile=profiles[0], background=background,
-        history_factory=wx.SingleChoiceDialog)
+        history_factory=wx.SingleChoiceDialog, dialog=dialog, lifecycle=lifecycle)
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
+    factory.body[-1:-1] = [helpers[name] for name in ('begin', 'close', 'jobs', 'load_languages',
                             'charges', 'export', 'scope_current', 'captured',
                             'choose_documents', 'preserve_structure',
                             'source_selection_snapshot', 'source_selection_current', 'review_terms') if name in helpers]
@@ -661,3 +660,57 @@ def test_current_terminology_modal_changes_only_on_acceptance(scenario, route, a
         assert h.controller.reviewed is preview
         h.controls.assert_not_called()
     assert not submitted
+
+
+@pytest.mark.parametrize('previous_stop', [False, True])
+def test_workspace_failed_native_close_keeps_original_stop_and_allows_retry(scenario, previous_stop):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    if previous_stop:
+        h.cancel.set()
+    h.dialog.EndModal.side_effect = [RuntimeError('Native close failed'), None]
+    h.close()
+    assert h.lifecycle() == (True, False, previous_stop)
+    h.report.assert_called_once_with('Native close failed')
+    h.close()
+    assert h.lifecycle() == (False, True, True)
+    h.close()
+    assert h.dialog.EndModal.call_count == 2
+
+
+@pytest.mark.parametrize('fail', [False, True])
+def test_workspace_close_rejects_reentrant_close_and_new_worker(scenario, fail):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    operation = Mock()
+    def dismiss(code):
+        h.close()
+        assert h.begin('New work', operation, Mock()) is False
+        if fail:
+            raise RuntimeError('Native close failed')
+    h.dialog.EndModal.side_effect = dismiss
+    h.close()
+    h.dialog.EndModal.assert_called_once_with(2)
+    frame.run_job.assert_not_called()
+    operation.assert_not_called()
+    assert h.lifecycle() == ((True, False, False) if fail else (False, True, True))
+    if fail:
+        assert h.begin('Retry work', operation, Mock()) is True
+        frame.run_job.assert_called_once()
+
+
+def test_workspace_failed_native_close_does_not_cancel_admitted_worker(scenario):
+    frame, service, queued = scenario
+    h = callbacks(frame, service)
+    operation, completed = Mock(return_value='retained result'), Mock()
+    assert h.begin('Translate', operation, completed)
+    h.dialog.EndModal.side_effect = RuntimeError('Native close failed')
+    h.close()
+    assert h.lifecycle() == (True, False, False)
+    work, callbacks_ = queued.pop()
+    result = work()
+    frame.working = False
+    callbacks_['done'](result)
+    completed.assert_called_once_with('retained result')
+    operation.assert_called_once()
+    assert h.state()[0] is False
