@@ -6110,7 +6110,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T16:54:14Z",
+  "updated_utc": "2026-12-14T16:58:52Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7294,5 +7294,95 @@
     ],
     "next_action": "Consume the natural parent run 49333691539 and child run 49337162277 only; do not dispatch duplicates. After both are terminal, re-read #4359/#4368 heads and the scratch successor. Advance the existing #4368 branch only with expected-head protection to the successor that preserves InterruptedError and process-control precedence, then require a fresh exact dual-OS RES-08 source run. After source acceptance, integrate against the latest #2204 receiver (currently 22651034 at last read) and add both tests/audio/test_playback.py and tests/audio/test_playback_devices.py to current Source+Installed product selectors. D08-C physical listening/manual NVDA remains blocked.",
     "blocker": "Parent and child exact dual-OS source runs are queued; scratch successor has not run full repository pytest. Product Source+Installed and physical/manual acceptance remain NOT_RUN."
+  },
+  "res08_apstep23_live_receiver_workflow_and_selector_convergence_20261214": {
+    "recorded_utc": "2026-12-14T16:58:52Z",
+    "status": "LIVE_RECEIVER_7D680_WORKFLOW_OVERLAP_RECONCILED_EXACT_DONOR_CI_QUEUED",
+    "direction": "D08-C follow-up; D08-C remains BLOCKED",
+    "live_receiver": {
+      "pr": 2204,
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "tree_sha": "67a90bc415958838a86bfa575272571e52c34d9c"
+    },
+    "receiver_delta_from_852a": {
+      "ahead_by": 5,
+      "behind_by": 0,
+      "changed_paths": 21
+    },
+    "workflow_reconciliation": {
+      "path": ".github/workflows/res08-source-qualification.yml",
+      "base_blob": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
+      "live_receiver_blob": "23cd0c0045ffd6ac989d55050493dcda29348d21",
+      "child_4368_blob": "2a904733602d640b78c48cb5634f18d0d9add511",
+      "receiver_additions": [
+        "tests/audio/test_res08_mov_restore_settlement.py in Windows strict converter suite",
+        "tests/audio/test_res08_mov_restore_settlement.py in Linux strict received-media suite"
+      ],
+      "child_addition": "tests/audio/test_playback.py in Linux frame-matrix suite",
+      "hunk_relation": "The receiver's two MOV-restore suite additions and #4368's Linux playback test addition are separate hunks. A future rebase/composition must preserve all three."
+    },
+    "selector_union": {
+      "current_product_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "current_receiver_product_run": {
+        "id": 49340321269,
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "status": "pending",
+        "jobs_materialized": false
+      },
+      "source_admission": {
+        "id": 49339970227,
+        "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+        "status": "queued",
+        "scope": "source admission only; not current 7d680 receiver qualification"
+      },
+      "missing_installed_suites": [
+        "tests/audio/test_playback.py",
+        "tests/audio/test_playback_devices.py",
+        "tests/audio/test_media_conversion.py"
+      ],
+      "coordination_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706804902"
+    },
+    "exact_donor_runs": [
+      {
+        "pr": 4359,
+        "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "run_id": 49333691539,
+        "status": "queued",
+        "jobs": [
+          151809571611,
+          151809572021
+        ]
+      },
+      {
+        "pr": 4368,
+        "head_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "run_id": 49337162277,
+        "status": "queued",
+        "jobs": [
+          151821997775,
+          151821998409
+        ]
+      }
+    ],
+    "prepared_successor": {
+      "branch": "scratch/res08-interrupted-stop-cleanup-precedence-20261214",
+      "head_sha": "890053067f02d14dd1f7da985db0216a9ff6e8af",
+      "parent_sha": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+      "local_replay": "5/5 PASS; focused exception-precedence replay only, not repository pytest or native Windows"
+    },
+    "selector_coordination": "The shared fresh receiver selector should retain current suites and #4364/#4366 additions, then add the three D08 paths exactly once after relevant donor gates pass. The combined selector audit is recorded in #4364 comment 7706804902.",
+    "next_action": "Do not move #4359 or #4368 while runs 49333691539 and 49337162277 are queued. Consume both exact Windows/Linux jobs and inspect primary logs/JUnit. Apply the prepared cooperative-Stop cleanup-precedence successor on the same #4368 lane only after terminal donor runs, using expected-head protection, and run fresh exact dual-OS source qualification. Then re-read current #2204 at the then-current head; recompose #4359/#4368 with all live workflow additions, including tests/audio/test_res08_mov_restore_settlement.py in both Windows and Linux strict suites and test_playback.py in the Linux frame matrix. On the current receiver, the product Source+Installed run 49340321269 is pending with zero jobs; source admission 49339970227 is for prior head 0aa311 and is not current-head acceptance. Add tests/audio/test_playback.py, tests/audio/test_playback_devices.py and tests/audio/test_media_conversion.py exactly once to the fresh product selector along with the other pending cross-direction suites. Keep D08-C physical output/listening/manual NVDA BLOCKED; no CEU promotion.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49337162277",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368#issuecomment-7707038191",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706804902"
+    ]
   }
 }
