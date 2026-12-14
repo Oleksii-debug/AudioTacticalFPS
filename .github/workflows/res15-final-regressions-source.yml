@@ -2,7 +2,7 @@ name: RES-15 receiver recovery and audio source regressions
 
 on:
   push:
-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification', 'resonance/res03-reconcile-book-lock-*']
+    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification', 'resonance/res03-reconcile-book-lock-*', 'res13/notification-suppression-apstep16-20261214']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -159,6 +159,7 @@ jobs:
             tests/test_transcription_service.py \
             tests/packaging/test_res15_nvda_console.py \
             tests/test_transcription_terminal_diagnostics.py \
+            tests/ui/test_shared_progress.py \
             2>&1 | tee final-regression-results/source-contracts.txt
       - name: Preserve original text evidence
         if: always()
