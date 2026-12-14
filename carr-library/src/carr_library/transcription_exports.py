@@ -51,7 +51,8 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
         stopping()
         directory = jobs.checked_directory(stage.joinpath(*parts))
         remaining = set(children)
-        with os.scandir(directory) as entries:
+        with jobs._close_stage_resource(os.scandir(directory),
+                                        label='Transcription export inventory') as entries:
             for entry in entries:
                 stopping()
                 if entry.name not in remaining:
@@ -63,6 +64,7 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
                 else:
                     if jobs.file_identity(regular(path)) != identities[(*parts, entry.name)]:
                         raise ValueError('A staged transcription file changed before publication.')
+        stopping()
         if remaining:
             raise ValueError('The staged transcription export is missing a declared entry.')
     stopping()
@@ -225,6 +227,9 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                         if (not optional_present(stage) and optional_present(destination)
                                 and _directory_identity(destination) == stage_identity):
                             published = True
+                            if not isinstance(error, Exception):
+                                error.transcription_export_destination = destination
+                                raise
                             raise PublishedExportError(destination) from error
                         raise
                     published = True
@@ -248,8 +253,11 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                             warning = 'The export is complete; an owned temporary directory needs cleanup.'
                         else:
                             raise
-    except BaseException:
+    except BaseException as error:
         if result is None:
+            raise
+        if not isinstance(error, Exception):
+            error.transcription_export_receipt = dict(result)
             raise
         warning = 'The export is complete; resource or temporary-file cleanup needs attention.'
     if warning:
