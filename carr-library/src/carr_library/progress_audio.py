@@ -217,7 +217,7 @@ class LocalNotificationOutput:
         finally:
             try:
                 player.close()
-            except Exception:
+            except BaseException:
                 # Retain the handle and do not claim silence after a failed
                 # native close. Content transport must remain outside this cue.
                 self._retained.append(player)
