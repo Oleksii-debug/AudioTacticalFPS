@@ -190,7 +190,7 @@ def request_voice_inventory(frame, controller, *, completed, failed):
         controller.set_inventory(inventory)
         completed(inventory)
 
-    frame.run_job("Enumerating configured local voices", lambda: collect_installed_voices(
+    return frame.run_job("Enumerating configured local voices", lambda: collect_installed_voices(
         library, cancelled=frame.cancel_event.is_set), done, failed)
 
 
@@ -328,7 +328,7 @@ def _native_dialog_type():
                 self.details.SetInsertionPoint(0)
 
         def refresh(self, event=None):
-            if self.pending:
+            if self.pending or not self._alive:
                 return
             self.pending = True
             self.refresh_button.Disable()
@@ -358,7 +358,12 @@ def _native_dialog_type():
                     self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + self.tr(str(error)))
 
             try:
-                request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
+                started = request_voice_inventory(self.GetParent(), self.controller,
+                                                  completed=completed, failed=failed)
+                # Refusal without a callback is a terminal result, but do not
+                # overwrite a synchronous success or its original failure.
+                if (started is None or started is False) and self.pending:
+                    failed(ValueError("The voice inventory refresh could not start."))
             except Exception as error:
                 failed(error)
 

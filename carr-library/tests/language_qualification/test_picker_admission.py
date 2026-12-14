@@ -130,3 +130,103 @@ def test_evidence_picker_admission_retains_old_report_and_allows_retry(
     assert dialog.evidence_button.enabled and dialog.refresh_button.enabled
     assert dialog.status.focused
     assert old.read_bytes() == old_bytes and new.read_bytes() == new_bytes
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refused_closing', 'refused_busy', 'sync_failure',
+    'retired', 'sync_success', 'async_success'])
+def test_inventory_refresh_refusal_preserves_records_and_retry(
+        tmp_path, monkeypatch, language, boundary):
+    import ast
+    from pathlib import Path
+    from carr_library.audio.engines import Voice
+
+    controller = module.LanguageMatrixController()
+    row = dict(language_id=controller.catalog.search('Українська')[0].id,
+        capability='asr', locale='uk-UA', engine='metadata fixture',
+        runtime_identity='synthetic runtime', source_commit='a' * 40,
+        proof_sha256='b' * 64, result='failed', detail='Synthetic older observation.')
+    report = tmp_path / 'old.json'
+    report.write_text(json.dumps(dict(schema='carr.language-run-evidence/1',
+        catalog_sha256=controller.catalog.source.sha256, observations=[row])), encoding='utf-8')
+    old_bytes = report.read_bytes()
+    controller.set_evidence(module.parse_run_evidence(json.loads(old_bytes), controller.catalog))
+    old = module.InstalledVoiceInventory((Voice('fixture:old', 'Old voice',
+        ('en',), 'fixture'),), ('Old notice',), 'previous metadata')
+    controller.set_inventory(old)
+    evidence, matrix = controller.evidence, controller.matrix
+    library = SimpleNamespace(root=tmp_path)
+    reports, jobs, probes = [], [], []
+    host = SimpleNamespace(library=library, _closing=False, working=False,
+        busy=False, ui_language=language, cancel_event=Event(), report=reports.append)
+    attempt = boundary
+
+    # The actual DesktopFrame admission method returns None for closing or
+    # working frames without running the worker or calling its callbacks.
+    source = Path(module.__file__).with_name('desktop_app.py')
+    method = next(node for node in ast.walk(ast.parse(source.read_text(encoding='utf-8')))
+                  if isinstance(node, ast.FunctionDef) and node.name == 'run_job')
+    env = dict(__package__='carr_library.ui')
+    exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), env)
+
+    def run_job(title, work, done, failed):
+        if attempt in ('refused_closing', 'refused_busy'):
+            host._closing = attempt == 'refused_closing'
+            host.working = attempt == 'refused_busy'
+            return env['run_job'](host, title, work, done, failed)
+        if attempt == 'sync_failure':
+            failed(RuntimeError('Original submission failure {literal}'))
+            return None
+        if attempt == 'sync_success':
+            done(work())
+            return None
+        jobs.append((work, done, failed))
+        return object()
+    host.run_job = run_job
+
+    voice = Voice('fixture:new', 'New voice', ('uk-UA',), 'fixture')
+    def registry(selected_library):
+        probes.append(selected_library)
+        return SimpleNamespace(voices=lambda **kwargs: (voice,), notices=('New notice',))
+    monkeypatch.setattr(module, '_voice_registry', registry)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(Dialog=object))
+    native = module._native_dialog_type()
+    dialog = SimpleNamespace(_alive=boundary != 'retired', pending=False,
+        GetParent=lambda: host, controller=controller,
+        tr=dialog_translator(SimpleNamespace(ui_language=language), MATRIX_UK),
+        evidence_button=Control(), refresh_button=Control(), cancel_button=Control(),
+        summary=Control(), status=Control(), inventory=Control(), filter=lambda: None)
+    dialog.inventory.SetInsertionPoint = lambda position: None
+    dialog.cancel_button.Disable()
+    dialog.status.ChangeValue('Prior view status')
+    native.refresh(dialog)
+    if boundary not in ('sync_success', 'async_success'):
+        assert controller.inventory is old and controller.matrix is matrix
+        assert controller.evidence is evidence and report.read_bytes() == old_bytes
+        assert not probes and not jobs and not dialog.pending
+        assert dialog.refresh_button.enabled and dialog.evidence_button.enabled
+        assert not dialog.cancel_button.enabled and not dialog.status.focused
+        if boundary == 'retired':
+            assert dialog.status.value == 'Prior view status'
+            return
+        if boundary == 'sync_failure':
+            assert dialog.status.value.endswith('Original submission failure {literal}')
+        else:
+            assert dialog.status.value == (dialog.tr('Voice inventory was not updated. ')
+                + dialog.tr('The voice inventory refresh could not start.'))
+        host._closing = host.working = False
+        attempt = 'async_success'
+        native.refresh(dialog)
+    if attempt == 'async_success':
+        assert len(jobs) == 1 and dialog.pending
+        assert controller.inventory is old and controller.matrix is matrix
+        work, done, failed = jobs[0]
+        done(work())
+    assert probes == [library] and controller.inventory.voices == (voice,)
+    assert controller.inventory.notices == ('New notice',)
+    assert controller.evidence is evidence and report.read_bytes() == old_bytes
+    assert controller.matrix.summary()['qualified_entries'] == 0
+    assert not dialog.pending and not dialog.cancel_button.enabled
+    assert dialog.refresh_button.enabled and dialog.evidence_button.enabled
+    assert not dialog.status.focused
+    assert dialog.status.value.startswith(dialog.tr('Local inventory updated: {count} voices. Use Ctrl+Tab for details. No exact bindings or acoustic tests were added.', count=1))

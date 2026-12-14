@@ -103,6 +103,7 @@ MATRIX_UK = {
     "Could not apply language filters. ": "Не вдалося застосувати мовні фільтри. ",
     "Enumerating configured local adapters. The canonical language selection is unchanged.": "Перелік налаштованих локальних адаптерів. Канонічний вибір мов не змінено.",
     "Voice inventory was not updated. ": "Реєстр голосів не оновлено. ",
+    "The voice inventory refresh could not start.": "Не вдалося розпочати оновлення реєстру голосів.",
     "Finish or cancel the current operation before loading evidence.": "Завершіть або скасуйте поточну операцію перед завантаженням доказів.",
     "Choose a local language execution report": "Виберіть локальний звіт виконання для мов",
     "JSON execution report (*.json)|*.json": "Звіт виконання JSON (*.json)|*.json",

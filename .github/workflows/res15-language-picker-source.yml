@@ -76,7 +76,7 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > language-picker-results/dependencies.json
-      - name: Require existing language suites and all 16 picker regressions
+      - name: Require existing language suites and all 28 picker and inventory regressions
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 \
@@ -94,7 +94,7 @@ jobs:
           for suite in ('test_catalog', 'test_ui', 'test_late_cancel', 'test_long_evidence',
                         'test_res15_language_boundary', 'test_picker_admission'):
               rows = re.findall(r'^PASS: tests/language_qualification/' + suite + r'\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-              if len(rows) != 1 or int(rows[0]) < (16 if suite == 'test_picker_admission' else 1):
+              if len(rows) != 1 or int(rows[0]) < (28 if suite == 'test_picker_admission' else 1):
                   raise SystemExit('Missing complete language source receipt: ' + suite)
           PY
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
