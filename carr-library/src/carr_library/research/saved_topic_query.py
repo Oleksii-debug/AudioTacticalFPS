@@ -4,7 +4,7 @@ import unicodedata
 from time import monotonic
 
 from .topic_tree import TopicTree, _id, _name
-from .topic_search import search_topic
+from .topic_search import _close_search_resources, search_topic
 
 
 @dataclass(frozen=True)
@@ -81,7 +81,14 @@ class SavedTopicQueries:
                                'FROM research_saved_query WHERE workspace=? AND topic=? '
                                'AND (archived=0 OR ?=1) ORDER BY name,id',
                                (self.workspace, topic, int(include_archived)))
-        return tuple(self._row(r) for r in rows)
+        primary = None
+        try:
+            return tuple(self._row(r) for r in rows)
+        except BaseException as exc:
+            primary = exc
+            raise
+        finally:
+            _close_search_resources(rows, None, primary)
 
     @staticmethod
     def _row(row):
