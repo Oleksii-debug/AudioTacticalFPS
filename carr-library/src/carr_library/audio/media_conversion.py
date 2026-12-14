@@ -356,11 +356,10 @@ class MediaConversionService:
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
                     stage_info = regular(stage, directory=True)
                     stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                    directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
                     try:
-                        (stage / 'inputs').mkdir()
-                        (stage / 'results').mkdir()
-                        directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
                         for folder in (stage / 'inputs', stage / 'results'):
+                            folder.mkdir()
                             info = regular(folder, directory=True)
                             directories[folder] = ((info.st_dev, info.st_ino), set())
                         rows, observed = [], []
@@ -411,9 +410,19 @@ class MediaConversionService:
                         publish_noreplace(stage, self.root / job_id, cancelled=content_check,
                                           expected_parent_identity=root_owner)
                     finally:
+                        # A progress/Stop observer may replace a nested input or
+                        # result directory while the outer stage remains ours.
+                        # Do not recursively delete that replacement on failure.
                         if optional_present(stage):
-                            info = stage.lstat()
-                            if (info.st_dev, info.st_ino) == stage_owner:
+                            try:
+                                owned = all(
+                                    (info.st_dev, info.st_ino) == owner
+                                    for folder, (owner, _) in directories.items()
+                                    for info in (regular(folder, directory=True),)
+                                )
+                            except (OSError, ValueError):
+                                owned = False
+                            if owned:
                                 shutil.rmtree(stage)
         return job_id
 
