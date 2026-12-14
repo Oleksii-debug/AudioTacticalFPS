@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:52:02Z",
+  "updated_utc": "2026-12-14T16:55:56.510Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP42 current receiver: #2204 head 0aa3118405d39112d898a778f0b16005a65ed6ef, tree eb9d97f6ab94d7022a53cb2b788ec55997e3966e, parent 22651034dddd7c7c7e96d77881b2609b47fe8715; canonical carr-library head 34f3299ec880fcd076fa4d595ccf82587cf466c2, receiver ahead 2117 / behind 0 (compare file list capped at 300, not a complete audit). Exact source-admission run 49339970227 is QUEUED with job 151832195830. Product Source+Installed run 49339945387 on this head was CANCELLED with zero jobs; preserve as historical, not PASS or test FAIL, and do not blindly rerun. The last received commit 0aa311 adds only OCR inventory Stop/deadline settlement and its regression test; donor source run 49218466950 on predecessor 3f61ff0 passed 115/115 but is source-only. Candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains unchanged; do not elect a new candidate until current source/installed evidence and receiver reconciliation pass. Recheck #4364 run 49335737022 and #4362 run 49333514236 at their exact donor heads; both remain pending/queued. Continue independent work while CI queues; preserve CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, and release IN_PROGRESS.",
+  "next_action": "Current receiver #2204 head 7d68011d4c11080529fc5c132d359afb2b7db7bf / tree 67a90bc415958838a86bfa575272571e52c34d9c, base carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2, mergeable. Exact source receipts now carried on receiver: RES-10 OCR inventory source run49218466950 SUCCESS, 115/115 test_ocr_languages cases, exact source/test blob hashes match current head; RES-04 clip consolidation source run49219093126 SUCCESS, 374/374 settlement cases, exact source/test blob hashes match current head. These are source-level receipts, not installed-wheel or final-release acceptance. Current exact product run49340321269 is pending with 0 jobs; current source-only admission49340338471 is queued with 1 job(s), final build/install NOT_RUN. Prior 852a/226 runs and cancellations remain historical. D17-B #4364 run49335737022 and D04-B #4362 run49333514236 remain separate queued candidates; their changed paths are disjoint from current receiver delta. D17-B CPU-only receipt correction is prepared on scratch commit7757d10 and independently helper-replayed 15 assertions PASS; D04-B DirectShow parser fragment replay 18/18 PASS, baseline 6/6 reproduced. Consume existing runs only, no duplicate dispatch. Preserve candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, release IN_PROGRESS.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8445,28 +8445,20 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "updated_utc": "2026-12-14T16:49:16.765Z",
+    "updated_utc": "2026-12-14T16:55:56.510Z",
     "pr": 2204,
     "branch": "resonance/product-completion-current-20261204",
     "base_branch": "carr-library",
     "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
-    "tree_sha": "1557dd5d55e5b4df257150673f7b23b825b479b7",
+    "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "tree_sha": "67a90bc415958838a86bfa575272571e52c34d9c",
     "mergeable": true,
-    "compared_to_work_status_head": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-    "ahead_by": 15,
-    "behind_by": 0,
-    "compared_to_prior_receiver_852a": {
-      "ahead_by": 3,
+    "compared_to_prior_receiver_226510": {
+      "ahead_by": 2,
       "behind_by": 0,
-      "changed_paths": 17
+      "changed_paths": 4
     },
-    "compared_to_45d5": {
-      "ahead_by": 4,
-      "behind_by": 0,
-      "changed_paths": 18
-    },
-    "note": "Current live receiver supersedes the 852a snapshot. Three commits / 17 changed paths were added after 852a. The latest product head contains the RES-08 MOV restoration source fix and exact evidence artifacts; full current Source+Installed product qualification has not completed."
+    "note": "Current receiver now includes two exact source-qualified Stop-settlement fixes: RES-10 OCR inventory and RES-04 clip consolidation. Their source/test blob identities match the source-qualified commits. Current full product qualification remains pending."
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -11520,5 +11512,126 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218466950"
     ],
     "next_action": "Consume exact source-admission run 49339970227 and inspect its job/logs. Product Source+Installed on 0aa311 remains NOT_RUN because run 49339945387 was cancelled before any job materialized; do not count it as PASS/FAIL or blindly rerun. After a source-qualified, non-overlapping owner PR is ready, receive with exact preimage and expected-head protection to trigger fresh product qualification. Recheck #4364 run 49335737022 and #4362 run 49333514236 only at their exact heads; do not integrate queued donors. Preserve candidate ab1f6ea..., accepted D11/D14/D15, both DONE E2E routes, CEU 33/54, D17-B/D04-B IN_PROGRESS and D17-C/D04-C BLOCKED."
+  },
+  "prior_next_action_apstep43_20261214": "APSTEP42 current receiver: #2204 head 0aa3118405d39112d898a778f0b16005a65ed6ef, tree eb9d97f6ab94d7022a53cb2b788ec55997e3966e, parent 22651034dddd7c7c7e96d77881b2609b47fe8715; canonical carr-library head 34f3299ec880fcd076fa4d595ccf82587cf466c2, receiver ahead 2117 / behind 0 (compare file list capped at 300, not a complete audit). Exact source-admission run 49339970227 is QUEUED with job 151832195830. Product Source+Installed run 49339945387 on this head was CANCELLED with zero jobs; preserve as historical, not PASS or test FAIL, and do not blindly rerun. The last received commit 0aa311 adds only OCR inventory Stop/deadline settlement and its regression test; donor source run 49218466950 on predecessor 3f61ff0 passed 115/115 but is source-only. Candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains unchanged; do not elect a new candidate until current source/installed evidence and receiver reconciliation pass. Recheck #4364 run 49335737022 and #4362 run 49333514236 at their exact donor heads; both remain pending/queued. Continue independent work while CI queues; preserve CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, and release IN_PROGRESS.",
+  "res15_a01_apstep43_receiver_refresh_20261214": {
+    "observed_utc": "2026-12-14T16:55:56.510Z",
+    "status": "CURRENT_RECEIVER_HAS_TWO_ADDITIONAL_EXACT_SOURCE_RECEIPTS_PRODUCT_GATE_PENDING",
+    "receiver": {
+      "pr": 2204,
+      "base_branch": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "tree_sha": "67a90bc415958838a86bfa575272571e52c34d9c",
+      "mergeable": true
+    },
+    "receiver_delta_from_226510": {
+      "ahead_by": 2,
+      "behind_by": 0,
+      "changed_paths": [
+        "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "carr-library/src/carr_library/extract/ocr_languages.py",
+        "carr-library/tests/audio/test_res04_consolidation_settlement.py",
+        "carr-library/tests/extract/test_ocr_languages.py"
+      ]
+    },
+    "accepted_source_receipts": [
+      {
+        "direction": "D10-A",
+        "run_id": 49218466950,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218466950",
+        "head_sha": "3f61ff0ced28f6d1c67bd37cd1573c6af581aef5",
+        "job_id": 151414313656,
+        "job_conclusion": "success",
+        "suite": "tests/extract/test_ocr_languages.py",
+        "passed": 115,
+        "failed": 0,
+        "skipped": 0,
+        "source_blob": "225f009d5b807de336e0852dc10b89352df95d64",
+        "test_blob": "59c8748da35361033afddad18333052fd0dfec92",
+        "current_head_blob_match": true,
+        "scope": "Source-only OCR inventory cancellation/settlement and parser controls; not independent human recognition quality or rights acceptance."
+      },
+      {
+        "direction": "D04-A",
+        "run_id": 49219093126,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
+        "head_sha": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+        "job_id": 151416315066,
+        "job_conclusion": "success",
+        "suite": "tests/audio/test_res04_consolidation_settlement.py",
+        "passed": 374,
+        "failed": 0,
+        "skipped": 0,
+        "source_blob": "2645ff5f80133b116ad44ddba8c51b5c88dc770c",
+        "test_blob": "74454d2280b1aa851eca12f6e54d8a186861ff35",
+        "current_head_blob_match": true,
+        "scope": "Windows native Studio source qualification; exact clip consolidation Stop/settlement suite and related native source contracts; not installed-wheel acceptance."
+      }
+    ],
+    "current_exact_head_runs": {
+      "product_source_installed": {
+        "id": 49340321269,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269",
+        "status": "pending",
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "jobs": []
+      },
+      "source_admission": {
+        "id": 49340338471,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340338471",
+        "status": "queued",
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+        "jobs": [
+          {
+            "id": 151833533244,
+            "name": "Source admission only / final build and install NOT_RUN",
+            "status": "queued",
+            "conclusion": null
+          }
+        ],
+        "final_build_install": "NOT_RUN"
+      }
+    },
+    "related_candidate_lanes": [
+      {
+        "pr": 4364,
+        "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "run_id": 49335737022,
+        "status": "pending",
+        "changed_paths": 6,
+        "overlap_with_current_receiver_delta": 0,
+        "scratch_successor_commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+        "helper_replay_assertions": 15
+      },
+      {
+        "pr": 4362,
+        "head_sha": "85220591b829133f070ac687426ff7387cc647f8",
+        "run_id": 49333514236,
+        "status": "queued",
+        "changed_paths": 2,
+        "overlap_with_current_receiver_delta": 0,
+        "fragment_replay_cases": 18,
+        "baseline_negative_cases": 6
+      }
+    ],
+    "verified_scope": "Current #2204 metadata, commit tree, two-commit receiver delta, exact source/test blob equality against source-qualified donor commits, primary workflow job conclusions, test log summaries and current product/source-admission run jobs were verified. Both added receipts are source-only; no installed build, release package, OCR quality review, rights-cleared corpus or human acceptance is implied. No CEU promoted.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218466950",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340338471",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "release_status_unchanged": "IN_PROGRESS",
+    "next_action": "Consume existing exact-head product run49340321269 and source admission49340338471. For D17-B and D04-B, wait for their exact donor jobs; do not mutate their active heads before terminal. After donor PASS, re-read current receiver preimages at 7d68011 and compose only disjoint changes onto the current head. Keep source, installed, native and manual gates distinct."
   }
 }
