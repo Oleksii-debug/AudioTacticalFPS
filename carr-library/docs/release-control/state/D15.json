@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T12:30:39.636Z",
+  "updated_utc": "2026-12-14T12:33:27.259Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11058,5 +11058,57 @@
       "a full retry returns the complete retained inventory"
     ],
     "next_action": "Await a natural two-OS source and reopened-library qualification on exact head bb57271da0ebe4329e5f82c7fdca091e09ffce16. Old-head runs 49259123797 and 49259123909 do not qualify this test-only successor. Recheck live receiver preimages before any reception; no CEU promotion."
+  },
+  "res15_sqlite_merge_preview_second_open_20261214": {
+    "status": "SOURCE_CI_PENDING",
+    "pr": 4308,
+    "branch": "resonance/res15-merge-preview-sqlite-settlement-20261214-apstep4",
+    "head_sha": "5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf",
+    "source_blobs_on_live_receiver": {
+      "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89"
+    },
+    "test_module": "carr-library/tests/storage/test_backup_merge_content_stop.py",
+    "test_module_exists_on_live_receiver": true,
+    "exact_head_runs": [
+      {
+        "id": 49287003062,
+        "status": "QUEUED"
+      },
+      {
+        "id": 49287003160,
+        "status": "QUEUED"
+      },
+      {
+        "id": 49287003055,
+        "status": "QUEUED"
+      },
+      {
+        "id": 49287003051,
+        "status": "QUEUED"
+      },
+      {
+        "id": 49287003236,
+        "status": "QUEUED"
+      }
+    ],
+    "superseded_runs": [
+      {
+        "id": 49251234398,
+        "head_sha": "7d30a1f98f39a9d0d777d43061c0fa38a43c5849"
+      },
+      {
+        "id": 49251234429,
+        "head_sha": "7d30a1f98f39a9d0d777d43061c0fa38a43c5849"
+      }
+    ],
+    "scope": [
+      "Second sqlite3.connect failure occurs after first reader is entered",
+      "first reader closes exactly once even when its ordinary close also fails",
+      "original second-open OperationalError remains primary with cleanup note",
+      "source database bytes remain unchanged, retry succeeds, and both SQLite integrity_check calls return ok"
+    ],
+    "next_action": "Consume the five exact-head natural PR runs above; require the specific source and durable-import Windows/Linux jobs to pass. Then compare all three source postimages against the latest receiver and receive only compatible paths. Do not merge this branch directly while its base is stale; no CEU promotion."
   }
 }
