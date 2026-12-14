@@ -1230,7 +1230,22 @@
         "windows_job": 151639832623
       }
     },
-    "next_action": "Wait for all four exact-head Windows/Ubuntu jobs. Inspect original logs and artifacts on terminal PASS; re-read all three live #2204 receiver preimages, then use normal expected-head reception if unchanged. Do not dispatch duplicates. D09-B independent bilingual quality and D09-C physical long-document Stop/Resume remain open."
+    "next_action": "Wait for exact runs 49285748719 and 49285748655; require all four Windows/Ubuntu jobs terminal PASS and inspect primary logs. Immediately before composition, re-read all three preimages on latest receiver f07a5617bf5bcbb6729d32b1a4e659658cb472f2. Do not dispatch duplicates. D09-A DONE remains historical; D09-B independent bilingual quality and D09-C physical long-document Stop/Resume remain open.",
+    "receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+    "receiver_preflight_20261214_1329": {
+      "previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        "carr-library/src/carr_library/assistant/translation.py": "89cde2d6ba99aca3f4765a385b3eb05a97f795ac",
+        "carr-library/src/carr_library/assistant/translation_state.py": "dae2f42b1cc26ac751550f34243f5b0a09a044ac",
+        "carr-library/tests/loopback/test_translation_local_adapter.py": "f6fb7c30871071d39bdc79076db5c071f774f6e3"
+      },
+      "result": "The 10-commit receiver advance is disjoint from all three RES-09 paths; exact preimages remain unchanged."
+    }
   },
-  "updated_utc": "2026-12-14T13:21:00Z"
+  "updated_utc": "2026-12-14T13:29:00Z"
 }
