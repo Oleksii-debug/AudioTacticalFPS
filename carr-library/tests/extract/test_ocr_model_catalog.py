@@ -226,3 +226,72 @@ def test_prepare_cli_preserves_unicode_paths_with_ascii_safe_json(model_files, t
     assert output.isascii()
     assert json.loads(output)['path'] == str(destination)
     assert (destination / 'models.json').is_file()
+
+
+@pytest.mark.parametrize('failed_name', ['LICENSE.txt', 'MODEL_PROVENANCE.json',
+                                         'eng.traineddata', 'Latin.traineddata', 'models.json'])
+def test_prepare_post_rename_sync_failure_rolls_back_and_retries(
+        model_files, tmp_path, monkeypatch, failed_name):
+    root, contents, _ = model_files
+    destination = tmp_path / 'Пакет моделей'
+    original = language_manager._publish
+
+    def publish_then_fail(source, target, checkpoint):
+        original(source, target, checkpoint)
+        if target.name == failed_name:
+            assert not source.exists() and target.is_file()
+            raise OSError('synthetic post-rename sync failure')
+
+    with monkeypatch.context() as patched:
+        patched.setattr(language_manager, '_publish', publish_then_fail)
+        with pytest.raises(OSError, match='post-rename sync'):
+            catalog.prepare_offline_pack(root, destination, ['eng', 'script/Latin'])
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.ocr-prepare-*'))
+    for code, raw in contents.items():
+        assert (root / (code + '.traineddata')).read_bytes() == raw
+    assert catalog.prepare_offline_pack(root, destination, ['eng', 'script/Latin']).models == (
+        'eng', 'script/Latin')
+
+
+def test_prepare_cancel_after_ready_marker_rolls_back(model_files, tmp_path, monkeypatch):
+    root, _, _ = model_files
+    destination = tmp_path / 'pack'
+    original = language_manager._publish
+    cancelled = False
+
+    def publish_then_cancel(source, target, checkpoint):
+        nonlocal cancelled
+        original(source, target, checkpoint)
+        if target.name == 'models.json':
+            cancelled = True
+
+    with monkeypatch.context() as patched:
+        patched.setattr(language_manager, '_publish', publish_then_cancel)
+        with pytest.raises(InterruptedError):
+            catalog.prepare_offline_pack(root, destination, ['eng'], cancelled=lambda: cancelled)
+    assert not destination.exists()
+    assert catalog.prepare_offline_pack(root, destination, ['eng']).models == ('eng',)
+
+
+def test_prepare_rollback_preserves_replacement_not_owned_by_operation(
+        model_files, tmp_path, monkeypatch):
+    root, _, _ = model_files
+    destination = tmp_path / 'pack'
+    original = language_manager._publish
+    detached = tmp_path / 'detached-owned-file'
+
+    def replace_before_failure(source, target, checkpoint):
+        original(source, target, checkpoint)
+        if target.name == 'models.json':
+            earlier = destination / 'LICENSE.txt'
+            earlier.rename(detached)
+            earlier.write_bytes(b'unrelated replacement')
+            raise OSError('synthetic post-rename sync failure')
+
+    monkeypatch.setattr(language_manager, '_publish', replace_before_failure)
+    with pytest.raises(OSError, match='post-rename sync'):
+        catalog.prepare_offline_pack(root, destination, ['eng'])
+    assert (destination / 'LICENSE.txt').read_bytes() == b'unrelated replacement'
+    assert not (destination / 'models.json').exists()
+    assert sorted(p.name for p in destination.iterdir()) == ['LICENSE.txt']
