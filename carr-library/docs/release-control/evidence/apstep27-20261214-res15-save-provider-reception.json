@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "step": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-2:27]",
+  "scope": "D15-A/D16-A retained Save All and bilingual transport source regression coverage",
+  "status": "SCOPED_SOURCE_INTEGRATED",
+  "observed_utc": "2026-12-14T07:35:57Z",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver_pr": 2204,
+  "donor_pr": 4142,
+  "receiver_before": "3e5529d0c1fd8724fd2035ea8ba5a6d20ea23620",
+  "donor_parent": "84bf53878d8415ca15d10cc6b7374d794963b3f1",
+  "donor_head": "0b579ed8689c137bd39e0f1b2761258901321d84",
+  "donor_tree": "9043f1fea5680a221d29b223e5d37c80764d32e3",
+  "receiver_merge": "7361acc10edcb8a03caed49d6f8adb09d7293625",
+  "receiver_tree": "b97dddf761e75ddfb12853a6ff28fa34de8f8839",
+  "primary_run": {
+    "id": 49209801590,
+    "head_sha": "0b579ed8689c137bd39e0f1b2761258901321d84",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "os": "ubuntu-24.04",
+        "id": 151386593417,
+        "strict_receipts": 76,
+        "pass_executions": 1845,
+        "failed": 0,
+        "skipped_in_strict_receipts": 0,
+        "restored_save_all": 5,
+        "restored_provider_encoding": 7,
+        "artifact": {
+          "id": 16726897281,
+          "size": 39883,
+          "api_digest": "sha256:d0b2da85ee9a19835711ac7c2ae9f8206bcf0d7f4ae0814f05fafa7e3435742a"
+        }
+      },
+      {
+        "os": "windows-2022",
+        "id": 151386593723,
+        "strict_receipts": 81,
+        "pass_executions": 1830,
+        "failed": 0,
+        "skipped_in_strict_receipts": 0,
+        "restored_save_all": 5,
+        "restored_provider_encoding": 7,
+        "artifact": {
+          "id": 16726088963,
+          "size": 143479,
+          "api_digest": "sha256:408082d541586dcd1e3f28594019bb4d88b171b16c08bf8280ad68a39cd1aad9"
+        },
+        "native_save_all_hosted_EN_UK": "step SUCCESS; not physical acceptance"
+      }
+    ],
+    "counting": "Counts sum actual strict receipts, not distinct project tests; OS-specific groups differ and conditional step skips are not counted as failed/skipped pytest cases. Primary raw job logs read; artifact API metadata matched log uploads, archive bytes not independently rehashed."
+  },
+  "compatible_direct_dependencies_at_receiver_before": {
+    "carr-library/src/carr_library/ui/save_all.py": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+    "carr-library/src/carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+    "carr-library/src/carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+    "carr-library/tests/ui/probe_catalog_quality_providers.py": "3a0af1931c3f6505007b3a28f7fa77465d15b223",
+    "carr-library/tests/ui/probe_literature_matrix_providers.py": "a4e6250c6c12c84a83e3ed2a9adbf65757666ef1"
+  },
+  "integration": {
+    "preimage_workflow": "c701dece2ca623af2d3c64ddcb6e6869c928962a",
+    "merge_base": "84bf53878d8415ca15d10cc6b7374d794963b3f1",
+    "receiver_ahead": 43,
+    "donor_ahead": 2,
+    "scope_conflicts": 0,
+    "postimages": {
+      ".github/workflows/res12-recovery-source.yml": "cf258788dd4c36acc4823ed372c895316d899913",
+      "carr-library/tests/ui/test_res12_save_final_probe.py": "bb62aae998445eee6f8b9a3f2ea959f16a228b89",
+      "carr-library/tests/ui/test_res13_provider_encoding.py": "b2918663b7d7e4b67fa5cff0cec02bde5101fc0d"
+    },
+    "actual_delta": "Exactly three files, 151 additions, zero deletions; no production code edits. Both new test paths absent before merge. Existing recovery workflow retains previous suites and selects both modules, plus explicit provider source triggers and existing test_res12_*.py trigger. Temporary gate not reintroduced.",
+    "draft_transition": "Initial merge rejected HTTP 405 because draft. No requested reviewers or review threads; exact required gate complete, marked ready, normal merge with expected donor SHA succeeded; readback confirmed PR #4142 closed merged and #2204 at resulting SHA."
+  },
+  "next_action": "Consume natural exact recovery run 49236590105 and product run 49236580724, queued/pending at observation; no duplicate dispatch. Preserve all additive selectors when receiving #4127 and other owner work; no blanket current candidate carry. Existing product source/installed selector contains both language qualification modules but not these two recovery/probe modules; do not claim installed acceptance. Reconcile only appropriate import-based coverage with existing selector owner, and do not treat controlled provider COM error fixture as actual UIA/MSAA/NVDA.",
+  "limitations": [
+    "No new CEU accepted; existing D15 historical DONE status untouched. RELEASE remains IN_PROGRESS.",
+    "No current installed, actual provider native UIA/MSAA/NVDA, physical/manual, model quality, signed release or D17-B acceptance.",
+    "No canonical merge; #2204 remains open. D15 shared state >1 MB not rewritten to avoid concurrent state loss; use this immutable receipt and merged PR comment."
+  ]
+}
