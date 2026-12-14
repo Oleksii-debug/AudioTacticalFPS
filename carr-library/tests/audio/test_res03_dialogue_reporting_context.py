@@ -488,6 +488,9 @@ def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
     ('In June said:', ''), ('On January said:', ''),
     ('Early Monday said:', ''), ('Late Friday said:', ''),
     ('During May said:', ''),
+    ('', 'In June said.'), ('', 'On January said.'), ('', 'Early Monday said.'),
+    ('', 'Late Friday said.'), ('', 'During May said.'), ('', 'In early June said.'),
+    ('', 'Early Monday morning said.'), ('', 'Late Friday evening said.'),
     ('', 'said In June.'), ('', 'said On January.'),
     ('', 'said Early Monday.'), ('', 'said Late Friday.'),
     ('', 'said During May.'),
@@ -504,6 +507,13 @@ def test_review_role_rejects_temporal_preposition_and_adverb_prefills(before, af
     'Early Monday said: “Open the gate.”',
     'Late Friday said: “Open the gate.”',
     'During May said: “Open the gate.”',
+    '“Open the gate.” In June said.',
+    '“Open the gate.” On January said.',
+    '“Open the gate.” Early Monday said.',
+    '“Open the gate.” Late Friday said.',
+    '“Open the gate.” During May said.',
+    '“Open the gate.” In early June said.',
+    '“Open the gate.” Early Monday morning said.',
     '“Open the gate.” said In June.',
     '“Open the gate.” said On January.',
     '“Open the gate.” said Early Monday.',
@@ -520,12 +530,18 @@ def test_suggest_keeps_temporal_preposition_and_adverb_prefills_generic(source):
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
 
 
-@pytest.mark.parametrize('label', ('In June', 'On January', 'Early Monday', 'Late Friday', 'During May'))
+@pytest.mark.parametrize('label', (
+    'In June', 'On January', 'Early Monday', 'Late Friday', 'During May',
+    'In early June', 'Early Monday morning', 'Late Friday evening'))
 def test_explicit_temporal_preposition_and_adverb_labels_are_not_names(label):
     from carr_library.audio.dialogue_suggestions import _named
     assert _named(f'{label}: Open the gate.') is None
 
 
-def test_may_remains_a_valid_single_word_character_name():
-    proposal = suggest('May said: “Open the gate.”\\n“Open the gate.” said May.')
-    assert tuple(turn.review_role for turn in proposal.turns) == ('May', 'May')
+@pytest.mark.parametrize('name', ('May', 'Dawn', 'Spring'))
+def test_single_word_calendar_tokens_remain_valid_character_names(name):
+    source = f'{name} said: “Open the gate.”\n“Open the gate.” said {name}.'
+    proposal = suggest(source)
+    assert tuple(turn.review_role for turn in proposal.turns) == (name, name)
+    assert tuple(turn.raw for turn in proposal.turns) == tuple(
+        source[turn.start:turn.end] for turn in proposal.turns)
