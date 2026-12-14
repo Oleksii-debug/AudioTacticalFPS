@@ -719,3 +719,16 @@ def test_read_preserves_all_cleanup_notes_when_process_control_is_promoted(
         connection._inner.execute('SELECT 1')
     with app.read() as db:
         assert db.execute('SELECT 7').fetchone()[0] == 7
+
+def test_read_preserves_connection_open_failure_without_teardown(tmp_path, monkeypatch):
+    app = LibraryApp(tmp_path / 'application-data')
+    failure = OSError('SQLite connection open failed')
+
+    def fail_connect(*args, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(application_module.sqlite3, 'connect', fail_connect)
+    with pytest.raises(OSError) as caught:
+        with app.read():
+            pytest.fail('The read context must not yield when connection creation fails.')
+    assert caught.value is failure
