@@ -1954,7 +1954,9 @@ class AudioStudioDialog:
             dlg = wx.Dialog(self.dialog, title=heading, size=(780, 580),
                             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             layout = wx.BoxSizer(wx.VERTICAL)
-            multiple_segments = len({turn.line for turn in proposal.turns}) < len(proposal.turns)
+            multiple_segments = (len({turn.line for turn in proposal.turns}) < len(proposal.turns)
+                                 or any('\r' in turn.raw or '\n' in turn.raw
+                                        for turn in proposal.turns))
             label = _studio_text(self, (
                 'Source segments and suggested roles; literary dashes do not identify a speaker.'
                 if multiple_segments else
