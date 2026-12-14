@@ -383,3 +383,60 @@ def test_sqlite_errors_are_not_misreported_as_cancellation(library):
             catalog_report(db, 'a')
         db.set_authorizer(None)
         assert 'Registered editions: 4.' in catalog_report(db, 'a')
+
+
+@pytest.mark.parametrize('signal', ['cancelled', 'timed out'])
+def test_stop_or_deadline_at_progress_cleanup_discards_complete_report(library, monkeypatch, signal):
+    _, path = library
+    state = {'stopped': False, 'time': 0.0}
+    monkeypatch.setattr(catalog_reports, 'monotonic', lambda: state['time'])
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                if signal == 'cancelled':
+                    state['stopped'] = True
+                else:
+                    state['time'] = 2.0
+
+    with snapshot(path) as db:
+        before = tuple(db.iterdump())
+        with pytest.raises(TimeoutError, match=signal):
+            catalog_report(ObserveCleanup(db), 'a',
+                           cancelled=lambda: state['stopped'], timeout=1)
+        assert state['stopped'] or state['time'] == 2.0
+        assert db.execute('SELECT 42').fetchone()[0] == 42
+        state.update(stopped=False, time=0.0)
+        assert 'Registered editions: 4.' in catalog_report(
+            db, 'a', cancelled=lambda: state['stopped'], timeout=1)
+        assert tuple(db.iterdump()) == before
+
+
+def test_late_stop_does_not_replace_primary_report_failure(library):
+    _, path = library
+    state = {'stopped': False}
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                state['stopped'] = True
+
+    primary = ValueError('primary report failure')
+    with snapshot(path) as db:
+        with pytest.raises(ValueError) as caught:
+            with catalog_reports._progress(ObserveCleanup(db),
+                    catalog_reports._Budget(lambda: state['stopped'], 10)):
+                raise primary
+        assert caught.value is primary and state['stopped']
+        assert db.execute('SELECT 7').fetchone()[0] == 7
