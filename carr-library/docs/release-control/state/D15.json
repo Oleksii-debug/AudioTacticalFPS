@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T13:18:00Z",
+  "updated_utc": "2026-12-14T13:23:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11341,5 +11341,54 @@
     ],
     "scope_boundary": "Only the SQLite merge preview cleanup/Stop boundary is reviewed here. D15-A/B/C historical DONE remain unchanged. This does not accept the overall merge workflow, native/installed/manual behavior, independent data integrity across full product, or whole candidate.",
     "next_action": "Consume exact run 49295279561 on head af1216505485d86b71bc698344c77cc14f920041; require both Windows and Ubuntu jobs terminal PASS and inspect original logs. Re-read the four live receiver preimages and compose only compatible file hunks onto the latest receiver because the PR ancestry base is older. Qualify the exact combined receiver SHA. Do not treat the four collateral runs as a substitute; do not promote any CEU."
+  },
+  "res15_merge_history_late_stop_after_reader_error_20261214": {
+    "status": "SOURCE_CI_PENDING_LATE_STOP_AFTER_READER_ERROR_FIX",
+    "recorded_utc": "2026-12-14T13:23:00Z",
+    "pr": 4318,
+    "base_sha": "e528f8ee57321b7851c8948bde405363a6c27794",
+    "head_sha": "00d203345717e47740037e9002966106e8e048ab",
+    "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+      "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
+    },
+    "postimages": {
+      "carr-library/src/carr_library/backup_merge_history.py": "9a829059bb23ce4b478398a2fd6a55190218236f",
+      "carr-library/tests/storage/test_backup_merge.py": "f40987fe6b8e0c03338b8c8148e59951712f7006"
+    },
+    "root_cause": "state_paths and copy_checked checked Stop after a successful verified_reader context, but an ordinary read error skips the post-context check. Stop arriving during reader close could be hidden by the primary read/copy error.",
+    "corrected_contract": "After verified_reader closes, settle Stop on success or ordinary read failure. Preserve active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, carry notes for primary and existing cleanup diagnostics. Retained archive/source bytes remain unchanged and can be retried.",
+    "regressions": [
+      "Manifest read failure plus Stop after reader close: validation must not start; original archive bytes unchanged; explicit retry succeeds.",
+      "Retained payload copy failure plus Stop after reader close: no archive publication; source bytes unchanged; explicit retry copies exact bytes."
+    ],
+    "exact_qualification": {
+      "run_id": 49296194083,
+      "workflow": "RES-12 reviewed backup merge ownership and reopened library",
+      "status": "queued",
+      "jobs": {
+        "windows": {
+          "id": 151676128624,
+          "python": "3.11.9"
+        },
+        "ubuntu": {
+          "id": 151676129089,
+          "python": "3.11.18"
+        }
+      },
+      "collateral_run": {
+        "id": 49296194095,
+        "workflow": "RES-12 durable import and Save All source acceptance",
+        "status": "queued"
+      },
+      "superseded_head": "bb57271da0ebe4329e5f82c7fdca091e09ffce16",
+      "superseded_runs": [
+        49286328086,
+        49286328120
+      ]
+    },
+    "next_action": "Consume exact run 49296194083; require Windows and Ubuntu jobs terminal PASS and inspect primary logs. Re-read both live receiver preimages, compose only the two verified hunks and tests onto the latest receiver, then qualify the exact combined SHA. Do not merge stale-base branch wholesale or promote any CEU.",
+    "scope_boundary": "D15-A/B/C historical DONE remain unchanged. This is regression hardening for retained merge-history reads, not whole-plan, physical/manual or final-release acceptance."
   }
 }
