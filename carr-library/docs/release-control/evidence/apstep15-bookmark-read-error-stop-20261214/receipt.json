@@ -1,0 +1,61 @@
+{
+  "schema": "resonance-fragment-replay/1",
+  "recorded_utc": "2026-12-14T13:34:00Z",
+  "purpose": "Confirm Stop-versus-I/O-error precedence in the v1 bookmark sidecar read path used by the normal discovery consumer.",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "pr": 4330,
+    "head": "42d777487172e597f7697b95e31bb1fcfa95099f",
+    "reading_state": {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "blob_sha": "d736584413a8fe945a06ef5bc0b9a2e540b5898b"
+    },
+    "book_landmarks": {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "blob_sha": "cca87146a8c99e711d4c7dfc9618c97777a12b53"
+    },
+    "test": {
+      "path": "carr-library/tests/audio/test_res03_landmark_cancel.py",
+      "blob_sha": "388dbd2f6ea474733912fa99639c4a519ce72dda"
+    }
+  },
+  "harness": {
+    "path": "carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/replay.py",
+    "blob_sha": "0fc48ac570e36e6f0ef566ece0a0294b75027d59",
+    "input": "Saved v1 carr-reading-state JSON sidecar with three bookmarks: two current-revision entries and one older-revision entry.",
+    "consumer": "AST-extracted available_bookmarks() calls the exact ReadingState.bookmarks() and _read() method bodies; snapshot I/O failure is deterministically injected; a minimal local v1 decoder is used only on retry."
+  },
+  "observed": {
+    "stop_and_oserror": {
+      "baseline": "The exact _read() method propagates the same OSError even though Stop becomes true during _snapshot().",
+      "patched_policy": "An in-memory Exception-only guard raises InterruptedError from the exact OSError.",
+      "persistence": "The saved sidecar SHA256 remains unchanged; retry reads the same v1 sidecar and returns all three bookmarks in order with current flags [false,true,true]."
+    },
+    "no_stop_oserror": "Baseline and patched policy both preserve the exact original OSError object.",
+    "process_control": "KeyboardInterrupt and SystemExit propagate unchanged in both baseline and patched policy.",
+    "retry": "Same retained sidecar remains readable; no data mutation or migration occurs."
+  },
+  "proposed_minimal_patch": "try:\n    raw, identity = self._snapshot()\nexcept Exception as read_error:\n    if cancelled():\n        raise InterruptedError('Reading-state operation was cancelled.') from read_error\n    raise",
+  "disposition": {
+    "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
+    "reason": "The current PR #4330 exact-head source workflow is still queued; do not mutate its frozen head while that run is pending.",
+    "owner_lane": "If the owner accepts, extend the same PR #4330 after its exact-head run settles; add regression coverage for Stop+OSError, no-Stop OSError identity, KeyboardInterrupt, and SystemExit. Do not open a competing PR.",
+    "queued_run": {
+      "id": 49273995497,
+      "head": "42d777487172e597f7697b95e31bb1fcfa95099f",
+      "status": "queued"
+    }
+  },
+  "reproduction_command": [
+    "git show 42d777487172e597f7697b95e31bb1fcfa95099f:carr-library/src/carr_library/reader/reading_state.py > /tmp/reading_state.py",
+    "git show 42d777487172e597f7697b95e31bb1fcfa95099f:carr-library/src/carr_library/audio/book_landmarks.py > /tmp/book_landmarks.py",
+    "python -B carr-library/docs/release-control/evidence/apstep15-bookmark-read-error-stop-20261214/replay.py --reading-state-source /tmp/reading_state.py --book-landmarks-source /tmp/book_landmarks.py"
+  ],
+  "limits": [
+    "Fragment replay only; no full application import or repository pytest invocation.",
+    "The snapshot failure is deterministic fault injection; retry reads the retained on-disk v1 JSON.",
+    "The v1 decoder on retry is a minimal local adapter; the production _read/bookmarks and available_bookmarks code are AST-extracted.",
+    "No Windows UI, NVDA, physical device, or capture acceptance is claimed.",
+    "The fix is applied in memory only; no PR branch was mutated."
+  ]
+}
