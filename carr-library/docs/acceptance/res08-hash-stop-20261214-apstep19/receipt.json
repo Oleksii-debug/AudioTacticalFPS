@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "scope": "D08-A worker hash Stop/primary classification with ordinary two-item conversion recovery; no whole CEU promotion",
+  "base_sha": "ed534b20a38ebf8297856d93a4e14339f9477d50",
+  "base_tree": "494559f94b8921a54dde6ba710d3769f77937867",
+  "source_preimage": "94169e828d4f7b1cd222bd462fee111861009703",
+  "source_postimage": "b630f07ff89fd4aa857c381355ddca06c44867f3",
+  "test_preimage": "fda2a80a9c21430266c80905d78a239ce2855913",
+  "test_postimage": "310ad8a321f46f4bf8dd641b43c349a7af36cbce",
+  "executed_test_fragment": {
+    "git_blob": "f2e2c8de1690d314a34bfba47a85ba8238e3f606",
+    "sha256": "8de3b8682e2e1bcce6c5b7a43b83f662e5d02627a4f76fea724ca80b8dc3db46",
+    "cases": 11
+  },
+  "local_runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16704924446,
+    "original_source": "79e70963f1e12f287707791ee52891fddee29cf5",
+    "method": "APSTEP18 verified unpacked historical wheel and exact dependency overlays; all 68 loaded product modules matched nontruncated tree of base (67) or new worker (1). Not a freshly installed wheel or full checkout."
+  },
+  "runs": [
+    {
+      "variant": "base",
+      "pass": 7,
+      "fail": 4,
+      "skip": 0,
+      "exit": 1,
+      "log_sha256": "7fda9c2b5ba76831e1fd97e2ad814c98a079a5cdf96771be8b0a545185ccff1e"
+    },
+    {
+      "variant": "fixed",
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 4.45,
+      "log_sha256": "0326e9af7f60eb6172ce0559d180801fde39a17d6ea615a964d525db68d50f47"
+    },
+    {
+      "variant": "combined with #4234 and #4197 and previous six consumer tests",
+      "worker_blob": "19ff4ac4cb145b6d4af0158381835a6866db2c78",
+      "service_blob": "70e3b4da47afdf4ef5d8b09c7c0648c0bdb83c4b",
+      "pass": 17,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 12.86,
+      "log_sha256": "c78def00e388ebf75959f967dd1c92734ad4a903e20e8e6bd2bd1026efc16987"
+    }
+  ],
+  "loaded_manifest_blob": "2fb7cae61c1a037fb351356c1ef436fccda0e9df",
+  "observations": "Pre-cancel no stat/read. Stop during invalid size/empty read wins over misleading classification. No-Stop empty read still fails as truncated, actual OSError preserved even if Stop set. Three actual LibraryApp/FFmpeg two-item conversions: first result and receipt retained, no second encoder before Resume, reopened service retries only item 2, both export hashes match, original and retained bytes and definition unchanged, zero leases. Test function fragment run in standalone harness with the same required imports, not the entire existing source module.",
+  "next_action": "Consume natural source qualification selected on both Windows/Linux by res08-source-qualification.yml. Reconcile concurrent worker helper hunks, no duplicate run for #4234/#4197. D08-C physical/manual and D17 final separate.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:19]"
+}

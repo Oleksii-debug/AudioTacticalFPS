@@ -34,14 +34,18 @@ def check(cancelled):
 
 
 def stream_hash(stream, cancelled):
+    check(cancelled)
     checksum = sha256()
     remaining = os.fstat(stream.fileno()).st_size
     if not 1 <= remaining <= MAX_SNAPSHOT_BYTES:
+        check(cancelled)
         raise ValueError('The selected media exceeds the supported local file budget.')
     while remaining:
         check(cancelled)
         part = stream.read(min(1024**2, remaining))
         if not part:
+            # A successful but empty read may coincide with Stop.
+            check(cancelled)
             raise ValueError('The selected media was truncated while verifying it.')
         checksum.update(part)
         remaining -= len(part)
