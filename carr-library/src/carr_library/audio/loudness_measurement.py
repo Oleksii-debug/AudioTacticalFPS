@@ -45,7 +45,12 @@ def parse_loudnorm_input(log):
         return value
 
     try:
-        data, _ = json.JSONDecoder(object_pairs_hook=unique).raw_decode(report)
+        data, end = json.JSONDecoder(object_pairs_hook=unique).raw_decode(report)
+        # A native report may be followed by the normal FFmpeg summary, but
+        # another adjacent JSON object (including a truncated one) is not a
+        # settled single measurement. Do not silently use the first result.
+        if native and report[end:].lstrip(' \t\r\n').startswith('{'):
+            raise ValueError('More than one native loudness report.')
         if not isinstance(data, dict):
             raise ValueError('Invalid loudness report type.')
         return {'integrated_lufs': measured('input_i'),

@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -198,3 +199,43 @@ def test_encoded_metadata_does_not_replace_native_report(tmp_path, codec, ext, t
     assert decoded[0] == decoded[1]
     assert reports[0] == reports[1]
     assert reports[1]['integrated_lufs'] != -18.01
+
+
+@pytest.mark.parametrize('rate', [8000, 48000])
+@pytest.mark.parametrize('kind', ['complete', 'partial', 'truncated'])
+def test_real_native_measurement_refuses_unsettled_second_report(tmp_path, rate, kind):
+    binary = shutil.which('ffmpeg')
+    assert binary is not None, 'Requires actual local FFmpeg.'
+    source = tmp_path / 'майстер.wav'
+    subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
+        f'sine=frequency=440:sample_rate={rate}:duration=2', '-c:a', 'pcm_s16le',
+        str(source)], check=True, timeout=30)
+    before = hashlib.sha256(source.read_bytes()).digest()
+    run = subprocess.run([binary, '-hide_banner', '-nostats', '-i', str(source),
+        '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+        capture_output=True, text=True, check=True, timeout=30)
+    expected = parse_loudnorm_input(run.stderr)
+    assert expected['integrated_lufs'] is not None
+    header = re.search(r'(?m)^\[Parsed_loudnorm_\d+ @ (?:0x)?[0-9a-fA-F]+\][ \t]*\r?\n', run.stderr)
+    assert header is not None
+    start = run.stderr.index('{', header.end())
+    end = run.stderr.index('}', start) + 1
+    report = run.stderr[start:end]
+    extra = {'complete': report, 'partial': '{"input_tp":"-9"}',
+             'truncated': '{"input_tp":'}[kind]
+    # Model an incomplete/duplicate result immediately after the native report,
+    # without changing the original signal, header, or actual FFmpeg trailer.
+    ambiguous = run.stderr[:end] + '\n' + extra + run.stderr[end:]
+    with pytest.raises(RuntimeError, match='measurement'):
+        parse_loudnorm_input(ambiguous)
+    assert parse_loudnorm_input(run.stderr) == expected
+    assert hashlib.sha256(source.read_bytes()).digest() == before
+
+
+@pytest.mark.parametrize('ending', ['\n', '\r\n'])
+def test_native_report_retains_ordinary_trailer_and_silence(ending):
+    log = ending.join(['Input #0, wav, from test:', '[Parsed_loudnorm_0 @ 0x1234] ',
+        '{"input_i":"-inf","input_tp":"-inf","input_lra":"0.00"}',
+        '[out#0/null @ 0x1234] audio:0KiB', 'size=N/A', ''])
+    assert parse_loudnorm_input(log) == {
+        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': 0.0}
