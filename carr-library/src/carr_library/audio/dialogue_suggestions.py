@@ -550,6 +550,11 @@ _REVIEW_NON_NAMES = frozenset((
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
+# Articles may occur inside a corroborated proper name (for example, The King).
+# Keep rejecting an article when it is the entire candidate label.
+_REVIEW_NAME_ARTICLES = frozenset(('a', 'an', 'the'))
+_REVIEW_NON_NAME_WORDS = _REVIEW_NON_NAMES - _REVIEW_NAME_ARTICLES
+
 _REVIEW_TEMPORAL_PREFIXES = frozenset((
     'next', 'last', 'previous', 'following', 'coming', 'past', 'upcoming'))
 _REVIEW_TEMPORAL_UNITS = frozenset((
@@ -569,7 +574,7 @@ def _review_name(match):
     if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
             or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
                 and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
-            or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
             for word in words)):
         return None
@@ -664,7 +669,7 @@ def _named(line):
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
             or label.casefold() in _REVIEW_NON_NAMES
-            or any(word.casefold() in _REVIEW_NON_NAMES for word in words)
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS for word in words)
             or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
                 and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
             # A lowercase final reporting verb is prose ("Lena said:"); title-case
