@@ -199,10 +199,11 @@ class LibraryApp:
 
     @contextmanager
     def read(self, workspace=None, *, budget=None):
-        db = sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
-                             isolation_level=None, timeout=0 if budget is not None else 5)
+        db = None
         primary = None
         try:
+            db = sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
+                                 isolation_level=None, timeout=0 if budget is not None else 5)
             db.row_factory = sqlite3.Row
             if budget is not None:
                 # Schema validation and authorization belong to the same
@@ -227,56 +228,61 @@ class LibraryApp:
             # Attempt every teardown step. A rollback failure must not prevent
             # close; ordinary cleanup is noted, while new process-control remains authoritative.
             # Never let one failed teardown step skip the final connection close.
-            cleanup_failures = []
-            if budget is not None:
+            if db is not None:
+                cleanup_failures = []
+                if budget is not None:
+                    try:
+                        db.set_progress_handler(None, 0)
+                    except BaseException as failure:
+                        cleanup_failures.append(('progress-handler removal', failure))
                 try:
-                    db.set_progress_handler(None, 0)
+                    db.rollback()
                 except BaseException as failure:
-                    cleanup_failures.append(('progress-handler removal', failure))
-            try:
-                db.rollback()
-            except BaseException as failure:
-                cleanup_failures.append(('rollback', failure))
-            try:
-                db.close()
-            except BaseException as failure:
-                cleanup_failures.append(('close', failure))
-
-            process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
-            cleanup = None
-            cleanup_name = None
-            for name, failure in cleanup_failures:
-                if cleanup is None:
-                    cleanup, cleanup_name = failure, name
-                elif (isinstance(failure, process_control)
-                      and not isinstance(cleanup, process_control)):
-                    failure.add_note(
-                        'Earlier database read cleanup (' + cleanup_name + ') also failed: '
-                        + type(cleanup).__name__
-                    )
-                    cleanup, cleanup_name = failure, name
-                elif failure is not cleanup:
-                    cleanup.add_note(
-                        'Database read ' + name + ' cleanup also failed: ' + type(failure).__name__
-                    )
-
-            if cleanup is not None:
-                if primary is None:
-                    raise cleanup
-                if (isinstance(cleanup, process_control)
-                        and not isinstance(primary, process_control)):
-                    cleanup.add_note(
-                        'Database read operation also failed: ' + type(primary).__name__
-                    )
-                    raise cleanup
-                if cleanup is not primary:
-                    primary.add_note(
-                        'Database read ' + cleanup_name + ' cleanup also failed: '
-                        + type(cleanup).__name__
-                    )
-                    for note in getattr(cleanup, '__notes__', ()):
-                        if note not in getattr(primary, '__notes__', ()):
-                            primary.add_note(note)
+                    cleanup_failures.append(('rollback', failure))
+                try:
+                    db.close()
+                except BaseException as failure:
+                    cleanup_failures.append(('close', failure))
+    
+                process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
+                cleanup = None
+                cleanup_name = None
+                for name, failure in cleanup_failures:
+                    if cleanup is None:
+                        cleanup, cleanup_name = failure, name
+                    elif (isinstance(failure, process_control)
+                          and not isinstance(cleanup, process_control)):
+                        previous_cleanup = cleanup
+                        failure.add_note(
+                            'Earlier database read cleanup (' + cleanup_name + ') also failed: '
+                            + type(previous_cleanup).__name__
+                        )
+                        for note in getattr(previous_cleanup, '__notes__', ()):
+                            if note not in getattr(failure, '__notes__', ()):
+                                failure.add_note(note)
+                        cleanup, cleanup_name = failure, name
+                    elif failure is not cleanup:
+                        cleanup.add_note(
+                            'Database read ' + name + ' cleanup also failed: ' + type(failure).__name__
+                        )
+    
+                if cleanup is not None:
+                    if primary is None:
+                        raise cleanup
+                    if (isinstance(cleanup, process_control)
+                            and not isinstance(primary, process_control)):
+                        cleanup.add_note(
+                            'Database read operation also failed: ' + type(primary).__name__
+                        )
+                        raise cleanup
+                    if cleanup is not primary:
+                        primary.add_note(
+                            'Database read ' + cleanup_name + ' cleanup also failed: '
+                            + type(cleanup).__name__
+                        )
+                        for note in getattr(cleanup, '__notes__', ()):
+                            if note not in getattr(primary, '__notes__', ()):
+                                primary.add_note(note)
 
     @contextmanager
     def write(self, workspace=None):

@@ -578,3 +578,144 @@ def test_application_read_preserves_primary_report_failure_when_teardown_fails(
 
     # A failed read snapshot must not poison the next ordinary catalog read.
     assert 'Registered editions: 1.' in app.catalog_report('a')
+
+def test_read_closes_connection_when_interrupted_after_connect_returns(tmp_path, monkeypatch):
+    import sys
+
+    app = LibraryApp(tmp_path / 'application-data')
+    real_connect = application_module.sqlite3.connect
+    state = {'armed': False, 'connection': None}
+
+    class ObservedConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+
+    def connect(*args, **kwargs):
+        connection = ObservedConnection(real_connect(*args, **kwargs))
+        state['connection'] = connection
+        state['armed'] = True
+        return connection
+
+    read_code = LibraryApp.read.__wrapped__.__code__
+
+    def interrupt_after_connect(frame, event, arg):
+        if frame.f_code is read_code and event == 'line' and state['armed']:
+            state['armed'] = False
+            raise KeyboardInterrupt('interrupted after read connection assignment')
+        return interrupt_after_connect
+
+    previous_trace = sys.gettrace()
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        sys.settrace(interrupt_after_connect)
+        try:
+            with pytest.raises(KeyboardInterrupt, match='after read connection assignment'):
+                with app.read():
+                    pytest.fail('The read context must not yield after interruption.')
+        finally:
+            sys.settrace(previous_trace)
+
+    connection = state['connection']
+    assert connection.calls == ['rollback', 'close']
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+    with app.read() as db:
+        assert db.execute('SELECT 7').fetchone()[0] == 7
+
+
+def test_read_preserves_all_cleanup_notes_when_process_control_is_promoted(
+        tmp_path, monkeypatch):
+    app = LibraryApp(tmp_path / 'application-data')
+    primary = ValueError('primary read failure')
+    progress_error = OSError('progress-handler removal failed')
+    rollback_error = OSError('rollback failed')
+    close_interrupt = KeyboardInterrupt('close interrupted')
+    real_connect = application_module.sqlite3.connect
+    observed = {}
+
+    class Budget:
+        @staticmethod
+        def stopped():
+            return False
+
+        @staticmethod
+        def check():
+            return None
+
+    class FailingConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def set_progress_handler(self, handler, count):
+            if handler is None:
+                self.calls.append('progress-handler-removal')
+            self._inner.set_progress_handler(handler, count)
+            if handler is None:
+                raise progress_error
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+            raise rollback_error
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+            raise close_interrupt
+
+    def connect(*args, **kwargs):
+        connection = FailingConnection(real_connect(*args, **kwargs))
+        observed['connection'] = connection
+        return connection
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        with pytest.raises(KeyboardInterrupt) as caught:
+            with app.read(budget=Budget()):
+                raise primary
+
+    assert caught.value is close_interrupt
+    connection = observed['connection']
+    assert connection.calls == ['progress-handler-removal', 'rollback', 'close']
+    notes = tuple(close_interrupt.__notes__)
+    assert any(
+        'Earlier database read cleanup (progress-handler removal) also failed: OSError' in note
+        for note in notes
+    )
+    assert any(
+        'Database read rollback cleanup also failed: OSError' in note
+        for note in notes
+    )
+    assert any('Database read operation also failed: ValueError' in note for note in notes)
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+    with app.read() as db:
+        assert db.execute('SELECT 7').fetchone()[0] == 7
