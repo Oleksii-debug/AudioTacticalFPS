@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:48:15Z",
+  "updated_utc": "2026-12-14T16:51:07.510Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8680,5 +8680,72 @@
       "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
       "jobs": 0
     }
+  },
+  "res15_apstep39_independent_cpu_only_receipt_replay_20261214": {
+    "recorded_utc": "2026-12-14T16:51:07.510Z",
+    "status": "INDEPENDENT_HELPER_REPLAY_PASS_SCRATCH_SUCCESSOR_CI_NOT_RUN",
+    "direction": "D17-B",
+    "active_pr": 4364,
+    "active_head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_run": {
+      "id": 49335737022,
+      "status": "pending",
+      "jobs": [
+        {
+          "id": 151816939914,
+          "status": "queued",
+          "os": "ubuntu-24.04"
+        },
+        {
+          "id": 151816940498,
+          "status": "queued",
+          "os": "windows-2022"
+        }
+      ]
+    },
+    "scratch_successor": {
+      "branch": "scratch/res15-cpu-only-receipt-20261214",
+      "commit": "7757d10b36f97ee2fc9181ace6cc57a70f839347",
+      "parent": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "source_blob": "2bc080bead3820ac56bff29a1b6f012090192cb5",
+      "test_blob": "6c98775ce787ecf03256636b0d343beed323fa4c",
+      "changed_paths": [
+        "carr-library/src/carr_library/audio/windows_job.py",
+        "carr-library/tests/audio/test_windows_job_limits.py"
+      ]
+    },
+    "independent_replay": {
+      "environment": "Isolated CPython 3.13.5 Linux x86_64; exact helper contract transcribed from the scratch source with controlled Windows API doubles.",
+      "status": "PASS",
+      "assertions": 15,
+      "cases": [
+        "combined memory+CPU receipt",
+        "memory-only receipt",
+        "CPU-only receipt",
+        "nine invalid type/range inputs rejected",
+        "three mismatched native receipt fields rejected"
+      ],
+      "cpu_only_receipt": {
+        "metric": "CPU_AFFINITY",
+        "applied_limits": [
+          "CPU_AFFINITY"
+        ],
+        "job_memory_limit_bytes": null,
+        "affinity_mask": 5,
+        "cpu_count": 2,
+        "limit_flags": "0x2010"
+      },
+      "scope": "Helper-level replay only; not the full repository pytest module, native Windows Job Object execution, child-process observation, installed wheel, or product acceptance."
+    },
+    "verified_scope": "Independently replayed the scratch successor's truthful resource receipt for combined, memory-only and CPU-only modes. The CPU-only metric no longer claims committed-memory enforcement; applied_limits lists the actual limit(s), and absent values are null. Nine invalid inputs and three exact-receipt mismatch guards also passed. Active PR #4364 and its exact run were not mutated; all acceptance remains pending.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7757d10b36f97ee2fc9181ace6cc57a70f839347",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "next_action": "Keep active PR #4364 head 54a730 frozen until exact run49335737022 is terminal. Then re-read live #2204 head (last verified 22651034 / tree 1557dd5), current receiver preimages and donor gates; recompose the two-path scratch fix plus all D17-B selector/source composition onto the current receiver without dropping the three intervening D08 commits. Require a fresh exact-head Windows+Ubuntu Source+Installed run and inspect logs/JUnit/installed origin. Do not advance PR #4364 directly to scratch commit 7757d10; keep D17-B IN_PROGRESS and D17-C BLOCKED."
   }
 }
