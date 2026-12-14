@@ -4836,7 +4836,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T12:54:14Z",
+  "updated_utc": "2026-12-14T12:55:49.131Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T12:44:31.589Z",
@@ -4971,5 +4971,52 @@
       "status": "QUEUED"
     },
     "next_action": "Consume exact-head run 49289548082; require both Windows and Ubuntu source jobs to pass and inspect their primary logs. Separately consume #4324 run 49263650054. Only after both gates PASS, re-read current #2204 preimages, compose the qualified P8 delta and #4324 file_publication change, then atomically reseal source-lock.json and prepare_p8_windows.py. Do not receive stale donor directly, download resources, or promote D17-B/D17-C from source-only evidence."
+  }
+,
+  "res15_p8_reseal_preflight_after_cancel_20261214": {
+    "status": "READ_ONLY_PREFLIGHT_COMPLETE_CI_PENDING",
+    "recorded_utc": "2026-12-14T12:55:49.131Z",
+    "pr3933_head": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+    "pr3933_controller_blob": "a204a3c8079b7ca4c5eac71c8f1269a3841ff45a",
+    "pr3933_source_lock_blob": "2428085413f5b4191e7d9848d0ec58bb435d904e",
+    "pinned_inputs_on_pr_head": "12/12 exact (UTF-8 byte count and SHA-256)",
+    "pr4324_head": "da4069177a307a67f5e945e047b25af37e491a89",
+    "publication_postimage": {
+      "blob": "c24f6fe20ee66fcad86aae4e17c9302fa0925071",
+      "bytes": 2819,
+      "sha256": "0df37115712c245a0ad854bd02b93f74ce90466a3756f921bc3479d17b0b14a5"
+    },
+    "receiver_head": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "carr-library/tests/packaging/test_res14_bundle_publication.py": "c857ebe4854c75dfe5461f6e7a3481b011b18733",
+      ".github/workflows/res14-update-path-publication-source.yml": "320a173a248411301fbcdc2e736c9e8ead5d4441"
+    },
+    "reseal_after_current_cancellation_fix": {
+      "source_lock_bytes": 14762,
+      "source_lock_sha256": "dfe0769f1b09853b553594a08f8bb01b5b9719bc5f0de0919755a6a723872fb8",
+      "prepare_script_bytes": 50422,
+      "prepare_script_sha256": "776050735650aca9e071619b31377ca3d30b2b2f69db8e5d74b0c579398214b1"
+    },
+    "supersedes_previous_controller_sha256": "90dca1d80a51ada9b3567b395f49d7ecdaee884e10865ee10398afa172032079",
+    "runs": {
+      "pr3933": {
+        "id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "QUEUED"
+      },
+      "pr4324": {
+        "id": 49263650054,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "QUEUED"
+      },
+      "superseded_pr3933": {
+        "id": 49271493547,
+        "head_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
+        "status": "QUEUED_SUPERSEDED"
+      }
+    },
+    "verified_scope": "Read-only hash/preimage reconciliation only. No source-lock or controller mutation, no P8 resource download, no product reception, no D17-B/D17-C promotion.",
+    "next_action": "After both exact-head dual-OS runs are terminal PASS, re-read current #2204 receiver preimages and all 14 staged P8 paths, compose the qualified #3933 P8 delta with #4324 file_publication.py, apply the two-file source-lock/controller reseal atomically, then run the composed source/native gate and inspect primary logs."
   }
 }
