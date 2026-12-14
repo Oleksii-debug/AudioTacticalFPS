@@ -152,3 +152,8 @@ def capture_original(library, workspace, *, cancelled):
             owner.active = False
             # The stack owns the stream through its normal freshness check and
             # cleanup, including cancellation or any failed page/attestation.
+    # Closing the verified reader can spend the last part of the shared
+    # allowance or deliver Stop/revocation. Settle only a successful close;
+    # do not replace an earlier operation or cleanup error.
+    if cancelled():
+        raise InterruptedError('Reading-source capture cancelled.')
