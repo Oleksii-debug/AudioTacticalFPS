@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:35:14.562Z",
+  "updated_utc": "2026-12-14T16:40:46.777Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10940,5 +10940,64 @@
       "conclusion": "cancelled",
       "disposition": "superseded by updated candidate head 54a73024166f59b1471406f9efe6ffb80e26dd5e"
     }
+  },
+  "res15_a01_live_receiver_recheck_20261214": {
+    "observed_utc": "2026-12-14T16:40:46.777Z",
+    "gate_id": "D01-A",
+    "status": "LIVE_RECEIVER_VERIFIED_SOURCE_ADMISSION_QUEUED_FULL_PRODUCT_NOT_OBSERVED",
+    "receiver_head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "receiver_tree_sha": "e952446ebcee453ac0dce98d43acde515720bfdd",
+    "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "full_product_run": {
+      "id": 49330896983,
+      "status": "pending",
+      "jobs": 0,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983"
+    },
+    "source_admission_run": {
+      "id": 49330908288,
+      "status": "queued",
+      "job_id": 151799479021,
+      "scope": "Source admission only / final build and install NOT_RUN",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288"
+    },
+    "canonical_transfer_reconciliation": {
+      "pr3045": "merged; five exact postimages verified on current receiver",
+      "pr3006": "closed_unmerged; 18 paths: 10 exact, 8 evolved, 0 absent; keep receiver"
+    },
+    "cloud_handoff": {
+      "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "versus_canonical": "2094 ahead / 445 behind",
+      "versus_receiver": "2094 ahead / 2558 behind",
+      "decision": "no wholesale merge or transfer"
+    },
+    "ledger": {
+      "ceu_done": 33,
+      "ceu_total": 54,
+      "accepted_directions": [
+        3,
+        11,
+        14,
+        15
+      ],
+      "three_of_three_directions": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "accepted_plan": 7,
+      "end_to_end_routes": "2/2 DONE"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/carr-library...resonance/cloud-handoff"
+    ],
+    "next_action": "Consume only existing exact runs. Inspect source admission 49330908288, but do not count it as final build/install. Wait for full product run 49330896983 to materialize jobs; inspect all Windows/Linux source and installed-wheel jobs and primary receipts on exact head. No CEU promotion until full product acceptance."
   }
 }
