@@ -10338,8 +10338,8 @@
       49336519776
     ],
     "blocker": "The old exact product run 49350451540 on frozen head 52b7afaf was cancelled (not failed). Existing PR #4380 was then re-anchored to current receiver 07ea1ff and advanced to 8256b5df; fresh product Source+Installed run 49361073977 has Ubuntu job151908026771 and Windows job151908027474 queued, while RES-08 run49361074496 has Windows job151908016269 and Linux job151908016729 queued. Donor #4367 run49336519776 remains queued. The deterministic Linux skip defect remains source-confirmed; the current-head fix is prepared on a separate branch and has not been run through CI. Do not move #4380 while its exact runs are pending.",
-    "next_action": "Consume exact current-head runs 49361073977 and 49361074496 and donor run49336519776; inspect primary logs/JUnit and installed-wheel/native receipts. After terminal results, re-read #2204/#4380 refs and all three file preimages; compose the exact three-path platform split from f2f1a959 with only qualified donor scopes and missing selectors into the same composite successor. Advance the existing #4380 branch only with expected-head protection, then require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep the native-only test Windows-only, preserve strict skip rejection, do not merge or promote a CEU from queued or cancelled runs.",
-    "verified_scope": "Old frozen head 52b7afaf→868af11d split the module into seven portable tests (no skip) and one Windows-only test (skipUnless) with exact 83 shared selectors + one Windows-only selector. #4380 was subsequently re-anchored to current receiver 07ea1ff and advanced to 8256b5df; exact preimages for the workflow and portable module at 8256b5df are identical to 52b7afaf, and the native-only path is still absent. Applied the exact three blob postimages from 868af11d to tree 5a0215e7 of 8256b5df. New successor f2f1a959 is exactly one commit ahead / zero behind, with exactly three paths. Readback confirms 83 unique shared selectors plus one Windows-only selector; seven portable tests/no skip, one Windows-only test/skipUnless. New branch is separate and does not move #4380. No full pytest or Actions run on f2f1a959; old run49350451540 is CANCELLED, not a test failure; no CEU promotion.",
+    "next_action": "Consume exact #4380 current-head product run49361073977 and RES-08 integrated run49361074496, plus D13 donor #4367 run49336519776 and relevant D08 source gates #4359 run49333691539 / #4368 run49337162277. Inspect primary logs/JUnit and installed/native receipts. After terminal results, re-read #2204/#4380 refs and all preimages; advance the existing #4380 branch only with expected-head protection to composite branch resonance/res15-d17b-d08-composite-successor-20261214 (c9c7154), then require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep Windows-only test Windows-only, preserve strict skip rejection, do not merge or promote a CEU from queued/cancelled runs.",
+    "verified_scope": "Old frozen head 52b7afaf→868af11d split the module into seven portable tests (no skip) and one Windows-only test (skipUnless) with exact 83 shared selectors + one Windows-only selector. #4380 was subsequently re-anchored to current receiver 07ea1ff and advanced to 8256b5df; exact preimages for the workflow and portable module at 8256b5df are identical to 52b7afaf, and the native-only path is still absent. Applied the exact three blob postimages from 868af11d to tree 5a0215e7 of 8256b5df. New successor f2f1a959 is exactly one commit ahead / zero behind, with exactly three paths. Readback confirms 83 unique shared selectors plus one Windows-only selector; seven portable tests/no skip, one Windows-only test/skipUnless. New branch is separate and does not move #4380. No full pytest or Actions run on f2f1a959; old run49350451540 is CANCELLED, not a test failure; no CEU promotion. Additionally compared current #4380 head 8256b5df with the prepared scratch player branch 95491e8: only two blobs differ (audio_studio.py and test_playback_controls.py); the other 17 paths are byte-identical. Carried those two exact postimages into the same current-head successor. The composite branch c9c7154 is exactly two commits ahead / zero behind 8256b5df and changes exactly five paths total (three platform-split paths plus two player UI paths). No CI was run on c9c7154.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709493198",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709692952",
@@ -10348,13 +10348,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...f2f1a959597107e6860f42edfec7d180deafa8ad",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709566994"
     ],
     "branch": "resonance/d17b-platform-split-live-20261214",
     "previous_successor_sha": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
     "previous_branch": "resonance/d17b-platform-split-20261214",
     "cancelled_run": [
       49350451540
+    ],
+    "composite_successor_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
+    "composite_branch": "resonance/res15-d17b-d08-composite-successor-20261214",
+    "composite_scope": [
+      "D17-B platform-specific strict-CI selector split",
+      "D08 Audio Studio single Windows output inventory"
     ]
   },
   "res15_apstep25_live_d17b_ci_and_exact_failure_reconciliation_20261214": {
