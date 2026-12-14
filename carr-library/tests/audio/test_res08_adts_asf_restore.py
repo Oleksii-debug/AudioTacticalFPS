@@ -23,7 +23,7 @@ def encoded(request, tmp_path_factory):
 
 
 @pytest.mark.parametrize('fault', ['normal', 'late-stop', 'unknown-late-stop',
-    'read-error', 'read-and-restore-error', 'stop-and-restore-error', 'restore-error'])
+    'read-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error', 'restore-error'])
 def test_extent_restore_settlement(encoded, fault, tmp_path):
     kind, data = encoded
     if fault == 'unknown-late-stop':
@@ -60,19 +60,19 @@ def test_extent_restore_settlement(encoded, fault, tmp_path):
                 nonlocal restore_attempts, stopped
                 if offset == position and whence == 0:
                     restore_attempts += 1
-                    if fault in ('late-stop', 'unknown-late-stop'):
+                    if fault in ('late-stop', 'unknown-late-stop', 'late-stop-restore-error'):
                         stopped = True
-                    if fault in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error'):
+                    if fault in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error'):
                         raise cleanup
                 return raw.seek(offset, whence)
 
         check = worker.check_adts_extent if kind == 'aac' else worker.check_asf_extent
         if fault == 'normal':
             check(Reader(), cancelled=lambda: stopped)
-        elif fault in ('late-stop', 'unknown-late-stop', 'stop-and-restore-error'):
+        elif fault in ('late-stop', 'unknown-late-stop', 'stop-and-restore-error', 'late-stop-restore-error'):
             with pytest.raises(InterruptedError) as caught:
                 check(Reader(), cancelled=lambda: stopped)
-            if fault == 'stop-and-restore-error':
+            if fault in ('stop-and-restore-error', 'late-stop-restore-error'):
                 assert 'Media reader position restoration also failed: OSError' in caught.value.__notes__
         else:
             with pytest.raises(OSError) as caught:
@@ -82,10 +82,53 @@ def test_extent_restore_settlement(encoded, fault, tmp_path):
                 assert 'Media reader position restoration also failed: OSError' in primary.__notes__
         assert restore_attempts == 1
         assert reads_after_stop == 0
-        if fault not in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error'):
+        if fault not in ('restore-error', 'read-and-restore-error', 'stop-and-restore-error', 'late-stop-restore-error'):
             assert raw.tell() == position
         # A new attempt with a normal stream can still read the original material.
         raw.seek(position)
         check(raw, cancelled=lambda: False)
         assert raw.tell() == position
     assert sha256(path.read_bytes()).digest() == before
+
+
+def test_extent_restore_does_not_swallow_keyboard_interrupt(encoded, tmp_path):
+    kind, data = encoded
+    path = tmp_path / ('process-control Ω.' + ('aac' if kind == 'aac' else 'wma'))
+    path.write_bytes(data)
+    position = 7
+    primary = OSError(errno.EIO, 'controlled primary read error')
+    interrupt = KeyboardInterrupt('user interrupted reader restoration')
+    restore_attempts = 0
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+
+        class Reader:
+            def tell(self):
+                return raw.tell()
+
+            def fileno(self):
+                return raw.fileno()
+
+            def read(self, size):
+                raise primary
+
+            def seek(self, offset, whence=0):
+                nonlocal restore_attempts
+                if offset == position and whence == 0 and raw.tell() != position:
+                    restore_attempts += 1
+                    raise interrupt
+                return raw.seek(offset, whence)
+
+        check = worker.check_adts_extent if kind == 'aac' else worker.check_asf_extent
+        with pytest.raises(KeyboardInterrupt) as caught:
+            check(Reader(), cancelled=lambda: False)
+        assert caught.value is interrupt
+        assert restore_attempts == 1
+
+        # The caller can explicitly reset the cursor and retry after Ctrl-C.
+        raw.seek(position)
+        check(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
