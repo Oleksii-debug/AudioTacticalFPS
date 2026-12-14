@@ -301,6 +301,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py scripts/qualification/res08/test_multi_hour_conversion.py 2>&1 | tee res08-linux-results/strict-multi-hour.txt
+      - name: Require Linux media dialog ownership and recovery
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py tests/ui/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-media-ui.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

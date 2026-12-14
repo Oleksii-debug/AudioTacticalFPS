@@ -1,0 +1,96 @@
+{
+  "scope": "RES08 D08-A bounded real-service local source replay; no new CEU",
+  "apstep": "scenario-work:scenario-mxmk9shj-xvuqwav:chat:generation-2:25",
+  "pr": 4221,
+  "baseline_head": "575d1e641ac59307995dd28bae553a79dffd5db4",
+  "observed_receiver": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "source_wheel": {
+    "artifact": 16715140965,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "outer_and_inner_crc": "PASS"
+  },
+  "local_environment": "Linux Python 3.13.5, actual local FFmpeg; actual LibraryApp, resource broker, prepared media service and TranscriptionSession; controlled widget and dispatch fixture equivalent to repository view_fixture",
+  "preimages": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "559adb264aa128bb7d022d16487bb4555ee0bdc0",
+    "carr-library/tests/ui/test_media_conversion.py": "92a75c120beafbf767d782393aebe42bf61c4498"
+  },
+  "postimages": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "8b766892a8e02141ba04194fa3badd0fee30eb03",
+    "carr-library/tests/ui/test_media_conversion.py": "cb9cdaaa8a542849b2cfedc45ab49b4a295aeac8"
+  },
+  "regression_fragment_git_blob": "9cc7f216e62a4f62d17ca9c1da41268acf6aa963",
+  "worker_git_blob": "1df8f97a49c785133a68bdac2c219592949c7688",
+  "backend_git_blob": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+  "method_sha256": "04c8deee87d84daaa50a8899116f3e46e7d7a13ed4dee3a1c5c98b67ac31987b",
+  "baseline": {
+    "pass": 2,
+    "fail": 6,
+    "skip": 0,
+    "log_sha256": "be9253df4a5330a7bcc7fcd6941e496fa31649b4a0a3afc330e8080e4fa46530",
+    "junit_sha256": "afa608f09a9b8a35148fc6b5cd630c89ab9098dfa778d4b9f8ee779094910c2e"
+  },
+  "fixed": {
+    "pass": 8,
+    "fail": 0,
+    "skip": 0,
+    "log_sha256": "d6ee7b94b9ef637de1bc9bbf1df0a4910bcbc5ed96299df50603a5f765ff8aa3",
+    "junit_sha256": "0a3448d51758f55ad696f6d0063603e74db4e182ef4a9d30334dbcdf47c64496",
+    "local_import_inventory_count": 84,
+    "local_inventory_sha256": "ac9ad848c192af511fa986d31611a642fa4904a843745a8a2793ea215c06cc2a"
+  },
+  "cases": [
+    {
+      "case": "arrival-new-en",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline old committed job replaced newer visible draft/title"
+    },
+    {
+      "case": "arrival-new-uk",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline old committed job replaced newer visible draft/title"
+    },
+    {
+      "case": "arrival-title-en",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline old committed job replaced newer visible draft/title"
+    },
+    {
+      "case": "arrival-title-uk",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline old committed job replaced newer visible draft/title"
+    },
+    {
+      "case": "admission-service-en",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline called replacement service without fresh admission"
+    },
+    {
+      "case": "admission-service-uk",
+      "baseline": "FAIL",
+      "fixed": "PASS",
+      "observation": "baseline called replacement service without fresh admission"
+    },
+    {
+      "case": "ordinary-en",
+      "baseline": "PASS",
+      "fixed": "PASS",
+      "observation": "ordinary control"
+    },
+    {
+      "case": "ordinary-uk",
+      "baseline": "PASS",
+      "fixed": "PASS",
+      "observation": "ordinary control"
+    }
+  ],
+  "retention": "actual prior completed job reopened and verified, all retained job bytes and original WAV bytes unchanged; new durable preparation recovered only by explicit Refresh/Load when visible draft changed; fresh retry on current service; no resource leases",
+  "reproduce": "cd carr-library && python -m pytest -q tests/ui/test_media_conversion.py -k prepare_keeps_reviewed_draft_owner",
+  "limitations": "Exact candidate UI and material changed media worker locally reconstructed and independently Git-hashed. Imported modules from historical wheel, compare of source paths identifies only those two changed loaded paths; full current repository test module, Windows/native wx, manual NVDA, installed successor and whole candidate acceptance NOT_RUN. Do not equate local bounded replay with CI; no final package."
+}

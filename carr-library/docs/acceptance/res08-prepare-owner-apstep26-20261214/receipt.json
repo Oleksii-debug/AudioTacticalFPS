@@ -1,0 +1,83 @@
+{
+  "scope": "D08-A bounded combined actual-media local replay and required Linux selector correction; no new CEU",
+  "apstep": "scenario-work:scenario-mxmk9shj-xvuqwav:chat:generation-2:26",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "receiver_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "canonical_is_receiver_ancestor": true,
+  "ui_pr": {
+    "number": 4221,
+    "head": "67bb6b55c281c3ebf546158ab6b29862132dc183",
+    "source_run": 49230808367,
+    "linux_job": 151454058686,
+    "windows_job": 151454058221,
+    "source_status_at_observation": "queued"
+  },
+  "backend_pr": {
+    "number": 4197,
+    "head": "20720c02c09e2c7184c0754fcba4c48099212a4d",
+    "source_run": 49215251337,
+    "linux_job": 151404089277,
+    "windows_job": 151404089049,
+    "source_status_at_observation": "queued"
+  },
+  "source_tree": "7229b4133767f7427c69f7c1635269bcb82b4b00",
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "test_tree": "1e72370c010fc23add3ae194a17c02fd189875cd",
+  "trees_nontruncated": true,
+  "loaded_python_modules": {
+    "count": 84,
+    "exact_receiver_matches": 82,
+    "exact_donor_overlays": 2,
+    "inventory_sha256": "fb7a5bc0652368dff917754b1c9d639b270f1bb5224bd1110662427718383133"
+  },
+  "receiver_preimages": {
+    "carr-library/src/carr_library/audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+    "carr-library/src/carr_library/ui/media_conversion.py": "46ac1a2165b1ebe9d7fc303face7a4a3c6f749a9",
+    "carr-library/tests/audio/test_media_conversion.py": "40dde0ca4040524687c619d6ae3e6da591b15188",
+    "carr-library/tests/ui/test_media_conversion.py": "8296d29bf7245b1ea23451e88e22956b7065754a",
+    ".github/workflows/res08-source-qualification.yml": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942"
+  },
+  "donor_postimages": {
+    "carr-library/src/carr_library/audio/media_conversion.py": "70e3b4da47afdf4ef5d8b09c7c0648c0bdb83c4b",
+    "carr-library/src/carr_library/ui/media_conversion.py": "8b766892a8e02141ba04194fa3badd0fee30eb03",
+    "carr-library/tests/audio/test_media_conversion.py": "7b5e4437582e994fcd88a96757353a0279cfd2e5",
+    "carr-library/tests/ui/test_media_conversion.py": "cb9cdaaa8a542849b2cfedc45ab49b4a295aeac8"
+  },
+  "unchanged_current_media_worker": "1df8f97a49c785133a68bdac2c219592949c7688",
+  "source_wheel": {
+    "artifact": 16715140965,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "archive_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea"
+  },
+  "environment": "Linux Python 3.13.5 FFmpeg 7.1.5; historical wheel unpacked with exact current worker and both donor runtime postimages; controlled UI fixture; actual LibraryApp, resource broker, WAV, encoding, reopening and export",
+  "result": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "elapsed_seconds": 19.11,
+    "ui_cases": 8,
+    "backend_cases": 6,
+    "ui_regression_fragment_git_blob": "9cc7f216e62a4f62d17ca9c1da41268acf6aa963",
+    "backend_regression_fragment_git_blob": "bbc1eff0efcf61698bf35a42b776307c2dde2852",
+    "ui_local_test_sha256": "c3105655b8e327825604c728c7b963350f5b92e55b119e7efe714b9b64830f4b",
+    "backend_local_test_sha256": "2297ad09591ea8c78cd5055a7963f29a83114d15d1bea18aed50becb89479add",
+    "log_sha256": "b8a0b7736606e0678e03098caa348b19662e837e0f578490476e10cac4d349a6",
+    "junit_sha256": "be015a4b14078f1d97ba2363040cfe228255d406dcca2b3b0a1975960e6573df",
+    "log_git_blob": "943fced7f0c322d318621e89069a950b51ac2a11",
+    "junit_git_blob": "d0deeb2459541729f1830c3d2b684afdc47e7f14"
+  },
+  "consumer_proof": "UI prepare: 8 exact donor regression cases on controlled fixture; actual old retained job and original WAV bytes unchanged, explicit recovery/retry succeeds. Backend run: 6 exact donor regression cases; actual second-item Stop/worker failure, including lookup/removal cleanup failure; original first receipt and audio unchanged, re-open/resume second item only, exact exported digests and no live leases.",
+  "gate": {
+    "defect": "Windows strict-media-ui-backup-reader selected tests/ui/test_media_conversion.py once; Linux job selected it zero times even though #4221 required dual-OS source evidence.",
+    "change": "add one separate Linux strict suite step; existing Windows and Linux selectors, workflow triggers, strict runner and job timeouts preserved; no overlapping line edit with #4260's two selector additions; test module has 59 test functions and no explicit platform skip",
+    "workflow_preimage": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
+    "workflow_postimage": "721cfcc17d2e3d289216b6871a4d769f422a7c25",
+    "source_required": "cd carr-library && CARR_FFMPEG=$(command -v ffmpeg) python -B scripts/ci_check.py tests/ui/test_media_conversion.py",
+    "installed_gap": "PRODUCT_REQUIRED_SUITES in current resonance-product-completion.yml contains neither test module; coordinate with #4167 active selector-only owner, preserve all other selectors. Source-only #4221 cannot establish installed product acceptance.",
+    "installed_reproduce": "In the existing exact installed-wheel qualification environment, python -B scripts/ci_check.py --installed tests/ui/test_media_conversion.py::test_res08_prepare_keeps_reviewed_draft_owner tests/audio/test_media_conversion.py::test_res08_run_preserves_primary_and_reopens_partial_batch; require 8+6 cases and zero FAIL/ERROR/SKIP. Broader selectors require owner coordination."
+  },
+  "next_action": "Consume original #4197 exact Windows/Linux source receipts and material successor #4221 required Windows/Linux including newly required Linux UI module. Compare live receiver exact 4 production/test preimages and workflow union with #4260; receive via existing PRs only after terminal qualification. No duplicate manual dispatch or unchanged rerun; retain all earlier outcomes. Existing product installed owner must qualify the integrated source+installed scope.",
+  "limitations": "14 local cases are scoped proof of composed runtime, not full module, current CI, installed wheel qualification, native wx/Windows or physical NVDA. Neither donor merged by this step; D08-A historical DONE remains, D08-C BLOCKED; no final package or CEU promotion."
+}

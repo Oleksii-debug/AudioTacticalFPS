@@ -792,34 +792,91 @@ class MediaConversionDialog:
             self.report(self._t('Select a saved media job first.'))
             return
         identity = self.rows[index]['id']
+        service = self.service
+        job, definition, summary = self.current_job, self.definition, self.summary
+        setup, sources = self.setup, self.sources
+        inspections, choices = setup.inspections, dict(setup.choices)
+        generation = self.session.generation + 1
+
+        def owner():
+            # This predicate also runs on the worker. Do not query native controls.
+            return (self.session.current() and not self.session.close_requested
+                    and self.session.generation == generation and self.service is service
+                    and self.current_job == job and self.definition is definition
+                    and self.summary is summary and self.setup is setup and self.sources == sources
+                    and setup.inspections is inspections and setup.choices == choices)
+
+        def delivery():
+            if not owner():
+                return False
+            selected = self.jobs_list.GetSelection()
+            return (0 <= selected < len(self.rows) and self.rows[selected]['id'] == identity
+                    and owner())
+
         self.session.submit(self._t('Reviewing prepared media inputs'),
-            lambda: self.service.definition(identity),
-            lambda definition: self._selected(identity, definition), kind='review')
+            lambda: service.definition(identity),
+            lambda value: self._selected(identity, value), kind='review',
+            still_current=owner, delivery_current=delivery)
 
     def prepare(self, event=None):
         try:
             self.session.guard()
             if self.current_job is not None:
                 raise ValueError('Choose New job before changing prepared settings.')
-            choices = self.setup.frozen_choices()
+            service, setup, sources = self.service, self.setup, self.sources
+            runtime = service.ffmpeg
+            inspections, reviewed = setup.inspections, dict(setup.choices)
+            choices = setup.frozen_choices()
             allowance = ConversionAllowance(disk_bytes=self.disk.GetValue() * 1024**2,
                 timeout_seconds=self.timeout.GetValue(), threads=self.threads.GetValue())
             title = text(self.title.GetValue(), 'Job title', 200)
+            generation = self.session.generation + 1
+
+            def owner():
+                # Worker-side admission and cancellation must not query wx controls.
+                return (self.session.current() and not self.session.close_requested
+                        and self.session.generation == generation and self.service is service
+                        and service.ffmpeg == runtime and self.current_job is None
+                        and self.definition is None and self.summary is None
+                        and self.setup is setup and self.sources == sources
+                        and setup.inspections is inspections and setup.choices == reviewed)
+
+            def delivery():
+                if not owner():
+                    return False
+                try:
+                    visible_allowance = ConversionAllowance(disk_bytes=self.disk.GetValue() * 1024**2,
+                        timeout_seconds=self.timeout.GetValue(), threads=self.threads.GetValue())
+                    visible_title = text(self.title.GetValue(), 'Job title', 200)
+                except (TypeError, ValueError):
+                    return False
+                return visible_allowance == allowance and visible_title == title and owner()
+
+            def stopped():
+                return not owner() or self.session.stopped()
+
             def work():
-                identity = self.service.prepare(choices, allowance=allowance, title=title,
-                    cancelled=self.session.stopped, content_cancelled=self.session.stopped,
-                    progress=self.progress())
-                return identity, self.service.definition(identity)
+                identity = service.prepare(choices, allowance=allowance, title=title,
+                    cancelled=stopped, content_cancelled=stopped, progress=self.progress())
+                return identity, service.definition(identity)
+
             self.session.submit(self._t('Retaining reviewed media originals'), work,
-                lambda result: self._selected(*result), kind='prepare', total=len(choices))
+                lambda result: self._selected(*result), kind='prepare', total=len(choices),
+                still_current=owner, delivery_current=delivery)
         except Exception as error:
             self.report(self._t(_error_text(error, self._t)))
 
-    def _verified(self, summary):
+    def _verified(self, summary, *, current):
+        if not current():
+            return
         self.summary = summary
         self.outputs.SetItems([self._t('{path} — {bytes} bytes — {frames} decoded frames',
             path=row['path'], bytes=row['bytes'], frames=row['decoded_frames']) for row in summary['outputs']])
+        if not current() or self.summary is not summary:
+            return
         self.controls()
+        if not current() or self.summary is not summary:
+            return
         self.report(self._t('Verified {completed}/{total} outputs against retained originals, settings and actual audio bytes.',
                     completed=summary['completed'], total=summary['total']) +
                     _duration_note((row.get('codec') for row in summary['outputs']), self._t))
@@ -827,19 +884,30 @@ class MediaConversionDialog:
     def _submit_output_check(self, title, work, *, kind, total=None):
         # A refused dispatch must not erase the last verified result. An
         # admitted operation invalidates it, unless its completion already
-        # published fresh evidence synchronously.
+        # published fresh evidence synchronously. Native presentation can
+        # reenter the dialog, even before submit returns to its caller.
         completed = False
+        identity, definition, service = self.current_job, self.definition, self.service
+        generation = self.session.generation + 1
+
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and self.session.generation == generation
+                    and self.current_job == identity and self.definition is definition
+                    and self.service is service)
 
         def complete(summary):
             nonlocal completed
-            self._verified(summary)
+            self._verified(summary, current=current)
             completed = True
 
-        if self.session.submit(title, work, complete, kind=kind, total=total):
-            if not completed and self.session.current():
+        if self.session.submit(title, lambda: work(current), complete, kind=kind, total=total,
+                               still_current=current, delivery_current=current):
+            if not completed and current():
                 self.summary = None
                 self.outputs.SetItems([])
-                self.controls()
+                if current() and self.summary is None:
+                    self.controls()
 
     def start(self, event=None):
         if self.current_job is None:
@@ -853,17 +921,19 @@ class MediaConversionDialog:
         # Install the intent before submit enables the native Pause button.
         # The worker owns these events, not a mutable dialog-wide flag.
         self._run_pause = (self.session.generation + 1, identity, pause, finished)
-        def work():
+        def work(current):
+            def stopped():
+                return not current() or self.session.stopped()
             try:
-                service.run(identity, cancelled=self.session.stopped,
-                            content_cancelled=self.session.stopped, progress=self.progress(),
+                service.run(identity, cancelled=stopped,
+                            content_cancelled=stopped, progress=self.progress(),
                             pause_requested=pause.is_set)
             finally:
                 finished.set()
             # Completion has been published. A late stop cannot replace that
-            # truthful result; final read-only verification still checks bytes.
-            current = lambda: not self.session.current()
-            return service.verify(identity, cancelled=current, content_cancelled=current)
+            # truthful result; final verification still requires this review.
+            retired = lambda: not current()
+            return service.verify(identity, cancelled=retired, content_cancelled=retired)
         self._submit_output_check(self._t('Converting reviewed local media'), work,
             kind='run', total=len(self.definition['inputs']))
 
@@ -884,22 +954,27 @@ class MediaConversionDialog:
     def verify(self, event=None):
         if self.current_job is None:
             return
-        identity = self.current_job
-        self._submit_output_check(self._t('Verifying saved media outputs'),
-            lambda: self.service.verify(identity, cancelled=self.session.stopped,
-                                       content_cancelled=self.session.stopped),
-            kind='verify')
+        identity, service = self.current_job, self.service
+        def work(current):
+            def stopped():
+                return not current() or self.session.stopped()
+            return service.verify(identity, cancelled=stopped, content_cancelled=stopped)
+        self._submit_output_check(self._t('Verifying saved media outputs'), work, kind='verify')
 
     def export(self, event=None):
         identity, definition, summary = self.current_job, self.definition, self.summary
+        service = self.service
         generation = self.session.generation
 
-        def current():
+        def owner(expected_generation):
             return (self.session.current() and not self.session.close_requested
-                    and not self.session.busy and not getattr(self.frame, 'working', False)
-                    and self.session.generation == generation
+                    and self.session.generation == expected_generation
                     and self.current_job == identity and self.definition is definition
-                    and self.summary is summary)
+                    and self.summary is summary and self.service is service)
+
+        def current():
+            return (owner(generation) and not self.session.busy
+                    and not getattr(self.frame, 'working', False))
 
         if (getattr(self, '_export_modal', False) or getattr(self, '_input_modal', False)
                 or identity is None or summary is None
@@ -942,26 +1017,36 @@ class MediaConversionDialog:
             if not current():
                 return
             expected_generation = generation + 1
+
+            def admitted():
+                return owner(expected_generation)
+
+            def stopped():
+                return not admitted() or self.session.stopped()
+
             self.session.submit(self._t('Exporting independent verified audio files'),
-                lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
-                                            content_cancelled=self.session.stopped,
-                                            parent_identity=parent_identity),
-                lambda path: self._exported(identity, expected_generation),
-                kind='export', total=summary['total'])
+                lambda: service.export(identity, destination, cancelled=stopped,
+                                       content_cancelled=stopped, parent_identity=parent_identity),
+                lambda path: self._exported(identity, expected_generation, owner=admitted),
+                kind='export', total=summary['total'], still_current=admitted,
+                delivery_current=admitted)
         except Exception as error:
             if current():
                 self.report(self._t(_error_text(error, self._t)))
         finally:
             self._export_modal = False
 
-    def _exported(self, identity, generation):
-        if (not self.session.current() or self.session.busy
-                or self.session.generation != generation or self.current_job != identity):
+    def _exported(self, identity, generation, *, owner=lambda: True):
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and not self.session.busy and self.session.generation == generation
+                    and self.current_job == identity and owner())
+
+        if not current():
             return
         self.report(self._t('Verified audio and provenance exported to the selected new folder.'))
-        if (self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
-                and self.status.HasFocus()
-                and self.buttons['export'].IsEnabled()):
+        if (current() and self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
+                and self.status.HasFocus() and self.buttons['export'].IsEnabled() and current()):
             self.buttons['export'].SetFocus()
 
     def close(self, event=None):
