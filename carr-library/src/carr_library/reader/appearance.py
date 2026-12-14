@@ -12,7 +12,7 @@ import os
 import re
 import stat
 
-from ..audio.jobs import _open_json_file, _json_bytes, atomic_json, file_identity
+from ..audio.jobs import _open_json_file, _json_bytes, atomic_json, file_identity, _close_stage_resource
 from ..backup_files import local_path, optional_present, regular
 from ..ingest.writer_guard import exclusive_writer
 from ..native_file_metadata import stream_change_time
@@ -85,7 +85,7 @@ def _bytes(path):
     if not 0 < before.st_size <= MAX_APPEARANCE_BYTES:
         raise ValueError('Saved reader appearance exceeds its size limit.')
     identity = file_identity(before)
-    with _open_preferences(path) as stream:
+    with _close_stage_resource(_open_preferences(path), label='Reader appearance stream') as stream:
         opened = os.fstat(stream.fileno())
         if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
                 or getattr(opened, 'st_file_attributes', 0) & 0x400
@@ -115,8 +115,8 @@ def _open_preferences(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Reader appearance descriptor', close=os.close):
+            raise
 
 
 def _unique(pairs):

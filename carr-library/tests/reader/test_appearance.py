@@ -132,7 +132,8 @@ def test_opened_file_is_validated_before_any_preference_bytes_are_consumed(tmp_p
     class Stream:
         def __init__(self, stream): self.stream = stream
         def __enter__(self): return self
-        def __exit__(self, *args): self.stream.close()
+        def __exit__(self, *args): self.close()
+        def close(self): self.stream.close()
         def fileno(self): return self.stream.fileno()
         def read(self, size):
             consumed.append(size)
@@ -258,3 +259,87 @@ def test_valid_points_keep_exact_numeric_value(points):
     restored = state.validate_appearance(raw).font
     assert restored == font
     assert type(restored.points) is type(points)
+
+
+@pytest.mark.parametrize('fault', ['read', 'read_close', 'close', 'none'])
+def test_reader_appearance_read_primary_survives_close_and_retry(tmp_path, monkeypatch, fault):
+    saved = state.save_appearance(tmp_path, chosen(), expected_token=None)
+    target = filename(tmp_path)
+    raw = target.read_bytes()
+    opened = state._open_preferences
+    primary = PermissionError(13, 'Synthetic preference read failure.')
+    cleanup = OSError(5, 'Synthetic stream close failure.')
+    closed = []
+
+    class Stream:
+        def __init__(self, stream):
+            self.stream = stream
+        def fileno(self):
+            return self.stream.fileno()
+        def read(self, size):
+            if fault in ('read', 'read_close'):
+                raise primary
+            return self.stream.read(size)
+        def close(self):
+            self.stream.close()
+            closed.append(True)
+            if fault in ('read_close', 'close'):
+                raise cleanup
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(state, '_open_preferences', lambda path: Stream(opened(path)))
+        if fault == 'none':
+            assert state.load_appearance(tmp_path) == saved
+        else:
+            with pytest.raises(OSError) as caught:
+                state.load_appearance(tmp_path)
+            assert caught.value is (cleanup if fault == 'close' else primary)
+            if fault == 'read_close':
+                assert any('Reader appearance stream close also failed' in note
+                           for note in primary.__notes__)
+    assert closed == [True]
+    assert target.read_bytes() == raw
+    assert state.load_appearance(tmp_path) == saved
+
+
+@pytest.mark.parametrize('secondary', [False, True])
+def test_reader_appearance_descriptor_wrap_primary_survives_cleanup(tmp_path, monkeypatch, secondary):
+    # Exercise the POSIX wrapping branch with a real local descriptor on both
+    # runners, without changing the host's os.name or native Windows path.
+    from types import SimpleNamespace
+    saved = state.save_appearance(tmp_path, chosen(), expected_token=None)
+    target = filename(tmp_path)
+    raw = target.read_bytes()
+    primary = RuntimeError('Synthetic descriptor wrapping failure.')
+    cleanup = OSError(5, 'Synthetic descriptor close failure.')
+    opened, closed = [], []
+
+    def fail_wrap(descriptor, mode):
+        opened.append(descriptor)
+        raise primary
+
+    def close(descriptor):
+        os.close(descriptor)
+        closed.append(descriptor)
+        if secondary:
+            raise cleanup
+
+    facade = SimpleNamespace(name='posix', O_RDONLY=os.O_RDONLY, open=os.open,
+                             fdopen=fail_wrap, close=close)
+    with monkeypatch.context() as patch:
+        patch.setattr(state, 'os', facade)
+        with pytest.raises(RuntimeError) as caught:
+            state._open_preferences(target)
+        assert caught.value is primary
+        if secondary:
+            assert any('Reader appearance descriptor close also failed' in note
+                       for note in primary.__notes__)
+    assert len(opened) == 1 and opened == closed
+    with pytest.raises(OSError):
+        os.fstat(opened[0])
+    assert target.read_bytes() == raw
+    assert state.load_appearance(tmp_path) == saved
