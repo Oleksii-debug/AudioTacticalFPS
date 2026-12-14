@@ -1,0 +1,75 @@
+{
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "prior_ui_candidate": "aa68f638b9ca6f4b0db7fadbcf0582611eb50ca9",
+  "candidate": "a2600f2337e28adfe9bb93219c5cc10dea81be3d",
+  "candidate_tree": "d1aa6b8c84b21ecbc43bf93175b1fd0722f965ac",
+  "src_tree": "3915b0365aeb1174a86d6bfe0e6126cc8e548d27",
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "source_blob": "dc1ceb2c43e7b446c8c265078c595c534b811f80",
+  "test_blob": "9537c8e4008155842664fe5d10eb83d35f35d3e1",
+  "appended_regressions_blob": "6c3d7cd820851908409ab9eace70220e291da944",
+  "loaded": {
+    "count": 159,
+    "matching": 159,
+    "manifest_blob": "d8d47c04af9dcb1c29b4f6f89097c508a2ed9e16",
+    "sha256": "2128bb16dff270cfeefa26b8705bc78227d82473148123d920f1f7bb5a6bdf83"
+  },
+  "execution": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16715140965,
+    "original_source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "method": "Local historical wheel package copy with exact loaded source overlays. Controlled native UI and dispatcher boundary; actual LibraryApp, FFmpeg and media service. Backend is live #2204, not pending #4197."
+  },
+  "new_cases": {
+    "baseline": {
+      "pass": 2,
+      "fail": 8
+    },
+    "fixed": {
+      "pass": 10,
+      "fail": 0
+    },
+    "baseline_log_sha256": "64915821787345542698f0420f38827d0d75a8e4fe12f23227970e86995022a6",
+    "baseline_junit_sha256": "2c5ee7c49d43db34488044314adb489d29a0785f369f548b5e6016fe3b10dab9",
+    "fixed_log_sha256": "aa4077a217bc7cc929dd9bb9ede3bffc36fa204c68dd7b595ef08be88d5f75e7",
+    "fixed_junit_sha256": "26811992c0e90cd42f8dd9bf79b28b02d7cd872f6d2e787a0d10c9ed2fa4e91b"
+  },
+  "old_snapshot": {
+    "generator": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/e2891da79b4ec0f97e5d377f301e478ec1a09579/carr-library/docs/release-control/evidence/apstep20-20261214-combined-media-ui",
+    "backup_receipt": "84ed60a0c72cfa539d6a1ef6d4c605202bb05a5bf9807241220a4e547095582e",
+    "baseline": {
+      "pass": 0,
+      "fail": 4
+    },
+    "fixed": {
+      "pass": 4,
+      "fail": 0
+    },
+    "baseline_log_sha256": "bde80d806ba2f2dcaf35fe1875af81fc57da252b0f0527548cf76247442bde11",
+    "baseline_junit_sha256": "4437fff976315755654a7aaff986053e6895e565e0b332565f340fd3fae1713e",
+    "portable_probe_blob": "c5be9b52fb24a0676f7c432a472fd0e60db7ab58",
+    "portable_probe_sha256": "3b0c73d3fd60e9fb22bb517f66156f1ecb6d648cd1761f9eae92e2ae1e82a46f",
+    "portable_fixed_log_sha256": "ea7fdf95470223284054ab17df9c33ebcacf4c20a410919531ec28966e6301c5",
+    "portable_fixed_junit_sha256": "9a80289b9df18e4b927886147142544f722407a74a459f623dda32ce6c70ad6d"
+  },
+  "combined": {
+    "pass": 24,
+    "fail": 0,
+    "skips": 0,
+    "new": 10,
+    "retained_prior": 10,
+    "old_snapshot": 4,
+    "log_sha256": "a41dc4514cdd9e4764a8f69a7e4b4196097dcaaa0d4df0acaa2d1b7491c38c6a",
+    "junit_sha256": "c4b3ef3274573b7721cec0862e6d9615ee0ed923ad95740bf76441f5a5999c84",
+    "warnings": 8664,
+    "warning": "Existing pathlib.PurePath.is_reserved deprecation in library_backup.py on local Python 3.13.5; not a new patch failure."
+  },
+  "initial_test_fixture_errors": "First fixture lacked sixth WAV tuple field; second used service.broker instead of explicit fixture broker. Both corrected before baseline counts. These initial harness errors are not product failures.",
+  "limitations": [
+    "Local extracted fixtures equivalent to existing UI tests; full repository module not executed.",
+    "Four old synthetic snapshots restored into separate roots from the same verified APSTEP20 archive. Portable runner repeated four cases; do not add them to distinct combined count.",
+    "No physical Windows/NVDA, freshly built wheel, official source/installed qualification or CEU promotion."
+  ],
+  "existing_natural_run": 49220737331
+}
