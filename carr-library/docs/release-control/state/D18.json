@@ -887,5 +887,36 @@
     ],
     "actual_inference_command_template": "python scripts/res01_openvoice_bilingual.py `\n  --toolkit \"<PINNED_OPENVOICE_V2_CHECKOUT>\" `\n  --reference \"<AUTHORIZED_SINGLE_SPEAKER_REFERENCE.wav>\" `\n  --ffmpeg \"<LOCAL_FFMPEG_EXE>\" `\n  --output \"<NEW_EMPTY_PRIVATE_OUTPUT_DIR>\" `\n  --piper-en \"<LICENSED_PIPER_EN_ONNX>\" `\n  --piper-uk \"<LICENSED_PIPER_UK_ONNX>\" `\n  --reference-language uk `\n  --authorized `\n  --reference-is-monolingual `\n  --personal-noncommercial",
     "next_action": "Obtain the exact pinned local assets and authorized monolingual reference WAV; verify all hashes and voice-specific license files; run the command without --preflight-only; retain output receipt; perform independent bilingual listening. Keep D18-B IN_PROGRESS and D18-C BLOCKED until all independent evidence is accepted."
+  },
+  "cloud_handoff_branch_relation_20261214": {
+    "recorded_utc": "2026-12-14T15:18:00Z",
+    "status": "DIVERGED_NO_WHOLE_BRANCH_TRANSFER",
+    "cloud_handoff_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "cloud_vs_canonical": {
+      "status": "diverged",
+      "ahead_by": 2094,
+      "behind_by": 445,
+      "returned_changed_file_entries": 300
+    },
+    "cloud_vs_receiver": {
+      "status": "diverged",
+      "ahead_by": 2094,
+      "behind_by": 2546,
+      "returned_changed_file_entries": 300
+    },
+    "direct_open_pr_from_cloud_handoff_branch": 0,
+    "latest_cloud_commit": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+    "latest_cloud_commit_title": "RES-15: direct completion work to current finite plan records",
+    "verified_scope": "Branch refs and commit ancestry only. The branch is heavily divergent from both current canonical and receiver. The compare endpoint returned 300 changed-file entries; this is not a safe or complete bulk-transfer plan. No branch merge or file transfer performed.",
+    "decision": "Do not merge or cherry-pick resonance/cloud-handoff wholesale. Treat it only as a donor for individually identified files/functions after exact three-way preimage/postimage comparison, ownership check, test selector check and current receiver validation.",
+    "next_action": "If a concrete cloud-handoff capability is still missing, identify one exact path and function from an open, authorized PR or commit; fetch donor and current receiver preimages, classify unchanged/evolved/missing, and compose only that bounded delta on a fresh receiver branch. Otherwise leave the branch untouched.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/cloud-handoff",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/carr-library",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/product-completion-current-20261204"
+    ]
   }
 }
