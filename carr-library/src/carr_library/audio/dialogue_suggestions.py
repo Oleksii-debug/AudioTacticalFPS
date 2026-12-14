@@ -340,6 +340,102 @@ def _explicit_paragraph_segments(body, *, dash):
     return tuple(result)
 
 
+
+def _first_report_sentence_end(gap, spoken):
+    """Return a proven post-quotation reporting boundary, never a guess."""
+    # Only the first sentence can be directly attached to the quote. A later
+    # reporting verb in unrelated prose must not retroactively label it.
+    terminal = re.search(r'[.!?…](?=\s|$)', gap)
+    if terminal is None:
+        return None
+    clause = gap[:terminal.end()].strip()
+    if (_report_after(clause)
+            or (spoken.endswith((',', '.', '!', '?', '…'))
+                and _QUOTE_REPORT_AFTER_ADVERB.fullmatch(clause))):
+        return terminal.end()
+    return None
+
+
+def _segmented_quote_turns(body):
+    """Partition a prose row by quotation tokens, not whole-row report shape.
+
+    Every quotation needs its own adjacent explicit reporting evidence.
+    An intervening gap can contain a previous report, ordinary narration
+    and a next report. Keep that gap exactly once in the raw partition.
+    Do not infer identity or accept a partly evidenced paragraph.
+    """
+    if any(escape in body for escape in ('\\"', "\\'", '\\‘', '\\’')):
+        return ()
+    boundaries = _LEXICAL_APOSTROPHE.sub('', body)
+    double_count = sum(body.count(c) for c in '“”«»"')
+    single_count = sum(boundaries.count(c) for c in "'‘’")
+    if double_count:
+        if single_count:
+            return ()
+        matches = tuple(_QUOTE.finditer(body))
+        count = double_count
+    elif single_count and boundaries.count("'") == single_count:
+        matches = tuple(_SINGLE_QUOTE.finditer(body))
+        count = single_count
+    elif single_count and not boundaries.count("'"):
+        matches = tuple(_CURLY_SINGLE_QUOTE.finditer(body))
+        count = single_count
+    else:
+        return ()
+    if (not matches or len(matches) > MAX_SUGGESTIONS
+            or count != 2 * len(matches)
+            or len({(body[m.start()], body[m.end()-1]) for m in matches}) != 1):
+        return ()
+
+    speech, quote_ends = [], []
+    for match in matches:
+        spoken = body[match.start()+1:match.end()-1].strip()
+        outside = re.match(r'[.!?…]+', body[match.end():])
+        terminal = outside.group() if outside else ''
+        if (not spoken or (terminal and spoken.endswith(('.', '!', '?', '…', ',')))
+                or not (spoken + terminal).endswith(('.', '!', '?', '…', ','))):
+            return ()
+        speech.append(spoken + terminal)
+        quote_ends.append(match.end() + len(terminal))
+
+    cuts = [0]
+    anchored = [_report_before(body[:matches[0].start()].strip())]
+    anchored.extend(False for _ in matches[1:])
+    for index, (left, right) in enumerate(zip(matches, matches[1:])):
+        start, end = quote_ends[index], right.start()
+        gap = body[start:end]
+        report_end = _first_report_sentence_end(gap, speech[index])
+        if report_end is not None:
+            anchored[index] = True
+            if _report_before(gap[report_end:].strip()):
+                anchored[index+1] = True
+                cuts.append(start + report_end)
+            else:
+                cuts.append(end)
+        elif _report_before(gap.strip()):
+            # This gap belongs to the next quotation, not to the previous
+            # one. Do not use the same reporting clause to anchor both.
+            anchored[index+1] = True
+            cuts.append(start)
+        else:
+            cuts.append(end)
+    tail = body[quote_ends[-1]:]
+    if _first_report_sentence_end(tail, speech[-1]) is not None:
+        anchored[-1] = True
+    if not all(anchored):
+        return ()
+    cuts.append(len(body))
+    result = []
+    for index, match in enumerate(matches):
+        start, end = cuts[index:index+2]
+        if not (start <= match.start() < quote_ends[index] <= end):
+            return ()
+        result.append((start, end, speech[index],
+                       body[start:match.start()].strip(),
+                       body[quote_ends[index]:end].strip()))
+    return tuple(result)
+
+
 def _separated_role(value):
     # Distinct sentence-like speaker labels may contain full names. Do not
     # use a chapter/title/scene heading as separated-name corroboration.
@@ -632,7 +728,10 @@ def suggest(source):
             turns.append(Turn(index + 1, offset, offset + len(body), body,
                               value[1], value[0], before, after))
         elif index not in structural and named[index] is None and (not dash or not list_context):
-            for start, end, spoken, prior, following in _explicit_paragraph_segments(body, dash=bool(dash)):
+            segments = _explicit_paragraph_segments(body, dash=bool(dash))
+            if not segments and not dash and not line.startswith('['):
+                segments = _segmented_quote_turns(body)
+            for start, end, spoken, prior, following in segments:
                 turns.append(Turn(index + 1, offset + start, offset + end,
                                   body[start:end], spoken, 'Dialogue', prior, following))
         if len(turns) > MAX_SUGGESTIONS:
