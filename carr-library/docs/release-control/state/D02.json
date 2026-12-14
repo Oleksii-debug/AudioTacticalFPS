@@ -313,6 +313,62 @@
         "evidence_path": "carr-library/docs/release-control/evidence/apstep18-20261214-reading-state-cleanup/receipt.json",
         "whole_criterion_promoted": false,
         "next": "Consume existing exact Windows qualification run49216409796, require all five retained cohorts and 49 test cases, then fresh preimages and material dependency compatibility before expected-head integration to #2204. Preserve pending #4201/#4207 gates49214747126/49215331472 and other owners' independent work. No new CEU or duplicate CI."
+      },
+      "epub_read_settlement_20261214": {
+        "status": "IN_PROGRESS",
+        "candidate_sha": "4df8b54ec3ea77348b8010f3087e299bb336beef",
+        "base_sha": "94d56ced36757ad4b8c65341c0cc962821c4ed8e",
+        "observed_product_sha": "e4cffd2f8bb154500a403408b40ff514bd015328",
+        "prior_candidate_sha": "235efd4f2332ef50cf65b46c3c1f3ab53c6c2b08",
+        "source_blob": "eb2f374ac8d93f8ea4897f7f522fcae849bcb86e",
+        "test_blob": "3850ba2d73fd0feeaa9fba320cbfcdb7b8886331",
+        "unchanged_product_preimages": {
+          "source_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+          "test_blob": "be70e41d9a6c1dbb8c67de7bd82bff21fda3b482"
+        },
+        "verified_scope": "D02-A/D16-A scoped EPUB reader hardening; no new CEU. Existing local replay 4 PASS/7 FAIL -> 11 PASS/0 FAIL. Additional old-format fallback regression: baseline processed 10,000 retained image descriptions before observing Stop; fixed path observes Stop after the first description. Explicit clean retry retains all 10,000 descriptions in original order. New test invokes actual _fallback and _navigation path. Current product HEAD e4cffd2 still has the exact unchanged source/test preimages; candidate changes only those files plus the local replay receipt. Full strict source run remains queued; no Windows, actual NVDA, physical, or final release acceptance.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4328",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4df8b54ec3ea77348b8010f3087e299bb336beef",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4df8b54ec3ea77348b8010f3087e299bb336beef/carr-library/docs/acceptance/res02-epub-read-settlement-20261214/local-replay.json",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49281395160",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e4cffd2f8bb154500a403408b40ff514bd015328"
+        ],
+        "pending_pr": 4328,
+        "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49281395160",
+        "jobs": [
+          {
+            "id": 151624840391,
+            "name": "RES-02 source (paced)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151624840563,
+            "name": "RES-02 source (media-integrity)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151624840598,
+            "name": "RES-02 source (book-integrity)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151624840636,
+            "name": "RES-02 source (reader)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151624840913,
+            "name": "RES-02 source (native)",
+            "status": "queued",
+            "conclusion": null
+          }
+        ],
+        "next_action": "Consume only exact-head run 49281395160 on 4df8b54; require every selected RES-02 source cohort and all retained module assertions to finish without failure or unexpected skip, inspect primary logs and artifact commit identity. Run 49268764431 on prior head 235efd is superseded by this material old-fallback regression; do not count it or rerun unchanged. After terminal PASS, recheck current #2204 preimages and receive only the scoped EPUB source/test/receipt through the existing product receiver with expected-head protection. Keep D02-A/D16-A historical DONE unchanged; no CEU promotion. D02-C still requires independent audible mixed-language pronunciation and full manual keyboard/NVDA on the elected compatible candidate."
       }
     },
     {
