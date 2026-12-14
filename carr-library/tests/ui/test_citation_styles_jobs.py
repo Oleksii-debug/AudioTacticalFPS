@@ -40,6 +40,7 @@ class Control:
     def SetFocus(self): self.focused = True
     def Destroy(self): self.destroyed = True
     def IsModal(self): return True
+    def IsShown(self): return not self.hidden
     def EndModal(self, result): self.modal_result = result
     def Hide(self): self.hidden = True
     def SetReturnCode(self, result): self.modal_result = result
@@ -615,3 +616,114 @@ def test_native_label_has_preceding_static_sibling(form, field):
     kind, label = siblings[index - 1]
     assert kind == 'StaticText'
     assert label.label == control.name
+
+
+@pytest.mark.parametrize('point', ('name', 'focus'))
+@pytest.mark.parametrize('owned', (False, True))
+def test_constructor_failure_releases_dialog_and_only_owned_executor(form, monkeypatch, point, owned):
+    destroyed = []
+    executor = DeferredExecutor()
+    monkeypatch.setattr(style_dialog, 'ThreadPoolExecutor', lambda **kwargs: executor)
+    monkeypatch.setattr(Control, 'Destroy', lambda self: destroyed.append(self))
+    def fail(*args):
+        raise RuntimeError('construction failed')
+    monkeypatch.setattr(Control, 'SetName' if point == 'name' else 'SetFocus', fail)
+    with pytest.raises(RuntimeError, match='construction failed'):
+        create_citation_styles_dialog(N(ui_language='en'),
+            N(workspace='selected-library', library=N(root=form.private)),
+            executor=None if owned else executor)
+    assert len(destroyed) == 1
+    assert not destroyed[0].alive
+    if owned:
+        executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+    else:
+        executor.shutdown.assert_not_called()
+
+
+def test_close_is_single_settlement_and_rejects_all_late_commands(form):
+    dialog = form.dialog
+    dialog.EndModal = Mock()
+    dialog.preview = preview('Previously reviewed')
+    before = dialog.status.value
+    dialog.on_close()
+    original_event = dialog.cancelled
+    dialog.on_close()
+    dialog.on_options_changed()
+    dialog.on_preview()
+    dialog.on_load_style()
+    dialog.on_copy('bibliography')
+    dialog.on_export()
+    dialog.on_regenerate()
+    dialog.on_word()
+    assert dialog.cancelled is original_event and original_event.is_set()
+    dialog.EndModal.assert_called_once_with(form.wx.ID_CANCEL)
+    assert not dialog.alive and dialog.pending is None
+    assert not form.executor.calls
+    assert dialog.status.value == before
+    form.wx.TheClipboard.Open.assert_not_called()
+    form.wx.FileDialog.assert_not_called()
+    form.wx.SingleChoiceDialog.assert_not_called()
+    form.wx.MessageDialog.assert_not_called()
+
+
+@pytest.mark.parametrize('stage', ('format', 'destination', 'overwrite'))
+@pytest.mark.parametrize('change', ('close', 'preview'))
+def test_export_rejects_nested_modal_scope_change(form, stage, change):
+    dialog = form.dialog
+    dialog.preview = preview('Approved original')
+    if stage == 'overwrite':
+        form.destination.write_bytes(b'Keep original')
+    picker = {'format': form.wx.SingleChoiceDialog, 'destination': form.wx.FileDialog,
+              'overwrite': form.wx.MessageDialog}[stage].return_value
+    def accept():
+        if change == 'close':
+            dialog.on_close()
+        else:
+            dialog.preview = preview('Unreviewed replacement')
+        return form.wx.ID_YES if stage == 'overwrite' else form.wx.ID_OK
+    picker.ShowModal = accept
+    dialog.on_export()
+    picker.Destroy.assert_called_once_with()
+    assert not form.executor.calls
+    if stage == 'overwrite':
+        assert form.destination.read_bytes() == b'Keep original'
+
+
+def test_close_during_custom_picker_does_not_read_file(form, monkeypatch):
+    loader = Mock()
+    monkeypatch.setattr(style_dialog, 'load_style_file', loader)
+    def accept():
+        form.dialog.on_close()
+        return form.wx.ID_OK
+    form.wx.FileDialog.return_value.ShowModal = accept
+    form.dialog.on_load_style()
+    loader.assert_not_called()
+    assert form.dialog.custom_style is None
+    form.wx.FileDialog.return_value.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('stage', ('consent', 'source', 'destination'))
+def test_close_during_regeneration_never_submits(form, stage):
+    dialog = form.dialog
+    dialog.workbench.regenerate_document = Mock()
+    calls = []
+    def file_picker(*args, **kwargs):
+        picker = N(GetPath=lambda: str(form.destination), Destroy=Mock())
+        calls.append(picker)
+        def accept():
+            if (stage == 'source' and len(calls) == 1) or (stage == 'destination' and len(calls) == 2):
+                dialog.on_close()
+            return form.wx.ID_OK
+        picker.ShowModal = accept
+        return picker
+    form.wx.FileDialog.side_effect = file_picker
+    def consent():
+        if stage == 'consent':
+            dialog.on_close()
+        return form.wx.ID_YES
+    form.wx.MessageDialog.return_value.ShowModal = consent
+    dialog.on_regenerate()
+    assert not form.executor.calls
+    assert len(calls) == {'consent': 0, 'source': 1, 'destination': 2}[stage]
+    for picker in calls:
+        picker.Destroy.assert_called_once_with()
