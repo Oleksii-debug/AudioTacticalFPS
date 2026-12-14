@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-apstep22-incremental-receipt/1",
+  "pr": 4233,
+  "dependency_base": "851651c4fbc02ba02974ba1a2139f457193b8b81",
+  "predecessor": "59f460ebea5a48dbf8e76c6311418ca6c74f5c0b",
+  "head": "29a2ac5b3e19b9f8b3e5967bf9ad3145ee2a2dcc",
+  "tree": "4fa93aff5990b4571c89624fa5219ce8fd1ae818",
+  "baseline": {
+    "failed": 10,
+    "passed": 0,
+    "exit": 1,
+    "source_tree": "d00c2ade23c4aaa930f016153328d21b238a2115",
+    "observed": 166,
+    "git_tree_aggregate_fnv1a64": "693d145b4c8471e2"
+  },
+  "candidate": {
+    "passed": 10,
+    "failed": 0,
+    "exit": 0,
+    "source_tree": "560e5ee81853b738281ccc71ea86423e5c4d9f73",
+    "observed": 166,
+    "git_tree_aggregate_fnv1a64": "b86ee7000fba1711"
+  },
+  "stack_combined_pass": 30,
+  "historical_pass": 10,
+  "historical_original_files_unchanged": 17,
+  "composition": {
+    "pinned_receiver": "74deec38f011a9599051644252ec59857bea23b6",
+    "tree": "4888e84537b6ebc05596d15f0b305cf9e52d0092",
+    "package_tree": "fcc143caf163352005b42c1207fdfcd0dae300ec",
+    "donor_paths": 16,
+    "retained_pass": 47,
+    "new_pass": 30,
+    "observed": 175,
+    "git_tree_aggregate_fnv1a64": "2c16388dd7a11af9"
+  },
+  "newer_receiver_at_last_check": "7772647d628401252caf4bdcd1033254aa2ad739",
+  "newer_receiver_scope_drift": "audio/media_worker.py changed within observed dependency scope; cannot transfer full composed PASS to this head without reconciling changed source. Natural run 49223608299 pending when checked.",
+  "source_blob": "7fc426ff3902b35aeb18173b747aad2e29a8ed21",
+  "test_blob": "c900bb996e9819512fede71ba5173bb93045f4ff",
+  "workflow_blob": "f4325ecf83a474c01c12312a42c1bc5705f1df4e",
+  "correction": "Initial job_control_state from old wheel detected by Git-tree comparison; exact 65fe1f5449cbf93b4887d22fa1bd9e0edc853c8e used and affected cases rerun; final 166/175 file manifests match complete nontruncated Git trees. Initial full composed run timed out at 93%; split terminal runs only counted.",
+  "scope": "Actual local synthetic LibraryApp/SQLite/Vault services, exact DesktopFrame.run_job and _finish_job_controls ASTs, controlled wx/executor scheduling and result delivery. Historical input from actual prior installed wheel and composed successor; original 17-file repository unchanged. Historical artifact 16715140965/run49199833949 at698ea5e3; prior APSTEP21 28-process journey preserved in archive, not counted as new. No installed-current-wheel/native Windows/physical/manual NVDA or CEU promotion.",
+  "archive": {
+    "filename": "resonance_apstep22_receipt_replay.zip",
+    "sha256": "9733687835d020933db16310c0c550041c88515279002b289b4c9776028ec4e5",
+    "bytes": 314932,
+    "members": 70,
+    "crc_ok": true,
+    "contained_receipt_sha256": "a0dc359515e9325fb7755c67d9bcba64aadbeecbdf0253e848893b73f80ef23f"
+  },
+  "primary_hashes": {
+    "baseline.log": "f458a92bda521ec46f7582d424c1e5302be8e9d6d859d213586d29e1f98be834",
+    "candidate.log": "c5dacd7425da090c71d0b0126392bc50457d7f59f34705043e1b8c04fb2daaba",
+    "combined.log": "7d7d7c74e846c192cad5d08769bfc66bd3393a7fbcb81fb1fb6c741cc8fe1c83",
+    "historical.log": "6dde13e8e76c878adde2dc513581837adc5e2616706b2761fcedb41662005071",
+    "composed_retained.log": "641689a6700db329fbb94f6c7494d7dc3cdd7cd95a857b682db24c3643202fa8",
+    "composed_new.log": "b5057b4d7898dcfb87de8f37e59ebab685a23e067abfbe8460aab747d2a0ced0",
+    "test_res12_incremental_receipt_owner.py": "086fc1385e5c2c1c3c87212466b96350db2bf58b0741a86b0c3a12aa59a78597",
+    "baseline_manifest.json": "8d27e4153e103c685a269fae42641943f19964b81abb820bd5daaa8c40d8d153",
+    "candidate_manifest.json": "5a92cd48e806210455e87f78f5696b0fffbd27fef84a4d37a9588e627977bbdd",
+    "composed_union.json": "0facfd7f3a2f7891464a9e5c88fdc01caf8b70b4ae07f3075fcce7e01ff15d0e"
+  },
+  "next": "Consume existing #4199/#4208/#4224 original terminal CI and #4200 overlap. Retarget #4233 only after helper #4199 received, preserve additive exact selectors and qualify. Reconcile current media_worker dependency on newer receiver; no duplicate queued runs."
+}
