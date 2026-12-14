@@ -5626,5 +5626,96 @@
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res03_second_series_date_adverb_prefill_20261214": {
+    "recorded_utc": "2026-12-14T17:44:05.429Z",
+    "status": "RECEIVER_ANCHORED_SOURCE_FIX_AND_FULL_CONSUMER_REGRESSION_CI_PENDING",
+    "direction": "D03 review-prefill correctness",
+    "superseded_pr": 4371,
+    "successor_pr": 4381,
+    "receiver_head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "candidate_head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+    "candidate_branch": "resonance/res03-review-prefill-guard-receiver-20261214",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "verified_scope": {
+      "defect": "Capitalized date adverbs were accepted as speaker names by the review prefill; colon-delimited reporting clauses could also be misclassified as explicit role labels.",
+      "baseline_replay": {
+        "cases": 6,
+        "observed": [
+          "Today",
+          "Yesterday",
+          "Tomorrow",
+          "Сьогодні",
+          "Учора",
+          "Завтра"
+        ],
+        "result": "The exact _REVIEW_BEFORE + _review_name fragment returned each temporal token as a role."
+      },
+      "correction": [
+        "Add today/yesterday/tomorrow and сьогодні/учора/вчора/завтра to the review-only non-name set.",
+        "Treat a reporting verb at the end of a colon-delimited prefix as a reporting clause, not part of a speaker label.",
+        "Preserve a positive named-speaker control: Lena said: … receives Lena, not Lena said."
+      ],
+      "tests": {
+        "normal_consumer": "test_suggest_keeps_date_adverbs_generic_in_normal_consumer",
+        "cases": 13,
+        "assertions": [
+          "suggest() returns one Dialogue turn",
+          "review_role remains Dialogue for date adverbs",
+          "original raw source and SHA-256 are unchanged"
+        ],
+        "positive_control": "Lena said: “Open the gate.” -> review_role Lena",
+        "saved_project": "Existing save/open/approval round-trip test remains in the selected module and asserts source preservation."
+      },
+      "limitations": [
+        "Full pytest not yet observed.",
+        "No manual NVDA or physical listening acceptance.",
+        "No CEU promotion."
+      ]
+    },
+    "exact_run": {
+      "id": 49351192780,
+      "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+      "status": "pending",
+      "workflow": "RES-03 source-bound dialogue review",
+      "jobs_materialized": false
+    },
+    "collateral_runs": [
+      {
+        "id": 49351192730,
+        "status": "queued",
+        "workflow": "RES-01 OmniVoice receiver source qualification"
+      },
+      {
+        "id": 49351193616,
+        "status": "queued",
+        "workflow": "RES-01 OpenVoice PCM receiver source qualification"
+      },
+      {
+        "id": 49351192690,
+        "status": "pending",
+        "workflow": "RES-12 durable import and Save All source acceptance"
+      }
+    ],
+    "superseded_runs": [
+      {
+        "id": 49344956936,
+        "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+        "reason": "Old pre-correction head."
+      },
+      {
+        "id": 49350898899,
+        "head_sha": "b21d4f0006b8e5a639987392030c36fc69c893ea",
+        "reason": "Same candidate head but old PR #4371 retained stale base snapshot 7d680; successor #4381 is anchored to live receiver d51f."
+      }
+    ],
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact #4381 RES-03 run 49351192780 on head b21d4f0006b8e5a639987392030c36fc69c893ea. Require the exact Ubuntu and Windows source jobs to finish SUCCESS and inspect full primary logs/JUnit. Re-read current #2204 head and the three receiver path preimages; receive only the three qualified paths with expected-head protection, then run exact receiver Source+Installed qualification. Keep existing D03 gate statuses unchanged; no D03-B/D03-C physical or manual NVDA promotion."
   }
 }
