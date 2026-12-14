@@ -4992,7 +4992,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T17:19:43.386Z",
+  "updated_utc": "2026-12-14T17:39:14.634Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -9314,5 +9314,95 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
     ],
     "next_action": "Keep #4364 frozen until run 49335737022 is terminal. Inspect both OS jobs and installed-wheel receipts. Then re-read current #2204 receiver preimages, recompose this two-file correction plus the qualified D17-B selector changes on the current receiver, and run exact Windows+Ubuntu Source+Installed qualification. Keep D17-B IN_PROGRESS and D17-C BLOCKED until the independent P8/native/authorization gates pass."
+  },
+  "res15_apstep43_d17b_candidate4376_composition_20261214": {
+    "recorded_utc": "2026-12-14T17:39:14.634Z",
+    "status": "INTEGRATION_CANDIDATE_CREATED_STATIC_AUDIT_PASS_CI_QUEUED_NOT_ACCEPTED",
+    "direction": "D17-B",
+    "candidate_pr": 4376,
+    "candidate_branch": "resonance/product-completion-live-ceu-union-64-20261214",
+    "candidate_sha": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+    "receiver_pr": 2204,
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "donor_pr": 4364,
+    "donor_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "preferred_cpu_successor": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "exact_d17_postimages": {
+      "carr-library/src/carr_library/audio/windows_job.py": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "carr-library/tests/audio/test_windows_job_limits.py": "5398601cc0f1b3c95f68a0cda61b1a6267a18f56"
+    },
+    "selector_audit": {
+      "base_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+      "base_count": 55,
+      "candidate_blob": "e5094bac9412b215d64ec3374906d7718ccbf717",
+      "candidate_count": 64,
+      "unique_count": 64,
+      "retained": 55,
+      "added": 9,
+      "removed": 0,
+      "duplicates": 0,
+      "added_paths": [
+        "tests/audio/test_windows_job_limits.py",
+        "tests/packaging/test_res14_exclusive_publication_process.py",
+        "tests/assistant/test_res09_local_header_budget.py",
+        "tests/e2e/test_res06_local_llm_wait.py",
+        "tests/audio/test_res05_music_binary_guard.py",
+        "tests/extract/test_ocr_languages.py",
+        "tests/audio/test_res04_consolidation_settlement.py",
+        "tests/audio/test_res04_dshow_inventory_authority.py",
+        "tests/audio/test_res03_dialogue_reporting_context.py"
+      ]
+    },
+    "candidate_run": {
+      "id": 49347099770,
+      "head_sha": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "status": "queued",
+      "jobs": {
+        "ubuntu": {
+          "id": 151857869056,
+          "status": "queued"
+        },
+        "windows": {
+          "id": 151857869717,
+          "status": "queued"
+        }
+      }
+    },
+    "donor_run": {
+      "id": 49335737022,
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "status": "pending",
+      "jobs": {
+        "ubuntu": {
+          "id": 151816939914,
+          "status": "queued"
+        },
+        "windows": {
+          "id": 151816940498,
+          "status": "queued"
+        }
+      }
+    },
+    "receiver_run": {
+      "id": 49345141653,
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "status": "pending",
+      "jobs_materialized": false
+    },
+    "verified_scope": "PR #4376 is based directly on the live receiver d51f87e and carries the same exact D17 windows_job.py and test_windows_job_limits.py blobs as the preferred flags-based successor from #4364. It composes D03/D04 and the D17 source/test paths in one 11-path candidate. Independent selector readback: 55/55 base entries retained, nine unique additions, 64/64 unique candidate entries, no duplicate or removed selector. Static source review only; no source/installed CI, native Windows Job Object/child-process, P8 model execution, signed package, NVDA, quality or release acceptance.",
+    "test_command": "NOT_RUN locally. Natural candidate workflow: Resonance product completion qualification, Source+Installed on Ubuntu 24.04 and Windows 2022; exact-head run 49347099770 is queued with both jobs queued.",
+    "blocker": "Candidate, donor and live receiver product runs are still queued/pending. Native Windows Job Object/child execution and authorized P8 model trace remain NOT_RUN; D17-C depends on accepted D17-B and actual signed-product owner route.",
+    "next_action": "Keep #4364 frozen. When exact run 49347099770 terminates, inspect both primary job logs, JUnit, checkout SHA and installed-package origin; require both OS jobs PASS before any D17-B source/installed acceptance. Re-read current receiver and all changed-path preimages, then receive only qualified paths via expected-head update. Keep native Windows Job Object, owner authorization/P8 trace, D17-C signed package and physical NVDA as separate gates.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347099770",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
