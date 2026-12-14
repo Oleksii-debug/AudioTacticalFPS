@@ -2321,7 +2321,7 @@
     "updated_utc": "2026-12-14T14:15:13Z"
   },
   "res13_notification_tempdir_cleanup_retry_apstep19_20261214": {
-    "status": "TEMP_DIRECTORY_CLEANUP_RETRY_AND_EXCEPTION_SETTLEMENT_FIXED_EXACT_DUAL_OS_CI_QUEUED",
+    "status": "SUPERSEDED_BY_WORKER_RESTART_RECOVERY_FIX_HEAD_E18F",
     "recorded_utc": "2026-12-14T14:30:29Z",
     "pr": 4343,
     "branch": "res13/notification-suppression-apstep16-20261214",
@@ -2377,6 +2377,59 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309686754",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7702446602"
+    ],
+    "superseded_by_head_sha": "e18f4a27e92fd4611ba0b53d4fef9cf27b4bdcce",
+    "superseded_run_id": 49309686754
+  },
+  "res13_notification_worker_restart_after_process_control_apstep20_20261214": {
+    "status": "OUTPUT_RESOURCE_SETTLEMENT_AND_WORKER_RESTART_FIXED_EXACT_DUAL_OS_CI_QUEUED",
+    "recorded_utc": "2026-12-14T14:34:11Z",
+    "pr": 4343,
+    "branch": "res13/notification-suppression-apstep16-20261214",
+    "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "previous_head_sha": "eae4542d6f06c53aa207e8d574c515b12a4afa7a",
+    "head_sha": "e18f4a27e92fd4611ba0b53d4fef9cf27b4bdcce",
+    "changed_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "8da73dc5a6bd5d908e5fee2b060574ed79026064",
+      "carr-library/tests/ui/test_shared_progress.py": "f805f5cff4f11145ee2160210ec261870e960434"
+    },
+    "edge_case": "Process-control from notification output intentionally escapes the worker's Exception handler. Previously the dead daemon thread remained in NotificationWorker._thread, preventing offer() from starting a replacement worker. New worker-slot settlement clears only an unexpectedly terminated worker when the service has not been closed; explicit close retains the thread reference for joining.",
+    "change_applied": "Wrapped the worker loop in an outer finally. If the current thread exits unexpectedly and _closed is false, clear the worker slot and notify waiters. Normal close leaves the thread reference intact. This permits a later offer to start a new worker without weakening retained native-player/device safety.",
+    "regression": "Parameterized KeyboardInterrupt/SystemExit/GeneratorExit output failures. Tests observe the exact threading.excepthook exception, wait for worker slot settlement, then offer a new terminal event and verify a fresh worker emits it. Existing five temporary-directory cleanup retry tests and native player retention tests remain selected in the same module.",
+    "exact_run": {
+      "id": 49310455437,
+      "event": "pull_request",
+      "workflow": "RES-04 recording preview selection",
+      "head_sha": "e18f4a27e92fd4611ba0b53d4fef9cf27b4bdcce",
+      "status": "queued",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49310455437"
+    },
+    "exact_jobs": [
+      {
+        "id": 151726293315,
+        "name": "source (windows-2022)",
+        "status": "queued"
+      },
+      {
+        "id": 151726293938,
+        "name": "source (ubuntu-24.04)",
+        "status": "queued"
+      }
+    ],
+    "verified_scope": "Exact GitHub source/test/workflow readback and static thread/resource lifecycle review. No CI PASS, native audio, physical keyboard, installed app or NVDA evidence.",
+    "blocker": "Exact run49310455437 on head e18f4a27 is QUEUED on Windows and Ubuntu. Prior run49309686754 is superseded. D16-B remains BLOCKED for physical keyboard, actual audio and manual NVDA.",
+    "next_action": "Consume only run49310455437 on exact head e18f4a27e92fd4611ba0b53d4fef9cf27b4bdcce. Require Windows151726293315 and Ubuntu151726293938 terminal PASS; inspect complete logs/JUnit for full shared-progress module, original 16 suppression races, immediate and delayed Resume cases, five settlement cases, native-close process-control, temporary-directory cleanup failure/retry, and worker restart after all three process-control signals. Require zero failures/errors/skips. Then re-read live #2204 head and source/test preimages; integrate only by expected-head if disjoint and run full product Source+Installed qualification on exact receiver SHA. Keep physical keyboard/audio/NVDA and D17-C signed package separate.",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
+      "match_original_base": true,
+      "receiver_advance": "6 commits / 0 behind; intervening receiver changes are disjoint RES-14 workflow/publication paths"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49310455437",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7702553246"
     ]
   }
 }
