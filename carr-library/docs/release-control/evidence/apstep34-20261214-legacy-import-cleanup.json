@@ -1,0 +1,61 @@
+{
+  "scope": "D08-A/D08-C adjacent historical queue import source-consumer regression; not full installed/native qualification",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-3r8n7gj%3Achat%3Ageneration-3:34",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "base_runtime_tree": "f47a1dc30c57786f8cc3540034ed2e158d5aa627",
+  "preimage": "cc7dc5e307662e7c28fd2c4114e813ba018af6ce",
+  "postimage": "dc40136da50fcf2c34cc41acf85ae0dc062b3528",
+  "test_preimage": "673b34ccca8aa87b31fa19ad1faa53f0916284ee",
+  "test_postimage": "e23af29678a7e39f69dc8df299e4ce322984c5df",
+  "local_environment": {
+    "python": "Linux CPython 3.13.5",
+    "pytest": "9.0.2",
+    "command": "python -m pytest -q test_res08_legacy_pcm_and_pin.py --junitxml=<mode>.xml",
+    "inputs": "Scoped overlay of the previously verified installed derivative baseline from APSTEP33 (original Linux wheel 77fe68c/run49206443771/artifact16722858363), with one local source change; local code injected only controlled fault callbacks. Not a new wheel build.",
+    "full_runtime_tree_files": 594,
+    "loaded_paths": 76,
+    "all_baseline_loaded_git_blobs_exact": true,
+    "all_fixed_loaded_except_target_exact": true,
+    "loaded_difference_only": "carr-library/src/carr_library/audio/legacy_playlist.py",
+    "baseline_loaded_manifest_sha256": "6d798d26e13b26e7cc04fbd9249e3c2dfb66e23de298d02b9da2add0610384a3",
+    "fixed_loaded_manifest_sha256": "4b968ed1c065c11fb35195cd9614ec9402b62bd43a173a638f63df244a669540"
+  },
+  "results": {
+    "baseline": {
+      "pass": 34,
+      "fail": 3,
+      "skip": 0,
+      "exit": 1,
+      "junit_sha256": "d97b8fcbb5c1d44eba78f22a8cb303d04e82b24d5c520adf857fb0e2a6e98bcd",
+      "failures": [
+        "cleanup masks actual publication Stop as OSError",
+        "cleanup masks exact prepublication OSError",
+        "cleanup replaces exact postpublication committed error cause"
+      ]
+    },
+    "fixed": {
+      "pass": 37,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "junit_sha256": "5b0d19ec88650c810dae2ee779edce62e18bdde2f8053efbce2ac883b05a5850"
+    },
+    "added": 8,
+    "consumer": "actual LibraryApp + review_root + import_reviewed + open_existing_library + PlaylistStore with real PCM16 and synthetic historical queue; all eight pass after fix",
+    "invariants": [
+      "source metadata and WAV unchanged",
+      "prepublication failure produces no project, explicit retry succeeds",
+      "postpublication failure retains exactly one project and exact initial cause, not a second import",
+      "cleanup-only published warning preserves committed result",
+      "ordinary success preserved",
+      "two retained labels, position 1/21 historical_cursor, original provenance and exact PCM remain after removing only fixture external original"
+    ]
+  },
+  "qualification": "Existing res08-source-qualification.yml branches already match, both OS strict suites select test_res08_legacy_pcm_and_pin.py. No workflow changes or duplicate prior run; current branch gate pending.",
+  "limits": [
+    "No new CEU, whole product readiness or installed candidate verdict.",
+    "Physical sound, manual NVDA, Windows execution NOT_RUN locally.",
+    "Separate from #4257 verify_pcm and test_res08_legacy_final_cancel.py; base retains its original implementation."
+  ]
+}
