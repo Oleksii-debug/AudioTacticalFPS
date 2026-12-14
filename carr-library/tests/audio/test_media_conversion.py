@@ -53,6 +53,97 @@ def prepared(environment, *, preset=None, sources=None, allowance=None):
     return service.prepare(choices, allowance=allowance or ConversionAllowance(disk_bytes=32 * 1024**2))
 
 
+@pytest.mark.parametrize('fault', ['normal', 'stop', 'deadline', 'retired-library', 'release-error'])
+def test_res08_inspect_settles_after_resource_release(environment, tmp_path, monkeypatch, fault):
+    """A completed probe must not deliver after Stop or library retirement in cleanup."""
+    from carr_library.operations.broker import ResourceLease
+
+    app, service, source, broker = environment
+    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
+    originals = [path.read_bytes() for path in (source, second)]
+    root = app.root
+    retired = root.with_name('Retired library Ω')
+    database = (root / 'library.sqlite').read_bytes()
+    stopped = threading.Event()
+    deadline = TimeoutError('Controlled deadline after resource release')
+    cleanup_error = OSError(errno.EIO, 'Controlled inspection resource release failure')
+    release = ResourceLease.release
+    released, progress = [], []
+
+    def observed_release(lease):
+        release(lease)
+        if not lease.operation_id.startswith('media:inspect:') or released:
+            return
+        assert lease._released and not lease._lock.held
+        released.append(lease.operation_id)
+        if fault == 'stop':
+            stopped.set()
+        elif fault == 'retired-library':
+            root.rename(retired)
+            root.mkdir()
+        elif fault == 'release-error':
+            raise cleanup_error
+
+    def cancelled():
+        if fault == 'deadline' and released:
+            raise deadline
+        return stopped.is_set()
+
+    value, error = None, None
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(ResourceLease, 'release', observed_release)
+            try:
+                value = service.inspect([source, second], cancelled=cancelled,
+                    progress=lambda done, total, state: progress.append((done, total)))
+            except Exception as exc:
+                error = exc
+    finally:
+        if retired.exists():
+            assert not list(root.iterdir())
+            root.rmdir()
+            retired.rename(root)
+    assert len(released) == 1 and progress == [(1, 2), (2, 2)]
+    assert broker.snapshot()['leases'] == []
+    assert (root / 'library.sqlite').read_bytes() == database
+    assert service.jobs() == ()
+    assert [path.read_bytes() for path in (source, second)] == originals
+
+    # Retry through a new ordinary application/service, then use the fresh
+    # inspections to prepare, encode, reopen and export the exact two inputs.
+    del app, service
+    reopened_app = LibraryApp(root)
+    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    inspections = reopened.inspect([source, second])
+    assert len(inspections) == 2
+    assert [i.sha256 for i in inspections] == [hashlib.sha256(raw).hexdigest() for raw in originals]
+    preset = ConversionPreset(sample_rate=24000, channels=1)
+    job = reopened.prepare([MediaChoice(i, i.streams[0].index, preset) for i in inspections],
+                           allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
+    assert reopened.run(job)['completed'] == 2
+    fresh = MediaConversionService(LibraryApp(root).root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    result = fresh.verify(job)
+    assert result['status'] == 'complete' and result['completed'] == 2
+    destination = fresh.export(job, tmp_path / 'Готовий Ω експорт')
+    for row in result['outputs']:
+        assert hashlib.sha256((destination / row['path']).read_bytes()).hexdigest() == row['sha256']
+    assert [path.read_bytes() for path in (source, second)] == originals
+    assert broker.snapshot()['leases'] == []
+
+    if fault == 'normal':
+        assert error is None and value == inspections
+    else:
+        assert value is None
+        if fault == 'stop':
+            assert isinstance(error, InterruptedError)
+        elif fault == 'deadline':
+            assert error is deadline
+        elif fault == 'retired-library':
+            assert isinstance(error, ValueError) and 'library has changed' in str(error)
+        else:
+            assert error is cleanup_error
+
+
 @pytest.mark.parametrize('format,bits', [('wav', 16), ('wav', 24), ('aiff', 16), ('aiff', 24),
     ('flac', 16), ('flac', 24), ('mp3', 16), ('ogg', 16), ('opus', 16), ('m4a', 16),
     ('m4b', 16), ('aac', 16), ('wma', 16)], ids=['wav16', 'wav24', 'aiff16', 'aiff24',

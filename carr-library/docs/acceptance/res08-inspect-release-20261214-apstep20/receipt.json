@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "scope": "D08-A finite inspection settlement after real reservation release",
+  "base_sha": "74deec38f011a9599051644252ec59857bea23b6",
+  "base_tree": "3ccec39f81d04223efc8ed2e7bc06d24fe9cf5c4",
+  "source_preimage": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+  "source_postimage": "78e440d752d5fb5002206eb652dcfdb82cd60b9f",
+  "test_preimage": "40dde0ca4040524687c619d6ae3e6da591b15188",
+  "test_postimage": "de59decc9f5e1991caac6c86137df644bd5634d0",
+  "test_fragment": {
+    "git_blob": "1cda1570ff6611e0d4c232761e53a7d77a9c582a",
+    "sha256": "4657cf50a363bcfe7e4ff46e8be1c02f6047b1666d39621b3d1cfef8a9ae58f0"
+  },
+  "local_runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "historical_wheel_artifact": 16704924446,
+    "method": "APSTEP18-19 retained unpacked wheel with exact current loaded source overlays; not a new qualified installed artifact"
+  },
+  "runs": [
+    {
+      "variant": "base",
+      "pass": 2,
+      "fail": 3,
+      "skip": 0,
+      "exit": 1,
+      "seconds": 7.66,
+      "log_sha256": "42b08e28ce59a65e4a79f71d7dbb326d0dc07baaf73036003be9569f6a7e3224",
+      "failed": [
+        "stop",
+        "deadline",
+        "retired-library"
+      ],
+      "failure": "returned MediaInspection tuple despite retired delivery authority; all ordinary retries succeeded"
+    },
+    {
+      "variant": "fixed",
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 8.5,
+      "log_sha256": "5a19cbfcf0758bb3728b5665b1f37ef780441e99e9f1fbe2538b0c083cdd5f29"
+    },
+    {
+      "variant": "union with #4197/#4234/#4242 and prior 17 regressions",
+      "pass": 22,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 19.41,
+      "log_sha256": "50e1c97099d1f94993f7b096033e2666f7767a060c0c04670f57606a6d240c73",
+      "service_blob": "fcaae4e7e3ad89c71e17a11d1a2c9caceff92371",
+      "worker_blob": "19ff4ac4cb145b6d4af0158381835a6866db2c78"
+    }
+  ],
+  "loaded_files": {
+    "count": 68,
+    "independent_current": 67,
+    "independent_changed": 1,
+    "union_current": 66,
+    "union_changed": 2,
+    "independent_manifest": "2ffd463dff483c7678c79d80bbe36820cb090353",
+    "union_manifest": "4963510902e9c9a4d0fb7ac1c66ce1eb10ccca33"
+  },
+  "observations": [
+    "Actual LibraryApp, native reservation release and FFmpeg inspect of two Unicode WAVs; real library directory renamed and replaced after release in one case.",
+    "After late Stop/deadline/retirement no inspection delivered. Normal result and real thrown release error preserved. Original SQLite and source bytes intact; zero jobs before retry; no live leases.",
+    "Fresh LibraryApp/MediaConversionService inspect, prepare, run, reopen, verify and export both outputs with matching SHA256 in all five cases."
+  ],
+  "command": "From carr-library: python -m pytest -q tests/audio/test_media_conversion.py -k inspect_settles_after_resource_release",
+  "limits": "Local exact appended test fragment with equivalent pre-existing imports/fixture, not full source module. Historical wheel with source projection, not full checkout, fresh installed wheel, Windows/native/manual NVDA or physical audio. Actual CI requires ordinary selected modules on both OS; no premature merge or CEU promotion. Prior runs remain separate; no duplicate dispatch.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:20]"
+}
