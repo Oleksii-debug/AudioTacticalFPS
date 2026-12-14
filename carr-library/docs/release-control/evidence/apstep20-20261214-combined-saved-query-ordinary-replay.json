@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP20",
+  "status": "COMBINED_ORDINARY_PRODUCT_LOCAL_PASS_PREPARED_RECEPTION",
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "receiver_sha": "74deec38f011a9599051644252ec59857bea23b6",
+  "receiver_tree": "3ccec39f81d04223efc8ed2e7bc06d24fe9cf5c4",
+  "prepared_sha": "194a961292e9fd6e0c924de206b3bb3389a9920c",
+  "prepared_tree": "d807eb2fce1a1bdcc2cb4a7efd69ed1f187ad02d",
+  "parents": [
+    "74deec38f011a9599051644252ec59857bea23b6",
+    "1785c036eae2121d91ba1b62cc1cf3d8beefaf09",
+    "28a6c81fa914f9bbff35c69da23b314f0870068e"
+  ],
+  "pr": [
+    4235,
+    4204,
+    4195
+  ],
+  "branch_updated": false,
+  "artifact": {
+    "id": 16712115607,
+    "run": 49194582904,
+    "sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "basis": "Original ZIP/wheel/628 RECORD identities previously checked APSTEP18; reused exact extraction and three verified Git blob overlays."
+  },
+  "production_overlays": {
+    "application.py": [
+      "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "d7fdb166ecdcb1639371ecd00f66e225ef46b389"
+    ],
+    "research/query_manager.py": [
+      "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+      "4c0cfff1ace5bed7d1ab5947cfabee72b46314a9"
+    ],
+    "ui/query_manager.py": [
+      "b6463eef1f35ea7edc3191a0f5c85c461760200f",
+      "e1038f7751ed2830ad600637bb5c66143fbc334c"
+    ]
+  },
+  "local": {
+    "environment": "Linux Python3.13.5, isolated imported package extracted from verified historical wheel; controlled native dialog and event hooks, real LibraryApp/SQLite/FTS, actual formatter AST from imported package; Python socket paths blocked; no official installed Windows/native/NVDA/model result.",
+    "baseline": {
+      "pass": 7,
+      "fail": 24,
+      "skip": 0,
+      "error": 0,
+      "elapsed_seconds": 4.37,
+      "new_joint": {
+        "pass": 2,
+        "fail": 12
+      },
+      "original_4235": {
+        "pass": 5,
+        "fail": 12
+      },
+      "junit_sha256": "06da9d018e8fccf748a822348407277d292fb259219f9b949e1a64d0416867e0",
+      "log_sha256": "0c20694a2f8e2acd6166769593f35c3ec7c1ebf765b96571ad7183eb419437e2",
+      "opened_manifest_sha256": "aa14bf61469d351ad80eb6cd03950e52d7503ff7824b88dc04806e105dcd6a1e"
+    },
+    "combined": {
+      "pass": 31,
+      "fail": 0,
+      "skip": 0,
+      "error": 0,
+      "elapsed_seconds": 4.33,
+      "new_joint": {
+        "pass": 14,
+        "fail": 0
+      },
+      "original_4235": {
+        "pass": 17,
+        "fail": 0
+      },
+      "junit_sha256": "43201cf0b8f1632d5fee62789e002e9d8cb0d4512c39f667a5aa010d0db8e890",
+      "log_sha256": "01ef3536dbf2b7eb3adc4fd3020403efc1301bfb6ba3a502074b1abc78117a42",
+      "opened_manifest_sha256": "21cfa20c18e640d1f434e4c64abd1ebec7f67da07c1a38940920bbc4dce1ba9b"
+    },
+    "test_blob": "8abd12fe0208da12eaff2cedb15fd2a74894699b",
+    "test_sha256": "12daedf18c79ed3bdf567dde0a8c6afb8ed700d76c900e83a0190c0c72f50baf",
+    "original_test_blob": "19f86864bd58384c81971118582549ed180d36b8",
+    "runner_sha256": "aed9957e9b9e64c19d40e64d7df6364fef01e01ac9b1987ee4b496dd34a2667f",
+    "overlay_sha256": "9d8cee418f9623f1c941746e89735cd5fe0975de80c51bce855a0edd2eeb7201",
+    "identity": {
+      "loaded": 71,
+      "opened": 72,
+      "matched": 72,
+      "git_base": "56796a22a49833df420f08307218895e67f56e34",
+      "canonical_manifest_fnv64": "5422154187d8be2f",
+      "observed_drift_to_prepared_base": {
+        "ahead": 3,
+        "behind": 0,
+        "paths": [
+          "carr-library/src/carr_library/transcription_exports.py",
+          "carr-library/tests/test_transcription_exports.py"
+        ]
+      },
+      "note": "Baseline and combined same opened inventory; exactly three differing production blobs; all72 match complete untruncated observed receiver tree plus donor postimages. Subsequent product paths disjoint from loaded files and tested paths."
+    },
+    "cases": [
+      "normal",
+      "worker_stop",
+      "worker_deadline",
+      "worker_callback",
+      "review_stop",
+      "review_scope",
+      "formatter_edit"
+    ],
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "ordinary_contract": "Real persisted library, reviewed saved query and evidence; worker closure from QueryActions.manage invokes QueryManager.run and LibraryApp._search_read; inject only after actual closed SQLite read; refusal on cancellation/elapsed budget/callback exception; final review Stop/scope change and concurrent definition edit refuse stale presentation; explicit retry and fresh reopening retain evidence, updated definition and SQLite integrity_check."
+  },
+  "prepared_scope": {
+    "changed_paths": 9,
+    "source_workflow_blob": "42d9585bf98aecb3646f37b68f478de73529b18b",
+    "product_workflow_blob": "5bae400244a3f1999ef40c7a49f4e617e1bd32a5",
+    "source_selectors": "Retained existing selectors and both donor changes; added test_res11_combined_saved_query.py. Product workflow exactly #4204 additive two selectors, preserves language and other live coverage. #4167 pending union remains a separate owner lane; must not overwrite it at final reception.",
+    "readback": "Three exact parents, nine paths only relative to frozen receiver, all postimages verified.",
+    "command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res11_search_read_settlement.py tests/e2e/test_res11_combined_saved_query.py tests/research/test_res11_saved_query_binding.py tests/ui/test_query_manager_actions.py",
+    "limits": "Only the first two modules (31 cases) were executed in this session. Retain prior #4204 independent test evidence; do not claim new combined execution of its other modules."
+  },
+  "pending": {
+    "pr4235_run": 49220206266,
+    "pr4204_run": 49217419319,
+    "pr4167_run": 49206443771,
+    "source_full": "NOT_RUN",
+    "new_installed_wheel": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "manual_Nvda": "NOT_RUN"
+  },
+  "decision": "Prepared exact Git object only. Do not advance queued owner branches or merge before required original source receipts. Fresh parent reconciliation/selector union and material composed CI required at actual integration. D12-A prior DONE remains scoped; D12-B and D17-B IN_PROGRESS, D17-C BLOCKED; new CEU=0.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/194a961292e9fd6e0c924de206b3bb3389a9920c",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/74deec38f011a9599051644252ec59857bea23b6...194a961292e9fd6e0c924de206b3bb3389a9920c",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49220206266",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49217419319",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607"
+  ]
+}
