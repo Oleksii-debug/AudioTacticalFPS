@@ -1,0 +1,43 @@
+{
+  "schema": "resonance-scoped-component-receipt/1",
+  "apstep": "scenario-work:scenario-mxmk9shj-egadb74:chat:generation-1:9",
+  "direction": "D03-A",
+  "historical_gate_status": "DONE_UNCHANGED",
+  "component_status": "LOCAL_COMPONENT_PASS_FULL_SOURCE_PENDING",
+  "base_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+  "base_tree": "55012f3065306be0b99fb57219e7b426909f646a",
+  "head_sha": "a32e25909a6b052f734e551a33d3729e48de1f01",
+  "head_tree": "96d58570d09f2cbd5c8f51646261c0e5da561da9",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4133",
+  "product_path": "carr-library/src/carr_library/audio/book_export.py",
+  "product_blob_before": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+  "product_blob_after": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+  "consumer_test": "carr-library/tests/audio/test_res03_book_error_receipts.py",
+  "consumer_test_blob": "4d00bcb64e287561185d399a2076128fca4e486c",
+  "consumer_test_name": "test_export_stage_cleanup_keeps_primary_failure_and_allows_retry",
+  "expected": "Primary OSError/InterruptedError/KeyboardInterrupt preserved; no acknowledged or overwritten output; existing output and managed PCM retained; independent retry and subsequent reuse.",
+  "observed_baseline": "6 PASS, 6 FAIL: presence OSError or identity ValueError masked each primary failure.",
+  "observed_fixed": "12 PASS, 0 FAIL: all four cleanup conditions across three primary failure types; old output and PCM unchanged, fresh retry and reuse.",
+  "local_execution_scope": "Exact 6143-character export_part function, real temporary filesystem and PCM WAV, dependency adapters for broker, receipt and fault injection; not full application or physical Windows/NVDA.",
+  "local_source_fnv1a": "468a2c27",
+  "local_source_sha256": "4e50e632e50950800675696f586f4f48a6ccd15f6c169f89a93ed2e69427126f",
+  "local_repro_sha256": "32ff831fe2fc65632028d5f5072983b77d36574466251b8e941906d58dbad848",
+  "local_baseline_log_sha256": "b5577dbab855bd401f9b462f6129432b50adbaa4f8f6f12042bf9f18eaebd8",
+  "local_fixed_log_sha256": "7a31e66378c8cfe7c15128f94cc1506ce059a413da978d80115e1e55e5e976e5",
+  "reproduce_full_consumer": "From carr-library on exact candidate, with declared test dependencies and existing reviewed FFmpeg runtime: python scripts/ci_check.py --jobs 2 tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_batch.py tests/audio/test_res03_book_export_unicode.py tests/audio/test_res03_book_admission.py",
+  "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49200212834",
+  "jobs": [
+    {
+      "id": 151355782505,
+      "os": "ubuntu-24.04",
+      "status": "queued"
+    },
+    {
+      "id": 151355783076,
+      "os": "windows-2022",
+      "status": "queued"
+    }
+  ],
+  "control_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7685816435",
+  "next_action": "Consume existing exact source jobs and all 12 new consumer cases. Do not duplicate CI. If qualified, remove only temporary workflow, verify exact postimages and current parent/dependencies before expected-head integration into #2204. If a failure is observed, retain it and fix the actual cause. No new CEU, whole release or physical/model acceptance."
+}
