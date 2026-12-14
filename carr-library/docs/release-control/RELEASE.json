@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:01:04.719Z",
+  "updated_utc": "2026-12-14T17:03:57.237Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP43 current receiver: #2204 head 7d68011d4c11080529fc5c132d359afb2b7db7bf, tree 67a90bc415958838a86bfa575272571e52c34d9c, parent 0aa3118405d39112d898a778f0b16005a65ed6ef; canonical carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2, receiver ahead 2118 / behind 0 (compare file list capped at 300, not a complete audit). The received D04 consolidation Stop fix changes only clip_consolidation.py and test_res04_consolidation_settlement.py. Donor Windows native Studio job 151416315066 in run 49219093126 on a6e79fd explicitly reports 374 passed, 0 failed, 0 skipped, pytest exit 0; this is donor-head evidence, not current receiver Source+Installed acceptance. Current product run 49340321269 is PENDING with zero jobs; source-only parent admission 49340338471 is QUEUED. Consume only these exact current-head runs when materialized. Recheck #4364 run 49335737022 and #4362 run 49333514236 at their exact heads before any receive; do not integrate queued donors. Preserve candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED, and release IN_PROGRESS.",
+  "next_action": "APSTEP44: D04-B consolidation test-selector gap is addressed in open PR #4370, based on exact receiver 7d68011d4c11080529fc5c132d359afb2b7db7bf. Added tests/audio/test_res04_consolidation_settlement.py exactly once to PRODUCT_REQUIRED_SUITES; workflow preimage 206bd3361933b6c443f8c99660df4039c2d19c86, postimage 718003b72051b2d42c33740a22de599abb9196c7, branch head 2f589deb9788e1aff5a63f3062bc8c2c767fa309. Receiver production/test blobs exactly match donor; Windows donor run 49219093126/job 151416315066 reports 374 PASS, 0 FAIL, 0 SKIP, pytest exit 0. Fresh exact Source+Installed run 49342567763 is QUEUED with Ubuntu 151841591162 and Windows 151841591964. PR #4370 is not merged. Consume exact jobs, inspect both primary logs/JUnit and installed-wheel phase, then expected-head merge only if PASS and receiver remains compatible. No D04 CEU promotion; D04-B remains IN_PROGRESS, D04-C remains BLOCKED, candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 and CEU 33/54 remain unchanged.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -11759,133 +11759,45 @@
     "next_action": "Consume current exact source admission 49340338471 and product Source+Installed 49340321269 when jobs materialize; inspect both primary OS logs/JUnit and installed-wheel receipts. Do not count donor 374/374 as current receiver acceptance. Preserve D04-B IN_PROGRESS until its complete criterion and native/physical/manual evidence are met. Recheck #4364 D17-B run 49335737022 and #4362 D04-B run 49333514236 at their exact heads before any receive; current receiver is now 7d68011, not 0aa311. Keep elected candidate ab1f6ea unchanged, CEU 33/54, D17-B/D04-B IN_PROGRESS, D17-C/D04-C BLOCKED and release IN_PROGRESS."
   },
   "latest_apstep44_execution": {
-    "recorded_utc": "2026-12-14T17:01:04.719Z",
-    "status": "RES08_THREE_SOURCE_QUALIFIED_SUPPLEMENTAL_FIXES_INTEGRATED_PRODUCT_QUALIFICATION_PENDING",
-    "direction": "D08-A supplemental Stop/read/restore fixes; A01 current receiver admission; no CEU promotion",
-    "pr": 2204,
-    "receiver_branch": "resonance/product-completion-current-20261204",
-    "canonical_branch": "carr-library",
-    "canonical_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "receiver_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "recorded_utc": "2026-12-14T17:03:57.237Z",
+    "status": "D04_CONSOLIDATION_SELECTOR_GAP_FIXED_PR_OPEN_DUAL_OS_PRODUCT_GATE_QUEUED",
+    "gate": "D04-B",
+    "receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
     "receiver_tree": "67a90bc415958838a86bfa575272571e52c34d9c",
-    "prior_receiver": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
-    "integrations": [
-      {
-        "pr": 4246,
-        "merge": "f11e5c9c51bac7b92a19d07dbea22ff27e3a2643",
-        "donor_head": "87ccabc7ef405f83119266889322e23111e06df9",
-        "source_run": 49265582660,
-        "source_status": "SUCCESS",
-        "windows": {
-          "job": 151570336088,
-          "passed": 8700,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 99
-        },
-        "linux": {
-          "job": 151570336496,
-          "passed": 5905,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 59
-        },
-        "scope": "post-release media inspection Stop/library-identity recheck; five regression outcomes; exact source/test postimages read back"
-      },
-      {
-        "pr": 4327,
-        "merge": "ca30840ecb765b7119c02f6da570b17efd39b205",
-        "donor_head": "d3d9f64bcade755677f302ca8020b03abf8cb1e9",
-        "source_run": 49265217649,
-        "source_status": "SUCCESS",
-        "windows": {
-          "job": 151569085068,
-          "passed": 8699,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 99
-        },
-        "linux": {
-          "job": 151569084604,
-          "passed": 5904,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 59
-        },
-        "scope": "prepared PCM Stop after read and before EOF; retry and failure settlement; exact source/test postimages read back"
-      },
-      {
-        "pr": 4260,
-        "merge": "22651034dddd7c7c7e96d77881b2609b47fe8715",
-        "donor_head": "c9caacef3bd11aa3d3091495ebeac241c8956ce4",
-        "source_run": 49228522095,
-        "source_status": "SUCCESS",
-        "windows": {
-          "job": 151446645469,
-          "passed": 8619,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 100
-        },
-        "linux": {
-          "job": 151446645022,
-          "passed": 5824,
-          "failed": 0,
-          "skipped": 0,
-          "suite_invocations": 60
-        },
-        "scope": "MOV extent cursor restoration preserves primary read/Stop failure; secondary cleanup note; five new cases 5/5 each OS; workflow selector union retained"
-      }
+    "pr": 4370,
+    "branch": "resonance/product-completion-res04-consolidation-selector-apstep44-20261214",
+    "head_sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml"
     ],
-    "current_product_run": {
-      "id": 49340321269,
-      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
-      "status": "pending",
-      "jobs_materialized": 0,
-      "disposition": "not PASS/FAIL; exact Source+Installed qualification has not started"
+    "added_selector": "tests/audio/test_res04_consolidation_settlement.py",
+    "workflow_preimage": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "workflow_postimage": "718003b72051b2d42c33740a22de599abb9196c7",
+    "donor_test_evidence": {
+      "run": 49219093126,
+      "job": 151416315066,
+      "head": "a6e79fd0f4c836cb161c54183948ea4dff484da3",
+      "passed": 374,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
     },
-    "current_source_admission": {
-      "id": 49340338471,
-      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
-      "status": "queued",
-      "disposition": "source-only parent; final build/install not run"
+    "exact_product_run": {
+      "id": 49342567763,
+      "status": "QUEUED",
+      "jobs": [
+        151841591162,
+        151841591964
+      ]
     },
-    "other_selector_gates": [
-      {
-        "pr": 4366,
-        "run": 49335280548,
-        "head_sha": "1aa9d2d294f1e6ad125a42af42fb7635213908d9",
-        "status": "queued",
-        "selector": "tests/audio/test_res05_music_binary_guard.py"
-      },
-      {
-        "pr": 4369,
-        "run": 49340790383,
-        "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
-        "status": "queued",
-        "selector": "tests/extract/test_ocr_languages.py"
-      }
-    ],
-    "ceu_counts": {
-      "done": 33,
-      "in_progress": 9,
-      "blocked": 11,
-      "open": 1,
-      "total": 54
-    },
-    "verified_scope": "Three RES-08 source-qualified supplemental PRs were merged in sequence onto the receiver. Donor source gates are terminal SUCCESS on their exact donor heads; Windows/Linux counts remain separate and are not summed as unique tests. Receiver branch/tree are verified. These merges do not create new CEUs and do not constitute receiver Source+Installed, installed-wheel, final Windows package, physical output/listening, or manual NVDA acceptance. D08-A remains historical DONE; D08-C manual/physical remains BLOCKED. Elected candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9 remains unchanged.",
+    "verified_scope": "The exact module was missing from the receiver's product suite. Added once in PR #4370. Receiver and donor source/test blobs are identical. Donor Windows job reports 374/374; current selector branch has fresh Ubuntu and Windows Source+Installed jobs queued. PR is not merged and no CEU is promoted.",
     "evidence_urls": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4246",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f11e5c9c51bac7b92a19d07dbea22ff27e3a2643",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49265582660",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4327",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ca30840ecb765b7119c02f6da570b17efd39b205",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49265217649",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4260",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/22651034dddd7c7c7e96d77881b2609b47fe8715",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49228522095",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4370",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49342567763",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49219093126/job/151416315066"
     ],
-    "next_action": "Consume exact receiver Source+Installed run 49340321269 and source-only parent admission 49340338471 when jobs materialize; inspect both primary OS logs/JUnit and installed-origin receipts. Then consume selector PRs #4366 run 49335280548 and #4369 run 49340790383 before receiving either workflow delta; preserve both selector additions and requalify the combined current receiver. Keep D17-B exact run 49335737022 and its donor gates frozen until terminal; no CEU or release-candidate promotion."
+    "whole_criterion_promoted": false,
+    "next_action": "Consume run 49342567763 on both OS, inspect source and installed-wheel receipts, then re-read receiver and PR heads before expected-head merge. Verify post-merge selector and natural product qualification. Keep D04-B/D04-C open until their full source/native/manual acceptance criteria pass."
   }
 }
