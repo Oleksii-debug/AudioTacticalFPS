@@ -361,3 +361,66 @@ def test_relabel_does_not_reload_evidence_or_replace_unsaved_text(recovery, lang
     assert panel.note.GetValue() == 'Unsaved {note}'
     assert panel.displayed is original
     assert not panel.note.focused
+
+
+@pytest.mark.parametrize('boundary', [
+    'BoxSizer', 'StaticText', 'TextCtrl', 'Button', 'SetSizer',
+    'SetEscapeId', 'SetFocus', 'ShowModal', None,
+])
+def test_earlier_recovery_dialog_construction_failure_keeps_draft_and_reopens(
+        recovery, monkeypatch, boundary):
+    panel, app, chooser, wx, _ = recovery
+    # Exercise the actual consumer rather than the fixture's review mock.
+    del panel._review_recovery_copy
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Earlier draft — {literal} 🚂')
+    with app.evidence_transaction(panel.workspace) as service:
+        service.edit_note(panel.topic, panel.displayed.evidence_id, 'Newer saved note')
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = panel.rows[0]
+    panel.note.SetValue(panel.displayed.note)
+    row = panel.displayed
+    before = panel._recovery_store.path.read_bytes()
+    assert not draft.matches(row) and draft.source_matches(row)
+    chooser.GetSelection.return_value = 0
+
+    first, second = Mock(), Mock()
+    text_control = Mock()
+    factories = {
+        'Dialog': Mock(side_effect=[first, second]),
+        'BoxSizer': Mock(return_value=Mock()),
+        'StaticText': Mock(return_value=Mock()),
+        'TextCtrl': Mock(return_value=text_control),
+        'Button': Mock(return_value=Mock()),
+    }
+    for name, factory in factories.items():
+        monkeypatch.setattr(wx, name, factory, raising=False)
+    for name in ('VERTICAL', 'EXPAND', 'ALL', 'TE_MULTILINE', 'TE_READONLY', 'ALIGN_RIGHT'):
+        monkeypatch.setattr(wx, name, 1, raising=False)
+    fail_at = None
+    if boundary is not None:
+        fail_at = (factories[boundary] if boundary in factories else
+                   text_control.SetFocus if boundary == 'SetFocus' else getattr(first, boundary))
+        fail_at.side_effect = RuntimeError('synthetic native construction failure')
+
+    def assert_retained():
+        assert panel.note.GetValue() == row.note and panel.displayed == row
+        assert app.evidence(panel.workspace, panel.topic)[0] == row
+        assert panel._recovery_store.path.read_bytes() == before
+        assert panel._recovery_store.get(*draft.key) == draft
+
+    panel.recover_draft()
+    assert_retained()
+    first.Destroy.assert_called_once_with()
+    if boundary is None:
+        first.ShowModal.assert_called_once_with()
+    elif boundary != 'ShowModal':
+        first.ShowModal.assert_not_called()
+    if fail_at is not None:
+        assert 'Recovery unavailable' in panel.status.GetValue()
+        assert panel.status.focused
+        fail_at.side_effect = None
+        panel.recover_draft()
+        second.ShowModal.assert_called_once_with()
+        second.Destroy.assert_called_once_with()
+        assert_retained()
+    assert 'Earlier recovery copy retained' in panel.status.GetValue()
