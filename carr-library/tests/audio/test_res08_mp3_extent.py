@@ -478,9 +478,7 @@ def test_mp3_extent_does_not_swallow_keyboard_interrupt_during_cursor_restore(
         with pytest.raises(InterruptedError) as caught:
             check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
 
-        assert caught.value.args == ('Reading the MP3 extent was cancelled.',) or isinstance(
-            caught.value, InterruptedError
-        )
+        assert str(caught.value) == 'Media conversion stopped; completed results are retained.'
         assert wrapped.stop_requested and wrapped.restore_attempts == 1
         assert any(
             'MP3 reader position restoration also failed: OSError' in note
