@@ -9,7 +9,6 @@ from pathlib import Path
 import random
 import shutil
 import sys
-from types import SimpleNamespace
 import wave
 
 import pytest
@@ -17,7 +16,7 @@ from carr_library.audio import ffmpeg as audio
 from carr_library.audio.export_measurement import measure_encoded_output
 from carr_library.audio.master_loudness import master_loudness_report
 from carr_library.audio.mastering import process_master
-from carr_library.audio.models import Effect
+from carr_library.audio.models import Effect, Pause, ProductionPlan, Role, Scene
 from carr_library.audio.peak_guard import encode_peak_guard, peak_guard_matches
 from carr_library.audio.production import _verified_output
 from carr_library.ui.studio_render_summary import render_completion_text
@@ -53,10 +52,15 @@ def _source(path, material):
     return round(rate * seconds), rate
 
 
-def _accept(directory, key, format, rate):
+def _accept(directory, key, format, rate, frames):
     if 'plan' in inspect.signature(_verified_output).parameters:
-        plan = SimpleNamespace(output_format=format, sample_rate=rate, export_stems=False,
-                               scenes=(None,), markers=())
+        # This is a legacy unmarked completion, not an untyped stand-in for a plan.
+        plan = ProductionPlan(
+            title='Qualification', original_script='', roles=(Role('Narrator'),),
+            scenes=(Scene('qualification', 'Qualification',
+                          (Pause('qualification-pause', frames / rate),)),),
+            output_format=format, sample_rate=rate, export_stems=False,
+            schema_version=1)
         return _verified_output(directory, key, lambda: False, plan=plan)
     return _verified_output(directory, key, lambda: False)
 
@@ -111,7 +115,7 @@ def test_native_composed_pipeline(tmp_path, format, material):
               'master_processing': {'loudness_target': target_report} if target_report else {}}
     marker = output / 'complete.json'
     marker.write_text(json.dumps(result), encoding='utf-8')
-    assert _accept(output, result['run_key'], format, rate) == result
+    assert _accept(output, result['run_key'], format, rate, frames) == result
     saved = deepcopy(result)
     for language, pcm, decoded in [('en', 'PCM master', 'Decoded listening copy'),
                                     ('uk', 'PCM-майстер', 'Декодована копія')]:
@@ -126,8 +130,8 @@ def test_native_composed_pipeline(tmp_path, format, material):
     # listening copy and its independent measurement still have valid hashes.
     result['files'] = [item for item in files if item['name'] != 'master.wav']
     marker.write_text(json.dumps(result), encoding='utf-8')
-    assert _accept(output, result['run_key'], format, rate) is None
+    assert _accept(output, result['run_key'], format, rate, frames) is None
     master.unlink()
-    assert _accept(output, result['run_key'], format, rate) is None
+    assert _accept(output, result['run_key'], format, rate, frames) is None
     print('COMPOSED ' + json.dumps({'material': material, 'format': format, 'frames': frames,
         'pcm': measurements, 'target': target_report, 'encoded': report, 'decision': decision}, ensure_ascii=False))
