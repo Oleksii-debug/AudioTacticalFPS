@@ -9531,5 +9531,26 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371285069"
     ]
+  },
+  "res08_async_inventory_delayed_focus_replay_20261214": {
+    "status": "ACCESSIBILITY_REGRESSION_REPRODUCED_FIX_PROPOSED",
+    "candidate_sha": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+    "source_blob": "8e3e60441c685ecc5942ff7ee8a1f12e72e4b391",
+    "verified_scope": "Exact extracted AudioStudioDialog._message and _apply_playback_device_inventory methods, with controlled Future scheduling and focus doubles; CPython 3.13.5 Linux. Current delayed callback focuses status even after user moves keyboard focus. Original 2 PASS/2 FAIL; proposed conditional focus transfer 4 PASS/0 FAIL. Status publication and device bindings checked. No real wx/WinMM/NVDA, repository pytest, production mutation or native acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397#issuecomment-7712666243",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9bd71cf0e8eb87283d6c4866694a0f5871aa717c/carr-library/src/carr_library/ui/audio_studio.py#L3149-L3275"
+    ],
+    "pending_pr": 4397,
+    "pending_run": [
+      49371979226,
+      49371979244,
+      49369257300,
+      49369257292
+    ],
+    "blocker": "Eight parent/current jobs queued; no physical Windows keyboard/playback/listening/NVDA. Prepared successor still needs deterministic timing fix and now conditional delayed focus transfer; no existing DONE criterion reopened.",
+    "next_action": "After frozen parent and #4397 gates terminate, integrate the documented focus guard into the designated successor with its existing timing fix; keep the weakref lifecycle, process-wide lock, current selection/status contract and all existing tests. Extend deferred callback tests for same-focus/Tab/window-change/silent startup; then fresh exact composed source+installed gates, actual keyboard/NVDA and playback acceptance. No duplicate CI.",
+    "updated_utc": "2026-12-14T20:20:47.571Z",
+    "new_done_ceu_ids": []
   }
 }
