@@ -5755,5 +5755,54 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376934",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376997"
     ]
+  },
+  "res04_apstep32_shared_progress_exact_terminal_20261214": {
+    "status": "EXACT_DEPENDENCY_PREDECESSOR_SOURCE_PASS_COMPOSITION_PENDING",
+    "candidate_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495/job/151744670455",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495/job/151744671580",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495/artifacts/16806456612",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495/artifacts/16805757779",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c432bbd0d6a62d476e1f68a20b4dbc6d1102fb8e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4a9ca6a37016bd34002f3cfed6810b8d90babd09...a6ae166fe3b4902670cf187862e0c242b3488c58"
+    ],
+    "verified_scope": "Original exact donor checkout 01a69f7, both OS 43 inventory +6 retained recovery +98 lifecycle +50 operation progress +350 dialog +66 shared progress =613 PASS and 25 subtests per OS. Primary log confirms 16 suppression races and five settlement cases. Both artifact API SHA256 match primary upload log, raw ZIP bytes not rehashed. Both dependency blobs exactly match prepared c432bbd; neither matches live product a6ae166. Current owner #4349 ecf9e09 is one commit later, both blobs changed; its natural run 49394392349 queued. #4169 73fa70e vs live a6ae166 diverged 8/18 at 4a9ca6a: 8 donor paths vs 12 receiver paths, no same-path overlap, but operations dialog/labels are changed dependencies and current GitHub mergeability false. Existing owner source and recovery gates queued. No merge or new CI dispatch; no current composed source, native, physical, listening or whole CEU acceptance.",
+    "postimages": {
+      "carr-library/src/carr_library/progress_audio.py": "5c6b9d0d630b96f35cc3ea3c8ba4f6001b91a826",
+      "carr-library/tests/ui/test_shared_progress.py": "6955fefb8a69b1d91e9d95fdfb9abff3c36f58f1"
+    },
+    "artifacts": [
+      {
+        "id": 16806456612,
+        "sha256": "1e023e4ecab736825182140a7b473a90ed13a4dfcadf3f6b651245335754f369",
+        "bytes": 10616
+      },
+      {
+        "id": 16805757779,
+        "sha256": "f07a67124540a29bb23e9f7080f926d232371cba2d76a0ab1f510527209f0e85",
+        "bytes": 11036
+      }
+    ],
+    "observed_product_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "pending_pr": [
+      4169,
+      4349,
+      4179,
+      4362,
+      4393
+    ],
+    "pending_run": [
+      49371376934,
+      49371376997,
+      49394392349,
+      49361069685,
+      49333514236
+    ],
+    "blocker": "Current #4169 and #4349 exact successor jobs queued; supported physical input/monitor endpoint, manual NVDA and independent acoustic acceptance unavailable. Adjacent D03/D05/D06/D08/D16/D17 remaining obligations require active current qualification, quality or physical/final prerequisites; D15 already 3/3.",
+    "next_action": "Consume current #4349 run49394392349 and #4169 source/recovery runs49371376934/49371376997, verify all strict guards including 48 monitor, 98 lifecycle, 25 backup, 16 suppression races and five settlement cases. Reconcile latest owner postimages and current product with operations dependencies, then receive through current #4169/#2204 or existing union, no parallel merge. Preserve D04-A DONE, B IN_PROGRESS, C BLOCKED; do not transfer predecessor PASS to successor or duplicate runs.",
+    "updated_utc": "2026-12-14T21:14:54Z",
+    "whole_criterion_promoted": false
   }
 }
