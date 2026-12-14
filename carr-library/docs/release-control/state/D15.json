@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T20:20:36.404Z",
+  "updated_utc": "2026-12-14T21:21:21.889Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12256,5 +12256,42 @@
       }
     ],
     "next_action": "Do not receive #4308 onto the receiver yet. Consume all five exact-head runs, then re-read all four source/test preimages at live receiver bb3a133; current PR head 2c757 is based on stale 26df3. Recompose only the four paths and the corrected close-only owner expectation onto bb3a133 with expected-head protection. Require fresh exact-head RES-12 workflows and product Source+Installed qualification after the current product run 49383207228 terminates. Do not mark D15/Plan7 complete."
+  },
+  "res12_4270_terminal_merged_and_4200_gate_diagnosis_20261214": {
+    "status": "INTEGRATED_SCOPED_DONOR",
+    "candidate_sha": "10254d3aae380e2e09d7a147088725ebd6ab3d5a",
+    "merge_sha": "f5c4923575fd4908012583166f60759b83e12e4a",
+    "product_parent_sha": "a6ae166fe3b4902670cf187862e0c242b3488c58",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4270",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4200",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285971204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49308770979",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285971204/job/151640604758",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285971204/job/151640605240",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49308770979/job/151720321298",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49308770979/job/151720321946",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/a6ae166fe3b4902670cf187862e0c242b3488c58...f5c4923575fd4908012583166f60759b83e12e4a"
+    ],
+    "verified_scope": "Exact 10254d3 run49285971204 both jobs SUCCESS, independently read primary logs: Linux80 strict receipts/2019 passing executions, Windows85/2004, zero strict failed/skipped/nonzero; 6 writer and 47 desktop preferences cases per OS; Windows source-native 98 checks EN and 98 UK PASS. Live preimages of preferences.py and workflow identical to composed donor parent; audio/jobs.py, data_paths.py, desktop preferences test identical donor/live. Expected-head normal merge #4270 into #2204 f5c4923575fd4908012583166f60759b83e12e4a, exact live parent compare four intended paths, all four blobs identical donor/merge. PR closed merged readback. Later live source changes prevent whole native suite promotion. #4200 run49308770979 both jobs FAIL at shared progress JUnit receipt assertion, not pytest failure: 350 recording dialog,98 preview lifecycle,52 operation progress,24 shared progress + subtests each OS PASS, then assertion 0. No merge or PASS of that gate. Archive downloads/rehash NOT_RUN. Historical D15-A/B/C unchanged.",
+    "pending_pr": [
+      4233,
+      4224,
+      4278,
+      4200
+    ],
+    "pending_run": [
+      49383376684,
+      49383376659,
+      49345794760,
+      49345794848,
+      49359557576,
+      49359557561,
+      49359557578
+    ],
+    "blocker": "#4200 exact gate failed at receipt assertion; other listed runs queued. Physical NVDA, independent quality, final package separate.",
+    "next_action": "Do not remerge #4270. Inspect #4200 shared progress gate missing required race cases, compare live claim and test definitions; restore exact missing coverage without weakening assertion, then consume natural CI. Consume pending #4233/#4224/#4278 exact results. No common-candidate promotion.",
+    "updated_utc": "2026-12-14T21:21:21.889Z",
+    "new_done_ceu_ids": []
   }
 }
