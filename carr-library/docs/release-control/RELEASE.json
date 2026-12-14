@@ -8809,6 +8809,20 @@
             151744671580
           ],
           "review_id": 6333180006
+        },
+        {
+          "ceu": "D07-A",
+          "pr": 4342,
+          "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+          "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+          "run_id": 49305729033,
+          "status": "queued",
+          "jobs": [
+            151709533521,
+            151709534172
+          ],
+          "review_id": 6333308066,
+          "base_stale_ahead": 10
         }
       ],
       "accounting": {
@@ -8839,14 +8853,18 @@
         },
         {
           "file": "state/D16.json",
-          "commit": "29ee252b94596a65ca3455b6c5f6c6594eb9631b"
+          "commit": "29ee252b94596a65ca3455b5c6f5c6594eb9631b"
         },
         {
           "file": "state/D17.json",
           "commit": "a7a0290430fb6b07da2dece9f8a76eeed8c891eb"
+        },
+        {
+          "file": "state/D07.json",
+          "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Static source review comments posted for PRs #4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Static source review comments posted for PRs #4342/#4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
@@ -9500,7 +9518,7 @@
       }
     ],
     "acceptance": "One integrated source regression subgate is PASS: PR #4258 exact two-process file/directory publication test, both Linux and Windows, artifacts independently inspected and current receiver blob identities matched. This does not complete D17-B: the exact-head product parent run 49307245062 is still PENDING with zero jobs, and remaining source/native/installed/end-to-end/package/authorization criteria remain open. No CEU promotion.",
-    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.",
+    "next_action": "Consume exact current-head runs #49307005104 (D03), #49306194898 (D08), #49306921232 (D16), #49303368649/#49303381984 (D04), #49305729033 (D07), and current product parent #49307245062. Inspect all job logs/JUnit; re-read preimages at receiver 9161bd33 before each expected-head receive. After D03 and D07 are received, add only the two missing selector paths. Run full Source+Installed qualification on the exact resulting receiver SHA. Reconcile canonical ancestry only after the parent product gate is terminal; never copy #3006/#3045 trees.\n\n2026-12-14T14:58:40Z worker checkpoint: D03-B #4344, D08-C #4348, D11-A follow-on #4350 and D16-B #4349 have independent source reviews recorded; exact current-head source jobs remain queued/pending and are not accepted. D17-B #3933/#4324 prerequisites remain queued. Current product run #49307245062 remains pending with zero jobs; parent #49307257225 is source-admission only and final build/install NOT_RUN. Updated D03/D08/D11/D16/D17 state files without changing CEU statuses. Preserve 33/54 DONE; no new CEU promotion.\n\nCloud-handoff relationship check (2026-12-14): resonance/cloud-handoff at b628da7 is diverged from canonical carr-library (2094 ahead/445 behind) and the current receiver (2094 ahead/2546 behind). Compare returned only 300 file entries, not a complete inventory; no open PR was found with this exact head. Do not merge/transplant wholesale. Use it only as a historical/domain reference and move individual files only after exact path/contract comparison against live receiver and canonical.\n\nD07-A successor checkpoint (2026-12-14T14:58:40Z): #4342 transcript-export process-control patch received independent source review; exact Windows/Ubuntu run 49305729033 is QUEUED. Its base 379e38d... is 10 commits behind live receiver 9161bd..., with disjoint changed paths; rebase and rerun after exact jobs pass. D07-A remains IN_PROGRESS; no CEU promotion.",
     "parent_source_admission": {
       "run_id": 49307257225,
       "status": "queued",
@@ -9656,6 +9674,20 @@
             151744671580
           ],
           "review_id": 6333180006
+        },
+        {
+          "ceu": "D07-A",
+          "pr": 4342,
+          "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+          "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+          "run_id": 49305729033,
+          "status": "queued",
+          "jobs": [
+            151709533521,
+            151709534172
+          ],
+          "review_id": 6333308066,
+          "base_stale_ahead": 10
         }
       ],
       "accounting": {
@@ -9691,9 +9723,13 @@
         {
           "file": "state/D17.json",
           "commit": "a7a0290430fb6b07da2dece9f8a76eeed8c891eb"
+        },
+        {
+          "file": "state/D07.json",
+          "commit": "16da7d7be5dc9fb7d859911efad9d73c189f4352"
         }
       ],
-      "acceptance": "Static source review comments posted for PRs #4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
+      "acceptance": "Static source review comments posted for PRs #4342/#4344/#4348/#4349/#4350; exact CI remains QUEUED/PENDING. No CEU promotion, merge, installed/native/manual acceptance or release claim."
     },
     "cloud_handoff_relation": {
       "observed_utc": "2026-12-14T14:58:40Z",
