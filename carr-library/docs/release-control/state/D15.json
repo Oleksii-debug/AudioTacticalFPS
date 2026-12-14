@@ -11898,4 +11898,148 @@
     "updated_utc": "2026-12-14T18:20:44Z",
     "new_done_ceu_ids": []
   }
+,
+  "res15_apstep56_live_receiver_rebase_and_exact_ci_20261214": {
+    "recorded_date": "2026-12-14",
+    "status": "REBASED_CANDIDATE_EXACT_CI_PENDING_NO_ACCEPTANCE",
+    "a01": {
+      "canonical_base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "live_receiver_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "live_receiver_tree": "ec8bb3c30c9ccfa3ac7b609d558e8e5c52852897",
+      "selected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "application_sha": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+      "ancestry_compare": {
+        "canonical_to_receiver": {
+          "ahead_by": 2128,
+          "behind_by": 0
+        },
+        "selected_candidate_to_receiver": {
+          "ahead_by": 1404,
+          "behind_by": 0
+        },
+        "application_to_receiver": {
+          "ahead_by": 1134,
+          "behind_by": 0
+        }
+      },
+      "disposition": "ancestry and historical transfer reconciliation PASS; current exact product acceptance pending"
+    },
+    "rebased_existing_candidate": {
+      "pr": 4380,
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "old_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "new_head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "tree": "5a0215e7f9b0acc92cb917347a2f818b0aee4c49",
+      "parents": [
+        "07ea1ff60795825f0aac30e6f75e126644024926",
+        "52b7afafdb1a8c4284b08e39559d72b43dbb179b"
+      ],
+      "compare_to_live_receiver": {
+        "ahead_by": 4,
+        "behind_by": 0,
+        "changed_paths": 19,
+        "changed_path_overlap_with_receiver_delta": 0
+      },
+      "branch_update": "expected_sha lease succeeded; existing PR reused; no duplicate PR"
+    },
+    "selector_audit": {
+      "workflow_blob_sha": "",
+      "selector_entries": 83,
+      "unique_full_selectors": 83,
+      "duplicates": 0,
+      "all_selected_paths_resolve_in_candidate_tree": true,
+      "missing_donor_selectors": [
+        "carr-library/tests/language_qualification/test_catalog.py",
+        "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+        "carr-library/tests/audio/test_res01_voice_final_admission.py",
+        "carr-library/tests/ui/test_res13_job_control_state.py",
+        "carr-library/tests/audio/test_transcription_subtitles.py",
+        "carr-library/tests/catalog/test_insights_budget.py"
+      ],
+      "stale_postimage": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py is present but its blob is stale against the latest D03 donor"
+    },
+    "exact_head_runs": {
+      "product_source_installed": {
+        "run_id": 49361073977,
+        "status": "PENDING",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "jobs": [
+          {
+            "job_id": 151908026771,
+            "platform": "Ubuntu",
+            "status": "QUEUED"
+          },
+          {
+            "job_id": 151908027474,
+            "platform": "Windows",
+            "status": "QUEUED"
+          }
+        ]
+      },
+      "res08_player_converter": {
+        "run_id": 49361074496,
+        "status": "QUEUED",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "jobs": [
+          {
+            "job_id": 151908016269,
+            "platform": "Windows",
+            "status": "QUEUED"
+          },
+          {
+            "job_id": 151908016729,
+            "platform": "Linux",
+            "status": "QUEUED"
+          }
+        ]
+      },
+      "res12": {
+        "run_id": 49361087173,
+        "status": "QUEUED",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760"
+      },
+      "res01_openvoice": {
+        "run_id": 49361087107,
+        "status": "QUEUED",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760"
+      },
+      "res08_pr_event": {
+        "run_id": 49361087249,
+        "status": "PENDING",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760"
+      },
+      "res03_pr_event": {
+        "run_id": 49361087178,
+        "status": "PENDING",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760"
+      }
+    },
+    "old_head_runs": {
+      "product": 49350451540,
+      "res08_source": 49350451297,
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "disposition": "historical only; do not use as evidence for 8256b5df"
+    },
+    "control_counts": {
+      "ceu_done": 32,
+      "ceu_total": 54,
+      "ceu_not_done": 22,
+      "directions_with_3_of_3_done": [
+        "D11",
+        "D13",
+        "D14",
+        "D15"
+      ],
+      "accepted_directions_in_RELEASE_json": [
+        "D11",
+        "D14",
+        "D15"
+      ],
+      "accepted_plans": [
+        7
+      ],
+      "d03_b": "IN_PROGRESS"
+    },
+    "next_action": "Wait for exact-head product Source+Installed and RES-08 native/source gates. Keep #4380 DRAFT. Do not merge on queued status. After donor runs terminate, receive only qualified postimages, add the six missing selectors once, refresh the D03 test blob, then run a fresh exact-head gate. Diagnose D18 Windows job 151614428578 after completion; its Linux artifact shows 18/20 suites passing, 2 inherited fixture failures, and D18 test_catalog.py NOT_RUN."
+  }
 }
