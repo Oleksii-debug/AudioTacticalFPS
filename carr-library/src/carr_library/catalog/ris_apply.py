@@ -96,8 +96,8 @@ def selected_metadata(review, selected):
 def apply_ris_metadata(app, workspace, review, selected, *, cancelled=lambda: False):
     """Revalidate scope and use the application's optimistic atomic update.
 
-    Cancellation is checked before publication. Once its single transaction
-    starts, the existing service commits all metadata or rolls it all back.
+    Preserve the same Stop callback through the existing writer/transaction.
+    Cancellation before its commit rolls back all affected editions.
     """
     _check(cancelled)
     values = selected_metadata(review, selected)
@@ -109,4 +109,4 @@ def apply_ris_metadata(app, workspace, review, selected, *, cancelled=lambda: Fa
     _check(cancelled)
     return app.update_metadata(workspace, current.edition_id,
                                expected_metadata=review.metadata,
-                               selected_fields=tuple(selected), **values)
+                               selected_fields=tuple(selected), cancelled=cancelled, **values)
