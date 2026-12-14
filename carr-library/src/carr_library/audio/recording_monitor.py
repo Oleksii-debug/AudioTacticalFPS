@@ -67,7 +67,7 @@ class DryMonitor:
         except BaseException as opening_error:
             try:
                 self.close()
-            except BaseException as cleanup_error:
+            except Exception as cleanup_error:
                 raise opening_error from cleanup_error
             raise
 
@@ -201,7 +201,7 @@ class RecordingMonitorTap:
             except BaseException as opening_error:
                 try:
                     self.close()
-                except BaseException as cleanup_error:
+                except Exception as cleanup_error:
                     raise opening_error from cleanup_error
                 raise
             self.identity = (before.st_dev, before.st_ino)
