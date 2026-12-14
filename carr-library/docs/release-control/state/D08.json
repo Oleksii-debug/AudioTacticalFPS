@@ -8953,5 +8953,73 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49378442656",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/26df3ea86ea86811ff74daa61021c1972ec66347...be67d87fba86f7385daa5626db89f4ede267a200"
     ]
+  },
+  "res15_apstep28_d08_shared_enumerator_cross_dialog_regression_reconcile_20261214": {
+    "status": "DESIGNATED_SHARED_ENUMERATOR_TEST_SUCCESSOR_PREPARED_PARENT_CI_PENDING",
+    "updated_utc": "2026-12-14T20:05:55Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-2:28]",
+    "live_receiver": {
+      "pr": 2204,
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "parent_pr": {
+      "number": 4397,
+      "branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+      "base_branch": "resonance/product-completion-owner-union-89-20261214",
+      "base_sha": "e132fcb063536272b631565e39d00d0?"
+    },
+    "parent_head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "parent_runs": [
+      {
+        "id": 49371979226,
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "status": "queued",
+        "jobs": [
+          151946962173,
+          151946962765
+        ]
+      },
+      {
+        "id": 49371979244,
+        "head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+        "status": "queued",
+        "jobs": [
+          151946962225,
+          151946962931
+        ]
+      }
+    ],
+    "prepared_successor": {
+      "branch": "resonance/prepared-d08-two-dialog-regression-20261214",
+      "base_sha": "d18553620d08872d4208fd271c3655f8777ce01a",
+      "head_sha": "6db4d003c34605672b49d86ff2c0174816499ef4",
+      "compare": {
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0
+      },
+      "changed_path": "carr-library/tests/ui/test_playback_controls.py"
+    },
+    "verified_scope": "Prepared source parent d185 places the process-wide nonblocking lock at playback_devices.output_devices() and retains the weakref/GC and direct contention tests. The designated successor 6db4d003 corrects the two-dialog regression to call the real output_devices path, instrumenting _INVENTORY_LOCK/_winmm/_inventory rather than monkeypatching output_devices. It blocks the first inventory, closes first dialog, confirms second is rejected before a second _inventory call while default output remains, releases the first, and confirms a third request succeeds; two-pass calls total 4 and peak concurrency 1. Test uses controlled monotonic time to keep the production deadline deterministic. No physical WinMM, device, audible playback or NVDA acceptance.",
+    "superseded_attempt": {
+      "pr": 4398,
+      "state": "closed",
+      "head_sha": "f6feedc6b23f4a00d959bac08be22099cb84ca48",
+      "reason": "lock wrapped only in AudioStudioDialog, not shared playback_devices enumerator"
+    },
+    "superseded_pr": {
+      "pr": 4399,
+      "state": "closed",
+      "head_sha": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+      "runs": [
+        49378442710,
+        49378442656,
+        49380521205,
+        49380521244
+      ],
+      "reason": "superseded by designated prepared branch; do not count its queued/pending runs"
+    },
+    "blocker": "Parent #4397 exact Source+Installed and RES-08 runs remain queued. Parent #4397/#4393 candidate is based on stale owner-union, not live #2204. The prepared two-dialog branch has no product-completion CI run yet.",
+    "next_action": "Keep #4397/#4393 heads frozen until their exact runs terminate. Inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Then carry d185 plus 6db4 once into a product-completion successor based on the qualified #4397 path and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Reconcile only qualified D08 deltas onto the live #2204 receiver after re-reading exact preimages. D08-C remains BLOCKED pending supported Windows device, actual playback/Stop/retry, physical listening, keyboard and manual NVDA."
   }
 }
