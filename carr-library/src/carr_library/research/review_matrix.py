@@ -154,7 +154,7 @@ def _matrix_tags(db, workspace, topic, evidence, check):
         AND length(CAST(t.name AS BLOB)) <= 2048
         AND length(t.name) BETWEEN 1 AND 512 AND instr(t.name,char(0))=0
         THEN t.name END
-        FROM research_evidence_tag e JOIN research_tag t
+        FROM research_evidence_tag e LEFT JOIN research_tag t
         ON t.workspace=e.workspace AND t.id=e.tag
         WHERE e.workspace=? AND e.topic=? AND e.evidence=? LIMIT ?""",
         (workspace, topic, evidence, MAX_TAGS_PER_EVIDENCE + 1))
