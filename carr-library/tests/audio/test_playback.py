@@ -954,6 +954,7 @@ def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(tmp_
     info = playback.wav_info(source(tmp_path / "cooperative-stop-control-cleanup.wav"))
     state = {"stopped": False}
     real_open = api.waveOutOpen
+    real_reset = api.waveOutReset
 
     def open_then_stop(handle, device, fmt, callback, instance, flags):
         result = real_open(handle, device, fmt, callback, instance, flags)
@@ -976,7 +977,7 @@ def test_native_backend_cleanup_process_control_supersedes_cooperative_stop(tmp_
     assert len(retained) == 1 and retained[0].handle.value == 123
     assert api.calls == ["open", "reset"]
 
-    api.waveOutReset = SyntheticWinMM().waveOutReset
+    api.waveOutReset = real_reset
     retained[0].close()
     assert retained == []
     assert api.calls[-2:] == ["reset", "close"]
