@@ -424,6 +424,8 @@ _BRAILLE_UK = {
     'Export Unicode Braille as UTF-8 text': 'Експорт шрифту Брайля Unicode як тексту UTF-8',
     'Braille text (*.txt)|*.txt': 'Текст шрифтом Брайля (*.txt)|*.txt',
     'Braille export could not start: {error}': 'Не вдалося розпочати експорт шрифтом Брайля: {error}',
+    'Braille file picker cleanup also failed: {error}':
+        'Також не вдалося закрити діалог вибору файла шрифту Брайля: {error}',
     'The original source file is immutable. Choose a separate reading-copy or project filename.':
         'Початковий файл джерела незмінний. Виберіть окреме ім’я файла копії для читання або проєкту.',
     'Choose an export destination outside the private library folder.':
@@ -499,22 +501,38 @@ def _export_braille(frame):
             return False
         return True
 
+    picker_cleanup_detail = None
+
+    def picker_path(dialog):
+        nonlocal picker_cleanup_detail
+        primary = None
+        try:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return None
+            if dialog.ShowModal() != wx.ID_OK or not current():
+                return None
+            return Path(dialog.GetPath())
+        except BaseException as exc:
+            primary = exc
+            raise
+        finally:
+            try:
+                dialog.Destroy()
+            except Exception as cleanup:
+                if primary is None:
+                    raise
+                picker_cleanup_detail = str(cleanup)
+                primary.add_note('Braille file picker cleanup also failed: ' + picker_cleanup_detail)
+
     if not current():
         return
     try:
         source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
             wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        try:
-            # Construction and the nested modal loop may dispatch a close or
-            # library switch. Do not show or read a revoked native picker.
-            if not current():
-                return
-            if source_dialog.ShowModal() != wx.ID_OK or not current():
-                return
-            source = Path(source_dialog.GetPath())
-        finally:
-            source_dialog.Destroy()
-        if not current():
+        source = picker_path(source_dialog)
+        if source is None or not current():
             return
 
         index = NativeDialogs().choose(frame, tr('Choose a Braille translation table'),
@@ -552,23 +570,16 @@ def _export_braille(frame):
         )
         target_dialog = wx.FileDialog(frame, tr(title),
             defaultFile=source.stem + suffix, wildcard=tr(wildcard), style=wx.FD_SAVE)
-        try:
-            # Construction and the nested modal loop may dispatch a close or
-            # library switch. Do not show or read a revoked native picker.
-            if not current():
-                return
-            if target_dialog.ShowModal() != wx.ID_OK or not current():
-                return
-            target = Path(target_dialog.GetPath())
-        finally:
-            target_dialog.Destroy()
-        if not current():
+        target = picker_path(target_dialog)
+        if target is None or not current():
             return
         protect_original_path(str(source), target)
         approval = approve_export_destination(frame, target, private_root=private_root)
     except (OSError, ValueError, RuntimeError) as exc:
         if current():
             detail = tr(exc.message, **exc.values) if isinstance(exc, BrailleFormatError) else tr(str(exc))
+            if picker_cleanup_detail is not None:
+                detail += ' ' + tr('Braille file picker cleanup also failed: {error}', error=picker_cleanup_detail)
             frame.report(tr('Braille export could not start: {error}', error=detail))
         return
     if approval is None or not current():

@@ -236,3 +236,35 @@ def test_settlement_blocks_competing_command_but_allows_next_explicit_command():
     assert not dialog.busy and not dialog.cancel.enabled
     dialog._run('Next', lambda: calls.append('next'), lambda _: calls.append('accepted next'))
     assert calls == ['work', 'accepted', 'next', 'accepted next']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind, printed, verified, expected_en, expected_uk', [
+    ('logical_segment', None, False, 'Segment 7 (unpaginated)',
+     'Сегмент 7 (без поділу на сторінки)'),
+    ('physical_page', None, False, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+    ('physical_page', 'ix', False, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+    ('physical_page', 'ix {exact}', True, 'p. ix {exact} (PDF page 7)',
+     'с. ix {exact} (сторінка PDF 7)'),
+    ('physical_page', '\ufdd0', True, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+])
+def test_location_caption_preserves_printed_authority_and_reader_locale(
+        language, kind, printed, verified, expected_en, expected_uk):
+    from carr_library.citations.anchors import Locator
+    from carr_library.ui.reading_desk import location_text
+
+    locator = Locator.from_persisted(kind, 7, printed, verified)
+    before = (locator.kind, locator.index, locator.printed, locator.verified, locator.display())
+    page = SimpleNamespace(title='Exact {title}', author='Автор {name}',
+                           ordinal=2, total=9, locator=locator,
+                           status='Source text verified. Reading does not create or change a quotation.')
+    result = location_text(page, SimpleNamespace(ui_language=language))
+    expected = expected_uk if language == 'uk' else expected_en
+    assert result.splitlines()[1].endswith(expected + '.')
+    assert 'Exact {title}' in result and 'Автор {name}' in result
+    assert (locator.kind, locator.index, locator.printed, locator.verified, locator.display()) == before
+    if not locator.has_verified_printed_label and printed:
+        assert printed not in result

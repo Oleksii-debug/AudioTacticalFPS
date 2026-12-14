@@ -727,3 +727,89 @@ if os.name == 'nt':
             assert source.read_bytes() == original
         finally:
             value.close()
+
+
+@pytest.mark.parametrize('fault', ['cancel', 'scope', 'timeout'])
+@pytest.mark.parametrize('cleanup_fails', [False, True])
+def test_unadmitted_playback_copy_retains_failed_cleanup_until_reset(workspace, monkeypatch, fault, cleanup_fails):
+    value, current, copies, paths = workspace
+    original = module.prepare_playback
+    original_bytes = paths[0].read_bytes()
+    cancelled = threading.Event()
+    calls = []
+
+    def interrupted(*args, **kwargs):
+        result = original(*args, **kwargs)
+        close = result.close
+
+        def close_once():
+            calls.append(result)
+            if cleanup_fails and len(calls) == 1:
+                raise OSError('Injected private PCM cleanup failure.')
+            close()
+
+        monkeypatch.setattr(result, 'close', close_once)
+        if fault == 'cancel':
+            cancelled.set()
+        elif fault == 'scope':
+            current[0] = False
+        else:
+            value._deadline = 0
+        return result
+
+    monkeypatch.setattr(module, 'prepare_playback', interrupted)
+    value.begin(AudioBudget(threads=1, reserve_disk_bytes=0))
+    before = len(value.player.native.plays)
+    error = TimeoutError if fault == 'timeout' else InterruptedError
+    with pytest.raises(error) as caught:
+        value.prepare(PlaybackControls(speed=1.5), cancelled=cancelled.is_set)
+    derivative = copies[-1]
+    assert derivative._reader is None
+    assert value.preferred_controls == PlaybackControls()
+    assert len(value.player.native.plays) == before
+    assert paths[0].read_bytes() == original_bytes
+    current[0] = True
+    cancelled.clear()
+    value._deadline = None
+
+    if cleanup_fails:
+        assert isinstance(caught.value.__cause__, OSError)
+        assert value.selection.prepared is derivative and derivative.audio.is_file()
+        assert value.selection.source_owner is value.selection.source_stream is None
+        with pytest.raises(ValueError, match='cleanup still owns'):
+            value.ready()
+        with pytest.raises(ValueError, match='cleanup still owns'):
+            value.play()
+        with pytest.raises(ValueError, match='Discard the prepared'):
+            value.begin(AudioBudget())
+        # Only the existing Reset/Close actions may own this incomplete copy.
+        enabled = {}
+        def control(name):
+            return SimpleNamespace(Enable=lambda flag: enabled.__setitem__(name, bool(flag)))
+        window = module.PlaybackControlsDialog.__new__(module.PlaybackControlsDialog)
+        window.workspace = value
+        window._destroyed = window.busy = window.closed = window._close_failed = False
+        window.fields = {'speed': control('speed')}
+        window.position = control('position')
+        window.buttons = {name: control(name) for name in
+                          ('prepare', 'reset', 'play', 'pause', 'seek', 'stop', 'close', 'cancel')}
+        window.controls()
+        assert enabled['reset'] and enabled['close']
+        assert not any(enabled[name] for name in ('prepare', 'play', 'pause', 'seek', 'stop', 'position', 'speed'))
+        assert value.reset() == []
+        assert calls == [derivative, derivative]
+    else:
+        assert value.selection is None
+        assert calls == [derivative]
+    assert value.selection is None and not derivative.audio.exists()
+    assert len(value.player.native.plays) == before
+
+    # A subsequent ordinary preparation can reopen, play and close again.
+    monkeypatch.setattr(module, 'prepare_playback', original)
+    replacement = prepare(value)
+    assert replacement is not derivative and value.ready() == replacement.audio
+    value.play(.1)
+    assert value.player.native.plays[-1][0] == replacement.audio
+    value.close()
+    assert not replacement.audio.exists() and paths[0].read_bytes() == original_bytes
+
