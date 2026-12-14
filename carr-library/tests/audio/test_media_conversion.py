@@ -1221,3 +1221,225 @@ def test_res08_prepare_preserves_replaced_nested_stage(environment, folder, canc
     assert broker.snapshot()['leases'] == []
     job = prepared(environment)
     assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
+
+
+@pytest.mark.parametrize('primary', ['stop', 'changed_input'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_prepare_keeps_primary_when_cleanup_fails(environment, monkeypatch, primary, cleanup_phase):
+    """Retain Stop or failed input verification, even if cleanup also fails."""
+    _, service, source, broker = environment
+    original = source.read_bytes()
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    stop = threading.Event()
+    cleanup_error = PermissionError(errno.EACCES, 'synthetic stage cleanup failure')
+    stages = []
+    real_rmtree = store.shutil.rmtree
+    real_optional = store.optional_present
+
+    def fail_stage_lookup(path):
+        if Path(path) in stages and cleanup_phase == 'lookup':
+            raise cleanup_error
+        return real_optional(path)
+
+    def fail_stage_cleanup(path, *args, **kwargs):
+        if Path(path) in stages and cleanup_phase == 'remove':
+            raise cleanup_error
+        return real_rmtree(path, *args, **kwargs)
+
+    def progress(*_):
+        stage = next(service.root.glob('.prepare-*'))
+        stages.append(stage)
+        if primary == 'stop':
+            stop.set()
+        else:
+            with (stage / 'inputs/000001.media').open('r+b') as out:
+                out.seek(-2, 2)
+                out.write(b'\x11\x22')
+
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_stage_cleanup)
+    monkeypatch.setattr(store, 'optional_present', fail_stage_lookup)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    with pytest.raises(expected) as raised:
+        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                        cancelled=stop.is_set, progress=progress)
+    # Admission translates ResourceCancelled to InterruptedError with its cause.
+    notes = tuple(getattr(raised.value, '__notes__', ())) + tuple(getattr(raised.value.__cause__, '__notes__', ()))
+    cleanup_fails = cleanup_phase != 'none'
+    assert any('Media preparation cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in notes) is cleanup_fails
+    assert len(stages) == 1 and stages[0].exists() is cleanup_fails
+    assert service.jobs() == () and source.read_bytes() == original
+    assert broker.snapshot()['leases'] == []
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    # Retry while a failed private stage still exists; do not silently delete it.
+    job = prepared(environment)
+    assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
+    assert service.jobs()[0]['status'] == 'prepared' and source.read_bytes() == original
+    assert stages[0].exists() is cleanup_fails and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('primary', ['stop', 'worker'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_run_preserves_primary_and_reopens_partial_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
+    """A second item fails after real encoding; first result remains reusable."""
+    app, service, source, broker = environment
+    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
+    originals = (source.read_bytes(), second.read_bytes())
+    job = prepared(environment, sources=[source, second])
+    root = service.root / job
+    stop = threading.Event()
+    primary_error = InterruptedError('Controlled second-item Stop') if primary == 'stop' else ValueError('Controlled second-item verification failure')
+    cleanup_error = PermissionError(errno.EACCES, 'Controlled stage cleanup failure')
+    real_convert = worker.convert_item
+    real_optional = store.optional_present
+    real_rmtree = store.shutil.rmtree
+    failed_stages, encoded = [], []
+
+    def convert_then_fail(job_dir, definition, row, stage, ffmpeg, **kwargs):
+        result = real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
+        encoded.append(row['index'])
+        if row['index'] == 2:
+            failed_stages.append(stage)
+            if primary == 'stop':
+                stop.set()
+            raise primary_error
+        return result
+
+    def fail_lookup(path):
+        if Path(path) in failed_stages and cleanup_phase == 'lookup':
+            raise cleanup_error
+        return real_optional(path)
+
+    def fail_remove(path, *args, **kwargs):
+        if Path(path) in failed_stages and cleanup_phase == 'remove':
+            raise cleanup_error
+        return real_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(worker, 'convert_item', convert_then_fail)
+    monkeypatch.setattr(store, 'optional_present', fail_lookup)
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    with pytest.raises(expected) as raised:
+        service.run(job, cancelled=stop.is_set)
+    if primary == 'stop':
+        assert raised.value.__cause__ is primary_error
+    else:
+        assert raised.value is primary_error
+    notes = getattr(primary_error, '__notes__', ())
+    assert any('Media conversion cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in notes) is (cleanup_phase != 'none')
+    assert encoded == [1, 2] and len(failed_stages) == 1
+    assert failed_stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []
+    monkeypatch.setattr(worker, 'convert_item', real_convert)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    summary = service.verify(job)
+    assert summary['completed'] == 1 and len(summary['outputs']) == 1
+    assert service.jobs()[0]['status'] == ('cancelled' if primary == 'stop' else 'failed')
+    first_dir = root / 'results/000001'
+    first_audio = first_dir / summary['outputs'][0]['path']
+    first_receipt = (first_dir / 'receipt.json').read_bytes()
+    first_bytes = first_audio.read_bytes()
+    assert hashlib.sha256(first_bytes).hexdigest() == summary['outputs'][0]['sha256']
+    assert not (root / 'results/000002').exists()
+    # Reopen the ordinary persisted application and service, then resume only the missing item.
+    reopened_app = LibraryApp(app.root)
+    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    assert reopened.jobs()[0]['completed'] == 1
+    assert reopened.verify(job)['outputs'] == summary['outputs']
+    resumed = []
+    def track_resume(job_dir, definition, row, stage, ffmpeg, **kwargs):
+        resumed.append(row['index'])
+        return real_convert(job_dir, definition, row, stage, ffmpeg, **kwargs)
+    monkeypatch.setattr(worker, 'convert_item', track_resume)
+    assert reopened.run(job)['completed'] == 2
+    assert resumed == [2]
+    assert first_audio.read_bytes() == first_bytes
+    assert (first_dir / 'receipt.json').read_bytes() == first_receipt
+    final = reopened.verify(job)
+    assert final['completed'] == 2 and reopened.jobs()[0]['status'] == 'complete'
+    destination = reopened.export(job, tmp_path / 'Готовий Ω експорт')
+    for result in final['outputs']:
+        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
+    assert (source.read_bytes(), second.read_bytes()) == originals
+    assert failed_stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('primary', ['stop', 'checksum'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_export_preserves_primary_and_reopens_completed_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
+    """Export cannot hide Stop or a real byte-verification failure behind cleanup."""
+    app, service, source, broker = environment
+    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
+    originals = (source.read_bytes(), second.read_bytes())
+    job = prepared(environment, sources=[source, second])
+    assert service.run(job)['completed'] == 2
+    before = service.verify(job)
+    root = service.root / job
+    retained = {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
+    destination = tmp_path / 'Готовий Ω експорт'
+    stop = threading.Event()
+    error = PermissionError(errno.EACCES, 'Controlled export cleanup failure')
+    real_publish = store.publish_new
+    real_optional = store.optional_present
+    real_rmtree = store.shutil.rmtree
+    stages, copied = [], []
+
+    def copy_then_fail(source_path, target, **kwargs):
+        receipt = real_publish(source_path, target, **kwargs)
+        copied.append(target)
+        if len(copied) == 2:
+            stages.append(target.parent)
+            if primary == 'stop':
+                stop.set()
+            else:
+                with target.open('r+b') as out:
+                    out.seek(-1, 2)
+                    old = out.read(1)
+                    out.seek(-1, 2)
+                    out.write(bytes([old[0] ^ 1]))
+        return receipt
+
+    def fail_lookup(path):
+        if Path(path) in stages and cleanup_phase == 'lookup':
+            raise error
+        return real_optional(path)
+
+    def fail_remove(path, *args, **kwargs):
+        if Path(path) in stages and cleanup_phase == 'remove':
+            raise error
+        return real_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(store, 'publish_new', copy_then_fail)
+    monkeypatch.setattr(store, 'optional_present', fail_lookup)
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    message = 'Media conversion stopped' if primary == 'stop' else 'verified checksum'
+    with pytest.raises(expected, match=message) as raised:
+        service.export(job, destination, cancelled=stop.is_set)
+    assert any('Media export cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in getattr(raised.value, '__notes__', ())) is (cleanup_phase != 'none')
+    assert len(copied) == 2 and len(stages) == 1
+    assert stages[0].exists() is (cleanup_phase != 'none') and not destination.exists()
+    monkeypatch.setattr(store, 'publish_new', real_publish)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    # The completed batch is still reusable, including after opening it again.
+    reopened_app = LibraryApp(app.root)
+    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    assert reopened.jobs()[0]['status'] == 'complete'
+    assert reopened.verify(job) == before
+    assert reopened.export(job, destination) == destination
+    for result in before['outputs']:
+        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
+    manifest = json.loads((destination / 'media-export.json').read_text(encoding='utf-8'))
+    assert manifest['job'] == job and len(manifest['outputs']) == 2
+    assert str(source) not in json.dumps(manifest) and str(second) not in json.dumps(manifest)
+    assert all(path.read_bytes() == data for path, data in retained.items())
+    assert (source.read_bytes(), second.read_bytes()) == originals
+    assert stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []
