@@ -1,0 +1,81 @@
+{
+  "schema": "resonance.bounded-successor-replay.v1",
+  "date": "2026-12-14",
+  "scope": "D13-B external bibliography return, selected export, actual restore and negative source authority; bounded D13-A/C dependency evidence, not direction acceptance",
+  "status": "PASS_BOUNDED",
+  "source": {
+    "commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "root_tree": "5baa5d3120d6a93272c045ff2bcc6ab23072f15f",
+    "package_tree": "47b05410b06cb15fb0374f43c4c0a8662141f087",
+    "package_files": 594,
+    "python_files": 524,
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "zip_bytes": 3277322,
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "record_rows": 628,
+    "verified": "ZIP CRC clean; every wheel RECORD row verified; exact local recursive Git package-tree reconstruction matches immutable source tree, all 594 package files"
+  },
+  "external": {
+    "actual_original_commit": "03de044bc54a322474a51effc408603d089c7d8c",
+    "original_runtime_tree": "179081fa0b488638cb772ec11991f0239526ea88",
+    "run": 48310428296,
+    "artifact": 16292600767,
+    "archive_bytes": 748551,
+    "archive_members": 105,
+    "archive_sha256": "f6417b920290f55c0c50ecebe1875983377e0e917912a26685e4d5363392564b",
+    "verified": "four original native Zotero 10.0.10 receipts PASS; eight exact pre/post original and reopened CSL/RIS payloads match original manifests and byte equality"
+  },
+  "execution": {
+    "environment": "Linux x86_64 Python 3.13.5 pytest 9.0.2; local python-docx 1.2.0, defusedxml 0.7.1, pypdf 5.9.0, pypdfium2 5.8.0, Pillow 12.3.0, filelock 3.29.0, platformdirs 4.10.0; not the locked Windows environment",
+    "test_blob": "20a79ba0b80beaff0bb646eb6f578f30cb0f68d0",
+    "test_sha256": "ac6d14692e163e274c8f927365685bab01df663caa2ff12ac45f9a3096eacbc4",
+    "runner_blob": "2a7c4132d578f924e55d3053f682b238fc9c7c6a",
+    "runner_sha256": "7d29f68c8f4e79169b20417c2828db32abaedf9c37ac207c67762d4312357505",
+    "command": "RES_ZOTERO_ARCHIVE=<original ZIP> PYTHONDONTWRITEBYTECODE=1 python run_replay.py <extracted verified wheel> <loaded.json> -vv -p no:cacheprovider test_native_return_successor.py --basetemp=<disposable-dir> --junitxml=<junit.xml>",
+    "baseline_pass": 12,
+    "baseline_fail": 0,
+    "baseline_skip": 0,
+    "baseline_seconds": 1.61,
+    "baseline_log_sha256": "dc8bb53c730bae573717e6bff12b5b1fda6dd243f5072024501ca51c04d9f6ed",
+    "baseline_junit_sha256": "602be388847fc2820ff17468c7ce4e2096efc12820e146725240d3d72e31fab6",
+    "loaded_modules": 165,
+    "loaded_sorted_path_tab_gitsha_lf_sha256": "187f23b066cedcb4f20ee54172c8e0dc6e0af78c01e1f9ce8ccbe04e21c96b4f",
+    "verified_scope": "Eight real archived external return routes: read-only preview, duplicate selection and foreign workspace rejection without mutation, distinct editions and RIS page extents, CSL page counts not adopted as extents, no source-quotation authority, duplicate retry for references, selected ordered RIS/CSL/BibTeX exports, missing/foreign selection refusal, actual backup/delete/restore, byte-equal exports and exact restored rows, SQLite integrity/foreign keys and unchanged backup/archive. Four archived DOCX snapshots: no quotation/visible-edit authority, stable occurrence identities, ambiguous duplicate archive entry refusal and valid retry. 12 distinct cases, not sum of repeat executions."
+  },
+  "successor": {
+    "commit": "ecc1f6f829611e63ee13f6c0eec5386827859607",
+    "root_tree": "892b97adff37076e3403eb599c9a8df1b882d06b",
+    "package_tree": "b5991c11f241754f9c475b668b4b7c18e948f783",
+    "source_file_delta": 17,
+    "complete_nontruncated_tree": true,
+    "package_files": 594,
+    "loaded_module_delta": 1,
+    "path": "carr-library/src/carr_library/assistant/local_tools.py",
+    "old_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+    "new_blob": "bcfd2dad4d035a9e2df64a755c99b24a063073a3",
+    "method": "Apply exact compare patch only to isolated extracted wheel copy; zero fuzz; Git hash-object equals successor blob. All 165 loaded module identities now match successor (164 unchanged, one exact overlay); 16 changed unimported paths not claimed. Source overlay, not a new whole-head wheel or installation.",
+    "pass": 12,
+    "fail": 0,
+    "skip": 0,
+    "seconds": 1.77,
+    "log_sha256": "ff5f4a5c66220671c675191763ab32d6e30d1a5032d80f3ea2871595ec9ff83a",
+    "junit_sha256": "2941c20cdfa93cf5bf5b8f6d1f334cdf4b73483ffdf01307dac13cbc52368500",
+    "loaded_sorted_path_tab_gitsha_lf_sha256": "4b68acd78e5bd3b252027521e38286f364c0c876528a4b1b3c111339ddf0ef12",
+    "later_observed_commit": "9371e6ada67cbbb31a2b5331337b3bf6e6026c12",
+    "later_delta": "3 ahead/0 behind; exactly one changed path tests/e2e/test_res10_mixed_corpus.py, 59 added lines, no runtime changes"
+  },
+  "limitations": [
+    "BibTeX IMPORT NOT_RUN: pinned bibtexparser and pylatexenc absent, quickjs-ng absent; BibTeX EXPORT exercised.",
+    "Fresh actual Zotero/Word, Windows installed/native UI and manual NVDA NOT_RUN; original native receipt remains at original SHA. No new model/inference or paid/external provider.",
+    "No D13 direction promotion, CEU promotion, common-candidate election or final delivery; D12-B actual P8/V3-08 quality and D17-B/C independent gates remain.",
+    "Local primary logs/JUnit/module manifests retained with recorded hashes; this receipt and reproducible test/runner are proposed for GitHub."
+  ],
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49194582904/artifacts/16712115607",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48310428296/artifacts/16292600767",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2ba8e5ed167cc16efb2362df416fb55d4b582fa4...ecc1f6f829611e63ee13f6c0eec5386827859607",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ecc1f6f829611e63ee13f6c0eec5386827859607...9371e6ada67cbbb31a2b5331337b3bf6e6026c12"
+  ]
+}
