@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:41:36.800Z",
+  "updated_utc": "2026-12-14T15:42:32.746Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10406,8 +10406,8 @@
     "actions": "Consume only existing exact P8 runs 49289548082 and 49263650054; inspect both Windows/Ubuntu logs and JUnit after terminal completion. Then re-read 12 pinned inputs, 14 staged paths and live receiver preimages; compose only the P8 delta with file_publication.py and run the authorized source/native gate. Keep original P8 parity FAIL and V3-08 quality FAIL. Do not merge or promote D17-B/D17-C while prerequisites are queued. Meanwhile consume #4355's exact source+installed run and keep #4354 in D03-B only."
   },
   "latest_apstep24_execution": {
-    "at": "2026-12-14T15:41:36.800Z",
-    "validation": "Structural validation against GATES.json and all 18 state files found one pre-existing common-candidate inconsistency: RELEASE accepted D03 while D03-B was IN_PROGRESS. Removed only direction 3 from accepted_directions; no CEU status or evidence was changed. D03 remains in Plan 2 original requirements as IN_PROGRESS until D03-B is actually DONE.",
+    "at": "2026-12-14T15:42:32.746Z",
+    "validation": "PASS — reproduced the repository validate.py structural rules against current GATES.json, RELEASE.json and all 18 D*.json files after the D03 correction; zero errors.",
     "before_accepted_directions": [
       11,
       3,
@@ -10422,12 +10422,27 @@
     "metrics": {
       "ceu_done": 33,
       "ceu_total": 54,
+      "ceu_remaining": 21,
+      "status_counts": {
+        "DONE": 33,
+        "IN_PROGRESS": 9,
+        "BLOCKED": 11,
+        "OPEN": 1
+      },
       "directions_3_of_3": 4,
-      "accepted_common_candidate_directions": 3,
-      "accepted_plans": 1,
-      "plans_total": 8,
+      "accepted_common_candidate_directions": [
+        11,
+        14,
+        15
+      ],
+      "accepted_common_candidate_count": 3,
+      "accepted_plans": [
+        7
+      ],
+      "accepted_plan_count": 1,
       "release_status": "IN_PROGRESS"
     },
-    "next_action": "Re-run structural validation against current GATES.json and all 18 state files. Keep D03 out of common-candidate acceptance until D03-A/B/C are all DONE with exact evidence; continue PR #4354 D03-B on its exact queued dual-OS run 49320721252."
+    "next_action": "Continue D17-B only from the exact existing donor runs 49289548082 and 49263650054; both are QUEUED with no jobs created. After terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before composing the P8-only delta. Consume #4355 run 49321549959 for the package-origin source/installed gate; keep D03-B #4354 separate on run 49320721252.",
+    "validator_blob_sha": "513e931b8279b21e9abaedc9f48cde0895162474"
   }
 }
