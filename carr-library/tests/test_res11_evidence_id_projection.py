@@ -24,8 +24,11 @@ def evidence_db(monkeypatch):
                 projected.append(row[0])
             return row
 
-        def restore(*args):
-            restored.append(args[:3])
+        def restore(workspace, payload, checksum, load_page, attest_metadata,
+                    *, attest_reference=None):
+            assert callable(load_page) and callable(attest_metadata)
+            assert callable(attest_reference)
+            restored.append((workspace, payload, checksum))
             return (anchor,), ()
 
         db.row_factory = observe
@@ -74,3 +77,67 @@ def test_valid_identity_round_trips_without_rewriting(evidence_db, good):
     assert rows[0].anchor is anchor and rows[0].note == 'note'
     assert rows[0].references == ()
     assert db.total_changes == before
+
+
+def test_projection_preserves_persistent_database_on_reopen_and_cancel(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    path = tmp_path / 'evidence.sqlite'
+    db = sqlite3.connect(path)
+    try:
+        db.execute('CREATE TABLE research_topic(workspace, id)')
+        db.execute('CREATE TABLE research_evidence(workspace, topic, id, payload, checksum, note)')
+        db.execute('INSERT INTO research_topic VALUES (?,?)', ('library', 'topic'))
+        db.executemany('INSERT INTO research_evidence VALUES (?,?,?,?,?,?)', [
+            ('library', 'topic', 'A-valid', '{}', 'a' * 64, 'original note'),
+            ('library', 'topic', 'z' * 1000000, '{}', 'b' * 64, 'corrupt identity'),
+            ('foreign', 'topic', 'x' * 1000000, '{}', 'c' * 64, 'foreign'),
+        ])
+        db.commit()
+    finally:
+        db.close()
+    original = sha256(path.read_bytes()).digest()
+    anchor = object()
+    restored = []
+
+    def restore(workspace, payload, checksum, load_page, attest_metadata,
+                *, attest_reference=None):
+        assert callable(attest_reference)
+        restored.append((workspace, payload, checksum))
+        return (anchor,), ()
+
+    monkeypatch.setattr(saved_evidence, 'restore_evidence_snapshot', restore)
+    for cancel_after_first in (False, False, True):
+        restored.clear()
+        projected = []
+        db = sqlite3.connect(path)
+        try:
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('BEGIN')
+            def observe(cursor, row):
+                if len(row) == 4:
+                    projected.append(row[0])
+                return row
+            db.row_factory = observe
+            store = saved_evidence.SavedEvidenceStore(db, 'library', lambda *_: None,
+                                                      lambda *_: True)
+            stopped = False
+            rows = store.iter_saved('topic', cancelled=lambda: stopped)
+            first = next(rows)
+            assert (first.evidence_id, first.note, first.checksum) == (
+                'A-valid', 'original note', 'a' * 64)
+            assert first.anchor is anchor
+            if cancel_after_first:
+                stopped = True
+                with pytest.raises(TimeoutError, match='cancelled or timed out'):
+                    next(rows)
+            else:
+                with pytest.raises(ValueError, match='invalid topic or workspace identity'):
+                    next(rows)
+            assert projected == ['A-valid', None]
+            assert restored == [('library', '{}', 'a' * 64)]
+            assert db.total_changes == 0
+        finally:
+            db.rollback()
+            db.close()
+        assert sha256(path.read_bytes()).digest() == original
