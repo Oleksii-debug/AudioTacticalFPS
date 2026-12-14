@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T19:14:32.335Z",
+  "updated_utc": "2026-12-14T19:21:16.003Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -341,7 +341,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP61 live refresh (2026-12-14T19:14:32.335Z): #2204 receiver remains 07ea1ff60795825f0aac30e6f75e126644024926. Keep #4380 frozen at 8256b5df42cdf1f79633458f6d77fb1eca170760 while product run 49361073977 is PENDING and RES-08 run 49361074496 is QUEUED. #4389 holds the 86-selector successor at f227a841ddcdc852e57181098d9ce1322c39097c with product run 49363896893 QUEUED; #4391 child at 942a544c7f269ced0c90b40cfdd8dc1780a32ea1 has product run 49366527154 PENDING and RES-08 run 49366527358 QUEUED. The D08/D17 composite successor is d1d4404840ccc78ea5d590d958cbb523fa606cb7; its focused helper replay is 7 PASS / 12 subtests PASS, but full CI, installed-wheel origin and native Windows remain NOT_RUN. Existing donor #4392 is re-anchored to the D08/D17 composite with a clean one-file native Windows test diff; #4386 is re-anchored to #4389 with matching preimage and its three exact runs still pending/queued. Do not move frozen candidates. Consume the exact product/RES-08 and donor runs; inspect job logs, JUnit and tested SHA. After terminal PASS, re-read #2204 and donor preimages; compose qualified postimages once, add missing selectors exactly once (including #4386 and #4179), include the D08/D17 successor and #4392 Windows-only test, then run fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Keep D17-B IN_PROGRESS and D17-C BLOCKED until native owner evidence. No CEU, direction, plan or release promotion.",
+  "next_action": "APSTEP62 live receiver refresh (2026-12-14T19:21:16.003Z): #2204/current receiver HEAD is 4a9ca6a37016bd34002f3cfed6810b8d90babd09, 9 commits ahead of the previously observed 07ea1ff. Current full product Source+Installed run 49370680671 is PENDING with zero jobs materialized; source-admission run 49370693405 is QUEUED and is not final build/install. Previous push run 49370431113 on superseded e1edeb is CANCELLED, not FAIL/PASS. Stale run 49339015948 remains QUEUED on SHA 22651034 in the same branch concurrency group, while cancel-in-progress=false; the available GitHub actions expose no cancellation operation. #4380 (8256b5df) is now diverged from current receiver (candidate +4 / receiver +9); #4389 (f227a841) is +5/+9 and #4391 (942a544c) is +8/+9. Keep all frozen. Cloud-handoff b628da is divergent (+2094/-2577); no bulk transplant. Prior #3006/#3045 reconciliation remains: 18/18 paths present, 10 exact/8 evolved/0 absent; #3045 five paths inherited by ancestry. Existing donor #4392 remains draft on d1d440; #4386 remains draft on #4389. Next: consume exact run 49370680671 and donor runs only when terminal; inspect checkout SHA, logs/JUnit and installed wheel. Then re-read current receiver and donor preimages and compose one successor from current 4a9ca6; obtain fresh exact-head Windows/Ubuntu Source+Installed and RES-08. No CEU, direction, plan or release promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -13680,5 +13680,180 @@
     "next_action": "Repair #4391 in its existing scope and preserve old consumer assertions; independently qualify exact #4390 and receive its one test postimage, not closed #4361; once qualified compose #4392 Windows-only test once and corrected D03 source/test, retain all other selectors. Re-read live refs and use expected head; no duplicate CI or competing product line.",
     "updated_utc": "2026-12-14T19:12:52Z",
     "new_done_ceu_ids": []
+  },
+  "res15_a01_apstep62_receiver_head_moved_and_current_product_gate_20261214": {
+    "recorded_utc": "2026-12-14T19:21:16.003Z",
+    "status": "LIVE_RECEIVER_MOVED_CURRENT_PRODUCT_GATE_PENDING_CANDIDATE_BRANCHES_DIVERGED",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+      "previous_observation": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "previous_to_current": {
+        "ahead_by": 9,
+        "behind_by": 0,
+        "changed_paths": 9
+      },
+      "since_d51f87": {
+        "ahead_by": 18,
+        "behind_by": 0,
+        "changed_paths": 17
+      },
+      "latest_commit": "Merge pull request #4199 from Oleksii-debug/resonance/res13-backup-capacity-dismissal-apstep16-20261214"
+    },
+    "candidate_reconciliation": {
+      "pr4380": {
+        "head": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "base_branch": "resonance/product-completion-current-20261204",
+        "reported_base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "vs_current_receiver": {
+          "status": "diverged",
+          "candidate_ahead_by": 4,
+          "receiver_ahead_by": 9,
+          "changed_paths": 19
+        },
+        "product_run": {
+          "id": 49361073977,
+          "status": "pending"
+        },
+        "res08_run": {
+          "id": 49361074496,
+          "status": "queued"
+        }
+      },
+      "pr4389": {
+        "head": "f227a841ddcdc852e57181098d9ce1322c39097c",
+        "vs_current_receiver": {
+          "status": "diverged",
+          "candidate_ahead_by": 5,
+          "receiver_ahead_by": 9,
+          "changed_paths": 24
+        },
+        "product_run": {
+          "id": 49363896893,
+          "status": "queued"
+        }
+      },
+      "pr4391": {
+        "head": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "vs_current_receiver": {
+          "status": "diverged",
+          "candidate_ahead_by": 8,
+          "receiver_ahead_by": 9,
+          "changed_paths": 24
+        },
+        "product_run": {
+          "id": 49366527154,
+          "status": "pending"
+        },
+        "res08_run": {
+          "id": 49366527358,
+          "status": "queued"
+        }
+      },
+      "disposition": "Do not advance/merge any of these frozen candidates. Once exact runs terminate, re-read all donor preimages against live 4a9ca6 and compose only qualified deltas into one successor."
+    },
+    "current_product_gate": {
+      "run": {
+        "id": 49370680671,
+        "head": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+        "status": "pending",
+        "jobs_materialized": 0
+      },
+      "source_admission": {
+        "id": 49370693405,
+        "head": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+        "status": "queued",
+        "scope": "source admission only; final build/install NOT_RUN"
+      },
+      "superseded_push_run": {
+        "id": 49370431113,
+        "head": "e1edebef12b9c931dba8916720c5153da7be58b8",
+        "status": "cancelled",
+        "interpretation": "not FAIL and not PASS"
+      }
+    },
+    "queue_observation": {
+      "stale_run": {
+        "id": 49339015948,
+        "head": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "status": "queued",
+        "jobs": [
+          151830754501,
+          151830755366
+        ]
+      },
+      "concurrency_group": "resonance-product-completion-refs/heads/resonance/product-completion-current-20261204",
+      "cancel_in_progress": false,
+      "interpretation": "A stale queued run remains in the same branch concurrency group while the current exact-head run is pending with no jobs. This is a plausible queue blocker, not proof of the only cause. The connected GitHub action set exposes no workflow-run cancellation operation; do not bypass or duplicate the current run."
+    },
+    "cloud_handoff": {
+      "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "vs_current_receiver": {
+        "status": "diverged",
+        "cloud_ahead_by": 2094,
+        "receiver_ahead_by": 2577,
+        "changed_paths": 300
+      },
+      "disposition": "No wholesale merge or bulk transplant."
+    },
+    "previous_a01_reconciliation": {
+      "pr3006": {
+        "head": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+        "paths": 18,
+        "present": 18,
+        "byte_identical": 10,
+        "evolved": 8,
+        "absent": 0,
+        "disposition": "KEEP_RECEIVER; no wholesale transplant"
+      },
+      "pr3045": {
+        "merge": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "paths": 5,
+        "postimages_inherited_by_ancestry": true
+      },
+      "pr3307": {
+        "merge": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "ancestor_of_receiver_07ea": true
+      },
+      "accepted_c12": {
+        "merge": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+        "historical_receiver_ancestor": true
+      }
+    },
+    "donor_reanchors_unchanged": [
+      {
+        "pr": 4392,
+        "base": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
+        "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+        "head": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+        "status": "OPEN_DRAFT_MERGEABLE_CLEAN",
+        "native_windows": "NOT_RUN"
+      },
+      {
+        "pr": 4386,
+        "base": "resonance/product-completion-d01-d18-donor-union-20261214",
+        "base_sha": "f227a841ddcdc852e57181098d9ce1322c39097c",
+        "head": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "OPEN_DRAFT_MERGEABLE_UNSTABLE_CHECKS_PENDING"
+      }
+    ],
+    "disposition": "No receiver branch, frozen candidate branch, or product source tree was modified in this pass. A01 ancestry/donor reconciliation remains valid for the observed 07ea receiver, but current 4a9ca6 has advanced and requires fresh candidate composition and exact qualification. No CEU/direction/plan/release promotion.",
+    "next_action": "Consume current exact receiver product run 49370680671 when jobs materialize; inspect checkout SHA, both OS logs/JUnit, installed-wheel origin and artifacts. Do not treat source-admission run 49370693405 as final build/install. Preserve cancelled 49370431113 as history. Keep #4380/#4389/#4391 frozen while their exact runs remain pending/queued; after terminal results, re-read live #2204=4a9ca6 and all donor preimages, compose the 4 receiver-ahead commits plus qualified candidate changes once with expected-head protection, then obtain fresh exact-head Windows/Ubuntu Source+Installed and RES-08. The old stale queue occupant 49339015948 is in the same concurrency group; use only supported operator cancellation or wait, do not create duplicate jobs. D17-B remains IN_PROGRESS; D17-C remains BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4389",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370680671",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370693405",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370431113"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
