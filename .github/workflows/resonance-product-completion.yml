@@ -120,6 +120,9 @@ env:
     tests/audio/test_res03_master_playback_preflight.py
     tests/ui/test_res08_overlay_intent.py
     tests/ui/test_keyboard_manager.py
+        tests/audio/test_res01_named_openvoice_output_authority.py
+        tests/audio/test_res01_voice_final_admission.py
+        tests/language_qualification/test_catalog.py
 jobs:
   source-and-installed:
     if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
