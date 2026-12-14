@@ -17,6 +17,7 @@ def validate(root):
     if set(g["plan"] for g in gates.values())!=set(range(1,9)): errors.append("invalid plans")
     sha_ok=lambda v: isinstance(v,str) and re.fullmatch(r"[a-f0-9]{40}",v) is not None
     links_ok=lambda v: isinstance(v,list) and bool(v) and all(isinstance(x,str) and x.startswith("https://") for x in v)
+    scope_ok=lambda v: isinstance(v,str) and bool(v.strip())
     states={}
     for p in sorted((root/"state").glob("D*.json")):
         doc=json.loads(p.read_text(encoding="utf-8"))
@@ -27,7 +28,7 @@ def validate(root):
             if k not in gates or k in states or gates[k]["direction"]!=n: errors.append(f"{p.name}: invalid/duplicate {k}"); continue
             states[k]=s
             if s["status"] not in {"UNRECONCILED","OPEN","IN_PROGRESS","BLOCKED","DONE"}: errors.append(f"{k}: invalid status")
-            if s["status"]=="DONE" and (not sha_ok(s.get("candidate_sha")) or not links_ok(s.get("evidence_urls")) or not s.get("verified_scope") or s.get("blocker")): errors.append(f"{k}: DONE without exact proof fields")
+            if s["status"]=="DONE" and (not sha_ok(s.get("candidate_sha")) or not links_ok(s.get("evidence_urls")) or not scope_ok(s.get("verified_scope")) or s.get("blocker")): errors.append(f"{k}: DONE without exact proof fields")
             if s["status"]=="BLOCKED" and (not s.get("blocker") or not s.get("next_action")): errors.append(f"{k}: BLOCKED without reason and next action")
     if set(states)!=required: errors.append("missing/extra CEU state")
     if errors: raise ValueError("; ".join(errors))
@@ -54,12 +55,12 @@ def validate(root):
             errors.append(f"plan {plan}: invalid remaining original requirements")
         if row.get("status")=="DONE" and (remaining!=[] or not sha_ok(candidate)
                 or row.get("candidate_sha")!=candidate or not links_ok(row.get("evidence_urls"))
-                or not row.get("verified_scope")):
+                or not scope_ok(row.get("verified_scope"))):
             errors.append(f"plan {plan}: DONE lacks original-scope common-candidate proof")
     accepted=set()
     for row in release["accepted_directions"]:
         n=row.get("direction")
-        if n in accepted or n not in recorded or not sha_ok(candidate) or row.get("candidate_sha")!=candidate or not links_ok(row.get("evidence_urls")): errors.append(f"direction {n}: unsupported common-candidate acceptance")
+        if n in accepted or n not in recorded or not sha_ok(candidate) or row.get("candidate_sha")!=candidate or not links_ok(row.get("evidence_urls")) or not scope_ok(row.get("verified_scope")): errors.append(f"direction {n}: unsupported common-candidate acceptance")
         else: accepted.add(n)
     expected_routes={"script_to_restored_scene","document_to_restored_citation"}
     if set(release["routes"])!=expected_routes: errors.append("missing/extra integrated route")

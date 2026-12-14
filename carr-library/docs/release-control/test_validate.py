@@ -35,7 +35,8 @@ class OriginalPlanCompletion(unittest.TestCase):
         (self.root/name).write_text(json.dumps(value),encoding="utf-8")
 
     def accept(self,n):
-        return {"direction":n,"candidate_sha":SHA,"evidence_urls":[URL]}
+        return {"direction":n,"candidate_sha":SHA,"evidence_urls":[URL],
+                "verified_scope":"Synthetic accepted-direction fixture"}
 
     def scope(self,status="DONE"):
         return {"status":status,"remaining":[] if status=="DONE" else ["Required original feature"],
@@ -114,6 +115,44 @@ class OriginalPlanCompletion(unittest.TestCase):
         self.release["accepted_directions"]=[self.accept(n) for n in range(1,19)]
         self.release["original_plan_requirements"]={"7":self.scope()}
         self.assertEqual(self.plans(),set(range(1,9)))
+
+    def test_done_ceu_requires_nonblank_text_scope(self):
+        name="state/D14.json"
+        document=json.loads((self.root/name).read_text(encoding="utf-8"))
+        row=document["states"][0]
+        for value in (None,""," \t\n ",True,1,["claimed"],{"scope":"claimed"}):
+            with self.subTest(value=value):
+                row["verified_scope"]=value
+                self.write(name,document)
+                with self.assertRaisesRegex(ValueError,"DONE without exact proof fields"):
+                    self.validate()
+        del row["verified_scope"]
+        self.write(name,document)
+        with self.assertRaisesRegex(ValueError,"DONE without exact proof fields"):
+            self.validate()
+
+    def test_done_original_plan_requires_nonblank_text_scope(self):
+        row=self.scope()
+        self.release["original_plan_requirements"]={"7":row}
+        for value in (None,""," \t\n ",True,1,["claimed"],{"scope":"claimed"}):
+            with self.subTest(value=value):
+                row["verified_scope"]=value
+                with self.assertRaisesRegex(ValueError,"DONE lacks original-scope"):
+                    self.validate()
+        del row["verified_scope"]
+        with self.assertRaisesRegex(ValueError,"DONE lacks original-scope"):
+            self.validate()
+
+    def test_accepted_direction_requires_nonblank_text_scope(self):
+        row=self.release["accepted_directions"][0]
+        for value in (None,""," \t\n ",True,1,["claimed"],{"scope":"claimed"}):
+            with self.subTest(value=value):
+                row["verified_scope"]=value
+                with self.assertRaisesRegex(ValueError,"unsupported common-candidate acceptance"):
+                    self.validate()
+        del row["verified_scope"]
+        with self.assertRaisesRegex(ValueError,"unsupported common-candidate acceptance"):
+            self.validate()
 
     def test_checked_out_control_snapshot_remains_structurally_valid(self):
         counts,recorded,accepted,byplan,release,states,_=control.validate(ROOT)
