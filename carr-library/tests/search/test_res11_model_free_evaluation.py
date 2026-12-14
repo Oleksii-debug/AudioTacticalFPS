@@ -39,15 +39,16 @@ def app_adapter(monkeypatch, tmp_path):
             self.titles = {}
         def create_workspace(self, title):
             return 'selected'
-        def add_text(self, workspace, title, text, *, work_id, edition_id):
+        def add_text(self, workspace, title, text, *, edition, work_id, edition_id):
             assert workspace == 'selected'
+            assert edition is None
             assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id not in self.docs
             self.docs[edition_id] = text
             self.titles[edition_id] = title
             return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
-        def search(self, workspace, query, *, mode, limit, on_status):
+        def search(self, workspace, query, *, mode, limit, on_status, ranking):
             assert mode == 'thematic'
             calls.append(query)
             if getattr(module, 'fallback', False):
@@ -57,7 +58,7 @@ def app_adapter(monkeypatch, tmp_path):
                         for key, text in self.docs.items()]
             results = []
             self.contexts = {}
-            for h in search(workspace, passages, query, limit):
+            for h in search(workspace, passages, query, limit, ranking=ranking):
                 edition = h['edition_id']
                 hit, page = bound_source(workspace, edition, 'r1', self.titles[edition],
                                          self.docs[edition], h['start'], h['end'])
@@ -192,10 +193,11 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
             assert isinstance(semantic_ranker, Ranker)
             super().__init__(path, semantic_ranker=None)
             self.ranker = semantic_ranker
-        def search(self, workspace, query, *, mode, limit, on_status):
+        def search(self, workspace, query, *, mode, limit, on_status, ranking):
             if mode == 'semantic':
                 self.ranker.rank(query, tuple(self.docs.items()))
-            return super().search(workspace, query, mode='thematic', limit=limit, on_status=on_status)
+            return super().search(workspace, query, mode='thematic', limit=limit,
+                                  on_status=on_status, ranking=ranking)
 
     application.LibraryApp = TwoModeApp
     result = evaluation.evaluate(gold(), 'controlled-model', 5, minimum_similarity=threshold)
