@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-14T18:28:00Z",
+  "work_item": "D17-B / strict no-skip platform selection for native Windows job-limit test",
+  "status": "STATIC_WORKFLOW_AND_TEST_INVENTORY_PASS_FULL_CI_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "frozen_candidate": {
+    "pr": 4380,
+    "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+  },
+  "detached_source_fix_commit": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+  "composite_branch": "scratch/res15-d03-d17-platform-safe-20261214",
+  "composite_parent": "24e8ac7b4682c4ade696effab426e7344edc54fc",
+  "changed_paths": [
+    ".github/workflows/resonance-product-completion.yml",
+    "carr-library/tests/audio/test_windows_job_limits.py",
+    "carr-library/tests/audio/test_windows_job_limits_native.py"
+  ],
+  "blobs": {
+    "workflow": "3025974205d7da680b79eec53719c1da93521e48",
+    "portable": "96ef94714ba527cd87ac03bfe21afd4a813daccd",
+    "native": "932fc9cc45c959b72a2dbef4cae54026b2d1177e"
+  },
+  "static_audit": {
+    "common_selectors": 84,
+    "windows_only_selectors": 1,
+    "linux_total": 84,
+    "windows_total": 85,
+    "duplicate_selectors": 0,
+    "portable_module_tests": 7,
+    "portable_module_skip_decorators": 0,
+    "native_module_tests": 1,
+    "native_module_windows_skip_guard": true,
+    "explicit_linux_not_applicable_recording_in_source_and_installed_steps": 2,
+    "explicit_windows_union_in_source_and_installed_steps": 2,
+    "catalog_insights_budget_selector_preserved": true
+  },
+  "defect_and_correction": {
+    "defect": "The frozen 83-suite workflow selected a module containing seven portable tests and one @unittest.skipUnless(os.name == 'nt') native child test on both Ubuntu and Windows. The strict ci_check.py rejects skipped cases, so Ubuntu would fail if it reached that test.",
+    "correction": "Split the native child into a dedicated module; keep seven portable controls in the cross-platform module; select the native module only through PRODUCT_WINDOWS_REQUIRED_SUITES; record that suite as NOT_APPLICABLE on Linux in both source and installed process receipts.",
+    "original_test_inventory_preserved": "8 original test functions = 7 portable + 1 native; no original case removed."
+  },
+  "execution": {
+    "full_pytest": "NOT_RUN",
+    "exact_composite_source_installed_actions": "NOT_TRIGGERED",
+    "linux_native_api": "NOT_APPLICABLE",
+    "windows_native_job_object": "NOT_RUN",
+    "installed_wheel": "NOT_RUN"
+  },
+  "acceptance_limits": [
+    "Static selector and source inventory audit only; no CI PASS.",
+    "Do not weaken strict no-skip policy.",
+    "Do not advance PR #4380 or promote D17-B/whole release until exact-head Linux and Windows source+installed gates pass."
+  ]
+}
