@@ -152,7 +152,7 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
                 if len(hits) == limit:
                     break
         check()
-        return tuple(hits)
+        final_hits = tuple(hits)
     except BaseException as exc:
         primary = exc
         if isinstance(exc, sqlite3.OperationalError):
@@ -167,3 +167,6 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
         raise
     finally:
         _close_search_resources(source_rows, index, primary)
+    # A Stop or deadline observed during successful cleanup must not publish hits.
+    check()
+    return final_hits

@@ -69,7 +69,8 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/ui/test_operations_dialog.py \
-            tests/ui/test_res13_task_settlement.py 2>&1 | tee task-modal-cleanup-source-results/source.txt
+            tests/ui/test_res13_task_settlement.py \
+            tests/ui/test_res13_task_detail_a11y.py 2>&1 | tee task-modal-cleanup-source-results/source.txt
           git diff --exit-code
           git diff --cached --exit-code
       - name: Retain exact source receipts

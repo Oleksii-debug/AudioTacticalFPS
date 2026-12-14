@@ -51,7 +51,7 @@ def _markup(paragraph, value):
         run.font.small_caps = 'small-caps' in styles
 
 
-def _bookmark(paragraph, identifier, number):
+def _bookmark(paragraph, identifier, number, *, position=None):
     # Reuses the canonical DOCX integration's WordprocessingML ordering.
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
@@ -59,7 +59,8 @@ def _bookmark(paragraph, identifier, number):
     start.set(qn('w:id'), str(number))
     start.set(qn('w:name'), 'carr_' + sha256(identifier.encode('utf-8')).hexdigest()[:30])
     end.set(qn('w:id'), str(number))
-    position = 1 if len(paragraph._p) and paragraph._p[0].tag == qn('w:pPr') else 0
+    if position is None:
+        position = 1 if len(paragraph._p) and paragraph._p[0].tag == qn('w:pPr') else 0
     paragraph._p.insert(position, start)
     paragraph._p.append(end)
 
@@ -171,8 +172,10 @@ def citation_document(records, *, style='apa', locale='en-US', citations=None,
             else:
                 if paragraph.text:
                     paragraph.add_run(' ')
+                # Bind each bookmark to this occurrence's rendered runs only.
+                position = len(paragraph._p)
                 _markup(paragraph, by_id[identity])
-                _bookmark(paragraph, identity, bookmark)
+                _bookmark(paragraph, identity, bookmark, position=position)
             bookmark += 1
     if note_count:
         part = Part(PackURI('/word/endnotes.xml'),

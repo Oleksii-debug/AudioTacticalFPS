@@ -374,3 +374,63 @@ def test_undispatched_ris_selection_requires_fresh_field_confirmation(frame, mod
     assert originals() == source_bytes and ris_path.read_bytes() == ris
     assert frame.refreshed == frame.invalidated == 1
     assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['file_busy', 'result_busy', 'review_busy', 'review_stop'])
+def test_ris_modal_settlement_cannot_start_stale_write(frame, module, monkeypatch, language, boundary):
+    frame.ui_language = language
+    workspace = frame.active[0]
+    before = frame.library.edition_metadata(workspace, 'e1')
+    def originals():
+        root = frame.library.assets_dir
+        return {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob('*') if p.is_file()}
+    source_bytes = originals()
+    ris = Path(module.wx.file_path).read_bytes()
+    assert source_bytes
+    module.wx.review_action = accept_title
+    with monkeypatch.context() as m:
+        if boundary in ('file_busy', 'review_busy', 'review_stop'):
+            dialog_type = module.wx.FileDialog if boundary == 'file_busy' else module.wx.Dialog
+            destroy = dialog_type.Destroy
+            def destroy_then_settle(dialog):
+                destroy(dialog)
+                if boundary == 'review_stop':
+                    frame.cancel_event.set()
+                else:
+                    frame.busy = True
+            m.setattr(dialog_type, 'Destroy', destroy_then_settle)
+        else:
+            run_job = frame.run_job
+            def run_job_with_new_busy_state(title, operation, done=None):
+                if title == 'Reading RIS bibliography':
+                    original_done = done
+                    def done(result):
+                        frame.busy = True
+                        return original_done(result)
+                return run_job(title, operation, done)
+            m.setattr(frame, 'run_job', run_job_with_new_busy_state)
+        module.open_bibliography_import(frame)
+        while frame.queue:
+            frame.complete_next()
+    reopened = LibraryApp(frame.library.root)
+    assert reopened.edition_metadata(workspace, 'e1') == before
+    assert frame.jobs == ([] if boundary == 'file_busy' else ['Reading RIS bibliography'])
+    assert len(module.wx.forms) == (0 if boundary in ('file_busy', 'result_busy') else 1)
+    assert frame.refreshed == frame.invalidated == 0
+    assert originals() == source_bytes and Path(module.wx.file_path).read_bytes() == ris
+    assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
+    # A new explicit action may proceed after the foreign busy state settles.
+    # A previously observed Stop belongs to the old action, not the new read.
+    frame.busy = False
+    module.open_bibliography_import(frame)
+    frame.complete_next()
+    frame.complete_next()
+    after = LibraryApp(frame.library.root).edition_metadata(workspace, 'e1')
+    assert after.title == 'Українська історія'
+    assert (after.authors, after.asset, after.language, after.edition, after.volume) == (
+        before.authors, before.asset, before.language, before.edition, before.volume)
+    assert originals() == source_bytes and Path(module.wx.file_path).read_bytes() == ris
+    assert frame.refreshed == frame.invalidated == 1
+    assert frame.unsaved_note.GetValue() == 'Unfinished private research note'

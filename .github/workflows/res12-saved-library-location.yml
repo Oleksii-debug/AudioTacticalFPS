@@ -78,11 +78,12 @@ jobs:
           root = ET.parse('saved-location-results/junit.xml')
           cases = root.findall('.//testcase')
           windows = os.environ['RUNNER_OS'] == 'Windows'
-          assert len(cases) == (18 if windows else 21), [c.attrib['name'] for c in cases]
+          assert len(cases) == (30 if windows else 33), [c.attrib['name'] for c in cases]
           assert not any(c.find(tag) is not None for c in cases for tag in ('failure','error','skipped'))
           assert sum(c.attrib['name'].startswith('test_saved_location_lookup_denied_refuses') for c in cases) == 3
           assert sum(c.attrib['name'].startswith('test_dangling_saved_location_refuses') for c in cases) == (0 if windows else 3)
           assert any(c.attrib['name'] == 'test_genuinely_absent_saved_location_retains_valid_default_backup' for c in cases)
+          assert sum(c.attrib['name'].startswith('test_ambiguous_saved_location_refuses_all_implicit_commands') for c in cases) == 12
           PY
           git diff --exit-code -- src tests/e2e/test_cli_saved_library_selection.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

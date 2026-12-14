@@ -194,6 +194,26 @@ def request_voice_inventory(frame, controller, *, completed, failed):
         library, cancelled=frame.cancel_event.is_set), done, failed)
 
 
+def _settle_language_dialog(dialog, tr, *, primary=None, shutdown=False):
+    """Settle native ownership and retain the original failure before cleanup diagnostics."""
+    errors = [] if primary is None else [primary]
+    if dialog is not None:
+        if shutdown:
+            try:
+                dialog.shutdown()
+            except Exception as error:
+                errors.append(error)
+        try:
+            if dialog.Destroy() is False:
+                raise RuntimeError("The native dialog could not close.")
+        except Exception as error:
+            errors.append(error)
+    if not errors:
+        return None
+    return tr(str(errors[0])) + "".join(
+        tr(" Dialog cleanup also failed: ") + tr(str(error)) for error in errors[1:])
+
+
 def _native_dialog_type():
     import wx
 
@@ -377,18 +397,22 @@ def _native_dialog_type():
                 self.status.ChangeValue(self.tr("Finish or cancel the current operation before loading evidence."))
                 return
             library = frame.library
+            picker = None
+            path = None
+            primary = None
             try:
                 picker = wx.FileDialog(self, self.tr("Choose a local language execution report"),
                     wildcard=self.tr("JSON execution report (*.json)|*.json"), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-                try:
-                    if picker.ShowModal() != wx.ID_OK:
-                        return
+                if picker.ShowModal() == wx.ID_OK:
                     path = Path(picker.GetPath())
-                finally:
-                    picker.Destroy()
             except Exception as error:
+                primary = error
+            diagnostic = _settle_language_dialog(picker, self.tr, primary=primary)
+            if diagnostic is not None:
                 if self._alive and not self.pending:
-                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + self.tr(str(error)))
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ") + diagnostic)
+                return
+            if path is None:
                 return
             # A native file picker pumps events. Its result belongs to the
             # original live dialog and library, not a later operation or view.
@@ -469,6 +493,7 @@ def _native_dialog_type():
 
 def show_language_matrix(frame):
     dialog = None
+    primary = None
     try:
         if getattr(frame, "_closing", False):
             raise ValueError("The application is closing.")
@@ -476,11 +501,13 @@ def show_language_matrix(frame):
         dialog = _native_dialog_type()(frame, controller)
         dialog.ShowModal()
     except Exception as error:
-        frame.report(dialog_translator(frame, MATRIX_UK)("Language evidence view could not open. ") + str(error))
-    finally:
-        if dialog is not None:
-            dialog.shutdown()
-            dialog.Destroy()
+        primary = error
+    tr = dialog_translator(frame, MATRIX_UK)
+    diagnostic = _settle_language_dialog(dialog, tr, primary=primary, shutdown=True)
+    if diagnostic is not None:
+        prefix = ("Language evidence view could not open. " if primary is not None else
+                  "Language evidence view did not close cleanly. ")
+        frame.report(tr(prefix) + diagnostic)
 
 
 def install_language_actions(frame):

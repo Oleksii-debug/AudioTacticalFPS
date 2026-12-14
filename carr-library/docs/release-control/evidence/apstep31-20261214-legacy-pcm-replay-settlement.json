@@ -1,0 +1,55 @@
+{
+  "scope": "D08-A source regression only; no native, installed, manual or final acceptance",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-3r8n7gj%3Achat%3Ageneration-3:31",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_artifact": {
+    "run": 49192216388,
+    "id": 16709536867,
+    "source_commit": "9a237c43a2d30731df4d60496290525a967b627d",
+    "zip_sha256": "a628da500ea50a76e85882ea627723619abb67a56231495fe6820ec32b8b4e25",
+    "wheel_sha256": "fc32bbcee2487f898d618de1b50f1b62dd4bee4b8218c722f86429aef9b22742",
+    "crc": "PASS both ZIP and wheel"
+  },
+  "reconciliation": {
+    "loaded_modules": 31,
+    "unmodified_live_exact": 30,
+    "patched_runtime_exact": 1,
+    "material_dependency": "playback_processing.py updated from archived e062773610060ca7e2e5a12d7c998ae329599d3c to exact current 8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed before replay"
+  },
+  "inputs": {
+    "carr-library/src/carr_library/audio/legacy_playlist_state.py": {
+      "before": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "after": "3504e43cd1da78cabd52ca30280f9fd6dbf5b240"
+    },
+    "carr-library/tests/test_res08_legacy_final_cancel.py": {
+      "before": "c32ec375e764dde0662c6399059ee79d0d64ee1a",
+      "after": "8b92d4c2d82b936ccd0d8858f6dbe22a276b45bb"
+    },
+    "carr-library/tests/audio/test_res08_legacy_pcm_and_pin.py": "673b34ccca8aa87b31fa19ad1faa53f0916284ee"
+  },
+  "local": {
+    "python": "CPython 3.13.5 Linux",
+    "command": "python -m pytest -q test_res08_legacy_final_cancel.py test_res08_legacy_pcm_and_pin.py",
+    "baseline": {
+      "passed": 45,
+      "failed": 8,
+      "skipped": 0
+    },
+    "fixed": {
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0
+    },
+    "added": 11,
+    "original_bytes_unchanged": true,
+    "reopen_retry": true,
+    "actual_wav": true,
+    "synthetic_fault_injection": true
+  },
+  "limits": [
+    "wheel extraction with exact loaded blob reconciliation, not a fresh installed wheel build",
+    "Windows pinned native/source qualification pending",
+    "no CEU promotion"
+  ]
+}

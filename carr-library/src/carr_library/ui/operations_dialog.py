@@ -1,13 +1,12 @@
 """Native task metadata and cooperative allowances on the existing executor."""
-from dataclasses import asdict
-import json
 from pathlib import Path
 import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
 from ..operations.thermal import ThermalPolicy
-from .operations_labels import task_text, task_accessible_name, operation_row
+from .operations_labels import (task_text, task_accessible_name, operation_row,
+                                operation_details, resource_details)
 
 MIB = 1024**2
 GIB = 1024**3
@@ -434,7 +433,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def selected(self, event=None):
             current = self.selection()
-            self.detail.ChangeValue(json.dumps(asdict(current), ensure_ascii=False, indent=2) if current else '')
+            detail = operation_details(self._language, current)
+            if self.detail.GetValue() != detail:
+                self.detail.ChangeValue(detail)
             self.render_controls()
 
         def render_controls(self):
@@ -454,10 +455,16 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             current = self.selection()
             selected = current.key if current else None
             rows = tuple(self.controller.jobs)
-            self.listing.Set([operation_row(self._language, row) for row in rows])
-            self._displayed_jobs = rows
-            # A vanished selection does not grant control of its former neighbor.
-            self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            labels = [operation_row(self._language, row) for row in rows]
+            before = [(row.key, operation_row(self._language, row)) for row in self._displayed_jobs]
+            if before != [(row.key, label) for row, label in zip(rows, labels)]:
+                self.listing.Set(labels)
+                self._displayed_jobs = rows
+                # A vanished selection does not grant control of its former neighbor.
+                self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            else:
+                # Refresh metadata without resetting native selection or focus.
+                self._displayed_jobs = rows
             policy = self.controller.policy
             if policy is not None and policy.to_dict() != self._shown_policy:
                 self._shown_policy = policy.to_dict()
@@ -471,9 +478,12 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.production_seconds.SetValue(values['production_seconds'])
                 self.thermal_uuid.ChangeValue(values['thermal_uuid'])
                 self.thermal_celsius.SetValue(values['thermal_celsius'])
-            self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
-                                          if self.controller.snapshot is not None else '')
-            self.status.ChangeValue(task_text(self._language, self.controller.status))
+            reservations = resource_details(self._language, self.controller.snapshot)
+            if self.reservations.GetValue() != reservations:
+                self.reservations.ChangeValue(reservations)
+            status = task_text(self._language, self.controller.status)
+            if self.status.GetValue() != status:
+                self.status.ChangeValue(status)
             self.selected()
             if focus:
                 self.status.SetFocus()

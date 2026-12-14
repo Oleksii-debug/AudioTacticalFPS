@@ -155,17 +155,55 @@ def test_pending_owned_tree_holds_actual_lease_through_positive_settlement(admit
     assert broker.snapshot()['leases'] == []
 
 
-def test_private_stage_cleanup_cannot_replace_first_error(tmp_path, monkeypatch):
-    first = RuntimeError('First input failure.')
+@pytest.mark.parametrize('error_type', [RuntimeError, InterruptedError, OSError, ValueError, KeyboardInterrupt])
+def test_private_stage_cleanup_cannot_replace_first_error(tmp_path, monkeypatch, error_type):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    import traceback
+
+    first = error_type('First input failure.')
+    actual = TemporaryDirectory(prefix='.fixture-', dir=tmp_path)
+    marker = Path(actual.name) / 'synthetic-private-reference.wav'
+    cleanup_error = PermissionError('Synthetic secondary cleanup failure: ' + str(marker))
+
     def fail_cleanup():
-        raise OSError('Secondary private stage cleanup.')
+        raise cleanup_error
+
     monkeypatch.setattr(adapter, 'TemporaryDirectory',
-        lambda **kwargs: SimpleNamespace(name=str(tmp_path), cleanup=fail_cleanup))
-    with pytest.raises(RuntimeError) as raised:
-        with adapter._private_stage(tmp_path, '.fixture-'):
-            raise first
-    assert raised.value is first
-    assert any('Secondary private stage cleanup' in note for note in first.__notes__)
+        lambda **kwargs: SimpleNamespace(name=actual.name, cleanup=fail_cleanup))
+    try:
+        with pytest.raises(error_type) as raised:
+            with adapter._private_stage(tmp_path, '.fixture-') as stage:
+                assert stage == Path(actual.name)
+                marker.write_bytes(b'synthetic private scratch')
+                raise first
+        assert raised.value is first
+        assert str(marker) not in ''.join(traceback.format_exception(first))
+        assert first.__notes__ == [
+            'Private voice stage cleanup also failed; local cleanup is still required.']
+        assert marker.read_bytes() == b'synthetic private scratch'
+    finally:
+        actual.cleanup()
+
+
+def test_private_stage_cleanup_without_primary_is_not_silenced(tmp_path, monkeypatch):
+    from tempfile import TemporaryDirectory
+
+    actual = TemporaryDirectory(prefix='.fixture-', dir=tmp_path)
+    failure = PermissionError('Synthetic cleanup failure without a primary error.')
+
+    def fail_cleanup():
+        raise failure
+
+    monkeypatch.setattr(adapter, 'TemporaryDirectory',
+        lambda **kwargs: SimpleNamespace(name=actual.name, cleanup=fail_cleanup))
+    try:
+        with pytest.raises(PermissionError) as raised:
+            with adapter._private_stage(tmp_path, '.fixture-') as stage:
+                (stage / 'synthetic-reference.wav').write_bytes(b'synthetic')
+        assert raised.value is failure
+    finally:
+        actual.cleanup()
 
 
 @pytest.fixture

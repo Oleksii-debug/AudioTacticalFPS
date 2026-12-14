@@ -203,11 +203,10 @@ class LocalNotificationOutput:
     def _play(self, path, cancelled):
         from .audio.player import WavePlayer
         player = (self._player_factory or WavePlayer)()
-        if cancelled():
-            player.close()
-            return
         self._possibly_audible = True
         try:
+            if cancelled():
+                return
             player.play(path)
             while not cancelled() and player.state in ('starting', 'playing'):
                 time.sleep(.02)
@@ -225,6 +224,10 @@ class LocalNotificationOutput:
                 self._possibly_audible = False
 
     def _temporary(self, name, write, cancelled):
+        # A retained player may still own the device after native close failed.
+        # Re-enabling notifications cannot authorize a second output.
+        if not self.quiescent:
+            raise RuntimeError('Previous progress audio has not released its device.')
         directory = TemporaryDirectory(prefix='carr-notification-')
         path = Path(directory.name) / name
         try:
@@ -374,8 +377,10 @@ class NotificationWorker:
             except Exception as exc:
                 # Expected preemption (quiet, new operation, content playback)
                 # is not a failed voice and must not overwrite newer settings.
-                if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
-                    with self._condition:
+                # Settle the cancellation decision and preference write under
+                # the same lock so a concurrent configure cannot be overwritten.
+                with self._condition:
+                    if not cancelled() or not bool(getattr(self._output, 'quiescent', True)):
                         self._error = 'Progress audio unavailable: ' + ' '.join(str(exc).split())[:300]
                         self._preferences = replace(self._preferences, mode='off')
                         self._revision += 1

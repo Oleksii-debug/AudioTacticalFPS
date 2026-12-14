@@ -1,0 +1,190 @@
+{
+  "scope": "D07-A retained media conversion review handoff to TranscriptionService, Stop after successful observations before further reads/validation; no new model inference",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-2:25",
+  "tested_base": "ed534b20a38ebf8297856d93a4e14339f9477d50",
+  "receiving_base": "56796a22a49833df420f08307218895e67f56e34",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "base_delta": {
+    "status": "ahead",
+    "commits": 3,
+    "files": 3,
+    "material_loaded_changes": 0,
+    "scope": "Keyboard modal source/workflow/test only. All 47 underlying loaded base file blobs match receiving Git package tree."
+  },
+  "receiving_package_tree": "e8216a2114098676fe57930070ae8d392cbc5e4b",
+  "artifact": {
+    "source_sha": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "run": 49197373574,
+    "job": 151346476665,
+    "artifact": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "scope": "Historical wheel extraction used for bounded local replay, not an installed-current acceptance. An initial run found one changed imported dependency, audio/media_worker.py (old 5e7a1774bcbe10053066e366a8bef4ded1a5aa0f); applied exact Git diff and verified current 94169e828d4f7b1cd222bd462fee111861009703, then repeated baseline and corrected full module. Only corrected exact-dependency receipts are used below."
+  },
+  "preimages": {
+    "src/carr_library/transcription_media.py": "e01df1821a1e0a33365a3ed487a9d884ac07ac76",
+    "tests/test_res07_input_batch.py": "40d123099ec28b1f89460f3392efe565f65e7d92"
+  },
+  "tested_postimages": {
+    "src/carr_library/transcription_media.py": "c443b3708200928adeb0dec7c43ed39d3eb261ab",
+    "tests/test_res07_input_batch.py": "921eda648a2fe10dd584e18072e972f169da18a9"
+  },
+  "local": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "command": "PYTHONPATH=\"$PWD/wheel:$PWD\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q tests/test_res07_input_batch.py --junitxml=exact-fixed.xml",
+    "baseline": {
+      "passed": 5,
+      "failed": 7,
+      "skipped": 0,
+      "exit": 1,
+      "junit_sha256": "ea1fd853bd1560fb6631da0c0755d1c000f370c58ff8bfd79ca9029e84a7dc3c"
+    },
+    "fixed": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "744d152dc54f7d69fbceac4d3d1c96dde315fa46eb17270b412d3d12f4ebb467"
+    },
+    "loaded_count": 35,
+    "loaded_manifest_sha256": "ff3e1971425be7db8b547bc85c65adf5196ab7e4fcd05920c51a620712f30d9f",
+    "fixture": "Existing retained converter schema, two Unicode selected media track receipts over real PCM16 160-frame WAV files; synthetic container identities, no actual FFmpeg decode or Whisper inference. Library relocated, old origins absent. Actual TranscriptionService.review_media_batch and native lock/read/hash/PCM checks, observer wraps real calls only.",
+    "cases": [
+      {
+        "id": "job-resolution",
+        "baseline": "extra project lock acquisition"
+      },
+      {
+        "id": "initial-definition",
+        "baseline": "extra state read and receipt verification"
+      },
+      {
+        "id": "initial-state",
+        "baseline": "extra receipt verification"
+      },
+      {
+        "id": "final-definition",
+        "baseline": "extra state and library observations"
+      },
+      {
+        "id": "final-state",
+        "baseline": "extra library observation"
+      },
+      {
+        "id": "changed-final-definition",
+        "baseline": "ValueError instead of InterruptedError"
+      },
+      {
+        "id": "changed-final-state",
+        "baseline": "ValueError instead of InterruptedError"
+      },
+      {
+        "id": "verified-results",
+        "baseline": "already PASS, preserved"
+      },
+      {
+        "id": "changed-final-definition-no-stop",
+        "baseline": "correct ValueError, preserved"
+      },
+      {
+        "id": "changed-final-state-no-stop",
+        "baseline": "correct ValueError, preserved"
+      }
+    ],
+    "fixed_observation": "All eight Stop cases raise InterruptedError without a subsequent monitored lock/stat/read/PCM verification. The two uncancelled changed-metadata cases still raise ValueError. Retained bytes unchanged except explicit fixture injection/restoration; explicit retry returns exact reviewed two tracks and their selected stream identities; no ASR job is created. The two original 1000-input/relocated input tests also pass."
+  },
+  "composition": {
+    "commit": "8432b5142ae9cab9dfe3e665a91a14d79c2466ba",
+    "tree": "4c57b5b4864e26e11f78c64575b4315c94753192",
+    "scope": "Immutable proof-only composition on receiving base. Four tested source/test overlays, 43 unchanged loaded file identities plus 4 exact postimages. No product ref advanced or CI dispatch of composition.",
+    "previous_prs": [
+      {
+        "pr": 4230,
+        "head": "ab81581b36248713642d30cc6496e6c95dbc3907",
+        "run": 49219261228,
+        "source": "b35832350a81934b4688e36f14d4ef631916b968",
+        "test": "ca254546fb630422e7e86c8dc1467492aabcac21"
+      },
+      {
+        "pr": 4236,
+        "head": "e227508d5bb3207955b1fc9d6e414a370a412a8a",
+        "run": 49220354795,
+        "source": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368",
+        "test": "f2dd52dac2243da51fd4112abbad4eb63b127375"
+      },
+      {
+        "pr": 4239,
+        "head": "85c8387ac72663c759496b82808ac72c7af35c06",
+        "run": 49221759506,
+        "source": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+        "test": "aeb7494506e18da0c68b14f437d755e7626459c7"
+      }
+    ],
+    "command": "PYTHONPATH=\"$PWD/wheel:$PWD\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q tests/test_res07_input_batch.py tests/test_res07_input_control.py tests/test_res07_input_identity.py tests/test_res07_legacy_schema_types.py --junitxml=combined.xml",
+    "result": {
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "junit_sha256": "f22ccae1039c6e3a6d4cd96559b2978aba88ae24647f0ba5a65b6b917e9eedc6",
+      "loaded_manifest_sha256": "e82b1339367aa03ebc97e008e031846dbc342fc363e64b9c6e46b513e9540980"
+    },
+    "loaded_blobs": {
+      "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/legacy_playlist_state.py": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "audio/media_worker.py": "94169e828d4f7b1cd222bd462fee111861009703",
+      "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+      "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+      "audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+      "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+      "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "backup_historical.py": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "backup_legacy_state.py": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "ingest/bundle.py": "8c1189647da75d78e88209686e326c85d460c818",
+      "ingest/restore.py": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "legacy_transcription.py": "b35832350a81934b4688e36f14d4ef631916b968",
+      "legacy_transcription_schema.py": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+      "operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+      "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+      "reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+      "reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "transcription_media.py": "c443b3708200928adeb0dec7c43ed39d3eb261ab",
+      "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+      "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368"
+    }
+  },
+  "limitations": {
+    "windows_source": "NOT_RUN locally; dedicated child gate pending",
+    "installed_current_full": "NOT_RUN",
+    "actual_ffmpeg_conversion": "NOT_RUN in this synthetic retained fixture",
+    "actual_asr_inference": "NOT_RUN",
+    "physical_nvda": "NOT_RUN",
+    "ceu_promotion": "NONE"
+  }
+}

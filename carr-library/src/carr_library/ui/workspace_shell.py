@@ -203,19 +203,30 @@ class WorkspaceFrame(wx.Frame):
             return
         self.busy = True
         try:
+            # A pending choice need not be the scope currently open. Preserve
+            # its authorized identity, not its index or the active notebook.
+            had_scopes = bool(self.scopes)
+            index = self.choice.GetSelection()
+            selected = self.scopes[index] if 0 <= index < len(self.scopes) else None
             rows, ids = self._load_scopes()
-            self.choice.Clear()
+            labels = scope_labels(rows, translate=self._shell_text)
+            if (ids != self.scopes or self.choice.GetCount() != len(labels)
+                    or any(self.choice.GetString(i) != label for i, label in enumerate(labels))):
+                self.choice.Clear()
+                for label in labels:
+                    self.choice.Append(label)
             self.scopes = ids
             self._shell_rows = rows
-            for label in scope_labels(rows, translate=self._shell_text):
-                self.choice.Append(label)
             if self.active is not None and self.active not in ids:
                 self._drop()
                 self._set_shell_status('Access changed. Previous view closed; unsaved edits not saved.')
             else:
                 self._set_shell_status('Select a library or topic and choose Open.' if ids else 'No libraries available.')
-            if ids:
-                self.choice.SetSelection(ids.index(self.active) if self.active in ids else 0)
+            # A revoked or explicitly empty selection must not silently target
+            # a different library. Retain the initial admission default only.
+            target = ids.index(selected) if selected in ids else (0 if ids and not had_scopes else -1)
+            if self.choice.GetSelection() != target:
+                self.choice.SetSelection(target)
         except Exception:
             self.scopes = []
             self._shell_rows = ()

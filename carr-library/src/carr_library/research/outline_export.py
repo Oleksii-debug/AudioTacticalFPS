@@ -4,6 +4,7 @@ The caller authorizes the workspace and owns one consistent SQLite snapshot.
 Existing saved-evidence authentication and Markdown formatting remain the
 authority for every quotation, historical locator and metadata snapshot.
 """
+from contextlib import contextmanager
 import re
 
 from ..citations.anchors import format_citation
@@ -97,6 +98,24 @@ def _evidence_markdown(workspace, topic, row, number, load_page):
     return '\n'.join(lines).strip() + '\n'
 
 
+@contextmanager
+def _outline_resource(resource):
+    """Close once without replacing an active export error or Stop."""
+    primary = None
+    try:
+        yield resource
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        try:
+            resource.close()
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            primary.add_note('Additional research outline cleanup failure: ' + type(cleanup).__name__)
+
+
 def _tags(db, workspace, topic, evidence, *, check=lambda: None):
     check()
     cursor = db.execute(
@@ -107,15 +126,13 @@ def _tags(db, workspace, topic, evidence, *, check=lambda: None):
         'ORDER BY t.name,t.id LIMIT ?',
         (workspace, topic, evidence, MAX_TAGS + 1))
     names = []
-    try:
+    with _outline_resource(cursor):
         for identity, name in cursor:
             check()
             if len(names) >= MAX_TAGS:
                 raise ValueError('Research outline evidence exceeds the tag limit.')
             _id(identity)
             names.append(_name(name))
-    finally:
-        cursor.close()
     check()
     if len(set(names)) != len(names):
         raise ValueError('Research outline contains duplicate evidence tags.')
@@ -166,7 +183,7 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
             'SELECT length(CAST(payload AS BLOB))+length(CAST(note AS BLOB)) '
             'FROM research_evidence WHERE workspace=? AND topic=? LIMIT ?',
             (workspace, topic.id, MAX_EVIDENCE - total + 1))
-        try:
+        with _outline_resource(sizes):
             for size, in sizes:
                 check()
                 total += 1
@@ -175,8 +192,6 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
                     raise ValueError('Research outline exceeds the evidence limit.')
                 if input_bytes > MAX_BYTES:
                     raise ValueError('Research outline source snapshots exceed the byte limit.')
-        finally:
-            sizes.close()
 
     parts, output_bytes = [], 0
 
@@ -205,13 +220,11 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
         append('**Topic ID**\n\n' + _block(topic.id))
         count = 0
         rows = store.iter_saved(topic.id, cancelled=check)
-        try:
+        with _outline_resource(rows):
             for count, row in enumerate(rows, 1):
                 check()
                 append(_evidence_markdown(workspace, topic.id, row, count, guarded_load))
                 append('**Research tags**\n\n' + _block(_tags(db, workspace, topic.id, row.evidence_id, check=check)))
-        finally:
-            rows.close()
         if not count:
             append('No saved evidence in this topic.')
     TopicTree(db, workspace)._ready()
