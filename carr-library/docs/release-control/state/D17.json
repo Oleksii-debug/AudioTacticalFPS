@@ -1534,7 +1534,7 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
       ],
       "blocker": "D17-B remains IN_PROGRESS. Live #2204 receiver is 26df3ea86ea86811ff74daa61021c1972ec66347; its exact product Source+Installed run 49371285069 is PENDING with zero jobs. Draft #4393 head e132fcb063536272b631565e39a6ce0c99b0630d has 89 unique shared selectors (no duplicates; every selected file exists) but omits four already-merged D02 reader regression modules; two additional reader modules from open #4328/#4129 remain unqualified and must stay excluded. #4393 is now DIVERGED from live #2204 (13 candidate-only / 9 receiver-only commits, merge base 07ea1ff60795825f0aac30e6f75e126644024926; 11 paths differ). Exact #4393 product/RES-08 runs 49369257300/49369257292 remain QUEUED. #4391 D03 repair exact-head runs 49371512488/49371512714 QUEUED. Native Windows CPU-only test in #4392 has no exact native run; #4390 scanner fixture run 49364486665 is on a stale base.",
-      "next_action": "Do not mutate frozen #4393 while its exact runs are queued. After those runs become terminal, re-read #2204 and every donor preimage, compose a single successor on the then-live receiver with expected-head protection (preserve #4337 keyboard and #4334 translation changes), add the four already-merged D02 reader test modules exactly once to PRODUCT_REQUIRED_SUITES, keep unqualified #4328/#4129 suites out, and re-run exact-head Windows/Ubuntu Source+Installed plus RES-08. Receive #4391 D03 postimages only after its exact-head runs pass; receive #4390 Scan.close test-adapter postimage only after rebase and fresh dual-OS source qualification; receive #4392 CPU-only native assertion only after an actual native Windows run. Inspect JUnit, installed-wheel origins, Windows native receipt and exact artifacts. D17-B remains IN_PROGRESS; D17-C remains BLOCKED.",
+      "next_action": "Keep D17-B IN_PROGRESS and D17-C BLOCKED. PR #4400 head 07eb216d1417814f88c3b1351a9d65162ca857f8 is the exact one-file native CPU-only Job Object test successor to #4393 head e132fcb063536272b631565e39a6ce0c99b0630d. Exact product run 49379165434 and RES-08 run 49379165385 are QUEUED. The workflow at e132fcb includes tests/audio/test_windows_job_limits_native.py in PRODUCT_WINDOWS_REQUIRED_SUITES. Wait for both exact runs; inspect Windows native child receipt, Ubuntu/Windows Source+Installed, logs/JUnit and installed origins. Recompose onto current #2204 receiver only after terminal evidence. No native or final-package acceptance is inferred.",
       "updated_utc": "2026-12-14T19:35:02.688Z",
       "component_completions": [
         {
@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T20:08:34.123Z",
+  "updated_utc": "2026-12-14T20:13:23Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -12227,5 +12227,43 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165385",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/26df3ea86ea86811ff74daa61021c1972ec66347...07eb216d1417814f88c3b1351a9d65162ca857f8"
     ]
+  },
+  "res15_apstep35_d17b_cpu_only_native_exact_runs_20261214": {
+    "recorded_utc": "2026-12-14T20:13:23Z",
+    "status": "EXACT_HEAD_CI_QUEUED_NATIVE_NOT_RUN",
+    "direction": "D17",
+    "selected_ceu": "D17-B",
+    "pr": 4400,
+    "branch": "resonance/product-completion-d17b-cpu-only-native-20261214",
+    "base_branch": "resonance/product-completion-owner-union-89-20261214",
+    "base_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+    "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+    "test_blob": "94431b9e8d0fe699c47fdccdb4f9a5fb2f05d3cf",
+    "verified_selector": {
+      "workflow_blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+      "path": ".github/workflows/resonance-product-completion.yml",
+      "line": 130,
+      "selector": "PRODUCT_WINDOWS_REQUIRED_SUITES"
+    },
+    "test_contract": "Real Windows child launched with JobProcess(cpu_count=2); receipt metric CPU_AFFINITY; applied_limits only CPU_AFFINITY; job_memory_limit_bytes None; both JOB_OBJECT_LIMIT_PROCESS_MEMORY 0x100 and JOB_OBJECT_LIMIT_JOB_MEMORY 0x200 absent via limit_flags & 0x300 == 0; child sees exactly two CPUs and receipt affinity mask; process created after limit and owned cleanup succeeds.",
+    "exact_runs": [
+      {
+        "id": 49379165434,
+        "workflow": "Resonance product completion qualification",
+        "status": "queued",
+        "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8"
+      },
+      {
+        "id": 49379165385,
+        "workflow": "RES-08 integrated player and converter source qualification",
+        "status": "queued",
+        "head_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8"
+      }
+    ],
+    "native_windows": "NOT_RUN",
+    "installed_wheel_origin": "NOT_RUN",
+    "whole_criterion_promoted": false,
+    "next_action": "Wait for both exact-head runs. Inspect Windows native child receipt and both OS Source+Installed evidence, primary logs/JUnit and installed origins. Only then receive/recompose onto the current #2204 receiver. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
   }
 }
