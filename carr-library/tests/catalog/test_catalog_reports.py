@@ -8,6 +8,8 @@ import sqlite3
 
 import pytest
 
+import carr_library.application as application_module
+from carr_library.application import LibraryApp
 from carr_library.catalog import catalog_reports
 from carr_library.catalog.catalog_reports import catalog_report
 from carr_library.catalog.membership import Catalog
@@ -480,3 +482,71 @@ def test_primary_report_failure_survives_progress_handler_cleanup_failure(librar
                        for note in primary.__notes__)
         # The handler was actually removed before the injected cleanup error.
         assert db.execute('SELECT 11').fetchone()[0] == 11
+
+
+@pytest.mark.parametrize('cleanup_stage', ['rollback', 'close'])
+def test_application_read_preserves_primary_report_failure_when_teardown_fails(
+        tmp_path, monkeypatch, cleanup_stage):
+    app = LibraryApp(tmp_path / 'application-data')
+    with closing(Storage(app.database, schema_version=3)) as storage:
+        with storage.transaction():
+            storage.db.execute('INSERT INTO workspace VALUES(?)', ('a',))
+            storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)',
+                               ('a', 'Main library'))
+            add_edition(storage, 'a', 'e1', title='Retained source', authors=('Author',))
+
+    primary = ValueError('primary catalog report failure')
+    cleanup = OSError(cleanup_stage + ' cleanup failure')
+    real_connect = application_module.sqlite3.connect
+    observed = {}
+
+    class FailingConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+            if cleanup_stage == 'rollback':
+                raise cleanup
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+            if cleanup_stage == 'close':
+                raise cleanup
+
+    def connect(*args, **kwargs):
+        connection = FailingConnection(real_connect(*args, **kwargs))
+        observed['connection'] = connection
+        return connection
+
+    def fail_report(*args, **kwargs):
+        raise primary
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        scoped.setattr(catalog_reports, 'catalog_report', fail_report)
+        with pytest.raises(ValueError) as caught:
+            app.catalog_report('a')
+
+    assert caught.value is primary
+    assert any('Database read ' + cleanup_stage + ' cleanup also failed: OSError' in note
+               for note in primary.__notes__)
+    connection = observed['connection']
+    assert connection.calls == ['rollback', 'close']
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+
+    # A failed read snapshot must not poison the next ordinary catalog read.
+    assert 'Registered editions: 1.' in app.catalog_report('a')

@@ -199,31 +199,80 @@ class LibraryApp:
 
     @contextmanager
     def read(self, workspace=None, *, budget=None):
-        with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
-                                     isolation_level=None, timeout=0 if budget is not None else 5)) as db:
+        db = sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
+                             isolation_level=None, timeout=0 if budget is not None else 5)
+        primary = None
+        try:
             db.row_factory = sqlite3.Row
             if budget is not None:
                 # Schema validation and authorization belong to the same
                 # cancellable operation as retrieval. A SQLite busy handler
                 # would otherwise sleep for five seconds without checking it.
                 db.set_progress_handler(lambda: int(budget.stopped()), 1000)
-            try:
-                db.execute('PRAGMA foreign_keys=ON')
-                db.execute('PRAGMA recursive_triggers=ON')
-                db.execute('PRAGMA query_only=ON')
-                db.execute('BEGIN')
-                if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
-                    raise ValueError('The library schema has changed.')
-                if workspace is not None:
-                    self._authorize(db, workspace)
-                if budget is not None:
-                    budget.check()
-                yield db
-            finally:
-                if budget is not None:
-                    # Cleanup must work even when cancellation remains latched.
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('PRAGMA recursive_triggers=ON')
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
+                raise ValueError('The library schema has changed.')
+            if workspace is not None:
+                self._authorize(db, workspace)
+            if budget is not None:
+                budget.check()
+            yield db
+        except BaseException as failure:
+            primary = failure
+            raise
+        finally:
+            # Attempt every teardown step. A rollback failure must not prevent
+            # close, and cleanup must not replace the active operation failure.
+            cleanup_failures = []
+            if budget is not None:
+                try:
                     db.set_progress_handler(None, 0)
+                except BaseException as failure:
+                    cleanup_failures.append(('progress-handler removal', failure))
+            try:
                 db.rollback()
+            except BaseException as failure:
+                cleanup_failures.append(('rollback', failure))
+            try:
+                db.close()
+            except BaseException as failure:
+                cleanup_failures.append(('connection close', failure))
+
+            process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
+            cleanup = None
+            cleanup_name = None
+            for name, failure in cleanup_failures:
+                if cleanup is None:
+                    cleanup, cleanup_name = failure, name
+                elif (isinstance(failure, process_control)
+                      and not isinstance(cleanup, process_control)):
+                    failure.add_note(
+                        'Earlier database read cleanup (' + cleanup_name + ') also failed: '
+                        + type(cleanup).__name__
+                    )
+                    cleanup, cleanup_name = failure, name
+                elif failure is not cleanup:
+                    cleanup.add_note(
+                        'Database read ' + name + ' also failed: ' + type(failure).__name__
+                    )
+
+            if cleanup is not None:
+                if primary is None:
+                    raise cleanup
+                if (isinstance(cleanup, process_control)
+                        and not isinstance(primary, process_control)):
+                    cleanup.add_note(
+                        'Database read operation also failed: ' + type(primary).__name__
+                    )
+                    raise cleanup
+                if cleanup is not primary:
+                    primary.add_note(
+                        'Database read ' + cleanup_name + ' cleanup also failed: '
+                        + type(cleanup).__name__
+                    )
 
     @contextmanager
     def write(self, workspace=None):
