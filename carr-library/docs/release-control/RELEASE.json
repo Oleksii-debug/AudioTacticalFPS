@@ -6253,6 +6253,51 @@
       "next_action": "Consume 49298195472 primary logs once terminal; recheck current #2204 and method-level overlap with #4255/#4300/#4250, all selectors and target dependencies before permitted expected-head reception. Do not separately remerge #4195 or repeat donor tests. Keep elected candidate, Plan 7, both DONE routes and existing statuses unchanged.",
       "updated_utc": "2026-12-14T14:20:04.108Z",
       "new_done_ceu_ids": []
+    },
+    "latest_res15_20261214_publication_installed_origin_and_canonical_ancestry": {
+      "status": "SOURCE_REGRESSION_FIX_COMMITTED; EXACT_PRODUCT_GATE_QUEUED",
+      "candidate_sha": "e7715df95573bee7525f01229034e732d83c7314",
+      "observed_product_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "canonical_reconciliation": {
+        "ancestry_commit": "bc6d6eb79408c69622e3bf85d5e285243be77b99",
+        "previous": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "compare_changed_paths": 0,
+        "current_ahead": 2112,
+        "current_behind": 0,
+        "current_merge_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "five_3045_postimages_equal": true,
+        "subsequent_delta_paths": [
+          ".github/workflows/res05-receiver-music-source.yml",
+          ".github/workflows/res07-source-qualification.yml",
+          "carr-library/src/carr_library/audio/music_binary.py",
+          "carr-library/tests/audio/test_res05_music_binary_guard.py"
+        ],
+        "decision": "Canonical ancestry now reconciled in #2204, no canonical-side write by RES-15. Ancestry-only revision does not alter source, but subsequent four paths are material; no automatic whole-candidate qualification."
+      },
+      "verified_scope": "D17-B #4355: #4258 hardcoded source path would misrepresent installed testing. Exact local baseline 2 FAIL in alternate preimported package directory with checkout primitive absent; corrected 2 PASS standalone + 2 PASS alternate directory (two distinct real publisher cases, not four; alternate directory is not qualified wheel). Same source primitive 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8; test d2d732002dbc47ec289ea033e00e1bf811d23d15; workflow 7146f873efae4c9709b0e67701886e32f85cb148 adds one unique required selector (55→56). Exactly two paths; no application modification. Readback both blobs verified, draft #4355 mergeable at observation. Parent advanced four disjoint paths. Existing P8/publication/cat scopes preserved.",
+      "pending_pr": [
+        4355
+      ],
+      "pending_run": [
+        49321549959
+      ],
+      "jobs": [
+        151765940802,
+        151765941246
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4355",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2...bc6d6eb79408c69622e3bf85d5e285243be77b99",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D17.json"
+      ],
+      "blocker": "Both exact #4355 product jobs queued; exact P8 and parent gates still await actual execution; no physical/manual/model-quality/rights/final release proof.",
+      "next_action": "Consume natural exact #4355 gate without duplicate dispatch; preserve #4324 NUL and #4350 catalog changes. Re-read all preimages and candidate compatibility after terminal results. Do not rely on stale #4354 P8 attribution (live #4354 is D03 dialogue). Elected candidate, Plan 7, both DONE routes and existing statuses unchanged.",
+      "updated_utc": "2026-12-14T15:26:18Z",
+      "new_done_ceu_ids": []
     }
   },
   "original_plan_requirements": {
