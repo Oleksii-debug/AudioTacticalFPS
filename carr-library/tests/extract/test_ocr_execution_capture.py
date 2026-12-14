@@ -37,7 +37,7 @@ class _Runtime:
 
 
 def run(code, root, remaining=lambda: 5):
-    # Exercise the public executor used by page_ocr.extract_page, not _execute directly.
+    # page_ocr.extract_page uses this public boundary for version and recognition calls.
     return ocr_process.run_ocr(_Runtime(root),
                                [sys.executable, '-B', '-c', code],
                                remaining=remaining)
