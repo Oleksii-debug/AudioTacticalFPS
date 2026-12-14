@@ -5988,4 +5988,19 @@
       49275873006
     ]
   }
+,
+  "res15_mp3_restore_fix_current_20261214": {
+    "status": "SOURCE_CI_PENDING",
+    "recorded_utc": "2026-12-14T12:14:38Z",
+    "base_sha": "e4cffd2f8bb154500a403408b40ff514bd015328",
+    "head_sha": "6e3457783788958c7de2deb071f59b377ab7bf94",
+    "production_blob": "9a779497bf7c0a3881de31f205352f75280c1411",
+    "test_blob": "f87d6ed41fd3169d4ae0b12b35f6fb46e5d56eef",
+    "commit": "6e3457783788958c7de2deb071f59b377ab7bf94",
+    "pr": 4331,
+    "run_id": 49283785949,
+    "superseded_run_id": 49281478123,
+    "verified_scope": "MP3 check_mp3_extent final cursor restoration only: ordinary cleanup failure checks newly-arrived Stop before re-raising cleanup; KeyboardInterrupt during restoration propagates; regression test literal escape removed; explicit retry retained. No other container parser scope.",
+    "next_action": "Consume exact dual-OS run 49283785949 when terminal. If both required OS jobs pass, inspect primary logs and re-read current #2204 preimages before expected-head reception. Keep D08-A historical DONE and D08-C physical/manual acceptance separate; do not count old-head run 49281478123."
+  }
 }
