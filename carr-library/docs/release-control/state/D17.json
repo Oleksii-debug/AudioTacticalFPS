@@ -4620,7 +4620,7 @@
         "status": "IN_PROGRESS",
         "candidate_sha": "da4069177a307a67f5e945e047b25af37e491a89",
         "base_sha": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
-        "observed_product_sha": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+        "observed_product_sha": "e4cffd2f8bb154500a403408b40ff514bd015328",
         "controller_sha": null,
         "verified_scope": "Exact Linux native baseline on file_publication.py blob 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8 reproduced embedded-NUL truncation for file/directory × stage/destination × Path/bytes: 8 unsafe publications. Fixed source blob c24f6fe20ee66fcad86aae4e17c9302fa0925071 rejects all eight cases before native rename; local Linux exact-source harness recorded 8/8 rejection and 8/8 positive retries with unchanged staged bytes and destination integrity. Exact PR head is now da4069177a307a67f5e945e047b25af37e491a89 after a non-force expected-SHA fast-forward from 259eadef310633cb45008a1f354a300b371a910d. Source/test blobs remain c24f6fe20ee66fcad86aae4e17c9302fa0925071 and c09109c9875ea70c65a8faee482cc102ef888564. The PR now includes the workflow blob 1c058391801bdcdb15e9413c08a28d4591e65743: exact push qualification branch, explicit eight-case Windows native NUL suite, and Linux strict bundle count 14. The same commit is the head of the existing run 49263650054. Current receiver c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6 compares to candidate with 2 commits ahead, 60 behind, and exactly three changed paths. Local Linux native proof is not Windows or full-source CI acceptance. Both CI jobs remain QUEUED.",
         "evidence_urls": [
@@ -4632,9 +4632,22 @@
         ],
         "pending_pr": 4324,
         "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
-        "next_action": "Consume exact-head run 49263650054 on da4069177a307a67f5e945e047b25af37e491a89; require both Linux and Windows jobs terminal PASS, all complete strict source suites, Linux bundle count 14 and all eight Windows malformed-path cases, then inspect primary logs/artifacts and tested-commit identities. Recheck live #2204 receiver head and all three current preimages before any reception. Because #3933 P8 source-lock pins the old file_publication.py bytes, apply the reviewed source-lock + LOCK_SHA256 reseal as one composed reception with #3933 only after both exact gates pass; do not merge #4324 independently, do not merge the CI-only controller separately, and do not promote D17-B/CEU. Keep #4258 competing-process publication qualification separate.",
+        "next_action": "Consume exact-head run 49263650054 on da4069177a307a67f5e945e047b25af37e491a89; require both Linux and Windows jobs terminal PASS, all complete strict source suites, Linux bundle count 14 and all eight Windows malformed-path cases, then inspect primary logs/artifacts and tested-commit identities. Current product receiver has advanced to e4cffd2f8bb154500a403408b40ff514bd015328: compare candidate against live receiver is 2 ahead / 61 behind with exactly three changed paths; all three current file preimages still equal the merge base, so no conflicting edits are currently observed. Recheck live #2204 receiver head and all three preimages immediately before any reception. Because #3933 P8 source-lock pins the old file_publication.py bytes, apply the reviewed source-lock + LOCK_SHA256 reseal as one composed reception with #3933 only after both exact gates pass; do not merge #4324 independently, do not merge the CI-only controller separately, and do not promote D17-B/CEU. Keep #4258 competing-process publication qualification separate.",
         "merge_base_sha": "ca5494a5efe6053780373faaac498f0c4847cea3",
-        "workflow_blob_sha": "1c058391801bdcdb15e9413c08a28d4591e65743"
+        "workflow_blob_sha": "1c058391801bdcdb15e9413c08a28d4591e65743",
+        "current_compare": {
+          "ahead_by": 2,
+          "behind_by": 61,
+          "merge_base_sha": "ca5494a5efe6053780373faaac498f0c4847cea3",
+          "changed_paths": 3,
+          "status": "diverged"
+        },
+        "current_preimages": {
+          "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+          "carr-library/tests/packaging/test_res14_bundle_publication.py": "c857ebe4854c75dfe5461f6e7a3481b011b18733",
+          ".github/workflows/res14-update-path-publication-source.yml": "320a173a248411301fbcdc2e736c9e8ead5d4441"
+        },
+        "current_preimages_match_merge_base": true
       }
     },
     {
