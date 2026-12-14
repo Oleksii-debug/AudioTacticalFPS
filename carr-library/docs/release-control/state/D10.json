@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T22:17:09Z",
+  "updated_utc": "2026-12-14T23:12:55Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3333,6 +3333,97 @@
     ],
     "blocker": "Office Windows runtime unavailable; detector current successor not qualified here; independent OCR corpus/rights/CER/typography and manual NVDA unchanged.",
     "next_action": "RES-10/12/15: consume streamed scoped proof already in receiver, no duplicate merge. Keep #4314 current successor distinct; resolve #4360 Windows interpreter provenance/ACL without weakening locks or assertions, then exact native qualification. Primary logs and artifact metadata checked; ZIP bytes not independently rehashed.",
+    "new_done_ceu_ids": []
+  },
+  "res10_inventory_windows_fixture_repair_20261215": {
+    "status": "EXACT_SELECTOR_QUALIFIED_INVENTORY_WINDOWS_FIXTURE_REPAIRED_SUCCESSOR_PENDING",
+    "candidate_sha": "a68d05f1fa31ebc06bdecd50099d1bb2fb567c14",
+    "updated_utc": "2026-12-14T23:12:55Z",
+    "verified_scope": {
+      "selector": {
+        "pr": 4369,
+        "head": "c61777367d8d7f85347674034a07da242639bd0c",
+        "run": 49340790383,
+        "jobs": [
+          151835176360,
+          151835176803
+        ],
+        "each_os": {
+          "strict_receipts": 104,
+          "passed": 4220,
+          "failed": 0,
+          "skipped": 0,
+          "ocr_source": 115,
+          "ocr_installed": 115
+        },
+        "disposition": "Scoped Source+Installed selector qualification; #4380 carries this selector once, no separate duplicate."
+      },
+      "inventory_previous": {
+        "pr": 4377,
+        "head": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+        "run": 49347325603,
+        "ubuntu": {
+          "job": 151858677999,
+          "passed": 4252,
+          "failed": 0,
+          "skipped": 0,
+          "ocr_each_mode": 131
+        },
+        "windows": {
+          "job": 151858677391,
+          "passed": 4220,
+          "failed": 32,
+          "skipped": 0,
+          "ocr_each_mode_passed": 115,
+          "ocr_each_mode_failed": 16
+        },
+        "cause": "All 16 failures in each Windows mode at retry equality line 649; child text stdout emits CRLF instead of LF. Primary/cleanup checks precede failure. Original failure retained."
+      },
+      "successor": {
+        "source_blob": "021e07b1336edf32a8aa27f22c1dd24679b5258f",
+        "test_blob": "8cd8d8f20f078bd906a1e34be24bb18570433303",
+        "prior_scratch": "ef20bf1cc295b71fa6d74515ed9f26a65322fe5b",
+        "change": "One test-only commit, exact blob readback, explicit UTF-8 bytes for LF and CRLF parameters, strict output equality preserved. Three existing scratch allocation/public discovery retry tests carried. Expected 150 OCR-language cases per mode; unexecuted successor.",
+        "run": 49417431446,
+        "run_status": "queued"
+      },
+      "detector": {
+        "pr": 4314,
+        "clean_head": "d0d093e924de6f14d62e5adb0ae435163da7c48b",
+        "receiver": "7206fa674707b6ee8228a931b1cb57621315f78d",
+        "preimages_match": true,
+        "postimages": [
+          "7a95804230953e3f72e04b056e737469390f959f",
+          "2e07cbbc1e1f9020330b8266cc53ceb3da2873fc",
+          "2fb1bb6a63526e578365b758144a9a017ff19913"
+        ],
+        "direct_dependencies": "jobs.py, backup_files.py, pyproject.toml and ci_check.py match qualified donor; model_ids body unchanged although ocr_languages.py changed. No full transitive equivalence.",
+        "disposition": "Latest mergeable=false; no force, no merge."
+      },
+      "limitations": "Original ZIP bytes not independently rehashed. No new native/manual OCR, NVDA, quality, common-candidate or release acceptance."
+    },
+    "pending_pr": [
+      4314,
+      4095,
+      4205,
+      4377,
+      4369,
+      4380
+    ],
+    "pending_run": [
+      49417431446,
+      49383974521,
+      49361073977
+    ],
+    "blocker": "New exact successor Source+Installed queued; #4314 latest mergeable=false. D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "Consume 49417431446 on exact candidate; inspect all strict receipts including expected 150 OCR-language cases per mode/OS and preserve initial Windows failure. Re-read live receiver before compatible scoped reception, carry selector once via existing shared union. Preserve #4097 postimages and #4314 permanent dedicated selector. Consume existing #4095/#4380 runs without duplicate dispatch. No CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4377#issuecomment-7717181364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340790383",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a68d05f1fa31ebc06bdecd50099d1bb2fb567c14",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49417431446"
+    ],
     "new_done_ceu_ids": []
   }
 }
