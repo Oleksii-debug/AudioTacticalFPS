@@ -316,3 +316,38 @@ def test_historical_read_stop_precedes_geometry_diagnostic(app,monkeypatch):
     monkeypatch.setattr(contents,'_section_row',original)
     assert app.chapter(revision)['raw_text']==RAW
     assert app.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+
+
+def test_legacy_fallback_stops_between_retained_image_descriptions_and_retries():
+    from types import SimpleNamespace
+
+    state = {'armed': True, 'requested': False}
+    observed = []
+
+    class StopAfterFirst(str):
+        def strip(self):
+            observed.append(str(self))
+            if state['armed'] and len(observed) == 1:
+                state['requested'] = True
+            return super().strip()
+
+    entries = tuple((index, StopAfterFirst(f'Alt {index}')) for index in range(1, 10_001))
+    chapter = SimpleNamespace(position=1, title='Legacy EPUB',
+                              resource='OPS/chapter.xhtml', linear=True)
+    shapes = ((1, None, None, 0, 1, 'a' * 64),)
+
+    def read_fallback():
+        return contents._fallback((chapter,), (), (entries,), shapes,
+                                  cancelled=lambda: state['requested'])
+
+    with pytest.raises(InterruptedError):
+        read_fallback()
+    assert observed == ['Alt 1']
+
+    # A clean explicit retry retains all old descriptions in their original order.
+    state.update(armed=False, requested=False)
+    observed.clear()
+    result = read_fallback()
+    assert result['chapters'][0]['image_descriptions'] == [
+        f'Alt {index}' for index in range(1, 10_001)
+    ]

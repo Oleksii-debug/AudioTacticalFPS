@@ -55,9 +55,15 @@ def _warnings(value, *, limit=1000, cancelled=lambda: False):
     return _labels(value, limit=1024, cancelled=cancelled)
 
 
-def _descriptions(entries):
+def _descriptions(entries, *, cancelled=lambda: False):
     # Keep authored alternatives separate from the extracted quotation text.
-    return [text for _, text in entries if text.strip()]
+    descriptions = []
+    for _, text in entries:
+        _check_cancelled(cancelled)
+        if text.strip():
+            descriptions.append(text)
+    _check_cancelled(cancelled)
+    return descriptions
 
 
 def _navigation(value, *, cancelled=lambda: False):
@@ -247,7 +253,7 @@ def _fallback(chapters, warnings, descriptions, shapes, *, cancelled=lambda: Fal
         _check_cancelled(cancelled)
         records.append(dict(ordinal=chapter.position, title=chapter.title, member=chapter.resource,
             linear=chapter.linear, characters=shape[4], text_sha256=shape[5], headings=[],
-            warnings=[], image_descriptions=_descriptions(entries)))
+            warnings=[], image_descriptions=_descriptions(entries, cancelled=cancelled)))
     warnings = list(warnings)
     if 'embedded_contents_unavailable' not in warnings:
         warnings.append('embedded_contents_unavailable')
@@ -312,7 +318,7 @@ def _selected(app, db, workspace, edition, revision, *, authorized_topic, cancel
             if (record['ordinal'], record['title'], record['member'], record['linear'],
                     record['image_descriptions']) != (
                     chapter.position, chapter.title, chapter.resource, chapter.linear,
-                    _descriptions(entries)):
+                    _descriptions(entries, cancelled=cancelled)):
                 raise ValueError('Electronic-book contents differ from their section index.')
     else:
         book = _fallback(chapters, warnings, descriptions, shapes, cancelled=cancelled)

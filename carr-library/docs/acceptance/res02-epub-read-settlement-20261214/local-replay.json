@@ -2,8 +2,8 @@
   "date": "2026-12-14",
   "scope": "D02-A / D16-A: EPUB metadata cancellation and successful read-context settlement; no new CEU",
   "base": "94d56ced36757ad4b8c65341c0cc962821c4ed8e",
-  "source_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
-  "test_blob": "be70e41d9a6c1dbb8c67de7bd82bff21fda3b482",
+  "source_blob": "eb2f374ac8d93f8ea4897f7f522fcae849bcb86e",
+  "test_blob": "3850ba2d73fd0feeaa9fba320cbfcdb7b8886331",
   "local": {
     "runtime": "CPython 3.13.5, Linux; exact extracted functions and metadata validator; controlled selection/read-context boundary; actual read-only Unicode-path SQLite file with two revisions",
     "baseline": {
@@ -33,9 +33,27 @@
       "open and chapter delivery Stop after context close",
       "historical row Stop precedes geometry diagnostic",
       "close-only failure identity retained and normal retry",
-      "original SQLite bytes unchanged, PRAGMA integrity_check ok"
+      "original SQLite bytes unchanged, PRAGMA integrity_check ok",
+      "legacy EPUB fallback observes Stop between retained image descriptions; explicit retry retains all 10,000 descriptions in order"
     ],
-    "limitations": "First replay harness had an unbound class fixture variable; corrected harness rerun on both unchanged and fixed slices. Full repository source suite, Windows, actual NVDA, physical and final release NOT_RUN."
+    "limitations": "First replay harness had an unbound class fixture variable; corrected harness rerun on both unchanged and fixed slices. Full repository source suite, Windows, actual NVDA, physical and final release NOT_RUN.",
+    "legacy_fallback_stop": {
+      "runtime": "CPython 3.13.5 Linux; isolated exact _descriptions/_fallback loop semantics; navigation delivery stubbed",
+      "baseline": {
+        "descriptions_processed_before_stop": 10000,
+        "result": "Stop observed only after full legacy description conversion"
+      },
+      "fixed": {
+        "descriptions_processed_before_stop": 1,
+        "result": "Stop observed before second description"
+      },
+      "explicit_retry": {
+        "descriptions_retained": 10000,
+        "order": "unchanged",
+        "result": "PASS"
+      },
+      "limitations": "Fragment-level proof only; not full _navigation, LibraryApp, Windows, NVDA or strict source CI. The committed regression invokes the actual _fallback and _navigation path."
+    }
   },
   "qualification": "Existing res02-source-reading.yml selects test_res02_epub_contents_admission.py, branch resonance/res02-source-*; no workflow modification or duplicate dispatch."
 }
