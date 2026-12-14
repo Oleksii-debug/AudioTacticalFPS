@@ -185,24 +185,29 @@ class QueryActions:
                 return False
             return True
 
+        def reviewed_definition():
+            if not deliverable():
+                return False
+            definition = manager.get(expected.id)
+            if not deliverable():
+                return False
+            if definition != expected:
+                frame.report(tr('The saved search changed. Run its current definition again.'))
+                return False
+            return True
+
         def complete(rows):
             nonlocal settled
             if settled:
                 return
             settled = True
-            if not deliverable():
+            if not reviewed_definition():
                 return
             from .desktop_app import format_topic_results
             presentation = format_topic_results(rows, tr=tr)
-            if not deliverable():
-                return
-            definition = manager.get(expected.id)
-            # Formatting and the last SQLite read/cleanup may settle after
-            # Stop, a scope change or an edit of this saved definition.
-            if not deliverable():
-                return
-            if definition != expected:
-                frame.report(tr('The saved search changed. Run its current definition again.'))
+            # Another editor may commit while the formatter is running. Recheck
+            # the definition and delivery scope at the final presentation boundary.
+            if not reviewed_definition():
                 return
             self.dialogs.show(frame, expected.name, presentation)
             if current():

@@ -189,6 +189,7 @@ def test_busy_or_missing_topic_manager_never_opens_dialog(setup):
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('boundary', ['read_stop', 'read_scope', 'read_close',
+                                     'final_read_stop', 'final_read_scope', 'final_read_close',
                                      'format_stop', 'format_scope', 'normal'])
 def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monkeypatch, language, boundary):
     from contextlib import contextmanager
@@ -225,11 +226,17 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
         elif boundary.endswith('_close'):
             frame._closing = True
 
+    read_count = 0
+
     @contextmanager
     def observed_read(*args, **kwargs):
+        nonlocal read_count
         with read(*args, **kwargs) as db:
             yield db
-        interrupt()  # The real SQLite read has completely settled.
+        read_count += 1
+        target_read = 2 if boundary.startswith('final_read_') else 1
+        if read_count == target_read:
+            interrupt()  # The real SQLite read has completely settled.
 
     def observed_format(*args, **kwargs):
         value = formatter(*args, **kwargs)
@@ -237,7 +244,7 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
         return value
 
     with monkeypatch.context() as patch:
-        if boundary.startswith('read_'):
+        if boundary.startswith(('read_', 'final_read_')):
             patch.setattr(frame.library, 'read', observed_read)
         elif boundary.startswith('format_'):
             patch.setattr(sys.modules['carr_library.ui.desktop_app'], 'format_topic_results', observed_format)
