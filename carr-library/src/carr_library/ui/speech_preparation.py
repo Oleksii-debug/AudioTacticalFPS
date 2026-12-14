@@ -194,6 +194,8 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self.alive, self.busy, self.close_requested = True, False, False
             self.proposal = self.applied = self.reviewed_form = None
             self.preview_request = None
+            self._close_attempts = 0
+            self._native_closing = self._close_request_active = False
             try:
                 self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
                 guard()
@@ -303,17 +305,18 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             if not self.alive:
                 return
             speech = self.mode.GetSelection() == 1
-            self.mode.Enable(not self.busy)
-            self.scope.Enable(not self.busy)
+            editable = not self.busy and not self.close_requested
+            self.mode.Enable(editable)
+            self.scope.Enable(editable)
             for control in (self.locale, self.numbers, self.decimal, self.date_format,
                             *self.expansions.values(), *self.structures.values()):
-                control.Enable(not self.busy and speech)
+                control.Enable(editable and speech)
             for key, button in self.buttons.items():
-                button.Enable(not self.busy)
+                button.Enable(editable)
             self.buttons['close'].Enable(True)
-            self.buttons['cancel'].Enable(self.busy)
-            self.buttons['apply'].Enable(not self.busy and self.proposal is not None and self.proposal.result.changed)
-            self.buttons['undo'].Enable(not self.busy and self.applied is not None)
+            self.buttons['cancel'].Enable(self.busy and not self.close_requested)
+            self.buttons['apply'].Enable(editable and self.proposal is not None and self.proposal.result.changed)
+            self.buttons['undo'].Enable(editable and self.applied is not None)
 
         def form(self):
             return (self.mode.GetSelection(), self.locale.GetSelection(), self.scope.GetSelection(),
@@ -340,7 +343,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 date_format=('iso', 'locale')[dates], **dict(expansions), **selected_structures)
 
         def stopping(self):
-            return not self.alive or cancel.is_set() or stopped()
+            return not self.alive or self.close_requested or cancel.is_set() or stopped()
 
         def invalidate(self):
             self.proposal = self.reviewed_form = None
@@ -349,19 +352,22 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 self.after.ChangeValue('')
 
         def on_change(self, event=None):
-            if self.alive and not self.busy:
+            if self.alive and not self.busy and not self.close_requested:
                 self.invalidate()
                 self.controls()
 
         def begin(self, work, done):
-            if self.busy or not self.alive:
+            if self.busy or not self.alive or self.close_requested:
                 return
             cancel.clear()
             self.busy = True
             self.controls()
+            if not self.alive or self.close_requested:
+                self.busy = False
+                return
             def completed(value):
                 self.busy = False
-                if not self.alive:
+                if not self.alive or self.close_requested:
                     return
                 try:
                     if self.stopping():
@@ -373,11 +379,14 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 self.controls()
             def failed(error):
                 self.busy = False
-                if self.alive:
+                if self.alive and not self.close_requested:
                     self.report(error)
                     self.controls()
             try:
                 guard()
+                if not self.alive or self.close_requested:
+                    self.busy = False
+                    return
                 if run(work, completed, on_failed=failed) is False:
                     failed('Finish or cancel the current reader operation first.')
             except Exception as exc:
@@ -453,12 +462,14 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self.on_preview(event, stress=True)
 
         def on_apply(self, event=None):
-            if self.busy or not self.alive or self.proposal is None:
+            if self.busy or not self.alive or self.close_requested or self.proposal is None:
                 return
             try:
                 guard()
                 if self.form() != self.reviewed_form or capture() != self.proposal.snapshot:
                     raise ValueError('The reading copy, selection or choices changed. Preview again.')
+                if not self.alive or self.close_requested:
+                    return
                 proposal = self.proposal
                 if not proposal.result.changed:
                     raise ValueError('The proposed passage is unchanged.')
@@ -470,10 +481,12 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self.controls()
 
         def on_undo(self, event=None):
-            if self.busy or not self.alive or self.applied is None:
+            if self.busy or not self.alive or self.close_requested or self.applied is None:
                 return
             try:
                 guard()
+                if not self.alive or self.close_requested:
+                    return
                 warning = undo(self.applied)
                 self.applied = None
                 self.invalidate()
@@ -483,29 +496,68 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             self.controls()
 
         def on_cancel(self, event=None):
-            if self.alive and self.busy:
+            if self.alive and self.busy and not self.close_requested:
                 cancel.set()
                 self.report('Cancelling preview; waiting for the existing worker to settle.')
 
         def finish_close(self):
-            if self.alive:
-                self.alive = False
-                cancel.set()
-                if self.IsModal():
+            if not self.alive:
+                return True
+            if self._native_closing:
+                return False
+            self.close_requested = True
+            cancel.set()
+            self._native_closing = True
+            self._close_attempts += 1
+            try:
+                self.controls()
+                if self.alive and self.IsModal():
                     self.EndModal(wx.ID_CANCEL)
+            except Exception as exc:
+                # Session work is already retired; keep only the live native
+                # close path available until dismissal is actually acknowledged.
+                self.report(exc)
+                return not self.alive
+            else:
+                self.alive = False
+                return True
+            finally:
+                self._native_closing = False
 
         def on_close(self, event=None):
             if not self.alive:
                 return
-            self.close_requested = True
-            cancel.set()
-            allowed = request_close() if request_close is not None else not self.busy
-            if not allowed:
-                self.report('Waiting for the current text preview to finish cancellation.')
+
+            def veto():
                 if event is not None and callable(getattr(event, 'CanVeto', None)) and event.CanVeto():
                     event.Veto()
+
+            if self._close_request_active or self._native_closing:
+                veto()
                 return
-            self.finish_close()
+            self.close_requested = True
+            cancel.set()
+            self._close_request_active = True
+            try:
+                self.controls()
+                if not self.alive:
+                    return
+                attempts = self._close_attempts
+                allowed = request_close() if request_close is not None else not self.busy
+                if not self.alive:
+                    return
+                if not allowed:
+                    self.report('Waiting for the current text preview to finish cancellation.')
+                elif attempts == self._close_attempts:
+                    # The session may already have called finish_close during
+                    # request_close. A failed attempt requires an explicit retry.
+                    self.finish_close()
+            except Exception as exc:
+                self.report(exc)
+            finally:
+                self._close_request_active = False
+                if self.alive:
+                    veto()
 
         def on_destroy(self, event):
             if event.GetId() == self._native_id:

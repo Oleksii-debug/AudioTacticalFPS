@@ -87,6 +87,8 @@ jobs:
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
           mkdir -p ci-results/res07-source
+          git rev-parse HEAD > ci-results/res07-source/tokenization-source-sha.txt
+          git rev-parse HEAD:carr-library > ci-results/res07-source/tokenization-product-tree-sha.txt
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch' --junitxml=ci-results/res07-source/tokenization-stop.xml
           python - <<'PY'
           import xml.etree.ElementTree as ET
@@ -111,6 +113,7 @@ jobs:
       - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
           missing=()
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             missing+=(ffmpeg)
@@ -122,9 +125,19 @@ jobs:
             missing+=(espeak-ng)
           fi
           if (( ${#missing[@]} )); then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+            # These fixture packages are in Ubuntu's signed archive, not vendor feeds.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            test -f "$ubuntu_sources" && test -s "$ubuntu_sources" || {
+              echo 'The Ubuntu runner is missing its official APT source list.' >&2
+              exit 2
+            }
+            apt_sources=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${apt_sources[@]}" -o APT::Update::Error-Mode=any update -q
+            sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends "${missing[@]}"
           fi
+          for tool in ffmpeg ffprobe espeak espeak-ng; do
+            command -v "$tool" >/dev/null
+          done
           dpkg-query -W ffmpeg espeak espeak-ng || true
       - name: Generate and verify actual synthetic English fixture audio and video
         if: runner.os == 'Linux'
@@ -161,6 +174,18 @@ jobs:
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_batch_observations.py -k real_mov_pcm_video_batch
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'real_video_repeatability or video_corrupt_bytes_rejected'
+
+      - name: Retain strict tokenization Stop case receipts
+        if: ${{ always() && !cancelled() && hashFiles('carr-library/ci-results/res07-source/tokenization-stop.xml') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-tokenization-stop-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            carr-library/ci-results/res07-source/tokenization-stop.xml
+            carr-library/ci-results/res07-source/tokenization-source-sha.txt
+            carr-library/ci-results/res07-source/tokenization-product-tree-sha.txt
+          if-no-files-found: error
+          retention-days: 14
 
   production-source:
     strategy:

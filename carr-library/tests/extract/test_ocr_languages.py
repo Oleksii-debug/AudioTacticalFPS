@@ -527,3 +527,69 @@ def test_automatic_preset_survives_real_backup_without_enabling_execution(tmp_pa
     assert models.load_presets(target)[0]['automatic_languages'] is True
     assert models.load_presets(target)[0]['languages'] == 'eng+ukr+slk'
     assert app.assets.resolve(source['asset']).read_bytes() == original
+
+
+@pytest.mark.parametrize('fault', [InterruptedError, TimeoutError])
+def test_inventory_child_observes_stop_after_capture_files_close(monkeypatch, fault):
+    # Use a real child and file-backed capture, not a Popen double. Deliver the
+    # failure from the observer after the capture descriptor actually closes.
+    raw = report('eng', 'ukr')
+    native = SimpleNamespace(executable=sys.executable, root=None,
+        command=lambda args: [sys.executable, '-B', '-c', f'import sys; sys.stdout.buffer.write({raw.encode()!r})'])
+    real_temporary = models.tempfile.TemporaryFile
+    closed = []
+    failure = fault('late inventory observation')
+    stopped = True
+
+    class CaptureFile:
+        def __init__(self, *args, **kwargs):
+            self.file = real_temporary(*args, **kwargs)
+        def __enter__(self):
+            return self.file
+        def __exit__(self, *args):
+            self.file.close()
+            closed.append(self.file.closed)
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', CaptureFile)
+    def remaining():
+        if stopped and closed:
+            raise failure
+        return 2
+
+    with pytest.raises(fault) as caught:
+        models._capture(native, '--list-langs', remaining)
+    assert caught.value is failure and closed == [True, True]
+    stopped = False
+    assert models._capture(native, '--list-langs', remaining) == raw
+    assert closed == [True, True, True, True]
+
+
+@pytest.mark.parametrize('option', ['--version', '--list-langs'])
+@pytest.mark.parametrize('malformed', [False, True])
+def test_discovery_settles_returned_capture_before_classification(monkeypatch, option, malformed):
+    native = SimpleNamespace(executable='selected local engine', root=None,
+        portable=False, languages=('eng', 'ukr'), manifest_sha256=None,
+        assert_unchanged=Mock(), command=lambda args: args)
+    monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', Mock(return_value=native))
+    stopped = False
+    armed = True
+    calls = []
+
+    def capture(runtime, selected, remaining):
+        nonlocal stopped
+        calls.append(selected)
+        if armed and selected == option:
+            stopped = True
+            if malformed:
+                return 'invalid native report'
+        return 'tesseract 5.5.0\n' if selected == '--version' else report('eng', 'ukr')
+
+    monkeypatch.setattr(models, '_capture', capture)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        models.discover_languages(cancelled=lambda: stopped)
+    assert calls == (['--version'] if option == '--version' else ['--version', '--list-langs'])
+    native.assert_unchanged.assert_not_called()
+    stopped, armed = False, False
+    result = models.discover_languages(cancelled=lambda: stopped)
+    assert result.codes == ('eng', 'ukr') and result.engine_version == 'tesseract 5.5.0'
+    native.assert_unchanged.assert_called_once()
