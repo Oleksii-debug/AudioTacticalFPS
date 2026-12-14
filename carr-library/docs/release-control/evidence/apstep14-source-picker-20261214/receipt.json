@@ -1,0 +1,146 @@
+{
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-1:14",
+  "scope": "D09-A finite actual LibraryApp source selection with persisted library and original assets; controlled wx and worker delivery boundary; no whole-repository, native Windows, model or CEU promotion",
+  "newly_accepted_ceu": 0,
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "live_receiver": "0367578a18e9d7f28ece8bee532b45c076167a33",
+  "pr": 4151,
+  "pr_head": "ec33b5c1178477f696ef4f927dc3c082417e3fbf",
+  "prior_head": "e32ca60c636af7cb303f485616508a24aa97346d",
+  "pr_reported_base": "739403c5c1aa37eb378b0fe4a9900665b5577e18",
+  "actual_merge_base": "f7f5327e5c35af716d027152ca84913878508af3",
+  "comparison": {
+    "ahead": 3,
+    "behind": 98,
+    "changed_paths": 6
+  },
+  "archive": {
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "source_tree": "55012f3065306be0b99fb57219e7b426909f646a",
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "zip_crc": "PASS",
+    "wheel_crc": "PASS",
+    "overlay": "Extract historical wheel in two isolated trees; replace only ui/translation_sources.py with exact old/new blobs, verify Git SHA-1; no new install or delivery."
+  },
+  "source_blobs": {
+    "baseline": "87c0c3c67330df17f10f055d9498960ced0f3e2f",
+    "fixed": "1d211f3d582dcdd1381ef5f7e18e945251b81015",
+    "receiver": "f2e1e8eb859f2aea47383e6ccde8a56cbff5a1c8",
+    "consumer": "ce841731a5ccf7cc7cd5fe7c35a862787b98734a",
+    "tests": "8559e3033e71c51791b0f04ad661109505e3a20a",
+    "locale_tests": "ad2260230db50e82ff64408a5e4a47652a4529ad",
+    "workflow": "999e522a4aa2b667788ba60832bfcfd069eee488"
+  },
+  "identity": {
+    "pr_source_subtree": "9a321e7fbd54e41c03638216cd82ca03998723f1",
+    "receiver_source_subtree": "6ee761a95e981bc9fa0f9a3f373b71ec1cb42e24",
+    "both_nontruncated": true,
+    "imported_modules": 74,
+    "all_fixed_imports_match_pr": true,
+    "receiver_matching_imports": 73,
+    "only_receiver_mismatch": "ui/translation_sources.py (pending patch)",
+    "baseline_fixed_manifest_delta": "only ui/translation_sources.py",
+    "baseline_imports_sha256": "b480ef38240cacf07dbcd0ca3e9c735ee6d13d39e74667d22b80dbcfbb484c0f",
+    "fixed_imports_sha256": "601543600e589be2ff3a8cd3270e543a279dd542930dad609188a5176a71eba9",
+    "four_existing_changed_path_preimages_equal_merge_base_on_live_receiver": true
+  },
+  "execution": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "test_fixture_slice": {
+      "characters": 2646,
+      "fnv1a32": "fbd596f6",
+      "sha256": "80d3028c0bc7784c63cc0d2fa250f9e04fe975a457009b5b826a10052632f4f1"
+    },
+    "exact_test_tail": {
+      "characters": 6724,
+      "fnv1a32": "d508059b",
+      "sha256": "1460e0c096fb4d8bccf03afbc97e784c96fccb0bed54de64cd68e86772682617"
+    },
+    "harness_sha256": "4ee5b542482cec9e7c6bf219b22905482f0039ee0d26e923fce4b8a4b00ba020",
+    "harness_description": "Exact Control/picker fixture from class Control through next test boundary; exact suffix from test_source_capture_keeps_retained_selection_until_native_accept_succeeds decorator to EOF; import only dependencies required by extracted cases. Actual LibraryApp, SQLite and retained assets. Source repository module as a whole NOT_RUN locally.",
+    "baseline": {
+      "exit": 1,
+      "pass": 6,
+      "fail": 8,
+      "skip": 0,
+      "log_sha256": "cf97e14242383f6ab256318f664a06be88ad3c41a9d481830a5486f690ba8368",
+      "junit_sha256": "9a7d1641d8775cb1c88f93c9a056d4ce16be51cc4c63040881c425bda723ecdd",
+      "failed_cases": [
+        "failed_close_retains_selection_for_retry[close-en]",
+        "failed_close_retains_selection_for_retry[close-uk]",
+        "failed_close_retains_selection_for_retry[accept-en]",
+        "failed_close_retains_selection_for_retry[accept-uk]",
+        "accept_cannot_be_reentered_by_close[en]",
+        "accept_cannot_be_reentered_by_close[uk]",
+        "close_owns_reentrant_capture_completion[True-en]",
+        "close_owns_reentrant_capture_completion[True-uk]"
+      ]
+    },
+    "corrected": {
+      "exit": 0,
+      "pass": 14,
+      "fail": 0,
+      "skip": 0,
+      "log_sha256": "1141260be80eb4914b716bc9d57f6b35733ee9bbe48d790fadc027d19655652b",
+      "junit_sha256": "fd1fbc64f9daee7ebb7b780e050e3cf591c3d449e97800c592b5e93ddd6e9b9d",
+      "primary_junit": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites name=\"pytest tests\"><testsuite name=\"pytest\" errors=\"0\" failures=\"0\" skipped=\"0\" tests=\"14\" time=\"1.637\" timestamp=\"2026-12-14T04:22:15.959806+00:00\" hostname=\"e03690e36e7e\"><testcase classname=\"test_exact_cases\" name=\"test_source_capture_keeps_retained_selection_until_native_accept_succeeds[en]\" time=\"0.241\" /><testcase classname=\"test_exact_cases\" name=\"test_source_capture_keeps_retained_selection_until_native_accept_succeeds[uk]\" time=\"0.145\" /><testcase classname=\"test_exact_cases\" name=\"test_source_picker_returns_only_native_confirmed_capture[False]\" time=\"0.086\" /><testcase classname=\"test_exact_cases\" name=\"test_source_picker_returns_only_native_confirmed_capture[True]\" time=\"0.080\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_failed_close_retains_selection_for_retry[close-en]\" time=\"0.049\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_failed_close_retains_selection_for_retry[close-uk]\" time=\"0.054\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_failed_close_retains_selection_for_retry[accept-en]\" time=\"0.078\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_failed_close_retains_selection_for_retry[accept-uk]\" time=\"0.082\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_accept_cannot_be_reentered_by_close[en]\" time=\"0.085\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_accept_cannot_be_reentered_by_close[uk]\" time=\"0.080\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_close_owns_reentrant_capture_completion[False-en]\" time=\"0.077\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_close_owns_reentrant_capture_completion[False-uk]\" time=\"0.077\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_close_owns_reentrant_capture_completion[True-en]\" time=\"0.116\" /><testcase classname=\"test_exact_cases\" name=\"test_source_modal_close_owns_reentrant_capture_completion[True-uk]\" time=\"0.109\" /></testsuite></testsuites>",
+      "primary_log": "..............                                                           [100%]\n14 passed in 1.65s\n"
+    },
+    "older_archive_crosscheck": "Same 14 cases with artifact16712115607 yielded 8 FAIL/6 PASS ->14 PASS; not additional unique cases. Newer artifact selected for exact import-closure identity.",
+    "checks": "Reopen persisted LibraryApp, original assets byte-for-byte unchanged, exact source text/range/positions, retry after failed dismissal, reentrant completion owner, explicit accept/close, both language settings. No schema or storage format diff; migration not needed for this modal-only patch."
+  },
+  "live_integration": {
+    "consumer": "ui/translation_dialog.py choose_documents imports choose_translation_sources at runtime and admits non-None only with current selection snapshot; same consumer blob on both refs. Existing strict context workflow explicitly selects test_translation_structure.py and locale module; exact checkout PR head. No orphan product path or unselected tests in this scope.",
+    "previous_windows_context": {
+      "sha": "e32ca60c636af7cb303f485616508a24aa97346d",
+      "run": 49204968945,
+      "job": 151370991829,
+      "status": "PASS_HISTORICAL_ONLY",
+      "prior_report": "401 PASS; exact old checkout and module PASS logs reconfirmed"
+    },
+    "current_jobs": {
+      "49211029645": [
+        151390531612,
+        151390531937
+      ],
+      "49211029665": [
+        151390532147,
+        151390532425
+      ]
+    },
+    "current_status": "All four queued at last read; current full gate NOT_RUN. Do not merge before terminal required receipts. Current natural product run49211179652 at live receiver completed cancelled, not PASS; old cancelled49204833422 also not PASS."
+  },
+  "release": {
+    "elected_candidate": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "holder": "res14/receive-product-privacy-https-20261208 (historical #3307 merged)",
+    "owner_package_source": "18f265c072902911fa447387c6d0ae35bea57207",
+    "owner_bootstrap": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+    "owner_package": "Resonance_Setup_18f265c.zip",
+    "owner_package_sha256": "ebeabdb11fcea4fda6133c21b5fa08a57bc393ee91f2065c500e6e4d48d4aac9",
+    "release_status": "IN_PROGRESS",
+    "D09_A": "historical DONE unchanged",
+    "D09_B": "IN_PROGRESS independent bilingual quality",
+    "D09_C": "BLOCKED physical Windows/accessibility/quality",
+    "D17_B": "IN_PROGRESS",
+    "D17_C": "BLOCKED; no signed release or current native installed claim"
+  },
+  "next_actions": [
+    {
+      "pr": 4151,
+      "action": "Consume existing exact context/framing runs above on both OS; require full strict original 11 context modules, test_translation_structure.py expected 23 cases including all ten new cases, locale module 25, zero FAIL/SKIP, framing success. If local source replay required, run from carr-library: PYTHONPATH=src python -m pytest -q tests/ui/test_translation_structure.py -k 'source_modal_ or source_capture_keeps_retained_selection_until_native_accept_succeeds or source_picker_returns_only_native_confirmed_capture' ; expect 14 PASS. Then recheck fresh receiver preimages/material imports/consumer and normal expected-head merge into #2204."
+    },
+    {
+      "pr": 4162,
+      "action": "Separate existing terminology acceptance; consume exact wire49205803787 and framing49205803680; no duplicate dispatch."
+    },
+    {
+      "pr": 4155,
+      "action": "Separate citation regeneration; consume exact run49204722459 both OS and preserve modal/backend cases; fresh receiver preimages before reception."
+    }
+  ],
+  "limits": "The local extracted wheel is not a new qualified installed candidate. Actual CI, native wx/NVDA, provider model quality, signed release remain pending. No new PR, workflow or production commit in this audit."
+}
