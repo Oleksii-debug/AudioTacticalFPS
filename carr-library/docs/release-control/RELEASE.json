@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:42:32.746Z",
+  "updated_utc": "2026-12-14T15:43:00Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP22 (2026-12-14T15:29:30Z): Live receiver 9161bd33 remains the target. The previous full Source+Installed run 49307245062 is now CANCELLED; the queued product run 49321028423 is on PR head dee3 and is not receiver acceptance. D11 #4350 exact source/product routes are pending/queued and a three-stage cleanup-note preservation defect is recorded; #4351 is closed and #4352 supersedes it. D15 #4308 has a confirmed close-only test assertion defect, and D16 #4349 has a post-synthesis voice-identity gap. No branch mutation while exact runs are pending/queued, no duplicate dispatch, no CEU promotion; consume existing runs, inspect all job logs/JUnit/artifacts, then apply fixes on exact successors and requalify.\n\nAPSTEP26 (2026-12-14T15:30:35.127Z): live #2204 receiver advanced to 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa / tree 85e029a39a6aaf243b7254ad43ca56f67957cbbf via the RES-07 merge; 11 commits ahead of prior 9161bd3, 4 changed paths. The full product run 49321064000 is PENDING with zero jobs on first parent 277857a and is not current-head evidence; 49307245062 on 9161bd3 is CANCELLED with zero jobs. Current-head source-only parent admission 49321095437 is QUEUED (final build/install NOT_RUN). P8 runs 49289548082 and 49263650054 remain QUEUED. No current-head full product qualification; do not mutate receiver, reseal P8, or promote D17-B/D17-C until exact gates and preimages are rechecked.",
+  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on fresh receiver 45d5 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -10444,5 +10444,61 @@
     },
     "next_action": "Continue D17-B only from the exact existing donor runs 49289548082 and 49263650054; both are QUEUED with no jobs created. After terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before composing the P8-only delta. Consume #4355 run 49321549959 for the package-origin source/installed gate; keep D03-B #4354 separate on run 49320721252.",
     "validator_blob_sha": "513e931b8279b21e9abaedc9f48cde0895162474"
+  },
+  "latest_apstep23": {
+    "at": "2026-12-14T15:43:00Z",
+    "D11A_receiver_rebase": {
+      "pr": 4350,
+      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "head_sha": "f3eaeb917059081b69f31978b7254479797a5abe",
+      "current_receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "receiver_ahead_by": 11,
+      "receiver_behind_by": 0,
+      "preimages": "8 existing paths identical between old base and current receiver; new catalog/_progress.py is additive; no overlap with receiver's 4 paths",
+      "exact_runs": [
+        49323424226,
+        49323442414,
+        49323442328,
+        49323424263
+      ],
+      "status": "PENDING_OR_QUEUED",
+      "integration": "After exact CI pass, compose #4350 and #4352 workflow selectors once on fresh receiver; receive #4342/#4344 after exact source pass and add their tests to PRODUCT_REQUIRED_SUITES."
+    },
+    "D17B_provider_fixtures": {
+      "pr": 4356,
+      "base_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "head_sha": "51b6a0f1067819058903be645dc1407577f690b9",
+      "exact_runs": [
+        49321784903,
+        49321784489,
+        49321784622
+      ],
+      "status": "QUEUED",
+      "changed_paths": [
+        "carr-library/tests/assistant/test_res09_local_header_budget.py",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py"
+      ],
+      "preimages": [
+        "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+        "43be96c8e71d16bde7becfad1f57418742352f16"
+      ],
+      "postimages": [
+        "d70324489aa51a3246140f248e76cdd27557dea6",
+        "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+      ],
+      "source_contract": "ProviderProfile.capabilities is mandatory; test fixture capabilities now match translation/LLM adapters; 52/52 bounded fragment replay is not repository CI.",
+      "installed_selector_gap": "Both test modules are absent from PRODUCT_REQUIRED_SUITES; add them in the composed receiver workflow and rerun full Source+Installed.",
+      "comments": [
+        7704591974,
+        7704642477
+      ]
+    },
+    "D17B_publication_origin_review": {
+      "pr": 4355,
+      "exact_run": 49321549959,
+      "status": "QUEUED",
+      "installed_origin": "ci_check --installed imports/validates carr_library in the same interpreter before pytest; test resolves installed file_publication.py; source mode uses checkout.",
+      "comment": 7704590903
+    }
   }
 }
