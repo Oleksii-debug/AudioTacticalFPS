@@ -527,5 +527,5 @@ def test_explicit_temporal_preposition_and_adverb_labels_are_not_names(label):
 
 
 def test_may_remains_a_valid_single_word_character_name():
-    proposal = suggest('May said: “Open the gate.”\\n“Open the gate.” said May.')
+    proposal = suggest('May said: “Open the gate.”\n“Open the gate.” said May.')
     assert tuple(turn.review_role for turn in proposal.turns) == ('May', 'May')
