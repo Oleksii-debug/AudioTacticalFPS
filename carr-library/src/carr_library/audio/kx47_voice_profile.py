@@ -4,12 +4,11 @@ from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
 import wave
 from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
-from .cleanup import AudioCleanupPending
+from .cleanup import AudioCleanupPending, PrivateScratchDirectory, retain_failed_private_stage
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
                    publish_noreplace, regular_file, sha256_file, verified_reader)
@@ -20,14 +19,14 @@ from .model_manifest import _digest_snapshot, digest_file, local_path
 @contextmanager
 def _retained_stage(*, prefix, directory):
     """Keep private scratch until its existing native owner confirms shutdown."""
-    stage = TemporaryDirectory(prefix=prefix, dir=directory)
+    stage = PrivateScratchDirectory(prefix=prefix, dir=directory)
     retained = False
     primary = None
     try:
         yield stage.name
     except AudioCleanupPending as exc:
         retained = True
-        exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+        exc.cleanup_owner.retain_private_stage(stage)
         raise
     except BaseException as exc:
         primary = exc
@@ -37,6 +36,7 @@ def _retained_stage(*, prefix, directory):
             try:
                 stage.cleanup()
             except Exception:
+                retain_failed_private_stage(stage)
                 if primary is None:
                     raise
                 # Never turn a failed or cancelled voice operation into a
