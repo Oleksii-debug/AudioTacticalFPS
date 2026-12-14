@@ -366,5 +366,34 @@
       "next_action": "Preserve the accepted historical common candidate. Reconcile already-integrated native continuation 802546a and supplementary #3631 exact bilingual proof with material receiver dependencies before successor election; do not reimplement or rerun the superseded pagination branches without a concrete regression.",
       "updated_utc": "2026-12-09T13:40:54Z"
     }
-  ]
+  ],
+  "res15_catalog_read_cursor_cleanup_20261214": {
+    "status": "SOURCE_CI_PENDING",
+    "pr": 4311,
+    "branch": "resonance/res15-catalog-read-cursor-settlement-20261214",
+    "head_sha": "91fb3363fe7beec2082b1822a556dc9f1de4e5cb",
+    "source_blob": "e151b1670cc8de2b428a94f2cb20d54807df27ea",
+    "test_blob": "1c8bcc6238fc40f24653d75acdb9c6773f925b18",
+    "live_receiver_head_at_preflight": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "live_receiver_preimages": {
+      "carr-library/src/carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "carr-library/tests/catalog/test_read_views.py": "21cce0614ef41d8e4223f405424174fb4572bca0"
+    },
+    "natural_run": {
+      "id": 49285674606,
+      "status": "QUEUED",
+      "head_sha": "91fb3363fe7beec2082b1822a556dc9f1de4e5cb"
+    },
+    "superseded_run": {
+      "id": 49253603970,
+      "head_sha": "cb04eceba338a9cf49b0fa63287bf620983c8d6f",
+      "status": "QUEUED"
+    },
+    "scope": [
+      "ordinary cursor-close OSError preserves original read exception identity and adds cleanup note",
+      "KeyboardInterrupt/SystemExit/GeneratorExit from cursor.close propagate rather than being suppressed",
+      "real SQLite regression verifies cursor closes once, a second connection can commit, and retry returns the same scoped catalog result"
+    ],
+    "next_action": "Consume run 49285674606 on exact head 91fb3363fe7beec2082b1822a556dc9f1de4e5cb. Then re-read current receiver preimages and compose only these two paths onto the latest receiver using expected-head update; do not merge this stale branch directly. No CEU promotion or installed/NVDA acceptance."
+  }
 }

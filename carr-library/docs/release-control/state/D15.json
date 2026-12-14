@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T12:20:58Z",
+  "updated_utc": "2026-12-14T12:30:39.636Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11026,5 +11026,37 @@
     "compatibility": "D15-A/B/C DONE retained; no common-candidate election or whole CEU closure.",
     "updated_utc": "2026-12-14T12:20:58Z",
     "new_done_ceu_ids": []
+  },
+  "res15_merge_history_payload_inventory_20261214": {
+    "status": "SOURCE_CI_PENDING",
+    "pr": 4318,
+    "branch": "resonance/res15-merge-history-stop-20261214-apstep5",
+    "head_sha": "bb57271da0ebe4329e5f82c7fdca091e09ffce16",
+    "source_blob": "5be404f54bd59ac79dd45dc33bddc28c146c7bf9",
+    "test_blob": "f832506543450be6b44eeb25dbc8ae9e1ca80f2b",
+    "live_receiver_head_at_preflight": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "live_receiver_preimages": {
+      "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+      "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
+    },
+    "superseded_runs": [
+      {
+        "id": 49259123797,
+        "head_sha": "bbff7138af08c57716b52af4564eaaa37eddb85a",
+        "status": "QUEUED"
+      },
+      {
+        "id": 49259123909,
+        "head_sha": "bbff7138af08c57716b52af4564eaaa37eddb85a",
+        "status": "QUEUED"
+      }
+    ],
+    "exact_head_run": "NOT_OBSERVED",
+    "scope": [
+      "Stop after the first payload inventory entry prevents inspection of the next retained file",
+      "archive bytes remain identical after cancellation",
+      "a full retry returns the complete retained inventory"
+    ],
+    "next_action": "Await a natural two-OS source and reopened-library qualification on exact head bb57271da0ebe4329e5f82c7fdca091e09ffce16. Old-head runs 49259123797 and 49259123909 do not qualify this test-only successor. Recheck live receiver preimages before any reception; no CEU promotion."
   }
 }
