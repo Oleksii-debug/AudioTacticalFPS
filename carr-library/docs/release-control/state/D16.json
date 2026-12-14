@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:18:56.962Z",
+  "updated_utc": "2026-12-14T14:19:40Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2239,11 +2239,12 @@
     "change_applied": "LocalNotificationOutput._play now catches BaseException from player.close, retains the player handle and re-raises; _temporary sees non-quiescent output and retains the audio directory. This aligns process-control failures with the existing failed-close safety contract.",
     "exact_run": {
       "id": 49306921232,
-      "event": "pull_request",
-      "workflow": "RES-04 recording preview selection",
-      "head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
       "status": "queued",
-      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232"
+      "head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+      "jobs": {
+        "ubuntu": 151713741391,
+        "windows": 151713742014
+      }
     },
     "exact_jobs": [
       {
@@ -2259,11 +2260,18 @@
     ],
     "verified_scope": "GitHub source/test readback and exact PR event/run identity only. No CI PASS, native device test, audible output, physical keyboard, installed package, or NVDA evidence is claimed.",
     "blocker": "Exact dual-OS source run 49306921232 is queued, not PASS. Earlier run 49305402902 on head 0e271 is superseded. D16-B remains BLOCKED for physical keyboard, actual audio output and manual NVDA acceptance.",
-    "next_action": "Consume only run 49306921232 on exact head 7b08e7ec948c23f6c19325852b3707f4a48177c8. Require Ubuntu job 151713741391 and Windows job 151713742014 terminal PASS; inspect complete logs and JUnit for the full shared-progress suite, 16 suppression races, four immediate Resume cases, four delayed Resume cases, five settlement cases, and three native-close process-control cases, with zero failures/errors/skips. Then re-read current receiver head and both changed-file preimages, integrate by expected-head only if non-overlapping, and run the full product Source+Installed qualification on the resulting exact receiver SHA. Keep D16-B physical keyboard/audio/NVDA and D17-C signed-package gates separate and NOT_RUN.",
+    "next_action": "Consume exact run 49306921232 on head 7b08e7ec948c23f6c19325852b3707f4a48177c8; require Ubuntu 151713741391 and Windows 151713742014 PASS. Inspect complete logs/JUnit for 24 suppression cases, five settlement cases, three native-close process-control cases, and normal operation-progress consumer; zero failures/errors/skips. Current receiver #2204 has advanced to 9161bd33eb3e496c9def64c8a0f587ca9fcc41c2; both source/test preimages remain byte-identical to PR base 1043895. After exact CI PASS, re-read live head/preimages and merge only two productive paths by expected-head semantics; run exact full product Source+Installed qualification. Physical keyboard/audio/NVDA remains BLOCKED.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306921232"
-    ]
+    ],
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_preimages": {
+      "source": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "test": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
+      "match_original_base": true,
+      "receiver_advance": "6 commits / 0 behind; only RES-14 workflow + test paths changed, disjoint from notification source/test"
+    }
   },
   "res13_job_control_current_receiver_prepared_20261214": {
     "status": "PREPARED_EXACT_RECEIVER_COMMIT_NOT_INTEGRATED",
