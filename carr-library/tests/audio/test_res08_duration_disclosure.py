@@ -54,7 +54,8 @@ def test_prepared_report(fmt, language, wma, aac, prepared):
 def test_verified_report(codec, language, wma, aac, verified, frames):
     view = dialog(language)
     summary = dict(completed=1,total=1,outputs=[dict(path='Файл {raw} Ω',bytes=123,decoded_frames=47,codec=codec)])
-    m.MediaConversionDialog._verified(view,summary)
+    # This unit exercises presentation after the reviewed job is accepted.
+    m.MediaConversionDialog._verified(view, summary, current=lambda: True)
     msg = view.report.call_args.args[0]
     assert view.summary is summary
     row = view.outputs.SetItems.call_args.args[0][0]
@@ -64,6 +65,19 @@ def test_verified_report(codec, language, wma, aac, verified, frames):
     assert (aac in msg) is (codec == 'aac')
     if codec == 'wmav2':
         assert 'WAV' in msg and 'FLAC' in msg
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_stale_verified_report_does_not_replace_current_review(language):
+    view = dialog(language)
+    previous = dict(completed=1, total=2, outputs=[])
+    obsolete = dict(completed=2, total=2, outputs=[])
+    view.summary = previous
+    m.MediaConversionDialog._verified(view, obsolete, current=lambda: False)
+    assert view.summary is previous
+    view.outputs.SetItems.assert_not_called()
+    view.controls.assert_not_called()
+    view.report.assert_not_called()
 
 
 @pytest.mark.parametrize('boundary',['before_io','last_file','directory_recheck'])
