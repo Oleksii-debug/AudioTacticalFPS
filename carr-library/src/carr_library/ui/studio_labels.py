@@ -539,6 +539,8 @@ _UK = {
     'Stop playback': 'Зупинити відтворення',
     'Playback output device': 'Пристрій виведення звуку',
     'Windows default output': 'Типовий пристрій Windows',
+    'Playback device discovery is running; Windows default output remains selected.':
+        'Пошук пристроїв відтворення триває; типовий вихід Windows залишається вибраним.',
     'Playback output device; changes apply on the next Play': 'Пристрій виведення звуку; зміни діють з наступного відтворення',
     'Reload playback devices': 'Оновити список пристроїв відтворення',
     'Seek to seconds': 'Перейти до секунди',

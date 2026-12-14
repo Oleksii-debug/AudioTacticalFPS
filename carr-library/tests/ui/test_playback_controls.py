@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 import threading
+import time
 from types import SimpleNamespace
 import wave
 
@@ -812,4 +813,159 @@ def test_unadmitted_playback_copy_retains_failed_cleanup_until_reset(workspace, 
     assert value.player.native.plays[-1][0] == replacement.audio
     value.close()
     assert not replacement.audio.exists() and paths[0].read_bytes() == original_bytes
+
+def _audio_studio_inventory_dialog(studio_module, posted, posted_event, messages):
+    class Choice:
+        def __init__(self):
+            self.items = []
+            self.selection = None
+        def SetItems(self, values):
+            self.items = list(values)
+        def SetSelection(self, value):
+            self.selection = value
+
+    dialog = studio_module.AudioStudioDialog.__new__(studio_module.AudioStudioDialog)
+    def post(callback):
+        posted.append(callback)
+        posted_event.set()
+    dialog.wx = SimpleNamespace(CallAfter=post)
+    dialog.parent = SimpleNamespace(ui_language='en')
+    dialog.playback_device = Choice()
+    dialog.playback_device_ids = []
+    dialog.closed = False
+    dialog.close_pending = False
+    dialog._playback_inventory_generation = 0
+    dialog._playback_inventory_thread = None
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    return dialog
+
+
+def test_audio_studio_windows_inventory_is_daemon_and_returns_before_native_query(monkeypatch):
+    from carr_library.audio import playback as playback_module
+    from carr_library.ui import audio_studio as studio_module
+
+    monkeypatch.setattr(studio_module, '_PLAYBACK_CAPABILITIES_LOCK', threading.Lock())
+    started, release, posted_event = threading.Event(), threading.Event(), threading.Event()
+    posted, messages, worker_info = [], [], []
+
+    def inventory():
+        worker_info.append((threading.current_thread().daemon,
+                            threading.current_thread() is threading.main_thread()))
+        started.set()
+        release.wait(3)
+        return {'available': True, 'devices': [{'id': 7, 'name': 'Speakers'}]}
+
+    monkeypatch.setattr(playback_module, 'playback_capabilities', inventory)
+    dialog = _audio_studio_inventory_dialog(studio_module, posted, posted_event, messages)
+    timer = threading.Timer(0.5, release.set)
+    timer.daemon = True
+    timer.start()
+    worker = None
+    try:
+        started_at = time.monotonic()
+        studio_module.AudioStudioDialog.reload_playback_devices(dialog)
+        elapsed = time.monotonic() - started_at
+        worker = dialog._playback_inventory_thread
+        assert elapsed < 0.2
+        assert started.wait(1)
+        assert worker is not None and worker.daemon
+        assert worker_info == [(True, False)]
+        assert dialog.playback_device_ids == [None]
+        assert dialog.playback_device.items == ['Windows default output']
+        assert not posted_event.is_set()
+
+        release.set()
+        assert posted_event.wait(2)
+        posted.pop(0)()
+        assert dialog.playback_device_ids == [None, 7]
+        assert dialog.playback_device.items == ['Windows default output', 'Output 8: Speakers']
+        assert dialog.playback_device.selection == 0
+        assert dialog._playback_inventory_thread is None
+    finally:
+        release.set()
+        timer.cancel()
+        if worker is not None:
+            worker.join(timeout=1)
+
+
+def test_audio_studio_inventory_is_single_flight_and_discards_result_after_close(monkeypatch):
+    from carr_library.audio import playback as playback_module
+    from carr_library.ui import audio_studio as studio_module
+
+    monkeypatch.setattr(studio_module, '_PLAYBACK_CAPABILITIES_LOCK', threading.Lock())
+    started, release = threading.Event(), threading.Event()
+    first_posted = threading.Event()
+    first_callbacks, second_callbacks = [], []
+    first_messages, second_messages, calls = [], [], []
+
+    def inventory():
+        calls.append(threading.current_thread().name)
+        started.set()
+        release.wait(3)
+        return {'available': True, 'devices': [{'id': 2, 'name': 'Headphones'}]}
+
+    monkeypatch.setattr(playback_module, 'playback_capabilities', inventory)
+    first = _audio_studio_inventory_dialog(studio_module, first_callbacks, first_posted, first_messages)
+    second = _audio_studio_inventory_dialog(studio_module, second_callbacks, threading.Event(), second_messages)
+    worker = None
+    try:
+        studio_module.AudioStudioDialog.reload_playback_devices(first)
+        worker = first._playback_inventory_thread
+        assert started.wait(1)
+        studio_module.AudioStudioDialog.reload_playback_devices(second, event=object())
+        assert len(calls) == 1
+        assert second._playback_inventory_thread is None
+        assert second.playback_device_ids == [None]
+        assert second_messages and 'discovery is running' in second_messages[-1][0].lower()
+
+        first.closed = True
+        studio_module.AudioStudioDialog._invalidate_playback_inventory(first)
+        release.set()
+        assert first_posted.wait(2)
+        first_callbacks.pop(0)()
+        assert first.playback_device_ids == [None]
+        assert first.playback_device.items == ['Windows default output']
+    finally:
+        release.set()
+        if worker is not None:
+            worker.join(timeout=1)
+
+
+def test_audio_studio_inventory_failure_releases_global_lock_for_retry(monkeypatch):
+    from carr_library.audio import playback as playback_module
+    from carr_library.ui import audio_studio as studio_module
+
+    monkeypatch.setattr(studio_module, '_PLAYBACK_CAPABILITIES_LOCK', threading.Lock())
+    posted, posted_event, messages = [], threading.Event(), []
+    calls = []
+
+    def inventory():
+        calls.append(len(calls) + 1)
+        if len(calls) == 1:
+            raise OSError('injected WinMM inventory failure')
+        return {'available': True, 'devices': [{'id': 0, 'name': 'Speakers'}]}
+
+    monkeypatch.setattr(playback_module, 'playback_capabilities', inventory)
+    dialog = _audio_studio_inventory_dialog(studio_module, posted, posted_event, messages)
+    workers = []
+    try:
+        studio_module.AudioStudioDialog.reload_playback_devices(dialog, event=object())
+        workers.append(dialog._playback_inventory_thread)
+        assert posted_event.wait(2)
+        posted.pop(0)()
+        assert dialog.playback_device_ids == [None]
+        assert messages and 'injected WinMM inventory failure' in messages[-1][0]
+
+        posted_event.clear()
+        studio_module.AudioStudioDialog.reload_playback_devices(dialog, event=object())
+        workers.append(dialog._playback_inventory_thread)
+        assert posted_event.wait(2)
+        posted.pop(0)()
+        assert calls == [1, 2]
+        assert dialog.playback_device_ids == [None, 0]
+        assert dialog.playback_device.items == ['Windows default output', 'Output 1: Speakers']
+    finally:
+        for worker in workers:
+            if worker is not None:
+                worker.join(timeout=1)
 

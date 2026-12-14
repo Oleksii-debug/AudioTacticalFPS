@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import threading
+import weakref
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -26,6 +27,8 @@ from ..audio.jobs import checked_directory, publish_noreplace
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.managed import ManagedProjects
 from ..audio.studio_document import document_output_settings, is_book_part, validate_output_settings
+
+_PLAYBACK_CAPABILITIES_LOCK = threading.Lock()
 
 
 def _plain(value, label, *, limit=2048, empty=False):
@@ -1032,6 +1035,8 @@ class AudioStudioDialog:
         self.dialog = wx.Dialog(parent, title=_studio_text(self, 'Audio Studio — Local only'), size=(940, 760),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='audio-studio')
+        self._playback_inventory_generation = 0
+        self._playback_inventory_thread = None
         self.cancelled = threading.Event()
         self._active_render_pause = None
         self.busy = self.closed = self.close_pending = False
@@ -3070,18 +3075,102 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def _invalidate_playback_inventory(self):
+        self._playback_inventory_generation = getattr(self, '_playback_inventory_generation', 0) + 1
+        self._playback_inventory_thread = None
+
     def reload_playback_devices(self, event=None):
         from ..audio.playback import playback_capabilities
-        capabilities = playback_capabilities()
-        self.playback_device_ids = [None] + [row['id'] for row in capabilities['devices']]
-        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
-            [_studio_text(self, 'Output {number}: {name}', number=row['id'] + 1, name=row['name'])
-             for row in capabilities['devices']])
+
+        if getattr(self, 'closed', False) or getattr(self, 'close_pending', False):
+            return
+        notify = event is not None
+        previous = getattr(self, '_playback_inventory_thread', None)
+        if previous is not None and getattr(previous, 'is_alive', lambda: False)():
+            if notify:
+                self._message(_studio_text(
+                    self, 'Playback device discovery is running; Windows default output remains selected.'),
+                    focus=True)
+            return
+        self._playback_inventory_thread = None
+        self._playback_inventory_generation = getattr(self, '_playback_inventory_generation', 0) + 1
+        generation = self._playback_inventory_generation
+
+        # Keep the safe Windows-default choice immediately usable while native
+        # WinMM enumeration runs away from the wx event thread.
+        self.playback_device_ids = [None]
+        self.playback_device.SetItems([_studio_text(self, 'Windows default output')])
         self.playback_device.SetSelection(0)
-        if event is not None:
-            message = ('Playback devices refreshed. Select an output before Play.' if capabilities['available']
-                       else capabilities['reason'])
-            self._message(message, focus=True)
+        if not _PLAYBACK_CAPABILITIES_LOCK.acquire(blocking=False):
+            if notify:
+                self._message(_studio_text(
+                    self, 'Playback device discovery is running; Windows default output remains selected.'),
+                    focus=True)
+            return
+
+        owner_ref = weakref.ref(self)
+        wx_call_after = self.wx.CallAfter
+
+        def discover():
+            try:
+                try:
+                    capabilities = playback_capabilities()
+                    if not isinstance(capabilities, dict):
+                        raise ValueError('Windows returned an invalid playback inventory.')
+                    devices = capabilities.get('devices', ())
+                    if not isinstance(devices, (list, tuple)):
+                        raise ValueError('Windows returned an invalid playback inventory.')
+                    for row in devices:
+                        if (not isinstance(row, dict) or type(row.get('id')) is not int
+                                or not isinstance(row.get('name'), str)):
+                            raise ValueError('Windows returned an invalid playback inventory.')
+                except Exception as exc:
+                    capabilities = {
+                        'available': False,
+                        'reason': str(exc) or 'Playback device discovery failed.',
+                        'devices': [],
+                    }
+            finally:
+                _PLAYBACK_CAPABILITIES_LOCK.release()
+
+            if owner_ref() is None:
+                return
+
+            def apply():
+                owner = owner_ref()
+                if (owner is None or getattr(owner, 'closed', False)
+                        or getattr(owner, 'close_pending', False)
+                        or generation != getattr(owner, '_playback_inventory_generation', 0)
+                        or getattr(owner, '_playback_inventory_thread', None) is not thread):
+                    return
+                owner._playback_inventory_thread = None
+                devices = capabilities.get('devices', ()) if capabilities.get('available') else ()
+                owner.playback_device_ids = [None] + [row['id'] for row in devices]
+                owner.playback_device.SetItems(
+                    [_studio_text(owner, 'Windows default output')] +
+                    [_studio_text(owner, 'Output {number}: {name}',
+                                  number=row['id'] + 1, name=row['name']) for row in devices])
+                owner.playback_device.SetSelection(0)
+                if notify:
+                    message = ('Playback devices refreshed. Select an output before Play.'
+                               if capabilities.get('available') else
+                               capabilities.get('reason') or 'Playback device discovery failed.')
+                    owner._message(message, focus=True)
+
+            try:
+                wx_call_after(apply)
+            except Exception:
+                return
+
+        thread = threading.Thread(target=discover, name='audio-playback-inventory', daemon=True)
+        self._playback_inventory_thread = thread
+        try:
+            thread.start()
+        except Exception as exc:
+            self._playback_inventory_thread = None
+            _PLAYBACK_CAPABILITIES_LOCK.release()
+            if notify:
+                self._message(_studio_text(self, 'Playback device error: {error}', error=str(exc)), focus=True)
 
     def _stop_for_project_change(self):
         self._cancel_content_request()
@@ -3429,6 +3518,7 @@ class AudioStudioDialog:
                 event.Veto()
             return
         self.closed = True
+        self._invalidate_playback_inventory()
         getattr(self, '_progress_unregister_player', lambda: None)()
         getattr(self, '_save_unregister', lambda: None)()
         if getattr(self, 'queue_state', None) is not None:
@@ -3449,6 +3539,7 @@ class AudioStudioDialog:
             self.dialog.ShowModal()
         finally:
             self.closed = True
+            self._invalidate_playback_inventory()
             self._cancel_content_request()
             getattr(self, '_progress_unregister_player', lambda: None)()
             getattr(self, '_save_unregister', lambda: None)()
