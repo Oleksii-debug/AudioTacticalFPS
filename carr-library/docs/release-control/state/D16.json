@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:04:00Z",
+  "updated_utc": "2026-12-14T14:09:20.904Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1843,7 +1843,7 @@
     }
   },
   "res13_notification_suppression_apstep16_20261214": {
-    "status": "BOUNDED_REPLAY_PASS_EXACT_RECEIVER_SOURCE_GATE_QUEUED",
+    "status": "SUPERSEDED_BY_RESUME_BOUNDARY_APSTEP17_EXACT_HEAD_SOURCE_CI_PENDING",
     "updated_utc": "2026-12-14T14:04:00Z",
     "pr": 4343,
     "receiver_branch": "resonance/product-completion-current-20261204",
@@ -1906,7 +1906,8 @@
       ],
       "note": "Standalone workflow was invalid YAML because the pip install run command used a plain scalar containing colon-space; no jobs executed. It was removed from receiver by concurrent owner work. PR #4347 YAML repair was closed unmerged because the existing RES-04 workflow now carries the exact selector."
     },
-    "next_action": "Consume exact PR run49304126017 on head13eea1c3640eebfd08720271599f36cce5b14314. Inspect both complete primary job logs and JUnit/artifacts; require full shared-progress module PASS, exactly 16 unique suppression cases, five prior settlement cases, zero failures/errors/skips. Then re-read the live #2204 receiver head and the two current preimages; merge PR #4343 only if the receiver is still the exact expected parent or after a fresh non-overlap comparison. Consume the resulting full product Source+Installed run on the exact post-merge receiver SHA. Preserve D16-B physical keyboard/audio/NVDA and D17-C final-package gates as BLOCKED/NOT_RUN; no CEU promotion."
+    "next_action": "Superseded by res13_notification_resume_boundary_apstep17_20261214. Do not consume the old head's queued run as current-head acceptance; consume exact run49304740128 on 4af9913d333d51d3376d95a09e77b77c6e9db954.",
+    "superseded_by_head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954"
   },
   "res13_notification_suppression_exact_head_audit_20261214": {
     "status": "SOURCE_GATE_FAILED_BEFORE_JOB_CREATION_NOT_QUALIFYING",
@@ -1963,7 +1964,7 @@
     "next_action": "Move the strict shared-progress test selector into an existing workflow available on the PR base/default branch (or establish an equivalent valid trigger); dispatch/observe a new run on exact head a6ab78d80ad1206f30db63368d7cdb7e66efef63; require Ubuntu and Windows jobs to complete PASS; inspect complete logs and identity/JUnit artifacts; then re-read receiver preimages before integration. Keep D16-B BLOCKED until physical keyboard/audio/NVDA evidence."
   },
   "res13_notification_suppression_res04_exact_head_20261214": {
-    "status": "EXACT_HEAD_RES04_DUAL_OS_SOURCE_GATE_QUEUED_NOT_ACCEPTED",
+    "status": "SUPERSEDED_BY_RESUME_BOUNDARY_APSTEP17_EXACT_HEAD_SOURCE_CI_PENDING",
     "recorded_utc": "2026-12-14T14:07:56.268Z",
     "pr": 4343,
     "receiver_pr": 2204,
@@ -1997,7 +1998,8 @@
     ],
     "verified_scope": "Bounded local replay covers original 16-case matrix only: actual extracted NotificationSchedule/NotificationWorker, real threading, baseline 0 PASS/16 FAIL and candidate 16 PASS/0 FAIL for quiet/mute/off/zero-volume crossed with complete/failed/cancelled/paused. Additional four retained-Resume cases have been added in current exact PR head and have not been separately replayed locally. Permanent test module now contains both matrices and five prior settlement tests. PR #4346 merged the exact RES-04 Windows/Linux pull_request workflow extension; it runs the complete test_shared_progress.py and the normal consumer test_operation_progress.py. Current exact run49304740128 on head4af9913 is queued (Ubuntu151706068454, Windows151706068966); no result yet. Product workflow selector already includes the module. D16-A/C remain historical DONE; D16-B remains BLOCKED.",
     "blocker": "Exact Windows/Ubuntu source and consumer run49304740128 is queued, not PASS. Resume-specific four cases are newly authored and require explicit JUnit inspection. No installed/native audio/physical keyboard/audible NVDA or CEU acceptance.",
-    "next_action": "Consume run49304740128 on exact head4af9913; require Ubuntu151706068454 and Windows151706068966 PASS. Inspect JUnit for all 16 original suppression cases, all four retained-Resume cases, five NotificationSettlementTests, and inspect test_operation_progress consumer result. If both OS pass, re-read #2204 receiver head and exact two preimages, then merge PR4343 by expected head. After merge, run/inspect current product Source+Installed qualification; old product run49296993642 is stale on SHA379e38d. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence."
+    "next_action": "Superseded by res13_notification_resume_boundary_apstep17_20261214. Do not consume the old head's queued run as current-head acceptance; consume exact run49304740128 on 4af9913d333d51d3376d95a09e77b77c6e9db954.",
+    "superseded_by_head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954"
   },
   "res13_notification_suppression_receiver_rebase_audit_20261214": {
     "status": "SOURCE_SCOPE_IN_OTHER_WORKFLOW_PENDING_PARENT_HEAD_EXACT_HEAD_GATE_NOT_RUN",
@@ -2073,5 +2075,57 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303490795"
     ],
     "next_action": "Consume the two jobs in run 49303490795; inspect exact source/test selector, logs, JUnit and identity artifact. If both PASS, retain it as bounded evidence for the unchanged source/test blobs but still obtain an exact-current-head qualification on 61feb0. Diagnose why the current-head PR event does not schedule RES-13 source job; do not add another branch-only workflow. Keep D16-B BLOCKED until physical keyboard/audio/NVDA manual evidence."
+  },
+  "res13_notification_resume_boundary_apstep17_20261214": {
+    "status": "EXACT_HEAD_SOURCE_CI_PENDING",
+    "pr": 4343,
+    "branch": "res13/notification-suppression-apstep16-20261214",
+    "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+    "tree_sha": "63e9d4c1485017deade386ba0fc29fd8d1aba4a4",
+    "changed_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "4ea4a157fd0bb3bc955a3f6dfb58e30fda4f529c",
+      "carr-library/tests/ui/test_shared_progress.py": "4289f356414e105f4615cb4b9081727dcdf57ca0"
+    },
+    "receiver_compare": {
+      "ahead_by": 9,
+      "behind_by": 0,
+      "changed_paths": 2
+    },
+    "edge_case": {
+      "input": "Retained ProgressEvent after pause() then resume(); state=running, transition=resume.",
+      "defect": "NotificationSchedule.choose classifies resume as a boundary, but suppress previously recorded only terminal events or state=='paused'.",
+      "reproduction": "Exact scheduler logic replay: pause was suppressed after restoration; resume was selected and replayed. This was an isolated logic reproduction, not a full product test.",
+      "impact": "A rapid quiet/mute/off/zero-volume round trip could replay an old Resume cue ahead of current work."
+    },
+    "change": {
+      "source": "NotificationSchedule.suppress now records pause and resume transition signatures as already consumed, in addition to terminal and paused-state events.",
+      "regression": "Four new real ProgressHub + NotificationWorker + cue_wav tests cover quiet, mute, off and zero-volume round trips; each asserts the retained Resume cue is suppressed and current operation still notifies.",
+      "previous_scope": "Original 16 suppression-race cases and five NotificationSettlementTests retained."
+    },
+    "local_evidence": {
+      "original_sixteen": "Earlier bounded Linux Python 3.13.5 real-thread replay: 16/16 candidate PASS; not full module or Windows.",
+      "resume_reproduction": "Isolated exact-code replay reproduced stale Resume replay before fix; new four product regression cases await CI."
+    },
+    "exact_run": {
+      "id": 49304740128,
+      "status": "queued",
+      "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+      "workflow": "RES-04 recording preview selection",
+      "jobs": [
+        {
+          "id": 151706068454,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151706068966,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "blocker": "Exact-head Windows/Ubuntu source CI pending. D16-B physical keyboard, real audio device, NVDA/manual principal journeys and installed common-candidate acceptance remain BLOCKED/NOT_RUN.",
+    "next_action": "Consume only exact run49304740128 on head4af9913d333d51d3376d95a09e77b77c6e9db954. Require both OS jobs terminal PASS; inspect complete primary logs and JUnit/artifacts for all 16 original suppression races, all four new Resume cases, five NotificationSettlementTests and the complete shared-progress module with zero failures/errors/skips. Then re-read live #2204 head and both product preimages; integrate #4343 only with fresh expected-head comparison and normal permissions. Keep D16-B blocked until actual physical keyboard/audio/NVDA evidence."
   }
 }
