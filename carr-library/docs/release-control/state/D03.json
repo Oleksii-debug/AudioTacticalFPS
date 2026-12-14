@@ -4832,7 +4832,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T18:06:06.965Z",
+  "updated_utc": "2026-12-14T18:14:03.874Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5940,5 +5940,121 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5f667e8506e81377717d2ebe77fc3f51d168de2e"
     ]
+  },
+  "res15_apstep33_temporal_prefill_successor_on_83_candidate_20261214": {
+    "status": "TEMPORAL_PREFILL_FOLLOWUP_PREPARED_ON_83_SELECTOR_SUCCESSOR_BRANCH_FULL_CI_NOT_RUN",
+    "recorded_utc": "2026-12-14T18:14:03.874Z",
+    "scope": "D03 review-role prefill regression follow-up; no CEU promotion",
+    "composite_pr": 4380,
+    "composite_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "composite_branch": "resonance/product-completion-live-ceu-union-83-20261214",
+    "receiver_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "successor_branch": "resonance/res03-temporal-followup-83-successor-20261214",
+    "successor_head": "0fc311d1a4b747b4d521a53c1bd04708f63c1968",
+    "successor_parent": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "successor_compare": "2 ahead / 0 behind; only dialogue_suggestions.py and test_res03_dialogue_reporting_context.py",
+    "changed_paths": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "preimage_blob": "b02f23d596f4f67f9bfd25a86231d3308df536f3",
+        "postimage_blob": "d7705105d8cdf766d5cb1b682e39386a29adf512"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+        "preimage_blob": "dbe20cd89ef552ac40e40899976ec317346cc58b",
+        "postimage_blob": "9e7b0ae72153bf419ed8e4490c48d1c590ce174b"
+      }
+    ],
+    "correction": {
+      "rejected_subjects": [
+        "tonight",
+        "recently",
+        "earlier",
+        "previously",
+        "soon",
+        "once",
+        "meanwhile",
+        "at last",
+        "невдовзі",
+        "нещодавно",
+        "щойно",
+        "раніше"
+      ],
+      "implementation": "Reject complete normalized name phrase against review/non-speaker/document deny sets as well as individual words; multiword At Last is blocked without banning At alone.",
+      "normal_consumer_cases_added": 24,
+      "direct_review_role_cases_added": 24
+    },
+    "fragment_replay": {
+      "before_quote_negative": "12/12 rejected",
+      "after_quote_negative": "12/12 rejected",
+      "positive_name_controls": "3/3 accepted",
+      "full_module_pytest": "NOT_RUN",
+      "exact_successor_ci": "NOT_RUN"
+    },
+    "selector_status": "The #4380 83-selector candidate already includes tests/audio/test_res03_dialogue_reporting_context.py; do not add it again.",
+    "superseded_prs": [
+      {
+        "pr": 4381,
+        "state": "closed",
+        "reason": "superseded",
+        "old_head": "5f667e8506e81377717d2ebe77fc3f51d168de2e",
+        "old_run": 49352632356,
+        "run_status": "pending_no_jobs"
+      },
+      {
+        "pr": 4382,
+        "state": "closed",
+        "reason": "superseded",
+        "old_head": "7f8b533217cba23f26389d7b802ac10c76f57569",
+        "old_run": 49356311104,
+        "run_status": "queued_not_acceptance"
+      }
+    ],
+    "blocking_runs": {
+      "composite_product": {
+        "id": 49350451540,
+        "head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "status": "queued",
+        "jobs": [
+          151869985549,
+          151869985974
+        ]
+      },
+      "composite_res08": {
+        "id": 49350451297,
+        "head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "status": "queued",
+        "jobs": [
+          151869983811,
+          151869984450
+        ]
+      },
+      "donors": [
+        {
+          "pr": 4373,
+          "run": 49345937561,
+          "status": "queued"
+        },
+        {
+          "pr": 4377,
+          "run": 49347325603,
+          "status": "queued"
+        },
+        {
+          "pr": 4372,
+          "run": 49345888948,
+          "status": "queued"
+        }
+      ]
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709142584",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0fc311d1a4b747b4d521a53c1bd04708f63c1968",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4382"
+    ],
+    "next_action": "Keep #4380 exact head 52b7afafdb1a8c4284b08e39559d72b43dbb179b frozen while its exact product, RES-08 and donor runs remain queued. Once all required exact-head runs are terminal and primary logs/JUnit pass, fast-forward the existing #4380 branch to successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b. Then require fresh exact-head product Source+Installed, RES-08 and affected source workflows; inspect both OS JUnit. Keep Draft and D03-B/D03-C separate; no CEU promotion."
   }
 }
