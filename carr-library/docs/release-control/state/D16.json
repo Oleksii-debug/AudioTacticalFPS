@@ -1964,23 +1964,23 @@
   },
   "res13_notification_suppression_res04_exact_head_20261214": {
     "status": "EXACT_HEAD_RES04_DUAL_OS_SOURCE_GATE_QUEUED_NOT_ACCEPTED",
-    "recorded_utc": "2026-12-14T14:06:03.037Z",
+    "recorded_utc": "2026-12-14T14:07:56.268Z",
     "pr": 4343,
     "receiver_pr": 2204,
     "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
     "receiver_workflow_pr": 4346,
     "receiver_workflow_merge": "1043895efd83b8c880a00e5285942c4e4692e077",
     "receiver_workflow_blob": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c",
-    "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
-    "product_source_blob": "c41882db2fd594f3e60e361549b193aaf49d12e4",
-    "test_blob": "1aa19d801b39a302f463455bc551cc72c5ad1492",
-    "exact_run": 49304126017,
+    "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+    "product_source_blob": "4ea4a157fd0bb3bc955a3f6dfb58e30fda4f529c",
+    "test_blob": "4289f356414e105f4615cb4b9081727dcdf57ca0",
+    "exact_run": 49304740128,
     "exact_jobs": {
-      "windows": 151703908021,
-      "ubuntu": 151703908502
+      "ubuntu": 151706068454,
+      "windows": 151706068966
     },
     "compare_from_receiver": {
-      "ahead": 8,
+      "ahead": 9,
       "behind": 0,
       "changed_paths": [
         "carr-library/src/carr_library/progress_audio.py",
@@ -1991,13 +1991,13 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4346",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1043895efd83b8c880a00e5285942c4e4692e077",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/13eea1c3640eebfd08720271599f36cce5b14314",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304126017",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4af9913d333d51d3376d95a09e77b77c6e9db954",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304740128",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/278cb908d584440173280fb83d4eb82475db0ef7/carr-library/docs/release-control/state/D16.json"
     ],
-    "verified_scope": "Bounded local replay on extracted actual NotificationSchedule/NotificationWorker with real threading: baseline 0/16, candidate 16/16 for quiet/mute/off/zero-volume crossed with retained complete/failed/cancelled/paused event; current running cue must be selected first. Permanent test module adds 16 ProgressHub/cue_wav/worker regressions and preserves five prior settlement tests. Source/test blobs unchanged from initial donor. PR #4346 merged exact Windows/Linux RES-04 pull_request gate extension; current receiver workflow runs test_shared_progress.py and requires all 16 unique suppression cases plus five existing settlement cases with no failures/errors/skips. Exact run 49304126017 is queued on current PR head 13eea1c (Windows and Ubuntu); no result yet. Current receiver compare is 8 ahead/0 behind and only the two productive source/test paths remain. Normal consumer test_operation_progress.py remains in same workflow. Historical D16-A/C DONE and D16-B BLOCKED preserved.",
-    "blocker": "Exact Windows/Ubuntu source and consumer run 49304126017 is queued, not PASS. No installed, native audio, physical keyboard, audible NVDA or CEU acceptance.",
-    "next_action": "Consume run49304126017 on exact head13eea1c; require both Windows/Ubuntu PASS, inspect full job logs and JUnit/artifacts for 16 suppression cases, five settlement cases and test_operation_progress consumer. If both pass, re-read #2204 receiver head and exact two preimages, then merge PR4343 by expected head. After merge, run/inspect current product Source+Installed qualification; the prior product run49296993642 is stale on SHA379e38d. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence; do not promote D16-A/C again."
+    "verified_scope": "Bounded local replay covers original 16-case matrix only: actual extracted NotificationSchedule/NotificationWorker, real threading, baseline 0 PASS/16 FAIL and candidate 16 PASS/0 FAIL for quiet/mute/off/zero-volume crossed with complete/failed/cancelled/paused. Additional four retained-Resume cases have been added in current exact PR head and have not been separately replayed locally. Permanent test module now contains both matrices and five prior settlement tests. PR #4346 merged the exact RES-04 Windows/Linux pull_request workflow extension; it runs the complete test_shared_progress.py and the normal consumer test_operation_progress.py. Current exact run49304740128 on head4af9913 is queued (Ubuntu151706068454, Windows151706068966); no result yet. Product workflow selector already includes the module. D16-A/C remain historical DONE; D16-B remains BLOCKED.",
+    "blocker": "Exact Windows/Ubuntu source and consumer run49304740128 is queued, not PASS. Resume-specific four cases are newly authored and require explicit JUnit inspection. No installed/native audio/physical keyboard/audible NVDA or CEU acceptance.",
+    "next_action": "Consume run49304740128 on exact head4af9913; require Ubuntu151706068454 and Windows151706068966 PASS. Inspect JUnit for all 16 original suppression cases, all four retained-Resume cases, five NotificationSettlementTests, and inspect test_operation_progress consumer result. If both OS pass, re-read #2204 receiver head and exact two preimages, then merge PR4343 by expected head. After merge, run/inspect current product Source+Installed qualification; old product run49296993642 is stale on SHA379e38d. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence."
   },
   "res13_notification_suppression_receiver_rebase_audit_20261214": {
     "status": "SOURCE_SCOPE_IN_OTHER_WORKFLOW_PENDING_PARENT_HEAD_EXACT_HEAD_GATE_NOT_RUN",
