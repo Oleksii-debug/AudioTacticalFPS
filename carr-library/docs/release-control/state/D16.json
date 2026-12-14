@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:26:53.160Z",
+  "updated_utc": "2026-12-14T13:28:00Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1792,5 +1792,22 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337#issuecomment-7700442133",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294"
     ]
+  },
+  "res13_keyboard_picker_failure_review_20261214": {
+    "status": "SOURCE_REVIEW_CI_PENDING_NATIVE_MANUAL_GATES_OPEN",
+    "pr": 4337,
+    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
+    "source_blob": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
+    "test_blob": "0bfc6ee2f3841726d5eeface9b196150ee06eb78",
+    "reviewed_contract": "FileDialog is constructed once; after a chooser object exists, ShowModal/GetPath errors preserve the primary and run one Destroy; cleanup-only failures remain visible and release the nested guard for retry; process-control exceptions from chooser/Destroy propagate; Import/Export keep nested guard across chooser and overwrite approval and revalidate draft/library identity before reading or publishing.",
+    "review": "Static source and consumer review found no correctness blocker. Exact current PR run remains queued; no native/manual acceptance inferred.",
+    "exact_run": {
+      "id": 49293246294,
+      "status": "queued",
+      "job_id": 151665862455,
+      "job_name": "source-native"
+    },
+    "next_action": "Consume exact run 49293246294 on head fd63fb72a0b417e207a8e1f71a7aed2e07651185; inspect primary logs on terminal PASS and re-read live receiver preimage. Physical keyboard, audio and manual NVDA acceptance remain required; D16-B stays BLOCKED."
   }
 }
