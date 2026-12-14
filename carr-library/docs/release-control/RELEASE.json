@@ -10782,5 +10782,42 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/852a53a585b8a39c85e67e7a6acc52a26126d65a...e8e059da10129d1adecd5def42b81f63439dcb3e"
     ],
     "new_done_ceu_ids": []
+  },
+  "res15_selector_reception_852a_20261214": {
+    "status": "IN_PROGRESS_EXACT_SELECTOR_RECEPTION_RECIPE",
+    "candidate_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "updated_utc": "2026-12-14T16:21:47Z",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7706073281",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa...852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4355",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4356",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4352"
+    ],
+    "verified_scope": "Exact live product workflow 206bd3361933b6c443f8c99660df4039c2d19c86 retains 55 selectors and adds RES-07 trigger versus 45d5. Preserve live workflow; after exact donor acceptance add seven distinct existing fixture/catalog selectors (55->62). Separate RES-11 source workflow c18e5a10ebd6b8a2acff10086e5465bfce6f0059 retains 118 distinct module paths; #4350 adds three, #4352 adds one but omits 11 live paths. Compose live +4 (122), not stale replacement. Topic test remains source-only unless separate product gate justified. All eight live/donor test blob pairs and exact recipe recorded in #2204 comment. No integration/qualification claim.",
+    "pending_pr": [
+      4355,
+      4356,
+      4361,
+      4350,
+      4352
+    ],
+    "pending_run": [
+      49321549959,
+      49333182704,
+      49321784903,
+      49321784489,
+      49321784622,
+      49328041174,
+      49328041275,
+      49328025253,
+      49317346186,
+      49330896983,
+      49330908288
+    ],
+    "blocker": "Queued exact dual-OS jobs; no terminal acceptance. Receiver full product run has no jobs yet. No final package authorization or quality/physical/rights receipt inferred.",
+    "next_action": "Consume terminal jobs and primary JUnit/logs, recheck live expected preimages, compose additive selector union once on current receiver retaining all trigger/phase semantics. Keep Plan 7/historical E2E and D17 statuses; no branch move or duplicate CI while queued."
   }
 }
