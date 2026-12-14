@@ -2074,5 +2074,54 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   },
-  "updated_utc": "2026-12-14T17:27:13.505Z"
+  "updated_utc": "2026-12-14T17:38:20.746Z",
+  "res02_selector_omission_recheck_pr4374_20261214": {
+    "recorded_utc": "2026-12-14T17:38:20.746Z",
+    "status": "LATEST_SELECTOR_HEAD_OMITS_READER_SOURCE_EXACT_RUN_NOT_CREATED",
+    "direction": "D02-A",
+    "current_selector_pr": 4374,
+    "selector_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "selector_head": "84a77d1c43116ab9e7fa63e71161ceac69edaadc",
+    "selector_workflow_blob": "2f2f0e4f3dddb0dbd2f3cc54dbf7b6b9b2e6c2c1",
+    "omitted_suite": "tests/reader/test_book_source.py",
+    "omitted_suite_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+    "prior_64_suite_candidate": {
+      "pr": 4376,
+      "head": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "run": 49347099770,
+      "status": "queued",
+      "also_omits_suite": true
+    },
+    "current_selector_run_status": {
+      "superseded_product_run": {
+        "id": 49345908137,
+        "head_sha": "d19a9530bf4086f0f5c8c783c6db1a34dedbb704",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      "current_head_push_runs": [],
+      "current_head_pull_request_runs": []
+    },
+    "donor_source_evidence": {
+      "pr": 4216,
+      "run": 49216820970,
+      "status": "success",
+      "successful_jobs": 6,
+      "total_jobs": 6
+    },
+    "verified_scope": "At exact current #4374 head 84a77d1, the PRODUCT_REQUIRED_SUITES block does not contain tests/reader/test_book_source.py. The earlier 64-suite #4376 candidate also omits it. PR #4374's prior product run 49345908137 was cancelled before steps on superseded head d19a953; no push or pull_request run was returned for current head 84a77d1. The merged donor source run for #4216 passed 6/6, but this does not qualify the suite in the product selector.",
+    "blocker": "The current selector candidate has no exact product run on head 84a77d1, and the 64-suite candidate has an already queued run on its own head. Shared selector ownership spans multiple open candidate branches; do not edit a sibling PR branch or create a duplicate selector PR without reconciling the current integration owner.",
+    "next_action": "At the next shared selector composition, include tests/reader/test_book_source.py exactly once in the final product union; verify selector uniqueness and exact count from the full list. Keep the current selector branch frozen once its exact run starts. Then require fresh exact-head Ubuntu/Windows Source+Installed and inspect JUnit/installed origins. D02-A/B/C remain unchanged; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345908137",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347099770",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374#issuecomment-7708007334"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  }
 }
