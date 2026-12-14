@@ -276,11 +276,17 @@ class _WinMMBackend:
             if cancelled():
                 raise InterruptedError("Playback output selection was cancelled.")
             self.pause()
-        except BaseException:
+        except BaseException as primary:
             try:
                 self.close()
-            except Exception as exc:
-                raise _PlaybackCleanupError(str(exc)) from exc
+            except BaseException as cleanup:
+                if not isinstance(primary, Exception):
+                    primary.add_note(f"Playback cleanup also failed: {cleanup!r}")
+                    raise primary from cleanup
+                if not isinstance(cleanup, Exception):
+                    cleanup.add_note(f"Playback initialization also failed: {primary!r}")
+                    raise cleanup from primary
+                raise _PlaybackCleanupError(str(cleanup)) from cleanup
             raise
 
     def submit(self, data):
