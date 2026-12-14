@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:29:30Z",
+  "updated_utc": "2026-12-14T13:36:25.947Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1789,8 +1789,8 @@
     "pr": 4337,
     "head_sha": "fd63fb72a0b417e207a8e1f71a7aed2e07651185",
     "paths": {
-      "carr-library/src/carr_library/ui/keyboard_settings.py": "cff97f72d12d2294ef06cb21ccdbf46115ea977a",
-      "carr-library/tests/ui/test_keyboard_manager.py": "0bfc6ee2f3841726d5eeface9b196150ee06eb78",
+      "carr-library/src/carr_library/ui/keyboard_settings.py": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+      "carr-library/tests/ui/test_keyboard_manager.py": "95ae25f9cd7a30a6c0320c49f596bfb9fe51175a",
       ".github/workflows/res13-keyboard-modal-lifetime.yml": "9873f2519fc0c86864c09fb1403c088d1dda58f9"
     },
     "verified_scope": "Static review confirms _choose_keymap_path captures ShowModal/GetPath primary BaseException and passes it to _destroy_keyboard_dialog. The helper catches ordinary Exception cleanup only; when primary exists it attaches a note, preserving original identity; without primary it surfaces cleanup-only failure. KeyboardInterrupt/SystemExit/GeneratorExit from Destroy are not suppressed. Import/Export retain _nested release in finally and normal retry. Existing workflow path filter already includes both changed paths; no workflow edit.",
@@ -1806,7 +1806,9 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4337#issuecomment-7700442133",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293246294"
-    ]
+    ],
+    "current_receiver_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "current_receiver_preimages_match": true
   },
   "res13_keyboard_picker_failure_review_20261214": {
     "status": "SOURCE_REVIEW_CI_PENDING_NATIVE_MANUAL_GATES_OPEN",
