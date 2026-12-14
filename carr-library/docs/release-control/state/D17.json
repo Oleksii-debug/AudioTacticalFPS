@@ -10100,5 +10100,89 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709142584"
     ],
     "next_action": "Do not bulk-merge resonance/cloud-handoff: it diverges 2094 ahead and 441 behind canonical. Keep #4380 Draft and do not count queued or pending runs. Consume exact #2204 product, #4380 product/RES-08/D03 and adjacent RES-01/04/12 source runs plus donor runs; inspect primary logs, JUnit, checkout SHA and installed-wheel origin. The 83-selector set already includes D03 reporting-context; only three other selector files remain missing. After all required exact-head runs are terminal PASS and donor postimages are received, fast-forward #4380 to prepared temporal successor 0fc311d1a4b747b4d521a53c1bd04708f63c1968 using expected-head 52b7afafdb1a8c4284b08e39559d72b43dbb179b, then require fresh exact-head product Source+Installed, RES-08 and D03 source runs. The current GitHub connector exposes no Actions cancel operation; an Actions-authorized maintainer must cancel only superseded queued run 49339015948 if desired. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
+  },
+  "res15_apstep55_live_donor_postimage_sha_audit_20261214": {
+    "date": "2026-12-14",
+    "status": "DONOR_PATHS_EXIST_BUT_DONOR_POSTIMAGES_NOT_RECEIVED",
+    "correction_of": "res15_apstep53_live_83_selector_coverage_audit_20261214",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "candidate_branch": "resonance/product-completion-live-ceu-union-83-20261214",
+    "candidate_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_inventory": {
+      "count": 83,
+      "unique_count": 83,
+      "duplicate_count": 0,
+      "missing_file_paths_in_candidate_tree": 0
+    },
+    "correction": "The three donor test paths are present in the current receiver and candidate tree as older preimages. The gap is donor postimage integration and selector inclusion, not path existence.",
+    "donor_postimages": {
+      "D18_B_PR4323": {
+        "path": "carr-library/tests/language_qualification/test_catalog.py",
+        "receiver_blob": "df1151479d9e5e81178d04f0e4cac02dea210141",
+        "candidate_blob": "df1151479d9e5e81178d04f0e4cac02dea210141",
+        "donor_blob": "b251d996be392cdc51f0be49273110e848675404",
+        "donor_head": "5be5810531e6fed856418e2e9c2eea1f854dcd92",
+        "donor_run": 49278371023,
+        "donor_run_status": "in_progress_at_readback",
+        "receiver_path_exists": true,
+        "donor_postimage_received": false,
+        "ancestry": {
+          "status": "diverged",
+          "donor_ahead_by": 2,
+          "donor_behind_by": 47,
+          "merge_base": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6"
+        }
+      },
+      "D01_A_PR4373": {
+        "paths": [
+          {
+            "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+            "receiver_blob": "dc7dcff500be41577eec44f1ec3b66c34f1be105",
+            "candidate_blob": "dc7dcff500be41577eec44f1ec3b66c34f1be105",
+            "donor_blob": "e47d1c3f57ca368ec2158e91385506c850b6ea71"
+          },
+          {
+            "path": "carr-library/tests/audio/test_res01_voice_final_admission.py",
+            "receiver_blob": "f9ac54e28b5a91aa802bdfbb5a7f969ad569f0c6",
+            "candidate_blob": "f9ac54e28b5a91aa802bdfbb5a7f969ad569f0c6",
+            "donor_blob": "29abd6ed99bb19e3970b8a224510e81dd5b3fd66"
+          }
+        ],
+        "donor_head": "d0b2fb1cd62f7428319bb7caa503e22dd8fcfb11",
+        "donor_run": 49345937561,
+        "donor_run_status": "queued_at_readback",
+        "receiver_path_exists": true,
+        "donor_postimages_received": false
+      }
+    },
+    "related_fixture_reconciliation": {
+      "PR4356": "The old provider test-fixture failures in #4323 Linux job 151614429095 are already fixed by #4356 postimages.",
+      "receiver_preimages": {
+        "carr-library/tests/assistant/test_res09_local_header_budget.py": "6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py": "43be96c8e71d16bde7becfad1f57418742352f16"
+      },
+      "PR4356_postimages": {
+        "carr-library/tests/assistant/test_res09_local_header_budget.py": "d70324489aa51a3246140f248e76cdd27557dea6",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py": "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+      },
+      "carried_by": [
+        "PR4364",
+        "PR4380"
+      ],
+      "no_runtime_patch_required": true
+    },
+    "disposition": "Keep #4380 frozen. Do not describe the three donor paths as absent; the current receiver contains older blobs. After #4323 and #4373 exact donor runs are terminal and their postimages are safely received, add the three selector paths once, refresh exact postimages, and run a fresh composed Source+Installed gate on both OS. Do not promote a CEU from this audit.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4323",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4373",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4356",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345937561",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
+    ]
   }
 }
