@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T13:14:00Z",
+  "updated_utc": "2026-12-14T13:20:52.765Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -77,7 +77,7 @@
   "observed_heads": {
     "resonance/cloud-handoff": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
     "carr-library": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
-    "resonance/product-completion-current-20261204": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "resonance/product-completion-current-20261204": "9d74d662edea048b4ca6510476959e250a28c57c",
     "res14/receive-product-privacy-https-20261208": "b0e69056a3a0a50bb96a1da6ee7f71f915f6d2f4"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
@@ -6184,6 +6184,42 @@
       "whole_criterion_promoted": false,
       "common_candidate_changed": false,
       "state_receipt_blob": "92fe84d47d211d0c74608f0c47cc8c820c285d12"
+    },
+    "latest_res15_20261214_4204_linux_primary_receiver_preflight": {
+      "status": "SCOPED_LINUX_PASS_WINDOWS_PENDING",
+      "candidate_sha": "797438f84cdcb6eafec93c9a3b4714e864e24a2f",
+      "observed_product_head": "9d74d662edea048b4ca6510476959e250a28c57c",
+      "prior_observed_product_head": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "delta_paths": [
+        "carr-library/src/carr_library/ui/translation_dialog.py",
+        "carr-library/tests/ui/test_res09_dialog_admission.py",
+        "carr-library/tests/ui/test_res15_translation_lifecycle.py",
+        "carr-library/tests/ui/test_translation_dialog.py",
+        "carr-library/tests/ui/test_translation_structure.py"
+      ],
+      "pending_pr": [
+        4204,
+        3933,
+        2204
+      ],
+      "pending_run": [
+        49249411447,
+        49289548082,
+        49295703775
+      ],
+      "verified_scope": "Exact #4204 Linux job151515421944: 5/5 preflight plus 115/115 required source groups, 5117 PASS executions, 5031 distinct module-case results, zero FAIL/SKIP. Two topic-search postimages already present at ffb36ba; four saved-query target paths still at preimages. Subsequent product drift through observed head does not directly intersect those six target paths; no full dependency or native acceptance inferred. #3933 latest head4134a16f supersedes fa058399, two subsequent commits affect policy, Windows preparation and tests; exact push49289548082 queued. Preserve elected candidate, accepted directions, routes and Plan7; no promotion.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/job/151515421944",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D12.json",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295703775"
+      ],
+      "state_receipt_blob": "02a0a11f2277c7508321fabdb06a61e41c8c8529",
+      "blocker": "Windows #4204 not terminal; current full product gate and independent quality/rights/physical proof remain.",
+      "next_action": "Consume exact Windows #4204, then reconcile only four missing target paths and additive selector changes with owner; consume latest #3933 and current product checks without duplicate CI. Preserve earlier failures and existing scoped DONE.",
+      "updated_utc": "2026-12-14T13:20:52.765Z",
+      "new_done_ceu_ids": [],
+      "common_candidate_changed": false
     }
   },
   "original_plan_requirements": {
