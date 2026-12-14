@@ -167,12 +167,12 @@ def test_successful_child_settles_capture_before_return(tmp_path, monkeypatch, p
     with monkeypatch.context() as patch:
         install(patch)
         with pytest.raises(signal) as caught:
-            run('print("reviewed result")', root, remaining)
+            run('import sys; sys.stdout.buffer.write(b"reviewed result\\n")', root, remaining)
         assert caught.value is stop
     assert len(closed) == 2
     assert len(processes) == 1 and processes[0].poll() == 0
     assert not list(root.iterdir())
-    retry = run('print("reviewed result")', root)
+    retry = run('import sys; sys.stdout.buffer.write(b"reviewed result\\n")', root)
     assert retry.returncode == 0 and retry.stdout == b'reviewed result\n'
     assert len(processes) == 2
 
