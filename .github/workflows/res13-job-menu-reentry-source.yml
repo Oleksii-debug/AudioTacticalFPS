@@ -1,0 +1,80 @@
+name: RES-13 job menu reentry source qualification (temporary)
+
+on:
+  pull_request:
+    branches: [resonance/product-completion-current-20261204]
+    paths:
+      - 'carr-library/src/carr_library/ui/job_control_state.py'
+      - 'carr-library/tests/ui/test_res13_job_control_state.py'
+      - '.github/workflows/res13-job-menu-reentry-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res13/job-menu-reentry-settlement-20261214'
+    name: ${{ matrix.os }} / exact job menu source
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+      - name: Bind exact source and exercise complete job-control module
+        run: |
+          set -euo pipefail
+          mkdir -p menu-reentry-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git rev-parse HEAD > menu-reentry-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > menu-reentry-results/tested-tree.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python - <<'PY'
+          from pathlib import Path
+          from carr_library.ui import job_control_state
+          assert Path(job_control_state.__file__).resolve() == (Path.cwd() / 'src/carr_library/ui/job_control_state.py').resolve()
+          PY
+          python -B -m pytest -q tests/ui/test_res13_job_control_state.py --junitxml=menu-reentry-results/pytest.xml 2>&1 | tee menu-reentry-results/pytest.txt
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          tree = ET.parse('menu-reentry-results/pytest.xml')
+          cases = tree.findall('.//testcase')
+          assert len(cases) >= 286, len(cases)
+          assert all(case.find(kind) is None for case in cases for kind in ('failure', 'error', 'skipped'))
+          names = [case.get('name', '') for case in cases]
+          assert sum(n.startswith('test_menu_admission_reentry_refuses_submit_and_allows_retry[') for n in names) == 3
+          assert sum(n.startswith('test_terminal_menu_restore_tracks_identity_during_enable_callback[') for n in names) == 4
+          print(f'PASS: {len(cases)} source cases; all seven new job-menu regressions; no fail/skip.')
+          PY
+          git diff --exit-code
+      - name: Preserve exact source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-menu-reentry-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: carr-library/menu-reentry-results
+          retention-days: 30

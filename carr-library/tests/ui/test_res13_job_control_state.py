@@ -249,3 +249,82 @@ def test_control_state_legacy_and_intrinsic_accessors(kind, mask):
     assert tuple(control.enabled for control in controls) == (False, False, True)
     state.restore(owner)
     assert tuple(control.enabled for control in controls) == expected
+
+
+@pytest.mark.parametrize('fault', ['reorder_first', 'replace_last', 'reenable_last'])
+def test_menu_admission_reentry_refuses_submit_and_allows_retry(frame, fault):
+    value, queued, future, _, done, failed = frame
+    menus, _ = setup(value, 15, True)
+    bar = value.menu_bar
+    foreign = object()
+    submitted, writes = [], []
+    original = bar.EnableTop
+
+    def submit(operation):
+        submitted.append(operation)
+        return future
+
+    def enable(index, enabled):
+        writes.append(bar.GetMenu(index))
+        original(index, enabled)
+        if len(writes) != (1 if fault == 'reorder_first' else 4):
+            return
+        if fault == 'reorder_first':
+            bar.menus.reverse()
+        elif fault == 'replace_last':
+            bar.menus[3] = foreign
+            bar.enabled[foreign] = True
+        else:
+            bar.enabled[menus[0]] = True
+
+    value.executor.submit = submit
+    bar.EnableTop = enable
+    value.run_job('Job', lambda: 'result', done.append, failed.append)
+    assert not submitted and not queued and not done
+    assert len(failed) == 1 and isinstance(failed[0], RuntimeError)
+    assert 'Desktop menu changed' in str(failed[0])
+    assert not value.working and not value.busy and value._job_control_state is None
+    assert value.choice.enabled and value.book.enabled and not value.cancel_button.enabled
+    assert all(bar.enabled[menu] for menu in bar.menus)
+    if fault == 'replace_last':
+        assert foreign not in writes
+
+    bar.EnableTop = original
+    value.run_job('Retry', lambda: 'result', done.append, failed.append)
+    assert len(submitted) == 1 and value.working and value.busy
+    assert all(bar.enabled[menu] == (menu is menus[1]) for menu in bar.menus)
+    future.set_result('result')
+    queued.pop()()
+    assert done == ['result'] and len(failed) == 1
+    assert not value.working and not value.busy
+    assert all(bar.enabled[menu] for menu in bar.menus)
+
+
+@pytest.mark.parametrize('mask', [15, 9])
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_terminal_menu_restore_tracks_identity_during_enable_callback(frame, mask, outcome):
+    value, queued, future, _, done, failed = frame
+    menus, enabled = setup(value, mask, False)
+    bar = value.menu_bar
+    value.run_job('Job', lambda: 'result', done.append, failed.append)
+    original = bar.EnableTop
+    writes = []
+
+    def enable(index, state):
+        writes.append(bar.GetMenu(index))
+        original(index, state)
+        if len(writes) == 1:
+            bar.menus.reverse()
+
+    bar.EnableTop = enable
+    error = OSError('original service error')
+    if outcome == 'success':
+        future.set_result('result')
+    else:
+        future.set_exception(error)
+    queued.pop()()
+    assert bar.enabled == dict(zip(menus, enabled))
+    assert value.choice.enabled == enabled[0] and value.book.enabled == enabled[2]
+    assert not value.cancel_button.enabled and not value.working and not value.busy
+    assert done == (['result'] if outcome == 'success' else [])
+    assert failed == ([error] if outcome == 'failure' else [])
