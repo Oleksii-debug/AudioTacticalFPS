@@ -362,3 +362,53 @@ def test_choices_refuse_invalid_export_folder_before_any_worker(viewer, name):
     with pytest.raises(ValueError, match='export filename'):
         ui.choices(view.fields, view.selected)
     assert frame.future is None and not frame.calls
+
+
+@pytest.mark.parametrize('failure', ['preview', 'native-write', 'changed-during-write', 'new-generation'])
+def test_unpresented_metadata_review_cannot_authorize_export_and_retry_persists(viewer, monkeypatch, failure):
+    view, frame, actual, source = viewer
+    original, cover = source.read_bytes(), actual.cover.read_bytes()
+    write = view.review_text.ChangeValue
+    def fail_preview(*args, **kwargs):
+        raise RuntimeError('preview presentation failed')
+    def affected_write(text):
+        if text:
+            if failure == 'native-write':
+                raise RuntimeError('native preview write failed')
+            if failure == 'changed-during-write':
+                view.fields['title'].SetValue('Changed during presentation')
+            if failure == 'new-generation':
+                view.session.generation += 1
+        write(text)
+
+    with monkeypatch.context() as scoped:
+        if failure == 'preview':
+            scoped.setattr(ui, 'preview', fail_preview)
+        else:
+            scoped.setattr(view.review_text, 'ChangeValue', affected_write)
+        view.review()
+        frame.finish()
+        assert view.plan is None and view.reviewed is None
+        assert not view.ack.GetValue() and not view.buttons['export'].enabled
+        # Even a queued acknowledgement/export event cannot authorize work.
+        view.ack.SetValue(True)
+        view.controls()
+        assert not view.buttons['export'].enabled
+        view.export()
+        assert len(frame.calls) == 1
+        assert not (actual.exports / 'reviewed-from-ui').exists()
+
+    view.edited()
+    ready(view, frame)
+    assert view.fields['title'].GetValue() in view.review_text.GetValue()
+    view.export()
+    frame.finish()
+    assert len(frame.calls) == 3 and view.plan is None
+    retained = view.result
+    _helpers['assert_complete'](actual, retained)
+    # Reopen the ordinary published files independently of the dialog state.
+    import json
+    from hashlib import sha256
+    receipt = json.loads(retained.receipt_path.read_text(encoding='utf-8'))
+    assert receipt['output']['sha256'] == sha256(retained.output.read_bytes()).hexdigest()
+    assert source.read_bytes() == original and actual.cover.read_bytes() == cover

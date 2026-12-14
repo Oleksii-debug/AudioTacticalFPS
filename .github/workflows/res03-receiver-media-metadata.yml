@@ -1,7 +1,7 @@
 name: RES-03 current audio tags and cover
 on:
   push:
-    branches: ['res03/current-metadata-cover-20261209']
+    branches: ['res03/current-metadata-cover-20261209', 'resonance/res15-metadata-review-presentation-20261214-apstep5']
     paths: ['carr-library/**', '.github/workflows/res03-receiver-media-metadata.yml']
 permissions:
   contents: read
@@ -122,7 +122,9 @@ jobs:
           python - <<'PYSTRICT'
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res03-media-metadata-results/source.xml').iter('testcase'))
-          assert len(cases) == 100
+          assert len(cases) == 104
+          assert sum('test_unpresented_metadata_review_cannot_authorize_export_and_retry_persists' in case.attrib['name']
+              for case in cases) == 4
           assert not any(case.find(kind) is not None
               for case in cases for kind in ('failure', 'error', 'skipped'))
           print(len(cases), 'strict current metadata cases passed')

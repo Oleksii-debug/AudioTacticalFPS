@@ -321,8 +321,20 @@ class MediaMetadataDialog:
                 if choices(self.fields, self.selected) != captured:
                     self.report('Inputs changed while the worker was reviewing them. Review again.')
                     return
+                # A worker result is not review authority until its exact preview
+                # has been presented to the still-current modal.
+                generation = self.session.generation
+                rendered = preview(value, self._t)
+                if not self._alive() or self.session.generation != generation or self.session.busy:
+                    return
+                self.review_text.ChangeValue(rendered)
+                if not self._alive() or self.session.generation != generation or self.session.busy:
+                    return
+                if choices(self.fields, self.selected) != captured:
+                    self.edited()
+                    self.report('Inputs changed while the worker was reviewing them. Review again.')
+                    return
                 self.plan, self.reviewed = value, captured
-                self.review_text.ChangeValue(preview(value, self._t))
                 self.report('Review complete. Read the changes, acknowledge them, then choose Export.')
                 self.controls()
             self._submit(self._t('Reviewing local audio metadata and cover'),
