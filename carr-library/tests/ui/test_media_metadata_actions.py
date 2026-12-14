@@ -412,3 +412,34 @@ def test_unpresented_metadata_review_cannot_authorize_export_and_retry_persists(
     receipt = json.loads(retained.receipt_path.read_text(encoding='utf-8'))
     assert receipt['output']['sha256'] == sha256(retained.output.read_bytes()).hexdigest()
     assert source.read_bytes() == original and actual.cover.read_bytes() == cover
+
+
+def test_queued_acknowledgement_during_metadata_preview_requires_fresh_confirmation(viewer, monkeypatch):
+    view, frame, actual, source = viewer
+    original, cover = source.read_bytes(), actual.cover.read_bytes()
+    write = view.review_text.ChangeValue
+    def queued_acknowledgement(text):
+        if text:
+            view.ack.SetValue(True)
+            view.controls()
+        write(text)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(view.review_text, 'ChangeValue', queued_acknowledgement)
+        view.review()
+        frame.finish()
+    assert view.plan is not None and view.reviewed == ui.choices(view.fields, view.selected)
+    assert 'Reviewed current UI title' in view.review_text.GetValue()
+    assert not view.ack.GetValue() and not view.buttons['export'].enabled
+    view.export()
+    assert len(frame.calls) == 1
+    assert not (actual.exports / 'reviewed-from-ui').exists()
+
+    view.ack.SetValue(True)
+    view.controls()
+    assert view.buttons['export'].enabled
+    view.export()
+    frame.finish()
+    assert len(frame.calls) == 2 and view.plan is None
+    _helpers['assert_complete'](actual, view.result)
+    assert source.read_bytes() == original and actual.cover.read_bytes() == cover

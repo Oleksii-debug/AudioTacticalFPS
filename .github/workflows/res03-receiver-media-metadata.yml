@@ -122,9 +122,11 @@ jobs:
           python - <<'PYSTRICT'
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res03-media-metadata-results/source.xml').iter('testcase'))
-          assert len(cases) == 104
+          assert len(cases) == 105
           assert sum('test_unpresented_metadata_review_cannot_authorize_export_and_retry_persists' in case.attrib['name']
               for case in cases) == 4
+          assert sum('test_queued_acknowledgement_during_metadata_preview_requires_fresh_confirmation' in case.attrib['name']
+              for case in cases) == 1
           assert not any(case.find(kind) is not None
               for case in cases for kind in ('failure', 'error', 'skipped'))
           print(len(cases), 'strict current metadata cases passed')

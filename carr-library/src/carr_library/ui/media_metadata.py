@@ -334,6 +334,15 @@ class MediaMetadataDialog:
                     self.edited()
                     self.report('Inputs changed while the worker was reviewing them. Review again.')
                     return
+                # A queued acknowledgement belongs to no review until this
+                # presentation has finished. Require a fresh explicit acknowledgement.
+                self.ack.SetValue(False)
+                if not self._alive() or self.session.generation != generation or self.session.busy:
+                    return
+                if choices(self.fields, self.selected) != captured:
+                    self.edited()
+                    self.report('Inputs changed while the worker was reviewing them. Review again.')
+                    return
                 self.plan, self.reviewed = value, captured
                 self.report('Review complete. Read the changes, acknowledge them, then choose Export.')
                 self.controls()
