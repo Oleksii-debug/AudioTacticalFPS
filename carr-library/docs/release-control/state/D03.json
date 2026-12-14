@@ -376,9 +376,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350468285"
       ],
-      "blocker": "Exact #4391 Product Source+Installed and RES-08 runs are queued; no terminal CI or full module pytest result yet. Independent real-episode/listening/quality evidence is NOT_RUN. D03-C physical Windows/NVDA/manual evidence remains NOT_RUN.",
-      "next_action": "PR #4391 is repaired at exact head f2cc6f79da2a3a36895324aa4fc7033cf3b97429 (base f227a841ddcdc852e57181098d9ce1322c39097c). Product Source+Installed run 49371512488 (Ubuntu job 151945295480; Windows job 151945296070) and RES-08 run 49371512714 (Windows job 151945291814; Linux job 151945292535) are QUEUED on this exact head. Wait for terminal results; inspect primary logs, JUnit, checkout SHA and installed-wheel source identity. The old product run 49366527154 is CANCELLED and old RES-08 run 49366527358 is queued on stale head 942a544c and cannot qualify the repair. After exact-head PASS, re-read #2204/#4389/#4393 refs and transplant the corrected D03 source/test once into the current owner-union successor with expected-head protection. D03-B remains IN_PROGRESS until independent real-episode, listening and quality evidence passes; D03-C native/NVDA/manual acceptance remains separate.",
-      "updated_utc": "2026-12-14T18:21:28Z"
+      "blocker": "D03-B remains IN_PROGRESS: explicit-label and temporal-prefill repair on #4391 head f2cc6f79da2a3a36895324aa4fc7033cf3b97429 received static source review (review 6338031507), but exact Source+Installed run 49371512488 and RES-08 run 49371512714 are QUEUED. No pytest result, native Windows, physical keyboard/NVDA, human listening or independent quality acceptance is available.",
+      "next_action": "Keep #4391 draft and head frozen until both exact-head runs terminate. Inspect Ubuntu/Windows JUnit, source and installed origins, then accept only if all required assertions pass. Preserve the explicit-label boundaries (Lena said rejected; Edward Said and SAID retained), normal-consumer discourse/temporal tests and saved-project reopen coverage. Do not mark the wider D03 direction DONE without the remaining original human/quality/native criteria.",
+      "updated_utc": "2026-12-14T19:35:02.688Z"
     },
     {
       "id": "D03-C",
@@ -4837,7 +4837,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T19:29:53.065Z",
+  "updated_utc": "2026-12-14T19:35:02.688Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6653,5 +6653,34 @@
       "passed": 23,
       "scope": "Focused Python harness copied from the exact current _named guard and its vocabularies: SAID/Edward Said accepted; Lena said/Today said/At Last said/Next Tuesday Morning said/As said rejected; all 16 original discourse prefixes rejected as non-labels. Not repository pytest or product CI."
     }
+  },
+  "res15_d03b_explicit_label_repair_static_review_20261214": {
+    "status": "STATIC_SOURCE_REVIEW_COMPLETE_EXACT_HEAD_CI_QUEUED",
+    "observed_at_utc": "2026-12-14T19:35:02.688Z",
+    "pr": 4391,
+    "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "source_blob": "7fe9678040ee9e98c7f8088f5bc9c5da0f108b46",
+    "test_blob": "1943fe8d8f7384f2bd3488a5d6d45b6c722c32e3",
+    "review_id": 6338031507,
+    "exact_runs": [
+      {
+        "id": 49371512488,
+        "status": "QUEUED"
+      },
+      {
+        "id": 49371512714,
+        "status": "QUEUED"
+      }
+    ],
+    "verified_scope": "Static review of _review_name/_named and tests: lowercase final reporting verbs are rejected; title-case surname and uppercase role labels remain; 16 original discourse cases exercise suggest(); added temporal normal-consumer cases and save/reopen source preservation.",
+    "not_run": [
+      "repository pytest",
+      "native Windows",
+      "installed wheel qualification",
+      "physical keyboard/NVDA",
+      "human listening/independent acoustic quality"
+    ],
+    "new_done_ceu_ids": [],
+    "next_action": "Consume exact-head dual-OS source/installed and RES-08 runs; inspect JUnit and installed origins before any merge."
   }
 }
