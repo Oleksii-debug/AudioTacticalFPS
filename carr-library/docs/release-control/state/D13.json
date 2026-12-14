@@ -1114,7 +1114,7 @@
       "raw_junit_published": false
     }
   },
-  "updated_utc": "2026-12-14T14:19:55Z",
+  "updated_utc": "2026-12-14T16:02:13.109Z",
   "latest_res11_20261214_matrix_successor_independent_replay": {
     "status": "PREPARED_SUCCESSOR_SCOPED_LINUX_PASS_NOT_INTEGRATED",
     "candidate_sha": "ea79308c8b7e6deb42b9c9dd35fda57476568d93",
@@ -1161,5 +1161,135 @@
     "next_action": "Find natural successor run for exact SHA; no duplicate dispatch. Consume both OS source receipts, all 40+11 required cases, and fresh receiving preimages/selector compatibility; normal expected-head reception when qualified. Do not repeat unchanged isolated ID replay.",
     "updated_utc": "2026-12-14T14:19:55Z",
     "new_done_ceu_ids": []
+  },
+  "res15_d13_elected_candidate_to_live_receiver_158_path_audit_20261214": {
+    "status": "ELECTED_TO_LIVE_RECEIVER_SOURCE_TREE_RECONCILED_26_PATHS_EVOLVED_NO_PROMOTION",
+    "updated_utc": "2026-12-14T16:02:13.109Z",
+    "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "elected_carr_library_src_tree": "e6bd3069f11240d7bd00f799a68ecaaed023b3b0",
+    "live_receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "live_receiver_repo_tree": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+    "live_receiver_carr_library_src_tree": "d857e4b48abfc31b340014f3b119cdec57b4bad3",
+    "source_evidence_trees": {
+      "D13-A": "6d0084cad2749a3513ff35ad2f70aff32d0f37dd",
+      "D13-B": "37663edb5fc4c4cc9050a0c827c4d5c4114bc6e3",
+      "D13-C": "252bb833c7eae3212d34758daa71dc03c56c8814"
+    },
+    "inventory": {
+      "paths": 158,
+      "scope": "Union of D13-A/B/C and elected candidate paths under catalog/, citations/, ingest/, research/, search/, storage/, the 14 named academic/research/search UI modules, plus library_backup.py and pending_backup.py. This is a finite selected-source inventory, not the entire product tree.",
+      "by_directory": {
+        "catalog": 27,
+        "citations": 44,
+        "ingest": 27,
+        "research": 24,
+        "search": 15,
+        "storage": 5,
+        "ui": 14,
+        "root": 2
+      }
+    },
+    "comparison": {
+      "exact": 132,
+      "changed": 26,
+      "missing": 0,
+      "receiver_only_relevant_paths": [
+        "research/local_model_profile.py"
+      ],
+      "removed_relevant_paths": [],
+      "changed_paths": [
+        "catalog/insights.py",
+        "catalog/ris_apply.py",
+        "catalog/ris_preview.py",
+        "citations/documents.py",
+        "citations/regeneration.py",
+        "ingest/batches.py",
+        "ingest/source_profiles.py",
+        "ingest/streamed_text.py",
+        "library_backup.py",
+        "pending_backup.py",
+        "research/academic_documents.py",
+        "research/academic_library.py",
+        "research/anchored_export.py",
+        "research/bibliography_file.py",
+        "research/evidence_export.py",
+        "research/export_file.py",
+        "research/notebook_search.py",
+        "research/outline_export.py",
+        "research/review_matrix.py",
+        "research/saved_evidence.py",
+        "research/saved_topic_query.py",
+        "research/span_snapshot.py",
+        "research/topic_literature_matrix.py",
+        "research/topic_search.py",
+        "search/presentation.py",
+        "ui/notebook_search.py"
+      ]
+    },
+    "related_merge_reconciliation": {
+      "PR-3307": {
+        "merge_commit": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "ancestry": "ancestor of live receiver",
+        "changed_paths": 470,
+        "identical_postimages": 401,
+        "evolved_postimages": 69,
+        "missing": 0
+      },
+      "PR-4059": {
+        "merge_commit": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+        "ancestry": "ancestor of live receiver",
+        "changed_paths": 2,
+        "identical_postimages": 2,
+        "evolved_postimages": 0,
+        "missing": 0
+      },
+      "PR-4066": {
+        "merge_commit": "27d66a22002a705c690d99752f12fcd6d88e240e",
+        "ancestry": "ancestor of live receiver",
+        "changed_paths": 3,
+        "identical_postimages": 2,
+        "evolved_postimages": 1,
+        "missing": 0,
+        "evolved": [
+          ".github/workflows/res12-recovery-source.yml"
+        ]
+      },
+      "PR-4067": {
+        "merge_commit": "c5f465d4b222eb80675d0653770160e614ff7fcb",
+        "ancestry": "ancestor of live receiver",
+        "changed_paths": 2,
+        "identical_postimages": 0,
+        "evolved_postimages": 2,
+        "missing": 0,
+        "evolved": [
+          "carr-library/src/carr_library/ui/recording_dialog.py",
+          "carr-library/tests/ui/test_recording_dialog.py"
+        ]
+      },
+      "PR-4068": {
+        "merge_commit": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+        "ancestry": "ancestor of live receiver",
+        "changed_paths": 4,
+        "identical_postimages": 2,
+        "evolved_postimages": 2,
+        "missing": 0,
+        "evolved": [
+          "carr-library/src/carr_library/audio/media_conversion.py",
+          "carr-library/tests/audio/test_media_conversion.py"
+        ]
+      }
+    },
+    "verified_scope": "Exact Git object/tree comparison only. The selected candidate is an ancestor of live receiver; 132/158 selected paths are byte-identical, 26 evolved, no selected path removed, and one additional receiver-only research path exists. PR #3307 and #4059/#4066/#4067/#4068 merge commits are ancestors of receiver; no PR path is missing. #4059 postimages are exact; #4066's only changed path is its workflow; #4067 and #4068 have later source/test edits. This does not establish D13 test, installed-wheel, native Word/Zotero, NVDA/manual, language-quality, or release acceptance.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ab1f6ea1874a17607c65e241ffc0e7f7f510cce9...45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4059",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4066",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4067",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4068"
+    ],
+    "next_action": "Preserve D13-A/B/C historical DONE. Do not promote D13 on 45d5 from ancestry or path hashes alone. Map the 26 evolved paths to their later accepted PRs and check only material D13 contracts (research pagination/ranking, source admission, backup restore, academic export and desktop search). Then run the relevant exact current-receiver source+installed selector and native/manual routes where available. Keep RELEASE accepted_directions unchanged until these gates are independently evidenced."
   }
 }
