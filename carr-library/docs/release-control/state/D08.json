@@ -6344,8 +6344,21 @@
     ],
     "verified_scope": "Independent source review completed for the five active reader-settlement PRs. #4306 adds MP3 fixed-header Stop checkpoints and physical frame-extent validation; #4331 adds MP3 cursor restoration/late-Stop/process-control semantics; #4333 applies the same settlement contract to declared extents; #4339 adds a shared restore helper for Ogg/Matroska/MOV; #4284 remains the independent ADTS/ASF lane. The reviewed function/test hunks are separable, but all change media_worker.py and must be composed on the live receiver only after each exact-head Windows and Linux run passes. Review comments are not test PASS or merge approval.",
     "blocker": "All five current exact-head natural runs are QUEUED; superseded runs on older heads do not qualify current code. No combined receiver SHA has been tested. D08-C physical hearing, native playback and manual NVDA remain BLOCKED/NOT_RUN.",
-    "next_action": "Consume only the five current exact runs 49293843354 (#4284), 49284968235 (#4306), 49293935183 (#4331), 49293614441 (#4333), and 49293438801 (#4339); inspect both OS job logs and selected test receipts. Once all are terminal PASS, fetch fresh #2204 preimages and compose by function/test hunks (do not transplant whole media_worker.py postimages), then run one combined qualification on the exact composed SHA. Keep D08-A/B historical DONE and D08-C physical/manual acceptance separate.",
-    "whole_criterion_promoted": false
+    "next_action": "Consume only the five current exact runs 49293843354 (#4284), 49284968235 (#4306), 49293935183 (#4331), 49293614441 (#4333), and 49293438801 (#4339); inspect both OS job logs and selected test receipts. Once all are terminal PASS, fetch fresh #2204 preimages at 9d74d662edea048b4ca6510476959e250a28c57c and compose by function/test hunks (do not transplant whole media_worker.py postimages), then run one combined qualification on the exact composed SHA. Keep D08-C physical/manual acceptance NOT_RUN.",
+    "whole_criterion_promoted": false,
+    "latest_receiver_observation": {
+      "previous_receiver_head": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver_head": "9d74d662edea048b4ca6510476959e250a28c57c",
+      "media_worker_base_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+      "matroska_test_base_blob": "86278134ced7bc7ae7d449ee3d68949fef2a17b9",
+      "both_touched_paths_unchanged_since_previous_receiver_head": true,
+      "product_run": {
+        "id": 49295703775,
+        "status": "pending",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295703775"
+      },
+      "note": "Receiver advanced through a separate translation-workspace merge; the shared media reader source and this lane's test preimage are byte-identical across the advance. Still re-fetch both immediately before composition."
+    }
   },
   "res08_mp3_joint_checkpoint_counter_conflict_20261214": {
     "status": "COMPOSITION_TEST_CONFLICT_REPRODUCED_PREPARED_NOT_INTEGRATED",
