@@ -7,6 +7,7 @@ or recognition quality. System models are labelled as such and fingerprinted
 by the existing ingestion pipeline before any page can be published.
 """
 from dataclasses import dataclass
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -182,9 +183,13 @@ def _capture(runtime, option, remaining):
     # Python's memory. The runtime remains bounded by the shared deadline.
     remaining()
     argv, cwd, report_directory = prepare_ocr_query(runtime, [runtime.executable, option])
-    # Keep a primary child failure or Stop authoritative if capture close fails.
-    with (_close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stdout capture') as output,
-          _close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stderr capture') as errors):
+    # Enter each owner before allocating the next file, so a later allocation
+    # failure still closes every resource already acquired.
+    with ExitStack() as stack:
+        output = stack.enter_context(_close_stage_resource(
+            tempfile.TemporaryFile(), label='OCR inventory stdout capture'))
+        errors = stack.enter_context(_close_stage_resource(
+            tempfile.TemporaryFile(), label='OCR inventory stderr capture'))
         with subprocess.Popen(argv, stdout=output, stderr=errors, cwd=cwd,
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
             try:

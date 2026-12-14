@@ -648,3 +648,30 @@ def test_inventory_capture_close_failure_preserves_primary_child_outcome(
     armed = False
     assert models._capture(native, '--list-langs', lambda: 2) == raw
     assert closed == [1, 0, 3, 2] and all(stream.file.closed for stream in streams)
+
+def test_inventory_second_capture_file_creation_failure_closes_first(monkeypatch):
+    real_temporary = models.tempfile.TemporaryFile
+    streams = []
+    calls = 0
+
+    def temporary(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError('second OCR inventory capture creation failed')
+        stream = real_temporary(*args, **kwargs)
+        streams.append(stream)
+        return stream
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', temporary)
+    native = SimpleNamespace(
+        executable=sys.executable,
+        root=None,
+        command=lambda args: [sys.executable, '-S', '-B', '-c', 'pass'],
+    )
+    with pytest.raises(OSError, match='second OCR inventory capture creation failed'):
+        models._capture(native, '--list-langs', lambda: 2)
+
+    assert calls == 2
+    assert len(streams) == 1
+    assert streams[0].closed
