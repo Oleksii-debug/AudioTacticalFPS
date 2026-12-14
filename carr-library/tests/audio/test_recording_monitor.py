@@ -415,3 +415,53 @@ def test_combined_monitor_queue_and_growing_pcm_exact_frames(tmp_path, native, r
         assert (reader.getframerate(), reader.getnchannels(), reader.getnframes()) == (
             rate, channels, total)
         assert reader.readframes(total) == pcm
+
+@pytest.mark.parametrize('startup', ['changed', 'cancelled'])
+@pytest.mark.parametrize('cleanup', ['reset', 'close'])
+def test_monitor_open_preserves_primary_error_and_retries_exact_owner(native, monkeypatch, startup, cleanup):
+    owner = monitor.DryMonitor()
+    resolutions = []
+
+    def resolve(device, **kwargs):
+        resolutions.append(device)
+        if len(resolutions) == 2:
+            native.failure = cleanup
+            if startup == 'changed':
+                return replace(device, index=3)
+        return device
+
+    monkeypatch.setattr(monitor, 'resolve_output', resolve)
+    expected = AudioCancelled if startup == 'cancelled' else AudioError
+    message = 'cancelled while opening' if startup == 'cancelled' else 'changed while opening'
+    backend = None
+    try:
+        with pytest.raises(expected, match=message) as caught:
+            owner.open(24000, 1, DEVICE,
+                       cancelled=lambda: startup == 'cancelled' and len(resolutions) >= 2)
+        assert type(caught.value) is expected
+        assert isinstance(caught.value.__cause__, PlaybackError)
+        backend = owner.backend
+        assert backend.handle.value == 1234
+        assert playback._UNRELEASED_DEVICES == [backend]
+        assert owner.device is None and not owner.started and not owner.pending
+        assert not native.headers
+        assert len(resolutions) == 2
+        before = list(native.calls)
+        with pytest.raises(AudioError, match='already owned'):
+            owner.open(24000, 1, DEVICE)
+        assert native.calls == before
+    finally:
+        native.failure = None
+        owner.close()
+    assert backend is not None and not backend.handle.value
+    assert owner.backend is None and not playback._UNRELEASED_DEVICES
+    monkeypatch.setattr(monitor, 'resolve_output', lambda selected, **kwargs: selected)
+    owner.open(24000, 1, DEVICE)
+    try:
+        assert owner.device == DEVICE
+        assert owner.submit(b'\x11\x22' * 20)
+        assert [call[2] for call in native.calls if call[0] == 'write'] == [b'\x11\x22' * 20]
+    finally:
+        owner.close()
+    assert not native.headers and not playback._UNRELEASED_DEVICES
+

@@ -188,3 +188,62 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
         'query_preview_copy_p95_seconds': ordered[ceil(0.95 * len(ordered)) - 1],
         'elapsed_seconds': monotonic() - started,
     }, sort_keys=True))
+
+
+@pytest.mark.parametrize('place,flag,hidden', [
+    ('row', ' true ', True), ('column', '&#9;1&#10;', True),
+    ('row', ' 0 ', False), ('column', 'false', False),
+])
+def test_xlsx_visibility_survives_import_reopen_and_restore(tmp_path, place, flag, hidden):
+    from tests.extract.test_res10_ooxml_visibility import package, worksheet
+    from carr_library.library_backup import restore_backup
+    from carr_library.reader.reading_desk import ReadingDesk
+
+    source = tmp_path / 'Таблиця.xlsx'
+    original = package('.xlsx', worksheet(place, flag))
+    source.write_bytes(original)
+    digest = sha256(original).hexdigest()
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source visibility')
+    topic = app.create_topic(workspace, 'Evidence boundary')
+    result = app.import_file(workspace, source, title='Original spreadsheet')
+    assert result['state'] == 'complete', result
+    assert result['isolated'] is True and result['verified'] is False
+    warning = f'hidden_{place}s_not_read'
+    expected = ['Видиме Ž'] if hidden else ['Видиме Ž', 'Приховане Ґ']
+
+    def check(current):
+        book, = current.browse(workspace)
+        assert book.edition_id == result['edition']
+        assert book.asset == digest
+        assert current.assets.resolve(digest).read_bytes() == original
+        desk = ReadingDesk(current, workspace, book.edition_id)
+        first = desk.page(1)
+        pages = [first] + [desk.page(i) for i in range(2, first.total + 1)]
+        assert [p.raw_text for p in pages] == expected
+        assert all(not p.verified and p.locator.printed is None for p in pages)
+        assert all(p.location.asset_sha256 == digest for p in pages)
+        visible, = current.search(workspace, 'Видиме')
+        assert visible.revision == result['id'] and not visible.verified
+        assert ('Приховане Ґ' in '\n'.join(p.raw_text for p in pages)) is not hidden
+        assert bool(current.search(workspace, 'Приховане')) is not hidden
+        with pytest.raises(ValueError, match='unverified'):
+            current.copy(workspace, visible.ref, visible.revision, 'quote')
+        with pytest.raises(ValueError, match='unverified'):
+            current.save_hit(workspace, topic, visible.ref, visible.revision)
+        assert current.evidence(workspace, topic) == ()
+        with current.read(workspace) as db:
+            config = json.loads(db.execute('SELECT config FROM revision WHERE id=?', (result['id'],)).fetchone()[0])
+            assert (warning in config['warnings']) is hidden
+            assert config['provenance']['asset_sha256'] == digest
+            assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        return config
+
+    before = check(app)
+    reopened = LibraryApp(app.root)
+    assert check(reopened) == before
+    backup = tmp_path / 'backup'
+    checksum = reopened.backup(backup)
+    source.unlink()
+    restored = LibraryApp(restore_backup(backup, tmp_path / 'restored', checksum))
+    assert check(restored) == before

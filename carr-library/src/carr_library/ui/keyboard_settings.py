@@ -378,6 +378,7 @@ class KeyboardSettingsDialog:
         self.draft = dict(self.original_overrides)
         self._saving = False
         self._settled = False
+        self._modal_started = False
         self._nested = False
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
         try:
@@ -448,7 +449,8 @@ class KeyboardSettingsDialog:
         self.status.SetFocus()
 
     def rebuild(self, event=None, *, selected=None):
-        if getattr(self, '_settled', False):
+        if (getattr(self, '_settled', False) or (getattr(self, '_modal_started', False)
+                and not _live_keyboard_modal(self.dialog))):
             return
         index = _selection_index(self.commands, len(self.rows))
         if selected is None and index is not None:
@@ -479,7 +481,8 @@ class KeyboardSettingsDialog:
         return self.rows[index]
 
     def selected(self, event=None):
-        if getattr(self, '_settled', False):
+        if (getattr(self, '_settled', False) or (getattr(self, '_modal_started', False)
+                and not _live_keyboard_modal(self.dialog))):
             return
         try:
             command = self._selected()
@@ -655,6 +658,9 @@ class KeyboardSettingsDialog:
             self._saving = False
 
     def show(self):
+        # Construction may populate hidden controls. After modal entry, only
+        # a still-visible modal can own queued selection and filter events.
+        self._modal_started = True
         try:
             return self.dialog.ShowModal() == self.wx.ID_OK
         finally:

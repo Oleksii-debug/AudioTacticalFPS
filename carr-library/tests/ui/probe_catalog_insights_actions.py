@@ -591,6 +591,38 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.assertIn('Додайте імена авторів', checklist)
         self.assertNotIn('PRIVATE SAVED NOTE', checklist)
 
+    def test_language_overview_does_not_merge_literal_localized_caption_with_missing(self):
+        from carr_library.catalog.insights import analyze_catalog, format_overview
+        from carr_library.ui.studio_dialog_language import dialog_translator
+
+        for value in ('Unknown language', 'Невідома мова'):
+            self.library.add_text(self.workspace, 'Literal ' + value, 'Text for ' + value,
+                                  language=value)
+        analysis = analyze_catalog(self.library, self.workspace)
+        missing = sum(not row.language or not row.language.strip() for row in analysis.sources)
+        self.assertGreater(missing, 0)
+        for value in ('Unknown language', 'Невідома мова'):
+            self.assertEqual(sum(row.language == value for row in analysis.sources), 1)
+        with self.library.read() as db:
+            before = tuple(db.iterdump())
+        for locale in ('en', 'uk'):
+            with self.subTest(locale=locale):
+                tr = dialog_translator(SimpleNamespace(ui_language=locale), ui._UK)
+                caption = tr('Unknown language')
+                one = tr('{name}: {count} source(s).', name=caption, count=1)
+                absent = tr('{name}: {count} source(s).', name=caption, count=missing)
+                merged = tr('{name}: {count} source(s).', name=caption, count=missing + 1)
+                other = 'Невідома мова' if locale == 'en' else 'Unknown language'
+                report = format_overview(analysis, translate=tr)
+                lines = report.splitlines()
+                self.assertEqual(lines.count(one), 2 if missing == 1 else 1)
+                self.assertIn(tr('Not recorded') + '\n' + absent, report)
+                self.assertNotIn(merged, lines)
+                self.assertIn(tr('{name}: {count} source(s).', name=other, count=1), lines)
+        with self.library.read() as db:
+            self.assertEqual(tuple(db.iterdump()), before)
+        self.assertEqual(analyze_catalog(self.library, self.workspace), analysis)
+
     def test_owned_invalid_evidence_warning_is_bilingual_in_both_reports(self):
         # Actual stored corrupt evidence is excluded by the ordinary catalog route.
         with self.library.write(self.workspace) as db:

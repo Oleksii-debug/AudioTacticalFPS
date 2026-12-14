@@ -201,8 +201,15 @@ def format_brf(braille, *, cells_per_line=BRF_CELLS_PER_LINE,
     validate_brf_layout(cells_per_line, lines_per_page)
     if type(braille) is not str or not 0 < len(braille) <= MAX_OUTPUT_CHARACTERS:
         raise BrailleFormatError('BRF requires bounded nonempty translated Braille cells.')
-    if any(cell != '\n' and not 0x2800 <= ord(cell) <= 0x28ff for cell in braille):
-        raise BrailleFormatError('BRF accepts only translated Braille cells and LF line breaks.')
+    # Poll Stop during the complete admission scan, not only after reaching
+    # the first logical line. Keep the existing layout error for active jobs.
+    for offset in range(0, len(braille), 65536):
+        _check_cancelled(cancelled)
+        invalid = any(cell != '\n' and not 0x2800 <= ord(cell) <= 0x28ff
+                      for cell in braille[offset:offset + 65536])
+        _check_cancelled(cancelled)
+        if invalid:
+            raise BrailleFormatError('BRF accepts only translated Braille cells and LF line breaks.')
     with StringIO() as output:
         rows = 0
         for number, (line, _) in enumerate(_logical_lines(braille), 1):
@@ -246,8 +253,17 @@ def export_reading_file(source, destination, *, table, private_root, approval=No
     if new_only:
         approval = capture_export_destination(destination, private_root=private_root, cancelled=cancelled)
     _check_cancelled(cancelled)
+    # Retain the single verified reader and one-byte overflow sentinel, but
+    # allow Stop between bounded reads before native translation or publication.
+    raw = bytearray()
     with verified_reader(source) as stream:
-        raw = stream.read(MAX_INPUT_BYTES + 1)
+        while len(raw) <= MAX_INPUT_BYTES:
+            _check_cancelled(cancelled)
+            block = stream.read(min(65536, MAX_INPUT_BYTES + 1 - len(raw)))
+            _check_cancelled(cancelled)
+            if not block:
+                break
+            raw.extend(block)
     _check_cancelled(cancelled)
     if len(raw) > MAX_INPUT_BYTES:
         raise ValueError('Choose a UTF-8 text file of at most 8 MiB.')

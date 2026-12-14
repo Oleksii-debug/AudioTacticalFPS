@@ -42,6 +42,11 @@ env:
     tests/audio/test_res12_chunk_recovery.py
     tests/audio/test_res12_media_recovery.py
     tests/audio/test_music_directions.py
+    tests/audio/test_res05_assembly_identity.py::test_same_geometry_concat_output_tamper_rejected
+    tests/audio/test_res05_assembly_identity.py::test_untransformed_assembly_digest_survives_late_observer
+    tests/audio/test_res05_assembly_identity.py::test_fade_cannot_adopt_late_observer_pcm
+    tests/audio/test_res05_receipt_guard.py::test_public_generation_pure_stop_during_final_companion_hash
+    tests/audio/test_res05_pcm_warning.py
     tests/ui/test_library_lifecycle.py
     tests/ui/test_import_center.py
     tests/ui/test_desktop_handlers.py

@@ -281,3 +281,52 @@ def test_outer_reopen_reads_selected_chain_after_generic_preset_use():
     harness.action('graphic_preset')
     assert harness.inputs[0].effects == selected.effects
     assert harness.editor.script() == editor.script()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('bypassed', [False, True])
+@pytest.mark.parametrize('adjust', [False, True])
+def test_exact_old_preset_reopens_without_unrequested_rounding(
+        wx_peer, tmp_path, language, bypassed, adjust):
+    from carr_library.audio.effect_editing import load_preset, save_preset
+    from carr_library.research.export_file import capture_export_destination
+
+    wx, _ = wx_peer
+    gains = (0.123456789012345, -1.23456789012345, 0, 3.141592653589793,
+             0, -0.000000123456789012345, 0, 0, 0, 0)
+    preset = graphic_equalizer_preset(gains, bypass=bypassed, name='Мій точний еквалайзер')
+    # Preserve the historical parameter ordering on an unchanged review.
+    preset = replace(preset, effects=tuple(
+        replace(effect, parameters=tuple(reversed(effect.parameters)))
+        for effect in preset.effects))
+    root = tmp_path / 'library'
+    root.mkdir()
+    path = tmp_path / 'old.json'
+    save_preset(path, preset, private_root=root,
+                approval=capture_export_destination(path, private_root=root))
+    old_bytes = path.read_bytes()
+    existing = load_preset(path)
+    expected = (gains[0] + .5, *gains[1:]) if adjust else gains
+
+    def ready(dialog, entries, bypass, buttons, status):
+        if adjust:
+            key(entries[0], wx, wx.WXK_UP)
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+
+    result = audio_effects.edit_graphic_equalizer(
+        None, existing=existing, language=language, on_ready=ready)
+    assert graphic_equalizer_settings(result.effects) == (expected, bypassed)
+    if not adjust:
+        assert result is existing and result.to_text() == existing.to_text()
+    assert result.name == existing.name
+    new = tmp_path / 'new.json'
+    save_preset(new, result, private_root=root,
+                approval=capture_export_destination(new, private_root=root))
+    restored = load_preset(new)
+    assert restored == result and path.read_bytes() == old_bytes
+    editor = RoleEffectEditor('# Глава\r\nТочні слова.')
+    before = editor.plan.scenes
+    editor.apply_preset('Narrator', restored)
+    reopened = RoleEffectEditor(editor.script())
+    assert reopened.plan.scenes == before
+    assert graphic_equalizer_settings(reopened.effects('Narrator')) == (expected, bypassed)

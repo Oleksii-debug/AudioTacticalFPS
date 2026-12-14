@@ -467,6 +467,10 @@ class WavePlayer:
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position,
                         **({'start_paused': True} if state == 'paused' else {}))
+            # Clearing an active range starts unbounded playback. Commit queue
+            # advancement only after that start succeeds, even when the range
+            # replaced an explicitly bounded one-shot.
+            self._auto_advance = True
         self._ab = None
         self._repeat_armed = False
         if state not in ('starting', 'playing', 'paused'):

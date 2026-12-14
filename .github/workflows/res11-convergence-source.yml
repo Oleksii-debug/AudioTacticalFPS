@@ -79,7 +79,7 @@ jobs:
       - name: Require complete literal search and locator admission on the received source
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
+          python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/test_res11_catalog_file_snapshot.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
       - name: Strict offline source qualification, skips are not passes
         run: |
           set -euo pipefail
@@ -167,6 +167,7 @@ jobs:
             tests/search/test_source_pagination.py \
             tests/search/test_res11_threshold_selection.py \
             tests/search/test_res11_prominence_diagnostic.py \
+            tests/search/test_res11_prominence_cli.py \
             tests/search/test_res11_diagnostic_admission.py \
             tests/search/test_res11_source_evidence_admission.py \
             tests/search/test_res11_hybrid_terminal_admission.py \

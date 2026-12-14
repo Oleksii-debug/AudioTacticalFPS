@@ -140,10 +140,11 @@ def parse_devices(raw):
                 if len(found) > 128:
                     raise ValueError('The microphone inventory exceeds its device allowance.')
             selected = None
-        elif modern:
-            selected = None
-        elif legacy is not None:
+        elif not modern and legacy is not None:
             selected = legacy[1] if section == 'audio' else None
+        else:
+            # An unrecognized row from this owner ends the previous pair.
+            selected = None
     return tuple(found.values())
 
 
