@@ -399,3 +399,54 @@ def test_untransformed_assembly_digest_survives_late_observer(tmp_path, ffmpeg, 
     assert not target.with_suffix('.mid').exists()
     assert not target.with_suffix('.music.json').exists()
     assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+@pytest.mark.parametrize('which', ['raw_before_fade', 'faded_after_native'])
+def test_fade_cannot_adopt_late_observer_pcm(tmp_path, ffmpeg, monkeypatch, which):
+    """Use actual FFmpeg; preserve the accepted chunks on either refusal."""
+    from carr_library.audio.models import MusicDirection
+    target = tmp_path / 'late-fade.wav'
+    work = workdir(target)
+    verify = music._verify_music_assembly
+    native_run = music._run
+    ready = False
+    fired = False
+
+    def observed(*args, **kwargs):
+        nonlocal ready
+        result = verify(*args, **kwargs)
+        if which == 'raw_before_fade':
+            ready = True
+        return result
+
+    def run(command, **kwargs):
+        nonlocal ready
+        result = native_run(command, **kwargs)
+        if which == 'faded_after_native' and Path(command[-1]).name == 'faded.partial.wav':
+            ready = True
+        return result
+
+    def observer():
+        nonlocal fired
+        candidate = work / ('assembled.partial.wav' if which == 'raw_before_fade' else 'faded.partial.wav')
+        if ready and not fired and candidate.exists():
+            mutate(candidate)
+            fired = True
+        return False
+
+    monkeypatch.setattr(music, '_verify_music_assembly', observed)
+    monkeypatch.setattr(music, '_run', run)
+    opts = dict(options(ffmpeg), direction=MusicDirection(fade_in=.1, fade_out=.1))
+    with pytest.raises(ValueError, match='Assembled music changed before or during transition processing|Faded music changed before publication'):
+        music.render_music(target, cancelled=observer, **opts)
+    assert fired
+    assert not target.exists() and not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert not (work / 'faded.partial.wav').exists()
+    parts = sorted(work.glob('part-*.wav'))
+    assert len(parts) == 2
+    before = [(digest(p), p.stat().st_mtime_ns) for p in parts]
+    result = music.render_music(target, **opts)
+    assert result['provenance']['reused_chunks'] == 2
+    assert result['provenance']['sha256'] == digest(target)
+    assert before == [(digest(p), p.stat().st_mtime_ns) for p in parts]
