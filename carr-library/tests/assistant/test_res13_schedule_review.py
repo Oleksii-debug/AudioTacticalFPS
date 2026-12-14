@@ -192,3 +192,74 @@ def test_time_confirmation_is_exact_and_single_settlement(native, lang, labels):
         assert len(dialog.ends) == 1
     native.script = script
     assert schedule.choose_time(native.parent(lang), {'text': 'unchanged'}, 'a'*64) == (datetime(2026, 12, 3, 7, tzinfo=timezone.utc), 86400)
+
+
+@pytest.mark.parametrize('route', ['time', 'schedule'])
+@pytest.mark.parametrize('boundary', ['SetName', 'SetSizer', 'SetEscapeId'])
+def test_partial_schedule_dialog_is_destroyed_and_can_reopen(native, monkeypatch, route, boundary):
+    selected = row('a')
+    view, plan = selected
+    before_view, before_plan = vars(view).copy(), plan.copy()
+    parent = native.parent('uk')
+    wx = sys.modules['wx']
+    choose = (lambda: schedule.choose_time(parent, plan, view.plan_sha256)) if route == 'time' else (
+        lambda: schedule.choose_schedule(parent, [selected]))
+
+    def fail(*args):
+        raise RuntimeError('synthetic dialog construction failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(wx.Dialog, boundary, fail)
+        native.script = lambda dialog: pytest.fail('A partially constructed dialog must not open')
+        with pytest.raises(RuntimeError, match='synthetic dialog construction failure'):
+            choose()
+        failed = native.dialog
+        assert failed.destroyed and failed.ends == []
+    assert vars(view) == before_view and plan == before_plan
+
+    def retry(dialog):
+        assert dialog is not failed
+        if route == 'time':
+            assert plan['text'] in dialog.find('Точний переглянутий план і область дозволів').value
+            dialog.find('Час початку в UTC із Z або +00:00').value = '2026-12-03T07:00:00Z'
+            dialog.find('Допустиме вікно запуску в секундах; від 1 до 86400').value = '60'
+            dialog.find('Зберегти лише час').emit()
+        else:
+            detail = dialog.find('Точний запланований план і область дозволів')
+            assert view.plan_sha256 in detail.value and view.schedule_sha256 in detail.value
+            assert plan['text'] in detail.value
+            dialog.find('Дозволити запуск вибраного в цьому вікні').emit()
+    native.script = retry
+    expected = (datetime(2026, 12, 3, 7, tzinfo=timezone.utc), 60) if route == 'time' else (
+        'arm', view.id, view.schedule_sha256)
+    assert choose() == expected
+    assert native.dialog.destroyed and vars(view) == before_view and plan == before_plan
+
+
+def test_uk_reopened_schedule_displays_localized_restored_state(native):
+    selected = row('a', state='attention')
+    view, plan = selected
+    view.job_status = 'paused'
+    view.message = 'This schedule was restored or moved. Review and submit a new plan in the current library.'
+    before_view, before_plan = vars(view).copy(), plan.copy()
+    opened = []
+
+    def script(dialog):
+        choices = dialog.find('Збережені конкретні розклади')
+        detail = dialog.find('Точний запланований план і область дозволів')
+        assert 'потребує уваги' in choices.choices[0]
+        assert 'Стан: потребує уваги; журнал: призупинено' in detail.value
+        assert 'Цей розклад відновлено або перенесено.' in detail.value
+        assert view.plan_sha256 in detail.value and view.schedule_sha256 in detail.value
+        assert plan['text'] in detail.value
+        arm = dialog.find('Дозволити запуск вибраного в цьому вікні')
+        assert not arm.enabled
+        opened.append((choices.choices[0], detail.value))
+        dialog.find('Закрити перегляд').emit()
+
+    native.script = script
+    for _ in range(2):
+        assert schedule.choose_schedule(native.parent('uk'), [selected]) is None
+        assert native.dialog.destroyed
+    assert opened[0] == opened[1]
+    assert vars(view) == before_view and plan == before_plan
