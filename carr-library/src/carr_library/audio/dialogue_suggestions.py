@@ -531,6 +531,11 @@ _REVIEW_AFTER_SUBJECT = re.compile(
 _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
+    "i",
+    "you",
+    "we",
+    "they",
+    "it",
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
     'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'afterwards', 'afterward', 'subsequently', 'beforehand', 'eventually', 'shortly', 'someone', 'somebody',
     'long ago', 'long before', 'at dawn', 'at sunrise', 'at sunset', 'at midnight', 'at noon', 'at night', 'last night', 'last evening', 'last week', 'last month', 'next morning', 'next evening', 'on monday', 'on tuesday', 'on wednesday', 'on thursday', 'on friday', 'on saturday', 'on sunday',
