@@ -124,6 +124,8 @@ def test_read_size_bound_matches_admitted_file(store, monkeypatch):
         def __enter__(self):
             return self
         def __exit__(self, *args):
+            self.close()
+        def close(self):
             self.stream.close()
         def fileno(self):
             return self.stream.fileno()
