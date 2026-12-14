@@ -376,8 +376,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350468285"
       ],
-      "blocker": "Queued exact CI; Ukrainian diagnostic still queued, English job skipped in its UA-only run. Product run 49358635058 has no jobs yet. No physical Windows/NVDA, real episode or independent listening/quality evidence this cycle.",
-      "next_action": "Keep #4380 head frozen while exact product/RES08/D03 jobs queued. On terminal PASS, re-read #2204, compose latest accepted receiver delta + verified #4354 multi-turn change + existing temporal follow-up once, preserving selector paths and all accepted #4133 receipts. Require new exact Source+Installed and relevant D03/RES08 source proof. Consume #4172 and #4344 independently on terminal runs, never duplicate them. D03-B IN_PROGRESS and shared acceptance remain open.",
+      "blocker": "Exact #4391 Product Source+Installed and RES-08 runs are queued; no terminal CI or full module pytest result yet. Independent real-episode/listening/quality evidence is NOT_RUN. D03-C physical Windows/NVDA/manual evidence remains NOT_RUN.",
+      "next_action": "PR #4391 is repaired at exact head f2cc6f79da2a3a36895324aa4fc7033cf3b97429 (base f227a841ddcdc852e57181098d9ce1322c39097c). Product Source+Installed run 49371512488 (Ubuntu job 151945295480; Windows job 151945296070) and RES-08 run 49371512714 (Windows job 151945291814; Linux job 151945292535) are QUEUED on this exact head. Wait for terminal results; inspect primary logs, JUnit, checkout SHA and installed-wheel source identity. The old product run 49366527154 is CANCELLED and old RES-08 run 49366527358 is queued on stale head 942a544c and cannot qualify the repair. After exact-head PASS, re-read #2204/#4389/#4393 refs and transplant the corrected D03 source/test once into the current owner-union successor with expected-head protection. D03-B remains IN_PROGRESS until independent real-episode, listening and quality evidence passes; D03-C native/NVDA/manual acceptance remains separate.",
       "updated_utc": "2026-12-14T18:21:28Z"
     },
     {
@@ -6648,5 +6648,90 @@
     "next_action": "Keep #4391 head frozen until run 49371512488 is terminal. Require both Ubuntu and Windows Source+Installed SUCCESS; inspect full primary logs/JUnit and installed-wheel origins. Treat 49371512714 only as RES-08 evidence, never D03 acceptance. After qualification, re-read #2204=26df3ea and owner-union #4393 preimages/ancestry, then receive only the scoped D03 postimages on the then-live receiver with expected-head protection. D03-B remains IN_PROGRESS; no CEU promotion.",
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  },
+  "res15_apstep28_d03_explicit_label_repair_20261214": {
+    "status": "REPAIRED_EXISTING_DRAFT_PR_EXACT_HEAD_QUEUED",
+    "observed_at": "2026-12-14T19:24:05Z",
+    "pr": 4391,
+    "base": {
+      "branch": "resonance/product-completion-d01-d18-donor-union-20261214",
+      "sha": "f227a841ddcdc852e57181098d9ce1322c39097c"
+    },
+    "head": {
+      "branch": "resonance/product-completion-d03-temporal-guard-20261214",
+      "sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429"
+    },
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "blob_sha": "7fe9678040ee9e98c7f8088f5bc9c5da0f108b46"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+        "blob_sha": "1943fe8d8f7384f2bd3488a5d6d45b6c722c32e3"
+      }
+    ],
+    "changes": [
+      "Preserve explicit uppercase SAID and repeated/neighbor-corroborated Edward Said labels.",
+      "Continue to reject lowercase reporting clauses such as Lena said and temporal/discourse prefills such as Today said.",
+      "Restore all 16 previous discourse assertions through suggest(), not only manually constructed Turn objects.",
+      "Add Studio save/reopen regression for source and approved-plan persistence."
+    ],
+    "focused_helper_replay": {
+      "cases": 23,
+      "passed": 23,
+      "scope": "Focused Python harness copied from the current _named guard and its vocabularies; not repository pytest or product CI."
+    },
+    "exact_head_runs": [
+      {
+        "id": 49371512488,
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151945295480,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151945296070,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49371512714,
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151945291814,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          },
+          {
+            "id": 151945292535,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "stale_runs": [
+      {
+        "id": 49366527154,
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 49366527358,
+        "head_sha": "942a544c7f269ced0c90b40cfdd8dc1780a32ea1",
+        "status": "queued",
+        "qualifies_repaired_head": false
+      }
+    ],
+    "next_action": "Consume only runs 49371512488 and 49371512714 on f2cc6f7; inspect primary logs/JUnit and installed origins. Then re-read current receiver and owner-union refs and compose this corrected D03 source/test once. Keep D03-B IN_PROGRESS pending independent real-episode/listening/quality evidence."
   }
 }

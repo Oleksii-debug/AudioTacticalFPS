@@ -1533,8 +1533,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
       ],
-      "blocker": "#4380 static selector audit PASS (83/83 unique, zero duplicate, 14/14 D08 additions present), but selector coverage is incomplete until #4323/#4373 donate three absent tests. D03 reporting-context path is already selected but its file blob is stale relative to #4381 current head. Exact product Source+Installed and RES-08 source jobs are queued, not PASS. Native Windows Job Object/child execution and authorized P8 trace with sealed inputs remain NOT_RUN. D17-C signed-product route remains blocked. Additionally frozen #4380's strict Ubuntu source/installed selector includes one inapplicable native Windows job-limit case; successor correction prepared but not integrated or executed.",
-      "next_action": "RES-14: #3933 source qualification now accepted (49289548082); do not repeat it unchanged. After #4324 and current composite exact gates terminate, receive narrow P8 postimages, compose shared fixture once, and atomically reseal both source pins; see comment 7711062179. APSTEP27 live state: #4380 remains frozen at 8256b5df42cdf1f79633458f6d77fb1eca170760 while product run 49361073977 is PENDING and RES-08 run 49361074496 is QUEUED on that exact head. Receiver #2204 is 07ea1ff60795825f0aac30e6f75e126644024926. Current 86-suite selector chain is #4389 head f227a841ddcdc852e57181098d9ce1322c39097c and D03 child #4391 head 942a544c7f269ced0c90b40cfdd8dc1780a32ea1; its workflow has 86 unique selectors, with D03 selected once. Exact #4391 product run 49366527154 is PENDING and RES-08 run 49366527358 is QUEUED. The receiver-anchored D08/D17 composite branch is now v2 head d1d4404840ccc78ea5d590d958cbb523fa606cb7 (3 ahead/0 behind), with the platform split and five-case single-inventory UI suite; helper replay is 7 PASS / 12 subtests PASS, but full CI/installed wheel/native Windows remain NOT_RUN. The 86 selector audit still has three absent paths: tests/search/test_res11_model_free_evaluation.py (#4386), tests/audio/test_res12_windows_directory_identity.py (#4361), and tests/ui/test_legacy_studio_import_stop.py (#4179). #4385 playback-controls and #4323/#4373 donor tests are present once. #4386 exact runs 49363431168/49363431400/49363431457 are queued; #4361 run 49333182704 is queued on stale base 852a53a; #4179 current-receiver run 49361069685 is queued. #4385 run 49362182314 and D13 run 49336519776 remain queued. #4388 is an overlapping RES-11 route whose run 49363196402 was cancelled; prefer only one route, with #4386 carrying the direct regression. Inspect all exact primary logs/JUnit, checkout SHA and installed-wheel origin before accepting. After relevant runs terminate, re-read live receiver/donor preimages, compose only qualified source/test postimages, add the three missing selectors once, then run fresh exact-head Windows/Linux Source+Installed and RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED pending authorized P8 owner evidence, sealed model inputs, signed package and native/manual/NVDA acceptance. No CEU promoted.",
+      "blocker": "Exact #4393 owner-union runs 49369257300/49369257292 and repaired D03 #4391 runs 49371512488/49371512714 are queued. #4390 run 49364486665 is pending on a head 15 commits behind its base and cannot qualify a current composition. #4392 CPU-only native test has no native execution evidence. D12-B primary quality evidence remains failed; P8 sealed-input/trace evidence and D13 donor qualification remain incomplete. D17-C signed package, clean install, NVDA, update/rollback and manual acceptance remain NOT_RUN.",
+      "next_action": "D17-B remains IN_PROGRESS. #4393 owner-union head e132fcb063536272b631565e39a6ce0c99b0630d has exact product/RES-08 runs 49369257300/49369257292 QUEUED. D03 donor #4391 is now repaired at f2cc6f79da2a3a36895324aa4fc7033cf3b97429 with exact runs 49371512488/49371512714 QUEUED; consume those exact runs before receiving its source/test. #4390 scanner adapter donor head b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb is 15 commits behind base 7a333087261960798ac609b13f12fa86efab888b; run 49364486665 is stale-base and pending. Its diff is test adapter + selector only; it does not implement asynchronous playback discovery. After terminal, re-anchor only that RES-12 postimage on the current successor. #4392 CPU-only native test head 4bf6d38d79a795f8b9b3faa5f6def76084fe9790 has no native run; compose once, Windows-only, only after current owner-union exact runs settle. Preserve 89 shared + 1 Windows-only selector set and do not duplicate CI. D17-B stays IN_PROGRESS until all original D17 gates pass; D17-C stays BLOCKED.",
       "updated_utc": "2026-12-14T18:25:06.378Z",
       "component_completions": [
         {
@@ -10997,5 +10997,32 @@
     "next_action": "Consume terminal gates, re-read exact receiver, compose narrow P8 delta and reseal two pins, preserve shared fixture and all existing selectors; qualify exact resulting candidate.",
     "updated_utc": "2026-12-14T19:18:40Z",
     "new_done_ceu_ids": []
+  },
+  "res15_apstep28_d03_and_res12_scope_reconciliation_20261214": {
+    "status": "D03_REPAIR_PRESENT_EXACT_RUNS_QUEUED_RES12_DONOR_STALE_D17B_NOT_PROMOTED",
+    "observed_at": "2026-12-14T19:24:05Z",
+    "pr4391": {
+      "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+      "product_run": 49371512488,
+      "res08_run": 49371512714
+    },
+    "pr4393": {
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "product_run": 49369257300,
+      "res08_run": 49369257292
+    },
+    "pr4390": {
+      "head_sha": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+      "base_sha": "7a333087261960798ac609b13f12fa86efab888b",
+      "ahead_by": 2,
+      "behind_by": 15,
+      "run": 49364486665,
+      "qualification": "STALE_BASE_RES12_TEST_ADAPTER_DONOR_ONLY"
+    },
+    "pr4392": {
+      "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "qualification": "CPU_ONLY_NATIVE_TEST_DONOR_NO_NATIVE_RUN"
+    },
+    "next_action": "Consume exact #4393 and #4391 runs; after terminal, re-read live receiver and candidate refs, re-anchor the #4390 scanner test-adapter postimage, and compose #4392 native CPU-only plus corrected D03 source/test once into one successor. Require fresh exact-head Windows/Ubuntu Source+Installed and native Windows evidence. Do not promote D17-B/C from queued or stale runs."
   }
 }
