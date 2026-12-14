@@ -136,6 +136,12 @@ def graphic_equalizer_fields(fields, *, bypass=False, existing=None, name='Graph
                                        or candidate.effects == existing.effects) else candidate)
 
 
+def _gain_text(gain):
+    # Keep integer fields concise, but round-trip every finite fractional gain.
+    # General format's default six significant digits changes saved presets.
+    return str(int(gain)) if gain == int(gain) else repr(gain)
+
+
 def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=None):
     """Configure an inert preset; only the outer explicit Apply changes a chain."""
     import wx
@@ -172,7 +178,7 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
                    frequency=f'{frequency:g}', minimum=GRAPHIC_EQ_MIN_GAIN,
                    maximum=GRAPHIC_EQ_MAX_GAIN, step=GRAPHIC_EQ_STEP)
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
-        control = wx.TextCtrl(dialog, value=f'{gain:g}')
+        control = wx.TextCtrl(dialog, value=_gain_text(gain))
         control.SetName(label)
         entries.append(control)
         grid.Add(control, 1, wx.EXPAND)
@@ -197,8 +203,8 @@ def edit_graphic_equalizer(parent, *, existing=None, language='en', on_ready=Non
                           GRAPHIC_EQ_MAX_GAIN, 'Graphic equalizer gain')
             gain = min(GRAPHIC_EQ_MAX_GAIN, max(GRAPHIC_EQ_MIN_GAIN,
                        gain + (GRAPHIC_EQ_STEP if key == wx.WXK_UP else -GRAPHIC_EQ_STEP)))
-            control.ChangeValue(f'{gain:g}')
-            status.ChangeValue(tr('Gain is now {gain} dB.', gain=f'{gain:g}'))
+            control.ChangeValue(_gain_text(gain))
+            status.ChangeValue(tr('Gain is now {gain} dB.', gain=_gain_text(gain)))
         except (ValueError, TypeError):
             status.ChangeValue(tr('Every equalizer gain must be a number from -12 to 12 dB.'))
             status.SetFocus()
