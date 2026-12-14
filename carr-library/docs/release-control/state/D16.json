@@ -1910,5 +1910,45 @@
     ],
     "blocker": "No valid exact-head source qualification route: branch-only workflow push runs fail before job creation (0 jobs); the queued PR run is an unrelated workflow. No PASS/FAIL test result is claimed because no test job executed. D16-B physical keyboard/audio/NVDA/manual acceptance remains separately BLOCKED.",
     "next_action": "Move the strict shared-progress test selector into an existing workflow available on the PR base/default branch (or establish an equivalent valid trigger); dispatch/observe a new run on exact head a6ab78d80ad1206f30db63368d7cdb7e66efef63; require Ubuntu and Windows jobs to complete PASS; inspect complete logs and identity/JUnit artifacts; then re-read receiver preimages before integration. Keep D16-B BLOCKED until physical keyboard/audio/NVDA evidence."
+  },
+  "res13_notification_suppression_res04_exact_head_20261214": {
+    "status": "EXACT_HEAD_RES04_DUAL_OS_SOURCE_GATE_QUEUED_NOT_ACCEPTED",
+    "recorded_utc": "2026-12-14T14:03:12.428Z",
+    "pr": 4343,
+    "receiver_pr": 2204,
+    "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "receiver_workflow_pr": 4346,
+    "receiver_workflow_merge": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "receiver_workflow_blob": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c",
+    "head_sha": "61feb0e2e48b9dde823e713d96f66f3361f8debb",
+    "product_source_blob": "c41882db2fd594f3e60e361549b193aaf49d12e4",
+    "test_blob": "1aa19d801b39a302f463455bc551cc72c5ad1492",
+    "exact_run": 49303582226,
+    "exact_jobs": {
+      "windows": 151702010321,
+      "ubuntu": 151702010916
+    },
+    "compare_from_receiver": {
+      "ahead": 7,
+      "behind": 2,
+      "changed_paths": [
+        ".github/workflows/res13-keyboard-modal-lifetime.yml",
+        ".github/workflows/res13-progress-notification-settlement.yml",
+        ".github/workflows/res15-final-regressions-source.yml",
+        "carr-library/src/carr_library/progress_audio.py",
+        "carr-library/tests/ui/test_shared_progress.py"
+      ]
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4346",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1043895efd83b8c880a00e5285942c4e4692e077",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/61feb0e2e48b9dde823e713d96f66f3361f8debb",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303582226",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7701490213"
+    ],
+    "verified_scope": "Bounded local replay on extracted actual NotificationSchedule/NotificationWorker with real threading: baseline 0/16, candidate 16/16 for quiet/mute/off/zero-volume crossed with retained complete/failed/cancelled/paused event; current running cue must be selected first. Permanent test module adds 16 ProgressHub/cue_wav/worker regressions and preserves five prior settlement tests. Source/test blobs unchanged from initial donor. PR #4346 merged exact Windows/Linux RES-04 pull_request gate extension; current receiver workflow runs test_shared_progress.py and requires all 16 unique suppression cases plus five existing settlement cases with no failures/errors/skips. Exact run 49303582226 is queued on current PR head 61feb (Windows and Ubuntu); no result yet. Normal consumer test_operation_progress.py remains in same workflow. Historical D16-A/C DONE and D16-B BLOCKED preserved.",
+    "blocker": "Exact Windows/Ubuntu source and consumer run is queued, not PASS. PR branch is two commits behind current receiver and includes two additional workflow-file changes outside the notification claim; these need ownership/scope reconciliation before merge. No installed, native audio, physical keyboard, audible NVDA or CEU acceptance.",
+    "next_action": "Consume run49303582226 on exact head61feb; require both OS PASS, inspect full job logs and JUnit/artifacts for 16 suppression cases, five settlement cases and test_operation_progress consumer. Then re-read current #2204 head and compare/preimages; reconcile the two-commit lag and either separate or explicitly accept the additional keyboard-modal and RES15 workflow deltas before merging PR4343 by expected head. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence; do not promote any CEU."
   }
 }
