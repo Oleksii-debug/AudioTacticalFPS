@@ -663,7 +663,15 @@ def _named(line):
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
-            or re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE)
+            or label.casefold() in _REVIEW_NON_NAMES
+            or any(word.casefold() in _REVIEW_NON_NAMES for word in words)
+            or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
+                and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
+            # A lowercase final reporting verb is prose ("Lena said:"); title-case
+            # surnames ("Edward Said:") and deliberately uppercase role labels
+            # ("SAID:") remain valid explicit labels.
+            or (words[-1].islower()
+                and re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE))
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):

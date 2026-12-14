@@ -248,6 +248,19 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
+    # Preserve the original normal-consumer regressions: these must pass through
+    # suggest(), not only through a manually constructed Turn.
+    for before in (
+        'As said:', 'Thus said:', 'Indeed said:', 'Later said:',
+        'Finally said:', 'First said:',
+        'Так сказав:', 'Тож сказав:', 'Отже сказав:', 'Однак сказав:',
+        'Але сказала:', 'Як сказав:', 'Коли сказала:', 'Нарешті сказала:',
+        'Врешті сказав:', 'Після сказав:',
+    ):
+        proposal = suggest(before + ' “Open the gate.”')
+        assert len(proposal.turns) == 1
+        assert proposal.turns[0].suggested_role == 'Dialogue'
+        assert proposal.turns[0].review_role == 'Dialogue'
     turn = Turn(1, 0, 0, '', 'Wait.', 'Explicit role', 'Never said,', '')
     assert turn.review_role == 'Explicit role'
 
@@ -419,3 +432,44 @@ def test_review_role_does_not_infer_pronouns_as_speaker_names(before):
     from carr_library.audio.dialogue_suggestions import Turn
     turn = Turn(1, 0, 0, "", "Wait.", "Dialogue", f"{before} said:", "")
     assert turn.review_role == "Dialogue"
+
+@pytest.mark.parametrize('source,expected', (
+    ('SAID: Open the gate.', ('SAID',)),
+    ('Edward Said: Open the gate.\nEdward Said: Hold position.',
+     ('Edward Said', 'Edward Said')),
+    ('Edward Said: Open the gate.\nLena: Hold position.',
+     ('Edward Said', 'Lena')),
+))
+def test_suggest_preserves_explicit_uppercase_and_corroborated_role_labels(source, expected):
+    proposal = suggest(source)
+    assert tuple(turn.suggested_role for turn in proposal.turns) == expected
+    assert tuple(turn.review_role for turn in proposal.turns) == expected
+    assert tuple(turn.raw for turn in proposal.turns) == tuple(
+        source[turn.start:turn.end] for turn in proposal.turns)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
+    source = (
+        'SAID: Open the gate.\r\n'
+        'Edward Said: Hold position.\r\n'
+        'Edward Said: Move left.'
+    )
+    expected_roles = ('SAID', 'Edward Said', 'Edward Said')
+    private = tmp_path / 'private'
+    private.mkdir()
+    controller = StudioController(private_root=private)
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert tuple(turn.review_role for turn in proposal.turns) == expected_roles
+    controller.approve_dialogue_suggestions(proposal, expected_roles)
+    expected_plan = controller.plan()
+    path = tmp_path / 'explicit-roles.json'
+    controller.save(path)
+
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == expected_plan
+    reopened = restored.dialogue_suggestions()
+    assert tuple(turn.review_role for turn in reopened.turns) == expected_roles
