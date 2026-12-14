@@ -230,14 +230,35 @@ def install_offline_pack(source, destination, *, expected_manifest_sha256,
         if _read(source / MANIFEST, MAX_MANIFEST, remaining, retain=True)[2] != raw:
             raise OcrRuntimeError('The approved OCR manifest changed during installation.')
         _inventory(source, manifest, prepared=True, remaining=remaining)
+        # Stage the incomplete marker too: a write/fsync failure must not
+        # create a partial destination that prevents a later retry.
+        marker_stage = stage / INCOMPLETE
+        _write(marker_stage, b'Installation incomplete; do not use this OCR pack.\n')
         remaining()
         check_pack_destination(destination)
         destination.mkdir(mode=0o700)
         owned, directories = [], []
+
+        def publish_owned(path, target):
+            owner = file_identity(_stat(path))[:2]
+            moved = False
+            try:
+                _publish(path, target, remaining)
+            finally:
+                # The shared publisher may raise after the no-replace rename.
+                try:
+                    moved = file_identity(target.lstat())[:2] == owner
+                except OSError:
+                    pass
+                if moved:
+                    owned.append((target, owner))
+            if not moved:
+                raise OcrRuntimeError('OCR pack publication lost its staged file.')
+            return owner
+
         try:
             marker = destination / INCOMPLETE
-            _write(marker, b'Installation incomplete; do not use this OCR pack.\n')
-            owned.append(marker)
+            marker_owner = publish_owned(marker_stage, marker)
             _sync(destination)
             payloads = sorted(path for path in stage.rglob('*') if path.is_file() and path.name != READY)
             for path in [*payloads, stage / READY]:
@@ -246,21 +267,27 @@ def install_offline_pack(source, destination, *, expected_manifest_sha256,
                 if target.parent != destination and not target.parent.exists():
                     target.parent.mkdir(mode=0o700)
                     directories.append(target.parent)
-                try:
-                    _publish(path, target, remaining)
-                finally:
-                    if not path.exists():
-                        owned.append(target)
+                publish_owned(path, target)
             remaining()
             for directory in [*directories, destination]:
                 _sync(directory)
+            # Removing the incomplete marker is the readiness commit point.
+            remaining()
+            if file_identity(marker.lstat())[:2] != marker_owner:
+                raise OcrRuntimeError('The OCR incomplete marker changed before commit.')
             marker.unlink()
-            owned.remove(marker)
+            owned.remove((marker, marker_owner))
             _sync(destination)
             _sync(parent)
         except BaseException:
-            for path in reversed(owned):
-                path.unlink(missing_ok=True)
+            # Preserve the primary exception and unrelated replacements.
+            # These identity checks are observational, not atomic unlink.
+            for path, owner in reversed(owned):
+                try:
+                    if file_identity(path.lstat())[:2] == owner:
+                        path.unlink(missing_ok=True)
+                except OSError:
+                    pass
             for directory in reversed(directories):
                 try:
                     directory.rmdir()
