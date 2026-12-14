@@ -289,3 +289,69 @@ def test_ordinary_studio_action_uses_worker_and_refuses_a_replaced_modal_owner(p
         clip, = target.plan().scenes[0].clips
         assert (target.output_dir / 'assets' / clip.asset).read_bytes() == source.read_bytes()
         assert 'Save the project' in messages[-1]
+
+
+@pytest.mark.parametrize('variant', ['rights', 'provenance', 'unchanged', 'independent-id'])
+def test_favorite_collision_reuse_preserves_distinct_metadata_after_each_reopen(project, variant):
+    app, owner, source, _, _, _ = project
+    original_bytes = source.read_bytes()
+    first = deepcopy(favorite(project))
+
+    def select_owner():
+        selected, = (row for row in ManagedProjects(app.root).audio_favorites()
+                     if row.project_id == owner.project_id)
+        return selected
+
+    receiver = StudioController(private_root=app.root)
+    receiver.new('[duration 5]\n', title='Repeated favorite reuse', input_kind='script')
+    receiver.save_in_library()
+    perform(receiver, {'action': 'add_favorite', 'scene_id': 'scene-000001',
+                       'position': .1, 'selected': select_owner()})
+    receiver.save()
+    path = receiver.project_path
+    receiver = StudioController(private_root=app.root).open(path)
+    assert receiver.asset_favorites == [first]
+
+    if variant in ('rights', 'provenance'):
+        owner.asset_favorites[0][variant] = 'Revised ' + variant + ' — Україна'
+        owner.save()
+    elif variant == 'independent-id':
+        owner.asset_favorites[0]['id'] = 'b' * 32 if first['id'] != 'b' * 32 else 'c' * 32
+        owner.save()
+    selected = select_owner()
+    second = deepcopy(selected.value)
+    owner_bytes = owner.project_path.read_bytes()
+    expected_count = 1 if variant == 'unchanged' else 2
+    retained = None
+    for position in (1, 2, 3):
+        perform(receiver, {'action': 'add_favorite', 'scene_id': 'scene-000001',
+                           'position': position, 'selected': selected})
+        receiver.save()
+        receiver = StudioController(private_root=app.root).open(path)
+        assert not receiver.dirty
+        assert len(receiver.asset_favorites) == expected_count
+        assert receiver.asset_favorites[0] == first
+        if retained is None:
+            retained = deepcopy(receiver.asset_favorites)
+        assert receiver.asset_favorites == retained
+        if expected_count == 2:
+            added = retained[1]
+            assert added['id'] != first['id']
+            assert {k: v for k, v in added.items() if k != 'id'} == {
+                k: v for k, v in second.items() if k != 'id'}
+            if variant == 'independent-id':
+                assert added['id'] == second['id']
+
+    clips = receiver.plan().scenes[0].clips
+    assert len(clips) == 4 and len({clip.id for clip in clips}) == 4
+    assert [clip.start for clip in clips] == [.1, 1, 2, 3]
+    assert all(clip.pan == -.5 and clip.gain_db == -12 and clip.trim_start == .2 for clip in clips)
+    target = receiver.output_dir / 'assets' / clips[0].asset
+    original = owner.output_dir / 'assets' / first['clip']['asset']
+    assert target.read_bytes() == original.read_bytes() == source.read_bytes() == original_bytes
+    assert target.stat().st_nlink == original.stat().st_nlink == 1
+    assert target.stat().st_ino != original.stat().st_ino
+    assert owner.project_path.read_bytes() == owner_bytes
+    saved = [entry.value for entry in ManagedProjects(app.root).audio_favorites()
+             if entry.project_id == receiver.project_id]
+    assert saved == retained
