@@ -1,4 +1,6 @@
 """Reject excessive catalog reports before materializing existing read views."""
+from contextlib import contextmanager
+
 import pytest
 
 from carr_library.application import LibraryApp
@@ -158,3 +160,51 @@ def test_archived_collections_do_not_consume_preflight_count_or_bytes(library, m
     report = insights.analyze_catalog(app, workspace)
 
     assert report.sources == ()
+
+
+@pytest.mark.parametrize('populated', [False, True])
+@pytest.mark.parametrize('fault', ['stop', 'deadline', 'error'])
+def test_report_settles_original_budget_after_read_cleanup(library, monkeypatch, populated, fault):
+    app, workspace = library
+    if populated:
+        with app.write(workspace) as db:
+            _edition(Catalog(db, workspace), 'source', title='Книга')
+    expected = insights.analyze_catalog(app, workspace)
+    assert tuple(source.edition_id for source in expected.sources) == (('source',) if populated else ())
+    before = app.database.read_bytes()
+    original = app.read
+    stopped = False
+    seen = []
+    primary = OSError('synthetic read cleanup failure')
+
+    @contextmanager
+    def late_read(*args, **kwargs):
+        nonlocal stopped
+        with original(*args, **kwargs) as db:
+            yield db
+        # The real read-only SQLite connection and transaction have closed.
+        budget = kwargs.get('budget')
+        if budget is not None:
+            seen.append(budget)
+            if fault == 'stop':
+                stopped = True
+            elif fault == 'deadline':
+                budget.deadline = 0
+            else:
+                raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(app, 'read', late_read)
+        if fault == 'error':
+            with pytest.raises(OSError) as exc:
+                insights.analyze_catalog(app, workspace, cancelled=lambda: stopped)
+            assert exc.value is primary
+        else:
+            with pytest.raises(TimeoutError, match='cancelled or timed out'):
+                insights.analyze_catalog(app, workspace, cancelled=lambda: stopped)
+        assert len(seen) == 1
+    stopped = False
+    assert insights.analyze_catalog(app, workspace, cancelled=lambda: stopped) == expected
+    assert app.database.read_bytes() == before
+    with app.read(workspace) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
