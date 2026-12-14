@@ -804,6 +804,7 @@ def check_mp3_extent(stream, *, cancelled):
         total = os.fstat(stream.fileno()).st_size
         stream.seek(0)
         tag = stream.read(10)
+        check(cancelled)
         start = 0
         if tag[:3] == b'ID3':
             if len(tag) != 10 or tag[3] not in (2, 3, 4) or any(b & 128 for b in tag[6:10]):
@@ -816,6 +817,7 @@ def check_mp3_extent(stream, *, cancelled):
                 raise AudioError(error)
         stream.seek(start)
         head = stream.read(4)
+        check(cancelled)
         if len(head) != 4:
             return
         value = int.from_bytes(head, 'big')
@@ -830,6 +832,7 @@ def check_mp3_extent(stream, *, cancelled):
         if value & 0x10000 and offset + 8 <= frame_size:
             stream.seek(start + offset)
             marker = stream.read(8)
+            check(cancelled)
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
             _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
@@ -844,6 +847,7 @@ def check_mp3_extent(stream, *, cancelled):
             return
         stream.seek(start + offset)
         lengths = stream.read(fields)
+        check(cancelled)
         if len(lengths) != fields:
             raise AudioError(error)
         count = int.from_bytes(lengths[:4], 'big') if flags & 1 else 0

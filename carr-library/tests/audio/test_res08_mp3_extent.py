@@ -107,14 +107,18 @@ def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
     with path.open('rb') as stream:
         stream.seek(2)
 
+        # Preserve the original scan-phase Stop position: the new fixed
+        # header checks run before the bounded frame walk (3 or 4).
+        stop_after = 36 + (4 if indexed else 3)
+
         def cancelled():
             offsets.append(stream.tell())
-            return mode == 'cancel' and len(offsets) == 36
+            return mode == 'cancel' and len(offsets) == stop_after
 
         if mode == 'cancel':
             with pytest.raises(InterruptedError):
                 check_mp3_extent(stream, cancelled=cancelled)
-            assert len(offsets) == 36
+            assert len(offsets) == stop_after
             assert 32 * _FRAME_BYTES < offsets[-1] <= 4 * 32 * _FRAME_BYTES + _FRAME_BYTES
         elif mode == 'partial' or (mode == 'missing' and indexed):
             with pytest.raises(AudioError, match='declared MP3'):
@@ -197,3 +201,47 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
     else:
         validate(path)
     assert path.read_bytes() == data
+
+
+class _StopAfterMP3HeaderRead:
+    def __init__(self, stream, at, short):
+        self.stream = stream
+        self.at = at
+        self.short = short
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size):
+        self.reads += 1
+        raw = self.stream.read(size)
+        if self.reads == self.at:
+            self.stopped = True
+            return raw[:-1] if self.short else raw
+        return raw
+
+
+@pytest.mark.parametrize('at', [1, 2, 3, 4], ids=['id3', 'frame', 'info', 'lengths'])
+@pytest.mark.parametrize('short', [False, True], ids=['full', 'short'])
+def test_stop_during_mp3_fixed_header_read(tmp_path, at, short):
+    ffmpeg = shutil.which('ffmpeg')
+    assert ffmpeg, 'local FFmpeg required for this test'
+    path = tmp_path / 'реальний потік Ω.mp3'
+    subprocess.run([ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=440:sample_rate=24000:duration=2', '-ac', '1',
+        '-c:a', 'libmp3lame', '-b:a', '64k', '-write_xing', '1', str(path)],
+        check=True, capture_output=True)
+    original = path.read_bytes()
+    assert original[:3] == b'ID3'
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _StopAfterMP3HeaderRead(stream, at, short)
+        with pytest.raises(InterruptedError):
+            check_mp3_extent(wrapped, cancelled=lambda: wrapped.stopped)
+        assert wrapped.stopped and wrapped.reads == at
+        assert stream.tell() == 2
+        check_mp3_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 2
+    assert path.read_bytes() == original
