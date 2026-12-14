@@ -1,0 +1,20 @@
+VERIFIED validators 511 69a432344ea1ae11
+VERIFIED tree_methods 400 eafc1ed29a6f337
+VERIFIED helper 718 e69155d9eb8725b8
+VERIFIED baseline 3933 2ea4ce9a20ebd4df
+VERIFIED fixed 4128 b6ea80215fea6f12
+FAIL baseline False False False expected one explicit close, got 0
+FAIL baseline False True False (None, (SavedQuery(id='first', name='A first', query='valid', field='quote', limit=5, archived=False), SavedQuery(id='second', name='B second', query='valid', field='note', limit=5, archived=False)))
+FAIL baseline True True False database is locked
+FAIL baseline True False True database is locked
+FAIL baseline False True True (None, (SavedQuery(id='first', name='A first', query='valid', field='quote', limit=5, archived=False), SavedQuery(id='second', name='B second', query='valid', field='note', limit=5, archived=False), SavedQuery(id='archive', name='C archive', query='valid', field='quote', limit=5, archived=True)))
+FAIL baseline True True True database is locked
+TOTAL baseline 0 6
+PASS fixed False False False
+PASS fixed False True False
+PASS fixed True True False
+PASS fixed True False True
+PASS fixed False True True
+PASS fixed True True True
+TOTAL fixed 6 0
+SQLite 3.46.1
