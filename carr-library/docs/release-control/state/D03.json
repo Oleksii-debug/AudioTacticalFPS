@@ -4815,7 +4815,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T15:17:07Z",
+  "updated_utc": "2026-12-14T15:53:03.447Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5132,5 +5132,54 @@
     "blocker": "Exact-head source run queued; local full repository execution unavailable (GitHub DNS). UK independent diagnostic run 49308195349 still queued; EN negative result unchanged; no independent quality re-evaluation or physical acceptance. Existing #4330/#4344 queued independently.",
     "next_action": "Consume natural #4354 run 49320721252 on exact head; require both OS strict suites, inspect primary logs and verify product consumer/receiver preimages before receiving two-path change into #2204. Do not duplicate queued CI or tune on exposed independent labels; continue local explicit-name evidence separately, retain manual approval. Keep D03-B IN_PROGRESS and historical D03-A/C status unchanged.",
     "updated_utc": "2026-12-14T15:17:07Z"
+  },
+  "res03_wrapped_dialogue_consumer_review_apstep19_20261214": {
+    "status": "NORMAL_CONSUMER_AND_SAVED_PROJECT_REVIEWED_EXACT_DUAL_OS_CI_QUEUED",
+    "pr": 4354,
+    "head_sha": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+    "base_sha": "bc6d6eb79408c69622e3bf85d5e285243be77b99",
+    "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "preimages": {
+      "source": {
+        "base": "eeea5b1425405b691eb1c006e915c2d5b349e341",
+        "receiver": "eeea5b1425405b691eb1c006e915c2d5b349e341",
+        "unchanged": true
+      },
+      "test": {
+        "base": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+        "receiver": "f6b697ae765d3760600b1e95c32001e4f5b72659",
+        "unchanged": true
+      }
+    },
+    "review_id": 6334124694,
+    "verified_scope": "Reviewed exact implementation and tests. Soft-wrap parser admits only nonblank multi-line paragraphs with no existing named/structural suggestions, list/dash markers or end-of-line hyphenation; requires multiple fully attributed quote segments and at least one quote crossing a physical wrap. Raw-boundary mapping retains original indentation and line endings; tests assert exact raw partition, source slice identity and source SHA-256. The ordinary StudioController consumer is exercised through dialogue_suggestions -> approve_dialogue_suggestions -> save -> open -> undo_preparation -> redo_preparation; draft.source_text remains unchanged and plan round-trips. Negative abstention cases cover unknown/unattributed speakers, mixed delimiters, blank paragraph boundaries and end-of-line hyphenation. No source-level blocker found in inspected diff.",
+    "exact_run": {
+      "id": 49320721252,
+      "head_sha": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+      "status": "queued",
+      "jobs": [
+        {
+          "id": 151762921177,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151762922229,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "blocker": "Exact dual-OS source run remains QUEUED; no PASS. D03-B still requires original episode/independent listening and quality evidence. D03-C remains separate shared-candidate end-to-end acceptance.",
+    "next_action": "Consume exact run 49320721252 on head 36f2c5bbf80be290fe6eb7011c6e3957cafa1190; require both Ubuntu 151762921177 and Windows 151762922229 terminal SUCCESS and inspect complete logs/JUnit. After PASS, re-read current receiver head and both preimages, then recompose only the two disjoint paths onto current #2204 by expected-head semantics and run the exact receiver source/installed selector gate. Do not promote D03-B or D03-C from source-only evidence.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354#pullrequestreview-6334124694",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320721252"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T15:53:03.447Z"
   }
 }
