@@ -7030,7 +7030,7 @@
       "carr-library/tests/assistant/test_res09_local_header_budget.py": "d70324489aa51a3246140f248e76cdd27557dea6",
       "carr-library/tests/e2e/test_res06_local_llm_wait.py": "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
     },
-    "verified_scope": "Original failure primary Linux logs read; actual receiver's two test preimages unchanged. Both synthetic test profiles now explicitly declare actual llm/translation capabilities; production OCR admission, all 52 original cases/assertions, deadlines, cancellation, retry and security checks unchanged. Candidate compare +1/0 exactly two test paths, both postimages read back. No checkout available (DNS failure), full local execution NOT_RUN; natural integrated source run queued. No CEU promotion, runtime/model inference or final package.",
+    "verified_scope": "Original failure primary Linux logs read; actual receiver's two test preimages unchanged. Both synthetic test profiles now explicitly declare actual llm/translation capabilities; production OCR admission, all 52 original cases/assertions, deadlines, cancellation, retry and security checks unchanged. Candidate compare +1/0 exactly two test paths, both postimages read back. No checkout available (DNS failure), full repository local execution NOT_RUN; natural integrated source run queued. No CEU promotion, runtime/model inference or final package. Exact 52-test bounded local replay against verbatim DirectTransport source fragment: baseline 26 FAIL/26 PASS; fixed 52 PASS, zero skip/error. Test Git blobs match original and candidate. Synthetic HTTP/clock, no model or external network.",
     "pending_pr": 4356,
     "pending_run": [
       49321784903,
@@ -7048,9 +7048,31 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49260995043/job/151554651889",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49260995043/artifacts/16768058980",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/51b6a0f1067819058903be645dc1407577f690b9",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784903"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321784903",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4356#issuecomment-7704303944"
     ],
-    "updated_utc": "2026-12-14T15:27:06Z"
+    "updated_utc": "2026-12-14T15:31:53Z",
+    "local_replay": {
+      "python": "3.13.5",
+      "pytest": "9.0.2",
+      "baseline": {
+        "passed": 26,
+        "failed": 26,
+        "errors": 0,
+        "skipped": 0,
+        "exit": 1
+      },
+      "fixed": {
+        "passed": 52,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      "source_fragment_sha256": "4460afaf6b09642c8e724adc5e6a103e497571f29a5c4ce7e66afbfc985a9cb1",
+      "baseline_junit_sha256": "72e2a10f647475ba418ee2437adc481bb80bd76037accead719dc284ac482eee",
+      "fixed_junit_sha256": "a54f66ec1b2ba57d539eba026a2d522a4a792389b06e0a140f35ae9a2b4667b7"
+    }
   },
   "res15_apstep26_live_receiver_reconcile_after_res07_merge_20261214": {
     "status": "LIVE_RECEIVER_MOVED_45D5; PRODUCT_RUN_PENDING_ON_STALE_FIRST_PARENT; P8_GATES_QUEUED; NO_CEU_PROMOTION",
