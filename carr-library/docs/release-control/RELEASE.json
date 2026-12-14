@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:16:08.811Z",
+  "updated_utc": "2026-12-14T16:08:52.000Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10972,5 +10972,47 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4134a16f28a0dd3713a2f4907d8abdd61a4a86b2/carr-library/packaging/build_windows_bundle.py",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa"
     ]
+  },
+  "latest_apstep31_execution": {
+    "observed_at": "2026-12-14T16:08:52Z",
+    "unit": "A01 — current-head product candidate acceptance trigger",
+    "status": "PENDING_NOT_ACCEPTED",
+    "receiver_pr": 2204,
+    "receiver_branch": "resonance/product-completion-current-20261204",
+    "receiver_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "prior_receiver_head": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "prior_receiver_tree": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+    "receiver_head": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "receiver_tree": "e952446ebcee453ac0dce98d43acde515720bfdd",
+    "receiver_parent": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+    "changed_paths": [
+      ".github/workflows/resonance-product-completion.yml"
+    ],
+    "trigger_fix": "Added .github/workflows/res07-source-qualification.yml to the product workflow push path filter. The prior product run did not trigger because the only path changed from stale product-run SHA 277857a to receiver 45d5af1 was .github/workflows/res07-source-qualification.yml.",
+    "exact_product_run": {
+      "id": 49330896983,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "status": "pending",
+      "conclusion": null,
+      "jobs_materialized": 0
+    },
+    "stale_product_run": {
+      "id": 49321064000,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321064000",
+      "head_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "disposition": "superseded; zero jobs had materialized; not a test result"
+    },
+    "source_only_admission": {
+      "id": 49321095437,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321095437",
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "status": "queued",
+      "verified_scope": "source-only admission; final build/install NOT_RUN"
+    },
+    "verified_scope": "Workflow trigger correction only. No application source, product test suite, installed runtime, native/manual evidence, CEU status, accepted direction, route, plan or release status changed.",
+    "next_action": "Consume exact product run 49330896983 on head 852a53a585b8a39c85e67e7a6acc52a26126d65a. Inspect every job, first causal FAIL, source/native/installed artifacts and SHA. Keep A01 OPEN until full Source+Installed qualification is terminal PASS on this head. Do not promote the candidate or merge into canonical based on this trigger correction."
   }
 }
