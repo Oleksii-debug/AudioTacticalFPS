@@ -738,5 +738,18 @@
     "whole_direction_promoted": false,
     "blocker": "Both exact source jobs remain QUEUED. No installed/native/manual acceptance is established. D11-A/B/C historical DONE is unchanged.",
     "next_action": "Consume PR run 49317346186 on exact head 01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee. Require Ubuntu 151750864756 and Windows 151750865577 terminal SUCCESS; inspect complete primary logs and JUnit for all 7 test functions and parametrized malformed inputs, including oversize-unicode-parent. Preserve any original FAIL. Do not double-count push run 49317330278 or promote any CEU from this supplemental source fix."
+  },
+  "res15_d11_catalog_teardown_precedence_review_20261214": {
+    "status": "INDEPENDENT_REVIEW_COMMENT_POSTED_CI_PENDING",
+    "pr": 4350,
+    "head_sha": "5e01dc94af923c1d21bd2d078a791981263291b3",
+    "review_id": 6333246924,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#pullrequestreview-6333246924"
+    ],
+    "verified_scope": "Static review of the exact PR head found one untested combined failure path: catalog_report raises a primary exception while Application.read teardown (rollback/connection close) raises a cleanup exception. The existing PR tests exercise primary and cleanup failures separately, not together. Inline review comment 6333246924 records the reproduction logic and required regression. No local test execution or CI PASS is claimed.",
+    "next_action": "Add a regression where catalog_report raises ValueError and read teardown raises OSError; preserve ValueError as primary and attach cleanup as a note. Re-run the exact Windows and Ubuntu source gates on the corrected head, inspect full logs/JUnit, then re-read live receiver preimages before expected-head reception. Do not promote D11 CEUs or count queued CI.",
+    "blocker": "Exact candidate qualification remains queued; combined primary-plus-read-teardown cleanup behavior is not yet covered or fixed."
   }
 }
