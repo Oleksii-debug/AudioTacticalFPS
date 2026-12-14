@@ -651,6 +651,7 @@ def check_ogg_extent(stream, *, cancelled):
     error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
     active = {}
     saw_page = False
+    primary = None
     try:
         stream.seek(0)
         total = os.fstat(stream.fileno()).st_size
@@ -696,8 +697,19 @@ def check_ogg_extent(stream, *, cancelled):
         check(cancelled)
         if not saw_page or active:
             raise AudioError(error)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
+        if primary is None:
+            check(cancelled)
 
 
 def _mp3_frame_size(value):
@@ -935,6 +947,7 @@ def check_matroska_extent(stream, *, cancelled):
         mask = (1 << (7 * width)) - 1
         return (value if identifier else value & mask), mask
 
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -953,8 +966,19 @@ def check_matroska_extent(stream, *, cancelled):
             if offset > total:
                 raise AudioError(error)
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
+        if primary is None:
+            check(cancelled)
 
 
 def check_mov_extent(stream, *, cancelled):

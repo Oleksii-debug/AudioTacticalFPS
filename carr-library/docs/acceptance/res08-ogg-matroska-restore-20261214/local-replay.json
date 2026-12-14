@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-14",
+  "scope": "D08-A retained source regression; D17-B product convergence, not CEU promotion",
+  "base_sha": "6d2e8590f77ab5e014227b75d5f97627748adc08",
+  "base_tree": "68020767af838819c61588713605252814d0af55",
+  "source_blob": "10ef0a93f34be55dd8b83673a733b7a8f1a4497d",
+  "mode": "isolated exact function replay with actual local FFmpeg-generated Ogg Opus and Matroska PCM, actual Unicode filesystem and injected reader boundary; minimal check/AudioError adapter; no full checkout",
+  "runtime": "Linux CPython 3.13.5; FFmpeg 7.1.5",
+  "baseline": {
+    "passed": 6,
+    "failed": 8,
+    "exit": 1,
+    "log_sha256": "8764dfb6dea1e68f506783fba306f7e9924d271cacceb9b2aaec8308b435b5ff"
+  },
+  "fixed": {
+    "passed": 14,
+    "failed": 0,
+    "exit": 0,
+    "log_sha256": "d1b91148d11425cec86353d89529f62dd7554dae2ecb075b51a0041881e836f1"
+  },
+  "functions": [
+    {
+      "name": "check_ogg_extent",
+      "before_fnv32": "e2029992",
+      "after_fnv32": "002c6711",
+      "before_sha256": "3e608d765bf1465802bdadabc899b0cc6ee7fdfed70f5aec8729a1461cf43565",
+      "after_sha256": "5fa25bc41e1bc09a9c9f1e804b42e207899bb3eb10c6a8cc77f9add5aec9c9ec"
+    },
+    {
+      "name": "check_matroska_extent",
+      "before_fnv32": "aa691db9",
+      "after_fnv32": "bd9d427a",
+      "before_sha256": "64a21be2482acb2b785b4ed11147b601bcd45d06d7c0ff46d463938cfe5b1bb5",
+      "after_sha256": "ded5d5f54d243e675502343057a869a3e7e10aed68ce490ba6899946b7dda837"
+    }
+  ],
+  "local_replay_sha256": "089ff481a872591351177c89c15a4f9af1e1a648f6bdf8d42f38b1679cb73b50",
+  "verified": "Seven cases per format: normal, late Stop at cursor restoration, primary read error, primary+cleanup error, Stop+cleanup error, standalone cleanup error, KeyboardInterrupt+cleanup. FFmpeg real decode exit0, original retained SHA256 unchanged, explicit retry. Repository tests additionally assert cursor after normal/read/late Stop; these full imported tests are NOT_RUN until source CI.",
+  "test_command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/audio/test_res08_ogg_matroska_restore.py",
+  "adjacent_prs": [
+    4231,
+    4234,
+    4260,
+    4284
+  ],
+  "source_ci": "NOT_RUN at local observation",
+  "installed_native_physical": "NOT_RUN",
+  "whole_criterion_promoted": false
+}
