@@ -1061,7 +1061,7 @@ def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg
 
 
 def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled,
-                           content_cancelled=None):
+                           content_cancelled=None, expected_sha256=None):
     """Guard intersample peaks after joins or fades using uniform attenuation.
 
     Accepted checkpoint PCM and its identities are never rewritten. If correction
@@ -1079,8 +1079,11 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled,
         except RenderCancelled as exc:
             raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
 
-    identity = _retained_music_identity(assembled)
-    source_digest = bound_digest(assembled, identity)
+    with without_progress_observers():
+        identity = _retained_music_identity(assembled)
+        source_digest = bound_digest(assembled, identity, query=content_cancelled)
+        if expected_sha256 is not None and source_digest != expected_sha256:
+            raise ValueError('Assembled music changed before neural peak correction.')
     filters = 'aformat=sample_fmts=dbl:channel_layouts=mono'
     timeout = max(300, frames / sample_rate)
     def measure(path):
@@ -2254,6 +2257,13 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 if shutil.disk_usage(work).free < frames * 2 + 8 * 1024 * 1024:
                     raise OSError('Insufficient free disk for music fades; verified chunks are saved for resume.')
                 check_binary()
+                # Preserve the accepted raw PCM identity through the fade.
+                def verify_fade_input():
+                    if digest_file(assembled, cancelled=content_cancelled) != verified_assembly_digest:
+                        raise ValueError('Assembled music changed before or during transition processing.')
+                with without_progress_observers():
+                    verify_fade_input()
+                    source_identity = _retained_music_identity(assembled)
                 diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
                       '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
                       '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
@@ -2261,22 +2271,35 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                      return_stderr=True)
                 if diagnostics:
                     raise EngineUnavailable('Local music transition processing reported an error.')
+                # Bind the native result before the next legacy observer.
+                with without_progress_observers():
+                    faded_identity = _retained_music_identity(faded)
+                    if _wave_frames(faded) != info:
+                        raise ValueError('Music transition processing changed the measured PCM geometry.')
+                    fade_digest = digest_file(faded, cancelled=content_cancelled)
+                    _retained_music_identity(faded, faded_identity)
                 check_binary()
-                if _wave_frames(faded) != info:
-                    raise ValueError('Music transition processing changed the measured PCM geometry.')
                 if cancelled():
                     raise InterruptedError('Music transition processing cancelled.')
-                os.replace(faded, assembled)
+                with without_progress_observers():
+                    verify_fade_input()
+                    _retained_music_identity(assembled, source_identity)
+                    if digest_file(faded, cancelled=content_cancelled) != fade_digest:
+                        raise ValueError('Faded music changed before publication.')
+                    _retained_music_identity(faded, faded_identity)
+                    if content_cancelled():
+                        raise InterruptedError('Music transition processing cancelled.')
+                    os.replace(faded, assembled)
             finally:
                 faded.unlink(missing_ok=True)
         assembly_peak_guard = None
-        metered_assembly_digest = None if fades else verified_assembly_digest
+        metered_assembly_digest = fade_digest if fades else verified_assembly_digest
         # A fade can raise intersample peaks even for one already-safe chunk.
         if engine in ('musicgen', 'ace-step') and (chunk_count > 1 or fades):
             check_binary()
             assembly_peak_guard = _guard_neural_assembly(assembled, frames=frames,
                 sample_rate=sample_rate, ffmpeg=binary, cancelled=cancelled,
-                content_cancelled=content_cancelled)
+                content_cancelled=content_cancelled, expected_sha256=metered_assembly_digest)
             # Bind the measured bytes before any further legacy observer.
             # The final WAV fence already compares against the receipt digest.
             from ..progress import without_progress_observers
