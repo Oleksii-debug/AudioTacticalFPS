@@ -1,0 +1,100 @@
+name: RES-10 regional and page raster lifetime
+on:
+  push:
+    branches: ['res10/receive-region-page-raster-lifetime-20261214']
+permissions:
+  contents: read
+concurrency:
+  group: res10-region-page-raster-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.run_attempt == 1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare exact declared test dependencies
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p raster-lifetime-results
+          git rev-parse HEAD > raster-lifetime-results/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > raster-lifetime-results/source-tree.txt
+          python -B -m pip install 'pytest==9.0.2' 'Pillow==13.0.0' 'pypdf==7.1.1' 'pypdfium2==5.13.0' 'filelock==3.29.0' 'platformdirs==4.10.0' 'py3langid==0.4.0' 'numpy==2.3.5' 'defusedxml==0.7.1'
+          python -B -m pip check
+          python -B -m pip list --format=json > raster-lifetime-results/dependencies.json
+      - name: Reproduce retained pixel cores on exact parent
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+          paths = [Path('src/carr_library/extract/page_ocr.py'), Path('src/carr_library/extract/ocr_regions.py')]
+          saved = {p: p.read_bytes() for p in paths}
+          try:
+              for p in paths:
+                  p.write_bytes(subprocess.check_output(['git', 'show', 'HEAD^:carr-library/' + p.as_posix()]))
+              proc = subprocess.run([sys.executable, '-B', '-m', 'pytest', '-q',
+                  '--junitxml=raster-lifetime-results/baseline.xml',
+                  'tests/extract/test_res10_page_raster_lifetime.py',
+                  'tests/extract/test_res10_region_crop_lifetime.py'],
+                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              Path('raster-lifetime-results/baseline.txt').write_bytes(proc.stdout)
+              sys.stdout.buffer.write(proc.stdout)
+              cases = ET.parse('raster-lifetime-results/baseline.xml').getroot().findall('.//testcase')
+              failures = [case.find('failure') for case in cases]
+              if proc.returncode != 1 or len(cases) != 44 or any(f is None or 'DID NOT RAISE' not in (f.get('message', '') + (f.text or '')) for f in failures):
+                  raise SystemExit('Expected 44 exact raster-lifetime assertion failures, not setup/other errors.')
+              print('Exact parent: 44 expected lifetime assertion failures.')
+          finally:
+              for p, data in saved.items():
+                  p.write_bytes(data)
+          PY
+          git diff --exit-code HEAD --
+      - name: Require complete lifetime, region and rotation suites
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/extract/test_res10_page_raster_lifetime.py tests/extract/test_res10_region_crop_lifetime.py tests/extract/test_manual_ocr_rotation.py tests/extract/test_ocr_language_regions.py 2>&1 | tee raster-lifetime-results/source-tests.txt
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-raster-lifetime-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/raster-lifetime-results/
+          if-no-files-found: error
+          retention-days: 14
