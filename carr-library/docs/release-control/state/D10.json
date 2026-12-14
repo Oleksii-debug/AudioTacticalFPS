@@ -1516,7 +1516,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T15:14:53.123Z",
+  "updated_utc": "2026-12-14T15:21:30Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1922,5 +1922,85 @@
       "runs_visible": [],
       "receiver_mutated": false
     }
+  },
+  "res10_office_profile_consumer_path_replay_apstep18_20261214": {
+    "status": "CONSUMER_PATH_REGRESSION_ADDED_EXACT_DUAL_OS_CI_QUEUED",
+    "pr": 4353,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+    "commits": [
+      "2a915c64db4c6d2e8d6940ea3650c7aa875c4fd8",
+      "51b3f6b671a7412419278dc1df63b770f5fbd460"
+    ],
+    "test_blob": "a072316069eb0a16c3f144e0abacf5d8196f8b8f",
+    "workflow_blob": "2bf079ab1a169a42e8afcc54f908bbe5fbedcad0",
+    "exact_runs": [
+      {
+        "id": 49320569852,
+        "event": "pull_request",
+        "head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+        "jobs": [
+          {
+            "id": 151762366009,
+            "name": "source (windows-2022)",
+            "status": "queued"
+          },
+          {
+            "id": 151762366157,
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49320556949,
+        "event": "push",
+        "head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+        "duplicate_of": 49320569852,
+        "jobs": [
+          {
+            "id": 151762317932,
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
+          },
+          {
+            "id": 151762318498,
+            "name": "source (windows-2022)",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49320556925,
+        "event": "push",
+        "head_sha": "51b3f6b671a7412419278dc1df63b770f5fbd460",
+        "jobs": [
+          {
+            "id": 151762319092,
+            "name": "source",
+            "status": "queued"
+          },
+          {
+            "id": 151762323499,
+            "name": "Windows reading-text publication and actual worker handoff",
+            "status": "skipped"
+          }
+        ]
+      }
+    ],
+    "verified_scope": "Static review confirms ConversionService.extract enters separate_profile through its ordinary OFFICE_SUFFIXES route and the selected LibreOffice worker calls admit_profile. Added a consumer-boundary regression using an OLE-signature .doc input and a controlled _invoke: the worker admission contract is exercised; an InterruptedError primary plus KeyboardInterrupt cleanup must surface the process-control signal with the primary noted; no derivative is published; source bytes remain identical; explicit retry gets a different profile and publishes a source-hash-bound reading result. The test uses a synthetic OfficeSelection inventory and controlled worker; it is not actual LibreOffice execution. Existing test_office_native.py separately exercises real selected LibreOffice with generated legacy binary formats and original-byte/provenance checks.",
+    "blocker": "All exact-head source jobs are QUEUED; no PASS yet. The Windows actual-worker job in run 49320556925 is SKIPPED. Native LibreOffice execution for the new cleanup failure, installed behavior, OCR recognition quality, human diplomatic reference/rights, manual NVDA and final product acceptance remain separate.",
+    "next_action": "Consume exact run 49320569852 on head 51b3f6b671a7412419278dc1df63b770f5fbd460; require Windows job 151762366009 and Ubuntu job 151762366157 terminal SUCCESS and inspect complete logs/JUnit. Do not count duplicate push run 49320556949 twice. Consume source job 151762319092 from run 49320556925; its Windows actual-worker step is skipped and cannot establish native acceptance. After exact source PASS, re-read the live #2204 head and all changed-file preimages before any reception. Keep #4353 draft until source evidence is terminal; do not mutate receiver while product run 49307245062 is pending with zero jobs. D10-B remains IN_PROGRESS for independent OCR reference, rights, glyph coverage and CER/typography quality; no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/51b3f6b671a7412419278dc1df63b770f5fbd460",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320569852",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320556949",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320556925"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "updated_utc": "2026-12-14T15:21:30Z"
   }
 }
