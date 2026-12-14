@@ -10330,16 +10330,26 @@
     "receiver_sha_observed": "07ea1ff60795825f0aac30e6f75e126644024926",
     "pending_pr": [
       4380,
-      4367
+      4367,
+      4385,
+      4386,
+      4361,
+      4389
     ],
     "pending_run": [
       49361073977,
       49361074496,
-      49336519776
+      49336519776,
+      49362182314,
+      49363431168,
+      49363431400,
+      49363431457,
+      49333182704,
+      49363896893
     ],
-    "blocker": "The old exact product run 49350451540 on frozen head 52b7afaf was cancelled (not failed). Existing PR #4380 was then re-anchored to current receiver 07ea1ff and advanced to 8256b5df; fresh product Source+Installed run 49361073977 has Ubuntu job151908026771 and Windows job151908027474 queued, while RES-08 run49361074496 has Windows job151908016269 and Linux job151908016729 queued. Donor #4367 run49336519776 remains queued. The deterministic Linux skip defect remains source-confirmed; the current-head fix is prepared on a separate branch and has not been run through CI. Do not move #4380 while its exact runs are pending.",
-    "next_action": "Consume exact #4380 current-head product run49361073977 and RES-08 integrated run49361074496, plus D13 donor #4367 run49336519776 and relevant D08 source gates #4359 run49333691539 / #4368 run49337162277. Inspect primary logs/JUnit and installed/native receipts. After terminal results, re-read #2204/#4380 refs and all preimages; advance the existing #4380 branch only with expected-head protection to composite branch resonance/res15-d17b-d08-composite-successor-20261214 (c9c7154), then require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep Windows-only test Windows-only, preserve strict skip rejection, do not merge or promote a CEU from queued/cancelled runs.",
-    "verified_scope": "Old frozen head 52b7afaf→868af11d split the module into seven portable tests (no skip) and one Windows-only test (skipUnless) with exact 83 shared selectors + one Windows-only selector. #4380 was subsequently re-anchored to current receiver 07ea1ff and advanced to 8256b5df; exact preimages for the workflow and portable module at 8256b5df are identical to 52b7afaf, and the native-only path is still absent. Applied the exact three blob postimages from 868af11d to tree 5a0215e7 of 8256b5df. New successor f2f1a959 is exactly one commit ahead / zero behind, with exactly three paths. Readback confirms 83 unique shared selectors plus one Windows-only selector; seven portable tests/no skip, one Windows-only test/skipUnless. New branch is separate and does not move #4380. No full pytest or Actions run on f2f1a959; old run49350451540 is CANCELLED, not a test failure; no CEU promotion. Additionally compared current #4380 head 8256b5df with the prepared scratch player branch 95491e8: only two blobs differ (audio_studio.py and test_playback_controls.py); the other 17 paths are byte-identical. Carried those two exact postimages into the same current-head successor. The composite branch c9c7154 is exactly two commits ahead / zero behind 8256b5df and changes exactly five paths total (three platform-split paths plus two player UI paths). No CI was run on c9c7154.",
+    "blocker": "Current #4380 remains frozen at 8256b5df with exact product run49361073977 pending and RES-08 run49361074496 queued. The D17 platform split has focused helper replay PASS (7 portable tests +12 subtests), but no full repository Source+Installed or native Windows Job Object acceptance. D08 UI correction has a complete five-test donor on #4385 exact head7a333; its RES-08 run49362182314 is still queued. D11 #4386, scanner fixture #4361 and D01/D18 #4389 donor gates also remain pending. The composite v2 branch is prepared, not CI-qualified.",
+    "next_action": "Consume current #4380 product run49361073977 and RES-08 run49361074496, D13 #4367 run49336519776, D08 #4385 run49362182314, D11 #4386 exact runs49363431168/49363431400/49363431457, #4361 run49333182704 and #4389 run49363896893. Inspect primary logs/JUnit, installed-wheel origins and native receipts. After terminal results, re-read #2204/#4380 refs and preimages; advance existing #4380 only with expected-head protection to composite v2 d1d4404, preserve 83 shared plus one Windows-only selector, and require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Do not merge or promote CEUs from queued/cancelled runs.",
+    "verified_scope": "Old frozen head 52b7afaf→868af11d split the module into seven portable tests (no skip) and one Windows-only test (skipUnless) with exact 83 shared selectors + one Windows-only selector. #4380 was subsequently re-anchored to current receiver 07ea1ff and advanced to 8256b5df; exact preimages for the workflow and portable module at 8256b5df are identical to 52b7afaf, and the native-only path is still absent. Applied the exact three blob postimages from 868af11d to tree 5a0215e7 of 8256b5df. New successor f2f1a959 is exactly one commit ahead / zero behind, with exactly three paths. Readback confirms 83 unique shared selectors plus one Windows-only selector; seven portable tests/no skip, one Windows-only test/skipUnless. New branch is separate and does not move #4380. No full pytest or Actions run on f2f1a959; old run49350451540 is CANCELLED, not a test failure; no CEU promotion. Additionally compared current #4380 head 8256b5df with the prepared scratch player branch 95491e8: only two blobs differ (audio_studio.py and test_playback_controls.py); the other 17 paths are byte-identical. Carried those two exact postimages into the same current-head successor. The composite branch c9c7154 is exactly two commits ahead / zero behind 8256b5df and changes exactly five paths total (three platform-split paths plus two player UI paths). No CI was run on c9c7154. Composite v1 c9c7154 had only two UI regressions; the active donor #4385 exact postimage contains five new tests (29 total vs 24 base) including timeout, OSError and identity-validation failures. Its source blob is byte-identical to the composite; its test blob is c572dfceeff8d56ea345e07442e9f4e306c88678. Replaced only the test file on v1 to create v2 d1d4404840ccc78ea5d590d958cbb523fa606cb7. Compare from #4380 head8256b5df: 3 commits ahead/0 behind, exactly five paths; 83 shared and one Windows-only selector unchanged; UI test module 29 functions, five additions, zero removals. #4385 donor run49362182314 remains QUEUED; v2 has no CI. v1 c9c7154 is superseded by v2 for D08 UI test completeness.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709493198",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709692952",
@@ -10351,7 +10361,11 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709566994"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709566994",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4385",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49362182314"
     ],
     "branch": "resonance/d17b-platform-split-live-20261214",
     "previous_successor_sha": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
@@ -10359,12 +10373,13 @@
     "cancelled_run": [
       49350451540
     ],
-    "composite_successor_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a",
-    "composite_branch": "resonance/res15-d17b-d08-composite-successor-20261214",
+    "composite_successor_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+    "composite_branch": "resonance/res15-d17b-d08-composite-successor-v2-20261214",
     "composite_scope": [
       "D17-B platform-specific strict-CI selector split",
       "D08 Audio Studio single Windows output inventory"
-    ]
+    ],
+    "superseded_composite_successor_sha": "c9c7154bedfb6f9cce75f41270e3b43ee65fec6a"
   },
   "res15_apstep25_live_d17b_ci_and_exact_failure_reconciliation_20261214": {
     "status": "LIVE_RECEIVER_REANCHORED_D17B_PRODUCT_AND_DONOR_RUNS_PENDING",
