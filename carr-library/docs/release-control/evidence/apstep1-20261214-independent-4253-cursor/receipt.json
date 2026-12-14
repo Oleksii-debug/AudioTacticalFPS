@@ -1,0 +1,43 @@
+{
+  "scope": "D12/D15 independent local source consumer review; no CEU promotion",
+  "pr": 4253,
+  "baseline_sha": "615e279a75beff9849664130ccd8a6c4c6493952",
+  "candidate_sha": "b455a06b18d4e60fb7814939f929952155991f6d",
+  "observed_receiver_sha": "26c77ac7602523042db0b592f23fdc25bb56f097",
+  "environment": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "os": "Linux",
+    "fixture": "synthetic Unicode filename; file-backed SQLite DELETE journal, two actual connections; controlled close-report error after actual release"
+  },
+  "command": "python replay.py",
+  "verified_scope": "Six scenarios for SavedTopicQueries.list_queries: cursor release, primary error precedence, unsuccessful cleanup not delivering valid rows, separate writer COMMIT, explicit retry, workspace isolation and integrity_check. Exact executed slices verified; not complete checkout, installed/native/manual or model qualification.",
+  "baseline": {
+    "pass": 0,
+    "fail": 6
+  },
+  "candidate": {
+    "pass": 6,
+    "fail": 0
+  },
+  "replay": {
+    "git_blob": "7f6a2f37fc54ff685ca056b0af3d69c359af4468",
+    "sha256": "bfd10ee259f5eea5131ba0c861066a4b4719a41da070ec022078a3af0a8b5a01",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9b529fc3434e6043929982e15acd4d8410e9931b/carr-library/docs/release-control/evidence/apstep1-20261214-independent-4253-cursor/replay.py"
+  },
+  "log": {
+    "git_blob": "885b23ac2aca8309867870073562e409a351c422",
+    "sha256": "a5897e792621f096aa8a25929bc3066368bd1df896121b170634185fe1a09a66",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1daffb2dfe0791abfcc6fb8d0f301e075e057880/carr-library/docs/release-control/evidence/apstep1-20261214-independent-4253-cursor/replay.log"
+  },
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9b529fc3434e6043929982e15acd4d8410e9931b/carr-library/docs/release-control/evidence/apstep1-20261214-independent-4253-cursor/replay.py",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1daffb2dfe0791abfcc6fb8d0f301e075e057880/carr-library/docs/release-control/evidence/apstep1-20261214-independent-4253-cursor/replay.log",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4253#issuecomment-7692328193",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49226542796"
+  ],
+  "full_source_ci": "QUEUED",
+  "installed_native_manual_model": "NOT_RUN",
+  "new_ceu": 0,
+  "next_action": "Consume existing exact push run 49226542796; require complete source receipts and recheck receiver preimages before expected-head integration. Do not duplicate gate or promote release."
+}
