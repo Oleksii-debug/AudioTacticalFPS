@@ -245,6 +245,11 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         ('Mara said,', 'she replied.'), ('Narrator said,', ''),
         ('A' * 81 + ' said,', ''), ('', 'Mara said, and she left.'),
         ('', 'Said Asked.'), ('Chapter said,', ''),
+        ('Tonight said,', ''), ('Recently said,', ''), ('Earlier said,', ''),
+        ('Previously said,', ''), ('Soon said,', ''), ('Once said,', ''),
+        ('At Last said,', ''), ('Meanwhile said,', ''),
+        ('Невдовзі сказав:', ''), ('Нещодавно сказав:', ''),
+        ('Щойно сказав:', ''), ('Раніше сказав:', ''),
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
@@ -296,6 +301,18 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Учора сказав: «Відчини ворота.»',
     'Вчора сказала: «Відчини ворота.»',
     'Завтра сказала: «Відчини ворота.»',
+    'Tonight said, “Open the gate.”',
+    'Recently said, “Open the gate.”',
+    'Earlier said, “Open the gate.”',
+    'Previously said, “Open the gate.”',
+    'Soon said, “Open the gate.”',
+    'Once said, “Open the gate.”',
+    'At Last said, “Open the gate.”',
+    'Meanwhile said, “Open the gate.”',
+    'Невдовзі сказав: «Відчини ворота.»',
+    'Нещодавно сказав: «Відчини ворота.»',
+    'Щойно сказав: «Відчини ворота.»',
+    'Раніше сказав: «Відчини ворота.»',
 ))
 def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     proposal = suggest(source)
