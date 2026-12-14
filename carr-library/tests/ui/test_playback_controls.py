@@ -17,6 +17,8 @@ from carr_library.audio.capture_types import AudioBudget
 from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.jobs import file_identity, regular_file
 from carr_library.audio.playback import PlaybackStatus
+from carr_library.audio.playback_devices import PlaybackDevice
+from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.audio.playback_processing import PlaybackControls, PreparedPlayback
 from carr_library.audio.player import WavePlayer
 from carr_library.ui import playback_controls as module
@@ -813,3 +815,71 @@ def test_unadmitted_playback_copy_retains_failed_cleanup_until_reset(workspace, 
     value.close()
     assert not replacement.audio.exists() and paths[0].read_bytes() == original_bytes
 
+
+
+
+def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    unselectable = PlaybackDevice(4, "Legacy output", "", 1, 2, 3, 2)
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: {"available": True, "reason": None, "devices": []})
+    monkeypatch.setattr(devices_module, "output_devices", lambda: (unselectable, selected))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None, selected]
+    assert dialog.playback_device_ids == [None, 3]
+    assert dialog.playback_device.items == ["Windows default output", "Output 4: Headphones"]
+    assert dialog.playback_device.selection == 0
+    assert messages and messages[-1][1] is True
+    assert dialog._selected_playback_binding(0) is None
+    assert dialog._selected_playback_binding(1) is selected
+    for invalid in (-1, 2, True, None):
+        with pytest.raises(ValueError, match="available playback output"):
+            dialog._selected_playback_binding(invalid)
+
+
+def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append(message)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: {"available": True, "reason": None, "devices": []})
+
+    def failed():
+        raise RuntimeError("device identity query failed")
+
+    monkeypatch.setattr(devices_module, "output_devices", failed)
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert "default output remains available" in messages[-1]
