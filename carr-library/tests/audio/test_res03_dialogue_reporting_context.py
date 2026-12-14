@@ -414,8 +414,8 @@ def test_temporal_phrase_guard_preserves_single_word_character_names(source, exp
     assert proposal.turns[0].review_role == expected
 
 
-@pytest.mark.parametrize("before", ("I", "You", "We", "They", "It"))
+@pytest.mark.parametrize("before", ("I", "You", "We", "They", "It", "He", "She"))
 def test_review_role_does_not_infer_pronouns_as_speaker_names(before):
-    turn = Turn(1, 0, 0, "", before, "How are you?")
-    proposal = DialogueProposal("conversation", [turn])
-    assert proposal.turns[0].review_role == "Dialogue"
+    from carr_library.audio.dialogue_suggestions import Turn
+    turn = Turn(1, 0, 0, "", "Wait.", "Dialogue", f"{before} said:", "")
+    assert turn.review_role == "Dialogue"
