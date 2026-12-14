@@ -470,3 +470,150 @@ def test_stop_during_final_preparation_readiness_releases_and_can_retry(tmp_path
         value.release()
         value.close()
     assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
+
+
+@contextmanager
+def failed_pin_observation(monkeypatch, primary_kind, cleanup_kind):
+    """Fault peers around the real verified-reader and real open file."""
+    from carr_library import native_file_metadata
+    from carr_library.audio import jobs
+
+    failed = Event()
+    primary = PermissionError(13, 'Synthetic prepared PCM read failure.')
+    cleanup = OSError(5, 'Synthetic prepared PCM cleanup failure.')
+    opened, closed, pin_stamps = [], [], []
+    open_file = jobs._open_payload_file
+    native_stamp = native_file_metadata.stream_change_time
+    pin_stamp = module.stream_change_time
+
+    class Stream:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            if primary_kind == 'read':
+                failed.set()
+                raise primary
+            return self.stream.read(size)
+
+        def close(self):
+            self.stream.close()
+            closed.append(self)
+            if failed.is_set() and cleanup_kind == 'close':
+                raise cleanup
+
+    def opening(path):
+        value = Stream(open_file(path))
+        opened.append(value)
+        return value
+
+    def final_stamp(stream):
+        if failed.is_set() and cleanup_kind == 'revalidate':
+            raise cleanup
+        return native_stamp(stream)
+
+    def stop_after_final_stamp(stream):
+        stamp = pin_stamp(stream)
+        pin_stamps.append(stream)
+        if primary_kind == 'stop' and len(pin_stamps) == 2:
+            failed.set()
+        return stamp
+
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, '_open_payload_file', opening)
+        patch.setattr(native_file_metadata, 'stream_change_time', final_stamp)
+        patch.setattr(module, 'stream_change_time', stop_after_final_stamp)
+        yield failed, primary, opened, closed
+
+
+@pytest.mark.parametrize('primary_kind', ['stop', 'read'])
+@pytest.mark.parametrize('cleanup_kind', ['none', 'revalidate', 'close'])
+def test_failed_prepared_pin_preserves_primary_through_real_reader_exit(
+        tmp_path, monkeypatch, primary_kind, cleanup_kind):
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+
+    temporary = TemporaryDirectory(dir=tmp_path)
+    path = tone(Path(temporary.name) / 'prepared.wav', frames=17)
+    raw = path.read_bytes()
+    identity = module.file_identity(module.regular_file(path))
+    digest = sha256(raw).hexdigest()
+    value = module.PreparedPlayback(path, identity, digest, 17, 8000,
+        module.PlaybackControls(), path, identity, digest, 17, {}, temporary)
+    try:
+        with failed_pin_observation(monkeypatch, primary_kind, cleanup_kind) as faults:
+            stopped, primary, opened, closed = faults
+            expected = InterruptedError if primary_kind == 'stop' else PermissionError
+            with pytest.raises(expected) as caught:
+                value.pin(cancelled=stopped.is_set if primary_kind == 'stop' else lambda: False)
+            if primary_kind == 'read':
+                assert caught.value is primary
+            else:
+                assert str(caught.value) == 'Playback preparation cancelled.'
+            if cleanup_kind == 'close':
+                assert any('Payload reader close also failed (errno=5)' in note
+                           for note in caught.value.__notes__)
+            assert stopped.is_set() and len(opened) == 1 and opened == closed
+            assert opened[0].stream.closed
+        assert value._reader is None and value._stream is None
+        assert path.read_bytes() == raw
+        # A failed admission did not poison the still-owned temporary PCM.
+        assert value.pin() is value and value.ready() == path
+        assert path.read_bytes() == raw
+    finally:
+        value.release()
+        value.close()
+    assert not path.exists()
+
+
+def test_prepare_playback_failed_pin_keeps_stop_and_allows_fresh_preparation(
+        tmp_path, ffmpeg, monkeypatch):
+    from hashlib import sha256
+
+    source = tone(tmp_path / 'original.wav', frames=8000)
+    original = source.read_bytes()
+    original_identity = module.file_identity(module.regular_file(source))
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir(); scratch.mkdir()
+    broker = ResourceBroker(tmp_path / 'coordinator')
+    pin = module.PreparedPlayback.pin
+    attempted = []
+
+    def stopped_pin(value, *, cancelled):
+        attempted.append(value)
+        with failed_pin_observation(monkeypatch, 'stop', 'revalidate') as faults:
+            stopped, _, opened, closed = faults
+            try:
+                return pin(value, cancelled=lambda: stopped.is_set() or cancelled())
+            finally:
+                assert stopped.is_set() and len(opened) == 1 and opened == closed
+                assert opened[0].stream.closed
+
+    options = dict(library_root=root, ffmpeg=ffmpeg, broker=broker,
+        temporary_parent=scratch, budget=AudioBudget(threads=1, reserve_disk_bytes=0))
+    with monkeypatch.context() as patch:
+        patch.setattr(module.PreparedPlayback, 'pin', stopped_pin)
+        with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+            module.prepare_playback(source, module.PlaybackControls(speed=1.25), **options)
+    assert len(attempted) == 1
+    assert attempted[0]._reader is None and attempted[0]._temporary is None
+    assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
+    assert source.read_bytes() == original
+    assert module.file_identity(module.regular_file(source)) == original_identity
+
+    value = module.prepare_playback(source, module.PlaybackControls(speed=1.25), **options)
+    try:
+        assert value.ready().is_file()
+        assert value.source_sha256 == sha256(original).hexdigest()
+        assert (value.source_frames, value.audio_frames) == (8000, 6400)
+        info = wav_info(value.audio)
+        assert (info.frames, info.rate, info.channels) == (6400, 8000, 2)
+    finally:
+        value.release()
+        value.close()
+    assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
+    assert source.read_bytes() == original
+    assert module.file_identity(module.regular_file(source)) == original_identity
