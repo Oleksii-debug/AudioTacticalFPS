@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-bounded-replay/1",
+  "scope": "D04-A scoped regression; real saved StudioController project and actual span speech callbacks, inert wx controls",
+  "pr": 4202,
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "candidate": "5ce5f81e1b2b663f063a4b914daab17d347884b7",
+  "candidate_tree": "424d474bcfbe45d8c8d6589034d3c1c3e2c08138",
+  "source_artifact": {
+    "run": 49184318344,
+    "artifact": 16704924446,
+    "archive_sha256": "fbe068ee54960c1f5337fda3ae3b3e88d17253ab7610731c60253daf105d37ac",
+    "wheel_sha256": "b9b9288b9866394f990c1b0cbf42f3b52f163ace0b350350f35f9fc6138ddf98",
+    "source": "79e70963f1e12f287707791ee52891fddee29cf5",
+    "crc": "PASS (archive and wheel)"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "platform": "Linux",
+    "deps": "local, not Windows lock",
+    "warnings": "pathlib.is_reserved deprecation, 46 baseline / 69 fixed"
+  },
+  "replay": {
+    "historical_project_sha256": "7e4966b4951f768623f4da7f38b74df7d8c21a4292ba65139c96ed0fd36538a6",
+    "fixture": "synthetic Ukrainian text with emoji, CRLF and form feed; generated in independent process with historical wheel; never private data",
+    "base": {
+      "pass": 4,
+      "fail": 3,
+      "skip": 0,
+      "exit": 1,
+      "failures": [
+        "failed_then_ok",
+        "nested",
+        "primary_cleanup"
+      ],
+      "loaded_modules": 70,
+      "canonical_git_manifest_sha256": "c22aacc7fa25ddc1f077b9409df9fb3dbae140d1cabba142b7326065b8c99772",
+      "log_sha256": "4d0d878a2d2fc868fdedde8b924a1a6bf9a56ef6fa934b715adecbf68f366dcf"
+    },
+    "candidate": {
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "loaded_modules": 70,
+      "canonical_git_manifest_sha256": "fe05b38570db53601b3dd26ef050e66ae041ac6f40d78d684736da58238752a6",
+      "log_sha256": "baed0c31e28d25b3a19a1f16e7cc491b7417c688a405b2ada75064eacec3eaa0",
+      "reopen_rates": {
+        "failed_then_ok": 1,
+        "failed_then_retry": -2,
+        "nested": 3,
+        "primary_cleanup": 1,
+        "cleanup_only": 1,
+        "cancel": 1,
+        "normal": 3
+      }
+    },
+    "git_manifest": "Sorted imported path + space + Git blob SHA + newline, SHA256; exact comparison to both full nontruncated Git trees, 70/70 on each. Six changed dependency postimages reconstructed from exact historical-to-current diff; only span_speech differs between current-base and current-fixed.",
+    "test_sha256": "0abf5ba9a4fe3b27fed58ae41ecb989aa10fb3c91a0b8d5437daab156c39d3a1",
+    "inventory_runner_sha256": "8fe8abc4ec87554e6ced5c817bcaf2dc528e3f562c13a93c6bb7d4f03f6defe3",
+    "dependency_patch_sha256": "43bb6c286f233439705b5a5ea99166765cf7e496375109ffc939d5c3b0e9d5a6"
+  },
+  "reproduce": [
+    "Extract historical artifact ZIP and wheel separately. Run PYTHONPATH=<historical-wheel-root> python test_studio_modal_persistence.py to create historical/studio.json.",
+    "Use separate source roots at exact base and candidate; the original local replay used wheel + six exact current dependency postimages (assistant/local_tools.py, audio/managed.py, audio/media_conversion.py, audio/media_worker.py, audio/playback_processing.py, audio/player.py) and candidate ui/span_speech.py. No other loaded module changes.",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_inventory.py <base carr-library/src or overlay> (expected exit 1), then same command with candidate source root (expected exit 0). Verify imported path manifest against Git. A new synthetic historical project may have a different file hash; each replay verifies its original bytes remain unchanged."
+  ],
+  "native_and_installed": "NOT_RUN: actual native wx, manual NVDA, physical playback, model synthesis, newly built installed wheel, full current product and final acceptance not claimed.",
+  "next_action": "Consume existing run 49214163835 both jobs, no duplicate; check current preimages and material dependencies before retiring branch-only workflow trigger and normal integration.",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4202",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49184318344/artifacts/16704924446",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49214163835"
+  ]
+}
