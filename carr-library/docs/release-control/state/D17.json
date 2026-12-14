@@ -4933,7 +4933,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T14:29:28.789Z",
+  "updated_utc": "2026-12-14T14:30:11.443Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -6147,5 +6147,94 @@
     },
     "acceptance": "No new CEU. D17-B remains IN_PROGRESS and D17-C BLOCKED. Original P8 parity FAIL, V3-08 independent quality FAIL, D18 linguistic/rights evidence, presealed model resources, authorized native Linux executor, physical/manual Windows/NVDA and final authorization remain outstanding.",
     "next_action": "Consume the two exact P8 gates #3933 run49289548082 and #4324 run49263650054; do not reseal until both terminal PASS and live receiver preimages are re-read. Parent source admission run49307257225 is queued but is not full product or installed evidence. Product completion run49307245062 is pending with zero direct jobs. The D03/D08/D16 source runs are separate and must be consumed on their exact heads. Do not download/acquire model resources; retain the exact APSTEP16 external-trace contract and wait for already-sealed local bundles plus authorized OS-isolated Linux execution."
+  },
+  "res15_d17b_publication_race_source_acceptance_20261214": {
+    "status": "SOURCE_REGRESSION_PASS_INTEGRATED_SUBGATE_ONLY",
+    "gate": "D17-B",
+    "pr": 4258,
+    "source_head_sha": "fdd062c2935a20d2a032e3a5603fab795cd738c3",
+    "receiver_merge_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+    "changed_paths": [
+      ".github/workflows/res14-update-path-publication-source.yml",
+      "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
+    ],
+    "runtime_source_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "test_blob": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+    "run": {
+      "id": 49252808854,
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "head_sha": "fdd062c2935a20d2a032e3a5603fab795cd738c3",
+      "jobs": [
+        {
+          "id": 151526877895,
+          "os": "ubuntu-24.04",
+          "status": "completed",
+          "conclusion": "success",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "duration_seconds": 0.09,
+          "artifact_id": 16759158882,
+          "artifact_sha256": "fe19c51eb5d95c543d24526658ddf8096ffab780bc99f6b06448f52c7704e547"
+        },
+        {
+          "id": 151526878436,
+          "os": "windows-2022",
+          "status": "completed",
+          "conclusion": "success",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "duration_seconds": 0.2,
+          "artifact_id": 16759653354,
+          "artifact_sha256": "ecbcb7746e982579a7783c8469382ac29676c5376c6d29c13f8a966ef1cb9ad8"
+        }
+      ]
+    },
+    "junit": {
+      "linux": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testcases": [
+          "test_two_actual_publishers_preserve_winner_and_recover_loser[file]",
+          "test_two_actual_publishers_preserve_winner_and_recover_loser[directory]"
+        ]
+      },
+      "windows": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testcases": [
+          "test_two_actual_publishers_preserve_winner_and_recover_loser[file]",
+          "test_two_actual_publishers_preserve_winner_and_recover_loser[directory]"
+        ]
+      }
+    },
+    "artifact_identity": {
+      "source_commit": "fdd062c2935a20d2a032e3a5603fab795cd738c3",
+      "file_publication_py": {
+        "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "test_file": {
+        "git_blob": "fc9519ecd8c69aff2b0d27796a9ed6c9382b06f1",
+        "sha256": "8d8b4a6f38077c592f629d7e74f855cb4c99d7ea867ca0cf00cfaff62af408aa"
+      }
+    },
+    "verified_scope": "Both uploaded ZIP artifacts were downloaded and inspected. Each contains identity.json, source.txt and source.xml; the source commit and both file blob SHAs match the current receiver 9161bd33 exactly. JUnit reports the two required actual competing subprocess cases (file and directory) with 0 failures, 0 errors and 0 skips on Linux and Windows. Artifacts explicitly scope this to two real subprocesses, not installation or release. The current product parent run 49307245062 remains pending with zero jobs; therefore this is an integrated D17-B source regression subgate only, not full D17-B or a new CEU.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4258",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252808854"
+    ],
+    "next_action": "Keep the D17-B full gate IN_PROGRESS. Consume the current exact-head product run 49307245062; qualify all remaining required source/native/installed and both end-to-end routes on the same candidate. Verify package readiness and current explicit authorization before D17-C/final bundle. Do not count this source-only two-process regression as a completed CEU."
   }
 }
