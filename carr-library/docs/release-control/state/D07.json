@@ -1726,7 +1726,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T13:57:08.814Z",
+  "updated_utc": "2026-12-14T14:11:23Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -1844,39 +1844,42 @@
     "pr": 4342,
     "previous_head_sha": "f27c4e7a8ccdf1176568f01876afe12409cbee3b",
     "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-    "head_sha": "28bebbdb1b0cef1e63fc519f88a42865e726a237",
+    "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
     "tree_sha": "768c2058a93bc2f939188bff7585afaf87c500eb",
     "paths": {
       "carr-library/src/carr_library/transcription_exports.py": "edeb2328c926faf686492dd58d9e9be6bdc79276",
-      "carr-library/tests/test_transcription_exports.py": "ef3695db2e0dc1ec0c657598ae700d675cfa48b1",
+      "carr-library/tests/test_transcription_exports.py": "60d3bae50115d4e15b91d366076a4be664553cd1",
       ".github/workflows/res07-export-final-contents.yml": "adb171a5bc2b4c3e99b8c5975f09cb56fb2d9c90"
     },
     "defect": "After successful jobs.publish_noreplace return, published is set before result is built. A process-control exception during result construction leaves result=None; the old outer handler only added the already-published note when result was not None.",
     "implementation": "Added a committed-destination predicate using published/result or verified stage-missing + destination-present + exact stage identity. Centralized deduplicated publication note. Both outer Exception and BaseException handlers now preserve the committed destination state; the inner post-move handler reuses the same note helper.",
-    "regression": "Parametrized KeyboardInterrupt, SystemExit and GeneratorExit injected at final result-dict construction after the atomic publication. Asserts the note, retained receipt completion SHA, byte-identical outputs, no temporary stage, and explicit retry refusal with FileExistsError.",
+    "regression": "Existing pre/move/release and post-publish/result-construction cases retained. Added KeyboardInterrupt/SystemExit/GeneratorExit injected by sys.settrace at the exact line after publish_noreplace returns and before published=True. At injection: published=False, result=None, stage absent, destination present, destination identity equals stage_identity. Asserts exact signal identity, committed note, exact receipt/output hashes, no stage residue, same-path retry refusal and explicit new-path retry success.",
     "exact_run": {
-      "id": 49302746344,
-      "head_sha": "28bebbdb1b0cef1e63fc519f88a42865e726a237",
+      "id": 49305729033,
+      "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
       "status": "queued",
       "jobs": [
         {
-          "id": 151699062324,
-          "name": "source (ubuntu-24.04)",
+          "id": 151709533521,
+          "name": "source (windows-2022)",
           "status": "queued"
         },
         {
-          "id": 151699062753,
-          "name": "source (windows-2022)",
+          "id": 151709534172,
+          "name": "source (ubuntu-24.04)",
           "status": "queued"
         }
       ]
     },
-    "verified_scope": "Source/test fix committed to the existing PR #4342 branch; no new branch or PR. No CI result is claimed yet. D07-A remains IN_PROGRESS; installed Windows, real ASR/audio, linguistic/acoustic quality and manual acceptance remain separate.",
+    "verified_scope": "Exact source/test regression now exercises the previously untested identity-based published_export_exists fallback, not only the published flag. No CI PASS claimed; no ASR quality, actual audio, physical/NVDA or full D07-A acceptance implied.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49302746344"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342#issuecomment-7701760543"
     ],
-    "blocker": "Exact dual-OS source run is queued; no PASS yet. D07-A acceptance beyond this bounded source fix remains open.",
-    "next_action": "Consume run 49302746344 on exact head 28bebbdb1b0cef1e63fc519f88a42865e726a237; inspect Ubuntu and Windows jobs and complete logs/artifacts. Require the new three process-control regression cases and the existing export suite to PASS. Then re-read all receiver preimages and integrate only after exact-head source qualification; do not promote D07-A or D07-C."
+    "blocker": "Exact dual-OS source run 49305729033 is queued on d5ed67e84bab1037e436d9a09e7fae806c7fce63; previous run 49302746344 is superseded. No PASS yet. D07-A acceptance beyond this bounded source fix and D07-C remain open.",
+    "next_action": "Consume only run 49305729033 on exact head d5ed67e84bab1037e436d9a09e7fae806c7fce63. Require Windows job 151709533521 and Ubuntu job 151709534172 terminal PASS; inspect full primary logs and artifacts, including all three identity-fallback signals. Then re-read the three current receiver preimages and integrate only against the live expected receiver head. Keep actual ASR/audio, linguistic/acoustic quality, physical/manual NVDA and D07-C separate.",
+    "superseded_candidate_head_sha": "28bebbdb1b0cef1e63fc519f88a42865e726a237",
+    "superseded_run_id": 49302746344
   }
 }
