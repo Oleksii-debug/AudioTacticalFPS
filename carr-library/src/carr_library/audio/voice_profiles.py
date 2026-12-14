@@ -820,6 +820,7 @@ class ManagedVoiceEngine:
         parent = checked_directory(output.parent).stat()
         stage = TemporaryDirectory(prefix='.managed-voice-', dir=output.parent)
         retained = False
+        primary = None
         try:
             ready = Path(stage.name) / 'speech.wav'
             output_identity = None
@@ -869,6 +870,16 @@ class ManagedVoiceEngine:
             retained = True
             exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
             raise
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
             if not retained:
-                stage.cleanup()
+                try:
+                    stage.cleanup()
+                except Exception:
+                    if primary is None:
+                        raise
+                    # Keep the original refusal or Stop even if private scratch
+                    # could not be removed. Do not expose its path.
+                    primary.add_note('Managed voice private scratch cleanup failed; local cleanup is still required.')
