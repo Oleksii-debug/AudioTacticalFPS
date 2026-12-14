@@ -94,12 +94,15 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message,
             remaining = before.st_size + 1
             while remaining:
                 check_cancelled()
-                block = source.read(min(65536, remaining))
+                size = min(65536, remaining)
+                block = source.read(size)
                 check_cancelled()
                 if not block:
                     break
                 chunks.append(block)
                 remaining -= len(block)
+                if len(block) < size:
+                    break
             data = b''.join(chunks)
             del chunks
             check_cancelled()

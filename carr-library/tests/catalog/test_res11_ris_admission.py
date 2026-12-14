@@ -184,8 +184,8 @@ def test_cancel_after_parser_before_result(tmp_path, monkeypatch):
     cancelled = []
     real_preview = ris_apply.preview_ris
 
-    def preview(data):
-        result = real_preview(data)
+    def preview(data, **kwargs):
+        result = real_preview(data, **kwargs)
         cancelled.append(True)
         return result
 
