@@ -664,7 +664,17 @@ def _named(line):
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
             or label.casefold() in _REVIEW_NON_NAMES
-            or any(word.casefold() in _REVIEW_NON_NAMES for word in words)
+            or (
+                len(words) >= 2
+                and re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE)
+                and (
+                    ' '.join(words[:-1]).casefold() in _REVIEW_NON_NAMES
+                    or (len(words) >= 3
+                        and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
+                        and all(word.casefold() in _REVIEW_TEMPORAL_UNITS
+                                for word in words[1:-1]))
+                )
+            )
             or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
                 and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
             # A lowercase final reporting verb is prose ("Lena said:"); title-case

@@ -237,6 +237,17 @@ def test_explicit_report_review_role(source, expected):
     assert 'Corrected: ' + turn.spoken in approved_script(source, proposal, ('Corrected',))
 
 
+@pytest.mark.parametrize('source,expected', (
+    ('The King: Open the gate.\\nLena: Wait.\\nThe King: Move.',
+     ('The King', 'Lena', 'The King')),
+))
+def test_explicit_speaker_labels_with_articles_remain_named(source, expected):
+    proposal = suggest(source)
+    assert tuple(turn.suggested_role for turn in proposal.turns) == expected
+    assert tuple(turn.review_role for turn in proposal.turns) == expected
+    assert all(source[turn.start:turn.end] == turn.raw for turn in proposal.turns)
+
+
 def test_review_role_does_not_infer_pronouns_or_non_names():
     from carr_library.audio.dialogue_suggestions import Turn
     for before, after in (
