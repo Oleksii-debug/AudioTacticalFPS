@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:09:20.904Z",
+  "updated_utc": "2026-12-14T14:10:44.572Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2125,8 +2125,21 @@
         }
       ]
     },
-    "blocker": "The current immediate-wake Resume tests do not cover a quiet interval longer than 0.25 seconds. Exact run49304740128 is on the pre-fix head and cannot establish acceptance of the delayed Resume boundary.",
-    "next_action": "Do not merge on run49304740128 alone. Fix NotificationSchedule.choose repeating exception for pause/resume and add a mutable-clock regression with a 1.0s quiet interval. Then consume a new exact-head Windows/Ubuntu run and inspect all 16 original, four immediate Resume, and delayed Resume cases."
+    "blocker": "Exact-head Windows/Ubuntu source CI pending. Separately, D16-B remains BLOCKED until the documented RES13_NATIVE_ROUTE.md physical Windows/NVDA route is run on an agreed common candidate with isolated profile/library, physical keyboard, actual audio output, NVDA and the recorded synthetic inputs; no owner NVDA settings may be changed.",
+    "next_action": "Consume only exact run49304740128 on head4af9913d333d51d3376d95a09e77b77c6e9db954; require both OS jobs terminal PASS and inspect full logs/JUnit for 16 original suppression races, four Resume cases, five settlement cases and full module. Separately schedule the physical Windows route in RES13_NATIVE_ROUTE.md using the exact prerequisites, inputs and two commands recorded in external_gate_prerequisites. Then re-read live #2204 head/preimages before any integration. Keep D16-B BLOCKED until actual physical keyboard/audio/NVDA evidence.",
+    "external_gate_prerequisites": {
+      "approved_candidate": "Exact agreed/common candidate SHA and dependency inventory at execution time; do not transfer an earlier installed-build result. Use an existing approved Windows test environment; do not build/install the final product solely to execute this route.",
+      "isolation": "Separate Windows test user/profile, disposable synthetic library, separate empty --data-dir. Do not edit/copy/restart/stop/reconfigure the owner's NVDA profile, synthesizer, private voice references, library paths or recordings.",
+      "hardware_and_runtime": "Physical keyboard; actual audio output device; NVDA with version recorded; actual selected synthesizer and local voice/runtime recorded. A compatible test-local voice is required only for Beep/Speech. Record Windows version, runtime/build identity, UI language and starting/ending test preferences.",
+      "inputs": "Synthetic test library; synthetic long import; measured progress events 0/25/50/75/99/100 plus unknown totals; unchanged retained Resume event (pause then resume) and current running event; notification-output failure injection; preferences Off, then test-local Beep/Speech; English and Ukrainian UI. Record fixture hashes and no private user content.",
+      "manual_route": "Follow carr-library/docs/acceptance/RES13_NATIVE_ROUTE.md sections 'Physical keyboard and screen reader (each language)' steps 1–6. In particular: Help / Progress feedback settings; Tab/Shift+Tab; mode/interval/volume/checkboxes/voice; test cancellation/restore; run progress smoke with focus retention; simulate output failure; repeat Off and Beep/Speech, confirm no duplicate announcement and no cue in recordings/rendered PCM.",
+      "commands": [
+        "From carr-library with existing dependencies: python -m pytest -q tests/ui/test_progress_labels.py tests/ui/test_progress_presenter.py tests/ui/test_operation_progress.py tests/ui/test_shared_progress.py",
+        "On Windows only: python scripts/windows_progress_smoke.py --native"
+      ],
+      "launch_command": "The manual route does not pin a universal application launch command; use the existing approved candidate's documented launcher with the separate --data-dir and record the exact invocation. Do not invent a command or build a final product just for this test.",
+      "evidence": "For each route record exact source/build SHA, dependency inventory, Windows/NVDA/synthesizer versions, fixture hashes, language, key/command, expected vs actual text, UIA, MSAA, programmatic event, physical keyboard, NVDA speech, actual audio/listening, PASS/FAIL/NOT_RUN and remaining action."
+    }
   },
   "res13_notification_resume_long_quiet_gap_apstep17_20261214": {
     "status": "OPEN_REVIEW_FINDING_LONG_QUIET_RESUME_REPLAY",
