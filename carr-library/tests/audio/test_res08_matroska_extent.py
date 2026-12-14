@@ -265,3 +265,62 @@ def test_actual_native_truncated_segment_rejected_before_encoding(
     assert calls == []
     assert (tmp_path / 'job' / 'source.media').read_bytes() == damaged
     assert list((tmp_path / 'stage').iterdir()) == []
+
+
+class _StopAfterRead:
+    def __init__(self, stream, stop_at):
+        self.stream, self.stop_at = stream, stop_at
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.reads += 1
+        if self.reads == self.stop_at:
+            self.stopped = True
+        return data
+
+
+@pytest.mark.parametrize('raw,stop_at', [
+    (b'\x00', 1),
+    (b'\x1a', 2),
+    (SEGMENT + b'\x00', 3),
+    (SEGMENT + b'\x40', 4),
+    (SEGMENT + b'\x81', 4),
+])
+def test_stop_wins_over_late_invalid_read(tmp_path, raw, stop_at):
+    path = tmp_path / 'перевірка Ω.mkv'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        try:
+            with pytest.raises(InterruptedError):
+                worker.check_matroska_extent(observed, cancelled=lambda: observed.stopped)
+        finally:
+            assert stream.tell() == 1
+        assert observed.reads == stop_at
+        with pytest.raises(AudioError):
+            worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 3, 4])
+def test_stop_at_valid_read_and_fresh_retry(tmp_path, stop_at):
+    raw = SEGMENT + b'\x81x'
+    path = tmp_path / 'повтор Ω.mkv'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        with pytest.raises(InterruptedError):
+            worker.check_matroska_extent(observed, cancelled=lambda: observed.stopped)
+        assert stream.tell() == 1
+        assert observed.reads == stop_at
+        worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
