@@ -142,3 +142,44 @@ def test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input(tmp_path, s
     assert after[after.index('-f') + 1] == 'wav'
     assert after[-1] == str(target)
     assert ('-flush_packets' in after) == streaming
+
+
+@pytest.mark.parametrize('intervening', [
+    '"Unclassified device" (none)',
+    '"Auxiliary device" (subtitle)',
+    '"Incomplete audio row" (audio) diagnostic',
+    '"Unfinished device row',
+    'Device enumeration interrupted',
+])
+def test_legacy_unknown_owned_row_clears_previous_microphone(intervening):
+    raw = listing('[dshow @ a] "Previous microphone" (audio)',
+                  '[dshow @ a] ' + intervening,
+                  '[dshow @ a] Alternative name "@device_unclassified"',
+                  '[dshow @ a] "Поточний мікрофон" (audio)',
+                  '[dshow @ a] Alternative name "@device_current"')
+    device, = parse_devices(raw)
+    assert device.name == 'Поточний мікрофон'
+    assert device.alternative == '@device_current'
+    assert device.id == sha256(b'@device_current').hexdigest()
+    assert parse_devices(raw) == (device,)
+
+
+@pytest.mark.parametrize('lines', [
+    ('[dshow @ a] "Мікрофон" (audio)', '[dshow @ a] Alternative name "@device_current"'),
+    ('[dshow @ a] DirectShow audio devices', '[dshow @ a] "Мікрофон"',
+     '[dshow @ a] Alternative name "@device_current"'),
+    ('[dshow @ a] "Мікрофон" (audio)', '[other @ a] diagnostic',
+     '[dshow @ a] Alternative name "@device_current"'),
+    ('[dshow @ a] "Other" (audio)', '[dshow @ a] "Camera" (video)',
+     '[dshow @ a] Alternative name "@device_video"', '[dshow @ a] "Мікрофон" (audio)',
+     '[dshow @ a] Alternative name "@device_current"'),
+    ('[in#0 @ 0000029b35919ec0] "Мікрофон" (audio)',
+     '[in#0 @ 0000029b35919ec0] Alternative name "@device_current"'),
+])
+def test_legacy_and_current_complete_rows_still_enumerate(lines):
+    raw = listing(*lines)
+    device, = parse_devices(raw)
+    assert device.name == 'Мікрофон'
+    assert device.alternative == '@device_current'
+    assert device.id == sha256(b'@device_current').hexdigest()
+    assert parse_devices(raw) == (device,)
