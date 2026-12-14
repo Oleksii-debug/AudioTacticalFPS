@@ -124,7 +124,7 @@ def gold(elements):
         spoken = ' '.join(filter(None, (spoken_part(x) for x in parts if tag(x) in ('p', 'l'))))
         require(bool(spoken), 'empty gold speech')
         has_stage = any(tag(x) == 'stage' or
-                        (tag(x) in ('p', 'l') and any(inline_stages(x)))
+                        (tag(x) in ('p', 'l') and any(True for _ in inline_stages(x)))
                         for x in parts)
         result.append((i, label, spoken, has_stage))
     return result
