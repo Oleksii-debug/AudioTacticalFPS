@@ -2074,7 +2074,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   },
-  "updated_utc": "2026-12-14T17:38:20.746Z",
+  "updated_utc": "2026-12-14T17:51:04.954Z",
   "res02_selector_omission_recheck_pr4374_20261214": {
     "recorded_utc": "2026-12-14T17:38:20.746Z",
     "status": "LATEST_SELECTOR_HEAD_OMITS_READER_SOURCE_EXACT_RUN_NOT_CREATED",
@@ -2120,6 +2120,75 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347099770",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374#issuecomment-7708007334"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  }
+,
+  "res02_book_source_latest_selector_4374_refresh_20261214": {
+    "recorded_utc": "2026-12-14T17:51:04.954Z",
+    "status": "LATEST_71_SUITE_SELECTOR_STILL_MISSING_BOOK_SOURCE",
+    "direction": "D02-A",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_selector": {
+      "count": 55,
+      "unique": 55,
+      "blob": "206bd3361933b6c443f8c99660df4039c2d19c86"
+    },
+    "candidate_pr": 4374,
+    "candidate_head": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+    "candidate_selector": {
+      "count": 71,
+      "unique": 71,
+      "blob": "1aeb0e160ff30dda2c4ecbea4e8e440c77ac0a43",
+      "additions": 16,
+      "removals": 0,
+      "includes_book_source": false
+    },
+    "required_path": "tests/reader/test_book_source.py",
+    "required_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+    "donor_evidence": {
+      "pr": 4216,
+      "head": "f06b14986ce03f149bbf15e4a69cdc8de26f95b7",
+      "run": 49216820970,
+      "status": "success",
+      "jobs": "6/6",
+      "module_result": "28/28 PASS, zero FAIL/SKIP"
+    },
+    "exact_candidate_runs": [
+      {
+        "id": 49348936474,
+        "scope": "product Source+Installed",
+        "status": "pending",
+        "jobs": [
+          151864508615,
+          151864509705
+        ]
+      },
+      {
+        "id": 49348936449,
+        "scope": "RES-08 source/native push",
+        "status": "queued",
+        "jobs": [
+          151864495557,
+          151864496200
+        ]
+      },
+      {
+        "id": 49348956548,
+        "scope": "RES-08 source/native pull_request",
+        "status": "pending",
+        "jobs": []
+      }
+    ],
+    "supersedes": "Earlier #4376 64-suite selector review; #4374 is the newer candidate and still omits book_source.",
+    "next_action": "Do not mutate #4374 while its exact product/source runs are pending. Once terminal, preserve the 71-suite candidate and all qualified donor deltas, add tests/reader/test_book_source.py exactly once, verify no removals/duplicates, then require a fresh exact-head Windows/Ubuntu Source+Installed run. Do not mark D02-A/B/C DONE from donor evidence alone.",
+    "verified_scope": "The reader-source module is already present in the live receiver and its donor source/native run passed 28/28 with 6/6 jobs, but the newer 71-suite product selector still omits it. No installed-wheel qualification on the current product candidate and no CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970"
     ],
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
