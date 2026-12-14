@@ -33,6 +33,44 @@ def check(cancelled):
         raise InterruptedError('Media conversion stopped; completed results are retained.')
 
 
+def _restore_reader_position(stream, position, *, primary, cancelled):
+    """Restore a media reader cursor without hiding failures or a late Stop."""
+    cleanup = None
+    try:
+        stream.seek(position)
+    except Exception as failure:
+        cleanup = failure
+
+    # Stop can arrive while seek() is running. Do not let an ordinary parser
+    # failure hide that later cancellation, whether restoration succeeded or
+    # failed. A process-control or already-cancelled primary stays authoritative.
+    if primary is None or not isinstance(
+            primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+        try:
+            check(cancelled)
+        except BaseException as cancellation:
+            if cleanup is not None and cancellation is not cleanup:
+                cancellation.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
+            if primary is not None and cancellation is not primary:
+                cancellation.add_note(
+                    'Media reader operation also failed: '
+                    + type(primary).__name__
+                )
+            raise
+
+    if cleanup is not None:
+        if primary is None:
+            raise cleanup
+        if cleanup is not primary:
+            primary.add_note(
+                'Media reader position restoration also failed: '
+                + type(cleanup).__name__
+            )
+
+
 def stream_hash(stream, cancelled):
     check(cancelled)
     checksum = sha256()
@@ -667,18 +705,21 @@ def check_ogg_extent(stream, *, cancelled):
     error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
     active = {}
     saw_page = False
+    primary = None
     try:
         stream.seek(0)
         total = os.fstat(stream.fileno()).st_size
         while stream.tell() < total:
             check(cancelled)
             head = stream.read(27)
+            check(cancelled)
             if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
                 raise AudioError(error)
             flags = head[5]
             serial = int.from_bytes(head[14:18], 'little')
             sequence = int.from_bytes(head[18:22], 'little')
             lacing = stream.read(head[26])
+            check(cancelled)
             if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
                 raise AudioError(error)
             if flags & 2:
@@ -701,6 +742,7 @@ def check_ogg_extent(stream, *, cancelled):
             else:
                 active[serial] = ((sequence + 1) & 0xffffffff, pending)
             payload = stream.read(sum(lacing))
+            check(cancelled)
             if len(payload) != sum(lacing):
                 raise AudioError(error)
             page = head[:22] + bytes(4) + head[26:] + lacing + payload
@@ -712,8 +754,13 @@ def check_ogg_extent(stream, *, cancelled):
         check(cancelled)
         if not saw_page or active:
             raise AudioError(error)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def _mp3_frame_size(value):
@@ -934,10 +981,12 @@ def check_matroska_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared Matroska element is truncated or invalid.'
+    primary = None
 
     def integer(max_width, *, identifier=False):
         check(cancelled)
         first = stream.read(1)
+        check(cancelled)
         if not first:
             raise AudioError(error)
         width = 9 - first[0].bit_length()
@@ -945,6 +994,7 @@ def check_matroska_extent(stream, *, cancelled):
             raise AudioError(error)
         check(cancelled)
         tail = stream.read(width - 1)
+        check(cancelled)
         if len(tail) != width - 1:
             raise AudioError(error)
         value = int.from_bytes(first + tail, 'big')
@@ -969,8 +1019,13 @@ def check_matroska_extent(stream, *, cancelled):
             if offset > total:
                 raise AudioError(error)
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def check_mov_extent(stream, *, cancelled):
@@ -983,6 +1038,7 @@ def check_mov_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared MOV box is truncated or invalid.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -991,12 +1047,14 @@ def check_mov_extent(stream, *, cancelled):
             check(cancelled)
             stream.seek(offset)
             head = stream.read(8)
+            check(cancelled)
             if len(head) != 8:
                 raise AudioError(error)
             size = int.from_bytes(head[:4], 'big')
             header_size = 8
             if size == 1:
                 extended = stream.read(8)
+                check(cancelled)
                 if len(extended) != 8:
                     raise AudioError(error)
                 size = int.from_bytes(extended, 'big')
@@ -1009,8 +1067,13 @@ def check_mov_extent(stream, *, cancelled):
                 raise AudioError(error)
             offset += size
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def check_adts_extent(stream, *, cancelled):

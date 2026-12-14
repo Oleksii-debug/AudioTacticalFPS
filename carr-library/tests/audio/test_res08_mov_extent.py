@@ -126,3 +126,57 @@ def test_large_extended_box_geometry(monkeypatch, size, short):
         else:
             worker.check_mov_extent(stream, cancelled=lambda: False)
         assert stream.tell() == 0
+
+
+@pytest.mark.parametrize('tail,read_offset,invalid', [
+    (b'x' * 7, 0, True),
+    (struct.pack('>I4s', 2, b'free'), 0, True),
+    (box(b'mdat', b'x' * 20)[:-1], 0, True),
+    (box(b'free'), 0, False),
+    (box(b'mdat', b'x', 'eof'), 0, False),
+    (box(b'uuid', b'x' * 16), 0, False),
+    (box(b'free', b'x', 'extended'), 0, False),
+    (struct.pack('>I4s', 1, b'free') + b'x' * 7, 0, True),
+    (struct.pack('>I4s', 1, b'free') + b'x' * 7, 8, True),
+    (struct.pack('>I4sQ', 1, b'free', 15), 8, True),
+    (box(b'mdat', b'x' * 20, 'extended')[:-1], 8, True),
+    (box(b'uuid', b'x' * 16, 'extended'), 8, False),
+])
+def test_stop_arriving_inside_mov_box_header_read(tmp_path, tail, read_offset, invalid):
+    prefix = box(b'ftyp', b'isom')
+    original = prefix + tail
+    path = tmp_path / 'Україна Ω.m4a'
+    path.write_bytes(original)
+
+    class StopOnRead:
+        def __init__(self, stream):
+            self.stream = stream
+            self.stopped = False
+            self.extra_reads = 0
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            if self.stopped:
+                self.extra_reads += 1
+            offset = self.stream.tell()
+            data = self.stream.read(size)
+            if offset == len(prefix) + read_offset and size == 8:
+                self.stopped = True
+            return data
+
+    with path.open('rb') as raw:
+        raw.seek(3)
+        wrapped = StopOnRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_mov_extent(wrapped, cancelled=lambda: wrapped.stopped)
+        assert wrapped.stopped and wrapped.extra_reads == 0
+        assert raw.tell() == 3
+        if invalid:
+            with pytest.raises(AudioError, match='declared MOV box'):
+                worker.check_mov_extent(raw, cancelled=lambda: False)
+        else:
+            worker.check_mov_extent(raw, cancelled=lambda: False)
+        assert raw.tell() == 3
+    assert path.read_bytes() == original

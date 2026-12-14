@@ -265,3 +265,282 @@ def test_actual_native_truncated_segment_rejected_before_encoding(
     assert calls == []
     assert (tmp_path / 'job' / 'source.media').read_bytes() == damaged
     assert list((tmp_path / 'stage').iterdir()) == []
+
+
+# The Ogg, Matroska and MOV readers share the same cursor-settlement contract.
+def _restore_contract_ogg_page():
+    raw = (b'OggS\x00\x06' + bytes(8) + (1).to_bytes(4, 'little')
+           + bytes(4) + bytes(4) + b'\x01\x01x')
+    crc = 0
+    for value in raw:
+        crc ^= value << 24
+        for _ in range(8):
+            crc = ((crc << 1) ^ (0x04c11db7 if crc & 0x80000000 else 0)) & 0xffffffff
+    return raw[:22] + crc.to_bytes(4, 'little') + raw[26:]
+
+
+_RESTORE_READERS = [
+    ('ogg', worker.check_ogg_extent, _restore_contract_ogg_page()),
+    ('matroska', worker.check_matroska_extent, element(HEADER) + element(SEGMENT)),
+    ('mov', worker.check_mov_extent, b'\x00\x00\x00\x08free'),
+]
+
+
+class _ReaderRestoreProbe:
+    def __init__(self, stream, position, *, read_error=None, restore_error=None,
+                 stop_on_restore=False):
+        self.stream = stream
+        self.position = position
+        self.read_error = read_error
+        self.restore_error = restore_error
+        self.stop_on_restore = stop_on_restore
+        self.read_failed = False
+        self.restore_failed = False
+        self.restore_attempts = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size=-1):
+        if self.read_error is not None and not self.read_failed:
+            self.read_failed = True
+            raise self.read_error
+        return self.stream.read(size)
+
+    def seek(self, offset, whence=0):
+        restoring = (
+            whence == 0 and offset == self.position
+            and self.stream.tell() != self.position
+        )
+        if restoring:
+            self.restore_attempts += 1
+            if self.stop_on_restore:
+                self.stopped = True
+            if self.restore_error is not None and not self.restore_failed:
+                self.restore_failed = True
+                raise self.restore_error
+        return self.stream.seek(offset, whence)
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+def test_primary_reader_error_survives_ordinary_cursor_restore_failure(
+        tmp_path, kind, checker, data):
+    path = tmp_path / f'{kind}-primary-restore.bin'
+    path.write_bytes(data)
+    primary = OSError('injected primary media-reader failure')
+    cleanup = OSError('injected cursor restoration failure')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, read_error=primary, restore_error=cleanup
+        )
+        with pytest.raises(OSError) as caught:
+            checker(probe, cancelled=lambda: False)
+
+        assert caught.value is primary
+        assert probe.restore_attempts == 1
+        assert any(
+            'Media reader position restoration also failed: OSError' in note
+            for note in getattr(primary, '__notes__', ())
+        )
+
+        # A caller can explicitly reset the cursor and retry the same bytes.
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+def test_cleanup_only_cursor_restore_failure_is_not_hidden(tmp_path, kind, checker, data):
+    path = tmp_path / f'{kind}-cleanup-only.bin'
+    path.write_bytes(data)
+    cleanup = OSError('injected cursor restoration failure')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(raw, position, restore_error=cleanup)
+        with pytest.raises(OSError) as caught:
+            checker(probe, cancelled=lambda: False)
+        assert caught.value is cleanup
+        assert probe.restore_attempts == 1
+
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+def test_stop_arriving_during_failed_cursor_restore_wins_with_cleanup_note(
+        tmp_path, kind, checker, data):
+    path = tmp_path / f'{kind}-late-stop.bin'
+    path.write_bytes(data)
+    cleanup = OSError('injected cursor restoration failure')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, restore_error=cleanup, stop_on_restore=True
+        )
+        with pytest.raises(InterruptedError) as caught:
+            checker(probe, cancelled=lambda: probe.stopped)
+        assert probe.restore_attempts == 1
+        assert any(
+            'Media reader position restoration also failed: OSError' in note
+            for note in getattr(caught.value, '__notes__', ())
+        )
+
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+def test_stop_arriving_during_successful_cursor_restore_is_observed(
+        tmp_path, kind, checker, data):
+    path = tmp_path / f'{kind}-late-stop-success.bin'
+    path.write_bytes(data)
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(raw, position, stop_on_restore=True)
+        with pytest.raises(InterruptedError):
+            checker(probe, cancelled=lambda: probe.stopped)
+        assert probe.restore_attempts == 1
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+@pytest.mark.parametrize('control_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_process_control_during_cursor_restore_is_never_suppressed(
+        tmp_path, kind, checker, data, control_type):
+    path = tmp_path / f'{kind}-process-control.bin'
+    path.write_bytes(data)
+    primary = OSError('injected primary media-reader failure')
+    control = control_type('process control during cursor restoration')
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, read_error=primary, restore_error=control
+        )
+        with pytest.raises(control_type) as caught:
+            checker(probe, cancelled=lambda: False)
+        assert caught.value is control
+        assert probe.restore_attempts == 1
+
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+@pytest.mark.parametrize('kind,checker,data', _RESTORE_READERS, ids=['ogg', 'matroska', 'mov'])
+@pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
+def test_late_stop_during_cursor_restore_wins_over_primary_reader_failure(
+        tmp_path, kind, checker, data, restore_fails):
+    path = tmp_path / f'{kind}-late-stop-primary.bin'
+    path.write_bytes(data)
+    primary = OSError('injected primary media-reader failure')
+    cleanup = OSError('injected cursor restoration failure') if restore_fails else None
+    position = 3
+
+    with path.open('rb') as raw:
+        raw.seek(position)
+        probe = _ReaderRestoreProbe(
+            raw, position, read_error=primary, restore_error=cleanup,
+            stop_on_restore=True
+        )
+        with pytest.raises(InterruptedError) as caught:
+            checker(probe, cancelled=lambda: probe.stopped)
+
+        notes = getattr(caught.value, '__notes__', ())
+        assert any('Media reader operation also failed: OSError' in note for note in notes)
+        if restore_fails:
+            assert any(
+                'Media reader position restoration also failed: OSError' in note
+                for note in notes
+            )
+        else:
+            assert not any('position restoration also failed' in note for note in notes)
+        assert probe.restore_attempts == 1
+
+        # The original bytes remain available for an explicit caller retry.
+        raw.seek(position)
+        checker(raw, cancelled=lambda: False)
+        assert raw.tell() == position
+
+    assert path.read_bytes() == data
+
+class _StopAfterRead:
+    def __init__(self, stream, stop_at):
+        self.stream, self.stop_at = stream, stop_at
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.reads += 1
+        if self.reads == self.stop_at:
+            self.stopped = True
+        return data
+
+
+@pytest.mark.parametrize('raw,stop_at', [
+    (b'\x00', 1),
+    (b'\x1a', 2),
+    (SEGMENT + b'\x00', 3),
+    (SEGMENT + b'\x40', 4),
+    (SEGMENT + b'\x81', 4),
+])
+def test_stop_wins_over_late_invalid_read(tmp_path, raw, stop_at):
+    path = tmp_path / 'перевірка Ω.mkv'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        try:
+            with pytest.raises(InterruptedError):
+                worker.check_matroska_extent(observed, cancelled=lambda: observed.stopped)
+        finally:
+            assert stream.tell() == 1
+        assert observed.reads == stop_at
+        with pytest.raises(AudioError):
+            worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 3, 4])
+def test_stop_at_valid_read_and_fresh_retry(tmp_path, stop_at):
+    raw = SEGMENT + b'\x81x'
+    path = tmp_path / 'повтор Ω.mkv'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        with pytest.raises(InterruptedError):
+            worker.check_matroska_extent(observed, cancelled=lambda: observed.stopped)
+        assert stream.tell() == 1
+        assert observed.reads == stop_at
+        worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
+
