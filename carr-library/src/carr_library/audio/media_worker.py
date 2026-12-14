@@ -503,6 +503,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     if container not in ('wav', 'aiff', 'flac', 'avi'):
         return
     position = stream.tell()
+    primary = None
     try:
         stream.seek(0)
         head = stream.read(48)
@@ -568,8 +569,19 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 and head[8:12] in (b'AIFF', b'AIFC')):
             _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
                 head[8:12], cancelled=cancelled)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        stream.seek(position)
+        try:
+            stream.seek(position)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            if cleanup is not primary:
+                primary.add_note('Media reader position restoration also failed: ' + type(cleanup).__name__)
+        if primary is None:
+            check(cancelled)
 
 
 def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
