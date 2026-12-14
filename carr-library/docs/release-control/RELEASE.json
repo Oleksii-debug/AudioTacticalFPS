@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:47:30Z",
+  "updated_utc": "2026-12-14T16:49:16.765Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on current receiver 852a53 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.\n\nRES-14 NUL guard follow-up (supersedes APSTEP34): exact current publication blob c24f6fe20ee66fcad86aae4e17c9302fa0925071 uses os.fsencode(stage/destination) before the b'\\\\x00' check. os.fsencode normalizes os.PathLike through os.fspath and preserves embedded NUL. Focused Linux CPython 3.13.5 guard replay passed 4/4 (PathLike/bytes × stage/destination), rejecting before native rename; staged bytes stayed unchanged and destination absent. The _as_path bypass claim does not match the changed file and is retracted; no production patch is justified. Exact #4324 dual-OS run 49330755094 remains QUEUED and must still be consumed; historical 49263650054 Ubuntu fixture FAIL is retained.\n\nRES-08 D08 APSTEP19: PR #4359 (head e8e059da10129d1adecd5def42b81f63439dcb3e, base/current receiver 852a53a585b8a39c85e67e7a6acc52a26126d65a) is open Draft and mergeable. Exact RES-08 source run 49333691539 is queued (Windows 151809571611; Linux 151809572021). Older runs 49331110758 and 49333367492 are superseded heads and not acceptance. Consume only 49333691539; on both-OS PASS, mark ready and merge with expected head, then consume exact post-merge product Source+Installed run. D08-C physical listening/manual NVDA remains BLOCKED; no CEU promotion.\n\nD17-B APSTEP36 supersedes the earlier instruction to create the publication/provider selector composition: receiver PR #4364 now contains four additive test selectors plus the narrow Windows JobProcess resource-limit API. Consume exact candidate run 49335737022 (Ubuntu 151816939914; Windows 151816940498) and donor runs #4355 49321549959, #4356 49321784903/49321784489/49321784622, #3933 49289548082, and #4324 49330755094. Keep #4364 DRAFT until terminal exact PASS with primary logs/JUnit. Then re-read current receiver preimages and add the five missing P8 staged paths with an atomic source-lock reseal. No external model inputs or native P8 execution without explicit authorization; no D17-B/D17-C or CEU promotion.\n\nAPSTEP20 OVERRIDE — Do not merge either source candidate solely because its already-queued run passes. RES-08 #4359 at head e8e059da10129d1adecd5def42b81f63439dcb3e has a proven process-control masking defect: a cleanup OSError after KeyboardInterrupt is converted to _PlaybackCleanupError. Consume run 49333691539 without moving the head; after terminal, preserve the original process-control signal, add cleanup failure as a note, retain the backend, add the regression, and require a fresh exact-head Windows/Linux run before merge. RES-17 #4364 at head 54a73024166f59b1471406f9efe6ffb80e26dd5e has a proven receipt-label defect for CPU-only limits: _verify_job_limits reports JOB_COMMITTED_MEMORY when memory_limit_bytes is absent. Consume run 49335737022 without moving the head; after terminal, correct/reject CPU-only mode and add a regression, then require a fresh exact-head Source+Installed run before merge. These follow-up blockers supersede earlier conditional instructions to mark #4359 or #4364 ready/merge on the current run's PASS. No CEU promotion follows from the current queued runs.\n\nPR #4364 CPU-only receipt defect: do not merge current head; after run 49335737022 terminates, correct metric/null fields and add CPU-only regression, then rerun exact Source+Installed. RES-17 additional override: #4364 also has a proven standard-handle allow-list defect. STARTUPINFO handles are not all included in PROC_THREAD_ATTRIBUTE_HANDLE_LIST; this can exclude inherited/file-backed std handles and can leak unrelated inheritable handles when the list is omitted. Do not merge until the allow-list is corrected and the exact new Windows/Source+Installed run passes.",
+  "next_action": "APSTEP41 current receiver: #2204 head 22651034dddd7c7c7e96d77881b2609b47fe8715, tree 1557dd5d55e5b4df257150673f7b23b825b479b7, base carr-library 34f3299ec880fcd076fa4d595ccf82587cf466c2. Consume exact-head source admission run49339029886 (currently queued) and product Source+Installed run49339015948 (currently queued, jobs not yet materialized). The prior 852a product run49330896983 was cancelled with zero jobs; preserve it as historical, do not rerun it. Source receipt run49228522095 on c9caace is terminal SUCCESS on Linux and Windows, but source-only; no installed/final release claim. In parallel, consume #4364 D17-B run49335737022 and #4362 D04-B run49333514236 on their exact donor heads. Their changed paths are disjoint from the three-commit receiver delta; after exact CI PASS, re-read current preimages and merge only on expected head. Do not dispatch duplicates or alter candidate ab1f6ea1874a17607c65e241ffc0e7f7f510cce9. Continue other lanes from their own state/DNN next_action fields. Preserve CEU 33/54, D17-B IN_PROGRESS, D17-C BLOCKED, D04-B IN_PROGRESS, D04-C BLOCKED, release IN_PROGRESS.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8445,16 +8445,28 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "updated_utc": "2026-12-14T16:20:19.993Z",
+    "updated_utc": "2026-12-14T16:49:16.765Z",
     "pr": 2204,
     "branch": "resonance/product-completion-current-20261204",
-    "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
-    "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+    "base_branch": "carr-library",
+    "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+    "tree_sha": "1557dd5d55e5b4df257150673f7b23b825b479b7",
+    "mergeable": true,
     "compared_to_work_status_head": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-    "ahead_by": 12,
+    "ahead_by": 15,
     "behind_by": 0,
-    "tree_unchanged_from_45d5": true,
-    "note": "This current GitHub PR head supersedes older 45d5/9161 receiver snapshots. The source tree is unchanged from 45d5, but commit history advanced 12 commits from 9161."
+    "compared_to_prior_receiver_852a": {
+      "ahead_by": 3,
+      "behind_by": 0,
+      "changed_paths": 17
+    },
+    "compared_to_45d5": {
+      "ahead_by": 4,
+      "behind_by": 0,
+      "changed_paths": 18
+    },
+    "note": "Current live receiver supersedes the 852a snapshot. Three commits / 17 changed paths were added after 852a. The latest product head contains the RES-08 MOV restoration source fix and exact evidence artifacts; full current Source+Installed product qualification has not completed."
   },
   "latest_apstep16_receiver_work": {
     "recorded_utc": "2026-12-14T13:35:08.249Z",
@@ -11303,5 +11315,139 @@
     "correction": "Preserve cooperative InterruptedError when cleanup fails ordinarily; preserve existing primary process-control signal precedence; allow cleanup process-control to supersede cooperative Stop and attach the original InterruptedError.",
     "verification": "Focused CPython/Linux exception-precedence replay passed 5/5 combinations. This is not repository pytest, Windows WinMM, physical playback or installed acceptance.",
     "next_action": "Do not move #4359 or #4368 while runs 49333691539 and 49337162277 remain queued. Consume both exact runs and inspect primary logs/JUnit. Then re-read both PR heads, advance the same child PR to the prepared successor with expected-head protection, require a fresh exact dual-OS source run, and requalify parent #4359. Reconcile against current receiver 22651034 before any receiver reception. Keep D08-C physical output/listening/manual NVDA NOT_RUN."
+  },
+  "prior_next_action_apstep41_20261214": "Consume only the existing exact Actions runs; do not dispatch duplicates. For D11 #4350, inspect both Windows/Ubuntu RES-11 and RES-12 jobs plus candidate Source+Installed artifacts, then integrate on current receiver 852a53 only after terminal PASS; compose #4350/#4352 workflow selectors once and receive #4342/#4344 only after their exact source gates. For D17-B, consume #4355 product source+installed and all #4356 dual-OS source gates; compose the publication test and both provider fixture tests on fresh receiver, add both #4356 test paths to PRODUCT_REQUIRED_SUITES, and run exact full receiver Source+Installed. D15 #4308 and D16 #4349 remain frozen while their exact runs are queued. Preserve P8 parity FAIL, V3-08 quality FAIL, physical/manual/rights gates, CEU 33/54 and release IN_PROGRESS.\n\nD17-B current prerequisite state: complete #4324 fixture fix is on PR head 18b79bae with source run 49330755094 queued; dedicated CI branch run 49330126505 and P8 donor #3933 run 49289548082 are queued. #4357 remains draft with an incomplete fixture and must not merge. Exact 14-stage-path preflight: 8 identical, 5 missing, 1 evolved; 12 source pins: 8 identical, 3 missing, 1 evolved. No D17-B/D17-C promotion.\n\nCurrent live receiver is #2204 head 852a53a (12 commits ahead of the stale 9161bd3 WORK_STATUS snapshot; source tree unchanged from 45d5). The current P8 preflight remains 8/14 staged paths identical, 5 missing, 1 evolved; 8/12 source pins identical, 3 missing, 1 evolved. Four exact CI runs are queued with zero jobs; no duplicate dispatch or branch movement.\n\nRES-14 NUL guard follow-up (supersedes APSTEP34): exact current publication blob c24f6fe20ee66fcad86aae4e17c9302fa0925071 uses os.fsencode(stage/destination) before the b'\\\\x00' check. os.fsencode normalizes os.PathLike through os.fspath and preserves embedded NUL. Focused Linux CPython 3.13.5 guard replay passed 4/4 (PathLike/bytes × stage/destination), rejecting before native rename; staged bytes stayed unchanged and destination absent. The _as_path bypass claim does not match the changed file and is retracted; no production patch is justified. Exact #4324 dual-OS run 49330755094 remains QUEUED and must still be consumed; historical 49263650054 Ubuntu fixture FAIL is retained.\n\nRES-08 D08 APSTEP19: PR #4359 (head e8e059da10129d1adecd5def42b81f63439dcb3e, base/current receiver 852a53a585b8a39c85e67e7a6acc52a26126d65a) is open Draft and mergeable. Exact RES-08 source run 49333691539 is queued (Windows 151809571611; Linux 151809572021). Older runs 49331110758 and 49333367492 are superseded heads and not acceptance. Consume only 49333691539; on both-OS PASS, mark ready and merge with expected head, then consume exact post-merge product Source+Installed run. D08-C physical listening/manual NVDA remains BLOCKED; no CEU promotion.\n\nD17-B APSTEP36 supersedes the earlier instruction to create the publication/provider selector composition: receiver PR #4364 now contains four additive test selectors plus the narrow Windows JobProcess resource-limit API. Consume exact candidate run 49335737022 (Ubuntu 151816939914; Windows 151816940498) and donor runs #4355 49321549959, #4356 49321784903/49321784489/49321784622, #3933 49289548082, and #4324 49330755094. Keep #4364 DRAFT until terminal exact PASS with primary logs/JUnit. Then re-read current receiver preimages and add the five missing P8 staged paths with an atomic source-lock reseal. No external model inputs or native P8 execution without explicit authorization; no D17-B/D17-C or CEU promotion.\n\nAPSTEP20 OVERRIDE — Do not merge either source candidate solely because its already-queued run passes. RES-08 #4359 at head e8e059da10129d1adecd5def42b81f63439dcb3e has a proven process-control masking defect: a cleanup OSError after KeyboardInterrupt is converted to _PlaybackCleanupError. Consume run 49333691539 without moving the head; after terminal, preserve the original process-control signal, add cleanup failure as a note, retain the backend, add the regression, and require a fresh exact-head Windows/Linux run before merge. RES-17 #4364 at head 54a73024166f59b1471406f9efe6ffb80e26dd5e has a proven receipt-label defect for CPU-only limits: _verify_job_limits reports JOB_COMMITTED_MEMORY when memory_limit_bytes is absent. Consume run 49335737022 without moving the head; after terminal, correct/reject CPU-only mode and add a regression, then require a fresh exact-head Source+Installed run before merge. These follow-up blockers supersede earlier conditional instructions to mark #4359 or #4364 ready/merge on the current run's PASS. No CEU promotion follows from the current queued runs.\n\nPR #4364 CPU-only receipt defect: do not merge current head; after run 49335737022 terminates, correct metric/null fields and add CPU-only regression, then rerun exact Source+Installed. RES-17 additional override: #4364 also has a proven standard-handle allow-list defect. STARTUPINFO handles are not all included in PROC_THREAD_ATTRIBUTE_HANDLE_LIST; this can exclude inherited/file-backed std handles and can leak unrelated inheritable handles when the list is omitted. Do not merge until the allow-list is corrected and the exact new Windows/Source+Installed run passes.",
+  "res15_a01_apstep41_receiver_refresh_20261214": {
+    "observed_utc": "2026-12-14T16:49:16.765Z",
+    "status": "CURRENT_RECEIVER_ADVANCED_EXACT_SOURCE_RECEIPT_PRESENT_PRODUCT_GATE_PENDING",
+    "receiver": {
+      "pr": 2204,
+      "base_branch": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+      "tree_sha": "1557dd5d55e5b4df257150673f7b23b825b479b7",
+      "mergeable": true
+    },
+    "receiver_delta_from_852a": {
+      "ahead_by": 3,
+      "behind_by": 0,
+      "changed_paths": 17,
+      "paths": [
+        ".github/workflows/res08-source-qualification.yml",
+        "carr-library/docs/acceptance/res08-inspect-release-20261214-apstep20/loaded.json",
+        "carr-library/docs/acceptance/res08-inspect-release-20261214-apstep20/receipt.json",
+        "carr-library/docs/acceptance/res08-inspect-release-20261214-apstep20/union-loaded.json",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/baseline-excerpt.log",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/composed.log",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/fixed.log",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/loaded-composed.json",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/loaded-fixed.json",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/ordinary.log",
+        "carr-library/docs/acceptance/res08-mov-restore-20261214-apstep23/receipt.json",
+        "carr-library/src/carr_library/audio/media_conversion.py",
+        "carr-library/src/carr_library/audio/media_worker.py",
+        "carr-library/src/carr_library/audio/playback_processing.py",
+        "carr-library/tests/audio/test_media_conversion.py",
+        "carr-library/tests/audio/test_playback_processing.py",
+        "carr-library/tests/audio/test_res08_mov_restore_settlement.py"
+      ]
+    },
+    "accepted_source_receipt": {
+      "run_id": 49228522095,
+      "status": "success",
+      "head_sha": "c9caacef3bd11aa3d3091495ebeac241c8956ce4",
+      "jobs": [
+        {
+          "id": 151446645022,
+          "os": "Linux",
+          "conclusion": "success"
+        },
+        {
+          "id": 151446645469,
+          "os": "Windows",
+          "conclusion": "success"
+        }
+      ],
+      "scope": "Exact source-only MOV/ADTS/ASF/MP3/player/converter and native player controls; five MOV restoration cases passed on both OS; no installed/final-release acceptance."
+    },
+    "current_exact_head_runs": {
+      "product_source_installed": {
+        "run_id": 49339015948,
+        "status": "queued",
+        "conclusion": null,
+        "jobs": 0,
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715"
+      },
+      "source_admission": {
+        "run_id": 49339029886,
+        "status": "queued",
+        "job_id": 151828767578,
+        "final_build_install": "NOT_RUN"
+      },
+      "superseded_product_run": {
+        "run_id": 49330896983,
+        "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "status": "cancelled",
+        "jobs": 0,
+        "acceptance": "NO_RESULT"
+      }
+    },
+    "related_candidate_lanes": [
+      {
+        "pr": 4364,
+        "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "run_id": 49335737022,
+        "status": "pending",
+        "jobs": [
+          {
+            "id": 151816939914,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151816940498,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ],
+        "changed_paths": 6,
+        "overlap_with_receiver_delta": 0
+      },
+      {
+        "pr": 4362,
+        "head_sha": "85220591b829133f070ac687426ff7387cc647f8",
+        "run_id": 49333514236,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151808881312,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151808882106,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ],
+        "changed_paths": 2,
+        "overlap_with_receiver_delta": 0
+      }
+    ],
+    "verified_scope": "Live PR metadata, exact head/tree, compare counts, exact run objects and source receipt jobs were rechecked before writing. Current receiver is 3 commits/17 paths beyond 852a, with no path overlap against #4364 or #4362. The source receipt is PASS on Linux and Windows; the current full product run has no jobs yet and source admission remains queued. No new CEU, candidate election or D17-B/C promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/22651034dddd7c7c7e96d77881b2609b47fe8715",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49228522095",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339029886",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236"
+    ],
+    "next_action": "Consume current-head source admission49339029886 and product Source+Installed49339015948 when jobs materialize; inspect all primary logs/JUnit. Consume #4364 and #4362 exact-head gates; re-read receiver preimages and merge only after PASS. No duplicate dispatch, no rerun of cancelled 49330896983, no CEU promotion."
   }
 }
