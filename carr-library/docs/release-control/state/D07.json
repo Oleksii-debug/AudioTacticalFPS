@@ -2012,8 +2012,7 @@
     "blocker": "Windows production-source job151593211887 still in_progress; actual supplied ASR/acoustic quality, physical NVDA and common candidate unaccepted.",
     "next_action": "Consume remaining exact Windows production-source job; coordinate existing #4183, preserve integrated APT and parallel #4309 selectors. Use exact source/test postimages and compose permanent branch admission onto current receiver, retire temporary graph selector, target material dependency requalification without duplicate active runs; no broad merge.",
     "updated_utc": "2026-12-14T17:18:11Z"
-  }
-,
+  },
   "res07_live_receiver_recomposition_apstep12_20261214": {
     "recorded_utc": "2026-12-14T17:38:08Z",
     "status": "CURRENT_RECEIVER_RECOMPOSED_EXACT_HEAD_SOURCE_QUALIFICATION_QUEUED",
@@ -2108,5 +2107,116 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "updated_utc": "2026-12-14T17:38:08Z"
+  },
+  "res07_second_series_historical_donor_artifact_audit_20261214": {
+    "recorded_utc": "2026-12-14T17:53:00.646Z",
+    "status": "HISTORICAL_DONOR_ARTIFACTS_INDEPENDENTLY_INSPECTED_CURRENT_RECEIVER_RUN_PENDING",
+    "donor_run_id": 49272242967,
+    "donor_head_sha": "de99845399f598271c574abef264bd59eb41b985",
+    "donor_result": "success",
+    "jobs": {
+      "ubuntu_process_boundary": {
+        "job_id": 151593211484,
+        "passed": 1058,
+        "skipped": 1,
+        "deselected": 79,
+        "conclusion": "success"
+      },
+      "windows_production_source": {
+        "job_id": 151593211887,
+        "passed": 1639,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 17,
+        "conclusion": "success"
+      },
+      "windows_process_boundary": {
+        "job_id": 151593212050,
+        "passed": 809,
+        "skipped": 1,
+        "deselected": 4,
+        "conclusion": "success"
+      },
+      "windows_native_installed": {
+        "job_id": 151593212133,
+        "checks": 191,
+        "status": "PASS",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "conclusion": "success"
+      },
+      "ubuntu_production_source": {
+        "job_id": 151593212221,
+        "passed": 1639,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "conclusion": "success"
+      }
+    },
+    "junit_artifacts": {
+      "windows": {
+        "artifact_id": 16788987427,
+        "source_sha": "de99845399f598271c574abef264bd59eb41b985",
+        "product_tree_sha": "7f7bcebed8aebf64ca73aec280e5557e0f3a4e0f",
+        "totals": {
+          "tests": 1639,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 17
+        }
+      },
+      "ubuntu": {
+        "artifact_id": 16785827842,
+        "source_sha": "de99845399f598271c574abef264bd59eb41b985",
+        "product_tree_sha": "7f7bcebed8aebf64ca73aec280e5557e0f3a4e0f",
+        "totals": {
+          "tests": 1639,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "native_installed_artifact": {
+      "artifact_id": 16787756644,
+      "package": "universal-research-library 0.2.0.dev3",
+      "wheel_sha256": "7ec6889b712fbd146687c9b355e67243892dddb1e2d7d22580edec155b8717a0",
+      "verified_python_files": 539,
+      "native_checks": 191,
+      "status": "PASS",
+      "scope": "Installed Windows wx UI: actual English/Ukrainian transcription, timed subtitle and local-speaker controls/lifecycle with public synthetic fixtures.",
+      "not_proven": [
+        "ASR inference",
+        "NVDA/manual screen-reader acceptance",
+        "human listening or WER/CER/DER",
+        "real-user recordings or licensed external corpus"
+      ]
+    },
+    "synthetic_fixture_artifact": {
+      "artifact_id": 16785752509,
+      "manifest": "res07-synthetic-corpus-v1",
+      "files": 14,
+      "note": "Public synthetic bilingual English/Ukrainian clean, quiet, noisy, overlap, two-speaker, silence and video fixtures; not human-rated or rights-cleared real recordings."
+    },
+    "warnings": "Windows and Ubuntu source jobs each emitted 10 third-party DeprecationWarnings from installer.scripts.read_binary; no test failures or errors.",
+    "qualification_boundary": "This is historical donor evidence on de998453, not qualification of the current receiver or the new successor.",
+    "current_receiver_successor": {
+      "pr": 4183,
+      "head_sha": "7df3917c1c0f0228068f7a46f84afa44f0610b96",
+      "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "exact_run_id": 49350160224,
+      "exact_run_status": "queued",
+      "jobs": [
+        151868927860,
+        151868928392,
+        151868928589,
+        151868928866,
+        151868929118
+      ]
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume current receiver run 49350160224 on exact head 7df3917c1c0f0228068f7a46f84afa44f0610b96. Require all five jobs terminal SUCCESS, inspect full primary logs/JUnit and current-head native installed artifacts. Only then merge with expected-head protection and consume the push-triggered product completion run on the resulting receiver SHA. Keep D07-A/B IN_PROGRESS and D07-C BLOCKED; do not promote the historical donor run."
   }
 }
