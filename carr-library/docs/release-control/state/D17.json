@@ -10552,44 +10552,65 @@
     "next_action": "Wait for current exact-head product Source+Installed run 49361073977 and RES-08 run 49361074496 to terminate. Then integrate the flags-based CPU-only receipt correction on the current receiver with positive and negative tests, run a fresh exact-head gate, and only then reassess D17-B. Keep D17-C blocked until the authorized owner-controller route supplies its final receipt."
   },
   "res15_apstep57_res11_adapter_test_literal_review_20261214": {
-    "status": "BLOCKING_TEST_FIXTURE_DEFECT_IDENTIFIED_REVIEW_COMMENT_POSTED",
+    "status": "REVIEWED_DEFECT_CORRECTED_ON_NEW_HEAD_FRESH_QUALIFICATION_PENDING",
     "recorded_date": "2026-12-14",
     "candidate_pr": 4386,
     "candidate_base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "previous_head_sha": "65322e26242c77cb198cf5853595f4c0860a8e1e",
     "candidate_head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
     "candidate_branch": "resonance/res15-qualification-model-free-adapter-20261214",
     "file": "carr-library/tests/search/test_res11_model_free_evaluation.py",
-    "file_blob_sha": "9372c7ca3c00452282e43deff3cc255ab099cb1b",
-    "finding": "Both newly added work_id and edition_id literals are double-escaped (\\\\0 in Python source), while the fixture's existing adapter expects the single-backslash NUL separator (\\0). The test therefore fails its existing ID assertion before checking edition metadata.",
+    "file_blob_sha": "dfa296049ed718c52a1c6cb97f5266ffba0ff3ba",
+    "finding": "Both new work_id and edition_id literals were double-escaped; they were corrected to the fixture's single-backslash NUL separator.",
     "deterministic_values": {
       "work_id_expected": "37579aa9138b0809e6f5eeddf4037b08",
-      "work_id_in_test": "4d4abc96c40d035ec8b4c0da5176b6bf",
+      "work_id_previous_test": "4d4abc96c40d035ec8b4c0da5176b6bf",
       "edition_id_expected": "58a67421b6379eb86e31f32b7fafcfa2",
-      "edition_id_in_test": "94f765542dd38bae0697c83d47ccda8a"
+      "edition_id_previous_test": "94f765542dd38bae0697c83d47ccda8a"
     },
+    "correction_commit": "6e7e22589f38d42389903e4228346fc1e59358e1",
     "review_id": 6337272318,
     "review_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4386#pullrequestreview-6337272318",
-    "exact_head_runs": [
+    "review_thread_id": "PRRT_kwDOT_nmzs7D_C5i",
+    "review_thread_resolved": true,
+    "superseded_runs": [
       {
         "id": 49362201840,
         "head_sha": "65322e26242c77cb198cf5853595f4c0860a8e1e",
-        "status": "completed",
-        "conclusion": "cancelled"
+        "status": "cancelled"
       },
       {
         "id": 49362202122,
         "head_sha": "65322e26242c77cb198cf5853595f4c0860a8e1e",
-        "status": "completed",
-        "conclusion": "cancelled"
+        "status": "cancelled"
       },
       {
         "id": 49362202027,
         "head_sha": "65322e26242c77cb198cf5853595f4c0860a8e1e",
+        "status": "queued"
+      }
+    ],
+    "fresh_exact_head_runs": [
+      {
+        "id": 49363431168,
+        "head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
         "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 49363431457,
+        "head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 49363431400,
+        "head_sha": "6e7e22589f38d42389903e4228346fc1e59358e1",
+        "status": "pending",
         "conclusion": null
       }
     ],
-    "disposition": "Do not receive or count #4386 until both literals are corrected and fresh exact-head qualification passes. No production-code defect or CEU acceptance is claimed.",
-    "next_action": "After the current #4386 runs terminate, change both source literals from \\\\0 to \\0 on the same PR branch, then require fresh exact-head RES-15 source qualification and inspect the primary job logs/JUnit."
+    "disposition": "The literal defect is corrected and the review thread is resolved. Do not receive #4386 until fresh exact-head qualification is terminal PASS and the primary logs/JUnit are inspected. No production behavior or CEU acceptance is claimed.",
+    "next_action": "Consume fresh #4386 runs 49363431168, 49363431457 and 49363431400 on exact head 6e7e225; inspect primary logs/JUnit. Then receive only the qualified test-adapter postimage into the composite candidate, preserving #4380's exact-head pending gates."
   }
 }
