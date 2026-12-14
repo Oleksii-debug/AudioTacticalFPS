@@ -6017,7 +6017,7 @@
     "next_action": "Consume exact dual-OS run 49283785949 when terminal. If both required OS jobs pass, inspect primary logs and re-read current #2204 preimages before expected-head reception. Keep D08-A historical DONE and D08-C physical/manual acceptance separate; do not count old-head run 49281478123."
   },
   "res08_declared_extent_restore_control_20261214": {
-    "status": "IN_PROGRESS",
+    "status": "SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
     "candidate_sha": "5282e3bfbfd0627704c4ceacfae496755137f800",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333",
@@ -6028,7 +6028,7 @@
     "pending_pr": 4333,
     "pending_run": 49285613687,
     "blocker": "Exact natural Windows/Linux source qualification QUEUED; independent review and live receiver compatibility required before integration. D08-C physical hearing/manual NVDA remains separately BLOCKED.",
-    "next_action": "Consume natural run 49285613687 once terminal, no duplicate CI. Reconcile exact function, additive tests and selector with #2204 live preimages; preserve disjoint #4331/#4284/#4228/#4260/#4247; do not merge until both required source jobs pass and independent review succeeds.",
+    "next_action": "Consume exact run 49285613687 on head 5282e3bfbfd0627704c4ceacfae496755137f800; independently review and preserve all eight cases. Note shared media_worker.py path with #4331: the declared-extent and MP3 function hunks are disjoint but whole-file postimages cannot be merged independently. After both #4333 run 49285613687 and #4331 run 49283785949 are terminal PASS, compose both function-level changes onto latest receiver and qualify the exact combined SHA. D08-C physical hearing/manual NVDA remains separate.",
     "updated_utc": "2026-12-14T12:24:48Z",
     "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
     "tree_sha": "200a691388afc890792e5513d43434383b671256",
@@ -6036,5 +6036,36 @@
     "test_blob": "a5d244313135d4347f87243c03b1a2c42a149a94",
     "workflow_blob": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
     "new_done_ceu_ids": []
-  }
+  },
+  "res08_mp3_and_declared_extent_joint_composition_20261214": {
+    "status": "SOURCE_CI_PENDING_SHARED_FILE_COMPOSITION_REQUIRED",
+    "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "shared_source_path": "carr-library/src/carr_library/audio/media_worker.py",
+    "shared_base_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+    "owners": [
+      {
+        "pr": 4331,
+        "head": "6e3457783788958c7de2deb071f59b377ab7bf94",
+        "function": "check_mp3_extent",
+        "source_blob": "9a779497bf7c0a3881de31f205352f75280c1411",
+        "test_path": "carr-library/tests/audio/test_res08_mp3_extent.py",
+        "test_blob": "f87d6ed41fd3169d4ae0b12b35f6fb46e5d56eef",
+        "run": 49283785949,
+        "run_status": "QUEUED"
+      },
+      {
+        "pr": 4333,
+        "head": "5282e3bfbfd0627704c4ceacfae496755137f800",
+        "function": "check_declared_extent",
+        "source_blob": "9f501fe341ada1a519544b3827f73e019b09e081",
+        "test_path": "carr-library/tests/audio/test_res08_declared_extent.py",
+        "test_blob": "a5d244313135d4347f87243c03b1a2c42a149a94",
+        "run": 49285613687,
+        "run_status": "QUEUED"
+      }
+    ],
+    "compatibility": "Both source branches share the exact same receiver preimage. The modified function hunks are disjoint; their test modules are separate. The whole-file postimages are not interchangeable.",
+    "next_action": "Wait for both exact dual-OS source runs to reach terminal PASS. Then compose both function-level hunks into the latest receiver media_worker.py without overwriting either change, preserve both regression modules and existing test selectors, re-read all exact postimages, and qualify the composed receiver SHA. Do not merge/transplant either stale whole-file blob independently. Keep D08-C physical hearing/manual NVDA acceptance separate; no CEU promotion."
+  },
+  "updated_utc": "2026-12-14T12:50:20.742Z"
 }
