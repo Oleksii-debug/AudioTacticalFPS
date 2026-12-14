@@ -4887,7 +4887,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T13:11:48.582Z",
+  "updated_utc": "2026-12-14T13:17:13.894Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T12:44:31.589Z",
@@ -5112,23 +5112,32 @@
     "status": "SOURCE_CI_PENDING_NOT_RECEIVED",
     "pr": 4339,
     "base_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
-    "head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
-    "tree_sha": "c1df49cbda523d29a2b8e0c0a2b32e20238c0813",
-    "source_run": 49292768591,
+    "head_sha": "01a733ddba77a9f9958b1f9465419a356eaab1cf",
+    "tree_sha": "c370c0fa1b31c8610cd8fe7243889d439c94504d",
+    "source_run": 49293438801,
     "source_jobs": {
-      "windows": 151664216233,
-      "linux": 151664216740
+      "windows": 151666535441,
+      "linux": 151666536000
     },
     "product_workflow_blob": "64e5a601d6f33ee0f50df813a5b40ce83bd4e90f",
     "product_selector_present": false,
     "selector_implication": "The regression module tests/res08_matroska_extent.py is not in the current 55-entry PRODUCT_REQUIRED_SUITES. If PR #4339 is received, include this module in the next additive product selector union after the current product run terminates and exact source gates are received. Current planned 55→68/53→66 union would become 56→69 entries / 54→67 unique files if this additional module remains required.",
-    "verified_scope": "New source-only reader cursor settlement candidate. The PR's existing RES-08 source qualification selector includes test_res08_matroska_extent.py on Windows and Linux. Product workflow selector was read by exact blob; this module is not selected there. No receiver mutation or product selector change was made.",
+    "verified_scope": "Final source-only reader cursor settlement candidate on exact head 01a733ddba77a9f9958b1f9465419a356eaab1cf. Existing RES-08 dual-OS source selector runs the test_res08_matroska_extent.py module on Windows and Linux. Product workflow selector does not include this module. No receiver mutation or product selector change made.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49292768591",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7698851412"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293438801",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339#issuecomment-7700028274",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339#pullrequestreview-6331253107",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7700112345"
     ],
-    "next_action": "Consume exact dual-OS run 49292768591 and inspect complete Windows/Linux logs. After terminal PASS, reconcile and receive only the three reader function hunks and test postimage against fresh receiver blobs. Keep the product workflow unchanged while 49284159071 is pending. If the test module remains required for the product candidate, add it to the same additive selector-union revision as the 13 outstanding modules (expected 69 selector entries / 67 unique test files), then qualify that exact new receiver head. No CEU promotion; D17-B remains IN_PROGRESS and D17-C BLOCKED.",
-    "blocker": "Exact source run 49292768591 has both jobs QUEUED. PR #4339 is not received into the product receiver. Product run 49284159071 remains PENDING with zero jobs. D17-B P8 parity/quality, authorization and final product gates remain open."
+    "next_action": "Consume exact dual-OS run 49293438801 on head 01a733ddba77a9f9958b1f9465419a356eaab1cf and inspect complete Windows/Linux logs. Earlier run 49292768591 is superseded and cannot qualify the late-Stop correction. After terminal PASS, reconcile and receive only the three reader function hunks and test postimage against fresh receiver blobs. Keep product workflow unchanged while 49284159071 is pending. If this module remains required for the product candidate, include it in the same additive selector-union revision as the 13 outstanding modules (conditional target 69 selector entries / 67 unique test files), then qualify that exact new receiver head. No CEU promotion; D17-B remains IN_PROGRESS and D17-C BLOCKED.",
+    "blocker": "Exact source run 49293438801 has Windows job 151666535441 and Linux job 151666536000 QUEUED. PR #4339 is not received into the product receiver. Product run 49284159071 remains PENDING with zero jobs. D17-B P8 parity/quality, authorization and final product gates remain open.",
+    "superseded_runs": [
+      {
+        "id": 49292768591,
+        "head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
+        "reason": "Superseded by late-Stop-after-primary-error correction; do not use as acceptance evidence."
+      }
+    ]
   }
 }
