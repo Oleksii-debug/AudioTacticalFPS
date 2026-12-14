@@ -1,0 +1,73 @@
+{
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-s8ff2ap%3Achat%3Ageneration-2:26",
+  "direction": "D15-A",
+  "status": "IN_PROGRESS_COMPOSED_SUCCESSOR",
+  "whole_criterion_promoted": false,
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "head_sha": "a4f1082acb73dc6e4fb65e8e8407b347fe31ca99",
+  "tree_sha": "2b2acc6668c8a2d0596027d3c86d1e07212dd916",
+  "parents": [
+    "1448a244362794a23166912a3c018fd1d29c6c22",
+    "2b81adf28664a252c9380339b1cb114e9b0272af"
+  ],
+  "existing_pr": 4169,
+  "donor_pr": 4272,
+  "mergeable": true,
+  "changed_paths": 6,
+  "proof": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a4f1082acb73dc6e4fb65e8e8407b347fe31ca99/carr-library/docs/acceptance/res12-recording-composed-apstep26/receipt.json",
+  "local": {
+    "pass": 31,
+    "fail": 0,
+    "skip": 0,
+    "modules": 175,
+    "manifest_sha256": "042301d364cef5600c49c9a21d9008ff6a827da46c51977d70db9871539b7fc2",
+    "source_blob": "e72917f425f711df921512221ca402a106d79654",
+    "receipt_suite_blob": "3a9aab66db79a29b5f27c1410e81c4c72f5ed744",
+    "inventory_suite_blob": "65c82dee5bd2fa4701850beac7a6592ac319eaf6",
+    "workflow_blob": "937c9632ef01600de890bf764678cf5ffd42ee1d",
+    "scope": "Actual local LibraryApp backup/verify/restore/reopen, retained PCM/receipts, Stop/read/close, original SQLite and Studio data, historical wheel extraction with exact loaded-module overlay. Not full current installed/native/physical acceptance."
+  },
+  "previous_recording_gate": {
+    "run": 49208725469,
+    "head": "1448a244362794a23166912a3c018fd1d29c6c22",
+    "linux_job": 151383125865,
+    "windows_job": 151383125803,
+    "pass_each": 432
+  },
+  "previous_broad_gate": {
+    "run": 49208725505,
+    "linux_job": 151383125665,
+    "windows_job": 151383125947,
+    "both": "FAIL",
+    "cause": "Required ingest test paths absent on old exact head. Windows missed two common paths; Linux missed these and one POSIX-specific path. Other scopes retain original exact attribution."
+  },
+  "restored_required_test_blobs": {
+    "tests/ingest/test_res10_profile_duplicate_identity.py": "042398cc8b601b75d47ff8d61a142c0543e534d0",
+    "tests/ingest/test_res10_streamed_final_boundary.py": "949ad10a086042c034715ba5de3d628cda926ac9",
+    "tests/ingest/test_res10_streamed_posix_mutation.py": "5421dc476a61e3a719729115188e6be057259564"
+  },
+  "pending": [
+    {
+      "run": 49232996161,
+      "jobs": [
+        151461101694,
+        151461102172
+      ],
+      "status": "queued"
+    },
+    {
+      "run": 49232996209,
+      "jobs": [
+        151461101912,
+        151461102343
+      ],
+      "status": "queued"
+    }
+  ],
+  "donor_runs_pending": [
+    49231533160,
+    49231533134
+  ],
+  "next_action": "Consume exact #4169 combined primary CI, require all original recording suites and six strict inventory cases, broad source/Save All/native Windows required scope and restored ingest suites. Preserve old PASS and FAIL, never count donor-only CI as composition. #4272 is a parent of #4169; do not merge both independently; preserve original queued run history and recheck live receiver/expected head before normal #4169 reception. Close/supersede donor only after verified composition reception. D15-A historical DONE unchanged; D17-B IN_PROGRESS and D17-C BLOCKED; new CEU=0."
+}
