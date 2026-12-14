@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T13:25:00Z",
+  "updated_utc": "2026-12-14T13:26:30Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11278,7 +11278,7 @@
     "pr": 4308,
     "base_sha": "3e675e7899b7fc2613460a787d8dc7c221b6b9b1",
     "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
-    "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "live_receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
     "receiver_preimages": {
       "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
       "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
@@ -11340,7 +11340,22 @@
       }
     ],
     "scope_boundary": "Only the SQLite merge preview cleanup/Stop boundary is reviewed here. D15-A/B/C historical DONE remain unchanged. This does not accept the overall merge workflow, native/installed/manual behavior, independent data integrity across full product, or whole candidate.",
-    "next_action": "Consume exact run 49295279561 on head af1216505485d86b71bc698344c77cc14f920041; require both Windows and Ubuntu jobs terminal PASS and inspect original logs. Re-read the four live receiver preimages and compose only compatible file hunks onto the latest receiver because the PR ancestry base is older. Qualify the exact combined receiver SHA. Do not treat the four collateral runs as a substitute; do not promote any CEU."
+    "next_action": "Consume exact run 49295279561 on head af1216505485d86b71bc698344c77cc14f920041; require both Windows and Ubuntu jobs terminal PASS and inspect original logs. Immediately before composition, re-read the four preimages on latest receiver f07a5617bf5bcbb6729d32b1a4e659658cb472f2 and compose only compatible hunks; qualify the exact combined receiver SHA. Do not treat collateral runs as a substitute or promote any CEU.",
+    "receiver_preflight_20261214_1326": {
+      "compare_from_previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
+      },
+      "result": "The 10-commit receiver advance is disjoint from all four SQLite merge preview changed paths; all current receiver preimages remain exact. The PR branch ancestry remains stale, so compose only compatible hunks after CI."
+    }
   },
   "res15_merge_history_late_stop_after_reader_error_20261214": {
     "status": "SOURCE_CI_PENDING_LATE_STOP_AFTER_READER_ERROR_FIX",
@@ -11348,7 +11363,7 @@
     "pr": 4318,
     "base_sha": "e528f8ee57321b7851c8948bde405363a6c27794",
     "head_sha": "cdc30a60c970fc4c91c4581917296facf5a58981",
-    "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "live_receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
     "receiver_preimages": {
       "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
       "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
@@ -11389,7 +11404,20 @@
         49296194095
       ]
     },
-    "next_action": "Consume exact run 49296590338 on head cdc30a60c970fc4c91c4581917296facf5a58981; require both Windows and Ubuntu jobs terminal PASS and inspect primary logs. Re-read both live receiver preimages, compose only the two verified hunks/tests onto the latest receiver, then qualify the exact combined SHA. Do not merge stale-base branch wholesale or promote any CEU.",
-    "scope_boundary": "D15-A/B/C historical DONE remain unchanged. This is regression hardening for retained merge-history reader and inventory Stop settlement, not whole-plan, physical/manual or final-release acceptance."
+    "next_action": "Consume exact run 49296590338 on head cdc30a60c970fc4c91c4581917296facf5a58981; require both Windows and Ubuntu jobs terminal PASS and inspect primary logs. Immediately before composition, re-read both preimages on latest receiver f07a5617bf5bcbb6729d32b1a4e659658cb472f2, compose only the two verified hunks/tests, then qualify the exact combined SHA. Do not merge stale-base branch wholesale or promote any CEU.",
+    "scope_boundary": "D15-A/B/C historical DONE remain unchanged. This is regression hardening for retained merge-history reader and inventory Stop settlement, not whole-plan, physical/manual or final-release acceptance.",
+    "receiver_preflight_20261214_1326": {
+      "compare_from_previous_receiver": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "current_receiver_sha": "f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+      "ahead_by": 10,
+      "behind_by": 0,
+      "changed_files": 9,
+      "relevant_changed_paths": [],
+      "readback": {
+        "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+        "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
+      },
+      "result": "The 10-commit receiver advance is disjoint from both retained-history paths; exact source/test preimages remain unchanged. Compose only these two paths' qualified hunks after exact CI."
+    }
   }
 }
