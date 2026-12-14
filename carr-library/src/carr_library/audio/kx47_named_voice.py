@@ -296,9 +296,14 @@ class NamedOpenVoiceEngine:
         # reenter synchronous progress observers between the runtime review
         # and final carrier/profile admission: they can invalidate a reviewed
         # model or carrier before we advertise its metadata. Keep Stop probes.
-        with without_progress_observers():
+        # Legacy callbacks may mutate a reviewed asset even while polling Stop.
+        # Preserve their initial cancellable review, then re-admit with only a
+        # pure query. A direct Event.is_set needs just the single final pass.
+        if content_cancelled is not cancelled:
             self._verify_runtime(manifest, toolkit, cancelled)
-            controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, content_cancelled)
+            controls = set.intersection(*(set(self._verified_carrier(row, locale, content_cancelled).controls)
                                           for locale, row in carriers.items()))
             profile = self._final_profile_authority(manifest, self.voice_id, cancelled=content_cancelled)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
@@ -312,10 +317,15 @@ class NamedOpenVoiceEngine:
             self._verified_carrier(row, locale, cancelled)
         # Cache admission has the same final authority boundary as voices().
         # An observer must not revise the model after its digest was reviewed.
-        with without_progress_observers():
+        # Legacy callbacks may mutate a reviewed asset even while polling Stop.
+        # Preserve their initial cancellable review, then re-admit with only a
+        # pure query. A direct Event.is_set needs just the single final pass.
+        if content_cancelled is not cancelled:
             self._verify_runtime(manifest, toolkit, cancelled)
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, content_cancelled)
             for locale, row in carriers.items():
-                self._verified_carrier(row, locale, cancelled)
+                self._verified_carrier(row, locale, content_cancelled)
             self._final_profile_authority(manifest, voice, cancelled=content_cancelled)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-8'}
