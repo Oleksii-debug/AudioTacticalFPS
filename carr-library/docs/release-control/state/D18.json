@@ -967,4 +967,65 @@
     ],
     "next_action": "Keep #4323 head 5be581 frozen while run 49278371023 is queued. After terminal, re-read the live receiver and compose the test-only regression on fresh preimages; include this module in the next product Source+Installed selector composition only after its exact source gate passes. Keep D18-B IN_PROGRESS; this test does not establish model/runtime support or acoustic quality."
   }
+,
+  "res15_apstep55_d18_exact_source_run_492783_artifact_reconciliation_20261214": {
+    "recorded_date": "2026-12-14",
+    "status": "LINUX_FAIL_WINDOWS_IN_PROGRESS_D18_SCOPE_NOT_RUN",
+    "exact_source_run": {
+      "run_id": 49278371023,
+      "head_sha": "5be5810531e6fed856418e2e9c2eea1f854dcd92",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023",
+      "linux_job": {
+        "job_id": 151614429095,
+        "status": "FAILURE",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49278371023/job/151614429095",
+        "required_suites": 20,
+        "passed_suites": 18,
+        "failed_suites": 2,
+        "tests_passed": 1620,
+        "tests_failed": 26,
+        "tests_skipped": 0,
+        "artifact_id": 16792062818,
+        "artifact_name": "res15-integrated-posix-5be5810531e6fed856418e2e9c2eea1f854dcd92-1",
+        "d18_test_catalog": "NOT_RUN"
+      },
+      "windows_job": {
+        "job_id": 151614428578,
+        "status": "IN_PROGRESS",
+        "failed_steps": [
+          6,
+          26
+        ],
+        "logs_available": false
+      }
+    },
+    "first_causal_linux_failure": {
+      "exception": "AttributeError: SimpleNamespace has no attribute capabilities",
+      "source_access": "DirectTransport._send reads profile.capabilities",
+      "affected_fixtures": [
+        "carr-library/tests/assistant/test_res09_local_header_budget.py",
+        "carr-library/tests/e2e/test_res06_local_llm_wait.py"
+      ],
+      "classification": "stale-base inherited fixture mismatch; not a D18 catalog.py failure",
+      "corrected_fixture_postimages_on_candidate": {
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "header_budget_blob": "d70324489aa51a3246140f248e76cdd27557dea6",
+        "local_llm_wait_blob": "600d0b14b74e064fdb478bbe3fe93f9b1aee663d"
+      }
+    },
+    "d18_scope": {
+      "changed_paths": [
+        "carr-library/src/carr_library/language_qualification/catalog.py",
+        "carr-library/tests/language_qualification/test_catalog.py"
+      ],
+      "test_catalog_evidence": "NOT_RUN: artifact finalization.txt contains 20 required suites and no test_catalog.py or language_qualification module",
+      "acceptance": "NOT_ACCEPTED"
+    },
+    "live_receiver": {
+      "head_sha": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "tree_sha": "ec8bb3c30c9ccfa3ac7b609d558e8e5c52852897",
+      "current_candidate_head": "8256b5df42cdf1f79633458f6d77fb1eca170760"
+    },
+    "next_action": "Keep PR #4323 unmerged. After the rebased #4380 candidate and donor gates terminate, recompose the two D18 paths on the then-live receiver, include test_catalog.py exactly once in the product selector, and run a fresh exact-head Windows/Ubuntu source gate. Diagnose Windows job 151614428578 steps 6 and 26 when its logs/artifact become available."
+  }
 }
