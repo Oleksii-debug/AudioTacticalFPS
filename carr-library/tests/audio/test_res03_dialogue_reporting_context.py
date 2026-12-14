@@ -220,6 +220,30 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
     ('Той сказав: «Зачекай.»', 'Dialogue'),
     ('Та сказала: «Зачекай.»', 'Dialogue'),
     ('After the storm, Mara asked, “Are we safe?”', 'Dialogue'),
+    ('Tonight said, “Open the gate.”', 'Dialogue'),
+    ('Recently said, “Open the gate.”', 'Dialogue'),
+    ('Earlier said, “Open the gate.”', 'Dialogue'),
+    ('Previously said, “Open the gate.”', 'Dialogue'),
+    ('Soon said, “Open the gate.”', 'Dialogue'),
+    ('Once said, “Open the gate.”', 'Dialogue'),
+    ('At Last said, “Open the gate.”', 'Dialogue'),
+    ('Meanwhile said, “Open the gate.”', 'Dialogue'),
+    ('“Open the gate.” said Tonight.', 'Dialogue'),
+    ('“Open the gate.” said Recently.', 'Dialogue'),
+    ('“Open the gate.” said Earlier.', 'Dialogue'),
+    ('“Open the gate.” said Previously.', 'Dialogue'),
+    ('“Open the gate.” said Soon.', 'Dialogue'),
+    ('“Open the gate.” said Once.', 'Dialogue'),
+    ('“Open the gate.” said At Last.', 'Dialogue'),
+    ('“Open the gate.” said Meanwhile.', 'Dialogue'),
+    ('Невдовзі сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Нещодавно сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Щойно сказав: «Відчини ворота.»', 'Dialogue'),
+    ('Раніше сказав: «Відчини ворота.»', 'Dialogue'),
+    ('«Відчини ворота.» сказав Невдовзі.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Нещодавно.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Щойно.', 'Dialogue'),
+    ('«Відчини ворота.» сказав Раніше.', 'Dialogue'),
 ))
 def test_explicit_report_review_role(source, expected):
     proposal = suggest(source)
@@ -244,6 +268,11 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         ('Mara said,', 'she replied.'), ('Narrator said,', ''),
         ('A' * 81 + ' said,', ''), ('', 'Mara said, and she left.'),
         ('', 'Said Asked.'), ('Chapter said,', ''),
+        ('Tonight said,', ''), ('Recently said,', ''), ('Earlier said,', ''),
+        ('Previously said,', ''), ('Soon said,', ''), ('Once said,', ''),
+        ('At Last said,', ''), ('Meanwhile said,', ''),
+        ('Невдовзі сказав:', ''), ('Нещодавно сказав:', ''),
+        ('Щойно сказав:', ''), ('Раніше сказав:', ''),
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
@@ -260,6 +289,13 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         assert len(proposal.turns) == 1
         assert proposal.turns[0].suggested_role == 'Dialogue'
         assert proposal.turns[0].review_role == 'Dialogue'
+    for after in (
+        'said Tonight.', 'said Recently.', 'said Earlier.', 'said Previously.',
+        'said Soon.', 'said Once.', 'said At Last.', 'said Meanwhile.',
+        'сказав Невдовзі.', 'сказав Нещодавно.', 'сказав Щойно.', 'сказав Раніше.',
+    ):
+        turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', '', after)
+        assert turn.review_role == 'Dialogue'
     turn = Turn(1, 0, 0, '', 'Wait.', 'Explicit role', 'Never said,', '')
     assert turn.review_role == 'Explicit role'
 
