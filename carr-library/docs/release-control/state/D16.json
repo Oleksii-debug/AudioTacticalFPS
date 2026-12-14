@@ -2219,7 +2219,7 @@
     "external_gate_prerequisites_ref": "res13_notification_resume_boundary_apstep17_20261214.external_gate_prerequisites"
   },
   "res13_notification_native_close_process_control_apstep18_20261214": {
-    "status": "PROCESS_CONTROL_NATIVE_CLOSE_RETENTION_FIXED_EXACT_DUAL_OS_CI_QUEUED",
+    "status": "SUPERSEDED_BY_TEMPORARY_DIRECTORY_CLEANUP_RETRY_FIX_HEAD_EAE",
     "recorded_utc": "2026-12-14T14:17:07Z",
     "pr": 4343,
     "branch": "res13/notification-suppression-apstep16-20261214",
@@ -2285,7 +2285,9 @@
       "launch_command": "The manual route does not pin a universal application launch command; use the existing approved candidate's documented launcher with the separate --data-dir and record the exact invocation. Do not invent a command or build a final product just for this test.",
       "evidence": "For each route record exact source/build SHA, dependency inventory, Windows/NVDA/synthesizer versions, fixture hashes, language, key/command, expected vs actual text, UIA, MSAA, programmatic event, physical keyboard, NVDA speech, actual audio/listening, PASS/FAIL/NOT_RUN and remaining action."
     },
-    "external_gate_prerequisites_ref": "res13_notification_resume_long_quiet_gap_apstep17_20261214.external_gate_prerequisites"
+    "external_gate_prerequisites_ref": "res13_notification_resume_long_quiet_gap_apstep17_20261214.external_gate_prerequisites",
+    "superseded_by_head_sha": "eae4542d6f06c53aa207e8d574c515b12a4afa7a",
+    "superseded_run_id": 49306921232
   },
   "res13_job_control_current_receiver_prepared_20261214": {
     "status": "PREPARED_EXACT_RECEIVER_COMMIT_NOT_INTEGRATED",
@@ -2317,5 +2319,64 @@
     "blocker": "Live parent source admission run49303383352 queued; #4167 selector union must retain other approved changes. D16-B physical keyboard/audible NVDA and D18 independent language/rights unchanged.",
     "next_action": "At safe expected-head boundary receive exact three postimages and selector in existing #2204/#4167 union; if parent has moved, recheck all preimages and recompose preserving every selector. Do not separately dispatch detached commit or revive donor temporary workflow. Run required composed source/installed qualification only on received successor; no CEU promotion.",
     "updated_utc": "2026-12-14T14:15:13Z"
+  },
+  "res13_notification_tempdir_cleanup_retry_apstep19_20261214": {
+    "status": "TEMP_DIRECTORY_CLEANUP_RETRY_AND_EXCEPTION_SETTLEMENT_FIXED_EXACT_DUAL_OS_CI_QUEUED",
+    "recorded_utc": "2026-12-14T14:30:29Z",
+    "pr": 4343,
+    "branch": "res13/notification-suppression-apstep16-20261214",
+    "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "previous_head_sha": "7b08e7ec948c23f6c19325852b3707f4a48177c8",
+    "head_sha": "eae4542d6f06c53aa207e8d574c515b12a4afa7a",
+    "changed_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "f23429aa18d2a6692c43a0f8f25091c41cdba676",
+      "carr-library/tests/ui/test_shared_progress.py": "02fff90e643bf1935e81cae9070e3412f781684f"
+    },
+    "change_commits": [
+      "c28adb4e04258e7ab5cffc537e2dd31d18120ffc",
+      "f2edb2433789b9bd447d96fe2194eac3bacd4cfb",
+      "3088e93c46c2ad5bc64737c13c99336346b954a8",
+      "eae4542d6f06c53aa207e8d574c515b12a4afa7a"
+    ],
+    "edge_case": "TemporaryDirectory.cleanup can fail after a notification playback/write failure. The cleanup exception previously masked the primary operation error and the directory handle was not retained; CPython TemporaryDirectory may detach its finalizer before failed removal. A retained directory also must not be mistaken for a native audio device still being open.",
+    "change_applied": "Separate retained temporary directories from native player ownership for quiescent decisions. Retain cleanup-failed directories in both resource registries; preserve ordinary primary errors with a cleanup note; propagate process-control signals from cleanup; retry retained directory cleanup before opening another notification player, and only after native players are quiescent.",
+    "reproduction": "Five new regression cases: cleanup-only OSError; primary playback OSError plus cleanup OSError preserving exact primary identity and adding cleanup note; and KeyboardInterrupt/SystemExit/GeneratorExit during cleanup. All assert retained directory, retry cleanup before next player, then successful subsequent output with no retained resources.",
+    "exact_run": {
+      "id": 49309686754,
+      "event": "pull_request",
+      "workflow": "RES-04 recording preview selection",
+      "head_sha": "eae4542d6f06c53aa207e8d574c515b12a4afa7a",
+      "status": "queued",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309686754"
+    },
+    "exact_jobs": [
+      {
+        "id": 151723562092,
+        "name": "source (ubuntu-24.04)",
+        "status": "queued"
+      },
+      {
+        "id": 151723562639,
+        "name": "source (windows-2022)",
+        "status": "queued"
+      }
+    ],
+    "workflow_blob": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c",
+    "selector_verified": "Existing RES-04 source workflow selects tests/ui/test_shared_progress.py and pins checkout to exact PR head.",
+    "verified_scope": "GitHub exact source/test/workflow readback and static control-flow review only. No CI PASS, actual audio device, physical keyboard, installed application, or NVDA evidence claimed.",
+    "blocker": "Exact run49309686754 is QUEUED on both OS. Previous run49306921232 is superseded. D16-B physical keyboard, actual audio output and manual NVDA acceptance remain BLOCKED.",
+    "next_action": "Consume only run49309686754 on exact head eae4542d6f06c53aa207e8d574c515b12a4afa7a. Require Ubuntu151723562092 and Windows151723562639 terminal PASS. Inspect full logs/JUnit for complete test_shared_progress module, 16 original suppression races, four immediate Resume, four delayed Resume, five NotificationSettlementTests, three native-close process-control tests, and five temporary-directory cleanup cases; zero failures/errors/skips. Then re-read current #2204 receiver head and both source/test preimages; integrate only by expected-head if non-overlapping, then run full product Source+Installed qualification on exact receiver SHA. Keep physical keyboard/audio/NVDA and D17-C signed package gates separate.",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8",
+      "match_original_base": true,
+      "receiver_advance": "6 commits / 0 behind; intervening changes are RES-14 workflow and publication test paths, disjoint from this PR's two paths"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309686754",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343#issuecomment-7702446602"
+    ]
   }
 }
