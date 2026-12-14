@@ -417,7 +417,35 @@ class OperationProgress:
             raise ValueError('Choose an explicit local voice before enabling progress speech.')
         if not self.scope_current:
             raise ValueError('The library changed while progress settings were open.')
-        save_preferences(self.library.root, preferences)
+        scope = self.library
+        try:
+            save_preferences(scope.root, preferences)
+        except BaseException as primary:
+            if getattr(primary, 'progress_preferences_published', False):
+                # A known replacement must not leave the live session on the
+                # old map. Never apply an old library's settings to a new one.
+                if self.scope_current and self.library is scope:
+                    try:
+                        self._apply_preferences(preferences, registry)
+                    except BaseException as secondary:
+                        if isinstance(primary, Exception) and not isinstance(secondary, Exception):
+                            secondary.progress_preferences_published = True
+                            secondary.add_note('Progress settings completion also failed: '
+                                               + type(primary).__name__)
+                            raise
+                        primary.add_note('Progress settings live update also failed: '
+                                         + type(secondary).__name__)
+            raise
+        try:
+            if not self.scope_current or self.library is not scope:
+                raise ValueError('The library changed while progress settings were open.')
+            self._apply_preferences(preferences, registry)
+        except BaseException as exc:
+            exc.progress_preferences_published = True
+            raise
+        return preferences
+
+    def _apply_preferences(self, preferences, registry):
         self.preferences = preferences
         if registry is not None:
             self.notifications.set_registry(registry)
@@ -425,7 +453,6 @@ class OperationProgress:
         self._applied_preferences = None
         self._notice_error = ''
         self._environment()
-        return preferences
 
     def voice_task(self, action, done, failed, *, alive):
         """Discovery/hash work is local, bounded and never runs in the wx loop."""
@@ -712,9 +739,13 @@ def show_progress_settings(presenter):
                 voice_id=selected[0], voice_language=selected[1], voice_fingerprint=selected[2])
             presenter.configure(preferences, registry=registry[0])
         except (ValueError, OSError, RuntimeError) as exc:
-            status.SetLabel(tr(display_message(exc)))
+            if alive():
+                prefix = (tr('Progress settings file was updated, but completion failed. ')
+                          if getattr(exc, 'progress_preferences_published', False) else '')
+                status.SetLabel(prefix + tr(display_message(exc)))
             return
-        dialog.EndModal(wx.ID_OK)
+        if alive():
+            dialog.EndModal(wx.ID_OK)
     dialog.Bind(wx.EVT_BUTTON, save, id=wx.ID_OK)
     try:
         mode.SetFocus()

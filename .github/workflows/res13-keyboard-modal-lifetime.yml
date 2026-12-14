@@ -6,6 +6,12 @@ on:
     paths:
       - '.github/workflows/res13-keyboard-modal-lifetime.yml'
       - 'carr-library/src/carr_library/ui/keyboard_settings.py'
+      - 'carr-library/src/carr_library/progress.py'
+      - 'carr-library/src/carr_library/ui/operation_progress.py'
+      - 'carr-library/src/carr_library/ui/progress_labels.py'
+      - 'carr-library/tests/ui/test_res13_progress_save_settlement.py'
+      - 'carr-library/tests/ui/test_shared_progress.py'
+      - 'carr-library/tests/ui/test_operation_progress.py'
       - 'carr-library/tests/ui/test_keyboard_manager.py'
       - 'carr-library/tests/ui/test_res13_keyboard_dialog_cleanup.py'
       - 'carr-library/tests/ui/test_res13_keyboard_live_selection.py'
@@ -79,6 +85,9 @@ jobs:
             'tests/ui/test_res13_keyboard_refresh_guide.py',
             'tests/ui/test_command_registry.py',
             'tests/storage/test_keyboard_preferences.py',
+            'tests/ui/test_shared_progress.py',
+            'tests/ui/test_operation_progress.py',
+            'tests/ui/test_res13_progress_save_settlement.py',
             'tests/ui/test_keyboard_labels.py'
           )
           python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object keyboard-modal-results/source.txt

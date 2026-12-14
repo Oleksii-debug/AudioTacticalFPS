@@ -2,6 +2,8 @@
 from math import ceil
 
 _UK = {
+    'Progress settings file was updated, but completion failed. ':
+        'Файл налаштувань перебігу оновлено, але завершення операції не вдалося. ',
     'Loading saved evidence': 'Завантаження збережених доказів',
     'Saving research note': 'Збереження дослідницької нотатки',
     'Preparing a separate narration copy of the selected source': 'Підготовка окремої копії вибраного джерела для озвучення',
