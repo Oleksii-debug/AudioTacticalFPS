@@ -1920,3 +1920,59 @@ def test_nonquiescent_cleanup_retains_holds_until_confirmation(view, boundary):
     if boundary == 'ordinary':
         assert view.values['buttons']['start'].enabled
         assert 'cleanup confirmed' in view.values['status'].value
+
+
+@pytest.mark.parametrize('boundary', ['status', 'label'])
+@pytest.mark.parametrize('action', ['resume_recording', 'stop_recording', 'cancel_recording',
+                                     'close', 'detach', 'ordinary'])
+def test_retired_pause_notice_cannot_publish_native_feedback(view, boundary, action):
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.handlers.start()
+    view.handlers.pause_recording()
+    log = []
+    status = view.values['status']
+    label = view.values['progress_label']
+    start_button = view.values['buttons']['start']
+    original_status, original_label = status.SetValue, label.SetLabel
+    original_enable = start_button.Enable
+
+    def retire():
+        if action != 'ordinary':
+            getattr(view.handlers, action)()
+            log.append('retired')
+
+    def report(message):
+        original_status(message)
+        log.append('status')
+        if boundary == 'status' and message.startswith('Paused.'):
+            retire()
+
+    def set_label(message):
+        original_label(message)
+        log.append('label')
+        if boundary == 'label':
+            retire()
+
+    def enable(value):
+        original_enable(value)
+        log.append('controls')
+
+    status.SetValue, label.SetLabel, start_button.Enable = report, set_label, enable
+    view.handlers.capture_notice(RecordingState('paused', 2400, 24000, 1), 2)
+    if action == 'ordinary':
+        assert 'Paused at 0.10 retained seconds' in label.value
+        assert view.values['buttons']['resume'].enabled
+        assert log[-1] == 'controls'
+    else:
+        assert log[-1] == 'retired'
+        if boundary == 'status':
+            assert 'label' not in log
+    assert not view.progress.holds[0].closed and not view.parent.holds[0].closed
+
+    status.SetValue, label.SetLabel, start_button.Enable = original_status, original_label, original_enable
+    if action == 'detach':
+        view.values['cancelled'].set()
+        view.handlers.release_when_stopped()
+    view.executor.finish()
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed

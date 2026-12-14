@@ -554,8 +554,12 @@ def show_recording(frame, *, on_selected=None):
             return
         def apply():
             nonlocal recording_state
-            if (not current() or not busy or not holds or expected_generation != generation
-                    or cancelled.is_set() or stopped.is_set()):
+            def notice_current():
+                return (current() and not closing and busy and bool(holds)
+                        and expected_generation == generation
+                        and not cancelled.is_set() and not stopped.is_set())
+
+            if not notice_current():
                 return
             recording_state = value.state
             descriptions = {
@@ -566,8 +570,14 @@ def show_recording(frame, *, on_selected=None):
                 'finalizing': tr('Finalizing unchanged PCM segments and their retained source receipts.'),
             }
             status.SetValue(descriptions.get(value.state, tr('Recording state needs review.')))
+            # Native feedback can dispatch Resume, Stop, Cancel or Close. A
+            # retired phase cannot publish a later label or update controls.
+            if not notice_current() or recording_state != value.state:
+                return
             if value.state == 'paused':
                 progress_label.SetLabel(tr("Paused at {seconds:.2f} retained seconds; {segments} completed segment(s).", seconds=value.frames / value.sample_rate, segments=value.segments))
+                if not notice_current() or recording_state != value.state:
+                    return
             controls()
         try:
             wx.CallAfter(apply)
