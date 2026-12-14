@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:00:54.973Z",
+  "updated_utc": "2026-12-14T16:09:33.900Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7317,8 +7317,8 @@
     ]
   },
   "res15_apstep28_res14_nul_publication_fixture_failure_20261214": {
-    "status": "LINUX_SOURCE_FAIL_WINDOWS_IN_PROGRESS_FIX_IDENTIFIED",
-    "updated_utc": "2026-12-14T15:59:19.638Z",
+    "status": "OLD_HEAD_TERMINAL_FAILURE_UBUNTU_WINDOWS_PASS_COMPLETE_FIX_PUBLISHED_SUCCESSOR_GATE_QUEUED",
+    "updated_utc": "2026-12-14T16:09:33.900Z",
     "candidate_sha": "da4069177a307a67f5e945e047b25af37e491a89",
     "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
     "pr": 4324,
@@ -7330,29 +7330,35 @@
         "conclusion": "failure",
         "failed": 73,
         "passed": 54,
+        "skipped": 0,
         "failed_step": "Synthetic bundle admission and sealed setup source regression"
       },
       "windows": {
         "job_id": 151563710633,
-        "status": "in_progress",
-        "active_step": "Academic migration native identity and rollback source regression"
+        "status": "completed",
+        "conclusion": "success"
       }
     },
     "root_cause": "The Linux synthetic bundle fixture omits both mandatory research-model launcher placeholders. The production builder copies packaging/SetupLocalResearchModel.cmd and packaging/StartLocalResearchModel.cmd (build_windows_bundle.py lines 917-919), but tests/packaging/test_res14_staged_wheel_runtime.py::layout seeds neither and _SETUP_FILES records neither. The first failure is FileNotFoundError for fixture/packaging/SetupLocalResearchModel.cmd; adding only that placeholder will expose StartLocalResearchModel.cmd next. Both real source files exist on candidate and live receiver.",
     "required_fix": [
-      "Add SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to the synthetic layout placeholder list.",
-      "Add ('packaging/SetupLocalResearchModel.cmd','SetupLocalResearchModel.cmd') and ('packaging/StartLocalResearchModel.cmd','StartLocalResearchModel.cmd') to _SETUP_FILES."
+      "Use complete prepared fixture commit bdf89f81: create research-model-setup; seed SetupLocalResearchModel.cmd, StartLocalResearchModel.cmd, setup_local_research_model.py, source-lock.json, three license files and two model cards.",
+      "Include all nine research-model source/destination pairs in _SETUP_FILES.",
+      "Do not use the earlier two-launcher-only suggestion; it is incomplete."
     ],
-    "verified_scope": "Exact Linux source job only: 73 failed / 54 passed in the synthetic bundle admission step. This is a fixture failure, not a demonstrated production NUL-path regression. Windows source job was still in progress at observation. No exact dual-OS source PASS, no installed/native/product PASS, no P8 model trace, no D17-B or D17-C promotion. Artifact 16776205850 independently downloaded and hashed; JUnit 127 tests, 73 failures, 54 passes, 0 skips. All 73 failures share the missing synthetic SetupLocalResearchModel.cmd fixture source; adding only that file will reveal the second missing StartLocalResearchModel.cmd. The minimal correction is both launchers in the layout placeholder list and _SETUP_FILES inventory.",
+    "verified_scope": "Run 49263650054 is terminal FAILURE on old head da406917: Ubuntu 73 failed/54 passed/0 skipped; Windows PASS. The full prepared fixture correction bdf89f81 is now published on the PR branch. Workflow trigger/path wiring commit 18b79bae fixes the actual push branch and PR base filters. Successor run 49330755094 is QUEUED on exact head 18b79bae. No source PASS, no installed/native/product PASS, no P8 model trace, no D17-B or D17-C promotion.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#pullrequestreview-6334204743",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/build_windows_bundle.py",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/SetupLocalResearchModel.cmd",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/StartLocalResearchModel.cmd"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/StartLocalResearchModel.cmd",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705410016"
     ],
-    "next_action": "Do not move #4324 while Windows job 151563710633 is still IN_PROGRESS. After run 49263650054 is terminal, inspect the Windows log/JUnit too. Then add both SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to the shared synthetic layout fixture and _SETUP_FILES inventory in a successor; rerun exact Ubuntu/Windows source qualification and inspect every log/JUnit. Preserve this original Ubuntu failure. Keep the embedded-NUL guard unaccepted until the exact successor passes. Separately keep #3933 run 49289548082 pending; only after both required donor gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before the narrow source-lock reseal. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "next_action": "Consume run 49330755094 on exact head 18b79bae; do not dispatch a duplicate. Inspect both Ubuntu and Windows jobs, all four selected pytest modules, JUnit and artifact hashes. Preserve old run 49263650054 as terminal failure (Ubuntu FAIL / Windows PASS). If the successor gate passes, then independently consume the exact #3933 P8 source-lock/resource gate, re-read all 12 pins, 14 staged paths and current #2204 receiver preimages before any atomic source-lock reseal. Keep #4324 draft, D17-B IN_PROGRESS and D17-C BLOCKED.",
     "artifact": {
       "id": 16776205850,
       "name": "res14-update-ubuntu-24.04-da4069177a307a67f5e945e047b25af37e491a89",
@@ -7372,7 +7378,13 @@
         "tests/packaging/test_res14_final_bundle_admission.py"
       ]
     },
-    "review_id": 6334228461
+    "review_id": 6334228461,
+    "prepared_fix_commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "prepared_fix_published": true,
+    "successor_workflow_commit": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "successor_workflow_blob": "74af5b69e3aacf634de83690375aee4014b1d77f",
+    "successor_run_id": 49330755094,
+    "successor_run_status": "queued"
   },
   "res15_d17_res14_prerequisite_first_causal_fail_20261214_1657z": {
     "observed_at": "2026-12-14T16:57:00+01:00",
@@ -7514,8 +7526,7 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:00:54.973Z"
-  }
-,
+  },
   "res15_apstep30_res14_dual_os_terminal_reconcile_20261214": {
     "status": "D17B_DONOR_RUN_4324_TERMINAL_LINUX_FIXTURE_FAILURE_WINDOWS_BUNDLE_STEP_SKIPPED",
     "recorded_utc": "2026-12-14T16:06:19.519Z",
@@ -7594,8 +7605,7 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:06:19.519Z"
-  }
-,
+  },
   "res15_apstep31_complete_research_fixture_reconciliation_20261214": {
     "status": "COMPLETE_FIX_IDENTIFIED_SEPARATE_CI_BRANCH_QUEUED_PRODUCT_SELECTOR_PR_HELD_DRAFT",
     "recorded_utc": "2026-12-14T16:09:06.374Z",
@@ -7663,5 +7673,39 @@
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:09:06.374Z"
+  },
+  "res15_apstep29_res14_fixture_fix_published_trigger_corrected_20261214": {
+    "status": "COMPLETE_FIX_PUBLISHED_EXACT_DUAL_OS_SOURCE_GATE_QUEUED",
+    "updated_utc": "2026-12-14T16:09:33.900Z",
+    "branch": "res14/publication-nul-authority-20261214",
+    "base_branch": "resonance/product-completion-current-20261204",
+    "previous_head": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "head_sha": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+    "workflow_blob": "74af5b69e3aacf634de83690375aee4014b1d77f",
+    "prepared_fixture_commit": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+    "previous_run": {
+      "id": 49263650054,
+      "head": "da4069177a307a67f5e945e047b25af37e491a89",
+      "ubuntu": "FAIL 73 failed / 54 passed / 0 skipped",
+      "windows": "PASS",
+      "overall": "FAILURE"
+    },
+    "successor_run": {
+      "id": 49330755094,
+      "head": "18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+      "status": "queued",
+      "event": "push"
+    },
+    "trigger_fix": "push now matches the active PR branch and PR trigger includes the actual product-completion base; file_publication.py added to paths.",
+    "verified_scope": "Only workflow trigger correctness and fixture correction are published. Exact successor run is queued; no acceptance yet.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/18b79bae1c954bfd2b16edf47073f7a1da5553b6",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330755094",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705410016"
+    ],
+    "next_action": "Wait for run 49330755094 to become terminal; inspect both platform logs/JUnit and artifact integrity. Do not merge, reseal P8 lock, or promote D17-B from queued status. Then require the exact #3933 P8 gate and fresh live receiver preimage checks."
   }
 }
