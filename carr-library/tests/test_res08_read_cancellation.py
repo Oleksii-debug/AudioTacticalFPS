@@ -168,3 +168,56 @@ def test_verify_stale_on_lock(setup, monkeypatch):
     with pytest.raises(ValueError, match='stale library'):
         s.verify('one', cancelled=stop)
     assert state['reads'] == 0
+
+
+@pytest.mark.parametrize('phase,expected', [
+    ('pre', []), ('stat', ['stat']), ('open', ['stat', 'open', 'close']),
+    ('read', ['stat', 'open', 'read', 'close']),
+])
+def test_legacy_queue_metadata_stop_before_next_observation(tmp_path, monkeypatch, phase, expected):
+    from types import SimpleNamespace
+    from carr_library.audio import legacy_playlist_state as legacy
+
+    path = tmp_path / 'черга.json'
+    raw = b'{"queue": []}'
+    path.write_bytes(raw)
+    stopped, armed = [phase == 'pre'], [True]
+    events = []
+    stat_file, reader = legacy.regular_file, legacy.verified_reader
+
+    def observe_stat(candidate):
+        events.append('stat')
+        info = stat_file(candidate)
+        if armed[0] and phase == 'stat':
+            stopped[0] = True
+        return info
+
+    @contextmanager
+    def observe_reader(candidate, **kwargs):
+        events.append('open')
+        with reader(candidate, **kwargs) as stream:
+            try:
+                if armed[0] and phase == 'open':
+                    stopped[0] = True
+
+                def observe_read(size):
+                    events.append('read')
+                    data = stream.read(size)
+                    if armed[0] and phase == 'read':
+                        stopped[0] = True
+                    return data
+
+                yield SimpleNamespace(read=observe_read)
+                events.append('postread')
+            finally:
+                events.append('close')
+
+    monkeypatch.setattr(legacy, 'regular_file', observe_stat)
+    monkeypatch.setattr(legacy, 'verified_reader', observe_reader)
+    with pytest.raises(InterruptedError, match='Historical playback queue verification cancelled'):
+        legacy.read_bytes(path, 1024, cancelled=lambda: stopped[0])
+    assert events == expected
+    assert path.read_bytes() == raw
+    armed[0] = stopped[0] = False
+    assert legacy.read_bytes(path, 1024, cancelled=lambda: stopped[0]) == raw
+    assert path.read_bytes() == raw
