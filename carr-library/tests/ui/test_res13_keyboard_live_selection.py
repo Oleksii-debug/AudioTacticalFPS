@@ -152,3 +152,63 @@ def test_empty_filtered_list_can_save_existing_draft():
     d = dialog(empty=True, command=-1)
     d.save()
     assert d.applied == [{'main.one': 'Ctrl+A'}] and d.ended == [1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('method', ['rebuild', 'selected'])
+def test_cancelled_modal_ignores_queued_selection_events(language, method):
+    from unittest.mock import Mock
+    d = dialog()
+    d.language = language
+    d.commands, d.shortcut, d.context, d.search = (Mock() for _ in range(4))
+    d.commands.GetSelection.return_value = 0
+    d.context.GetSelection.return_value = 0
+    d.search.GetValue.return_value = ''
+    d.dialog = Mock()
+    original_rows = tuple(d.rows)
+    original_draft = dict(d.draft)
+
+    def modal():
+        # Windows can deliver pending events after Cancel hides the window
+        # but before ShowModal has unwound to its finally block.
+        d.dialog.IsModal.return_value = True
+        d.dialog.IsShown.return_value = False
+        assert not getattr(d, '_settled', False)
+        getattr(d, method)()
+        return 0
+
+    d.dialog.ShowModal.side_effect = modal
+    assert not d.show()
+    assert tuple(d.rows) == original_rows and d.draft == original_draft
+    for control in (d.commands, d.shortcut, d.context, d.search):
+        assert not control.mock_calls
+    assert not d.applied and not d.ended
+    d.dialog.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stage', ['construction', 'visible'])
+def test_selection_events_remain_available_before_and_during_live_modal(language, stage):
+    from unittest.mock import Mock
+    d = dialog()
+    d.language = language
+    d.dialog = Mock()
+    d.dialog.IsModal.return_value = False
+    d.dialog.IsShown.return_value = False
+
+    def modal():
+        d.dialog.IsModal.return_value = True
+        d.dialog.IsShown.return_value = True
+        d.rebuild()
+        return 0
+
+    if stage == 'construction':
+        d.rebuild()
+        d.dialog.Destroy.assert_not_called()
+    else:
+        d.dialog.ShowModal.side_effect = modal
+        assert not d.show()
+        d.dialog.Destroy.assert_called_once()
+    assert d.commands.index == 0
+    assert d.shortcut.enabled and d.shortcut.value == 'Ctrl+A'
+    assert not d.applied and not d.ended
