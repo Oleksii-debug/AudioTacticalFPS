@@ -2610,9 +2610,12 @@ def _sound_cue_frames(cue, duration, seed):
     return round(_number(duration, .01, 600, 'Sound cue duration in seconds') * 24000)
 
 
-def _check_sound_cue_capacity(target, frames):
+def _check_sound_cue_capacity(target, frames, *, cancelled):
     # This is only a necessary lower bound, not a reservation of disk space.
-    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
+    free = shutil.disk_usage(target.parent).free
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    if free < frames * 2 + 44:
         raise OSError('Insufficient free disk for the sound cue WAV.')
 
 
@@ -2629,7 +2632,7 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
         raise InterruptedError('Sound cue generation cancelled.')
     # Refuse known invalid work before creating even a coordination file.
     # The locked implementation repeats capacity/cancellation checks.
-    _check_sound_cue_capacity(target, frames)
+    _check_sound_cue_capacity(target, frames, cancelled=cancelled)
     with _audio_cue_lock(target):
         if cancelled():
             raise InterruptedError('Sound cue generation cancelled.')
@@ -2670,7 +2673,7 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled, c
         retained_identity = file_identity(retained)
     if cancelled():
         raise InterruptedError('Sound cue generation cancelled.')
-    _check_sound_cue_capacity(target, frames)
+    _check_sound_cue_capacity(target, frames, cancelled=cancelled)
     binary_identity = file_identity(regular_file(binary))
     binary_digest = sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
