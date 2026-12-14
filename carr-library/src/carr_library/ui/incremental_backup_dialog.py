@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .. import incremental_backup as repository
 from .backup_dialog_labels import backup_translator
+from .backup_capacity import backup_dialog_lifetime
 
 ACTIONS = (
     ('init', 'Initialize a new local repository'),
@@ -22,11 +23,10 @@ COMMAND_ID = 'library.incremental_backup'
 
 def _directory(frame, title):
     import wx
-    dialog = wx.DirDialog(frame, backup_translator(frame)(title), style=wx.DD_DIR_MUST_EXIST)
-    try:
+    translate = backup_translator(frame)
+    dialog = wx.DirDialog(frame, translate(title), style=wx.DD_DIR_MUST_EXIST)
+    with backup_dialog_lifetime(dialog, translate):
         return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
 
 
 def _text(frame, title, message, value=''):
@@ -34,11 +34,9 @@ def _text(frame, title, message, value=''):
     translate = backup_translator(frame)
     title = translate(title)
     dialog = wx.TextEntryDialog(frame, translate(message), title, value, style=wx.OK | wx.CANCEL)
-    try:
+    with backup_dialog_lifetime(dialog, translate):
         dialog.SetName(title)
         return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
 
 
 def _action(frame):
@@ -49,7 +47,7 @@ def _action(frame):
         'Repositories contain readable backup data. The separate Portable snapshots workflow '
         'supports password-encrypted copies. Every restore verifies the complete library backup.'),
         translate('Incremental backup repository'), [translate(label) for _, label in ACTIONS])
-    try:
+    with backup_dialog_lifetime(dialog, translate):
         dialog.SetName(translate('Incremental backup action'))
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -57,8 +55,6 @@ def _action(frame):
         if type(selected) is not int or not 0 <= selected < len(ACTIONS):
             raise ValueError('Choose an explicit incremental backup action.')
         return ACTIONS[selected][0]
-    finally:
-        dialog.Destroy()
 
 
 def _new_folder(frame, title, default, admitted=lambda: True):
@@ -225,7 +221,8 @@ def show_incremental_backup(frame, event=None):
         return frame.run_job(dict(ACTIONS)[command], work, done)
     except (OSError, ValueError, RuntimeError) as exc:
         if current():
-            frame.report(backup_translator(frame)(str(exc)))
+            current_translate = backup_translator(frame)
+            frame.report('\n'.join((current_translate(str(exc)), *getattr(exc, '__notes__', ()))))
     finally:
         frame._incremental_backup_prompt_active = False
 
