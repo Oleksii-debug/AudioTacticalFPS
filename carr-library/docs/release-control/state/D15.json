@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T13:12:00.696Z",
+  "updated_utc": "2026-12-14T13:18:00Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11271,5 +11271,75 @@
     "compatibility": "D15-A/B/C historical DONE retained; no common candidate election, no new CEU or whole release acceptance.",
     "updated_utc": "2026-12-14T13:14:12Z",
     "new_done_ceu_ids": []
+  },
+  "res15_sqlite_preview_late_stop_primary_failure_20261214": {
+    "status": "SOURCE_CI_PENDING_LATE_STOP_AFTER_CLOSE_FIX",
+    "recorded_utc": "2026-12-14T13:18:00Z",
+    "pr": 4308,
+    "base_sha": "3e675e7899b7fc2613460a787d8dc7c221b6b9b1",
+    "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
+    "live_receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "receiver_preimages": {
+      "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
+    },
+    "postimages": {
+      "carr-library/src/carr_library/audio/jobs.py": "32079390ba972c8023ce0fc9e7a869c85e1d4b7c",
+      "carr-library/src/carr_library/backup_merge_catalog.py": "b9c201338bc49ae5aa9fe6d04d56b4f6fc00769e",
+      "carr-library/src/carr_library/backup_merge_pending.py": "08dc3c9c118af601ce5ee2b6d716a1f94e6ce2a9",
+      "carr-library/tests/storage/test_backup_merge_content_stop.py": "a83e130e158c5470f319553b9231c5dfa7ae0733"
+    },
+    "root_cause": "_close_stage_resource invoked cleanup_failure_check only when no primary error and close failed. It did not check Stop after a successful close with a primary error, or after a failed close with a primary error; a later Stop could be hidden by the original SQLite query error.",
+    "corrected_contract": "After close success or ordinary close failure, invoke cleanup_failure_check when the primary is ordinary. Preserve already-active KeyboardInterrupt/SystemExit/GeneratorExit/InterruptedError. If Stop wins, attach notes for the primary operation and optional cleanup failure. Without Stop, preserve the primary and cleanup note; cleanup-only failures remain visible.",
+    "regression": "test_pending_merge_preview_sqlite_settlement adds read-late-stop and read-late-stop-close-error: actual SQLite preview primary query failure followed by Stop during close, both successful and failed close. It retains old database bytes, explicit retry and PRAGMA integrity_check.",
+    "exact_qualification": {
+      "run_id": 49295279561,
+      "workflow": "RES-12 reviewed backup merge ownership and reopened library",
+      "status": "queued",
+      "jobs": {
+        "windows": {
+          "id": 151672894363,
+          "python": "3.11.9"
+        },
+        "ubuntu": {
+          "id": 151672895044,
+          "python": "3.11.18"
+        }
+      },
+      "superseded_head": "5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf",
+      "superseded_runs": [
+        49287003062,
+        49287003160,
+        49287003055,
+        49287003051,
+        49287003236
+      ]
+    },
+    "collateral_runs": [
+      {
+        "id": 49295279427,
+        "workflow": "RES-12 durable import and Save All source acceptance",
+        "status": "queued"
+      },
+      {
+        "id": 49295279621,
+        "workflow": "RES-01 OpenVoice PCM receiver source qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49295279742,
+        "workflow": "RES-01 VoiceWorkshop PCM and contour source qualification",
+        "status": "queued"
+      },
+      {
+        "id": 49295279870,
+        "workflow": "RES-01 OmniVoice receiver source qualification",
+        "status": "queued"
+      }
+    ],
+    "scope_boundary": "Only the SQLite merge preview cleanup/Stop boundary is reviewed here. D15-A/B/C historical DONE remain unchanged. This does not accept the overall merge workflow, native/installed/manual behavior, independent data integrity across full product, or whole candidate.",
+    "next_action": "Consume exact run 49295279561 on head af1216505485d86b71bc698344c77cc14f920041; require both Windows and Ubuntu jobs terminal PASS and inspect original logs. Re-read the four live receiver preimages and compose only compatible file hunks onto the latest receiver because the PR ancestry base is older. Qualify the exact combined receiver SHA. Do not treat the four collateral runs as a substitute; do not promote any CEU."
   }
 }
