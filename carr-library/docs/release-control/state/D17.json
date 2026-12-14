@@ -11539,5 +11539,110 @@
       "outcome": "No supported cancellation action is available in this session. Do not attempt an unsupported write or dispatch duplicate runs."
     },
     "next_action": "Wait for the owner/operator or GitHub Actions queue to complete/cancel stale run 49339015948 and materialize current run 49371285069. Then inspect exact job logs, JUnit, checkout SHA and installed-wheel origin. Keep #4393/#4397/#4391/#4390 frozen while their exact-head runs are queued/pending; after terminal, re-read #2204 and donor preimages, compose only qualified postimages once with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. D17-B remains IN_PROGRESS; D17-C remains BLOCKED."
+  },
+  "scenario_mxmzo6r0_y7mxlb9_apstep27_d17b_live_receiver_reconciliation_20261214": {
+    "status": "D17B_IN_PROGRESS_EXACT_HEAD_CI_QUEUED_RECEIVER_DIVERGED",
+    "updated_utc": "2026-12-14T19:42:00Z",
+    "apstep": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-2:27]",
+    "live_receiver": {
+      "pr": 2204,
+      "base": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "26df3ea86ea86811ff74daa61021c1972ec66347"
+    },
+    "candidate": {
+      "pr": 4393,
+      "branch": "resonance/product-completion-owner-union-89-20261214",
+      "base_pr": 4380,
+      "base_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+      "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "comparison_to_live": {
+        "status": "diverged",
+        "ahead_by": 9,
+        "behind_by": 13
+      }
+    },
+    "exact_pending_runs": [
+      {
+        "pr": 4380,
+        "run": 49361073977,
+        "status": "pending",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "jobs": [
+          151908026771,
+          151908027474
+        ]
+      },
+      {
+        "pr": 4380,
+        "run": 49361074496,
+        "status": "queued",
+        "head_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "jobs": [
+          151908016269,
+          151908016729
+        ]
+      },
+      {
+        "pr": 4393,
+        "run": 49369257300,
+        "status": "queued",
+        "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "jobs": [
+          151937315625,
+          151937316244
+        ]
+      },
+      {
+        "pr": 4393,
+        "run": 49369257292,
+        "status": "queued",
+        "head_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "jobs": [
+          151937304957,
+          151937305675
+        ]
+      },
+      {
+        "pr": 4391,
+        "run": 49371512488,
+        "status": "queued",
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "jobs": [
+          151945295480,
+          151945296070
+        ]
+      },
+      {
+        "pr": 4391,
+        "run": 49371512714,
+        "status": "queued",
+        "head_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+        "jobs": [
+          151945291814,
+          151945292535
+        ]
+      },
+      {
+        "pr": 4390,
+        "run": 49364486665,
+        "status": "pending",
+        "head_sha": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+        "jobs": [
+          151920302175,
+          151920302722
+        ]
+      }
+    ],
+    "native_cpu_only_test_donor": {
+      "pr": 4392,
+      "base_sha": "d1d4404840ccc78ea5d590d958cbb523fa606cb7",
+      "head_sha": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "changed_path": "carr-library/tests/audio/test_windows_job_limits_native.py",
+      "exact_run": "NOT_CREATED"
+    },
+    "blocker": "All exact source/installed and RES-08/native jobs remain queued or pending. #4393 is 9 ahead / 13 behind the live #2204 receiver; no whole-branch merge or stale postimage transplant is safe.",
+    "next_action": "Do not dispatch duplicate runs or move frozen heads. Consume the exact #4380, #4393, #4391 and #4390 runs above; inspect both OS primary logs, JUnit, checkout SHA and installed-wheel origin. Then re-read #2204 and donor preimages; receive only #4390's idempotent Scan.close test-adapter postimage, compose #4392's native CPU-only receipt test and #4391's corrected D03 source/test once into the existing successor, preserve every selector, and run fresh exact-head Windows/Ubuntu Source+Installed plus Windows native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED until separate authorized P8/native, rights, signed package/install/offline/NVDA/update/rollback gates are accepted."
   }
 }
