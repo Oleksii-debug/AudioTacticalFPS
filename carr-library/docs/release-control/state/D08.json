@@ -6101,7 +6101,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T14:15:10.135Z",
+  "updated_utc": "2026-12-14T14:16:28.417Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6588,5 +6588,114 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306194898"
     ],
     "next_action": "Consume exact run 49306194898 on 7d76b19; require both Windows and Linux jobs terminal PASS and inspect primary logs/JUnit. Re-read current receiver preimages; then compose #4306 and #4331 check_mp3_extent plus #4333 check_declared_extent at function-level, merge their MP3 test additions and retain this separate declared-extent test. Qualify the exact composed receiver SHA. Do not merge stale whole-file donor postimages or mark D08-C DONE without physical listening/manual NVDA."
+  },
+  "res15_d08_three_way_current_heads_apstep17_20261214": {
+    "status": "THREE_WAY_COMPOSITION_READY_CI_PENDING",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "shared_source_path": "carr-library/src/carr_library/audio/media_worker.py",
+    "shared_mp3_test_path": "carr-library/tests/audio/test_res08_mp3_extent.py",
+    "current_receiver_preimages": {
+      "carr-library/src/carr_library/audio/media_worker.py": "c08da684b619d5bee0499eff69302ce7135b3eca",
+      "carr-library/tests/audio/test_res08_mp3_extent.py": "e2d77c8e697672bf91b51482a5f7dae7b46219a4",
+      "carr-library/tests/audio/test_res08_declared_extent.py": "e715dd913e366300c06df552b37a1a3dd3d14bf7"
+    },
+    "owners": [
+      {
+        "pr": 4306,
+        "head_sha": "2e05cf2f99966ca83db8f5eae83081896fd6c3cd",
+        "merge_base": "ffb36bacaaf106f31879945262a114e3b6523487",
+        "compare": {
+          "candidate_ahead_by": 3,
+          "receiver_ahead_by": 16
+        },
+        "source_blob": "6ff9cad928aefd6b8807c4c9d68d169620c820a3",
+        "test_blob": "c452a851171fbf233b8abb6406de712a641a0c55",
+        "run": {
+          "id": 49298905155,
+          "status": "QUEUED",
+          "jobs": [
+            {
+              "id": 151685615643,
+              "os": "Windows",
+              "status": "QUEUED"
+            },
+            {
+              "id": 151685616381,
+              "os": "Linux",
+              "status": "QUEUED"
+            }
+          ]
+        },
+        "scope": "check_mp3_extent fixed-header Stop checkpoints and first-indexed-frame physical extent guard"
+      },
+      {
+        "pr": 4331,
+        "head_sha": "a8e895134a0879b657e208dbb394ff3d7c805650",
+        "merge_base": "c7dfa54ded8b616ff19b0dae39c8ab4503ad23c6",
+        "compare": {
+          "candidate_ahead_by": 16,
+          "receiver_ahead_by": 23
+        },
+        "source_blob": "28198ba2000175b73e355550d5edcdfd8621002d",
+        "test_blob": "3b950221e21fea1122211b14bfb767864645ba40",
+        "run": {
+          "id": 49293935183,
+          "status": "QUEUED",
+          "jobs": [
+            {
+              "id": 151668240190,
+              "os": "Linux",
+              "status": "QUEUED"
+            },
+            {
+              "id": 151668240578,
+              "os": "Windows",
+              "status": "QUEUED"
+            }
+          ]
+        },
+        "scope": "check_mp3_extent cursor restoration; preserve primary/Stop, cleanup failure note, explicit retry and saved-batch resume"
+      },
+      {
+        "pr": 4333,
+        "head_sha": "7d76b19c50cb6283332e89c88b30f98afc6424df",
+        "merge_base": "ffb36bacaaf106f31879945262a114e3b6523487",
+        "compare": {
+          "candidate_ahead_by": 4,
+          "receiver_ahead_by": 16
+        },
+        "source_blob": "4ae6fd6462b54a4e3858a9e085bfe050e302c235",
+        "test_blob": "fcab8cb756851cd915107818415c7aa329ebbce0",
+        "declared_test_path": "carr-library/tests/audio/test_res08_declared_extent.py",
+        "declared_test_blob": "fcab8cb756851cd915107818415c7aa329ebbce0",
+        "run": {
+          "id": 49306194898,
+          "status": "QUEUED",
+          "jobs": [
+            {
+              "id": 151711179406,
+              "os": "Windows",
+              "status": "QUEUED"
+            },
+            {
+              "id": 151711180063,
+              "os": "Linux",
+              "status": "QUEUED"
+            }
+          ]
+        },
+        "scope": "check_declared_extent cursor restoration and late Stop settlement; corrected exact 16-byte AVI fixture"
+      }
+    ],
+    "verified_scope": "All three donor branches share the current receiver's exact media_worker.py preimage c08da684 and the MP3 test preimage e2d77c8e; #4333 has its own declared-extent test file whose receiver preimage is e715dd91. The PRs modify disjoint function-level hunks in media_worker.py: #4306 and #4331 both touch check_mp3_extent, #4333 touches check_declared_extent. Their whole-file postimages are not interchangeable. The corrected #4333 AVI fixture is four actual NUL bytes and asserts 16-byte RIFF extent. No exact-head dual-OS run has passed; source acceptance is pending, physical listening/manual NVDA remains separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4306",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4331",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49298905155",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49293935183",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306194898"
+    ],
+    "next_action": "Consume all six exact Windows/Linux jobs across runs 49298905155, 49293935183 and 49306194898; require terminal PASS and inspect primary logs/JUnit. Re-read the current receiver preimages, then compose #4306 and #4331 check_mp3_extent changes plus #4333 check_declared_extent changes at function level. Combine both MP3 test additions in test_res08_mp3_extent.py and retain the separate test_res08_declared_extent.py. Run the exact composed receiver source qualification. Do not merge any whole-file donor postimage or mark D08-C DONE without physical listening/manual NVDA."
   }
 }
