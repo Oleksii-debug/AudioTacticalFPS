@@ -1523,7 +1523,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T16:58:52Z",
+  "updated_utc": "2026-12-14T17:01:04Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2544,5 +2544,62 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "res10_apstep24_ocr_language_installed_selector_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T17:01:04Z",
+    "status": "OCR_SOURCE_POSTIMAGES_ON_RECEIVER_SELECTOR_PR_OPEN_EXACT_PRODUCT_RUN_QUEUED",
+    "direction": "D10-B; selector coverage only, no OCR quality acceptance",
+    "receiver": {
+      "pr": 2204,
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86"
+    },
+    "protected_source": {
+      "production_path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "production_blob": "225f009d5b807de336e0852dc10b89352df95d64",
+      "test_path": "carr-library/tests/extract/test_ocr_languages.py",
+      "test_blob": "59c8748da35361033afddad18333052fd0dfec92"
+    },
+    "selector_pr": {
+      "pr": 4369,
+      "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+      "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "changed_paths": [
+        ".github/workflows/resonance-product-completion.yml"
+      ],
+      "adds_once": "tests/extract/test_ocr_languages.py",
+      "selector_count": 56,
+      "run_id": 49340790383,
+      "run_status": "queued",
+      "jobs": [
+        {
+          "id": 151835176360,
+          "os": "Windows",
+          "status": "queued"
+        },
+        {
+          "id": 151835176803,
+          "os": "Ubuntu",
+          "status": "queued"
+        }
+      ]
+    },
+    "current_product_run": {
+      "id": 49340321269,
+      "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "status": "pending",
+      "jobs_materialized": false,
+      "includes_ocr_selector": false
+    },
+    "shared_selector_union": "After exact donor gates pass, preserve #4369's OCR selector addition in the 67-suite shared composition described in #4364 comment 7706804902; do not merge stale #4366/#4364 selector snapshots independently or remove any existing suite.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4369",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340790383",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364#issuecomment-7706804902"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "next_action": "Consume exact #4369 run49340790383 on head c61777367d8d7f85347674034a07da242639bd0c. Require Windows151835176360 and Ubuntu151835176803 terminal SUCCESS and inspect installed-origin receipts. Then preserve this selector exactly once in the fresh combined receiver Source+Installed selector (67 unique suites with all pending D03/D04/D05/D08/D10/D17 modules). This is not OCR CER/typography/rights/human reference acceptance; D10-B remains IN_PROGRESS."
   }
 }
