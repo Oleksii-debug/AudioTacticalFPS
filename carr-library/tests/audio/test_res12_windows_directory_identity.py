@@ -29,6 +29,7 @@ def omit_enumerated_identity(monkeypatch, *, on_close=lambda path: None,
         def __init__(self, path):
             self.path = Path(path)
             self.scan = original(path)
+            self.closed = False
 
         def __enter__(self):
             return self
@@ -39,9 +40,15 @@ def omit_enumerated_identity(monkeypatch, *, on_close=lambda path: None,
         def __next__(self):
             return Entry(next(self.scan))
 
-        def __exit__(self, *exc):
+        def close(self):
+            if self.closed:
+                return
+            self.closed = True
             self.scan.close()
             on_close(self.path)
+
+        def __exit__(self, *exc):
+            self.close()
 
     monkeypatch.setattr(jobs.os, 'scandir', Scan)
 
