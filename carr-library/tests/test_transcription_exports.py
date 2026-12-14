@@ -467,3 +467,38 @@ def test_export_retains_process_control_and_committed_receipt(
     retry = tmp_path / 'explicit-new-export'
     assert export_results(service, identity, retry)['status'] == 'complete'
     assert (target / 'transcription-export.json').read_bytes() == receipt_bytes
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_export_process_control_after_publish_before_result_marks_destination_committed(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, signal):
+    """A signal after the atomic move but before result construction must identify the commit."""
+    import carr_library.transcription_exports as exports
+
+    service, _, _, identity, _ = complete(prepared_environment)
+    summary = service.completed(identity)
+    target = tmp_path / 'Транскрипт ü'
+    injected = signal('Synthetic process-control after publication')
+    real_dict = dict
+
+    def interrupt_result(*args, **kwargs):
+        if kwargs.get('status') == 'complete':
+            raise injected
+        return real_dict(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(exports, 'dict', interrupt_result, raising=False)
+        with pytest.raises(signal) as caught:
+            export_results(service, identity, target)
+
+    assert caught.value is injected
+    assert any('already published' in note for note in caught.value.__notes__)
+    assert not list(tmp_path.glob('.transcription-export-*'))
+    receipt = jobs.read_json(target / 'transcription-export.json')
+    assert receipt['completion_sha256'] == summary['completion_sha256']
+    for row in receipt['outputs']:
+        original = Path(summary['results_root']) / row['path']
+        exported = target / 'files' / row['path']
+        assert exported.read_bytes() == original.read_bytes()
+        assert hashlib.sha256(exported.read_bytes()).hexdigest() == row['sha256']
+    with pytest.raises(FileExistsError):
+        export_results(service, identity, target)
