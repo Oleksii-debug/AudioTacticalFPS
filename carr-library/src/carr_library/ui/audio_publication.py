@@ -113,7 +113,15 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
                 if live_modal():
                     on_ready(dialog, fields, status)
             wx.CallAfter(notify_ready)
-        return result[0] if dialog.ShowModal() == wx.ID_OK and result else None
-    finally:
+        accepted = result[0] if dialog.ShowModal() == wx.ID_OK and result else None
+    except BaseException as primary:
+        settled = True
+        try:
+            dialog.Destroy()
+        except BaseException:
+            primary.add_note('Publication dialog cleanup also failed.')
+        raise
+    else:
         settled = True
         dialog.Destroy()
+        return accepted

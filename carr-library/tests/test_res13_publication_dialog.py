@@ -321,3 +321,51 @@ def test_reentrant_metadata_confirmation_cannot_begin_second_review(native, loca
         expected['publisher'] = 'Видавець'
     assert open_dialog(native, locale, fmt, ready) == expected
     assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('primary_type', [OSError, KeyboardInterrupt])
+def test_primary_modal_failure_preserved_when_destroy_also_fails(native, locale, fmt, primary_type):
+    primary = primary_type('Publication review interrupted')
+    secondary = RuntimeError('Native dialog destruction failed')
+    destroys = []
+
+    def ready(dialog, fields, status):
+        def destroy():
+            destroys.append(1)
+            dialog.destroyed = True
+            dialog.handler(None)
+            raise secondary
+        dialog.Destroy = destroy
+        raise primary
+
+    with pytest.raises(primary_type) as caught:
+        show_publication_options(SimpleNamespace(ui_language=locale), fmt, on_ready=ready)
+    assert caught.value is primary
+    assert destroys == [1]
+    assert 'Publication dialog cleanup also failed.' in caught.value.__notes__
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_unacknowledged_destroy_prevents_return_of_accepted_metadata(native, locale, fmt):
+    secondary = RuntimeError('Native dialog destruction failed')
+    destroys = []
+
+    def ready(dialog, fields, status):
+        if 'publisher' in fields:
+            fields['publisher'].value = 'Видавець'
+
+        def destroy():
+            destroys.append(1)
+            dialog.handler(None)
+            raise secondary
+        dialog.Destroy = destroy
+        dialog.handler(None)
+
+    with pytest.raises(RuntimeError) as caught:
+        show_publication_options(SimpleNamespace(ui_language=locale), fmt, on_ready=ready)
+    assert caught.value is secondary
+    assert destroys == [1]
+    assert native.dialog.ends == 1
