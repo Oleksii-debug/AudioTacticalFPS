@@ -566,7 +566,27 @@ def _review_name(match):
         return None
     words = match.group('name').split()
     name = ' '.join(words)
+    temporal_words = tuple(word.casefold() for word in words)
+    # Date prepositions and early/late calendar phrases can look like names.
+    temporal_date_preposition = (
+        len(temporal_words) >= 2
+        and temporal_words[0] in {'in', 'on', 'during'}
+        and (
+            all(word in _REVIEW_TEMPORAL_UNITS for word in temporal_words[1:])
+            or (
+                len(temporal_words) == 3
+                and temporal_words[1] in {'early', 'late'}
+                and temporal_words[2] in _REVIEW_TEMPORAL_UNITS
+            )
+        )
+    )
+    temporal_early_late = (
+        len(temporal_words) >= 2
+        and temporal_words[0] in {'early', 'late'}
+        and all(word in _REVIEW_TEMPORAL_UNITS for word in temporal_words[1:])
+    )
     if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
+            or temporal_date_preposition or temporal_early_late
             or (len(words) >= 2 and words[0].casefold() in _REVIEW_TEMPORAL_PREFIXES
                 and all(word.casefold() in _REVIEW_TEMPORAL_UNITS for word in words[1:]))
             or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
