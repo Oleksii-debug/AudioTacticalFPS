@@ -249,3 +249,138 @@ def test_unchanged_reuse_is_inert_and_preserves_receipt(tmp_path, monkeypatch, r
     assert value['clip'].asset == source['output'].name
     assert calls == ['assets', 'root']
     assert {key: sha256_file(path) for key,path in source.items()} == original
+
+
+@pytest.mark.parametrize('boundary', ['entry', 'enter', 'wav', 'hash', 'close', 'none'])
+def test_source_stop_settlement_preserves_pcm(tmp_path, monkeypatch, boundary):
+    from contextlib import contextmanager
+    receipt, assets, value = _project(tmp_path, 8000, 1, 2)
+    first = assets[0]
+    clip = Clip(**value['inputs'][0]['clip'])
+    original = {p: p.read_bytes() for p in (receipt, *assets)}
+    events = []
+    stopped = boundary == 'entry'
+    real_reader = consolidation.verified_reader
+    real_wave = consolidation.audio.wav_info
+    real_hash = consolidation.sha256_file
+    real_window = consolidation.clip_window
+    def mark(label):
+        nonlocal stopped
+        events.append(label)
+        if label == boundary:
+            stopped = True
+    @contextmanager
+    def reader(path, **kwargs):
+        with real_reader(path, **kwargs) as stream:
+            mark('enter')
+            yield stream
+        mark('close')
+    def wav(path):
+        result = real_wave(path)
+        mark('wav')
+        return result
+    def hash_file(path, **kwargs):
+        result = real_hash(path, **kwargs)
+        mark('hash')
+        return result
+    def window(*args, **kwargs):
+        mark('window')
+        return real_window(*args, **kwargs)
+    monkeypatch.setattr(consolidation, 'verified_reader', reader)
+    monkeypatch.setattr(consolidation.audio, 'wav_info', wav)
+    monkeypatch.setattr(consolidation, 'sha256_file', hash_file)
+    monkeypatch.setattr(consolidation, 'clip_window', window)
+    def run():
+        return consolidation._source(tmp_path, clip, 8000, lambda: stopped)
+    if boundary == 'none':
+        assert run()[2] == value['inputs'][0]['audio']
+    else:
+        with pytest.raises(RenderCancelled):
+            run()
+    expected = {'entry': [], 'enter': ['enter'], 'wav': ['enter', 'wav'],
+                'hash': ['enter', 'wav', 'hash'],
+                'close': ['enter', 'wav', 'hash', 'window', 'close'],
+                'none': ['enter', 'wav', 'hash', 'window', 'close']}
+    assert events == expected[boundary]
+    assert {p: p.read_bytes() for p in original} == original
+    stopped = False
+    # Disable the injected boundary for the explicit retry.
+    boundary = 'none'
+    assert run()[2] == value['inputs'][0]['audio']
+
+
+@pytest.mark.parametrize('boundary', ['first-close', 'second-close', 'processor-close', 'inventory-close'])
+def test_consolidation_stop_prevents_later_admission(tmp_path, monkeypatch, boundary):
+    from contextlib import contextmanager
+    receipt, assets, value = _project(tmp_path, 8000, 1, 2)
+    binary = tmp_path / 'fixture-processor'
+    binary.write_bytes(b'Controlled processor identity')
+    original = {p: p.read_bytes() for p in (receipt, *assets, binary)}
+    stopped = False
+    enabled = True
+    events = []
+    real_reader = consolidation.verified_reader
+    real_scan = consolidation.os.scandir
+    def mark(label):
+        nonlocal stopped
+        events.append(label)
+        if enabled and label == boundary:
+            stopped = True
+    @contextmanager
+    def reader(path, **kwargs):
+        key = {assets[0]: 'first', assets[1]: 'second', binary: 'processor'}.get(Path(path))
+        with real_reader(path, **kwargs) as stream:
+            if key:
+                mark(key + '-enter')
+            yield stream
+        if key:
+            mark(key + '-close')
+    def identity(*args, **kwargs):
+        mark('processor-identity')
+        return value['processor']
+    class Scan:
+        def __init__(self, path):
+            self.inner = real_scan(path)
+        def __enter__(self):
+            return self.inner.__enter__()
+        def __exit__(self, *exc):
+            result = self.inner.__exit__(*exc)
+            mark('inventory-close')
+            return result
+    def scan(path='.'):
+        if isinstance(path, (str, Path)) and Path(path) == tmp_path:
+            return Scan(path)
+        return real_scan(path)
+    monkeypatch.setattr(consolidation, 'verified_reader', reader)
+    monkeypatch.setattr(consolidation.audio, 'trusted_ffmpeg', lambda path: path)
+    monkeypatch.setattr(consolidation.audio, 'ffmpeg_identity', identity)
+    monkeypatch.setattr(consolidation.os, 'scandir', scan)
+    monkeypatch.setattr(consolidation, 'ChunkCache',
+                        lambda *a, **k: pytest.fail('Stopped operation reached render admission.'))
+    monkeypatch.setattr(consolidation, 'process_clip',
+                        lambda *a, **k: pytest.fail('Unexpected render.'))
+    if boundary == 'inventory-close':
+        receipt.unlink()
+    def run():
+        return consolidation.consolidate_clips(
+            tmp_path, *(Clip(**row['clip']) for row in value['inputs']),
+            ffmpeg=binary, sample_rate=8000, cancelled=lambda: stopped)
+    with pytest.raises(RenderCancelled):
+        run()
+    assert boundary in events
+    if boundary == 'first-close':
+        assert 'second-enter' not in events
+    if boundary in ('first-close', 'second-close'):
+        assert 'processor-identity' not in events
+    if boundary == 'processor-close':
+        assert 'inventory-close' not in events
+    if boundary == 'inventory-close':
+        assert not receipt.exists()
+        receipt.write_bytes(original[receipt])
+    assert {p: p.read_bytes() for p in original} == original
+    assert not (tmp_path / 'cache').exists()
+    stopped = False
+    enabled = False
+    result = run()
+    assert result['reused'] and result['receipt'] == receipt.name
+    assert {p: p.read_bytes() for p in original} == original
