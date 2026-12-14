@@ -1480,8 +1480,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321549959"
       ],
-      "blocker": "Original P8 parity FAIL and independent V3-08 quality FAIL remain. Exact P8 runs #3933 (49289548082; Windows/Ubuntu jobs 151653077404/151653077604) and #4324 (49263650054; Ubuntu/Windows jobs 151563709846/151563710633) remain QUEUED. Product run 49321064000 is PENDING with zero jobs on first parent 277857a, not live receiver 45d5af1; old run 49307245062 is CANCELLED with zero jobs on 9161bd3. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. Live receiver advanced to 45d5af1 / tree 85e029a. D17-B remains IN_PROGRESS.",
-      "next_action": "Consume only the existing exact P8 runs 49289548082 and 49263650054; inspect both Windows/Ubuntu primary logs and JUnit and require terminal PASS. Then re-read all 12 pinned inputs, 14 staged paths and live #2204 receiver preimages. Live receiver is now 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa / tree 85e029a39a6aaf243b7254ad43ca56f67957cbbf; canonical remains 34f3299ec880fcd076fa4d595ccf82587cf466c2. Do not reseal while product run 49321064000 remains pending (it is on first parent 277857a, not current head) or while either P8 run is queued. Current-head parent admission 49321095437 is source-only; final build/install NOT_RUN. After both P8 PASS, compose only the P8-specific delta with file_publication.py, atomically reseal source-lock.json and prepare_p8_windows.py, then run the composed source/native gate on an authorized executor. Do not acquire/download model resources; preserve original P8 parity FAIL and V3-08 quality FAIL. Keep D17-B IN_PROGRESS and do not promote D17-C.\n\nAPSTEP23 2026-12-14T15:39:10.486Z: registry identity correction. PR #4354 is D03-B (wrapped attributed dialogue; D03.json records head 36f2c5bbf80be290fe6eb7011c6e3957cafa1190 and exact run 49320721252 QUEUED), not a P8/D17 candidate. Removed the misattributed #4354 URL from D17 pending_pr. Run 49320266779 returns GitHub 404 and is removed from D17 pending_run. D17 package-origin candidate is #4355 (base 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa, head e7715df95573bee7525f01229034e732d83c7314); exact product source+installed run 49321549959 remains QUEUED (Ubuntu 151765940802, Windows 151765941246), independent review COMMENT 6333724530. No CEU status change.\n\nAPSTEP25 2026-12-14T15:46:02.292Z: preliminary 12-pin P8 receiver preflight on receiver 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa vs donor #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2: 8/12 byte-identical; absent: src/carr_library/p8_resource_transform.py, src/carr_library/semantic_p8_registry.py, scripts/prepare_p8_qwen3_scoring_head.py; evolved: src/carr_library/audio/windows_job.py (donor blob fc5bcf60292fe070a0ea17c93fad35d17697dd5e, receiver blob 64953a31f6949c9f85ff5a2c6426f6126715e473). file_publication.py is exact preimage blob 9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8 on donor and receiver; PR #4324 changes it to c24f6fe20ee66fcad86aae4e17c9302fa0925071. After #4324 reception, reseal P8 source-lock file_publication SHA256 pin and LOCK_SHA256; never overwrite the NUL guard. No files copied; re-read all pins/14 staged paths after both donor runs 49289548082 and 49263650054 become terminal PASS. Review comment 6333997098 on #3933.\n\nAPSTEP26 2026-12-14T15:47:21.491Z: confirmed exact P8 callsite/API incompatibility. Donor prepare_p8_windows.py at #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 calls windows_job._job_limits/_verify_job_limits at lines 406-408 and constructs WindowsJob(memory_limit_bytes=..., cpu_count=...) then reads process.resource_limits at lines 789-791. Donor windows_job.py blob fc5bcf60292fe070a0ea17c93fad35d17697dd5 implements these APIs. Live receiver windows_job.py blob 64953a31f6949c9f85ff5a2c6426f6126715e473 lacks the helpers, constructor kwargs and resource_limits field; first expected failure on receiver is AttributeError at _job_limits, followed by constructor incompatibility if only the helper is copied. Do not copy donor file wholesale: preserve receiver's existing process ownership/cleanup path and integrate optional memory/CPU job limits plus pre-CreateProcess verification as a narrow successor after donor gates PASS. No code changes made; this is source inspection, not a runtime FAIL.\n\nAPSTEP27 2026-12-14T15:48:16.071Z: completed the 14-path baseline matrix on receiver 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa: 8/14 paths byte-identical to donor #3933, 5/14 absent (packaging/p8-setup/source-lock.json; packaging/prepare_p8_windows.py; src/carr_library/p8_resource_transform.py; src/carr_library/semantic_p8_registry.py; scripts/prepare_p8_qwen3_scoring_head.py), and 1/14 evolved (src/carr_library/audio/windows_job.py). Exact 8 are file_publication.py, flatbuffers license, package __init__, offline_policy.py, audio __init__, audio cleanup.py, audio capture_types.py, installation_lease.py. No files copied. This is a pre-run baseline only; re-read all 14 against the then-current receiver after donor runs PASS.",
+      "blocker": "Original P8 parity FAIL and independent V3-08 quality FAIL remain. #4324 run 49263650054: Ubuntu job 151563709846 is terminal FAILURE (73 failed / 54 passed / 0 skipped) from a shared test-fixture omission of SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd; Windows job 151563710633 remains IN_PROGRESS. #3933 run 49289548082 remains QUEUED. Product run 49321064000 is PENDING with zero jobs on first parent 277857a, not live receiver 45d5af1. Current-head parent admission 49321095437 is QUEUED and source-only; final build/install NOT_RUN. Live receiver remains 45d5af1 / tree 85e029a. No D17-B or D17-C promotion.",
+      "next_action": "Wait for Windows job 151563710633 to become terminal and inspect its primary log/JUnit. Then fix only the shared synthetic fixture in tests/packaging/test_res14_staged_wheel_runtime.py by adding both mandatory research-model launchers to its layout placeholder list and _SETUP_FILES; preserve original failed run 49263650054 and rerun exact dual-OS source gate on successor. Separately consume #3933 run 49289548082; require terminal PASS and inspect both OS logs. Only after both gates pass, re-read all 12 P8 pins, 14 staged paths and current receiver preimages, then compose the P8-specific delta and run authorized source/native qualification. Do not reseal or mutate receiver while product run 49321064000 remains pending on first parent 277857a; current-head parent admission 49321095437 is source-only and final build/install NOT_RUN. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
       "updated_utc": "2026-12-14T15:26:18Z",
       "component_completions": [
         {
@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T15:58:03.547Z",
+  "updated_utc": "2026-12-14T15:59:19.638Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7318,7 +7318,7 @@
   },
   "res15_apstep28_res14_nul_publication_fixture_failure_20261214": {
     "status": "LINUX_SOURCE_FAIL_WINDOWS_IN_PROGRESS_FIX_IDENTIFIED",
-    "updated_utc": "2026-12-14T15:58:03.547Z",
+    "updated_utc": "2026-12-14T15:59:19.638Z",
     "candidate_sha": "da4069177a307a67f5e945e047b25af37e491a89",
     "receiver_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
     "pr": 4324,
@@ -7343,7 +7343,7 @@
       "Add SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to the synthetic layout placeholder list.",
       "Add ('packaging/SetupLocalResearchModel.cmd','SetupLocalResearchModel.cmd') and ('packaging/StartLocalResearchModel.cmd','StartLocalResearchModel.cmd') to _SETUP_FILES."
     ],
-    "verified_scope": "Exact Linux source job only: 73 failed / 54 passed in the synthetic bundle admission step. This is a fixture failure, not a demonstrated production NUL-path regression. Windows source job was still in progress at observation. No exact dual-OS source PASS, no installed/native/product PASS, no P8 model trace, no D17-B or D17-C promotion.",
+    "verified_scope": "Exact Linux source job only: 73 failed / 54 passed in the synthetic bundle admission step. This is a fixture failure, not a demonstrated production NUL-path regression. Windows source job was still in progress at observation. No exact dual-OS source PASS, no installed/native/product PASS, no P8 model trace, no D17-B or D17-C promotion. Artifact 16776205850 independently downloaded and hashed; JUnit 127 tests, 73 failures, 54 passes, 0 skips. All 73 failures share the missing synthetic SetupLocalResearchModel.cmd fixture source; adding only that file will reveal the second missing StartLocalResearchModel.cmd. The minimal correction is both launchers in the layout placeholder list and _SETUP_FILES inventory.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#pullrequestreview-6334204743",
@@ -7352,7 +7352,27 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/SetupLocalResearchModel.cmd",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da4069177a307a67f5e945e047b25af37e491a89/carr-library/packaging/StartLocalResearchModel.cmd"
     ],
-    "next_action": "Do not move #4324 while its Windows job is still running. After run 49263650054 is terminal, inspect the Windows log/JUnit as well. Then apply the two-launcher fixture-only correction on a successor of #4324, rerun exact Ubuntu/Windows source qualification, and inspect all logs/JUnit. Keep the production embedded-NUL guard unaccepted until that exact gate passes. Separately keep #3933 policy run 49289548082 pending; only after both required donor gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before the narrow source-lock reseal. Preserve D17-B IN_PROGRESS and D17-C BLOCKED."
+    "next_action": "Do not move #4324 while Windows job 151563710633 is still IN_PROGRESS. After run 49263650054 is terminal, inspect the Windows log/JUnit too. Then add both SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to the shared synthetic layout fixture and _SETUP_FILES inventory in a successor; rerun exact Ubuntu/Windows source qualification and inspect every log/JUnit. Preserve this original Ubuntu failure. Keep the embedded-NUL guard unaccepted until the exact successor passes. Separately keep #3933 run 49289548082 pending; only after both required donor gates are terminal PASS, re-read all 12 P8 pins, 14 staged paths and current receiver preimages before the narrow source-lock reseal. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "artifact": {
+      "id": 16776205850,
+      "name": "res14-update-ubuntu-24.04-da4069177a307a67f5e945e047b25af37e491a89",
+      "size_bytes": 40901,
+      "sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28e",
+      "junit": "bundle-fixtures.xml",
+      "junit_tests": 127,
+      "junit_failures": 73,
+      "junit_errors": 0,
+      "junit_skips": 0,
+      "pytest_summary": "73 failed, 54 passed in 4.85s",
+      "first_causal_error": "FileNotFoundError: fixture/packaging/SetupLocalResearchModel.cmd",
+      "failure_modules": [
+        "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "tests/packaging/test_res14_sbom_authority.py",
+        "tests/packaging/test_res14_bundle_publication.py",
+        "tests/packaging/test_res14_final_bundle_admission.py"
+      ]
+    },
+    "review_id": 6334228461
   },
   "res15_d17_res14_prerequisite_first_causal_fail_20261214_1657z": {
     "observed_at": "2026-12-14T16:57:00+01:00",
