@@ -1,14 +1,17 @@
 """Finite-profile and actual source/parser contracts; no large-size qualification here."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict
 from hashlib import sha256
 from io import BytesIO
 import json
 import os
+import sqlite3
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.ingest import source_profiles as profiles, streamed_text as text
+from carr_library.catalog.intake import MAX_BYTES
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest.file_pdf import _BoundedReader, MAX_READ_BYTES, inspect_pdf, open_pdf
 from carr_library.ingest.source_profiles import (
@@ -228,3 +231,208 @@ def test_actual_pypdf_integer_stream_length_preserves_bounded_read_contract():
         with pytest.raises(ValueError):
             reader.read(amount)
         assert source.tell() == 6
+
+
+# Original handoff extraction identity regressions; preserve existing integration suite.
+def _json(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+
+
+@pytest.mark.parametrize('reader', [profiles.profile_from_config, text.profile_from_config])
+@pytest.mark.parametrize('profile', [text.TextProfile(), profiles.LargeTextProfile()])
+@pytest.mark.parametrize('prefix', [
+    '"maximum_bytes":1,',
+    '"maximum_bytes":true,',
+    '"maximum_bytes":null,',
+    '"maximum\\u005fbytes":1,',
+    '"adapter":"unknown",',
+])
+def test_text_identity_rejects_duplicate_members(reader, profile, prefix):
+    raw = _json(profile.configuration())
+    ambiguous = '{' + prefix + raw[1:]
+    with pytest.raises(ValueError, match='Duplicate member'):
+        reader(ambiguous)
+
+
+@pytest.mark.parametrize('reader', [profiles.profile_from_config, text.profile_from_config])
+@pytest.mark.parametrize('profile', [text.TextProfile(), profiles.LargeTextProfile()])
+def test_valid_text_identity_keeps_legacy_and_current_profiles(reader, profile):
+    assert reader(_json(profile.configuration())) == profile
+    assert reader(json.dumps(profile.configuration(), indent=2)) == profile
+    assert reader(profile.configuration()) == profile
+    assert reader('{"adapter":"historical"}') is None
+
+
+@pytest.mark.parametrize('field', ['source_profile', 'runtime_identity', 'config'])
+def test_nested_pdf_identity_rejects_duplicate_members(monkeypatch, field):
+    # The OCR settings validator has its own suite. Isolate JSON identity here.
+    from carr_library.ingest import publication_identity
+    monkeypatch.setattr(publication_identity, 'validate_configuration', lambda value: None)
+    profile = profiles.PdfProfile()
+    value = dict(adapter=profiles.PDF_ADAPTER, kind='physical_page',
+                 source_profile=profile.to_dict(), config={'dpi': 300},
+                 runtime_identity={'engine': 'ukr+eng'}, pypdf='5.9.0', pdfium='5.8.0')
+    assert profiles.profile_from_config(_json(value)) == profile
+    key, expected = next(iter(value[field].items()))
+    original = _json(value[field])
+    ambiguous = '{' + _json(key) + ':' + _json(expected) + ',' + original[1:]
+    raw = _json(value).replace(_json(field) + ':' + original,
+                               _json(field) + ':' + ambiguous, 1)
+    with pytest.raises(ValueError, match='Duplicate member'):
+        profiles.profile_from_config(raw)
+
+
+def _catalog(db):
+    # Only the actual columns queried by catalog_profile are needed here.
+    db.executescript('CREATE TABLE revision(id TEXT PRIMARY KEY, asset TEXT, config TEXT);'
+                     'CREATE TABLE sealed(revision TEXT PRIMARY KEY REFERENCES revision(id));')
+
+
+def test_ambiguous_sealed_identity_cannot_authorize_large_original(tmp_path):
+    path = tmp_path / 'Бібліотека-ľšč.sqlite'
+    profile = profiles.LargeTextProfile()
+    raw = '{"maximum_bytes":1,' + _json(profile.configuration())[1:]
+    with closing(sqlite3.connect(path)) as db:
+        _catalog(db)
+        db.execute('INSERT INTO revision VALUES(?,?,?)', ('r1', 'asset', raw))
+        db.execute('INSERT INTO sealed VALUES(?)', ('r1',))
+        db.commit()
+    # Reopen the real SQLite database to exercise persisted identities.
+    with closing(sqlite3.connect(path)) as db:
+        with pytest.raises(ValueError, match='Duplicate member'):
+            profiles.catalog_profile(db, 'asset', 'text/plain', MAX_BYTES + 1)
+        assert db.execute('SELECT config FROM revision').fetchone()[0] == raw
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+
+
+def test_sealed_profile_still_required_and_correctly_scoped(tmp_path):
+    with closing(sqlite3.connect(tmp_path / 'інша.sqlite')) as db:
+        _catalog(db)
+        first = text.TextProfile()
+        largest = profiles.LargeTextProfile()
+        db.executemany('INSERT INTO revision VALUES(?,?,?)', [
+            ('r1', 'asset', _json(first.configuration())),
+            ('r2', 'asset', _json(largest.configuration())),
+            ('r3', 'other', _json(largest.configuration())),
+        ])
+        db.executemany('INSERT INTO sealed VALUES(?)', [('r1',), ('r3',)])
+        assert profiles.catalog_profile(db, 'asset', 'text/plain', MAX_BYTES + 1) == first
+        with pytest.raises(ValueError, match='no exact sealed'):
+            profiles.catalog_profile(db, 'asset', 'text/plain', first.maximum_bytes + 1)
+        db.execute('INSERT INTO sealed VALUES(?)', ('r2',))
+        assert profiles.catalog_profile(db, 'asset', 'text/plain', first.maximum_bytes + 1) == largest
+
+
+# Original handoff final reader boundary regressions, following profile identity admission.
+@pytest.fixture(params=[text.TextProfile, LargeTextProfile], ids=['v1', 'v2'])
+def stream_profile(request):
+    return request.param()
+
+
+@pytest.mark.parametrize('boundary', ['before-stat', 'after-stat', 'after-close'])
+def test_stop_at_admission_and_final_reader_boundaries(tmp_path, monkeypatch, stream_profile, boundary):
+    path = tmp_path / 'Ґанок-ľšč.txt'
+    raw = 'Ґанок\fľšč\r\n'.encode()
+    path.write_bytes(raw)
+    stopped = boundary == 'before-stat'
+    stat_calls, open_calls = [], []
+    regular, reader = text._regular, text.verified_reader
+
+    def observed_stat(*args, **kwargs):
+        nonlocal stopped
+        stat_calls.append(True)
+        result = regular(*args, **kwargs)
+        if boundary == 'after-stat':
+            stopped = True
+        return result
+
+    @contextmanager
+    def observed_reader(*args, **kwargs):
+        nonlocal stopped
+        open_calls.append(True)
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        if boundary == 'after-close':
+            stopped = True
+
+    monkeypatch.setattr(text, '_regular', observed_stat)
+    monkeypatch.setattr(text, 'verified_reader', observed_reader)
+    summary = {}
+    with pytest.raises(InterruptedError):
+        list(text.fragments(path, stream_profile, cancelled=lambda: stopped, _summary=summary))
+    assert summary == {}
+    assert len(stat_calls) == (boundary != 'before-stat')
+    assert len(open_calls) == (boundary == 'after-close')
+    assert path.read_bytes() == raw
+    # A fresh attempt must preserve the same original, locators and exact hashes.
+    monkeypatch.setattr(text, '_regular', regular)
+    monkeypatch.setattr(text, 'verified_reader', reader)
+    snapshot = text.inspect_text(path, stream_profile)
+    assert snapshot.digest == sha256(raw).hexdigest()
+    assert [(f.field, f.offset, f.sha256) for f in snapshot.fragments] == [
+        (1, 0, sha256('Ґанок'.encode()).hexdigest()),
+        (2, 0, sha256('ľšč\r\n'.encode()).hexdigest()),
+    ]
+
+
+@pytest.mark.parametrize('mode', ['stable', 'growth', 'shrink'])
+def test_admitted_size_bounds_reads_and_rejects_short_tail(tmp_path, monkeypatch, stream_profile, mode):
+    path = tmp_path / 'оригінал.txt'
+    raw = 'Ґанок'.encode()
+    path.write_bytes(raw)
+    payload = {'stable': raw, 'growth': raw + b'x' * (2 * text.BLOCK_BYTES),
+               'shrink': 'Ґ'.encode()}[mode]
+    requests = []
+    delivered = []
+    reader = text.verified_reader
+
+    @contextmanager
+    def observed_reader(*args, **kwargs):
+        with reader(*args, **kwargs) as real:
+            class Probe:
+                def __init__(self):
+                    self.virtual = BytesIO(payload)
+
+                def read(self, size):
+                    requests.append(size)
+                    return self.virtual.read(size)
+
+                def tell(self):
+                    return self.virtual.tell()
+
+                def fileno(self):
+                    return real.fileno()
+
+            yield Probe()
+
+    monkeypatch.setattr(text, 'verified_reader', observed_reader)
+    summary = {}
+    def consume():
+        for fragment in text.fragments(path, stream_profile, _summary=summary):
+            delivered.append(fragment.text)
+
+    if mode == 'stable':
+        consume()
+        assert delivered == ['Ґанок']
+        assert summary['digest'] == sha256(raw).hexdigest()
+    else:
+        with pytest.raises(ValueError, match='changed while it was read'):
+            consume()
+        assert summary == {}
+        assert len(delivered) == 0
+    assert max(requests) <= len(raw) + 1
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('n', [text.BLOCK_BYTES - 1, text.BLOCK_BYTES, text.BLOCK_BYTES + 1])
+def test_exact_byte_boundary_and_unicode_offsets(tmp_path, stream_profile, n):
+    path = tmp_path / 'ревізія.txt'
+    first = 'a' * n + 'Ґ🙂'
+    raw = b'\xef\xbb\xbf' + (first + '\f\fľšč\r\n').encode()
+    path.write_bytes(raw)
+    items = list(text.fragments(path, stream_profile, expected_size=len(raw),
+                                expected_digest=sha256(raw).hexdigest()))
+    assert ''.join(f.text for f in items if f.field == 1) == first
+    assert [(f.field, f.offset, f.text) for f in items[-2:]] == [(2, 0, ''), (3, 0, 'ľšč\r\n')]
+    assert all(f.offset == i * text.FRAGMENT_CHARS for i, f in enumerate(items[:-2]))
+    assert path.read_bytes() == raw
