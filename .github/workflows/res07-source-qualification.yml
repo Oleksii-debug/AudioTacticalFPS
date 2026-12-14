@@ -1,6 +1,8 @@
 name: RES-07 source qualification
 
 on:
+  push:
+    branches: ['resonance/res07-official-apt-fixture-20261214-apstep5'] # temporary exact qualification; retire before reception
   pull_request:
     branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'carr-library']
     paths:
@@ -96,6 +98,7 @@ jobs:
       - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
           missing=()
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             missing+=(ffmpeg)
@@ -107,9 +110,19 @@ jobs:
             missing+=(espeak-ng)
           fi
           if (( ${#missing[@]} )); then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+            # These fixture packages are in Ubuntu's signed archive, not vendor feeds.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            test -f "$ubuntu_sources" && test -s "$ubuntu_sources" || {
+              echo 'The Ubuntu runner is missing its official APT source list.' >&2
+              exit 2
+            }
+            apt_sources=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${apt_sources[@]}" -o APT::Update::Error-Mode=any update -q
+            sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends "${missing[@]}"
           fi
+          for tool in ffmpeg ffprobe espeak espeak-ng; do
+            command -v "$tool" >/dev/null
+          done
           dpkg-query -W ffmpeg espeak espeak-ng || true
       - name: Generate and verify actual synthetic English fixture audio and video
         if: runner.os == 'Linux'
