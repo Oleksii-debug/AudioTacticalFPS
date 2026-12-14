@@ -65,11 +65,11 @@ class SimulatedHTTP:
 
 
 LOCAL = SimpleNamespace(provider='libretranslate-local', local=True,
-                        endpoint='http://127.0.0.1:5000')
+                        capabilities=('translation',), endpoint='http://127.0.0.1:5000')
 REMOTE = SimpleNamespace(provider='google-translation-v2', local=False,
-                         endpoint='http://8.8.8.8')  # simulated only
+                         capabilities=('translation',), endpoint='http://8.8.8.8')  # simulated only
 LLM = SimpleNamespace(provider='openai-compatible', local=True,
-                      endpoint='http://127.0.0.1:5000')
+                      capabilities=('llm',), endpoint='http://127.0.0.1:5000')
 
 
 @pytest.mark.parametrize('ready', [0, 1, 29, 31, 45, 121, 299, 599])

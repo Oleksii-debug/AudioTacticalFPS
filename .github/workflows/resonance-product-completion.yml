@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/resonance-product-completion.yml'
       - '.github/workflows/res07-source-qualification.yml'
+      - '.github/workflows/res08-source-qualification.yml'
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
       - 'carr-library/scripts/**'
@@ -91,7 +92,34 @@ env:
     tests/audio/test_span_speech.py
     tests/ui/test_clipboard_reading.py
     tests/ui/test_shared_progress.py
-
+    tests/audio/test_windows_job_limits.py
+    tests/packaging/test_res14_exclusive_publication_process.py
+    tests/assistant/test_res09_local_header_budget.py
+    tests/e2e/test_res06_local_llm_wait.py
+    tests/audio/test_res05_music_binary_guard.py
+    tests/extract/test_ocr_languages.py
+    tests/audio/test_res04_consolidation_settlement.py
+    tests/audio/test_res04_dshow_inventory_authority.py
+    tests/audio/test_res03_dialogue_reporting_context.py
+    tests/audio/test_playback.py
+    tests/audio/test_playback_devices.py
+    tests/audio/test_media_conversion.py
+    tests/conversion/test_office_profile.py
+    tests/reader/test_book_source.py
+    tests/audio/test_res08_mov_restore_settlement.py
+    tests/audio/test_res08_declared_extent.py
+    tests/audio/test_res08_aiff_comm_extent.py
+    tests/audio/test_res08_aiff_sound_extent.py
+    tests/audio/test_res08_asf_extent.py
+    tests/audio/test_res08_mp3_extent.py
+    tests/audio/test_res08_rf64_unknown_outer.py
+    tests/audio/test_res08_rf64_virtual_extent.py
+    tests/audio/test_res08_riff_unknown_outer.py
+    tests/audio/test_res08_duration_disclosure.py
+    tests/audio/test_res08_long_conversion.py
+    tests/audio/test_res03_master_playback_preflight.py
+    tests/ui/test_res08_overlay_intent.py
+    tests/ui/test_keyboard_manager.py
 jobs:
   source-and-installed:
     if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
