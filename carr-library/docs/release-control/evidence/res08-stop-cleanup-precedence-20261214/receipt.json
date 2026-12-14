@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "RES-08 WinMM cooperative Stop and cleanup exception precedence",
+  "parent_pr": 4368,
+  "parent_head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+  "successor_pr": 4372,
+  "candidate_commit": "890053067f02d14dd1f7da985db0216a9ff6e8af",
+  "source_blob_sha": "d1ece1fe3c1f0ba4405b92be5e204f6e5e7a0c39",
+  "test_blob_sha": "d01a4838258952dfacee13056a8fa907f9173ef6",
+  "observed_reproduction": {
+    "trigger": "cooperative Stop raises InterruptedError after successful waveOutOpen; waveOutReset then fails",
+    "prior_behavior": "ordinary cleanup failure replaced the primary cooperative Stop with _PlaybackCleanupError",
+    "expected_behavior": "preserve InterruptedError and attach cleanup failure as a note; retain the failed native handle and block another open until cleanup succeeds"
+  },
+  "change": {
+    "preserve_cooperative_stop": true,
+    "cleanup_process_control_supersedes_stop": true,
+    "retain_unreleased_native_handle": true,
+    "regressions": [
+      "InterruptedError + ordinary reset failure",
+      "InterruptedError + cleanup KeyboardInterrupt",
+      "retained handle blocks a subsequent open until reset recovers",
+      "retained handle closes using the original synthetic reset callback"
+    ]
+  },
+  "focused_replay": {
+    "result": "PASS",
+    "passed": 5,
+    "failed": 0,
+    "environment": "CPython on Linux; exact version and command were not retained in the linked record",
+    "cases": [
+      "InterruptedError + OSError",
+      "InterruptedError + KeyboardInterrupt",
+      "KeyboardInterrupt + OSError",
+      "OSError + SystemExit",
+      "ordinary OSError + OSError"
+    ],
+    "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368#issuecomment-7706625925"
+  },
+  "not_run": [
+    "repository pytest suite",
+    "Windows WinMM driver execution",
+    "installed-wheel execution",
+    "physical playback/listening",
+    "manual NVDA and physical keyboard"
+  ],
+  "acceptance": "component candidate only; no CEU promotion and no D08-C acceptance"
+}
